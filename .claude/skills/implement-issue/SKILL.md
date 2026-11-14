@@ -21,7 +21,10 @@ You are **dev** for $ARGUMENTS. Follow CLAUDE.md "Definition of done". Work one 
    - run them and show that each fails **on its assertion**, not on a typo or an import error of the test itself;
    - commit only that file: `test(<ID>): acceptance tests (red)` with footer `Refs #N`;
    - record the SHA as "Red commit" in the ledger.
-5. **Later rounds.** Fix only the ledger's `open` BLOCKERs. Add each blocker's reproduction test to the acceptance file. You may add tests to it, but never change or delete the red ones. If one looks wrong, stop and say why. Ignore FOLLOW-UPs and NITs.
+5. **Later rounds.** Work only the ledger's `open` BLOCKERs. Ignore FOLLOW-UPs, NITs and qa-defect issues that aren't in the ledger. Before fixing a blocker, run its reproduction test at HEAD:
+   - it fails as described: add it to the acceptance file, then fix it;
+   - it already passes: add it anyway, and comment on its [QA] issue "passes before any fix at <sha>", with the command and its output;
+   - you believe the blocker is wrong (it cites none of (a)–(d), misreads the AC, or its test is broken): don't fix it and don't add its test. Comment on its [QA] issue under the heading DISPUTED, with your evidence. QA rules on it next round. You may add tests to the acceptance file, but never change or delete the red ones. If a red test or an AC itself looks wrong, stop and say why: only the owner changes an AC (rule 2).
 6. **Implement.** Make the smallest change that turns the tests green (see the code rules below).
 7. **Verify.** Run `venv/Scripts/python.exe scripts/ticket.py verify $ARGUMENTS`, then `venv\Scripts\python.exe -m pytest tests/unit -q` (about 2 minutes). Add `tests/integration` when DB code or a `scripts/migrate_*.sql` changed (DBT-22). Read the real output; never claim green.
 8. **Commit** `fix|feat(<area>): [<ID>] <what>` with footer `Refs #N`. Never use `Fixes`/`Closes`: the commit-msg hook rejects them.
