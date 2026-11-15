@@ -1,3 +1,11 @@
+## 2026-11-15: SYS-152 owner decision
+- [x] Owner confirmed AC1 (OMC refused) and AC4 (90% retired, rate reported). Recorded in newsletter-story-arcs.md; commented on #342.
+- [ ] QA: close #342 on that reading.
+
+## 2026-11-15: PM backlog prioritisation
+- [x] Priorities in decisions/product-manager/backlog-priorities-2026-11-15.md.
+- [ ] Owner: #342 AC4 reading. [ ] Dev: SYS-204, SYS-205, SYS-207, re-verify SYS-112.
+
 # Project Status
 
 ## 2026-11-15: SDE of QA's 11-11 qa-defects
@@ -629,3 +637,7 @@ Design approved by the owner. Order:
 - [~] SYS-161 #356: guard + prompt + tests + 5 mutants done; the 10-11 re-run is held until the SumoPod top-up (balance ~$0-2; the 12:00 newsletter depends on it).
 - Tests: unit 3,320 passed; QA's arc file 83/84 (one fixture issue, explained on #353); 76/76 arc mutants KILLED.
 - Ops: `KNOWLEDGE_DAILY_COST_LIMIT_USD` set 8 -> 1.5 in `.env` (owner decision for 10-15).
+
+## 2026-11-15 (evening): PM, arcs-live decision
+- [x] Owner: arcs go live soon; ADR-031 stays; SYS-196 (#426) held behind a 2-week live watch.
+- [ ] Dev: SYS-89 (#250), then SYS-151 (#341). [ ] QA: SYS-207 (#471) residual ruling.

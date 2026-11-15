@@ -12,3 +12,6 @@
 
 ## 2026-11-14 owner decisions
 - SYS-204 #462 (repair contrast words, newsletter-story-arcs), SYS-205 #463 (colloquial openers, rag-search-redesign), SYS-206 #464 (hedged completion, P2, newsletter-story-arcs), owner reads on #126/#239/#240/#242 delegated to QA (newsletter-5min-edition).
+- [backlog-priorities-2026-11-15](backlog-priorities-2026-11-15.md) -- queue drained; owner call on #342 AC4, then SYS-204/205/207/112
+
+- 2026-11-15 later: arcs go live soon, ADR-031 stays, SYS-196 held (newsletter-story-arcs.md); SYS-89 criteria set.

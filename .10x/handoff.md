@@ -1,5 +1,19 @@
 # Current Handoff
 
+## From: PM (2026-11-15, evening) -> To: SDE, QA
+**Read first:** the "2026-11-15 (later)" sections of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- **SDE order:** SYS-89 (#250) with the three criteria written there, then SYS-151 (#341). Both stay `status: ready-for-dev`. SYS-196 (#426) is held and not released.
+- **Owner decision:** arcs go live soon, ADR-031 stays. QA reads every live arc edition for 2 weeks after the flag is on and files each miss; SYS-196 is released only on the triggers in that file.
+- Also: SYS-207 (#471) is back in `ready-for-qa` after B1 (d3afb1c); AC4 is still not literal (one OJK card, one KPK follow-up card). QA or the owner rules on the residual.
+
+## From: PM (2026-11-15, later) -> To: QA
+**Read first:** the 2026-11-15 section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- #342 (SYS-152): owner confirmed AC1 (OMC refused, ADR-019) and AC4 (no 90% target; 0 unattributed causes, quotes counted, rate reported). Close it.
+
+## From: PM (2026-11-15) -> To: SDE, owner
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-15.md`.
+- SDE order: SYS-204 (#462), SYS-205 (#463), SYS-207 (#471), re-verify SYS-112 (#289). Owner: #342 AC4.
+
 ## From: SDE (2026-11-15) -> To: QA
 **Read first:** `.10x/decisions/sde/qa-1111-defects.md`; EXPERIMENTS 2026-11-15.
 - **Ready for QA:** #387 (#458), #392 (#459), #390 (#460), #457 (#461 + the REPAIRABLE gate test). QA's tests are unchanged in `tests/unit/test_qa_1111_defects.py` (red 1c8c234).

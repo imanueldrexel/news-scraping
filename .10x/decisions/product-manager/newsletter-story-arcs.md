@@ -289,3 +289,23 @@ Indexes run on: today's articles are 0..n-1, the timeline n..n+m-1, so `terkait`
 ## 2026-11-14: owner decisions on QA 2026-11-11's open questions
 - **Contrast words in the repair: added (SYS-204 #462).** Kendati / kendatipun / sebaliknya / hanya saja / biarpun join ADR-033's never-drop contrast list. Why: a longer safeguard list means fewer repairs, never a false fact, and a cut "Kendati demikian ..." makes an arc more one-sided than its sources. ADR-031's freeze covers fact-gate lists, not this safeguard list. Cost: a few more arcs fall back to their summary.
 - **Hedged completion backing a stated end: ticketed (SYS-206 #464, P2).** "diperkirakan selesai pada X" in a source must not back "diselesaikan pada X" in the prose. This is the hedged twin of SYS-201 (#455, negated end), and the two are best fixed together. Allowed under ADR-031: the risk is in arc output's fact backing, it is not a corpus-only synonym.
+
+## 2026-11-15: owner decision on SYS-152 (#342) AC1 and AC4
+- **AC4:** the "arcs accepted after retry >= 90%" line is retired (it was already replaced on 2026-11-10, ADR-033). AC4 now reads: 0 unattributed causes in the hand-check, the `kutipan` exact-match count reported, and the arc rate reported with no target. Measured: 0 unattributed, 46/46 quotes verbatim, 63% live (38/60), 65% replay (13/20). The 90% would have meant loosening the sebab gate, which is ruled out.
+- **AC1:** OMC is refused, by owner decision 2026-10-17 (ADR-019, strict per half). It is not "kept".
+- QA can close #342. `NEWSLETTER_ARCS` stays 0; turning it on is a separate decision tied to SYS-150 (#340).
+
+
+## 2026-11-15 (later): owner decision, arcs go live soon; SYS-196 held behind a live watch
+- **Arcs go live soon** (owner). Order: SYS-151 (#341, story memory) lands and QA passes, then `NEWSLETTER_ARCS=1`, tied to SYS-150's repetition share (#340). Without story memory a story featured on consecutive days retells its back-story.
+- **ADR-031 stays** (owner chose option 2). The fact-gate word lists remain frozen. SYS-196 (#426) is **held, not closed**. Release it only when, in the 2 weeks after the flag is on, QA's reading of the live arc editions finds either (a) a false fact that got past a gate through an unlisted word, or (b) the live misses stay high (QA reports the count). Until then no spec approval, ADR, gold labelling or spot-check is spent.
+- Cost accepted: a false fact can reach a reader inside those 2 weeks. Mitigation: QA reads every arc edition in the window and files any miss as a defect; the flag goes back to 0 on a confirmed false fact.
+- **SYS-151 criteria** (derived from its Done-when, no change in meaning): replay repetition share <= 30% on 10-08..10-12 or a fresh consecutive window; no new unattributed fact and no more gate refusals than the same replay without memory (the old 90% arc-precision line is retired, ADR-033); unit tests for matching and the repeat guard, mutants killed.
+- Paid replay: the dev says the cost first if the SumoPod balance cannot cover it.
+
+## 2026-11-15 (later): SYS-89 (#250) scope, edition repeats
+- Applies to the live 5-minute edition, independent of arcs. Deterministic check against the previous edition's shown stories (`_edition`), no schema change, no paid replay.
+- AC1: on the stored 10-03 and 10-04 editions no top story repeats the previous edition's top story unless it carries a new fact (a number or event the earlier edition lacks).
+- AC2: at most 3 of 24 Sekilas lines repeat the previous edition's.
+- AC3: a story with a genuinely new number is not hidden (SYS-86's false-hide risk).
+- Out of scope: the arcs path, SYS-151.
