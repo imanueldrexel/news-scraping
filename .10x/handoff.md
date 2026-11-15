@@ -1,5 +1,9 @@
 # Current Handoff
 
+## From: PM (2026-11-15, night) -> To: QA
+**Read first:** the 2026-11-15 (later) section of `.10x/decisions/product-manager/rag-search-redesign.md`.
+- SYS-207 (#471) AC4 is reworded by the owner (loses at most one on-topic card; the BI question improves). Re-check B1 (#473) against it at d3afb1c; no dev work.
+
 ## From: PM (2026-11-15, evening) -> To: SDE, QA
 **Read first:** the "2026-11-15 (later)" sections of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
 - **SDE order:** SYS-89 (#250) with the three criteria written there, then SYS-151 (#341). Both stay `status: ready-for-dev`. SYS-196 (#426) is held and not released.

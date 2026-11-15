@@ -101,3 +101,8 @@ Pertanyaan: {pertanyaan}
 
 ## 2026-11-14: owner decision on colloquial follow-up openers (QA 2026-11-11, #327)
 - **Added (SYS-205 #463):** sudah / udah / dah / bener / beneran / serius / emangnya join `followup._SHARED_OPENERS`, so "Udah harganya turun?" keeps the thread on the fallback path. These are function words, not nouns, so #450 is not reopened, and the class stays closed (ADR-032). Impact is small: the fallback runs only when the model rewrite (ADR-010) is unusable.
+
+## 2026-11-15 (later): owner decision, SYS-207 AC4 reworded (#471)
+- The owner accepts the residual and rewords AC4: no replay or follow-up question loses more than one on-topic card in its top 5, and 'Apa yang dilakukan BI?' improves. A literal "no card ever moves" cannot hold while BI is lifted (0 of 3 before, 5 BI stories after).
+- Measured at d3afb1c: OJK 'kredit perbankan' loses one card, the KPK follow-up loses one, IHSG none.
+- QA re-checks #473 against the reworded AC; no new dev work.
