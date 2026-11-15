@@ -1,5 +1,5 @@
 # DBT-84 (#467) -- OPS-50 hook tests miss the forced-continue cap value, the Out-of-scope write and the legacy init path
-Status: in-qa
+Status: qa-passed
 Round: 1 / 3
 Red commit: 9ec20f5
 Contract frozen: 2026-11-15
@@ -20,6 +20,10 @@ Contract frozen: 2026-11-15
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+
+## QA log
+- 2026-11-15 round 1, HEAD, red 9ec20f5: acceptance file test_dbt84_acceptance.py and scripts/ticket.py unchanged since red (empty diff; Out of scope respected). Verify 27 passed; tests/unit 4440 passed.
+- AC1: base copy 27 passed; M5 (cap=4), M12 (init writes []), M14 (init drops done-when fallback) each -> 1 failed in test_dev_qa_hooks.py (tree copy). AC2: test_three_forced_continues_block_and_the_fourth_allows asserts [True,True,True,False] with literals; M5 red.
 
 ## Dev log (newest first, 1-3 lines per session)
 2026-11-15: three guard tests added to test_dev_qa_hooks.py (out-of-scope write, legacy init, literal-3 cap); mutants M5/M12/M14 now killed. AC2 already passed at red. unit 4437 pass.
