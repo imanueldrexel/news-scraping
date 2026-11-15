@@ -74,6 +74,23 @@ def test_init_writes_the_ledger(tmp_path, monkeypatch):
     assert ticket.parse_verify(text).endswith("test_sys152_acceptance.py -q")
 
 
+def _init_with(tmp_path, monkeypatch, body):
+    monkeypatch.setattr(ticket, "ROOT", tmp_path)
+    monkeypatch.setattr(ticket, "resolve", lambda ref: (9, "SYS-9"))
+    monkeypatch.setattr(ticket, "_gh_json", lambda args: {"title": "[SYS-9] t", "body": body})
+    assert ticket.init("SYS-9") == 0
+    return (tmp_path / "tickets" / "SYS-9.md").read_text(encoding="utf-8")
+
+
+def test_init_writes_the_out_of_scope_list(tmp_path, monkeypatch):
+    assert "- the NLI judge" in _init_with(tmp_path, monkeypatch, NEW_FORM)
+
+
+def test_init_falls_back_to_a_legacy_done_when(tmp_path, monkeypatch):
+    text = _init_with(tmp_path, monkeypatch, LEGACY)
+    assert "| AC3 | ? | `tests/unit` green |" in text and "derived from the issue's Done-when" in text
+
+
 def test_legacy_done_when_items_become_criteria_with_nested_lines_joined():
     crit = ticket.parse_done_when(LEGACY)
     assert [c[0] for c in crit] == ["AC1", "AC2", "AC3"]
@@ -162,6 +179,12 @@ def test_forced_continues_are_capped(repo):
     _arm(repo, RED, session="s", blocks=ticket.MAX_FORCED_CONTINUES)
     assert ticket.stop_hook_decision({"session_id": "s", "stop_hook_active": True}, repo) is None
     assert ticket._read_marker(repo)["blocks"] == 0
+
+
+def test_three_forced_continues_block_and_the_fourth_allows(repo):
+    _arm(repo, RED, session="s")
+    payload = {"session_id": "s", "stop_hook_active": True}
+    assert [ticket.stop_hook_decision(payload, repo) is not None for _ in range(4)] == [True, True, True, False]
 
 
 def test_stale_marker_is_ignored(repo):
