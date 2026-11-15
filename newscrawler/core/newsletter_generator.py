@@ -1,7 +1,7 @@
 import logging
 import os
 from dataclasses import asdict, dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Callable, List, Optional, Tuple
 
 from newscrawler.core import newsletter_copy as copy
@@ -178,17 +178,18 @@ class NewsletterGenerator:
         stats = self._summarize_sections(sections, trace=calls)
         return DayPlan(target_date, articles, vectors, sections, stats, calls)
 
-    def build_edition(self, plan: DayPlan, arcs: Optional[bool] = None):
+    def build_edition(self, plan: DayPlan, arcs: Optional[bool] = None, previous: Optional[str] = None):
         """The 5-minute edition of a plan (SYS-83), without writing it; None when
         no shown story has a summary. Raises what the edition raises.
-        `arcs` (default NEWSLETTER_ARCS): tell the top stories as arcs (SYS-149)."""
+        `arcs` (default NEWSLETTER_ARCS): tell the top stories as arcs (SYS-149).
+        `previous` (SYS-89): the previous day's edition markdown, whose stories are not repeated."""
         # once the calls stopped (quota, outage, no provider), the editor is not asked either
         editor = None if plan.stats.stopped else self._summarizer
         use_arcs = NEWSLETTER_ARCS if arcs is None else arcs
         return newsletter_edition.build(editor, plan.sections, plan.date, len(plan.articles),
                                         len(self._unique_sources(plan.articles)),
                                         no_call_reason=plan.stats.stopped or "no_provider",
-                                        arcs=self._arc_inputs(plan) if use_arcs else None)
+                                        arcs=self._arc_inputs(plan) if use_arcs else None, previous=previous)
 
     def _arc_inputs(self, plan: DayPlan) -> "newsletter_edition.ArcInputs":
         """NEWS_L1's search, the timeline lookup and a story's centroid from the plan's vectors.
@@ -264,6 +265,16 @@ class NewsletterGenerator:
                     f"{stats.describe()} | edition {edition_stats}")
         return DigestPath(file_path, note, edition_file, trace={"plan": plan, "edition": edition})
 
+    @staticmethod
+    def _previous_edition(day: date, path: str) -> Optional[str]:
+        """The edition file of the day before `day`, next to `path`; None when there is none (SYS-89)."""
+        name = os.path.basename(path).replace(day.isoformat(), (day - timedelta(days=1)).isoformat())
+        try:
+            with open(os.path.join(os.path.dirname(path), name), encoding="utf-8") as f:
+                return f.read()
+        except OSError:
+            return None
+
     def _write_edition(self, plan: DayPlan, digest_path: str) -> Tuple[dict, Optional[str], object]:
         """(the `_edition` stats, the edition's path or None, the Edition or None).
         A failure here never costs the digest: it is logged and reported, and a
@@ -271,7 +282,7 @@ class NewsletterGenerator:
         path = newsletter_edition.edition_path(digest_path)
         edition = None
         try:
-            edition = self.build_edition(plan)
+            edition = self.build_edition(plan, previous=self._previous_edition(plan.date, path))
             if edition is None:
                 result = {"built": False, "reason": "no summarized story"}
             else:

@@ -507,13 +507,58 @@ def echoes(candidate: Candidate, top: Candidate) -> bool:
     words cannot group a section's clusters) does not apply."""
     mine = story_words.story_content_words(candidate.story.judul, candidate.story.sekilas)
     theirs = story_words.story_content_words(top.story.judul, top.story.inti)
+    return _same_event(mine, theirs)
+
+
+def _same_event(mine: Dict[str, bool], theirs: Dict[str, bool]) -> bool:
+    """`echoes`' rule on two texts' content words (word -> is a name there)."""
     shared = set(mine) & set(theirs)
     named = {w for w in shared if mine[w] and theirs[w]}
     events = len({w for w in shared if not mine[w] and not theirs[w]})
     return events >= ECHO_MIN_EVENT_WORDS_UNNAMED or (events >= ECHO_MIN_EVENT_WORDS and bool(named))
 
 
-def _sekilas(cands: Sequence[Candidate], choice: Choice) -> Tuple[List[SekilasLine], List[int]]:
+class Shown(NamedTuple):
+    """One item of the previous edition: its content words and its text."""
+    words: Dict[str, bool]
+    text: str
+
+
+def shown_before(markdown: Optional[str]) -> List[Shown]:
+    """The previous edition's top stories (judul + body) and Sekilas lines, read back from its file
+    (SYS-89: no schema change). The 60-second block repeats the top stories, so it is not read."""
+    items, block, section = [], None, None
+
+    def close():
+        if block:
+            items.append(Shown(story_words.story_content_words(block[0], " ".join(block[1:])), " ".join(block)))
+    for line in (markdown or "").replace("\r\n", "\n").split("\n"):
+        if line.startswith("## "):
+            close()
+            block, section = None, line[3:].strip()
+        elif section == copy.TOP_STORIES and line.startswith("### "):
+            close()
+            block = [re.sub(r"^### \[?([^\]]*)\]?(\(.*)?$", r"\1", line)]
+        elif section == copy.TOP_STORIES and block is not None and line.strip() and not line.startswith("**"):
+            block.append(re.sub(r"^- ", "", line.strip()))
+        elif section == copy.AT_A_GLANCE and line.startswith("- "):
+            text = line[2:].split("·**", 1)[-1].strip()
+            items.append(Shown(story_words.content_words(text), text))
+    close()
+    return items
+
+
+def repeats_previous(judul: str, body: str, previous: Sequence[Shown]) -> bool:
+    """True when the story is one of the previous edition's and says nothing new: it shares its event
+    (`_same_event`) and every number it writes is in that earlier item (`unsupported_number`, by value: a
+    number that moved, 3 -> 11 suspects, is a new fact and the story is shown, SYS-86's false hide)."""
+    mine = story_words.story_content_words(judul, body)
+    return any(_same_event(mine, item.words) and unsupported_number(f"{judul} {body}", item.text) is None
+               for item in previous)
+
+
+def _sekilas(cands: Sequence[Candidate], choice: Choice, previous: Sequence[Shown] = ()
+             ) -> Tuple[List[SekilasLine], List[int]]:
     """(lines, ids hidden as echoes of a top story). A line for every summarized
     candidate that is neither a top story nor the same event as one -- by the
     editor's `duplikat` or by `echoes` -- one per duplicate group, at most
@@ -535,6 +580,9 @@ def _sekilas(cands: Sequence[Candidate], choice: Choice) -> Tuple[List[SekilasLi
         if any(echoes(c, top) for top in tops):
             echoed.append(c.id)
             continue
+        if repeats_previous(c.story.judul, c.story.sekilas, previous):    # SYS-89: the same story as yesterday's
+            echoed.append(c.id)
+            continue
         seen_groups.add(group)
         per_section[c.topic] = per_section.get(c.topic, 0) + 1
         lines.append(SekilasLine(f"- **{copy.SECTION_SHORT.get(c.topic, c.topic)} ·** {c.story.sekilas}", c.id,
@@ -543,7 +591,7 @@ def _sekilas(cands: Sequence[Candidate], choice: Choice) -> Tuple[List[SekilasLi
 
 
 def render(cands: Sequence[Candidate], choice: Choice, digest_date: date, article_count: int, outlet_count: int,
-           digest_stories: int, arcs: Optional[Dict[int, StoryArc]] = None
+           digest_stories: int, arcs: Optional[Dict[int, StoryArc]] = None, previous: Sequence[Shown] = ()
            ) -> Tuple[str, int, List[SekilasLine]]:
     """(markdown, words, sekilas lines kept). While the edition is over
     WORD_BUDGET the lowest Sekilas line that is not one of the day's largest
@@ -552,7 +600,7 @@ def render(cands: Sequence[Candidate], choice: Choice, digest_date: date, articl
     line is left to drop the last top story beyond POLICY_ARCS.utama_min becomes
     a Sekilas line (`choice` is then changed in place: the caller reports it)."""
     by_id = {c.id: c for c in cands}
-    sekilas = _sekilas(cands, choice)[0]
+    sekilas = _sekilas(cands, choice, previous)[0]
     unsummarized = sum(1 for c in cands if not c.summarized)
     while True:
         markdown = _markdown(by_id, choice, sekilas, unsummarized, digest_date, article_count, outlet_count,
@@ -568,7 +616,7 @@ def render(cands: Sequence[Candidate], choice: Choice, digest_date: date, articl
             last = choice.utama.pop()
             choice.sixty[:] = [(i, sentence) for i, sentence in choice.sixty if i != last]
             logger.info(f"Edition over budget: top story {by_id[last].story.judul!r} moved to Sekilas.")
-            sekilas = [s._replace(guaranteed=True) if s.id == last else s for s in _sekilas(cands, choice)[0]]
+            sekilas = [s._replace(guaranteed=True) if s.id == last else s for s in _sekilas(cands, choice, previous)[0]]
             continue
         logger.warning(f"Edition is {count} words with nothing left to trim (budget {WORD_BUDGET}).")
         return markdown, count, sekilas
@@ -590,17 +638,51 @@ def _markdown(by_id, choice: Choice, sekilas, unsummarized: int, digest_date: da
     return "\n".join(lines) + "\n"
 
 
+def drop_repeated_tops(cands: Sequence[Candidate], choice: Choice, previous: Sequence[Shown],
+                       policy: EditorPolicy = POLICY_TODAY) -> None:
+    """SYS-89: a top story that repeats the previous edition without a new fact leaves `choice` (in place);
+    the next stories by portal count under the section quota fill its place, and a 60-second sentence
+    lost with it is refilled from a top story that has none. Without a previous edition: no change."""
+    if not previous:
+        return
+    by_id = {c.id: c for c in cands}
+    repeated = {i for i in choice.utama if repeats_previous(by_id[i].story.judul, by_id[i].story.inti, previous)}
+    if not repeated:
+        return
+    logger.info(f"Top stories dropped as repeats of the previous edition: {[by_id[i].story.judul for i in repeated]}")
+    choice.utama[:] = [i for i in choice.utama if i not in repeated]
+    choice.sixty[:] = [(i, sentence) for i, sentence in choice.sixty if i not in repeated]
+    taken = {_group_of(i, choice.groups) for i in choice.utama}
+    for c in _by_portals(cands):
+        if len(choice.utama) >= policy.utama_min:
+            break
+        if (c.id in choice.utama or c.id in repeated or _group_of(c.id, choice.groups) in taken
+                or sum(by_id[i].topic == c.topic for i in choice.utama) >= policy.max_per_section
+                or repeats_previous(c.story.judul, c.story.inti, previous)):
+            continue
+        choice.utama.append(c.id)
+        taken.add(_group_of(c.id, choice.groups))
+    for cid in choice.utama:
+        if len(choice.sixty) >= min(policy.sixty_min, len(choice.utama)):
+            break
+        if cid not in {i for i, _ in choice.sixty}:
+            choice.sixty.append((cid, by_id[cid].story.sekilas))
+
+
 def build(summarizer, sections: Sequence[dict], digest_date: date, article_count: int,
           outlet_count: int, no_call_reason: str = "no_provider",
-          arcs: Optional[ArcInputs] = None) -> Optional[Edition]:
+          arcs: Optional[ArcInputs] = None, previous: Optional[str] = None) -> Optional[Edition]:
     """The edition, or None when no shown story has a summary (nothing to edit).
     `arcs` (SYS-149, NEWSLETTER_ARCS): the 3-4 top stories told as arcs, in
-    prose; None is today's edition, byte for byte."""
+    prose; None is today's edition, byte for byte. `previous` (SYS-89): the previous edition's
+    markdown; its stories are not shown again without a new fact."""
     cands = candidates(sections)
     if not any(c.summarized for c in cands):
         return None          # the caller reports it (the operator's note, at ERROR)
     policy = POLICY_TODAY if arcs is None else POLICY_ARCS
     choice, fallback, reasons = choose(summarizer, cands, digest_date, no_call_reason, policy)
+    before = shown_before(previous)
+    drop_repeated_tops(cands, choice, before, policy)
     written, arc_stats, arc_trace = None, None, None
     if arcs is not None:
         if summarizer is None:
@@ -612,9 +694,9 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
             written, arc_stats, arc_trace = write_arcs(summarizer, cands, choice, digest_date, arcs)
     digest_stories = sum(len(s["clusters"]) for s in sections)
     markdown, count, sekilas = render(cands, choice, digest_date, article_count, outlet_count, digest_stories,
-                                      written)
+                                      written, before)
     by_id = {c.id: c for c in cands}
-    hidden = _sekilas(cands, choice)[1]
+    hidden = _sekilas(cands, choice, before)[1]
     echoed = [by_id[i].story.sekilas for i in hidden]
     if echoed:
         logger.info(f"Sekilas lines hidden as repeats of a top story: {echoed}")
