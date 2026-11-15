@@ -249,13 +249,17 @@ class QueryProcessor:
         """Both retrievers under `filters`, merged per article, filtered, scored on both signals and
         ranked. Returns (ranked hits, {"semantic", "fts"})."""
         embedded = abbreviations.expand(text_)     # SYS-207: the keyword query below keeps the original words
-        semantic_hits = substantial(self.faiss_ds.search_l2(embedded, k=RAG_FILTERED_K if filters.active else SEMANTIC_K))
+        def search(q):
+            return substantial(self.faiss_ds.search_l2(q, k=RAG_FILTERED_K if filters.active else SEMANTIC_K))
+        # SYS-207: the as-typed hits stay in (replacing them cost IHSG/OJK/KPK cards); best paragraph first
+        semantic_hits = search(text_) if embedded != text_ else []
+        semantic_hits = sorted(semantic_hits + search(embedded), key=lambda h: h.get("semantic_score", 0.0), reverse=True)
         fts_hits = (substantial(self._fts_search(kq, SEARCH_K, filters, today, cue is not None))
                     if kq is not None else [])
         merged = self._attach_metadata(self._merge(semantic_hits, fts_hits))
         if filters.active:
             merged = self._apply_filters(merged, filters, today)
-        self._complete_scores(embedded, kq, merged)
+        self._complete_scores(text_, kq, merged)
         return self._names_first(kq, self._re_rank(merged, today, cue)), {"semantic": len(semantic_hits), "fts": len(fts_hits)}
 
     def _names_first(self, kq: Optional["keywords.KeywordQuery"], ranked: List[dict]) -> List[dict]:

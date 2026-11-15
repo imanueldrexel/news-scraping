@@ -507,7 +507,7 @@ class TestWeekWindow:
         qp = _qp(semantic=[self._dated(1, 24, 0.85), self._dated(2, 4, 0.70)])
         _, counts = qp.candidates("Apa perkembangan kasus KPK minggu ini?", filters, TODAY)
         assert counts["window"] is None
-        assert qp.faiss_ds.search_l2.call_count == 1
+        assert qp.faiss_ds.search_l2.call_count == 2    # one pass: as typed + KPK spelled out (SYS-207)
 
     def test_below_floor_week_hits_do_not_make_a_full_week(self):
         """QA mutant qa1012b_window_leads_below_floor: four of five this-week hits are below the
@@ -583,7 +583,7 @@ class TestWeekWindowSubjectGate:
         qp = _qp(semantic=[loud] + week, subject=_off_subject(6))
         hits = qp.retrieve("Bagaimana kinerja IHSG pekan ini?", Filters(), TODAY)
         assert [h["sitemap_id"] for h in hits] == [1, 2, 3, 4, 5]
-        assert qp.faiss_ds.search_l2.call_count == 1      # a full week needs no second retrieval
+        assert qp.faiss_ds.search_l2.call_count == 2      # a full week needs no second retrieval pass (IHSG is spelled out: as typed + expanded)
 
     def test_without_a_keyword_query_the_floor_decides(self):
         qp = _qp(semantic=[self._dated(1, 2, 0.70), self._dated(2, 20, 0.90)],
