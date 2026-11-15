@@ -566,7 +566,8 @@ M = [
   '                     COALESCE(a.topic = ANY(:finance_topics), FALSE) DESC,\n', ''),
  # SYS-203 (#457, ADR-033): the arc repair removes only, never for a fact refusal, never a qualifier.
  ('sys203_no_repair', 'newscrawler/core/story_arc.py',
-  '        return repair(outcome.answers, outcome.refusals, texts, timeline, digest_date)\n', '        return None\n'),
+  '        return repair(outcome.answers, outcome.refusals, texts, timeline, digest_date,\n'
+  '                      previous[1] if previous else "")\n', '        return None\n'),
  ('sys203_fact_refusals_repaired', 'newscrawler/core/story_arc.py', 'REPAIRABLE = ("length", "style", "json")',
   'REPAIRABLE = ("length", "style", "json", "number", "date", "sebab", "subject", "alur")'),
  ('sys203_qualifier_dropped', 'newscrawler/core/story_arc.py', '        if len(parts) <= 1 or _qualifies(parts[-1]):',
@@ -577,7 +578,7 @@ M = [
  ('sys203_first_answer_first', 'newscrawler/core/story_arc.py', 'reversed(list(zip(answers, refusals)))',
   'list(zip(answers, refusals))'),
  ('sys203_strict_recheck', 'newscrawler/core/story_arc.py',
-  'shown_texts, timeline, digest_date, lenient=True)', 'shown_texts, timeline, digest_date, lenient=False)'),
+  'shown_texts, timeline, digest_date, lenient=True,', 'shown_texts, timeline, digest_date, lenient=False,'),
  ('sys203_both_lists_keep_terkait', 'newscrawler/core/story_arc.py',
   '    terkait = [i for i in terkait if i not in tidak]\n', '    tidak = [i for i in tidak if i not in terkait]\n'),
  ('sys203_agenda_never_dropped', 'newscrawler/core/story_arc.py', '            trimmed = ""\n', '            pass\n'),

@@ -54,3 +54,27 @@ def test_ac3_the_stories_of_the_row_carry_their_latar(monkeypatch):
     gen, plan = _gen(monkeypatch, s, past=[])
     stories = gen.build_edition(plan, arcs=True).stats()["stories"]
     assert stories and all(st.get("latar") == "Kebijakan ini penting bagi pelaku usaha kecil." for st in stories)
+
+
+# B1 (#475): QA's reproduction
+REPAIR_LATAR = "Kebijakan ini penting bagi pelaku usaha kecil dalam menentukan akses pembiayaan usaha."
+REPAIR_PAST = [{"day": date(2026, 9, 28), "stories": [
+    {"judul": "Aturan kredit usaha", "terkait_ids": [901], "alur_ids": [], "latar": REPAIR_LATAR, "arc": True}]}]
+REPAIR_TAIL = "Pelaku usaha kecil menunggu keputusan " + " ".join(f"biaya{k}" for k in range(80)) + "."
+
+
+def _repair_edition(monkeypatch, latar):
+    s = FakeNewsroom(arc=[lambda p: arc_answer(p, latar=latar)] * 8)
+    gen, plan, _ = _plan(monkeypatch, s, hits=[(901, 20260920, 0.80)], rows={901: ROW})
+    gen.ds.get_recent_editions.return_value = REPAIR_PAST
+    return gen.build_edition(plan, arcs=True)
+
+
+def test_ac2_the_repeat_alone_is_refused_control(monkeypatch):
+    e = _repair_edition(monkeypatch, REPAIR_LATAR)
+    assert e.arcs["built"] == 0 and e.arcs["refusals"]["repeat"] >= 2
+
+
+def test_ac2_a_repeat_behind_a_too_long_latar_is_not_repaired_into_an_arc(monkeypatch):
+    e = _repair_edition(monkeypatch, REPAIR_LATAR + " " + REPAIR_TAIL)
+    assert e.arcs["built"] == 0, e.arcs

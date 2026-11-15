@@ -688,7 +688,7 @@ def _repaired(data: dict, n: int, m: int) -> Optional[dict]:
 
 
 def repair(answers: Sequence[str], refusals: Sequence[Rejected], shown_texts: Sequence[str],
-           timeline: Sequence[TimelineItem], digest_date: date) -> Optional[StoryArc]:
+           timeline: Sequence[TimelineItem], digest_date: date, previous_latar: str = "") -> Optional[StoryArc]:
     """SYS-203 (#457, ADR-033): the first refused answer, last first, that `_repaired` makes pass every check of
     `parse` (lenient, as the retry); None when none does. Only a REPAIRABLE refusal of an answer that is a JSON
     object is tried: a fact refusal (number, date, sebab, subject, alur) never is. No model call."""
@@ -702,7 +702,8 @@ def repair(answers: Sequence[str], refusals: Sequence[Rejected], shown_texts: Se
         if data is None:
             continue
         try:
-            arc = parse(json.dumps(data, ensure_ascii=False), shown_texts, timeline, digest_date, lenient=True)
+            arc = parse(json.dumps(data, ensure_ascii=False), shown_texts, timeline, digest_date, lenient=True,
+                        previous_latar=previous_latar)  # SYS-151: a repaired repeat is still a repeat
         except Rejected as r:
             logger.info(f"Arc repair of a {refusal.reason} refusal refused ({r})")
             continue
@@ -731,5 +732,6 @@ def write_arc(summarizer, shown: Sequence[dict], timeline: Sequence[TimelineItem
         raise
     rejections.extend(outcome.reasons)
     if outcome.value is None:
-        return repair(outcome.answers, outcome.refusals, texts, timeline, digest_date)
+        return repair(outcome.answers, outcome.refusals, texts, timeline, digest_date,
+                      previous[1] if previous else "")
     return outcome.value
