@@ -309,3 +309,7 @@ Indexes run on: today's articles are 0..n-1, the timeline n..n+m-1, so `terkait`
 - AC2: at most 3 of 24 Sekilas lines repeat the previous edition's.
 - AC3: a story with a genuinely new number is not hidden (SYS-86's false-hide risk).
 - Out of scope: the arcs path, SYS-151.
+
+## 2026-11-15 (night): owner decision, QA reads the live arc editions
+- **QA reads every live arc edition** in the 2 weeks after `NEWSLETTER_ARCS=1`. The owner does not. QA files each miss as a defect and reports the live-miss count for the SYS-196 trigger.
+- Still open: whether any single confirmed false fact sends the flag back to 0 (PM recommends yes, per the 2026-11-10 "no false fact" aim).

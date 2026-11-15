@@ -1,5 +1,9 @@
 # Current Handoff
 
+## From: PM (2026-11-15, late night) -> To: QA
+**Read first:** the 2026-11-15 (night) section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- Owner: QA reads every live arc edition for 2 weeks after the flag is on, files each miss, and reports the count (SYS-196 trigger).
+
 ## From: PM (2026-11-15, night) -> To: QA
 **Read first:** the 2026-11-15 (later) section of `.10x/decisions/product-manager/rag-search-redesign.md`.
 - SYS-207 (#471) AC4 is reworded by the owner (loses at most one on-topic card; the BI question improves). Re-check B1 (#473) against it at d3afb1c; no dev work.
