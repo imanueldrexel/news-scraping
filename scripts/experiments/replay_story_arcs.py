@@ -289,6 +289,9 @@ def main(argv=None) -> int:
     generator = build_newsletter_service(summarizer=meter).generator
     rng = random.Random(args.seed)
     key, metrics, rows, previous = {}, {"dates": {}}, [], None
+    past, previous_base = [], None      # SYS-151: the memory chain's editions, newest first (the DB holds none for a replay)
+    memory = {"on": False}
+    generator.ds.get_recent_editions = lambda before, days: list(past) if memory["on"] else []
     old_key = run_key(args.compare) if args.compare else None
     compare_key, all_backs = {}, []
     for day in days:
@@ -299,7 +302,10 @@ def main(argv=None) -> int:
             continue
         after_plan = meter.snapshot()
         today = generator.build_edition(plan, arcs=False)
+        base = generator.build_edition(plan, arcs=True)      # SYS-151: the same arcs without memory
+        memory["on"] = True
         arcs = generator.build_edition(plan, arcs=True)
+        memory["on"] = False
         end = meter.snapshot()
         labels = ["X", "Y"]
         rng.shuffle(labels)
@@ -323,18 +329,24 @@ def main(argv=None) -> int:
                 f.write(markdown)
             render_edition_pdf(path)
         current = arcs_with_terkait(arcs)
+        current_base = arcs_with_terkait(base)
+        past.insert(0, {"day": day, "stories": list(arcs.stories or [])})
         d_in, d_out = end[1] - start[1], end[2] - start[2]
         metrics["dates"][day.isoformat()] = {
             "today": edition_metrics(plan, today, replay), "arcs": edition_metrics(plan, arcs, replay),
             "calls": {"summaries": after_plan[0] - start[0], "editions": end[0] - after_plan[0]},
             "tokens": {"input": d_in, "output": d_out}, "cost_usd_peak": round(cost_usd(d_in, d_out, True), 4),
             "phone_pdf_pages": pages, "pdf_checks": checks, "style": style_metrics(backs),
-            "repetition_vs_previous_day": repetition(current, previous) if previous is not None else None}
-        previous = current
+            "repetition_vs_previous_day": repetition(current, previous) if previous is not None else None,
+            "baseline": edition_metrics(plan, base, replay),
+            "repetition_baseline": repetition(current_base, previous_base) if previous_base is not None else None}
+        previous, previous_base = current, current_base
         logger.info(f"{day}: today {today.words} words / {today.utama} top; arcs {arcs.words} words / "
                     f"{arcs.utama} top, {arcs.arcs}")
     reps = [m["repetition_vs_previous_day"] for m in metrics["dates"].values() if m["repetition_vs_previous_day"]]
     total_sentences = sum(r["sentences"] for r in reps)
+    base_reps = [m["repetition_baseline"] for m in metrics["dates"].values() if m["repetition_baseline"]]
+    base_sentences = sum(r["sentences"] for r in base_reps)
     metrics["total"] = {
         "cost_usd_peak": round(sum(m["cost_usd_peak"] for m in metrics["dates"].values()), 4),
         "arcs_built": sum(m["arcs"]["arcs"]["built"] for m in metrics["dates"].values()),
@@ -342,6 +354,10 @@ def main(argv=None) -> int:
         "arcs_repaired": sum(m["arcs"]["arcs"].get("repaired", 0) for m in metrics["dates"].values()),   # SYS-203
         "max_words_arcs": max((m["arcs"]["words"] for m in metrics["dates"].values()), default=None),
         "repetition_share": round(sum(r["repeated"] for r in reps) / total_sentences, 3) if total_sentences else None,
+        "repetition_share_baseline": (round(sum(r["repeated"] for r in base_reps) / base_sentences, 3)
+                                      if base_sentences else None),
+        "refusals_baseline": sum(sum(m["baseline"]["arcs"]["refusals"].values()) for m in metrics["dates"].values()),
+        "refusals_memory": sum(sum(m["arcs"]["arcs"]["refusals"].values()) for m in metrics["dates"].values()),
         "handcheck_rows": len(rows), "style": style_metrics(all_backs),
         "style_refusals": sum(m["arcs"]["arcs"]["refusals"].get("style", 0) for m in metrics["dates"].values())}
     if compare_key:

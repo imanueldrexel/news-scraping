@@ -3768,3 +3768,10 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Result:** 2,430 stated ends without the filter, 0 dropped by it.
 - **Conclusion / do not repeat:** The negation filter moves no end point the digests print. It is a guard against the two inverse probes only.
 - **Links:** #455, SYS-201
+
+### 2026-11-16 — SYS-151 AC4: story-memory replay on 2026-10-08..10-12
+- **Question / hypothesis:** with memory (EDISI SEBELUMNYA + the `repeat` guard) is the repetition share <= 30%, with no more gate refusals than the same replay without memory?
+- **Method:** `scripts/experiments/replay_story_arcs.py --out-dir digests/preview/arcs-sys151 --seed 1`. The script now builds a third edition per day (arcs without memory) and feeds the memory chain's previous editions in through `ds.get_recent_editions` (the DB holds no latar for these dates). Cost $0.6853 at the peak price.
+- **Result:** repetition share null for both chains: 0 comparable latar sentences on every day (no story continued yesterday's by the metric's definition). Refusals: 18 with memory vs 28 without; `repeat` refusals 0; arcs built 16/fallback 4 with memory. Whether `match_previous` matched on any day is not logged.
+- **Conclusion / do not repeat:** this window cannot show repetition share either way: it holds no consecutive-day story by the metric. No evidence of harm (fewer refusals). AC4's 30% line needs a window with returning stories (e.g. IHSG/rupiah days); log `match_previous` hits before another paid run.
+- **Links:** #341, SYS-151
