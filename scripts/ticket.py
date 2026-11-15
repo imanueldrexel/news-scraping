@@ -40,7 +40,7 @@ AC_RE = re.compile(
     r"^\s*(?:[-*]\s+)?(?:\[[ xX]\]\s*)?\**AC(\d+)\**\s*(\[[^\]]+\])?\s*\**\s*:\**\s*(.+?)\s*$"
 )
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*?)\s*$")
-FIELD_RE = re.compile(r"^[-*]\s+\*\*([^*:]+):?\*\*:?\s*(.*)$")
+FIELD_RE = re.compile(r"^(?:[-*]\s+\*\*|\*\*(?=Done when))([^*:]+):?\*\*:?\s*(.*)$")
 CLOSING_RE = re.compile(
     r"\b(close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+(?:[\w.-]+/[\w.-]+)?#\d+", re.IGNORECASE
 )
