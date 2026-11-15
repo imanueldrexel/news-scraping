@@ -1,5 +1,5 @@
 # DBT-86 (#469) -- No test guards the fallback's per-section cap in newsletter_edition._pick (SYS-83 mutant survives)
-Status: in-qa
+Status: qa-passed
 Round: 1 / 3
 Red commit: b9cb711
 Contract frozen: 2026-11-15
@@ -23,3 +23,9 @@ Contract frozen: 2026-11-15
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-11-15 round 1: test-only. The guard passes on correct code (cannot be red); AC2 shown by the `< 99` mutant failing it (4 == 2).
+
+## QA log
+- 2026-11-15 round 1 (HEAD d056f86, red b9cb711): Verify 1 passed; tests/unit 4446 passed, 5 skipped (integration not run, no DB code). Tamper diff b9cb711..HEAD on test_dbt86_acceptance.py: empty. No newscrawler/ change since the red commit (Out of scope held).
+- AC1: test asserts the Pasar-heavy fallback picks exactly max_per_section (2) from one section; passes at HEAD.
+- AC2: mutants at _pick in a tree copy: `< 99`, `<= max_per_section`, `< 1`, cap removed: all KILLED by the new test. Under `< 99` the 70 pre-existing newsletter_edition tests still pass, so the gap was real and only the new test closes it.
+- NIT: the test imports helpers (_Editor, _sections, D) from test_newsletter_edition.py, so renaming them there breaks it.
