@@ -24,7 +24,7 @@ from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 from newscrawler.core import newsletter_copy as copy
-from newscrawler.core import story_words
+from newscrawler.core import causal_check, story_words
 
 ANCHOR_MIN_JUDUL_WORDS = 2     # SYS-80: or a name; see off_subject
 
@@ -648,6 +648,7 @@ _COMPLETED = r"(?:di)?selesai(?:kan)?|rampung|tuntas|dituntaskan"
 _SHIFT = r"sejak|setelah|sesudah|sebelum|usai|pasca|paling|melewati|hingga|sampai"
 _COMPLETION_GAP = (rf"(?:\s+(?!(?:pada|{_SHIFT}|yang|dan|atau|tidak|tak|"
                    r"belum|bukan|batal|gagal)\b)[^\W\d_]+){0,2}?")
+_COMPLETED_OPEN = re.compile(r"selesai", re.IGNORECASE)
 _COMPLETED_THEN_TIME = re.compile(rf"(?<!\w)(?:{_COMPLETED})\b{_COMPLETION_GAP}(?:\s+pada)?\s+\(?{_END_TIME}",
                                   re.IGNORECASE)
 _TIME_THEN_COMPLETED = re.compile(rf"(?<![\w/]){_END_TIME}{_COMPLETION_GAP}\s+(?:{_COMPLETED})\b", re.IGNORECASE)
@@ -655,8 +656,16 @@ _NOT_DONE = re.compile(r"\b(?:tidak|tak|belum|bukan|batal|gagal)\s*$", re.IGNORE
 # QA 2026-11-11 (#459): a shift word before a time-first completion puts the act before or after that time, as in the
 # gap: "dimulai setelah (musim hujan) Desember 2026 selesai" completes nothing in December.
 _SHIFTED = re.compile(rf"\b(?:{_SHIFT})(?:\s+[^\W\d_]+){{0,2}}\s*$", re.IGNORECASE)
+# SYS-206 (#464): a source that only expects a completion ("diperkirakan selesai pada Desember 2026", a hedge up to two
+# words before it) backs a prose completion that keeps the hedge, never one that states it as done.
+_HEDGED = re.compile(rf"(?:{causal_check._HEDGE.pattern})(?:\s+[^\W\d_]+){{0,2}}\s*$",
+                     re.IGNORECASE)
 # SYS-186 send-back: "berlaku per November 2026" is a START ("from November"); "Defisit APBN per 30 September" ends.
 _STARTS_PER = re.compile(r"\b(?:berlaku|mulai|efektif)\s*$", re.IGNORECASE)
+
+
+def _hedged(before: str) -> bool:
+    return bool(_HEDGED.search(before))
 
 
 def _end_key(m) -> frozenset:
@@ -715,13 +724,15 @@ def _subject_roots(text: str) -> Set[str]:
     return {story_words.root(w) for w in story_words.content_words(text)}
 
 
-def _stated_ends(source: str) -> List[Tuple[frozenset, Set[str], bool]]:
-    """(key, the roots of its sentence, whether it is a deadline) of every end time `source` states, never a
-    "berlaku per" start."""
+def _stated_ends(source: str) -> List[Tuple[frozenset, Set[str], bool, bool]]:
+    """(key, the roots of its sentence, whether it is a deadline, whether it is a hedged completion) of every end
+    time `source` states, never a "berlaku per" start."""
     out = []
     for sentence in _sentences(source or ""):
         roots = _subject_roots(sentence)
-        out += [(_end_key(m), roots, bool(m.group("deadline"))) for m in _ends(_STATED_END, sentence)
+        out += [(_end_key(m), roots, bool(m.group("deadline")),
+                 bool(m.group("close") or _COMPLETED_OPEN.match(m.group("open") or "")) and _hedged(sentence[:m.start()]))
+                for m in _ends(_STATED_END, sentence)
                 if not ((m.group("open") or "").lower() == "per" and _STARTS_PER.search(sentence[:m.start()]))]
     return out
 
@@ -730,15 +741,15 @@ def _shares(subject: Set[str], roots: Set[str]) -> bool:
     return not subject or any(story_words.meets(r, roots) for r in subject)
 
 
-def _stated_completions(source: str) -> List[Tuple[frozenset, Set[str]]]:
-    """(key, the roots of its sentence) of every completion time `source` states (#454), never a negated one, nor a
-    time-first one a shift word puts before or after the act (#459)."""
+def _stated_completions(source: str) -> List[Tuple[frozenset, Set[str], bool]]:
+    """(key, the roots of its sentence, whether it is hedged) of every completion time `source` states (#454), never
+    a negated one, nor a time-first one a shift word puts before or after the act (#459)."""
     out = []
     for sentence in _sentences(source or ""):
         roots = _subject_roots(sentence)
-        out += [(_end_key(m), roots) for m in _COMPLETED_THEN_TIME.finditer(sentence)
+        out += [(_end_key(m), roots, _hedged(sentence[:m.start()])) for m in _COMPLETED_THEN_TIME.finditer(sentence)
                 if not _NOT_DONE.search(sentence[:m.start()])]
-        out += [(_end_key(m), roots) for m in _TIME_THEN_COMPLETED.finditer(sentence)
+        out += [(_end_key(m), roots, _hedged(sentence[:m.start()])) for m in _TIME_THEN_COMPLETED.finditer(sentence)
                 if not (_NOT_DONE.search(sentence[:m.start()]) or _SHIFTED.search(sentence[:m.start()]))]
     return out
 
@@ -765,11 +776,14 @@ def unbacked_end_times(text: str, source: str) -> List[str]:
             subject = _subject_roots(re.split(r"[,;:]", sentence[:m.start()])[-1])
             if not subject:
                 subject = _subject_roots(re.split(r"[,;:]", sentence[m.end():].lstrip(" ,;:"))[0])
-            if any(key <= s and (deadline or not due) and _shares(subject, roots) for s, roots, due in stated):
+            keeps_hedge = _hedged(sentence[:m.start()])
+            if any(key <= s and (deadline or not due) and _shares(subject, roots) and (keeps_hedge or not hedged)
+                   for s, roots, due, hedged in stated):
                 continue
             if m.group("close"):
                 completed = _stated_completions(source) if completed is None else completed
-                if any(key <= s and _shares(subject, roots) for s, roots in completed):
+                if any(key <= s and _shares(subject, roots) and (keeps_hedge or not hedged)
+                       for s, roots, hedged in completed):
                     continue
             out.append(m.group(0))
     return out
