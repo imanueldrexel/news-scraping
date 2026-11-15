@@ -580,7 +580,7 @@ def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[
 
 REPAIRABLE = ("length", "style", "json")     # SYS-203: the refusals that are not about facts
 # A sentence that may qualify what came before it: dropping it could leave an earlier claim stronger than the source.
-_CONTRAST = re.compile(r"\b(?:namun|tetapi|tapi|meski|meskipun|walau|walaupun|padahal|sementara)\b", re.IGNORECASE)
+_CONTRAST = re.compile(r"\b(?:namun|tetapi|tapi|meski|meskipun|walau|walaupun|padahal|sementara|kendati|kendatipun|sebaliknya|hanya saja|biarpun)\b", re.IGNORECASE)
 
 
 def _qualifies(sentence: str) -> bool:
