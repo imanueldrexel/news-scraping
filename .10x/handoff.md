@@ -3,6 +3,7 @@
 ## From: PM (2026-11-15, late night) -> To: QA
 **Read first:** the 2026-11-15 (night) section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
 - Owner: QA reads every live arc edition for 2 weeks after the flag is on, files each miss, and reports the count (SYS-196 trigger).
+- Owner rule: one confirmed false fact in a live arc edition sets `NEWSLETTER_ARCS=0`; dev fixes the cause, QA clears it to go back on.
 
 ## From: PM (2026-11-15, night) -> To: QA
 **Read first:** the 2026-11-15 (later) section of `.10x/decisions/product-manager/rag-search-redesign.md`.
