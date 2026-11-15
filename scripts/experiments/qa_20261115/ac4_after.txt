@@ -1,0 +1,214 @@
+C:\Users\bdrex\Documents\Personal\news-scraping 2\newscrawler\infrastructure\datasource\dataflow\write\faiss\chunk_faiss_data_source.py:30: LangChainDeprecationWarning: The class `HuggingFaceEmbeddings` was deprecated in LangChain 0.2.2 and will be removed in 1.0. An updated version of the class exists in the :class:`~langchain-huggingface package and should be used instead. To use it run `pip install -U :class:`~langchain-huggingface` and import as `from :class:`~langchain_huggingface import HuggingFaceEmbeddings``.
+  self.embedding_model = HuggingFaceEmbeddings(
+Could not read today's web:deepseek-v4-flash spend; answering anyway: AttributeError: 'NoneType' object has no attribute 'get_today_api_usage'
+Could not count the web:deepseek-v4-flash call in api_usage_log: AttributeError: 'NoneType' object has no attribute 'increment_api_call_count'
+Could not read today's web:deepseek-v4-flash spend; answering anyway: AttributeError: 'NoneType' object has no attribute 'get_today_api_usage'
+Could not count the web:deepseek-v4-flash call in api_usage_log: AttributeError: 'NoneType' object has no attribute 'increment_api_call_count'
+
+== Kenapa rupiah melemah pekan ini?  semantic=200 fts=20 articles=35 recent=3d cards=5 keyword-only cards=0 keyword-only over floor=9 best keyword-only rank=21 fragment cards=0 card dates(mmdd)=1113,1112,1113,1111,1113
+  1 final=0.803 sem=0.639 kw=1.00 sem  pass w= 44 20261113 TRIBUN       Rupiah Pekan Depan Diprediksi Bergerak di Kisaran Rp 18.100-Rp 18.250
+  2 final=0.790 sem=0.650 kw=1.00 sem  pass w= 80 20261112 SUARA        Dolar AS Menggila, Rupiah Babak Belur hingga Tembus Rp18.239
+  3 final=0.779 sem=0.598 kw=1.00 sem  pass w= 73 20261113 WARTAEKONOMI Rupiah Tembus Level Terendah Usai Gibran Mundur, Ini Kata Wamenko Pere
+  4 final=0.778 sem=0.654 kw=1.00 sem  pass w= 46 20261111 KOMPAS       Rupiah Anjlok ke Rp 18.149 per dollar AS, Ini Penyebabnya
+  5 final=0.777 sem=0.595 kw=1.00 sem  pass w= 48 20261113 BERITASATU   Kurs Rupiah Hari Ini Melemah 4 Poin ke Rp 18.243 Per Dolar AS
+
+== Bagaimana kinerja IHSG pekan ini?  semantic=200 fts=20 articles=42 recent=3d cards=5 keyword-only cards=3 keyword-only over floor=11 best keyword-only rank=3 fragment cards=0 card dates(mmdd)=1114,1113,1113,1113,1114
+  1 final=0.935 sem=0.809 kw=1.00 both pass w= 80 20261114 KUMPARAN     IHSG Sepekan Naik 5,82%, Kapitalisasi Pasar Jadi Rp 9.047 Triliuh
+  2 final=0.885 sem=0.776 kw=1.00 both pass w= 80 20261113 KUMPARAN     IHSG Sesi I Melesat 1,15% ke 5.311, Ini Lima Saham Paling Moncer
+  3 final=0.853 sem=0.721 kw=1.00 kw   pass w= 45 20261113 TRIBUN       MSCI Soroti Transparansi Pasar Modal RI, Pengamat Minta OJK dan BEI Pe
+  4 final=0.850 sem=0.717 kw=1.00 kw   pass w= 80 20261113 KONTAN       Pasar Saham Tetap Hijau Meski Ada Rebalancing MSCI, Apakah Kenaikan IH
+  5 final=0.839 sem=0.648 kw=1.00 kw   pass w= 54 20261114 IDXCHANNEL   IHSG Naik 5,82 Persen ke 5.344 Pekan Ini, Sejalan dengan Kebijakan Bar
+
+== Apa kata OJK soal kredit perbankan?  semantic=100 fts=20 articles=108 recent=None cards=5 keyword-only cards=1 keyword-only over floor=17 best keyword-only rank=5 fragment cards=0 card dates(mmdd)=1110,1019,1020,1006,1105
+  1 final=0.810 sem=0.696 kw=1.00 sem  pass w= 80 20261110 CNBC         OJK Wanti-Wanti Bank, Tak Asal Gandeng Fintech Pinjol
+  2 final=0.794 sem=0.720 kw=1.00 sem  pass w= 64 20261019 LIPUTAN6     Antisipasi BI Rate Naik, OJK Tegaskan Suku Bunga Kredit Tak Serta-Mert
+  3 final=0.773 sem=0.683 kw=1.00 sem  pass w= 80 20261020 KONTAN       Bunga Simpanan Berpotensi Naik, Begini Sikap BCA
+  4 final=0.765 sem=0.704 kw=1.00 sem  pass w= 44 20261006 KOMPAS       OJK Akui Alat Likuid Sejumlah Bank Melandai di Tengah Laju Kredit
+  5 final=0.759 sem=0.623 kw=1.00 kw   pass w= 80 20261105 CNBC         Kredit Bank Tembus 13%, Ini Sektor Paling Ngebut
+
+== Apa isi RUU Ketenagakerjaan yang baru disahkan?  semantic=100 fts=20 articles=107 recent=None cards=5 keyword-only cards=2 keyword-only over floor=15 best keyword-only rank=3 fragment cards=0 card dates(mmdd)=1007,1007,1007,1007,1007
+  1 final=0.744 sem=0.667 kw=1.00 both pass w= 48 20261007 LIPUTAN6     Terima UU Pelindungan Ketenagakerjaan, Buruh Sorot 3 Pasal
+  2 final=0.742 sem=0.663 kw=1.00 both pass w= 71 20261007 CNN          UU Ketenagakerjaan Baru Perketat PHK, Buruh Tetap Digaji saat Sengketa
+  3 final=0.725 sem=0.635 kw=1.00 kw   pass w= 80 20261007 KUMPARAN     Isi UU Pelindungan Ketenagakerjaan yang Baru Disahkan, Ada soal Pesang
+  4 final=0.720 sem=0.626 kw=1.00 kw   pass w= 80 20261007 CNN          KSPI: Ojol-Kreator Konten Masuk Definisi Pekerja di UU Ketenagakerjaan
+  5 final=0.695 sem=0.715 kw=0.74 sem  pass w= 40 20261007 DETIK        8 Poin Krusial UU Pelindungan Ketenagakerjaan yang Baru Disahkan
+
+== Bagaimana harga minyak dunia terbaru?  semantic=100 fts=20 articles=111 recent=7d cards=5 keyword-only cards=2 keyword-only over floor=13 best keyword-only rank=1 fragment cards=0 card dates(mmdd)=1114,1113,1113,1114,1109
+  1 final=0.845 sem=0.763 kw=1.00 kw   pass w= 41 20261114 KOMPAS       Pasokan Minyak Global Meningkat, tetapi Pasokan Solar Masih Seret
+  2 final=0.844 sem=0.776 kw=1.00 sem  pass w= 80 20261113 CNBC         Wow! Harga Asli BBM Pertalite Rp18.000/Liter, Solar Tembus Rp20.000
+  3 final=0.842 sem=0.774 kw=1.00 sem  pass w= 80 20261113 CNBC         Lebih Tinggi dari Rp6.800/Liter! Menkeu Ungkap Harga Asli BBM Solar
+  4 final=0.836 sem=0.748 kw=1.00 kw   pass w= 80 20261114 KONTAN       Ekspansi Minyak Kedelai AS-Brasil Ancam Daya Saing Sawit Indonesia
+  5 final=0.829 sem=0.793 kw=1.00 sem  pass w= 80 20261109 KONTAN       Trump Redam Ancaman Serangan ke Iran, Minyak Brent Turun ke US$ 96,67 
+
+== Apa perkembangan kasus korupsi yang ditangani KPK minggu ini?  semantic=200 fts=20 articles=24 recent=3d cards=5 keyword-only cards=3 keyword-only over floor=16 best keyword-only rank=1 fragment cards=0 card dates(mmdd)=1112,1112,1111,1113,1111
+  1 final=0.771 sem=0.706 kw=0.83 kw   pass w= 66 20261112 BERITASATU   KPK Ungkap Respons Panglima TNI Soal Dugaan Korupsi BNPB
+  2 final=0.729 sem=0.764 kw=0.57 both pass w= 47 20261112 JPNN         Formappi Dukung MAKI dan ARUKKI Ajukan Praperadilan Kasus CSR BI-OJK k
+  3 final=0.727 sem=0.785 kw=0.57 sem  pass w= 46 20261111 TRIBUN       KPK Dalami Modal Politik Anom Widiyantoro Lewat Pemeriksaan Pj Bupati 
+  4 final=0.720 sem=0.716 kw=0.57 kw   pass w= 80 20261113 PIKIRANRAKYA KPK Sebut Puspom TNI Sudah Periksa Prajurit Aktif Terkait Kasus Korups
+  5 final=0.717 sem=0.715 kw=0.68 kw   pass w= 80 20261111 MEDIAINDONES Polda Metro Jaya Bantah Kabar Penangkapan Firli Bahuri
+
+== Di mana terjadi banjir atau longsor dalam sepekan terakhir?  semantic=200 fts=20 articles=41 recent=3d cards=5 keyword-only cards=1 keyword-only over floor=16 best keyword-only rank=3 fragment cards=0 card dates(mmdd)=1113,1113,1113,1114,1111
+  1 final=0.826 sem=0.677 kw=1.00 both pass w= 69 20261113 KOMPAS       Banjir Bandang dan Longsor Terjang Dua Desa di Telaga Biru Gorontalo
+  2 final=0.816 sem=0.660 kw=1.00 both pass w= 80 20261113 CNN          Banjir-Longsor di Dua Desa Gorontalo, Satu Warga Tersengat Listrik
+  3 final=0.795 sem=0.624 kw=1.00 kw   pass w= 47 20261113 DETIK        BPBD Petakan Daerah Rawan Longsor dan Banjir di Buleleng, Ini Lokasiny
+  4 final=0.737 sem=0.697 kw=0.56 sem  pass w= 69 20261114 DETIK        BPBD Palangka Raya Bersiap Siaga Banjir, Drainase Mulai Dibersihkan
+  5 final=0.717 sem=0.653 kw=0.80 sem  pass w= 55 20261111 DETIK        Wilayah Rawan Bencana di Ponorogo Mulai Dipetakan Jelang Musim Hujan
+
+== Apa keputusan Bank Indonesia soal suku bunga terbaru?  semantic=100 fts=20 articles=114 recent=7d cards=5 keyword-only cards=0 keyword-only over floor=18 best keyword-only rank=17 fragment cards=0 card dates(mmdd)=1021,1021,1021,1021,1024
+  1 final=0.756 sem=0.724 kw=1.00 sem  pass w= 80 20261021 SUARA        Bunga KPR ke Depan Tak Naik, Alasan BI Tahan BI-Rate 5,75%
+  2 final=0.753 sem=0.719 kw=1.00 sem  pass w= 80 20261021 CNBC         Akhiri Perdagangan IHSG Parkir Naik 0,9%
+  3 final=0.749 sem=0.711 kw=1.00 sem  pass w= 80 20261021 CNBC         IHSG Anjlok 1%, Ini Penyebabnya
+  4 final=0.746 sem=0.707 kw=1.00 sem  pass w= 80 20261021 KONTAN       Soal Potensi Kenaikan Suku Bunga, BI Fokus Jaga Stabilitas
+  5 final=0.743 sem=0.698 kw=1.00 sem  pass w= 80 20261024 CNBC         Nasib Mata Uang Asia Sepekan: Rupiah Keok, Peso Filipina Lebih Parah
+
+== Bagaimana perkembangan konflik Iran terbaru?  semantic=100 fts=20 articles=112 recent=7d cards=5 keyword-only cards=0 keyword-only over floor=17 best keyword-only rank=6 fragment cards=0 card dates(mmdd)=1103,1103,1003,1008,1020
+  1 final=0.811 sem=0.790 kw=1.00 sem  pass w= 80 20261103 CNBC         Breaking News! Ledakan Besar Guncang Pulau Qeshm Iran di Selat Hormuz
+  2 final=0.810 sem=0.789 kw=1.00 sem  pass w= 80 20261103 ANTARANEWS   IHSG variatif di tengah pasar cermati sentimen global dan domestik
+  3 final=0.806 sem=0.820 kw=1.00 sem  pass w= 80 20261003 VIVA         AS dan Iran Kembali Memanas, Konflik Kini Tak Lagi Sekadar Perang Terb
+  4 final=0.803 sem=0.812 kw=1.00 sem  pass w= 80 20261008 PIKIRANRAKYA AS Siapkan Opsi Baru Operasi Militer Besar terhadap Iran
+Could not read today's web:deepseek-v4-flash spend; answering anyway: AttributeError: 'NoneType' object has no attribute 'get_today_api_usage'
+Could not count the web:deepseek-v4-flash call in api_usage_log: AttributeError: 'NoneType' object has no attribute 'increment_api_call_count'
+Could not read today's web:deepseek-v4-flash spend; answering anyway: AttributeError: 'NoneType' object has no attribute 'get_today_api_usage'
+Could not count the web:deepseek-v4-flash call in api_usage_log: AttributeError: 'NoneType' object has no attribute 'increment_api_call_count'
+Could not read today's web:deepseek-v4-flash spend; answering anyway: AttributeError: 'NoneType' object has no attribute 'get_today_api_usage'
+Could not count the web:deepseek-v4-flash call in api_usage_log: AttributeError: 'NoneType' object has no attribute 'increment_api_call_count'
+Could not read today's web:deepseek-v4-flash spend; answering anyway: AttributeError: 'NoneType' object has no attribute 'get_today_api_usage'
+Could not count the web:deepseek-v4-flash call in api_usage_log: AttributeError: 'NoneType' object has no attribute 'increment_api_call_count'
+  5 final=0.792 sem=0.784 kw=1.00 sem  pass w= 42 20261020 KOMPAS       Menhan AS Diam-diam Temui Netanyahu di Israel, Bahas Perang Iran?
+
+== Apa keputusan Bank Indonesia soal BI-Rate?  semantic=100 fts=20 articles=110 recent=None cards=5 keyword-only cards=0 keyword-only over floor=12 best keyword-only rank=16 fragment cards=0 card dates(mmdd)=1025,1021,1021,1026,1021
+  1 final=0.854 sem=0.807 kw=1.00 sem  pass w= 80 20261025 KONTAN       CGS Sekuritas: Bunga Tetap, Penurunan GWM Bisa Tambah Likuiditas Rp 97
+  2 final=0.853 sem=0.815 kw=1.00 sem  pass w= 57 20261021 WARTAEKONOMI Bank Indonesia Pertahankan Suku Bunga Acuan di 5,75%
+  3 final=0.852 sem=0.812 kw=1.00 both pass w= 63 20261021 WARTAEKONOMI BI Rate Tetap 5,75%, IHSG Bangkit dan Saham Bank Nasional Ikut Menguat
+  4 final=0.844 sem=0.788 kw=1.00 both pass w= 80 20261026 KUMPARAN     BI Optimalkan Instrumen Non-Suku Bunga untuk Tarik Modal Asing-Jaga Ru
+  5 final=0.836 sem=0.786 kw=1.00 sem  pass w= 80 20261021 KONTAN       BI Tahan Suku Bunga 5,75%, Bagaimana Nasib Rupiah?
+
+== Apa itu Danantara?  semantic=100 fts=20 articles=115 recent=None cards=5 keyword-only cards=4 keyword-only over floor=19 best keyword-only rank=2 fragment cards=0 card dates(mmdd)=1008,1008,1008,1103,1022
+  1 final=0.635 sem=0.483 kw=1.00 sem  pass w= 54 20261008 TRIBUN       Batal Disetor ke APBN, Dony Oskaria: Deviden Danantara Akan Diinvestas
+  2 final=0.528 sem=0.303 kw=1.00 kw   pass w= 80 20261008 IDNTIMES     Dividen Danantara Tak Disetor ke Negara, Bakal Diputar untuk Investasi
+  3 final=0.505 sem=0.266 kw=1.00 kw   pass w= 64 20261008 EMITENNEWS   Siap Dana Investasi Dipastikan Tak Ada Dividen Danantara Untuk Apbn
+  4 final=0.499 sem=0.193 kw=1.00 kw   pass w= 80 20261103 KONTAN       Danantara Bakal Rilis Laporan Keuangan pada Bulan Ini
+  5 final=0.480 sem=0.191 kw=1.00 kw   pass w= 80 20261022 LIPUTAN6     Danantara Bidik 40 50 Dari Target Investasi Rp 541 Triliun New Asia Fo
+
+== qwerty asdf zxcv  semantic=100 fts=6 articles=90 recent=None cards=3 keyword-only cards=3 keyword-only over floor=3 best keyword-only rank=1 fragment cards=0 card dates(mmdd)=1016,1108,1014
+  1 final=0.556 sem=0.332 kw=1.00 kw   pass w= 80 20261016 KONTAN       Begini Strategi ACC Tingkatkan Kinerja Laba hingga Akhir 2026
+  2 final=0.547 sem=0.262 kw=1.00 kw   pass w= 80 20261108 KONTAN       ACC Sebut Faktor yang Pengaruhi Perkembangan Kinerja Multifinance hing
+  3 final=0.472 sem=0.196 kw=1.00 kw   pass w= 80 20261014 KONTAN       Astra Sedaya Finance Siapkan Dana Rp 788 Miliar untuk Bayar Obligasi J
+  4 final=0.345 sem=0.430 kw=0.00 sem  drop w= 43 20261106 KOMPAS       Polisi Ringkus Sindikat Pemalsu Nomor Rangka Hingga STNK di Indramayu,
+  5 final=0.328 sem=0.456 kw=0.00 sem  drop w= 30 20261014 MEDIAINDONES Merek Indonesia yang Pertama yang Luncurkan AI Mini Workstation Berbas
+
+== Berapa harga emas Antam hari ini?  semantic=100 fts=20 articles=112 recent=1d cards=5 keyword-only cards=4 keyword-only over floor=12 best keyword-only rank=2 fragment cards=0 card dates(mmdd)=1114,1114,1114,1114,1114
+  1 final=0.910 sem=0.767 kw=1.00 both pass w= 45 20261114 INVESTORID   Harga Emas Antam (ANTM), UBS, dan Galeri 24 di Pegadaian, Sabtu 14 Nov
+  2 final=0.881 sem=0.719 kw=1.00 kw   pass w= 80 20261114 TVONENEWS    Harga Emas Antam Hari Ini 14 November 2026 Naik Tipis Jadi Rp2.517.000
+  3 final=0.878 sem=0.713 kw=1.00 kw   pass w= 80 20261114 KONTAN       Harga Emas Antam Hari Ini 14 November 2026 Naik Rp8.000, Kembali ke Rp
+  4 final=0.867 sem=0.695 kw=1.00 kw   pass w= 80 20261114 IDNTIMES     Harga Emas Antam Naik Rp8 Ribu, Dibanderol Rp2,517 Juta per Gram
+  5 final=0.866 sem=0.694 kw=1.00 kw   pass w= 80 20261114 DETIK        Harga Emas Antam Akhirnya Naik, Jadi Segini Sekarang
+
+== Siapa Menteri Keuangan sekarang?  semantic=100 fts=20 articles=104 recent=1d cards=5 keyword-only cards=0 keyword-only over floor=20 best keyword-only rank=85 fragment cards=0 card dates(mmdd)=0916,0915,0916,1023,1001
+  1 final=0.790 sem=0.808 kw=1.00 sem  pass w= 57 20260916 TRIBUN       Hanura Soroti Kebijakan Pusat terhadap Daerah, Usung Slogan Baru sebag
+  2 final=0.778 sem=0.788 kw=1.00 sem  pass w= 80 20260915 CNBC         Suahasil Resmi Jadi Menkeu, Ada 6 Pekerjaan Berat Menanti
+  3 final=0.773 sem=0.779 kw=1.00 sem  pass w= 42 20260916 VIVA         Qodari: Suahasil Sangat Mengenal Seluk-beluk Kementerian Keuangan, Itu
+  4 final=0.772 sem=0.767 kw=1.00 sem  pass w= 45 20261023 DETIK        Suahasil Rombak Pejabat Kemenkeu, Siapa Saja yang Bergeser?
+  5 final=0.772 sem=0.776 kw=1.00 sem  pass w= 80 20261001 TIRTO        Dua Wamenkeu Baru Dilantik Prabowo, Bakal Fokus Kawal APBN 2026
+
+== ALONE     Berapa target pertumbuhannya tahun depan?  semantic=100 fts=20 articles=114 recent=None cards=5 keyword-only cards=0 keyword-only over floor=18 best keyword-only rank=6 fragment cards=0 card dates(mmdd)=1111,1020,1028,1026,0929
+  1 final=0.821 sem=0.710 kw=1.00 sem  pass w= 48 20261111 TRIBUN       Dibayangi Over Supply, Industri Semen Diprediksi Tumbuh 2-3 Persen di 
+  2 final=0.816 sem=0.756 kw=1.00 sem  pass w= 66 20261020 WARTAEKONOMI Evaluasi 2 Tahun Prabowo: Mengapa Target Pertumbuhan 8% Masih Jauh dar
+  3 final=0.805 sem=0.717 kw=1.00 both pass w= 80 20261028 TIRTO        BEI Patok Target Investor Aktif Bulanan 1,3 Juta pada 2027
+  4 final=0.791 sem=0.699 kw=1.00 sem  pass w= 80 20261026 KONTAN       Pertumbuhan DPK Perbankan Melambat, Bank Berebut Dana Murah di Kuartal
+  5 final=0.774 sem=0.735 kw=1.00 sem  pass w= 80 20260929 PIKIRANRAKYA Harga Minyak Dunia Tembus 125 Dolar AS, BI Bersiap Hadapi Potensi Bada
+
+== AFTER [Apa kata OJK soal kredit perbankan?] Berapa target pertumbuhannya tahun depan?  semantic=100 fts=20 articles=101 recent=None cards=5 keyword-only cards=1 keyword-only over floor=12 best keyword-only rank=3 fragment cards=0 card dates(mmdd)=1106,1012,1109,1105,1007
+  1 final=0.838 sem=0.817 kw=0.87 both pass w= 80 20261106 KONTAN       OJK: Kredit Bank Swasta Catat Kenaikan Tertinggi hingga September 2026
+  2 final=0.819 sem=0.844 kw=0.87 both pass w= 80 20261012 KONTAN       Kredit Bank Swasta Belum Merata, Sektor Industri Pengolahan Jadi Penop
+  3 final=0.814 sem=0.769 kw=0.87 kw   pass w= 66 20261109 MEDIAINDONES Penyaluran Kredit UMKM Melambat, Indef: Pelemahan Daya Beli Pemicu Uta
+  4 final=0.813 sem=0.861 kw=0.70 sem  pass w= 80 20261105 KUMPARAN     OJK Catat Kredit Perbankan Tumbuh 13,26 Persen per September 2026
+  5 final=0.813 sem=0.846 kw=0.87 both pass w= 80 20261007 KONTAN       Meneropong Peluang Pertumbuhan Kredit Bank Swasta pada Sisa Tahun 2026
+
+== ALONE     Apa dampaknya ke kredit perbankan?  semantic=100 fts=20 articles=102 recent=None cards=5 keyword-only cards=2 keyword-only over floor=17 best keyword-only rank=3 fragment cards=0 card dates(mmdd)=1022,1020,1106,0929,1023
+  1 final=0.828 sem=0.771 kw=1.00 both pass w= 58 20261022 KOMPAS       Genjot Kredit, BI Perpanjang DP Nol Persen Kendaraan dan LTV Properti 
+  2 final=0.804 sem=0.736 kw=1.00 sem  pass w= 80 20261020 KONTAN       Jamkrida Sumbar Siapkan Strategi Jaga Kinerja di Tengah Perlambatan Kr
+  3 final=0.792 sem=0.674 kw=1.00 kw   pass w= 80 20261106 IDNTIMES     Uang Primer Tumbuh 7 Persen pada Oktober 2026, Tembus Rp2.265,4 T
+  4 final=0.785 sem=0.753 kw=1.00 both pass w= 80 20260929 KONTAN       PMK 67/2026 Buka Ruang Tambahan Likuiditas bagi Perbankan
+  5 final=0.763 sem=0.660 kw=1.00 kw   pass w= 57 20261023 WARTAEKONOMI BI Pangkas GWM Jadi 7%, Likuiditas Bank Bisa Bertambah Rp90 Triliun
+
+== AFTER [Apa keputusan Bank Indonesia soal suku bunga terbaru?] Apa dampaknya ke kredit perbankan?  semantic=100 fts=20 articles=109 recent=7d cards=5 keyword-only cards=1 keyword-only over floor=16 best keyword-only rank=5 fragment cards=0 card dates(mmdd)=1019,1012,1020,1022,0531
+  1 final=0.761 sem=0.797 kw=0.87 both pass w= 64 20261019 LIPUTAN6     Antisipasi BI Rate Naik, OJK Tegaskan Suku Bunga Kredit Tak Serta-Mert
+  2 final=0.747 sem=0.779 kw=0.87 both pass w= 80 20261012 KONTAN       Allo Bank: Jatuh Tempo SRBI Berpotensi Tekan Bunga Deposito
+Could not read today's web:deepseek-v4-flash spend; answering anyway: AttributeError: 'NoneType' object has no attribute 'get_today_api_usage'
+Could not count the web:deepseek-v4-flash call in api_usage_log: AttributeError: 'NoneType' object has no attribute 'increment_api_call_count'
+  3 final=0.740 sem=0.760 kw=0.87 both pass w= 80 20261020 KONTAN       Bunga Simpanan Berpotensi Naik, Begini Sikap BCA
+  4 final=0.738 sem=0.755 kw=0.87 sem  pass w= 80 20261022 CNBC         Banyak Saham Diborong, IHSG Balik Arah Naik 1%
+  5 final=0.733 sem=0.715 kw=1.00 kw   pass w= 80 20260531 CNBC         BI Naikkan Suku Bunga, Bos Pengusaha Beri Pengakuan Mengejutkan
+
+== ALONE     Kalau harga buyback-nya berapa?  semantic=100 fts=20 articles=117 recent=None cards=5 keyword-only cards=5 keyword-only over floor=20 best keyword-only rank=1 fragment cards=0 card dates(mmdd)=1103,1112,1101,1031,1024
+  1 final=0.778 sem=0.659 kw=1.00 kw   pass w= 80 20261103 KONTAN       Harga Emas Antam (2/11) Naik, Simak Selisihnya dari Harga Buyback
+  2 final=0.774 sem=0.631 kw=1.00 kw   pass w= 80 20261112 KONTAN       Harga Emas Antam (1/11) Turun, Simak Selisihnya dengan Harga Buyback
+  3 final=0.760 sem=0.633 kw=1.00 kw   pass w= 80 20261101 KONTAN       Harga Emas Antam (31/10) Turun, Simak Selisihnya dengan Harga Buyback
+  4 final=0.757 sem=0.631 kw=1.00 kw   pass w= 80 20261031 KONTAN       Harga Emas Antam (30/10) Turun, Simak Selisihnya dari Harga Buyback
+  5 final=0.742 sem=0.623 kw=1.00 kw   pass w= 80 20261024 KONTAN       Harga Emas Antam (23/10) Turun, Simak Selisihnya dengan Harga Buyback
+
+== AFTER [Bagaimana harga emas Antam hari ini?] Kalau harga buyback-nya berapa?  semantic=100 fts=20 articles=105 recent=1d cards=5 keyword-only cards=5 keyword-only over floor=13 best keyword-only rank=1 fragment cards=0 card dates(mmdd)=1114,1114,1114,1114,1114
+  1 final=0.908 sem=0.764 kw=1.00 kw   pass w= 80 20261114 KONTAN       Naik Rp 8.000, Berikut Daftar Lengkap Harga Emas Antam Hari Ini, Sabtu
+  2 final=0.904 sem=0.756 kw=1.00 kw   pass w= 80 20261114 KONTAN       Harga Emas Antam (13 November 2026) Turun, Simak Selisihnya dengan Har
+  3 final=0.894 sem=0.740 kw=1.00 kw   pass w= 80 20261114 KONTAN       Harga Buyback Emas Antam Hari Ini 14 November 2026 Naik Rp8.000, Cek y
+  4 final=0.893 sem=0.738 kw=1.00 kw   pass w= 80 20261114 IDNTIMES     Harga Emas Antam Naik Rp8 Ribu, Dibanderol Rp2,517 Juta per Gram
+  5 final=0.879 sem=0.715 kw=1.00 kw   pass w= 80 20261114 KUMPARAN     Harga Emas Antam Naik Rp 8.000 Jadi Rp 2.517.000 per Gram
+
+== ALONE     Bagaimana tanggapan buruh?  semantic=100 fts=12 articles=96 recent=None cards=5 keyword-only cards=2 keyword-only over floor=9 best keyword-only rank=3 fragment cards=0 card dates(mmdd)=1106,1016,1111,1111,1106
+  1 final=0.779 sem=0.653 kw=1.00 both pass w= 53 20261106 VIVA         Ratusan Buruh Datangi Pemda Subang, Desak Kepastian SK Dewan Pengupaha
+  2 final=0.714 sem=0.595 kw=1.00 both pass w= 59 20261016 KOMPAS       Dua Tahun Prabowo-Gibran: Babak Baru Pelindungan Pekerja
+  3 final=0.689 sem=0.491 kw=1.00 kw   pass w= 29 20261111 CNN          UGM Telusuri Info Mahasiswa yang Diamankan saat Demo 10 November
+  4 final=0.632 sem=0.653 kw=0.49 sem  pass w= 51 20261111 KOMPAS       Di Balik UU Pelindungan Ketenagakerjaan Baru: Kesenjangan Upah dan Asp
+  5 final=0.630 sem=0.405 kw=1.00 kw   pass w= 64 20261106 KOMPAS       Bupati Subang Belum Teken SK Dewan Pengupahan, Buruh Ancam Demo Seming
+
+== AFTER [Apa isi RUU Ketenagakerjaan yang baru disahkan?] Bagaimana tanggapan buruh?  semantic=100 fts=20 articles=98 recent=None cards=5 keyword-only cards=1 keyword-only over floor=14 best keyword-only rank=3 fragment cards=0 card dates(mmdd)=1007,0929,1007,1016,1006
+  1 final=0.693 sem=0.667 kw=0.83 both pass w= 80 20261007 KUMPARAN     Isi UU Pelindungan Ketenagakerjaan yang Baru Disahkan, Ada soal Pesang
+  2 final=0.684 sem=0.671 kw=0.83 both pass w= 80 20260929 KUMPARAN     Massa Aksi Buruh Bubarkan Diri dari DPR, Lalin Kembali Normal
+  3 final=0.684 sem=0.652 kw=0.83 kw   pass w= 78 20261007 LIPUTAN6     Terima UU Pelindungan Ketenagakerjaan, Buruh Sorot 3 Pasal
+  4 final=0.675 sem=0.695 kw=0.67 both pass w= 59 20261016 KOMPAS       Dua Tahun Prabowo-Gibran: Babak Baru Pelindungan Pekerja
+  5 final=0.674 sem=0.710 kw=0.68 both pass w= 80 20261006 PIKIRANRAKYA Buruh Bekasi Bersiap Demo Hari Ini: DPR Punya Target Oktober, Buruh Da
+
+== ALONE     Apa dampaknya ke harga minyak?  semantic=100 fts=20 articles=110 recent=None cards=5 keyword-only cards=2 keyword-only over floor=17 best keyword-only rank=3 fragment cards=0 card dates(mmdd)=1107,1019,1103,1105,1018
+  1 final=0.857 sem=0.781 kw=1.00 both pass w= 58 20261107 KOMPAS       Harga Minyak Turun Belum Tentu Langsung Redam Inflasi
+  2 final=0.832 sem=0.784 kw=1.00 sem  pass w= 44 20261019 VIVA         Iran Siapkan Respons di Luar Perhitungan Lawan, AS dan Israel Waspada?
+  3 final=0.830 sem=0.745 kw=1.00 kw   pass w= 69 20261103 KOMPAS       Harga Minyak Dunia Anjlok 7 Persen, Pasar Berharap Perang AS-Iran Sege
+  4 final=0.828 sem=0.738 kw=1.00 kw   pass w= 58 20261105 KOMPAS       Harga Minyak Dunia Anjlok di Bawah 90 Dollar AS, Ada Apa?
+  5 final=0.827 sem=0.778 kw=1.00 both pass w= 80 20261018 PIKIRANRAKYA Harga Minyak Dunia Hari Ini 18 Oktober 2026: Brent Tembus US$109 per B
+
+== AFTER [Bagaimana perkembangan konflik Iran terbaru?] Apa dampaknya ke harga minyak?  semantic=100 fts=20 articles=110 recent=7d cards=5 keyword-only cards=0 keyword-only over floor=13 best keyword-only rank=21 fragment cards=0 card dates(mmdd)=1105,1109,1014,1010,0930
+  1 final=0.828 sem=0.812 kw=1.00 both pass w= 80 20261105 KONTAN       Harga Minyak Brent Rebound ke US$ 95,40, Pasar Masih Cermati Risiko Pe
+  2 final=0.816 sem=0.857 kw=0.83 sem  pass w= 80 20261109 KONTAN       Harga Minyak Dunia Melemah, Ini Proyeksi WTI dan Brent hingga Akhir 20
+  3 final=0.813 sem=0.824 kw=1.00 both pass w= 73 20261014 INVESTORID   Alert! Rupiah di Ujung Tanduk
+  4 final=0.807 sem=0.818 kw=1.00 both pass w= 72 20261010 CNBC         Pasokan Terancam, Harga Minyak Mentah Kembali Melonjak
+  5 final=0.800 sem=0.897 kw=0.83 sem  pass w= 51 20260930 TRIBUN       Harga Minyak Naik Tajam, Pernyataan Trump soal Iran Bikin Pasar Kembal
+
+== ALONE     Kasusnya tentang apa?  semantic=100 fts=20 articles=113 recent=None cards=5 keyword-only cards=0 keyword-only over floor=14 best keyword-only rank=54 fragment cards=0 card dates(mmdd)=1102,1111,1104,1104,1104
+  1 final=0.735 sem=0.589 kw=1.00 sem  pass w= 80 20261102 VIVA         Boboho Bocorkan Sikap Febrie Adriansyah saat Lapor Kasus Harvey Moeis
+  2 final=0.724 sem=0.550 kw=1.00 sem  pass w= 56 20261111 BERITASATU   Kuasa Hukum Febrie Duga LSP Terlibat Kasus Pemerasan dan TPPU
+  3 final=0.715 sem=0.552 kw=1.00 sem  pass w= 44 20261104 TRIBUN       Menko Yusril Sebut Kasus Listyo Sadap Prabowo Mengarah ke Makar, Desak
+  4 final=0.710 sem=0.542 kw=1.00 sem  pass w= 80 20261104 PIKIRANRAKYA MENOHOK! Isu Penyadapan Ilegal Presiden RI, Pandji Pragiwaksono: Dosen
+  5 final=0.708 sem=0.540 kw=1.00 sem  pass w= 52 20261104 TRIBUN       5 Populer Regional: Pengakuan Istri Sah Dwi Bagus Martono - Nasib Kapo
+
+== AFTER [Siapa yang dipanggil KPK pekan ini?] Kasusnya tentang apa?  semantic=200 fts=20 articles=22 recent=3d cards=5 keyword-only cards=3 keyword-only over floor=16 best keyword-only rank=2 fragment cards=0 card dates(mmdd)=1109,1109,1109,1109,1112
+  1 final=0.813 sem=0.743 kw=1.00 both pass w= 80 20261109 PIKIRANRAKYA Skandal Suap Berjamaah Seret Puluhan Nama! KPK Panggil Anggota DPR Ini
+  2 final=0.772 sem=0.676 kw=1.00 kw   pass w= 80 20261109 CNN          Anwar Sadad Mangkir Panggilan, KPK Jadwalkan Ulang Pekan Depan
+  3 final=0.745 sem=0.631 kw=1.00 kw   pass w= 80 20261109 OKEZONE      KPK Panggil Anggota DPR Anwar Sadad Terkait Kasus Dana Hibah Jatim
+  4 final=0.729 sem=0.604 kw=1.00 kw   pass w= 68 20261109 IDXCHANNEL   Usut Dugaan Korupsi di BNPB, KPK Panggil Sembilan Saksi
+  5 final=0.726 sem=0.782 kw=0.52 sem  pass w= 47 20261112 JPNN         Formappi Dukung MAKI dan ARUKKI Ajukan Praperadilan Kasus CSR BI-OJK k
+
+== ALONE     Apa yang dilakukan BI?  semantic=100 fts=20 articles=115 recent=None cards=5 keyword-only cards=0 keyword-only over floor=19 best keyword-only rank=20 fragment cards=0 card dates(mmdd)=1106,1112,1106,1112,1021
+  1 final=0.835 sem=0.746 kw=1.00 sem  pass w= 80 20261106 IDNTIMES     BI: Penempatan DHE SDA Berpotensi Tambah Cadangan Devisa
+  2 final=0.815 sem=0.700 kw=1.00 sem  pass w= 80 20261112 KONTAN       Gandeng Bank of China, BI Resmi Implementasikan Bank Kliring Renminbi 
+  3 final=0.815 sem=0.714 kw=1.00 sem  pass w= 80 20261106 CNBC         BI Buka Suara Efek Aturan Baru DHE SDA, Rupiah Bisa Kian Perkasa?
+  4 final=0.811 sem=0.693 kw=1.00 sem  pass w= 80 20261112 OKEZONE      Rupiah Tembus Rp18.263, BI Intervensi Pasar Valas dan Borong SBN
+  5 final=0.807 sem=0.737 kw=1.00 sem  pass w= 66 20261021 DETIK        BI Turunkan GWM buat Genjot Likuiditas, Ini Rinciannya
+
+== AFTER [Kenapa rupiah melemah pekan ini?] Apa yang dilakukan BI?  semantic=200 fts=20 articles=24 recent=3d cards=5 keyword-only cards=4 keyword-only over floor=12 best keyword-only rank=2 fragment cards=0 card dates(mmdd)=1112,1114,1113,1112,1113
+  1 final=0.863 sem=0.772 kw=1.00 both pass w= 80 20261112 OKEZONE      Rupiah Tembus Rp18.263, BI Intervensi Pasar Valas dan Borong SBN
+  2 final=0.836 sem=0.643 kw=1.00 kw   pass w= 80 20261114 CNBC         Asia Kebakaran Hebat: Peso, Ringgit, Rupiah Jadi Korban Ganasnya Dolar
+  3 final=0.826 sem=0.677 kw=1.00 kw   pass w= 80 20261113 KONTAN       Rupiah Cetak Rekor Terlemah, Ini Proyeksi Pergerakan Kurs di Pekan Dep
+  4 final=0.803 sem=0.672 kw=1.00 kw   pass w= 80 20261112 CNN          Rupiah ke Dolar AS Melemah Jadi Rp18.245 Kamis Siang
+  5 final=0.799 sem=0.632 kw=1.00 kw   pass w= 68 20261113 TRIBUN       Rupiah Makin Lemah di Atas Rp18.200 per Dolar AS, Airlangga: Berubah S
+
+TOTAL {'cards': 138, 'keyword_only_cards': 49, 'keyword_only_over_floor': 408, 'fragment_cards': 0}
