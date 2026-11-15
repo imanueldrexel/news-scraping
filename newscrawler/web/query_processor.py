@@ -43,7 +43,7 @@ from newscrawler.core.newsletter_copy import outlet
 from newscrawler.core.peak_hours import cost_usd, is_peak
 from newscrawler.core.summarizer import QuotaExhausted, SummarizerError, build_summarizer
 from newscrawler.web import answer as answer_text
-from newscrawler.web import followup, keywords
+from newscrawler.web import abbreviations, followup, keywords
 from newscrawler.web.filters import Filters
 
 logger = logging.getLogger(__name__)
@@ -248,13 +248,14 @@ class QueryProcessor:
                 cue: Optional["keywords.RecencyCue"]):
         """Both retrievers under `filters`, merged per article, filtered, scored on both signals and
         ranked. Returns (ranked hits, {"semantic", "fts"})."""
-        semantic_hits = substantial(self.faiss_ds.search_l2(text_, k=RAG_FILTERED_K if filters.active else SEMANTIC_K))
+        embedded = abbreviations.expand(text_)     # SYS-207: the keyword query below keeps the original words
+        semantic_hits = substantial(self.faiss_ds.search_l2(embedded, k=RAG_FILTERED_K if filters.active else SEMANTIC_K))
         fts_hits = (substantial(self._fts_search(kq, SEARCH_K, filters, today, cue is not None))
                     if kq is not None else [])
         merged = self._attach_metadata(self._merge(semantic_hits, fts_hits))
         if filters.active:
             merged = self._apply_filters(merged, filters, today)
-        self._complete_scores(text_, kq, merged)
+        self._complete_scores(embedded, kq, merged)
         return self._names_first(kq, self._re_rank(merged, today, cue)), {"semantic": len(semantic_hits), "fts": len(fts_hits)}
 
     def _names_first(self, kq: Optional["keywords.KeywordQuery"], ranked: List[dict]) -> List[dict]:

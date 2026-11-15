@@ -326,7 +326,7 @@ class TestFollowUp:
         rewritten = "Berapa target pertumbuhan kredit perbankan menurut OJK tahun depan?"
         qp = self._qp(_Rewriter(rewritten))
         _, counts = qp.candidates("Berapa target pertumbuhannya tahun depan?", Filters(), TODAY, self.OJK)
-        assert qp.faiss_ds.search_l2.call_args.args[0] == rewritten
+        assert qp.faiss_ds.search_l2.call_args.args[0] == rewritten.replace("OJK", "OJK Otoritas Jasa Keuangan")   # SYS-207
         qp._keyword_query.assert_called_once_with(rewritten)
         assert counts["rewrite"] == "llm"
 
