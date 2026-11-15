@@ -32,6 +32,7 @@ logger.setLevel(logging.INFO)
 # filter_rubric's order -- the five finance topics first, then the rest.
 SECTION_ORDER: List[str] = TOPICS_FINANCE + TOPICS_NEWS
 FALLBACK_TOPIC = "other_news"   # an article with no (or an unknown) topic
+ARC_MEMORY_DAYS = 7           # SYS-151: how many editions back a story is remembered
 SUMMARIES_KEY = "_summaries"    # newsletter_digests.categories: summary counts, not a topic (SYS-68)
 EDITION_KEY = "_edition"        # ... and the 5-minute edition's stats (SYS-83), not a topic either
 SECTION_TITLES = copy.SECTION_TITLES   # SYS-84: the reader's strings live in newsletter_copy
@@ -207,7 +208,8 @@ class NewsletterGenerator:
         if search is None:
             logger.warning("NEWSLETTER_ARCS is on but this generator has no NEWS_L1 search: no timelines.")
             search = lambda vector, k: []  # noqa: E731
-        return newsletter_edition.ArcInputs(search=search, lookup=self.ds.get_timeline_rows, centroid=centroid)
+        return newsletter_edition.ArcInputs(search=search, lookup=self.ds.get_timeline_rows, centroid=centroid,
+                                            past=list(self.ds.get_recent_editions(plan.date, ARC_MEMORY_DAYS)))
 
     def generate(self, target_date: date = None, digests_dir: Optional[str] = None) -> Optional[str]:
         """Plan the day, then write the digest, the edition and the newsletter_digests

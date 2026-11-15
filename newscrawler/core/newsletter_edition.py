@@ -184,6 +184,7 @@ class ArcInputs:
     search: Callable
     lookup: Callable
     centroid: Callable[[list], Sequence[float]]
+    past: Sequence[dict] = ()     # SYS-151: the last editions' {"day", "stories"}, newest first
 
 
 def edition_path(digest_path: str) -> str:
@@ -412,6 +413,17 @@ def _prose_story(cand: Candidate, arc: Optional[StoryArc]) -> List[str]:
     return lines + [reported, ""]
 
 
+def match_previous(timeline: Sequence, past: Sequence[dict]) -> Optional[tuple]:
+    """SYS-151: (day, latar) of the newest past edition with a story that has a `terkait_id` in today's
+    timeline, i.e. the edition that told this story before; None when none does or it wrote no latar."""
+    ids = {t.sitemap_id for t in timeline}
+    for edition in sorted(past, key=lambda e: e["day"], reverse=True):
+        for story in edition["stories"]:
+            if story.get("latar") and ids & set(story.get("terkait_ids") or []):
+                return edition["day"], story["latar"]
+    return None
+
+
 def write_arcs(summarizer, cands: Sequence[Candidate], choice: "Choice", digest_date: date,
                inputs: ArcInputs) -> Tuple[Dict[int, StoryArc], dict, list]:
     """(arcs by candidate id, the arcs' stats, the trace) for the top stories.
@@ -435,7 +447,8 @@ def write_arcs(summarizer, cands: Sequence[Candidate], choice: "Choice", digest_
         arc = None
         if stats["stopped"] is None:
             try:
-                arc = write_arc(summarizer, shown, timeline, digest_date, rejections)
+                arc = write_arc(summarizer, shown, timeline, digest_date, rejections,
+                                match_previous(timeline, inputs.past))
             except QuotaExhausted:
                 stats["stopped"] = "quota"
                 logger.warning("Arc calls stopped: the daily quota is spent; the rest are summaries as prose.")
@@ -468,6 +481,7 @@ def _stories(cands: Sequence[Candidate], choice: "Choice", arcs: Dict[int, Story
         out.append({"judul": arc.judul if arc else cand.story.judul,
                     "terkait_ids": [a["sitemap_id"] for a in related],
                     "alur_ids": [t.sitemap_id for t in arc.alur_items] if arc else [],
+                    "latar": arc.latar if arc else "",
                     "arc": arc is not None})
     return out
 

@@ -1,5 +1,5 @@
 import logging
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import List, Optional
 
 from sqlalchemy import text
@@ -46,6 +46,20 @@ class SQLAlchemyNewsletterDataSource:
             }
             for row in rows
         ]
+
+    def get_recent_editions(self, before: date, days: int) -> List[dict]:
+        """SYS-151: [{"day", "stories"}] of the `days` newsletter_digests rows before `before` whose
+        `_edition` holds stories (written by the arcs, SYS-149), newest first."""
+        sql = text("""
+            SELECT digest_date, categories -> '_edition' -> 'stories' AS stories
+            FROM newsletter_digests
+            WHERE digest_date < :before AND digest_date >= :since
+              AND jsonb_typeof(categories -> '_edition' -> 'stories') = 'array'
+            ORDER BY digest_date DESC
+        """)
+        with self.client.get_session() as session:
+            rows = session.execute(sql, {"before": before, "since": before - timedelta(days=days)}).fetchall()
+        return [{"day": row.digest_date, "stories": row.stories} for row in rows]
 
     def get_timeline_rows(self, sitemap_ids) -> dict:
         """SYS-147 (#337): {sitemap_id: {headline, source, posted_at, l1_text}}
