@@ -89,7 +89,7 @@ def test_a_replayed_edition_writes_rows_and_is_byte_identical_without_nli(ds, mo
         monkeypatch.setattr(g, "NLI_SHADOW", on)
         gen = g.NewsletterGenerator.__new__(g.NewsletterGenerator)
         gen.ds = ds
-        gen.build_edition = lambda plan: edition()
+        gen.build_edition = lambda plan, **kwargs: edition()
         folder = tmp_path / ("on" if on else "off")
         folder.mkdir()
         _, path, _ = gen._write_edition(SimpleNamespace(date=DAY), str(folder / f"{DAY}.md"))
