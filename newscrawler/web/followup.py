@@ -71,7 +71,7 @@ _SHARED_OPENERS = frozenset(
     "belum pernah harus boleh dapat mesti perlu sedang lagi pula saja cuma sangat makin semakin kian tiba-tiba "
     "mendadak ternyata langsung segera justru malah malahan terutama sering kadang kadang-kadang selalu jarang tetap "
     "secara begitu gitu demikian sebelum sesudah selama sampai sebab maka sehingga meski meskipun walau walaupun "
-    "biar supaya andai misal habis sedangkan "
+    "biar supaya andai misal habis sedangkan sudah udah dah bener beneran serius emangnya "
     "saya aku kami kita anda kamu dia ia mereka beliau sini situ sana".split())
 # A common word with the question particle -kah ("Benarkah", "Mungkinkah") is no subject either. A name is written
 # capitalised (Sritex, Antam), and a new one is in no snapshot (ADR-032).
