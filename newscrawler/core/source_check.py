@@ -733,6 +733,7 @@ def _stated_ends(source: str) -> List[Tuple[frozenset, Set[str], bool, bool]]:
         out += [(_end_key(m), roots, bool(m.group("deadline")),
                  bool(m.group("close") or _COMPLETED_OPEN.match(m.group("open") or "")) and _hedged(sentence[:m.start()]))
                 for m in _ends(_STATED_END, sentence)
+                if not _NOT_DONE.search(sentence[:m.start()])  # SYS-201: a denied end states none
                 if not ((m.group("open") or "").lower() == "per" and _STARTS_PER.search(sentence[:m.start()]))]
     return out
 

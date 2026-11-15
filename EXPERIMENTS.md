@@ -3740,3 +3740,10 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Result:** (1) Refused at 84c3567 and kept at HEAD: sejalan dengan, terutama, tercermin dari, jelang, pasca. Kept at both: didukung, mengingat, menyusul, merespons, disertai, mengikuti, bersamaan / beriringan dengan, usai. QA sorts terutama as a degree word, tercermin dari as a manner word, and jelang / pasca as time words, which the gate treats as no cause. (2) 677 sentences with an end point, 0 differences.
 - **Conclusion / do not repeat:** Only "sejalan" is a regressed cause connective. The kept-at-both words are pre-existing gaps that ADR-031 accepts, and #460 does not cover them. The builder now skips it (`_CONNECTIVES`), the way #452 skipped "terjun". The #458 rewrite changes no stored end point.
 - **Links:** #458 #459 #460 #461 (parents #387 #392 #390 #457), ADR-031, ADR-032
+
+### 2026-11-15 — SYS-201: does dropping a negated stated end change any end point in `digests/`?
+- **Question / hypothesis:** The Done-when asks that 0 arc sentences in `digests/` change reading when `_stated_ends` stops counting an end that follows a negator (`_NOT_DONE`).
+- **Method:** inline, `source_check._stated_ends` over every `digests/*.md` (58 files, each read as a source), with `_NOT_DONE` real vs a stub that never matches; count of stated ends compared.
+- **Result:** 2,430 stated ends without the filter, 0 dropped by it.
+- **Conclusion / do not repeat:** The negation filter moves no end point the digests print. It is a guard against the two inverse probes only.
+- **Links:** #455, SYS-201
