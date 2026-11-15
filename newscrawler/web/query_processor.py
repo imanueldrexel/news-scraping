@@ -255,7 +255,24 @@ class QueryProcessor:
         if filters.active:
             merged = self._apply_filters(merged, filters, today)
         self._complete_scores(text_, kq, merged)
-        return self._re_rank(merged, today, cue), {"semantic": len(semantic_hits), "fts": len(fts_hits)}
+        return self._names_first(kq, self._re_rank(merged, today, cue)), {"semantic": len(semantic_hits), "fts": len(fts_hits)}
+
+    def _names_first(self, kq: Optional["keywords.KeywordQuery"], ranked: List[dict]) -> List[dict]:
+        """SYS-195 (ADR-013 for the cards): for a question with names, a paragraph holding none of
+        them ranks after every one that holds one, however close its vector ('Apa itu Danantara dan
+        siapa pemimpin?': three leadership stories, semantic 0.69, above Danantara keyword hits).
+        Not dropped: the floor decides what shows. A keyword hit holds a name by construction; only
+        semantic-only hits are tested, and if the test fails the ranking stays as it was."""
+        unchecked = [h for h in ranked if h.get("origin") == SEMANTIC]
+        if kq is None or not kq.names or not unchecked:
+            return ranked
+        try:
+            held = self._holds_subject(kq, [h.get("text_content") or "" for h in unchecked])
+        except Exception as e:  # noqa: BLE001 -- the ranking stays as the weighted sum made it
+            logger.warning(f"Name test of the semantic hits failed: {type(e).__name__}: {e}")
+            return ranked
+        off = {id(h) for h, ok in zip(unchecked, held) if not ok}
+        return [h for h in ranked if id(h) not in off] + [h for h in ranked if id(h) in off]
 
     @staticmethod
     def _soft_window(cue: Optional["keywords.RecencyCue"], filters: Filters) -> Optional[Filters]:

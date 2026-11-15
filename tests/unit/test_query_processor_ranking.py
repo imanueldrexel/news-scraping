@@ -35,7 +35,7 @@ TODAY = date(2026, 10, 7)
 # A real paragraph is longer than MIN_PARAGRAPH_WORDS; a test hit with one word of text is a
 # sign-off and is dropped (SYS-105).
 PARA = "Bank Indonesia menahan suku bunga acuan di level 5,75 persen pada rapat dewan gubernur bulan ini."
-KQ = object()
+KQ = SimpleNamespace(names=[], subject=[])   # no names: no subject test on the cards (SYS-195)
 TODAY_CUE = keywords.recency_cue("hari ini")   # a keyword query; its content does not matter once _fts_search / _coverage are stubbed
 
 
