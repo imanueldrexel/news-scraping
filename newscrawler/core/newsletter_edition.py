@@ -414,12 +414,14 @@ def _prose_story(cand: Candidate, arc: Optional[StoryArc]) -> List[str]:
 
 
 def match_previous(timeline: Sequence, past: Sequence[dict]) -> Optional[tuple]:
-    """SYS-151: (day, latar) of the newest past edition with a story that has a `terkait_id` in today's
-    timeline, i.e. the edition that told this story before; None when none does or it wrote no latar."""
+    """SYS-151: (day, latar) of the newest past edition with a story whose cluster has an article in today's
+    timeline, i.e. the edition that told this story before; None when none does or it wrote no latar.
+    `cluster_ids`, not only `terkait_ids`: the timeline keeps one article per past day, and the at most six
+    shown ones are rarely it. A row stored before `cluster_ids` matches on its `terkait_ids`."""
     ids = {t.sitemap_id for t in timeline}
     for edition in sorted(past, key=lambda e: e["day"], reverse=True):
         for story in edition["stories"]:
-            if story.get("latar") and ids & set(story.get("terkait_ids") or []):
+            if story.get("latar") and ids & set((story.get("cluster_ids") or []) + (story.get("terkait_ids") or [])):
                 return edition["day"], story["latar"]
     return None
 
@@ -483,6 +485,7 @@ def _stories(cands: Sequence[Candidate], choice: "Choice", arcs: Dict[int, Story
         related = cand.cluster.get("related") or cand.cluster["articles"]
         out.append({"judul": arc.judul if arc else cand.story.judul,
                     "terkait_ids": [a["sitemap_id"] for a in related],
+                    "cluster_ids": [a["sitemap_id"] for a in cand.cluster["articles"]],
                     "alur_ids": [t.sitemap_id for t in arc.alur_items] if arc else [],
                     "latar": arc.latar if arc else "",
                     "arc": arc is not None})

@@ -90,7 +90,7 @@ MAX_DATE_OPENINGS = 1
 # SYS-164: dates and relative times (not "sejak ...") in a latar: a frame and two turning points fit. The v5
 # Karhutla latar told all four chosen items in order with four (Pekan lalu, 5/10, 8/10, Kemarin).
 MAX_LATAR_ANCHORS = 3
-LATAR_REPEAT_SHARE = 0.6    # SYS-151: a latar this close to the previous edition's retells it
+LATAR_REPEAT_SHARE = 0.6    # SYS-151: a latar sentence this close to the previous edition's latar retells it
 AGENDA_REPEAT_SHARE = 0.5   # SYS-163: El-Sisi 10-10 repeated 7 of its 9 content words from the latar
 STYLE_ASK = ("tulis latar sebagai cerita: satu kalimat bingkai dan paling banyak dua titik balik, dikaitkan "
              "dengan peristiwa hari ini, dengan waktu relatif (\"awal Oktober\", \"pekan lalu\")")
@@ -278,10 +278,14 @@ def build_prompt(shown: Sequence[dict], timeline: Sequence[TimelineItem], digest
 
 
 def repeats_latar(latar: str, previous_latar: str) -> bool:
-    """SYS-151: at least LATAR_REPEAT_SHARE of the latar's content words are in the previous edition's latar."""
-    words = story_words.content_words(latar)
+    """SYS-151: a sentence of the latar has at least LATAR_REPEAT_SHARE of its content words in the previous
+    edition's latar. Per sentence: one retold sentence beside new ones kept the whole latar under the line."""
     seen = story_words.content_words(previous_latar)
-    return bool(words) and sum(w in seen for w in words) >= LATAR_REPEAT_SHARE * len(words)
+    for sentence in arc_style.sentences(latar):
+        words = story_words.content_words(sentence)
+        if words and sum(w in seen for w in words) >= LATAR_REPEAT_SHARE * len(words):
+            return True
+    return False
 
 
 def _text(data: dict, key: str, required: bool) -> str:
