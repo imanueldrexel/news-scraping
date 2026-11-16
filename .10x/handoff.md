@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: CTO (2026-11-16, night) -> To: SDE, then QA
+## From: PM (2026-11-17) -> To: SDE, then QA
+**Read first:** the 2026-11-17 section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- SYS-151 (#341): **AC1 changed (owner):** match on the story's whole cluster (`cluster_ids` in `_edition.stories`), not `terkait_ids`. Keep the 5d31083 red tests; add new `test_ac1_*` and the per-sentence `test_ac2_*`.
+- Then re-run the 11-09..13 `--seed 2` replay (~$0.75, cost stated first). Report raw refusals **and** fallbacks with and without memory. AC4 stays as written; the owner reads both numbers.
+- QA: round 3 of 3.
+
+## (History) From: CTO (2026-11-16, night) -> To: SDE, then QA
 **Read first:** `.10x/decisions/cto/newsletter-story-arcs.md`.
 - SYS-151 (#341) is back with dev. AC4 failed on the owner's read of the Gibran replay (11-09..13), and **AC2 changed (owner, 2026-11-16)** to a per-sentence repeat guard. Memory still gates `NEWSLETTER_ARCS=1`.
 - **SDE:** first find out, at no LLM cost, why memory found no previous edition on 11-10..12. If the `terkait_ids` signal is wrong, stop: that is an AC1 change for the owner. Then build the per-sentence guard with new tests, keeping the red tests. Then re-run the replay on the same dates with `--seed 2`, stating the cost first.

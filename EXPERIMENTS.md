@@ -3790,6 +3790,13 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Conclusion / do not repeat:** the timeline finds yesterday's story every day, but the stored `terkait_ids` are ≤ 6 of 100-500 articles, so the overlap hits only by chance (the replay's one hit on 11-13 fits that). No guard tuning or paid replay can fix AC1's signal. The fix is a different same-story signal, e.g. storing the story's cluster ids in `_edition.stories` and matching the timeline against those (still no schema change). That changes AC1, so it went to the owner on #341 and no code was written.
 - **Links:** #341, SYS-151
 
+### 2026-11-17 — SYS-151: does matching on the whole cluster link the right story? (no LLM)
+- **Question / hypothesis:** before AC1 moves from `terkait_ids` to the story's whole cluster: does the cluster signal link each top story to its own earlier story, or make false links?
+- **Method:** inline variant of `scripts/experiments/probe_story_memory_match.py`. Over 11-09..13, take the 8 largest shown clusters a day, run `find_thread` from each one's `pick_articles` centroid, and find the newest story in the previous 7 days whose cluster ids (or `pick_articles`, the `terkait_ids` bound) meet the timeline. Read-only, $0, ~12 min.
+- **Result:** 11-10..13, 32 stories: `pick_articles` linked 6, the whole cluster linked 19. All 19 were the same running story (Gibran resignation and successor talks day to day, IHSG, PSI, Nvidia/Jensen Huang). 1 is borderline (11-13 "MPR umumkan paripurna pemilihan wapres pengganti" -> 11-11 "8 fraksi gulirkan HMP pemakzulan": the same saga, a different sub-thread). 0 are clearly wrong. The unmatched stories were new (Pahlawan, Kapolri wiretap, MSCI, Microsoft 365, pajak target).
+- **Conclusion / do not repeat:** the whole cluster is the right same-story signal. The owner chose it for AC1 on 2026-11-17. Caveats: an edition stores ~4 top stories, not 8, and the arcs' centroid is of `terkait`, not `pick_articles`.
+- **Links:** #341, SYS-151
+
 ### 2026-11-16 — entity-links review: does the October design still fit the store (queue size, cost, ticker quality)?
 - **Question / hypothesis:** tracker #315's spec was sized on 2026-10-11 (59,723 extracted articles). Before any code: (1) how big is the `extract_links` queue as specified, and what does it cost at the measured rate; (2) is "same valid ticker -> merge" safe on the tickers the model wrote; (3) how much of the store is on a tickered entity at all.
 - **Method:** read-only SQL on `newsaggregator` (session set read-only), inline:

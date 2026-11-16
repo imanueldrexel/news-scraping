@@ -314,3 +314,13 @@ Indexes run on: today's articles are 0..n-1, the timeline n..n+m-1, so `terkait`
 - **QA reads every live arc edition** in the 2 weeks after `NEWSLETTER_ARCS=1`. The owner does not. QA files each miss as a defect and reports the live-miss count for the SYS-196 trigger.
 - Still open: whether any single confirmed false fact sends the flag back to 0 (PM recommends yes, per the 2026-11-10 "no false fact" aim).
 - **Decided (owner, same night): any single confirmed false fact in a live arc edition sets `NEWSLETTER_ARCS` back to 0.** Dev fixes the cause and QA clears the flag to go back on. Cost accepted: arcs can pause for a day or two per miss.
+
+## 2026-11-17: owner decision, SYS-151 (#341) AC1 same-story signal
+**Problem:** a returning reader should get "what changed since the last edition" on a running story. Memory linked the Gibran story on 1 of 4 days, so the back-story repeated.
+**Evidence** (EXPERIMENTS.md 2026-11-17, both entries, $0): `find_thread` keeps one article per past day. AC1 matched on `terkait_ids`, at most 6 of a 100-544-article cluster. Over the 8 largest stories a day, 11-10..13 (32 stories): **terkait_ids linked 6, the whole cluster linked 19**, with 0 clear wrong links and 1 borderline (same Gibran saga, a different sub-thread: MPR plenary -> 8-fraction impeachment). The unmatched stories were new ones.
+**Decisions (owner, 2026-11-17):**
+- **AC1 changed:** memory matches a past story when today's timeline holds any article id of that story's cluster, stored in `_edition.stories` as `cluster_ids` (no schema change). The red tests of 5d31083 stay, and dev adds new `test_ac1_*`.
+- **AC4 kept as written until the replay.** The replay reports raw refusals **and** fallbacks (stories left without an arc) side by side. The owner then decides whether the refusal line should count fallbacks: with about 3x more links, the `repeat` guard fires more even when a retry fixes it.
+**Declined:** keep AC1 as written (likely a third FAIL); match on yesterday's `alur_ids` (unmeasurable for free, and it never fires after a no-back-story arc).
+**Risk:** a saga split into several clusters a day can link a sub-thread to its sibling. The prompt then shows a near story's latar, and the arc may skip a fact or be refused `repeat`. Watch it in the replay's hand check.
+**Next:** dev builds new AC1 + the per-sentence guard (AC2 changed 2026-11-16), then the 11-09..13 `--seed 2` replay (~$0.75, cost stated first). QA round 3 of 3.

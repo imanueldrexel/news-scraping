@@ -16,3 +16,4 @@
 
 - 2026-11-15 later: arcs go live soon, ADR-031 stays, SYS-196 held (newsletter-story-arcs.md); SYS-89 criteria set.
 - [entity-links](entity-links.md) -- 2026-11-16: success measures, milestones M0-M4, owner decisions D1-D8 (awaiting answers)
+- 2026-11-17: SYS-151 AC1 -> whole-cluster same-story signal (`cluster_ids`); AC4 kept until the replay, which reports fallbacks too (newsletter-story-arcs.md).

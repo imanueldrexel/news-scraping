@@ -16,6 +16,12 @@
 
 # Project Status
 
+## 2026-11-17: PM, SYS-151 AC1 decision
+- [x] Dev step 1 (free): `terkait_ids` overlap is the wrong same-story signal (0/3 Gibran days). Whole cluster: 19/32 top stories linked, 0 clearly wrong.
+- [x] Owner: AC1 -> `cluster_ids`; AC4 unchanged until the replay (report refusals and fallbacks). `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- [ ] Dev: SYS-151: new AC1 + per-sentence AC2 guard, then the Gibran replay (~$0.75). QA round 3/3 after.
+- [x] SYS-114 B1 #481 fixed (f97078a), ready-for-qa; AC4 waits on the next crawl.
+
 ## 2026-11-16: CTO, SYS-151 story memory (owner decisions)
 - [x] Found the 11-09..13 Gibran replay (EXPERIMENTS.md 2026-11-16) that QA missed: repetition 0.333 with and without memory, refusals 29 vs 26.
 - [x] Owner: memory stays the go-live gate; AC4 read FAIL; AC2 changed to per-sentence. `.10x/decisions/cto/newsletter-story-arcs.md`.
