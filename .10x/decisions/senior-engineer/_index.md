@@ -17,3 +17,4 @@
 - [open-p2-p3-2026-10-12](open-p2-p3-2026-10-12.md) — SRC-59 INVESTORID via sitemap_post.xml, DBT-60 date rule, SYS-91 FAISS posted_at repair
 
 - [nli-faithfulness](nli-faithfulness.md) -- approach, v1 hypothesis = whole sentence (deviation); arm B training approach
+- [entity-links](entity-links.md) -- M1 ticket drafts in bounded form (SYS-114..121, 125a, 129a); notes for M2-M4

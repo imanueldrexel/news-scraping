@@ -3782,3 +3782,26 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Result:** the Gibran story matched memory only on 11-13 (edition of 11-12); 11-10, 11-11 and 11-12 logged "no match". Repetition share 0.333 with memory and 0.333 without (1 of 3 sentences, the 11-13 opening restating "desakan menguat sejak putusan MA"). Gate refusals 29 with memory vs 26 without; 11 arcs built, 9 fallback.
 - **Conclusion / do not repeat:** memory rarely engages on a running story, and the `repeat` guard compares the whole latar (60%), so one restated sentence passes. Another replay without fixing why 11-10..12 did not match tells nothing. The 11-12 Gibran arc may have fallen back (no latar stored) or matched different `terkait_ids`: check before the next paid run.
 - **Links:** #341, SYS-151
+
+### 2026-11-16 — entity-links review: does the October design still fit the store (queue size, cost, ticker quality)?
+- **Question / hypothesis:** tracker #315's spec was sized on 2026-10-11 (59,723 extracted articles). Before any code: (1) how big is the `extract_links` queue as specified, and what does it cost at the measured rate; (2) is "same valid ticker -> merge" safe on the tickers the model wrote; (3) how much of the store is on a tickered entity at all.
+- **Method:** read-only SQL on `newsaggregator` (session set read-only), inline:
+  - queue as specified: articles with >= 2 distinct ORGANIZATION/PERSON entities in `entity_mentions`; narrowed queue: articles with >= 1 entity whose `ticker ~ '^[A-Z]{4}$'` and >= 2 distinct ORGANIZATION entities; both also over `posted_at > current_date - 15`, divided by 14.
+  - cost: `sum(cost_usd) / sum(call_count)` in `api_usage_log` over the last 14 days.
+  - tickers: `select ticker, count(*) from entities where ticker ~ '^[A-Z]{4}$' group by 1 having count(*) > 1`; the names under BBRI, BBCA, PGAS, ANTM; tickers that are not 4 letters; a list of short names (`bri`, `bca`, `garuda indonesia`, `telkomsel`, `bsi`, `pgn`, ...).
+- **Result:**
+  - Store: 234,743 articles, 200,904 extracted; 1,813,136 mentions; entities ORGANIZATION 109,835 (4,007 with a ticker), PERSON 88,331, LOCATION 75,699; 125 alias rows.
+  - Queue as specified: 190,342 articles, 1,764/day. Narrowed: 20,669 articles (markets 7,532, corporate 6,533, macro_policy 1,259, tech_science 1,150, law_crime 1,089, rest 3,106), 289/day. The 14-day window includes days the budget cap stopped extraction, so the daily figures are low.
+  - Cost: $11.62 / 33,426 calls = $0.00035 per call (`deepseek-v4-flash`). As specified: about $66 for the backlog and $18/month. Narrowed: about $7 and $3/month. The spec said ~$20 and $0.7-0.9/day on ~85k articles.
+  - Tickers: 1,636 distinct, 1,140 of them 4 letters (about 950 are listed); 755 tickers are held by more than one entity (BBRI 31, PGAS 28, ANTM 24, ADRO 18, BBNI 17, BBCA 9).
+  - Wrong company under a real ticker: PGAS holds `Pertamina MOR V/Jatimbalinus`, `Pertamina EP Zona 7`, `Pertamina Patra Niaga Wilayah Kalimantan Barat`, `Pertamina Jagir`, `Pertamina Kalbar` among its 28. BBRI's 31 are name variants plus 15 branch offices (`BRI Cabang Sumbawa`, `BRI Medan`).
+  - Not a ticker: `Bank Syariah Indonesia` holds `BSI` (184 mentions; the ticker is BRIS); `GOOGL`, `JPM`, `PLN`, `PERTAMINA` are stored as tickers.
+  - Listed with no ticker: `Garuda Indonesia` 303 mentions, ticker null. No entity is named exactly `BRI`, `BCA`, `Antam` or `Telkom`.
+  - Organisation mentions on a tickered entity: 50,221 of 637,161 (8%).
+  - Entities per article (organisation + person, articles with >= 2): median 5, p90 10, p99 18, max 112.
+  - Tickers mentioned in the last 30 days: 877; in >= 5 articles 445; in >= 20 articles 183.
+- **Conclusion / do not repeat:**
+  - Do not size the link job on "two entities": nine in ten of those articles name no listed company. Size it on a listed company plus another organisation, and recount after the merge, because the merge moves tickers both ways.
+  - Do not merge by the model's ticker. The same rule that folds the BBRI variants folds Pertamina's units into PGN. Resolve by legal name or a reviewed alias, and remove the ticker from every other name.
+  - Re-measure a design's numbers when it has sat for a month at 4,000 articles a day: the corpus was 2.75x the size the cost was quoted on.
+- **Links:** tracker #315, SYS-113 #290; `.10x/reviews/2026-11-16-entity-links-review.md`; ADR-009 (Proposed).

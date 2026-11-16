@@ -1,3 +1,11 @@
+## 2026-11-16: entity-links review and plan (SYS-113 #290)
+- [x] Review against today's store: `.10x/reviews/2026-11-16-entity-links-review.md`; probes in EXPERIMENTS.md 2026-11-16.
+- [x] ADR-009 written (Proposed). Decisions: cto, product-manager, architect, staff-engineer, engineering-manager, senior-engineer `entity-links.md`. PRD section 3 updated.
+- [x] Owner answered D1-D8 (2026-11-16): yes to D2-D8, no to D1 (the link job keeps the wide queue, ~$66 + ~$18/mo). ADR-009 Accepted; spec revised.
+- [x] Tracker #315 rewritten; M1 tickets in bounded form: SYS-114..121 edited, SYS-212 #478 (groups) and SYS-213 #479 (backtest, G1) filed. M2-M4 tickets are rewritten when their milestone starts.
+- [ ] Owner: SYS-120 access + six facts.
+- [ ] Dev: SYS-114 #291 first; docs uncommitted.
+
 ## 2026-11-15: SYS-152 owner decision
 - [x] Owner confirmed AC1 (OMC refused) and AC4 (90% retired, rate reported). Recorded in newsletter-story-arcs.md; commented on #342.
 - [ ] QA: close #342 on that reading.

@@ -6,3 +6,4 @@
 - [qa-senior-fixes-2026-10-12](qa-senior-fixes-2026-10-12.md) — 2026-10-12 QA + senior list: SYS-111/139/104/140/141/137/138/112/142, DBT-65/66/67; owner decisions; ADR-010/011/012
 
 - [nli-faithfulness](nli-faithfulness.md) -- build in shadow, 2026-10-25
+- [entity-links](entity-links.md) -- 2026-11-16: the bet, go/no-go G1/G2, link cost ~$7 + ~$3/mo under the narrow queue, risks

@@ -1,5 +1,12 @@
 # Current Handoff
 
+## From: PM + Architect (2026-11-16) -> To: owner, then SDE
+**Read first:** `.10x/reviews/2026-11-16-entity-links-review.md`, then `.10x/decisions/product-manager/entity-links.md` (decisions D1-D8).
+- Entity-links (tracker #315) reviewed against today's store. Four changes accepted by the owner (2026-11-16): merge by legal name / alias instead of the model's ticker, build order M1-M4 with an early price backtest (G1), gate on trigger events with a matched baseline, direction printed only when tested.
+- ADR-009 is **Accepted**. The narrow link queue (D1) was declined: the link job reads every article with two or more organisations or people (~$66 once, ~$18 a month, daily cap 1.50).
+- **Owner:** SYS-120's six facts and read-only access to the price DB (critical path of M1).
+- **SDE:** the M1 tickets are re-filed from the drafts in `.10x/decisions/senior-engineer/entity-links.md`; SYS-114 first. The arcs go-live order (SYS-89, SYS-151) keeps its priority.
+
 ## From: PM (2026-11-15, late night) -> To: QA
 **Read first:** the 2026-11-15 (night) section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
 - Owner: QA reads every live arc edition for 2 weeks after the flag is on, files each miss, and reports the count (SYS-196 trigger).

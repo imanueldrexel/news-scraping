@@ -1,0 +1,62 @@
+# Entity links: strategy (CTO, 2026-11-16)
+
+Tracker #315 · ADR-009 (Accepted 2026-11-16) · PM `../product-manager/entity-links.md`.
+
+## The bet
+News about one company reaches the prices of linked companies late (Cohen & Frazzini for customers and suppliers; Scherbina & Schlusche for co-mentioned firms). IDX is less covered than the markets those papers studied, which argues for a larger lag, and has auto-rejection limits, suspensions and thin names, which argue against being able to use it. Nobody knows which wins here. The programme is built to find out at the lowest cost and to leave something useful if the answer is no.
+
+## What is worth having even with no edge
+- One entity per listed company, with aliases. `kb_query`, the arcs' second membership signal (ADR-016 §6) and Tanya Berita all want this.
+- KSEI ownership and company groups as data.
+- The "Terkait" line in the newsletter.
+
+Those are M1 and M2. The signal engine, the detectors and the gate (M1's tail, M3, M4) are the bet itself.
+
+## Go / no-go points
+| Point | Evidence | Decision |
+|---|---|---|
+| **G1**, end of M1 | `group_divergence` backtest on price history with today's groups (hindsight labelled) | Owner: build M3/M4, or stop the signal work and keep M1 + M2's links and Terkait |
+| **G2**, M2 pilot | Hand-checked link precision | Below 85% after two prompt revisions: no paid pass; `second_order` is dropped and M2 ships ownership links only |
+| **M4** | Forward-test report | Owner lists the detectors that passed, possibly none |
+
+A stop at G1 costs about a third of the programme and keeps everything in "worth having".
+
+## Build, buy, reuse
+| Need | Choice | Why |
+|---|---|---|
+| Ownership | KSEI's monthly file | Official, structured, free |
+| Listed-company list | IDX's published list, committed as CSV, monthly manual refresh | 950 rows; scraping IDX is not worth a crawler |
+| Prices | The owner's existing database, read-only | Already maintained; no second copy |
+| Typed links | Own job on the existing `ExtractionProvider` (DeepSeek through SumoPod) | Same provider, guards and usage accounting as extraction (ADR-003) |
+| Graph storage | Postgres | ADR-009 §1 |
+| Statistics | NumPy bootstrap, written here | Small, testable on synthetic data; no new dependency |
+
+## Money
+| Item | As specified (kept, owner's D1) | Narrow queue (declined) |
+|---|---|---|
+| One-time link pass | ~$66 (190,342 articles × $0.00035) | ~$7 (20,669 articles) |
+| Ongoing links | ~$18 a month | ~$3 a month |
+| Pilot | < $0.20 | same |
+| Everything else | $0 (no model calls in merge, KSEI, prices, signals, pages) | same |
+
+Budget rules (extending `llm-budget.md`):
+- `LINKS_DAILY_COST_LIMIT_USD` defaults to 1.50. New articles alone cost about $0.62 a day (1,764 × $0.00035), so the backlog clears at about $0.88 a day, in roughly 2.5 months.
+- Links never run before the night's extraction has finished or stopped; extraction keeps priority on the shared balance.
+- The SYS-124 approval request carries the recount after the merge. If it exceeds $80 the owner is asked again rather than the cap raised. The shared SumoPod balance then carries about $36 (extraction) + $18 (links) a month, plus the pass.
+
+## Risks
+| Risk | Likelihood | Answer |
+|---|---|---|
+| No edge | Real | G1 early; forward test honest about n; M1/M2 keep their value |
+| Price DB lacks adjustment, volume or status | Unknown until SYS-120 | Unadjusted prices block the engine (an adjustment ticket first); a missing flag is shown as unavailable, never guessed |
+| A wrong merge poisons every later link | Reduced | Alias rule instead of ticker rule; dry run; exact undo; pg_dump |
+| Plausible wrong news links | Real | Evidence sentence shown everywhere; per-type precision floor; well-backed needs two distinct sentences |
+| The host sleeps or the SumoPod balance runs out (both happened in October and November) | Recurring | Jobs are queue-driven and resume; a missed signal day is recorded in `crawl_log`, and the outcome job fills by trading day, not by run |
+| Memory: the nightly chain adds jobs to a host that already runs the crawl, extraction and the newsletter | Medium | The link and signal jobs must not build the crawler's composition root (no e5-large, no FAISS); same lesson as DBT-74 |
+| Reading too much into a small n | Real | The gate is a script and a written rule; passing is the owner's recorded decision, never automatic |
+
+## Principles for this programme
+1. Exact rules over similarity wherever a wrong match would persist.
+2. Every production write: dry run, pg_dump, the owner's approval, an undo that has been tested.
+3. Nothing reader-facing shows a number the code cannot trace to a stored row (evidence sentence, KSEI row, price snapshot).
+4. Measure before scaling: pilot before the pass, backtest before the forward test, recount before the approval.

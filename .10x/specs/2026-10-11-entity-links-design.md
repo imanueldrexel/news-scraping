@@ -3,6 +3,17 @@
 **Feature slug:** `entity-links`. **Status:** brainstorm approved section by section by the owner on 2026-10-10/11. Revised 2026-10-12 with an exact merge undo, the link-job pilot before the full pass, and the order of production writes. Awaiting the owner's review of this document.
 **Evidence:** EXPERIMENTS.md "2026-10-11 — entity-links design: what the stored corpus can support".
 
+## Revision 2026-11-16 (owner's answers to D1-D8)
+ADR-009 (`.10x/adrs/009-entity-links.md`, Accepted) supersedes this document where they differ. The differences:
+- **Merge rule:** by legal name or a reviewed alias from the official list, organisations only; a model-written ticker on any other name is removed. Not by ticker. No person merge in v1.
+- **Build order:** M1 anchor + KSEI + prices + `group_divergence` backtest (gate G1), M2 news links, M3 co-mentions and `/sinyal`, M4 the gate. Plan: `.10x/decisions/engineering-manager/entity-links.md`.
+- **Gate:** counts trigger events, not candidates; the baseline is matched on not-reacted; one primary window per detector (5 / 5 / 20 trading days). The 1.2x, n >= 50 and p < 0.0125 stay.
+- **Direction:** printed only when the hint beats 50% on forward signals (one-sided binomial p < 0.05).
+- **Link types:** no board types in v1; each link carries a state (berjalan / rencana / berakhir); well-backed means two distinct evidence sentences or a KSEI row.
+- **Migrations:** three small ones (A1, A2, A3), each applied when its milestone needs it.
+- **Pilot:** 150 links, with at least 20 each of supplier / customer / lender and an 80% floor per type.
+- **Unchanged (the owner declined the change):** the link job's queue is every extracted article with two or more organisations or people.
+
 ## Goal
 Link entities in the knowledge base to each other, using the news and IDX's official ownership data, so the owner can find **listed companies exposed to a piece of news that their price has not reflected yet**. The same links also make the newsletter's stories richer.
 
