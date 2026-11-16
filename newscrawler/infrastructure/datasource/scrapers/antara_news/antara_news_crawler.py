@@ -1,6 +1,6 @@
 from newscrawler.domain.entities.extraction.url_data import URL
 from newscrawler.domain.entities.extraction.website_name import WebsiteName
-from newscrawler.domain.utils.date_time_reader import DateTimeReader
+from newscrawler.domain.utils.date_time_reader import DateTimeReader, parse_published_at
 from newscrawler.infrastructure.datasource.scrapers.antara_news.antaranews_branch import (
     AntaraNewsNetwork,
 )
@@ -60,6 +60,7 @@ class AntaraNewsCrawler(Crawler):
                     "headline": title,
                     "keywords": keywords,
                     "timestamp": timestamp_datetime,
+                    "published_at": self._get_published_at(url),
                     # SRC-13 (#91): the old _get_branch_name_from_url override
                     # always returned the fixed string "ANTARA News" regardless
                     # of feed, so every row's category was identical no matter
@@ -86,6 +87,12 @@ class AntaraNewsCrawler(Crawler):
             timestamp_string = timestamp.get_text(" ").strip()
             timestamp_datetime = date_time_reader.convert_date(timestamp_string)
             return timestamp_datetime
+
+    @staticmethod
+    def _get_published_at(news_soup):
+        # SYS-114: the RSS <pubDate> carries the time of day; html.parser lowercases the tag.
+        element = news_soup.find("pubdate") or news_soup.find("pubDate")
+        return parse_published_at(element.get_text(" ").strip()) if element else None
 
     def _get_reporter_from_text(self, soup) -> List[str]:
         # SRC-21 (#101): every path used to fall off the end and implicitly
