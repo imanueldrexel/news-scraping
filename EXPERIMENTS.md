@@ -3775,3 +3775,10 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Result:** repetition share null for both chains: 0 comparable latar sentences on every day (no story continued yesterday's by the metric's definition). Refusals: 18 with memory vs 28 without; `repeat` refusals 0; arcs built 16/fallback 4 with memory. Whether `match_previous` matched on any day is not logged.
 - **Conclusion / do not repeat:** this window cannot show repetition share either way: it holds no consecutive-day story by the metric. No evidence of harm (fewer refusals). AC4's 30% line needs a window with returning stories (e.g. IHSG/rupiah days); log `match_previous` hits before another paid run.
 - **Links:** #341, SYS-151
+
+### 2026-11-16 — SYS-151: story-memory replay on the Gibran resignation, 2026-11-09..13
+- **Question / hypothesis:** on a story that really ran for days, does memory cut the repeated back-story?
+- **Method:** `scripts/experiments/replay_story_arcs.py --dates 2026-11-09 .. 2026-11-13 --out-dir digests/preview/arcs-sys151-gibran --seed 2`; `newsletter_edition.write_arcs` now logs `Story memory for <judul>: edition of <day> | no match`. Cost $0.7505.
+- **Result:** the Gibran story matched memory only on 11-13 (edition of 11-12); 11-10, 11-11 and 11-12 logged "no match". Repetition share 0.333 with memory and 0.333 without (1 of 3 sentences, the 11-13 opening restating "desakan menguat sejak putusan MA"). Gate refusals 29 with memory vs 26 without; 11 arcs built, 9 fallback.
+- **Conclusion / do not repeat:** memory rarely engages on a running story, and the `repeat` guard compares the whole latar (60%), so one restated sentence passes. Another replay without fixing why 11-10..12 did not match tells nothing. The 11-12 Gibran arc may have fallen back (no latar stored) or matched different `terkait_ids`: check before the next paid run.
+- **Links:** #341, SYS-151

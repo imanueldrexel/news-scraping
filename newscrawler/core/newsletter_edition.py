@@ -447,8 +447,11 @@ def write_arcs(summarizer, cands: Sequence[Candidate], choice: "Choice", digest_
         arc = None
         if stats["stopped"] is None:
             try:
-                arc = write_arc(summarizer, shown, timeline, digest_date, rejections,
-                                match_previous(timeline, inputs.past))
+                previous = match_previous(timeline, inputs.past)
+                if inputs.past:
+                    logger.info(f"Story memory for {cand.story.judul!r}: "
+                                f"{'edition of ' + str(previous[0]) if previous else 'no match'}")
+                arc = write_arc(summarizer, shown, timeline, digest_date, rejections, previous)
             except QuotaExhausted:
                 stats["stopped"] = "quota"
                 logger.warning("Arc calls stopped: the daily quota is spent; the rest are summaries as prose.")
