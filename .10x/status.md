@@ -16,6 +16,12 @@
 
 # Project Status
 
+## 2026-11-16: CTO, SYS-151 story memory (owner decisions)
+- [x] Found the 11-09..13 Gibran replay (EXPERIMENTS.md 2026-11-16) that QA missed: repetition 0.333 with and without memory, refusals 29 vs 26.
+- [x] Owner: memory stays the go-live gate; AC4 read FAIL; AC2 changed to per-sentence. `.10x/decisions/cto/newsletter-story-arcs.md`.
+- [ ] Dev: SYS-151 last round (diagnose the 11-10..12 non-match for free, per-sentence guard, Gibran replay ~$0.75).
+- [ ] QA: SYS-151 round 3 of 3 on the new replay. SYS-114 is blocked on #481 (ANTARANEWS published_at).
+
 ## 2026-11-15: SDE of QA's 11-11 qa-defects
 - [x] #458 (major), #459, #460, #461 fixed; REPAIRABLE gate test added. Red 1c8c234, fix commit after it. Unit 4,416 / 5 skipped; 23/23 mutants killed; tests/qa 55 -> 32 failing, 0 new.
 - [x] Parents #387 #392 #390 #457 moved to `status: ready-for-qa`. Pushed `dev`; dev -> main PR opened (#335 was merged).

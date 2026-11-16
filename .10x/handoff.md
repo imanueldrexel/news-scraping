@@ -1,5 +1,11 @@
 # Current Handoff
 
+## From: CTO (2026-11-16, night) -> To: SDE, then QA
+**Read first:** `.10x/decisions/cto/newsletter-story-arcs.md`.
+- SYS-151 (#341) is back with dev. AC4 failed on the owner's read of the Gibran replay (11-09..13), and **AC2 changed (owner, 2026-11-16)** to a per-sentence repeat guard. Memory still gates `NEWSLETTER_ARCS=1`.
+- **SDE:** first find out, at no LLM cost, why memory found no previous edition on 11-10..12. If the `terkait_ids` signal is wrong, stop: that is an AC1 change for the owner. Then build the per-sentence guard with new tests, keeping the red tests. Then re-run the replay on the same dates with `--seed 2`, stating the cost first.
+- **QA:** this is round 3 of 3. If it fails, the verdict is NEEDS-DECISION.
+
 ## From: PM + Architect (2026-11-16) -> To: owner, then SDE
 **Read first:** `.10x/reviews/2026-11-16-entity-links-review.md`, then `.10x/decisions/product-manager/entity-links.md` (decisions D1-D8).
 - Entity-links (tracker #315) reviewed against today's store. Four changes accepted by the owner (2026-11-16): merge by legal name / alias instead of the model's ticker, build order M1-M4 with an early price backtest (G1), gate on trigger events with a matched baseline, direction printed only when tested.

@@ -7,3 +7,4 @@
 
 - [nli-faithfulness](nli-faithfulness.md) -- build in shadow, 2026-10-25
 - [entity-links](entity-links.md) -- 2026-11-16: the bet, go/no-go G1/G2, link cost ~$7 + ~$3/mo under the narrow queue, risks
+- [newsletter-story-arcs](newsletter-story-arcs.md) -- 2026-11-16: story memory stays the arcs go-live gate; SYS-151 AC4 failed on the Gibran replay; AC2 changed to per sentence
