@@ -78,3 +78,57 @@ def test_ac2_the_repeat_alone_is_refused_control(monkeypatch):
 def test_ac2_a_repeat_behind_a_too_long_latar_is_not_repaired_into_an_arc(monkeypatch):
     e = _repair_edition(monkeypatch, REPAIR_LATAR + " " + REPAIR_TAIL)
     assert e.arcs["built"] == 0, e.arcs
+
+
+# AC1 changed (owner, 2026-11-17): the same-story signal is the past story's whole cluster
+def test_ac1_the_prompt_carries_the_previous_edition_when_the_timeline_holds_one_of_its_cluster_ids(monkeypatch):
+    s = FakeNewsroom()
+    past = [{"day": date(2026, 9, 28), "stories": [
+        {"judul": "Aturan kredit usaha", "terkait_ids": [555], "cluster_ids": [555, 901], "alur_ids": [],
+         "latar": LATAR, "arc": True}]}]
+    gen, plan = _gen(monkeypatch, s, past=past)
+    gen.build_edition(plan, arcs=True)
+    prompt = s.prompts["arc"][0]
+    assert "EDISI SEBELUMNYA" in prompt and LATAR in prompt and "28" in prompt.split("EDISI SEBELUMNYA", 1)[1]
+    assert "ceritakan apa yang berubah sejak" in prompt and "jangan ulang latar yang sudah ditulis" in prompt
+
+
+def test_ac1_a_cluster_without_a_timeline_article_leaves_the_prompt_unchanged(monkeypatch):
+    s = FakeNewsroom()
+    past = [{"day": date(2026, 9, 28), "stories": [
+        {"judul": "x", "terkait_ids": [555], "cluster_ids": [555, 556], "alur_ids": [], "latar": LATAR}]}]
+    gen, plan = _gen(monkeypatch, s, past=past)
+    gen.build_edition(plan, arcs=True)
+    assert "EDISI SEBELUMNYA" not in s.prompts["arc"][0]
+
+
+def test_ac1_the_stories_of_the_row_carry_their_whole_cluster(monkeypatch):
+    gen, plan = _gen(monkeypatch, FakeNewsroom(), past=[])
+    clusters = [[a["sitemap_id"] for a in c["articles"]] for section in plan.sections for c in section["clusters"]]
+    stories = gen.build_edition(plan, arcs=True).stats()["stories"]
+    assert stories
+    for story in stories:
+        assert story.get("cluster_ids") in clusters and set(story["terkait_ids"]) <= set(story["cluster_ids"])
+
+
+# AC2 changed (owner, 2026-11-16): one repeated sentence is enough, whatever else the latar adds
+NEW_SENTENCE = "Pemerintah kini menambah plafon dan memperpanjang tenor pinjaman bagi koperasi desa di seluruh provinsi."
+
+
+def test_ac2_one_repeated_sentence_in_a_longer_latar_is_refused_as_repeat(monkeypatch):
+    from newscrawler.core import story_words
+    latar = LATAR + " " + NEW_SENTENCE
+    words, seen = story_words.content_words(latar), story_words.content_words(LATAR)
+    assert sum(w in seen for w in words) < 0.6 * len(words)     # the latar as a whole is under the line
+    s = FakeNewsroom(arc=[lambda p: arc_answer(p, latar=latar)] * 8)
+    gen, plan = _gen(monkeypatch, s)
+    edition = gen.build_edition(plan, arcs=True)
+    assert edition.arcs["built"] == 0 and edition.arcs["refusals"]["repeat"] >= 2
+
+
+def test_ac2_a_latar_whose_every_sentence_is_new_passes(monkeypatch):
+    latar = NEW_SENTENCE + " Bank penyalur menunggu aturan teknis dari otoritas."
+    s = FakeNewsroom(arc=[lambda p: arc_answer(p, latar=latar)] * 8)
+    gen, plan = _gen(monkeypatch, s)
+    edition = gen.build_edition(plan, arcs=True)
+    assert edition.arcs["refusals"].get("repeat", 0) == 0 and edition.arcs["built"] >= 1
