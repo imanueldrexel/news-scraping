@@ -13,6 +13,7 @@ from sqlalchemy import inspect  # noqa: E402
 from sqlalchemy import types as satypes  # noqa: E402
 
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy import knowledge_table  # noqa: E402,F401  (registers its tables on Base)
+from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy import links_table  # noqa: E402,F401  (SYS-115: registers the entity-links tables)
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.table import (  # noqa: E402
     DB_OWNED_COLUMNS, TOOLING_TABLES, Base,
 )

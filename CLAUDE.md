@@ -125,6 +125,7 @@ psql -U postgres -d newsaggregator -f scripts/migrate_api_usage_tokens.sql   # S
 psql -U postgres -d newsaggregator -f scripts/migrate_entity_mentions_indexes.sql   # DBT-64: entity_mentions(chunk_id), (sitemap_id) -- every chunk delete checked the mention FK by a sequential scan
 psql -U postgres -d newsaggregator -f scripts/migrate_nli_shadow.sql   # SYS-198: nli_shadow, one row per arc sentence with the NLI verdict (shadow only, ADR-024)
 psql -U postgres -d newsaggregator -f scripts/migrate_sitemaps_published_at.sql   # SYS-114: sitemaps.published_at timestamptz (publication time of day; posted_at stays the int date)
+psql -U postgres -d newsaggregator -f scripts/migrate_entity_links_a1.sql   # SYS-115: entity links A1 (ADR-009): listed_companies, listed_company_aliases, entity_merges, entity_ticker_removals, entity_relations
 ```
 
 **A ticket that adds a `scripts/migrate_*.sql` file is not done until `scripts/migrate.py` has been run against both `newsaggregator` and `newsaggregator_test` and the closing comment quotes the result of `tests/integration`, not only `tests/unit` (DBT-22).** The integration suite's session fixture applies pending migrations to `newsaggregator_test` itself (`apply_pending` in `scripts/migrate.py`), so a new file registered in `MIGRATIONS` reaches the test DB on the next run; the production DB is never touched by it and needs the owner-approved step (backup first).
