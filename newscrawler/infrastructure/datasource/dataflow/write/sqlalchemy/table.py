@@ -10,6 +10,7 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     TIMESTAMP,
+    DateTime,
     JSON,
     ForeignKey,
     UniqueConstraint,
@@ -49,6 +50,8 @@ class SitemapTable(Base):
     # in the digest JSON). Mirrored here so the ORM matches the schema;
     # SYS-40 (#126) decides whether it is written or dropped.
     cluster_id = Column(Integer, nullable=True)
+    # SYS-114: the publication instant (timestamptz); posted_at keeps only its WIB date.
+    published_at = Column(DateTime(timezone=True), nullable=True)
 
     def __init__(self, sitemap: NewsSitemapModel):
         self.headline = sitemap.headline
@@ -57,6 +60,7 @@ class SitemapTable(Base):
         self.category = sitemap.category
         self.posted_at = int(sitemap.posted_at.strftime("%Y%m%d")) if sitemap.posted_at else None
         self.keywords = sitemap.keywords
+        self.published_at = sitemap.published_at
 
 
 # Create an index on sitemap_id

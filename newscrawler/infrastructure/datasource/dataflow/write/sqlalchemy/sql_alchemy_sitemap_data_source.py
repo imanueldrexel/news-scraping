@@ -158,6 +158,15 @@ class SQLAlchemySitemapDataSource:
                 # --- Scenario A: Check Cache/DB ---
                 if lookup_key in existing_map:
                     final_id = existing_map[lookup_key]
+                    # SYS-114: a stored row gains its publication time once (first seen wins,
+                    # like posted_at); the link stays the only dedup key.
+                    if sitemap.published_at is not None:
+                        session.execute(
+                            text(f"UPDATE {SitemapTable.__tablename__} SET {SitemapTable.published_at.name} = :p "
+                                 f"WHERE {SitemapTable.sitemap_id.name} = :id "
+                                 f"AND {SitemapTable.published_at.name} IS NULL"),
+                            {"p": sitemap.published_at, "id": final_id},
+                        )
 
                 # --- Scenario B: Insert New ---
                 else:

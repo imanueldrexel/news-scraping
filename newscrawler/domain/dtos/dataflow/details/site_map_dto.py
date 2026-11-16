@@ -61,6 +61,7 @@ class SitemapDTO:
     timestamp: Optional[datetime] = None     # DBT-01: pydantic 2 rejects an explicit None for `datetime`
     keywords: Union[None, List[str]] = None
     sitemap_id: Optional[int] = None
+    published_at: Optional[datetime] = None  # SYS-114: with the time of day; None when the sitemap has only a date
 
     @field_validator("timestamp", mode="before")
     @classmethod

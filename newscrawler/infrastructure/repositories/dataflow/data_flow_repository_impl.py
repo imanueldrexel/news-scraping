@@ -272,6 +272,7 @@ class DataFlowRepositoryImpl(DataFlowRepository):
             posted_at=sitemap_detail.timestamp,
             keywords=sitemap_detail.keywords,
             sitemap_id=getattr(sitemap_detail, "sitemap_id", None),  # Pass id if present
+            published_at=sitemap_detail.published_at,
         )
 
     @staticmethod

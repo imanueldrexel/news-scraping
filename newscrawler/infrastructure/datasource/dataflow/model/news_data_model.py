@@ -13,6 +13,7 @@ class NewsSitemapModel:
     posted_at: datetime = None
     keywords: Union[None, List[str]] = None
     sitemap_id: Optional[int] = None
+    published_at: Optional[datetime] = None  # SYS-114
 
     def to_dict(self):
         doc_dict = dict()
@@ -24,6 +25,7 @@ class NewsSitemapModel:
         doc_dict["posted_at"] = self.posted_at
         doc_dict["keywords"] = self.keywords
         doc_dict["sitemap_id"] = self.sitemap_id
+        doc_dict["published_at"] = self.published_at
 
         return doc_dict
 
