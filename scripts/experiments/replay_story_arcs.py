@@ -246,6 +246,37 @@ def arcs_with_terkait(edition) -> list:
     return [(e["arc"], stories.get(e["arc"].judul, []) if e["arc"] else []) for e in edition.trace.get("arcs", [])]
 
 
+def arcs_with_cluster(edition) -> list:
+    """(arc, its timeline's ids, its story's cluster ids) per top story: the link SYS-151's memory matches on."""
+    stories = {s["judul"]: s.get("cluster_ids", []) for s in (edition.stories or [])}
+    return [(e["arc"], {t.sitemap_id for t in e["timeline"]}, stories.get(e["arc"].judul, []) if e["arc"] else [])
+            for e in edition.trace.get("arcs", [])]
+
+
+def repetition_by_cluster(today_arcs: list, yesterday_arcs: list) -> dict:
+    """`repetition`, with a story continuing yesterday's when today's timeline holds an article of
+    yesterday's cluster (SYS-151's changed AC1): `repetition` links through the at most six `terkait_ids`
+    and the arc's used items, and so compares few sentences."""
+    total = repeated = 0
+    for arc, timeline, _ in today_arcs:
+        if arc is None:
+            continue
+        old = [content(s) for y, _, y_cluster in yesterday_arcs if y is not None and timeline & set(y_cluster)
+               for s in sentences(y.latar)]
+        for sentence in sentences(arc.latar):
+            words = content(sentence)
+            if not words or not old:
+                continue
+            total += 1
+            repeated += any(len(words & o) / len(words) >= REPEAT_SHARE for o in old)
+    return {"sentences": total, "repeated": repeated, "share": round(repeated / total, 3) if total else None}
+
+
+def _share(reps: list):
+    total = sum(r["sentences"] for r in reps)
+    return {"sentences": total, "share": round(sum(r["repeated"] for r in reps) / total, 3) if total else None}
+
+
 def edition_metrics(plan, edition, replay) -> dict:
     out = {"words": edition.words, "utama": edition.utama, "sekilas": edition.sekilas,
            "editor_fallback": edition.editor_fallback, "coverage": replay.coverage(plan, edition)}
@@ -289,6 +320,7 @@ def main(argv=None) -> int:
     generator = build_newsletter_service(summarizer=meter).generator
     rng = random.Random(args.seed)
     key, metrics, rows, previous = {}, {"dates": {}}, [], None
+    previous_cluster, previous_base_cluster = None, None
     past, previous_base = [], None      # SYS-151: the memory chain's editions, newest first (the DB holds none for a replay)
     memory = {"on": False}
     generator.ds.get_recent_editions = lambda before, days: list(past) if memory["on"] else []
@@ -330,6 +362,7 @@ def main(argv=None) -> int:
             render_edition_pdf(path)
         current = arcs_with_terkait(arcs)
         current_base = arcs_with_terkait(base)
+        cluster, base_cluster = arcs_with_cluster(arcs), arcs_with_cluster(base)
         past.insert(0, {"day": day, "stories": list(arcs.stories or [])})
         d_in, d_out = end[1] - start[1], end[2] - start[2]
         metrics["dates"][day.isoformat()] = {
@@ -339,8 +372,13 @@ def main(argv=None) -> int:
             "phone_pdf_pages": pages, "pdf_checks": checks, "style": style_metrics(backs),
             "repetition_vs_previous_day": repetition(current, previous) if previous is not None else None,
             "baseline": edition_metrics(plan, base, replay),
-            "repetition_baseline": repetition(current_base, previous_base) if previous_base is not None else None}
+            "repetition_baseline": repetition(current_base, previous_base) if previous_base is not None else None,
+            "repetition_by_cluster": (repetition_by_cluster(cluster, previous_cluster)
+                                      if previous_cluster is not None else None),
+            "repetition_by_cluster_baseline": (repetition_by_cluster(base_cluster, previous_base_cluster)
+                                               if previous_base_cluster is not None else None)}
         previous, previous_base = current, current_base
+        previous_cluster, previous_base_cluster = cluster, base_cluster
         logger.info(f"{day}: today {today.words} words / {today.utama} top; arcs {arcs.words} words / "
                     f"{arcs.utama} top, {arcs.arcs}")
     reps = [m["repetition_vs_previous_day"] for m in metrics["dates"].values() if m["repetition_vs_previous_day"]]
@@ -356,6 +394,12 @@ def main(argv=None) -> int:
         "repetition_share": round(sum(r["repeated"] for r in reps) / total_sentences, 3) if total_sentences else None,
         "repetition_share_baseline": (round(sum(r["repeated"] for r in base_reps) / base_sentences, 3)
                                       if base_sentences else None),
+        "repetition_by_cluster": _share([m["repetition_by_cluster"] for m in metrics["dates"].values()
+                                         if m["repetition_by_cluster"]]),
+        "repetition_by_cluster_baseline": _share([m["repetition_by_cluster_baseline"] for m in metrics["dates"].values()
+                                                  if m["repetition_by_cluster_baseline"]]),
+        "arcs_built_baseline": sum(m["baseline"]["arcs"]["built"] for m in metrics["dates"].values()),
+        "arcs_fallback_baseline": sum(m["baseline"]["arcs"]["fallback"] for m in metrics["dates"].values()),
         "refusals_baseline": sum(sum(m["baseline"]["arcs"]["refusals"].values()) for m in metrics["dates"].values()),
         "refusals_memory": sum(sum(m["arcs"]["arcs"]["refusals"].values()) for m in metrics["dates"].values()),
         "handcheck_rows": len(rows), "style": style_metrics(all_backs),
