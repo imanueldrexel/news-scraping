@@ -32,7 +32,7 @@ Follows the existing layering: pure rules in `core/`, SQL in `infrastructure/dat
 | `core/reference/idx_listed_companies.csv`, `listed_company_aliases.csv` | committed reference data, with a header comment naming the source and download date | n/a |
 | `core/link_extractor.py` | prompt, `parse_links`, `validate_link` (pure) and `LinkExtractor.extract_all()` (queue loop, mirrors `KnowledgeExtractor`) | `ExtractionProvider`, `peak_hours`, a links datasource |
 | `core/link_graph.py` | `build_groups(edges)`, `split_giant(component)`, `paths(a, edges, max_steps)`. Pure | nothing |
-| `core/price_source.py` | `PriceSource` protocol, `FakePriceSource`, `OwnerDbPriceSource` | psycopg2, `PRICES_DB_*` |
+| `core/price_source.py` | `PriceSource` protocol, `FakePriceSource`, `LakePriceSource` (Springboard parquet lake, files only read; 2026-11-18) | a parquet reader (DuckDB or pyarrow), `PRICE_LAKE_DIR` |
 | `core/signal_engine.py` | returns, `sigma60`, `big_move`, `not_reacted`, `align_to_trading_day`, triggers, flags, percentile ranking, top-5 cut. Pure functions over bars and rows | `price_source` types |
 | `core/signal_detectors.py` | `group_divergence`, `second_order`, `rising_attention`; each `(day, triggers, graph, bars) -> [Candidate]` | `signal_engine`, `link_graph` |
 | `core/signal_gate.py` | event aggregation, matched baseline, event bootstrap, binomial direction test. Pure | NumPy |

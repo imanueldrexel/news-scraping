@@ -1,6 +1,11 @@
 # Current Handoff
 
-## From: PM (2026-11-17, evening) -> To: SDE (dev orchestrator), QA
+## From: PM (2026-11-18) -> To: SDE, owner
+**Read first:** the "Price facts: answered 2026-11-18" section of `.10x/decisions/product-manager/entity-links.md`, and the SYS-120 #297 comment.
+- SYS-120 is unblocked. The source is Springboard's parquet lake (`PRICE_LAKE_DIR`), and it is only read; there is no DB connection. A parquet reader must be added to the venv. New AC5: fail and name any day that has stock bars but no IHSG bar.
+- Owner: springboard#45 (IHSG backfill, 10 sessions) gates SYS-120 AC3 and the SYS-213 backtest.
+
+## (History) From: PM (2026-11-17, evening) -> To: SDE (dev orchestrator), QA
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-17.md`.
 - SDE: 6 tickets are `status: ready-for-dev`: SRC-63 #480 and SYS-209 #474 (P2 bugs) first, then SYS-117 #294, SYS-118 #295, SYS-119 #296 and SYS-121 #298. Production writes (SYS-117 AC5, SYS-118 AC3, SRC-63's row clear) need a backup and the owner's approval.
 - QA: the SYS-151 hand-check (handoff below) still comes first. Then check SYS-211 #477 and close it as superseded.

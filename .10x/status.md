@@ -16,6 +16,12 @@
 
 # Project Status
 
+## 2026-11-18: PM, SYS-120 price facts
+- [x] Owner pointed at `Stock Signal 2.0`, which is a parquet lake, not a DB. Six facts posted on #297. Spec, architect and PM entity-links files updated; EXPERIMENTS.md 2026-11-18.
+- [x] Owner: IHSG gaps (10 sessions) are fixed in the lake (springboard#45, widened). SYS-120 keeps AC1 and gets AC5 (fail on a gap). AC3 now checks the lake is unchanged, in place of a refused write.
+- [ ] Owner/Springboard: backfill IHSG (springboard#45). SYS-120 AC3 and the SYS-213 backtest wait on it.
+- [ ] PM/owner: release SYS-120 to dev (its unit ACs are not blocked). Recommendation: SYS-213 AC3 adds a survivorship caveat.
+
 ## 2026-11-17 (evening): PM, next dev work
 - [x] Dev queue empty. Owner released 6 tickets as `status: ready-for-dev`: SRC-63 #480, SYS-209 #474, SYS-117 #294, SYS-118 #295, SYS-119 #296, SYS-121 #298 (`decisions/product-manager/backlog-priorities-2026-11-17.md`).
 - [ ] Dev: run the orchestrator. Order: the two P2 bugs, then M1 oldest first.

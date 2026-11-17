@@ -61,7 +61,13 @@ The questions as they were asked:
 | D7 | Three small additive migrations (A1, A2, A3) instead of one? | **Yes.** A1 + merge + B can share one approval | One batch now, with tables that will change before use |
 | D8 | Pilot check is 150 links with ≥ 20 each of supplier / customer / lender? | **Yes.** About 50 more rows to judge | 100 links, overall precision only |
 
-## Inputs the owner owes (blocking M1)
+## Price facts: answered 2026-11-18
+The owner pointed at the price project (`Stock Signal 2.0`). It is a parquet lake, not a database; the six facts are on SYS-120 #297 and in the spec's "Inputs from the owner". **SYS-120 is unblocked.**
+- **Owner decision (2026-11-18): IHSG gaps.** IHSG has no bar on 10 sessions where stocks traded (09-18, 09-24, 09-25, 10-14, 10-27..30, 11-02, 11-11). Fix them in the lake (springboard#45, widened), and keep AC1 (trading day = IHSG bar). The new SYS-120 AC5 makes the probe fail and name each gap. Rejected: a calendar from the share of the universe trading, which leaves holes in the market return; and accepting the gaps, which fall exactly where shadow logging starts.
+- **Consequence:** SYS-120's live AC3 (and with it SYS-213's backtest) waits on springboard#45. The unit ACs do not.
+- **Recommendation, not yet an AC:** SYS-213's report adds survivorship bias as a third caveat (the lake holds only today's listed tickers).
+
+## Inputs the owner owed (answered 2026-11-18; kept for history)
 SYS-120 #297, unchanged plus one:
 1. Price DB access: host, database, a read-only user.
 2. Are prices adjusted for splits and rights issues?
