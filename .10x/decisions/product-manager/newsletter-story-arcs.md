@@ -324,3 +324,16 @@ Indexes run on: today's articles are 0..n-1, the timeline n..n+m-1, so `terkait`
 **Declined:** keep AC1 as written (likely a third FAIL); match on yesterday's `alur_ids` (unmeasurable for free, and it never fires after a no-back-story arc).
 **Risk:** a saga split into several clusters a day can link a sub-thread to its sibling. The prompt then shows a near story's latar, and the arc may skip a fact or be refused `repeat`. Watch it in the replay's hand check.
 **Next:** dev builds new AC1 + the per-sentence guard (AC2 changed 2026-11-16), then the 11-09..13 `--seed 2` replay (~$0.75, cost stated first). QA round 3 of 3.
+
+## 2026-11-17 (later): owner decision, SYS-151 (#341) AC4 after QA round 3 (NEEDS-DECISION)
+**Problem:** AC4 failed as written on the 11-09..13 replay: refusals were 26 with memory vs 20 without, repetition could not be measured with memory (0 comparable sentences), and attribution was never hand-checked (B2 #483). Round 3 was the cap. Memory gates `NEWSLETTER_ARCS=1`.
+**Evidence, read as the reader** (metrics.json, $0): the edition is the same with or without memory, with 12 vs 12 arcs built and 8 vs 8 fallbacks. Where memory engaged (4 of 16 stories), 2 fell back as `repeat`, so the reader got the plain summary instead of yesterday's back-story: the intended outcome, at the price of ~6 extra calls (cents). The baseline repeated 1 of 11 comparable sentences (9%), so this window has little repetition for memory to cut. A 4th replay would likely show the same, because the `date`/`sebab` gates refuse most arcs and memory needs yesterday's built latar to engage.
+**Decision (owner, 2026-11-17): "memory works" means no harm.** AC4 changed:
+- fallbacks, not raw refusals: 8 vs 8, met;
+- 0 unattributed facts in the memory run's 12 arcs, by QA's free hand-check (`handcheck.csv` `attributed`);
+- the repetition share leaves SYS-151 and is measured by QA on the live arc editions during the 2-week watch. Over 30% returns the flag to the owner. (It cannot gate SYS-151: SYS-151's pass is what starts that watch.)
+**Declined:** another paid replay to prove memory cuts repetition (~$0.70, likely null again); waiving AC4 with no hand-check (skips the one free safety check, the clause tied to the one-false-fact rule).
+**Success criteria:** the hand-check shows 0 unattributed facts, then QA closes #483 and #341, and the arcs flag can go on. Live watch: the repetition share is reported with the miss count.
+**Risk:** n = 12 arcs is small for attribution, which the 2-week live watch backs up, as does the one-false-fact rule (flag to 0). If memory never engages live, it costs only a few extra calls, and the live repetition share shows whether that matters.
+**Next:** QA re-checks the changed AC4 (round 3 continues, no new round). If the live repetition measure needs code, dev files it with /write-ticket before writing it.
+

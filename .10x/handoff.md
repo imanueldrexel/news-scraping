@@ -1,6 +1,14 @@
 # Current Handoff
 
-## From: PM (2026-11-17) -> To: SDE, then QA
+## From: PM (2026-11-17, later) -> To: QA, then owner
+**Read first:** the 2026-11-17 (later) section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- SYS-151 (#341): **AC4 changed (owner, 2026-11-17)**, recorded in `tickets/SYS-151.md`. QA re-checks only the changed AC4 (round 3 continues):
+  - fallbacks with memory are no more than without (8 vs 8);
+  - fill `handcheck.csv` `attributed` on the 12 arc rows of `digests/preview/arcs-sys151-gibran-r3/`, and pass on 0 unattributed facts;
+  - on pass, close B2 #483 as superseded by the AC change, then close #341.
+- Then the owner sets `NEWSLETTER_ARCS=1`. QA's 2-week live watch now also reports the repetition share; over 30% returns the flag to the owner.
+
+## (History) From: PM (2026-11-17) -> To: SDE, then QA
 **Read first:** the 2026-11-17 section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
 - SYS-151 (#341): **AC1 changed (owner):** match on the story's whole cluster (`cluster_ids` in `_edition.stories`), not `terkait_ids`. Keep the 5d31083 red tests; add new `test_ac1_*` and the per-sentence `test_ac2_*`.
 - Then re-run the 11-09..13 `--seed 2` replay (~$0.75, cost stated first). Report raw refusals **and** fallbacks with and without memory. AC4 stays as written; the owner reads both numbers.

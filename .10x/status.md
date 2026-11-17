@@ -16,6 +16,12 @@
 
 # Project Status
 
+## 2026-11-17 (later): PM, SYS-151 AC4 decision after QA round 3
+- [x] QA r3: SYS-114/115/116 passed and closed; SYS-151 NEEDS-DECISION (B2 #483, AC4).
+- [x] Owner: AC4 changed to "no harm": fallbacks 8 = 8, 0 unattributed facts (hand-check), repetition measured live. newsletter-story-arcs.md.
+- [ ] QA: hand-check the 12 memory arcs; on 0 unattributed, close #483 and #341.
+- [ ] Owner: `NEWSLETTER_ARCS=1` once #341 closes; QA's 2-week watch reports misses and the repetition share.
+
 ## 2026-11-17: PM, SYS-151 AC1 decision
 - [x] Dev step 1 (free): `terkait_ids` overlap is the wrong same-story signal (0/3 Gibran days). Whole cluster: 19/32 top stories linked, 0 clearly wrong.
 - [x] Owner: AC1 -> `cluster_ids`; AC4 unchanged until the replay (report refusals and fallbacks). `.10x/decisions/product-manager/newsletter-story-arcs.md`.
