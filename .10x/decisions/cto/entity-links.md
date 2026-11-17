@@ -60,3 +60,11 @@ Budget rules (extending `llm-budget.md`):
 2. Every production write: dry run, pg_dump, the owner's approval, an undo that has been tested.
 3. Nothing reader-facing shows a number the code cannot trace to a stored row (evidence sentence, KSEI row, price snapshot).
 4. Measure before scaling: pilot before the pass, backtest before the forward test, recount before the approval.
+
+## 2026-11-18: price source and order to G1 (owner aligned)
+- **Price source is Springboard's parquet lake**, read from disk (SYS-120 facts on #297). Two-way door: one adapter class (`LakePriceSource`) maps the lake's schema; swap it if the source moves. Reader: DuckDB (one wheel, no transitive deps, glob reads over the per-year files). Easily reversible.
+- **The lake is not a contract.** Springboard rewrites history (the 2026-10-05 repair removed 30,576 bars, and `adj_c` changes at every ex-date). This is safe because every signal keeps its own price snapshot (spec), and returns on `adj_c` are consistent under back-adjustment.
+- **Staleness:** Springboard's 17:30 run does not wake a sleeping host. The signal job (SYS-127) must refuse when the latest IHSG bar is older than the last closed session. Add this as an AC when SYS-127 is rewritten for M3.
+- **G1's critical path:** SYS-120 + SYS-119 -> SYS-121 -> SYS-212 -> SYS-213. The merge (SYS-117/118) is not on it. The slow inputs are the owner's: the KSEI file (SYS-121 parses a real one) and the IHSG backfill (springboard#45).
+- **Owner (2026-11-18):** released SYS-120. Held SYS-118 (its index needs SYS-117's production merge first) so the dev run, at the 6-ticket ready-for-qa cap with SYS-151 holding one slot, reaches SYS-120 and SYS-121. Dev order: SRC-63, SYS-209, SYS-117, SYS-119, SYS-120, SYS-121.
+- **Survivorship:** the lake has only today's listing, so G1 is an upper bound. That is acceptable for a relative test (member vs group), and the report states it.

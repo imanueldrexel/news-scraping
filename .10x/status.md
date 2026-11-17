@@ -16,6 +16,10 @@
 
 # Project Status
 
+## 2026-11-18: CTO, order to G1
+- [x] Owner: SYS-120 released (`status: ready-for-dev`); SYS-118 held until SYS-117's production merge (commented on #295). Dev order: SRC-63, SYS-209, SYS-117, SYS-119, SYS-120, SYS-121. `decisions/cto/entity-links.md`.
+- [ ] Owner: the KSEI file (SYS-121) and the IHSG backfill (springboard#45). These, not code, set G1's date.
+
 ## 2026-11-18: PM, SYS-120 price facts
 - [x] Owner pointed at `Stock Signal 2.0`, which is a parquet lake, not a DB. Six facts posted on #297. Spec, architect and PM entity-links files updated; EXPERIMENTS.md 2026-11-18.
 - [x] Owner: IHSG gaps (10 sessions) are fixed in the lake (springboard#45, widened). SYS-120 keeps AC1 and gets AC5 (fail on a gap). AC3 now checks the lake is unchanged, in place of a refused write.

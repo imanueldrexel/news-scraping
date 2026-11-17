@@ -1,6 +1,11 @@
 # Current Handoff
 
-## From: PM (2026-11-18) -> To: SDE, owner
+## From: CTO (2026-11-18) -> To: SDE (dev orchestrator), owner
+**Read first:** the 2026-11-18 section of `.10x/decisions/cto/entity-links.md`.
+- Dev order: SRC-63, SYS-209, SYS-117, SYS-119, SYS-120, SYS-121. SYS-118 is held. SYS-120 reads the lake with DuckDB (add it to the venv and regenerate `requirements.txt`).
+- Owner: the KSEI file and springboard#45 are G1's critical path.
+
+## (History) From: PM (2026-11-18) -> To: SDE, owner
 **Read first:** the "Price facts: answered 2026-11-18" section of `.10x/decisions/product-manager/entity-links.md`, and the SYS-120 #297 comment.
 - SYS-120 is unblocked. The source is Springboard's parquet lake (`PRICE_LAKE_DIR`), and it is only read; there is no DB connection. A parquet reader must be added to the venv. New AC5: fail and name any day that has stock bars but no IHSG bar.
 - Owner: springboard#45 (IHSG backfill, 10 sessions) gates SYS-120 AC3 and the SYS-213 backtest.
