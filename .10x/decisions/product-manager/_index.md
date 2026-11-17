@@ -18,3 +18,4 @@
 - [entity-links](entity-links.md) -- 2026-11-16: success measures, milestones M0-M4, owner decisions D1-D8 (awaiting answers)
 - 2026-11-17: SYS-151 AC1 -> whole-cluster same-story signal (`cluster_ids`); AC4 kept until the replay, which reports fallbacks too (newsletter-story-arcs.md).
 - 2026-11-17 later: SYS-151 AC4 changed (owner): memory must do no harm (fallbacks 8 = 8; 0 unattributed facts by QA's hand-check); repetition moves to QA's live 2-week watch (newsletter-story-arcs.md).
+- [backlog-priorities-2026-11-17](backlog-priorities-2026-11-17.md) -- dev queue empty; owner released SRC-63, SYS-209, then entity-links M1 SYS-117/118/119/121 (`status: ready-for-dev`); SYS-211 to QA as superseded

@@ -1,6 +1,11 @@
 # Current Handoff
 
-## From: PM (2026-11-17, later) -> To: QA, then owner
+## From: PM (2026-11-17, evening) -> To: SDE (dev orchestrator), QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-17.md`.
+- SDE: 6 tickets are `status: ready-for-dev`: SRC-63 #480 and SYS-209 #474 (P2 bugs) first, then SYS-117 #294, SYS-118 #295, SYS-119 #296 and SYS-121 #298. Production writes (SYS-117 AC5, SYS-118 AC3, SRC-63's row clear) need a backup and the owner's approval.
+- QA: the SYS-151 hand-check (handoff below) still comes first. Then check SYS-211 #477 and close it as superseded.
+
+## (History) From: PM (2026-11-17, later) -> To: QA, then owner
 **Read first:** the 2026-11-17 (later) section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
 - SYS-151 (#341): **AC4 changed (owner, 2026-11-17)**, recorded in `tickets/SYS-151.md`. QA re-checks only the changed AC4 (round 3 continues):
   - fallbacks with memory are no more than without (8 vs 8);

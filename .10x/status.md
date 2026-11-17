@@ -16,6 +16,12 @@
 
 # Project Status
 
+## 2026-11-17 (evening): PM, next dev work
+- [x] Dev queue empty. Owner released 6 tickets as `status: ready-for-dev`: SRC-63 #480, SYS-209 #474, SYS-117 #294, SYS-118 #295, SYS-119 #296, SYS-121 #298 (`decisions/product-manager/backlog-priorities-2026-11-17.md`).
+- [ ] Dev: run the orchestrator. Order: the two P2 bugs, then M1 oldest first.
+- [ ] QA: SYS-211 #477, check it and close it as superseded by SYS-151's changed AC2.
+- [ ] Owner: SYS-120 price-DB access and six facts (blocks SYS-213); the KSEI file for SYS-121.
+
 ## 2026-11-17 (later): PM, SYS-151 AC4 decision after QA round 3
 - [x] QA r3: SYS-114/115/116 passed and closed; SYS-151 NEEDS-DECISION (B2 #483, AC4).
 - [x] Owner: AC4 changed to "no harm": fallbacks 8 = 8, 0 unattributed facts (hand-check), repetition measured live. newsletter-story-arcs.md.
