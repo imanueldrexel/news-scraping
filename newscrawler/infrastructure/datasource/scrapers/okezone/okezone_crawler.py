@@ -79,6 +79,12 @@ class OkezoneCrawler(Crawler):
         return OkezoneCrawler.date_from_url(loc.get_text(" ").strip()) if loc else None
 
     @staticmethod
+    def _get_published_at(news_soup):
+        """SRC-63: news:publication_date is the sitemap render time (SRC-51), not a publication
+        time; storing it would feed SYS-114's before/after-16:00 signal a false value."""
+        return None
+
+    @staticmethod
     def _get_branches(soup) -> Dict[str, str]:
         branches = {}
         for sitemap in soup.find_all("sitemap"):

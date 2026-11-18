@@ -1,0 +1,28 @@
+# SRC-63 (#480) -- OKEZONE stores its sitemap render time as sitemaps.published_at
+Status: in-qa
+Round: 1 / 3
+Red commit: 71ea1ec
+Contract frozen: 2026-11-18
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given OKEZONE's recorded `<urlset>` where every `<url>` carries the same `news:publication_date`, when `OkezoneCrawler._scrape` reads it, then every row's `published_at` is None. | | yes |
+| AC2 | unit | Given the same `<urlset>` read by a crawler with no date override (KOMPAS), when `_scrape` reads it, then every row's `published_at` is the sitemap's time (13:40 WIB). | | yes |
+| AC3 | live: `SELECT count(*) FROM sitemaps WHERE sources='OKEZONE' AND published_at IS NOT NULL` | after the fix ships and the bad rows are cleared, the next crawl adds 0 such rows. | | no |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_src63_acceptance.py -q`
+
+## Out of scope
+- Deriving an OKEZONE time of day from the article page (`article:published_time`).
+- Other sources whose `_scrape` override leaves `published_at` None (ANTARANEWS); that is SYS-114 AC4's measurement.
+- Changing `posted_at` or the SYS-114 first-seen rule.
+- Clearing the rows already written is an owner-approved prod write, listed here only so AC3 can be measured.
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+
+## Dev log (newest first, 1-3 lines per session)
+2026-11-18 dev: OkezoneCrawler._get_published_at returns None (render time is not a publication time). AC1/AC2 green; AC3 is live and waits for the owner-approved clear of bad rows + next crawl.
