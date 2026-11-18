@@ -216,6 +216,29 @@ class SQLAlchemyKnowledgeDataSource:
             rows = session.execute(sql).fetchall()
         return {row.normalized_alias: row.entity_id for row in rows}
 
+    def load_listed_anchors(self) -> Dict[str, str]:
+        """SYS-119: {normalised alias: ticker} of the listed companies (what `resolve` reads)."""
+        sql = text("SELECT normalized_alias, ticker FROM listed_company_aliases")
+        with self.client.get_session() as session:
+            return {row.normalized_alias: row.ticker for row in session.execute(sql).fetchall()}
+
+    def load_ticker_entities(self) -> Dict[str, int]:
+        """SYS-119: {ticker: entity_id} of the organisation holding it (the most-mentioned while SYS-117 has
+        not merged the duplicates)."""
+        sql = text("""
+            SELECT DISTINCT ON (ticker) ticker, entity_id FROM entities
+            WHERE entity_type = 'ORGANIZATION' AND ticker IS NOT NULL
+            ORDER BY ticker, mention_count DESC, entity_id
+        """)
+        with self.client.get_session() as session:
+            return {row.ticker: row.entity_id for row in session.execute(sql).fetchall()}
+
+    def load_organization_names(self) -> list:
+        """SYS-119: (entity_id, name) of every organisation, oldest first."""
+        sql = text("SELECT entity_id, name FROM entities WHERE entity_type = 'ORGANIZATION' ORDER BY entity_id")
+        with self.client.get_session() as session:
+            return [(row.entity_id, row.name) for row in session.execute(sql).fetchall()]
+
     # ── API usage counter ────────────────────────────────────────────────────
 
     def get_today_api_call_count(self, api_name: str) -> int:

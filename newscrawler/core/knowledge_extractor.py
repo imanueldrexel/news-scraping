@@ -17,6 +17,7 @@ from newscrawler.core.constants import (
     KNOWLEDGE_WORKERS,
 )
 from newscrawler.core.entity_normalizer import EntityNormalizer
+from newscrawler.core.entity_resolution import normalise_org, resolve
 from newscrawler.core.extraction_provider import (
     Completion,
     GeminiProvider,
@@ -166,6 +167,11 @@ _FROM_CONFIG = object()   # "build the provider from the environment" (None mean
 
 class KnowledgeExtractor:
     workers = 1     # provider calls in flight; __init__ sets KNOWLEDGE_WORKERS (a test may set it directly)
+    # Organisation resolution (SYS-119): listed-company anchors, the entity that holds each ticker, and the
+    # entities by normalise_org name. None until extract_all loads them (an unlisted run resolves nothing).
+    anchors = None
+    ticker_entities = None
+    org_names = None
 
     def __init__(self, knowledge_datasource, api_key: str = None,
                  model_name: str = None, daily_limit: int = None,
@@ -226,6 +232,11 @@ class KnowledgeExtractor:
             return ExtractionResult(0, stopped=stop)
 
         self.alias_map = self.ds.load_alias_map()
+        self.anchors = dict(self.ds.load_listed_anchors())
+        self.ticker_entities = dict(self.ds.load_ticker_entities())
+        self.org_names = {}
+        for entity_id, org_name in self.ds.load_organization_names():
+            self.org_names.setdefault(normalise_org(org_name), entity_id)
         logger.info(f"Loaded {len(self.alias_map)} aliases. Provider {self.model_name}; {self.workers} worker(s); "
                     f"up to {KNOWLEDGE_MAX_PER_RUN} articles this run, {self.batch_size} per query.")
 
@@ -380,12 +391,7 @@ class KnowledgeExtractor:
             name = org.get("name", "").strip()
             if not name:
                 continue
-            entity_id = self._resolve_or_upsert(
-                name, "ORGANIZATION",
-                subtype=self._infer_subtype(org),
-                ticker=org.get("ticker") or None,
-                session=session,
-            )
+            entity_id = self._resolve_org(name, org, session)
             self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
 
         for loc in self._valid_dicts(extraction.get("locations")):
@@ -430,6 +436,33 @@ class KnowledgeExtractor:
         )
         entity_id = self.ds.upsert_entity(model, session=session)
         self.alias_map[normalized] = entity_id
+        return entity_id
+
+    def _resolve_org(self, name: str, org: dict, session) -> int:
+        """An organisation's entity id (SYS-119, ADR-009): an alias row; else the entity of the ticker its name
+        earns from the anchors (`resolve`: the model's own ticker earns nothing); else the entity with the same
+        normalise_org name; else a new one, with the ticker only if the name earned it."""
+        entity_id = self.normalizer.resolve_alias(name, self.alias_map)
+        if entity_id:
+            return entity_id
+        ticker = resolve(name, org.get("ticker"), self.anchors or {}).ticker
+        key = normalise_org(name)
+        entity_id = (self.ticker_entities or {}).get(ticker) if ticker else (self.org_names or {}).get(key)
+        if entity_id:
+            return entity_id
+        normalized = self.normalizer.normalize(name)
+        entity_id = self.ds.upsert_entity(EntityModel(
+            name=name, normalized_name=normalized, entity_type="ORGANIZATION",
+            subtype=self._infer_subtype({**org, "ticker": ticker}), ticker=ticker), session=session)
+        self.alias_map[normalized] = entity_id
+        if self.org_names is None:
+            self.org_names = {}
+        if key:
+            self.org_names.setdefault(key, entity_id)
+        if ticker:
+            if self.ticker_entities is None:
+                self.ticker_entities = {}
+            self.ticker_entities.setdefault(ticker, entity_id)
         return entity_id
 
     def _insert_mention(self, entity_id: int, article_meta: dict,
