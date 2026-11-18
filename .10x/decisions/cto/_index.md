@@ -9,3 +9,4 @@
 - [entity-links](entity-links.md) -- 2026-11-16: the bet, go/no-go G1/G2, link cost ~$7 + ~$3/mo under the narrow queue, risks
 - [newsletter-story-arcs](newsletter-story-arcs.md) -- 2026-11-16: story memory stays the arcs go-live gate; SYS-151 AC4 failed on the Gibran replay; AC2 changed to per sentence
 - 2026-11-18 entity-links: price source = Springboard parquet lake (DuckDB reader); G1 critical path SYS-120+119 -> 121 -> 212 -> 213; SYS-120 released, SYS-118 held
+- 2026-11-18 (night) entity-links: non-IDX tickers are cleared (SYS-215), not merged; SYS-215 off the G1 path; held items and their owner steps listed

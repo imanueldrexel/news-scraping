@@ -1,3 +1,8 @@
+## 2026-11-18 (night): CTO, held items
+- [x] Owner: non-IDX tickers are cleared (SYS-215 #484), not merged. `decisions/cto/entity-links.md`.
+- [ ] Owner: approve the SRC-63 NULL write (fresh backup first); confirm SYS-120 AC4 on #297; springboard#45 (SYS-120 AC3).
+- [ ] QA: SYS-119 AC4 query 2 after the 21:00 run; query 1 after SYS-215 is applied.
+
 ## 2026-11-16: entity-links review and plan (SYS-113 #290)
 - [x] Review against today's store: `.10x/reviews/2026-11-16-entity-links-review.md`; probes in EXPERIMENTS.md 2026-11-16.
 - [x] ADR-009 written (Proposed). Decisions: cto, product-manager, architect, staff-engineer, engineering-manager, senior-engineer `entity-links.md`. PRD section 3 updated.

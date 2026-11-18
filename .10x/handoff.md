@@ -1,6 +1,11 @@
 # Current Handoff
 
-## From: CTO (2026-11-18) -> To: SDE (dev orchestrator), owner
+## From: CTO (2026-11-18, night) -> To: SDE, owner
+**Read first:** the 2026-11-18 (night) section of `.10x/decisions/cto/entity-links.md`.
+- SYS-215 (#484): clear non-IDX organisation tickers through `entity_ticker_removals` (owner decision); not on G1's path, then SYS-118.
+- Owner steps: approve the SRC-63 NULL write (backup first); confirm SYS-120 AC4 on #297.
+
+## (History) From: CTO (2026-11-18) -> To: SDE (dev orchestrator), owner
 **Read first:** the 2026-11-18 section of `.10x/decisions/cto/entity-links.md`.
 - Dev order: SRC-63, SYS-209, SYS-117, SYS-119, SYS-120, SYS-121. SYS-118 is held. SYS-120 reads the lake with DuckDB (add it to the venv and regenerate `requirements.txt`).
 - Owner: the KSEI file and springboard#45 are G1's critical path.
