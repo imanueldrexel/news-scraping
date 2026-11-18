@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""
+SYS-117 (#294, ADR-009): fold the duplicate organisation entities of each listed company into one.
+
+Per listed ticker, by `core.entity_resolution.resolve` (the anchor is listed_company_aliases):
+  tier 1/2  a row named by a legal name / reviewed alias (tier 2: alias + a closed branch word) merges into the
+            survivor, the tier-1 row with the most mentions; the survivor gets the ticker if it lacks it
+  tier 3    a row that holds the ticker but is not named by any alias of it (a model-written ticker) loses it
+Organisations only. One ticker group is one transaction, all under one batch_id, and every change is in
+entity_merges / entity_ticker_removals so `--undo-batch` can reverse it exactly.
+
+Usage:
+    python scripts/merge_entities.py                       # dry run: the plan per ticker, nothing written
+    python scripts/merge_entities.py --apply               # back up the DB first; needs the run lock and no extraction
+    python scripts/merge_entities.py --undo-batch <id>     # reverse a batch, newest change first
+
+Exit codes: 0 ok, 1 a group failed or there is no anchor to resolve against, 2 refused (a scheduled crawl holds
+the run lock, or extract_knowledge is running: both write entities).
+entity_ticker_removals.old_ticker is '' when the entity had no ticker before the batch gave it one.
+"""
+import argparse
+import contextlib
+import json
+import logging
+import os
+import sys
+import uuid
+from collections import defaultdict
+from datetime import datetime, timezone
+from typing import Dict, List, NamedTuple, Optional, Set
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+
+from sqlalchemy import text  # noqa: E402
+
+from newscrawler.core.entity_resolution import resolve  # noqa: E402
+from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient  # noqa: E402
+from newscrawler.tools import run_lock  # noqa: E402
+
+logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
+logger = logging.getLogger("merge_entities")
+
+EXTRACTION_RUNNING_HOURS = 8    # a `started` extract_knowledge row older than this is an orphan (crawl_log_orphans)
+
+
+class Row(NamedTuple):
+    entity_id: int
+    name: str
+    ticker: Optional[str]
+    mentions: int
+    tier: int
+    resolved: Optional[str]
+
+
+class Group(NamedTuple):
+    ticker: str
+    survivor: Optional[Row]
+    merged: List[Row]       # tier 1/2 rows folded into the survivor
+    stripped: List[Row]     # tier 3 rows that lose the ticker
+
+
+def load_anchors(session):
+    """(normalised alias -> ticker, listed tickers). Empty anchors would make every ticker a model-written one."""
+    aliases = {r.normalized_alias: r.ticker for r in session.execute(
+        text("SELECT normalized_alias, ticker FROM listed_company_aliases"))}
+    listed = {r.ticker for r in session.execute(text("SELECT ticker FROM listed_companies"))}
+    return aliases, listed
+
+
+def load_rows(session, aliases) -> List[Row]:
+    rows = session.execute(text(
+        "SELECT e.entity_id, e.name, e.ticker, count(m.mention_id) AS mentions FROM entities e "
+        "LEFT JOIN entity_mentions m ON m.entity_id = e.entity_id "
+        "WHERE e.entity_type = 'ORGANIZATION' GROUP BY e.entity_id")).fetchall()
+    out = []
+    for r in rows:
+        resolution = resolve(r.name, r.ticker, aliases)
+        out.append(Row(r.entity_id, r.name, r.ticker, r.mentions, resolution.tier, resolution.ticker))
+    return out
+
+
+def build_plan(rows: List[Row], listed: Set[str]) -> List[Group]:
+    anchored: Dict[str, List[Row]] = defaultdict(list)
+    stripped: Dict[str, List[Row]] = defaultdict(list)
+    for r in rows:
+        if r.tier in (1, 2):
+            anchored[r.resolved].append(r)
+        elif r.ticker in listed:
+            stripped[r.ticker].append(r)
+    groups = []
+    for ticker in sorted(set(anchored) | set(stripped)):
+        members = anchored.get(ticker, [])
+        pool = [r for r in members if r.tier == 1] or members
+        survivor = min(pool, key=lambda r: (-r.mentions, r.entity_id)) if pool else None
+        merged = [r for r in members if r is not survivor]
+        if merged or stripped.get(ticker) or (survivor and survivor.ticker != ticker):
+            groups.append(Group(ticker, survivor, merged, stripped.get(ticker, [])))
+    return groups
+
+
+def report(groups: List[Group]) -> None:
+    print("ticker  tier12_rows tier12_mentions  tier3_rows tier3_mentions  gains")
+    for g in groups:
+        members = ([g.survivor] if g.survivor else []) + g.merged
+        gains = sum(1 for r in members if not r.ticker)
+        print("%-7s %11d %15d  %10d %14d  %5d" % (
+            g.ticker, len(members), sum(r.mentions for r in members), len(g.stripped),
+            sum(r.mentions for r in g.stripped), gains))
+    print("groups: %d, entities folded away: %d, tickers stripped: %d" % (
+        len(groups), sum(len(g.merged) for g in groups), sum(len(g.stripped) for g in groups)))
+
+
+def _jsonb(value) -> str:
+    return json.dumps(value, default=str)
+
+
+def _recount(session, entity_id: int) -> None:
+    """mention_count and the seen-dates from entity_mentions, never added up (a deleted duplicate would count twice)."""
+    session.execute(text(
+        "UPDATE entities SET mention_count = s.c, first_seen_at = s.mn, last_seen_at = s.mx FROM "
+        "(SELECT count(*) AS c, min(posted_at) AS mn, max(posted_at) AS mx FROM entity_mentions "
+        " WHERE entity_id = :e) s WHERE entities.entity_id = :e"), {"e": entity_id})
+
+
+def _merge(session, batch_id: str, survivor_id: int, merged: Row) -> None:
+    before = session.execute(text("SELECT to_jsonb(e) FROM entities e WHERE entity_id = :s"),
+                             {"s": survivor_id}).scalar()
+    entity = session.execute(text("SELECT to_jsonb(e) FROM entities e WHERE entity_id = :m"),
+                             {"m": merged.entity_id}).scalar()
+    ids = {"s": survivor_id, "m": merged.entity_id}
+    deleted = [r[0] for r in session.execute(text(
+        "DELETE FROM entity_mentions m WHERE m.entity_id = :m AND EXISTS (SELECT 1 FROM entity_mentions k "
+        "WHERE k.entity_id = :s AND k.sitemap_id = m.sitemap_id) RETURNING to_jsonb(m)"), ids)]
+    repointed = [r[0] for r in session.execute(text(
+        "UPDATE entity_mentions SET entity_id = :s WHERE entity_id = :m RETURNING mention_id"), ids)]
+    moved_aliases = [r[0] for r in session.execute(text(
+        "UPDATE entity_aliases SET entity_id = :s WHERE entity_id = :m RETURNING alias_id"), ids)]
+    added = [r[0] for r in session.execute(text(
+        "INSERT INTO entity_aliases (alias_name, normalized_alias, entity_id) "
+        "VALUES (:name, :nn, :s) ON CONFLICT (normalized_alias) DO NOTHING RETURNING alias_id"),
+        {"name": entity["name"], "nn": entity["normalized_name"], "s": survivor_id})]
+    session.execute(text("DELETE FROM entities WHERE entity_id = :m"), {"m": merged.entity_id})
+    _recount(session, survivor_id)
+    entity["_repointed_aliases"] = moved_aliases       # the ledger has no column for them
+    session.execute(text(
+        "INSERT INTO entity_merges (batch_id, survivor_id, merged_entity, repointed_mentions, deleted_mentions, "
+        "aliases_added, survivor_before) VALUES (:b, :s, CAST(:me AS jsonb), :rm, CAST(:dm AS jsonb), :aa, "
+        "CAST(:sb AS jsonb))"),
+        {"b": batch_id, "s": survivor_id, "me": _jsonb(entity), "rm": repointed, "dm": _jsonb(deleted),
+         "aa": added, "sb": _jsonb(before)})
+
+
+def _set_ticker(session, batch_id: str, entity_id: int, new: Optional[str]) -> None:
+    old = session.execute(text("SELECT ticker FROM entities WHERE entity_id = :e"), {"e": entity_id}).scalar()
+    session.execute(text("INSERT INTO entity_ticker_removals (entity_id, batch_id, old_ticker) VALUES (:e, :b, :o)"),
+                    {"e": entity_id, "b": batch_id, "o": old or ""})
+    session.execute(text("UPDATE entities SET ticker = :t WHERE entity_id = :e"), {"t": new, "e": entity_id})
+
+
+def apply_group(session, batch_id: str, group: Group) -> None:
+    for row in group.stripped:
+        _set_ticker(session, batch_id, row.entity_id, None)
+    if group.survivor:
+        for row in group.merged:
+            _merge(session, batch_id, group.survivor.entity_id, row)
+        if group.survivor.ticker != group.ticker:
+            _set_ticker(session, batch_id, group.survivor.entity_id, group.ticker)
+
+
+def _refusal(session) -> Optional[str]:
+    running = session.execute(text(
+        "SELECT count(*) FROM crawl_log WHERE task = 'extract_knowledge' AND status = 'started' "
+        "AND started_at > NOW() - make_interval(hours => :h)"), {"h": EXTRACTION_RUNNING_HOURS}).scalar()
+    if running:
+        logger.error("refusing to write: extract_knowledge is running (%d crawl_log row(s) in `started`)", running)
+        return "extract_knowledge is running"
+    return None
+
+
+def undo_batch(session, batch_id: str) -> int:
+    merges = session.execute(text(
+        "SELECT merge_id, survivor_id, merged_entity, repointed_mentions, deleted_mentions, aliases_added, "
+        "survivor_before FROM entity_merges WHERE batch_id = :b AND undone_at IS NULL ORDER BY merge_id DESC"),
+        {"b": batch_id}).fetchall()
+    removals = session.execute(text(
+        "SELECT entity_id, old_ticker FROM entity_ticker_removals WHERE batch_id = :b AND undone_at IS NULL"),
+        {"b": batch_id}).fetchall()
+    if not merges and not removals:
+        logger.error("nothing to undo for batch %s (unknown, or already undone)", batch_id)
+        return 1
+    for m in merges:
+        merged = m.merged_entity
+        session.execute(text("INSERT INTO entities SELECT * FROM jsonb_populate_record(NULL::entities, "
+                             "CAST(:j AS jsonb))"), {"j": _jsonb(merged)})
+        session.execute(text("UPDATE entity_mentions SET entity_id = :m WHERE mention_id = ANY(CAST(:ids AS bigint[]))"),
+                        {"m": merged["entity_id"], "ids": m.repointed_mentions})
+        session.execute(text("INSERT INTO entity_mentions SELECT * FROM jsonb_populate_recordset("
+                             "NULL::entity_mentions, CAST(:j AS jsonb))"), {"j": _jsonb(m.deleted_mentions)})
+        session.execute(text("DELETE FROM entity_aliases WHERE alias_id = ANY(CAST(:ids AS bigint[]))"),
+                        {"ids": m.aliases_added})
+        session.execute(text("UPDATE entity_aliases SET entity_id = :m WHERE alias_id = ANY(CAST(:ids AS bigint[]))"),
+                        {"m": merged["entity_id"], "ids": merged.get("_repointed_aliases", [])})
+        session.execute(text(
+            "UPDATE entities e SET ticker = r.ticker, first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
+            "mention_count = r.mention_count, updated_at = r.updated_at FROM jsonb_populate_record(NULL::entities, "
+            "CAST(:j AS jsonb)) r WHERE e.entity_id = :s"), {"j": _jsonb(m.survivor_before), "s": m.survivor_id})
+        session.execute(text("UPDATE entity_merges SET undone_at = NOW() WHERE merge_id = :i"), {"i": m.merge_id})
+    for r in removals:
+        session.execute(text("UPDATE entities SET ticker = NULLIF(:t, '') WHERE entity_id = :e"),
+                        {"t": r.old_ticker, "e": r.entity_id})
+    session.execute(text("UPDATE entity_ticker_removals SET undone_at = NOW() WHERE batch_id = :b AND undone_at IS NULL"),
+                    {"b": batch_id})
+    session.commit()
+    logger.info("undid batch %s: %d merge(s), %d ticker change(s)", batch_id, len(merges), len(removals))
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--apply", action="store_true", help="Write the plan (default: report only)")
+    parser.add_argument("--undo-batch", metavar="BATCH_ID", help="Reverse every change of one --apply run")
+    args = parser.parse_args(argv)
+
+    writes = args.apply or args.undo_batch
+    try:
+        # Held for the whole write: a scheduled crawl or extraction must not start under it (ADR-009).
+        lock = run_lock.RunLock(purpose="merge_entities") if writes else contextlib.nullcontext()
+        lock.__enter__()
+    except run_lock.RunLockHeld as e:
+        logger.error("refused: %s; nothing was changed", e)
+        return 2
+    try:
+        return _run(args)
+    finally:
+        lock.__exit__(None, None, None)
+
+
+def _run(args) -> int:
+    client = SQLAlchemyClient()
+    with client.get_session() as session:
+        if args.apply or args.undo_batch:
+            reason = _refusal(session)
+            if reason:
+                logger.error("refused: %s; nothing was changed", reason)
+                return 2
+        if args.undo_batch:
+            return undo_batch(session, args.undo_batch)
+        aliases, listed = load_anchors(session)
+        if not aliases or not listed:
+            logger.error("listed_companies / listed_company_aliases are empty: without the anchor every ticker "
+                         "would be read as model-written (load them with scripts/load_listed_companies.py)")
+            return 1
+        groups = build_plan(load_rows(session, aliases), listed)
+        if not args.apply:
+            report(groups)
+            return 0
+        batch_id = "merge-%s-%s" % (datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"), uuid.uuid4().hex[:6])
+        failed = 0
+        for group in groups:
+            try:
+                apply_group(session, batch_id, group)
+                session.commit()
+            except Exception:
+                session.rollback()
+                failed += 1
+                logger.exception("group %s rolled back", group.ticker)
+        logger.info("batch %s: %d group(s) applied, %d failed", batch_id, len(groups) - failed, failed)
+        return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
