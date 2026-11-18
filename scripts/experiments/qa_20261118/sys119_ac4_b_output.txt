@@ -1,0 +1,3 @@
+anchor loaded (UTC): [(datetime.datetime(2026, 11, 18, 14, 25, 9, 383665, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 11, 18, 14, 25, 9, 383665, tzinfo=datetime.timezone.utc), 944)] | run start (UTC): 2026-11-18 14:01:03
+new orgs: 1535 | with a ticker: 1 | ticker NOT earned by the name: 0 []
+new orgs whose name resolves to a listed company but got no ticker: 0
