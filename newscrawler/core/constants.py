@@ -259,3 +259,6 @@ RAG_QUESTION_MAX_CHARS = int(os.getenv("RAG_QUESTION_MAX_CHARS", 500))
 # SYS-102: load the embedding model and FAISS when the web app starts, so the first
 # question is not the slow one. 0 turns it off (the first request then loads them).
 RAG_WARM_AT_STARTUP = os.getenv("RAG_WARM_AT_STARTUP", "1").strip() not in ("0", "false", "no", "")
+
+# SYS-120 (ADR-009): the owner's price lake (Springboard's `data/clean`), only ever read.
+PRICE_LAKE_DIR = os.getenv("PRICE_LAKE_DIR", "")
