@@ -1,5 +1,5 @@
 # SRC-63 (#480) -- OKEZONE stores its sitemap render time as sitemaps.published_at
-Status: in-qa
+Status: ready-for-qa (HELD AC3)
 Round: 1 / 3
 Red commit: 71ea1ec
 Contract frozen: 2026-11-18
@@ -26,3 +26,9 @@ Contract frozen: 2026-11-18
 
 ## Dev log (newest first, 1-3 lines per session)
 2026-11-18 dev: OkezoneCrawler._get_published_at returns None (render time is not a publication time). AC1/AC2 green; AC3 is live and waits for the owner-approved clear of bad rows + next crawl.
+
+## QA round 1 (2026-11-18, fix 8e43903, red 71ea1ec)
+- verify 2 passed; tests/unit 4524 passed/5 skipped (same code at HEAD); integration not run (no DB code); red-test diff since 71ea1ec: empty. AC1, AC2 pass.
+- Mutants (scratch copy), 2/2 killed: OKEZONE override removed (AC1 red); base _get_published_at returning None (AC2 red).
+- AC3 LIVE (read-only): `SELECT count(*), max(sitemap_id) FROM sitemaps WHERE sources='OKEZONE' AND published_at IS NOT NULL` -> 5223 rows, max id 459243. Expected until the owner-approved clearing; the next crawl then must add 0. Not checkable yet -> HELD, round not consumed.
+- Needs the owner: approve the prod write that sets those OKEZONE published_at to NULL (backup first). Note: the fix is only in effect for crawls started after this commit; rows with id > 459243 after the next crawl would mean the fix is not live. Findings: none. Out of scope respected (one file, OKEZONE crawler).
