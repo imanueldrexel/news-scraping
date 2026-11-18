@@ -568,12 +568,23 @@ def shown_before(markdown: Optional[str]) -> List[Shown]:
     return items
 
 
+# Event predicates: a story that writes one the earlier item lacks reports a new event, not a repeat (SYS-209).
+EVENT_PREDICATES = frozenset("tersangka tetapkan vonis tuntut dakwa tahan sahkan lantik copot cabut".split())
+
+
+def _event_predicates(words) -> set:
+    return {p for p in EVENT_PREDICATES if story_words.meets(p, {story_words.root(w) for w in words})}
+
+
 def repeats_previous(judul: str, body: str, previous: Sequence[Shown]) -> bool:
     """True when the story is one of the previous edition's and says nothing new: it shares its event
-    (`_same_event`) and every number it writes is in that earlier item (`unsupported_number`, by value: a
-    number that moved, 3 -> 11 suspects, is a new fact and the story is shown, SYS-86's false hide)."""
+    (`_same_event`), every number it writes is in that earlier item (`unsupported_number`, by value: a
+    number that moved, 3 -> 11 suspects, is a new fact and the story is shown, SYS-86's false hide) and it
+    names no event predicate (arrest -> named suspect, bill -> passed) that item lacks (SYS-209)."""
     mine = story_words.story_content_words(judul, body)
+    new_events = _event_predicates(mine)
     return any(_same_event(mine, item.words) and unsupported_number(f"{judul} {body}", item.text) is None
+               and not (new_events - _event_predicates(item.words))
                for item in previous)
 
 
