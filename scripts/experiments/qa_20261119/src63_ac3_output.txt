@@ -1,0 +1,5 @@
+crawl_log OKEZONE since 11-18 16:00: [('health_check', 'failed', datetime.datetime(2026, 11, 18, 22, 30, 40, 243118), 'STALE: listing serves fine but its newest entry is 9 days old (> HEALTH_STALE_LISTING_DAYS=7)'), ('sitemap', 'completed', datetime.datetime(2026, 11, 19, 0, 4, 56, 177371), '1 gone: muslim/tausyiah: HTTP 404'), ('full_text', 'completed', datetime.datetime(2026, 11, 19, 0, 46, 31, 84230), '')]
+AC3 query, all OKEZONE rows: 0
+AC3 query, above watermark: 0
+OKEZONE rows added above watermark (count, min, max): (23, 464358, 464380)
+control, other sources above watermark (source, rows, with published_at): [('DETIK', 192, 192), ('KOMPAS', 182, 182), ('PIKIRANRAKYAT', 149, 149), ('TRIBUN', 101, 101), ('VIVA', 100, 100)]
