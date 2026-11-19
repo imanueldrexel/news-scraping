@@ -6,6 +6,7 @@ Per listed ticker, by `core.entity_resolution.resolve` (the anchor is listed_com
   tier 1/2  a row named by a legal name / reviewed alias (tier 2: alias + a closed branch word) merges into the
             survivor, the tier-1 row with the most mentions; the survivor gets the ticker if it lacks it
   tier 3    a row that holds the ticker but is not named by any alias of it (a model-written ticker) loses it
+A ticker listed_companies does not list (AAPL, 0293.HK) is cleared from every row that holds it (SYS-215).
 Organisations only. One ticker group is one transaction, all under one batch_id, and every change is in
 entity_merges / entity_ticker_removals so `--undo-batch` can reverse it exactly.
 
@@ -27,7 +28,7 @@ import sys
 import uuid
 from collections import defaultdict
 from datetime import datetime, timezone
-from typing import Dict, List, NamedTuple, Optional, Set
+from typing import Dict, List, NamedTuple, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dotenv import load_dotenv
@@ -81,13 +82,13 @@ def load_rows(session, aliases) -> List[Row]:
     return out
 
 
-def build_plan(rows: List[Row], listed: Set[str]) -> List[Group]:
+def build_plan(rows: List[Row]) -> List[Group]:
     anchored: Dict[str, List[Row]] = defaultdict(list)
     stripped: Dict[str, List[Row]] = defaultdict(list)
     for r in rows:
         if r.tier in (1, 2):
             anchored[r.resolved].append(r)
-        elif r.ticker in listed:
+        elif r.ticker:      # a listed ticker this row is not named for, or an unlisted one (SYS-215)
             stripped[r.ticker].append(r)
     groups = []
     for ticker in sorted(set(anchored) | set(stripped)):
@@ -252,7 +253,7 @@ def _run(args) -> int:
             logger.error("listed_companies / listed_company_aliases are empty: without the anchor every ticker "
                          "would be read as model-written (load them with scripts/load_listed_companies.py)")
             return 1
-        groups = build_plan(load_rows(session, aliases), listed)
+        groups = build_plan(load_rows(session, aliases))
         if not args.apply:
             report(groups)
             return 0
