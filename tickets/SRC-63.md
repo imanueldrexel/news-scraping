@@ -1,5 +1,5 @@
 # SRC-63 (#480) -- OKEZONE stores its sitemap render time as sitemaps.published_at
-Status: ready-for-qa (HELD AC3)
+Status: qa-passed
 Round: 1 / 3
 Red commit: 71ea1ec
 Contract frozen: 2026-11-18
@@ -9,7 +9,7 @@ Contract frozen: 2026-11-18
 |----|------|-----------|-------|--------|
 | AC1 | unit | Given OKEZONE's recorded `<urlset>` where every `<url>` carries the same `news:publication_date`, when `OkezoneCrawler._scrape` reads it, then every row's `published_at` is None. | | yes |
 | AC2 | unit | Given the same `<urlset>` read by a crawler with no date override (KOMPAS), when `_scrape` reads it, then every row's `published_at` is the sitemap's time (13:40 WIB). | | yes |
-| AC3 | live: `SELECT count(*) FROM sitemaps WHERE sources='OKEZONE' AND published_at IS NOT NULL` | after the fix ships and the bad rows are cleared, the next crawl adds 0 such rows. | | no |
+| AC3 | live: `SELECT count(*) FROM sitemaps WHERE sources='OKEZONE' AND published_at IS NOT NULL` | after the fix ships and the bad rows are cleared, the next crawl adds 0 such rows. | 2026-11-19 07:00 WIB crawl: 23 new OKEZONE rows (464358-464380), 0 with published_at | yes |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_src63_acceptance.py -q`
@@ -34,3 +34,5 @@ Contract frozen: 2026-11-18
 - Needs the owner: approve the prod write that sets those OKEZONE published_at to NULL (backup first). Note: the fix is only in effect for crawls started after this commit; rows with id > 459243 after the next crawl would mean the fix is not live. Findings: none. Out of scope respected (one file, OKEZONE crawler).
 
 - 2026-11-18 (night) owner approved the AC3 clear. Backup backups/pg_dump/newsaggregator_20261118T154445Z.dump (888.5 MB, verified), then scripts/experiments/qa_20261118/src63_clear_okezone.py: 5223 OKEZONE rows -> published_at NULL, 0 remain; other sources unchanged (69,962). AC3 now waits on the next OKEZONE crawl (07:00 WIB 11-19): `SELECT count(*) FROM sitemaps WHERE sources='OKEZONE' AND published_at IS NOT NULL AND sitemap_id > 463469` must be 0. Still HELD (AC3).
+
+- 2026-11-19 AC3 LIVE (read-only, scripts/experiments/qa_20261119/src63_ac3.py): the OKEZONE sitemap crawl at 07:04 WIB completed and added 23 rows above watermark 463469; `... published_at IS NOT NULL AND sitemap_id > 463469` = 0, all OKEZONE = 0. Control: every new DETIK/KOMPAS/PIKIRANRAKYAT/TRIBUN/VIVA row has published_at. verify 2 passed; tests/unit 4524 passed/5 skipped; red-test diff empty. PASS.
