@@ -46,3 +46,4 @@
 - [qa-pass-2026-11-05-nli](qa-pass-2026-11-05-nli.md), 2026-11-05: SYS-197/198 qa-failed; #431-#439 filed, #435 closed not-a-defect (ADR-030). Seed-grouped folds for any contrastive-pair artefact check.
 - [qa-pass-2026-11-11](qa-pass-2026-11-11.md), 2026-11-11: fde6580 / SYS-202 / SYS-203 queue. Closed #450-#454, #425; filed #458-#461 (3 regressions from the fixes). qa-passed #327 #328 #338 #456; qa-failed #387 #390 #392 #457.
 - Lesson: probe a narrowing fix from the other side (what the old rule refused that the new one accepts), and test any sentence operation with abbreviations and initials.
+- [entity-links](entity-links.md) - 2026-11-19: owner gate order for SYS-215 -> SYS-118 -> SYS-121 -> SYS-212 -> SYS-216/SYS-213 (G1), with the check after each production step and the risks QA watches
