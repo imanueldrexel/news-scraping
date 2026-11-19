@@ -20,3 +20,4 @@
 - 2026-11-17 later: SYS-151 AC4 changed (owner): memory must do no harm (fallbacks 8 = 8; 0 unattributed facts by QA's hand-check); repetition moves to QA's live 2-week watch (newsletter-story-arcs.md).
 - [backlog-priorities-2026-11-17](backlog-priorities-2026-11-17.md) -- dev queue empty; owner released SRC-63, SYS-209, then entity-links M1 SYS-117/118/119/121 (`status: ready-for-dev`); SYS-211 to QA as superseded
 - 2026-11-18: SYS-120 price facts answered (parquet lake, not a DB); owner: IHSG gaps fixed at source (springboard#45) + SYS-120 AC5 guard (entity-links.md)
+- [backlog-priorities-2026-11-19](backlog-priorities-2026-11-19.md) -- owner released SYS-215, SYS-118, SYS-212, SYS-213 (`status: ready-for-dev`); G1 now waits only on the owner's KSEI file; SYS-208 re-measure first

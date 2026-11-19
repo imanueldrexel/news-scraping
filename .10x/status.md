@@ -1,3 +1,9 @@
+## 2026-11-19: PM, next dev release
+- [x] Owner released 4 tickets as `status: ready-for-dev`: SYS-215 #484, SYS-118 #295, SYS-212 #478, SYS-213 #479 (`decisions/product-manager/backlog-priorities-2026-11-19.md`).
+- [ ] Dev: SYS-121 (needs the KSEI file), then SYS-215, SYS-118, SYS-212, SYS-213. Stop at the 6 ready-for-qa cap.
+- [ ] Owner: the KSEI > 1% holder file (G1's critical path); approvals for the SYS-215 / SYS-118 production writes.
+- [ ] PM/QA: re-measure SYS-208 before releasing or closing it.
+
 ## 2026-11-18 (night): CTO, held items
 - [x] Owner: non-IDX tickers are cleared (SYS-215 #484), not merged. `decisions/cto/entity-links.md`.
 - [ ] Owner: approve the SRC-63 NULL write (fresh backup first); confirm SYS-120 AC4 on #297; springboard#45 (SYS-120 AC3).

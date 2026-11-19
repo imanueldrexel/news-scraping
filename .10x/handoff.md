@@ -1,6 +1,11 @@
 # Current Handoff
 
-## From: CTO (2026-11-18, night) -> To: SDE, owner
+## From: PM (2026-11-19) -> To: SDE (dev orchestrator), owner
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-19.md`.
+- SDE: ready-for-dev order is SYS-121 (only once the KSEI file is in hand), SYS-215 #484, SYS-118 #295, SYS-212 #478, SYS-213 #479. Stop at the 6 ready-for-qa cap. SYS-215 AC4 and SYS-118 AC3 are production writes (backup plus owner approval). SYS-118's production index waits on SYS-215's production clear.
+- Owner: the KSEI > 1% holder file is now the only thing setting G1's date.
+
+## (History) From: CTO (2026-11-18, night) -> To: SDE, owner
 **Read first:** the 2026-11-18 (night) section of `.10x/decisions/cto/entity-links.md`.
 - SYS-215 (#484): clear non-IDX organisation tickers through `entity_ticker_removals` (owner decision); not on G1's path, then SYS-118.
 - Owner steps: approve the SRC-63 NULL write (backup first); confirm SYS-120 AC4 on #297.
