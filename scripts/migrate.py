@@ -64,6 +64,7 @@ MIGRATIONS = [
     "migrate_nli_shadow.sql",
     "migrate_sitemaps_published_at.sql",
     "migrate_entity_links_a1.sql",
+    "migrate_entities_ticker_uq.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the
