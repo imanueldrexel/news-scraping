@@ -3857,3 +3857,16 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Result:** exit 1, nothing else printed, naming 2026-09-18, 09-24, 09-25, 10-14, 10-27, 10-28, 10-29, 10-30, 11-02 and 11-11: the same ten days as the owner's comment. No lake file changed (the probe compares every mtime before and after).
 - **Conclusion / do not repeat:** SYS-120 AC3 can pass only after springboard#45 is fixed in the lake; do not work around the gaps here. Re-run the probe then.
 - **Links:** SYS-120 #297, imanueldrexel/springboard#45.
+
+## 2026-11-19 -- SYS-121 (#298): layout of the real KSEI > 1% holder file
+- **Question / hypothesis:** What does the owner's downloaded KSEI file look like, so SYS-121's column check and custodian rule are written against the real layout?
+- **Method:** the owner downloaded `peng-2026-10-00029-satu-persen.xlsx` and it was moved to `data/ksei/` (gitignored). The venv has no xlsx reader (no openpyxl, no pandas), so the profile read the sheet XML with stdlib `zipfile` + `xml.etree`.
+- **Result:**
+  - One sheet, 7,154 rows. Rows 1-2 are the ID/EN disclaimer, row 3 `[PUBLIC]`, row 4 blank, **row 5 the header**, rows 6..7154 data (7,149 rows).
+  - Header: `DATE, SHARE_CODE, ISSUER_NAME, INVESTOR_NAME, INVESTOR_CLASSIFICATION, CONTROLLER_OR_AFFILIATE, LOCAL_FOREIGN, NATIONALITY, DOMICILE, HOLDINGS_SCRIPLESS, HOLDINGS_SCRIP, TOTAL_HOLDING_SHARES, PERCENTAGE`.
+  - `DATE` is an Excel serial: 46325 = 2026-10-30 on all rows (the as_of). 961 issuers. `PERCENTAGE` 1.0..99.99 with float noise (`1.1599999999999999`); 1,171 rows are >= 20.
+  - `INVESTOR_CLASSIFICATION`: Individual 2,536, Corporate 2,320, Mutual Funds 273, Securities Company 271, Private Bank 243, Investment Advisors 238, blank 208, Private Equity 197, Insurance 150, Firm 138, Bank 111, SOE 80.
+  - `CONTROLLER_OR_AFFILIATE` (issuer-reported via IDX form E009): CONTROLLER 1,194, AFFILIATE OF THE CONTROLLER 954, blank 5,001.
+  - Most frequent holders: UOB Kay Hian Private Limited (64 issuers), Bank of Singapore (34), ASABRI (33), BPJS JHT (30), UBS AG Singapore Branch (30), DBS Bank (25), Government of Norway (21). The custodians/nominees here are full names such as `UBS AG SINGAPORE BRANCH`, not the `S/A ...` form that AC2 uses.
+- **Conclusion / do not repeat:** the parser has to skip to the header on row 5, convert the serial date, and round `PERCENTAGE`. It also needs an xlsx reader added to the venv (and `requirements.txt` regenerated). The `CONTROLLER_OR_AFFILIATE` flag is a control signal reported by the issuer itself. It may be a better group edge for SYS-212 than "non-custodian stake >= 20%", but that is an owner question and the ACs are not changed.
+- **Links:** SYS-121 #298, SYS-212 #478; file `data/ksei/peng-2026-10-00029-satu-persen.xlsx`.

@@ -174,3 +174,6 @@ package/*
 /models/
 /data/indonli/
 .claude/state/
+
+# SYS-121: KSEI > 1% holder files (monthly downloads, inputs to scripts/ingest_ksei_ownership.py)
+/data/ksei/
