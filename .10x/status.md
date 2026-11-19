@@ -3,6 +3,8 @@
 - [ ] Dev: SYS-121 (needs the KSEI file), then SYS-215, SYS-118, SYS-212, SYS-213. Stop at the 6 ready-for-qa cap.
 - [ ] Owner: the KSEI > 1% holder file (G1's critical path); approvals for the SYS-215 / SYS-118 production writes.
 - [ ] PM/QA: re-measure SYS-208 before releasing or closing it.
+- [x] Owner: KSEI file supplied (`data/ksei/`, as_of 2026-10-30); monthly Telegram reminder registered (7th, 09:00).
+- [x] Owner: group rule = >= 20% OR controller/affiliate flag, custodians excluded; SYS-121 AC5 and SYS-212 AC5 added (`decisions/product-manager/entity-links.md`).
 
 ## 2026-11-18 (night): CTO, held items
 - [x] Owner: non-IDX tickers are cleared (SYS-215 #484), not merged. `decisions/cto/entity-links.md`.

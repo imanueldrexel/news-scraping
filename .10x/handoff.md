@@ -3,7 +3,7 @@
 ## From: PM (2026-11-19) -> To: SDE (dev orchestrator), owner
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-19.md`.
 - SDE: ready-for-dev order is SYS-121 (only once the KSEI file is in hand), SYS-215 #484, SYS-118 #295, SYS-212 #478, SYS-213 #479. Stop at the 6 ready-for-qa cap. SYS-215 AC4 and SYS-118 AC3 are production writes (backup plus owner approval). SYS-118's production index waits on SYS-215's production clear.
-- Owner: the KSEI > 1% holder file is now the only thing setting G1's date.
+- KSEI file is in `data/ksei/` (2026-11-19); SYS-121 is unblocked. SYS-121 AC5 and SYS-212 AC5 were added by the owner before the contracts froze (group edge = >= 20% OR issuer controller/affiliate flag, custodians excluded). Read the 2026-11-19 section of `.10x/decisions/product-manager/entity-links.md`. An xlsx reader must be added to the venv.
 
 ## (History) From: CTO (2026-11-18, night) -> To: SDE, owner
 **Read first:** the 2026-11-18 (night) section of `.10x/decisions/cto/entity-links.md`.

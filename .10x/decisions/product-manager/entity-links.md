@@ -86,3 +86,11 @@ Unchanged from the spec: no recommendations, orders or automated trading; no int
 
 ## Reader copy
 Every reader-facing signal line ends with "Bukan rekomendasi investasi." A detector not in `LINK_DETECTORS_PASSED` is labelled "eksperimen" on the web and never appears in the newsletter. Strings live in `core/web_copy.py` and `core/newsletter_copy.py`.
+
+## 2026-11-19: KSEI file in hand; owner-group rule (owner aligned)
+- **The file:** `data/ksei/peng-2026-10-00029-satu-persen.xlsx` (gitignored), as_of 2026-10-30, 7,149 rows over 961 issuers. The owner downloads it by hand every month. A Telegram reminder ("NewsAggregator KSEI Download Reminder") fires on the 7th at 09:00, and the runbook row is in OPERATIONS.md. Older months stay in the folder.
+- **Decision (owner): an edge is a non-custodian holder with a stake >= 20% OR the issuer's own `CONTROLLER_OR_AFFILIATE` flag.** On the October file this gives 39 groups of >= 3 listed (26 with >= 20% alone). It recovers Djarum (BBCA 1 -> 3), Salim (2 -> 4) and Prajogo (5 -> 7). The custodian filter is mandatory because issuers flag their controller's nominee accounts (UOB Nominees, UBS AG Singapore). Without it, CPIN chains into Sinarmas.
+- **Accepted risk:** consortium groups (Adaro + Saratoga + Merdeka + Triputra = 14). SYS-212 AC4's owner check names that group.
+- **Why now:** SYS-213 forbids tuning on the backtest, so the rule is fixed before G1 runs.
+- **Ticket changes:** SYS-121 AC5 (store the flag in `holder_kind`; custodian wins) and SYS-212 AC5 (an affiliate edge below 20%; a flagged custodian makes no edge). Both added before either contract froze. Evidence: EXPERIMENTS.md 2026-11-19, `scripts/experiments/probe_ksei_groups.py`.
+- **Success measure (G1 input):** at least 30 groups of >= 3 listed on production at SYS-212 AC4, and none joined through a custodian.
