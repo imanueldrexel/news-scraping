@@ -111,10 +111,12 @@ def load(conn, companies_path: str, aliases_path: str) -> Report:
                         report.renamed.append((c["ticker"], before[0], c["legal_name"]))
                     if c["delisting_date"] and before[1] is None:
                         report.delisted.append(c["ticker"])
+                # An empty sector cell keeps the stored one: sectors come from load_listed_sectors.py (SYS-220).
                 cur.execute(
                     "INSERT INTO listed_companies (ticker, legal_name, sector, listing_date, delisting_date) "
                     "VALUES (%s, %s, %s, %s, %s) "
-                    "ON CONFLICT (ticker) DO UPDATE SET legal_name = EXCLUDED.legal_name, sector = EXCLUDED.sector, "
+                    "ON CONFLICT (ticker) DO UPDATE SET legal_name = EXCLUDED.legal_name, "
+                    "sector = COALESCE(EXCLUDED.sector, listed_companies.sector), "
                     "listing_date = EXCLUDED.listing_date, delisting_date = EXCLUDED.delisting_date, "
                     "refreshed_at = now()",
                     [c[k] for k in COMPANY_FIELDS])
