@@ -1,0 +1,17 @@
+KSEI org holders: 2896; with a ticker: 118
+no ticker, name has TBK: 14 holders, 24 relation rows
+    567672 BANK DANAMON INDONESIA Tbk, PT - REGISTRAR -> ['ADMF', 'ARMY', 'HOME', 'NUSA', 'POSA', 'SIMA']
+    37336 PT Distribusi Voucher Nusantara Tbk -> ['DIVA', 'MCAS', 'TFAS']
+    9725 PT Reliance Sekuritas Indonesia Tbk -> ['RELI', 'TGRA']
+    570789 PT. KRESNA ASSET MANAGEMENT S/A PT. M CASH INTEGRASI TBK -> ['NFCX', 'TFAS']
+    572000 PERUSAHAAN PERSEROAN (PERSERO) PT WIJAYA KARYA TBK -> ['WEGE', 'WTON']
+    25579 PT Selaras Citra Nusantara Perkasa Tbk -> ['SCNP']
+    31271 PT Prima Multi Usaha Indonesia Tbk -> ['GRPM']
+    38645 PT KMI Wire and Cable Tbk -> ['OMRE']
+    568636 PT Bank SMBC Indonesia Tbk - REGISTRAR -> ['BTPS']
+    569356 PT. BETON JAYA MANUNGGAL TBK -> ['GDST']
+    570500 PT NUSANTARA INFRASTRUCTURE TBK - CPD010982852331 -> ['META']
+    570847 PT RISTIA BINTANG MAHKOTA SEJATI TBK -> ['NZIA']
+    570897 KOPERASI PEGAWAI PT INDOSAT TBK (KOPINDOSAT) -> ['PADA']
+    571065 PT POLLUX PROPERTI INDONESIA TBK -> ['POLI']
+no ticker, normalise_org name equals a listed legal name: 0
