@@ -3,6 +3,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Optional
 
+from newscrawler.core.importance_filter import category_gate
 from newscrawler.domain.entities.extraction.url_data import URL
 from newscrawler.domain.utils.date_time_reader import DateTimeReader
 from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
@@ -77,6 +78,20 @@ class OkezoneCrawler(Crawler):
         wrong."""
         loc = news_soup.find("loc")
         return OkezoneCrawler.date_from_url(loc.get_text(" ").strip()) if loc else None
+
+    # SRC-47 (#157): the kept aggregate feeds (`www/news`, `www/headline`,
+    # `ototekno/*`) list articles from soft hosts too.
+    _HOST_RE = re.compile(r"^https?://([a-z0-9-]+)\.okezone\.com/")
+
+    @staticmethod
+    def _get_branch_name_from_url(url) -> Optional[str]:
+        """SRC-47: the article's host label when the category gate denies it
+        for OKEZONE (`bola`, `women`, ...), so the row is settled before it is
+        fetched; None otherwise, and `_scrape` keeps the branch name."""
+        match = OkezoneCrawler._HOST_RE.match((url or "").strip())
+        if match and category_gate(match.group(1), "OKEZONE") == "deny":
+            return match.group(1)
+        return None
 
     @staticmethod
     def _get_published_at(news_soup):
