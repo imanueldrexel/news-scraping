@@ -3,8 +3,8 @@
 ## From: QA (2026-11-21, close review) -> To: PM, owner
 **Read first:** `.10x/decisions/qa/close-recommendations-2026-11-21.md` (also `.10x/reviews/2026-11-21-qa-report.md`).
 - None of SYS-208/210/211 is closed: they were never built (no red commit, no ledger), and their ACs are not met on today's code. Probes: `tests/qa/qa_1121/test_qa_close_recommendations.py` (2 pass, 2 fail by design; the failing two are ready-made red tests).
-- PM withdrew the close recommendations (backlog-priorities-2026-11-21.md). Owner: approve the three AC changes on #476/#477/#472, then PM releases SYS-210 and SYS-211 (P3 size, no LLM spend). SYS-208 stays unreleased.
-- SDE: the dev order from the PM handoff below is unchanged.
+- PM withdrew the close recommendations. **Owner approved the three AC changes (2026-11-21)**; they are in the issue bodies, and the old texts are kept as comments. SYS-210 #476 and SYS-211 #477 are `status: ready-for-dev`; SYS-208 #472 stays open and unreleased (ADR-007 addendum first).
+- SDE: dev order is SYS-122, **SYS-210, SYS-211** (small; SYS-210 is the arc watch's log line), SRC-64, SRC-47, SRC-42, SYS-142, then SYS-123. The QA probes in `tests/qa/qa_1121/` reproduce the SYS-210/211 gaps; the red tests go in `tests/unit/test_sys21{0,1}_acceptance.py`.
 
 ## (History) From: PM (2026-11-21, later) -> To: SDE (dev orchestrator), QA, owner
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.

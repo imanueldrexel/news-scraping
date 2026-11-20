@@ -2,9 +2,9 @@
 - [x] QA 11-21: SYS-213/216/217/219/220/221 closed; the ready-for-qa queue is empty.
 - [x] PM: SYS-208 re-measured at $0 (2 of 3 on-topic, so AC2 holds without code); SYS-210/211 found superseded by SYS-151. Comments ask QA to close all three.
 - [x] Owner released the P3 lane: SRC-64 #492 (new, split from SRC-47), SRC-47 #157 (OKEZONE only), SRC-42 #145, SYS-142 #324, all rewritten in bounded form (`decisions/product-manager/backlog-priorities-2026-11-21.md`).
-- [ ] Dev: SYS-122, then the P3 lane (SRC-64, SRC-47, SRC-42, SYS-142), then SYS-123.
 - [x] ~~QA: close SYS-208, SYS-210, SYS-211~~ QA reviewed: none closes. 2 of 4 clause probes fail and the SYS-208 class reproduces (BI-rate question); PM withdrew (`decisions/qa/close-recommendations-2026-11-21.md`).
-- [ ] Owner: AC changes: SYS-211 -> retry names the sentence only; SYS-210 -> AC3 only; SYS-208 -> AC2 on the BI question, fresh gibberish string. Then SYS-210/211 are released; SYS-208 stays unreleased.
+- [x] Owner approved the AC changes (2026-11-21): SYS-211 (retry names the sentence), SYS-210 (skip pinned + named log reason), SYS-208 (AC2 on the BI question, df=0 nonsense string). SYS-210/211 released; SYS-208 open, unreleased.
+- [ ] Dev order: SYS-122, SYS-210, SYS-211, SRC-64, SRC-47, SRC-42, SYS-142, then SYS-123.
 - [ ] Owner: SRC-56 TEMPO (retire or wait); close SYS-129 #306.
 
 ## 2026-11-21: PM, after the production loads
