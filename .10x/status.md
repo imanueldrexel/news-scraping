@@ -1,3 +1,9 @@
+## 2026-11-21: PM, after the production loads
+- [x] Dev: SYS-216, SYS-217, SYS-219 on production (backup, company + alias load, sector load, KSEI re-ingest); live ACs met.
+- [x] SYS-213 B1 clears with no code change; handed back to QA (owner). G1 report: statistic 0.979, p 0.9927, FAIL.
+- [ ] QA: SYS-216, SYS-217, SYS-219, SYS-213 (round 2, B1 #489 only).
+- [ ] Owner: G1 decision on #315 (SYS-213 AC4); SYS-220 #490 option A, release as ready-for-dev?
+
 ## 2026-11-20: PM, next dev release
 - [x] QA 11-20: SYS-118/119/121/212/215 closed; SYS-213 qa-failed on AC3 (#489, sectors empty).
 - [x] Owner released SYS-216 #485, SYS-217 #486, SYS-219 #488 as `status: ready-for-dev` (`decisions/product-manager/backlog-priorities-2026-11-20.md`).

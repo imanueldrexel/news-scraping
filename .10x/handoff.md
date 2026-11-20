@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM (2026-11-20) -> To: SDE (dev orchestrator), then QA
+## From: PM (2026-11-21) -> To: QA, then owner, then SDE
+**Read first:** the 2026-11-21 section of `.10x/decisions/product-manager/entity-links.md`.
+- QA: four ready-for-qa tickets: SYS-216 #485, SYS-217 #486, SYS-219 #488, and SYS-213 #479 round 2 (re-check only B1 #489). The live evidence is on each issue (2026-11-21).
+- Owner: the G1 call on #315 (the report says FAIL), and SYS-220 #490 option A.
+- SDE: SYS-220 only once it is released as `status: ready-for-dev`; option A is the frozen AC1/AC2 as written.
+
+## (History) From: PM (2026-11-20) -> To: SDE (dev orchestrator), then QA
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-20.md`.
 - SDE: ready-for-dev order is SYS-216 #485 (sectors; AC1 met, source in `data/idx_ic/`), SYS-217 #486, SYS-219 #488. Production: SYS-216 AC4 load, plus one shared KSEI re-ingest for SYS-217 AC3 and SYS-219 AC3. Backup + owner approval.
 - QA: after all three are on production, SYS-213 round 2 re-checks only B1 #489 (`tests/qa/qa_1120/test_qa_sys213_ac3.py`).
