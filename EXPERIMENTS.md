@@ -189,6 +189,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-21 — SYS-142: overlap-tail baseline for the AC4 check, and which window shape keeps stored layouts
+- **Question / hypothesis:** (1) How many overlap tails does the current chunker still write per day, so AC4's "0 since the merge" has a baseline? (2) Even windows (the 2026-10-12 suggestion) vs splitting only the last two windows: which one meets AC1/AC2 and leaves more stored layouts unchanged?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_overlap_tails.py --since 20261120` (new filter on `chunks.created_at`; read-only, prod). Then an inline fuzz of `_split_with_overlap` for n = 1..1499 at (80,20), (450,50), (10,0), (10,9), (3,2), (81,20), checking ≤ max, overlap = `overlap`, ≥ step/2 new words per window, first and last word covered.
+- **Result:** (1) Since 2026-11-20: 32,545 L2 rows, **1,586 overlap tails (4.87%)** on 1,382 articles; new words 1-5: 630, 6-10: 444, 11-19: 512. (2) Even windows met AC1/AC2 but moved every start of a 300-word paragraph (w0, w56, w112 …), which fails SYS-109's `test_a_long_paragraph_becomes_overlapping_windows_of_at_most_80_words`, pinned by AC3. Splitting only the last two windows when the tail would add < step/2 new words: 81 → [51, 50], 100 → [60, 60], 161 → [80, 61, 60], 300 → unchanged [80×4, 60], 400 → [80×5, 60, 60]. Fuzz passed for all lengths and size pairs.
+- **Conclusion / do not repeat:** use the last-two split. A paragraph whose tail already adds ≥ half a step keeps its stored layout, so a later re-chunk rewrites only the articles that had a short tail. `articles` has no save time; `chunks.created_at` is the save date for `--since`.
+- **Links:** #324, `newscrawler/core/chunker.py`, `scripts/experiments/probe_overlap_tails.py`
+
 ### 2026-11-15 — SYS-207: how should "BI" be spelled out before MiniLM embeds the question?
 - **Question / hypothesis:** MiniLM does not read "BI" as Bank Indonesia (SYS-112: 'keputusan BI' 0/3 on topic). Which expansion keeps the top 5 on topic across the questions that hold an abbreviation: none / `BI (Bank Indonesia)` / `Bank Indonesia` / `BI Bank Indonesia`?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/probe_abbreviation_forms.py` (production DB + FAISS, 5 questions, `QueryProcessor.candidates` top 5 per form); then `scripts/experiments/probe_rag_rank_breakdown.py --replay --followups --detail 5` before (expansion patched off) and after, the same day. Two runs of the same code are identical; a run hours earlier is not (the index moves), so the A/B must be same-session.

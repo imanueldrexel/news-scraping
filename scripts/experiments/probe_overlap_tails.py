@@ -7,8 +7,12 @@ tail starts with the previous window's last `overlap` words, so it is found exac
 first `overlap` words equal the previous row's last `overlap` words, with fewer than
 2 * overlap words in all (fewer than `overlap` new ones).
 
-    venv\\Scripts\\python.exe scripts\\experiments\\probe_overlap_tails.py
+    venv\\Scripts\\python.exe scripts\\experiments\\probe_overlap_tails.py [--since YYYYMMDD]
+
+--since keeps only chunks written on or after that day (`chunks.created_at`, written in the same
+block as the article row; `articles` has no save time), i.e. articles saved since then (SYS-142).
 """
+import argparse
 import os
 import sys
 from collections import Counter
@@ -32,6 +36,7 @@ CANDIDATES_SQL = text("""
                     AND prev.chunk_index = cur.chunk_index - 1
     LEFT JOIN articles a ON a.sitemap_id = cur.sitemap_id
     WHERE cur.chunk_level = 2 AND cur.chunk_index > 0 AND cur.token_count < :limit
+      AND (CAST(:since AS date) IS NULL OR cur.created_at >= CAST(:since AS date))
 """)
 
 
@@ -40,13 +45,29 @@ def is_overlap_tail(cur: str, prev: str) -> bool:
     return len(c) >= OVERLAP and len(p) >= OVERLAP and c[:OVERLAP] == p[-OVERLAP:]
 
 
+SINCE = "(CAST(:since AS date) IS NULL OR c.created_at >= CAST(:since AS date))"
+
+
+def parse_since(value: str) -> str:
+    """YYYYMMDD -> YYYY-MM-DD; anything else is an argparse error, never a silent no-filter."""
+    if not (len(value) == 8 and value.isdigit()):
+        raise argparse.ArgumentTypeError(f"--since wants YYYYMMDD, got {value!r}")
+    return f"{value[:4]}-{value[4:6]}-{value[6:]}"
+
+
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--since", type=parse_since, default=None, help="only chunks written on/after YYYYMMDD")
+    args = ap.parse_args()
     with SQLAlchemyClient().get_session() as s:
-        print("database:", s.execute(text("SELECT current_database()")).scalar(), " overlap =", OVERLAP)
-        total = s.execute(text("SELECT count(*) FROM chunks WHERE chunk_level = 2")).scalar()
+        print("database:", s.execute(text("SELECT current_database()")).scalar(), " overlap =", OVERLAP,
+              " since =", args.since or "(all)")
+        total = s.execute(text(f"SELECT count(*) FROM chunks c WHERE c.chunk_level = 2 AND {SINCE}"),
+                          {"since": args.since}).scalar()
         on_articles = s.execute(text(
-            "SELECT count(*) FROM chunks c JOIN articles a USING (sitemap_id) WHERE c.chunk_level = 2")).scalar()
-        rows = s.execute(CANDIDATES_SQL, {"limit": 2 * OVERLAP}).fetchall()
+            f"SELECT count(*) FROM chunks c JOIN articles a USING (sitemap_id) WHERE c.chunk_level = 2 AND {SINCE}"),
+            {"since": args.since}).scalar()
+        rows = s.execute(CANDIDATES_SQL, {"limit": 2 * OVERLAP, "since": args.since}).fetchall()
     tails = [r for r in rows if is_overlap_tail(r.cur, r.prev)]
     served = [r for r in tails if r.has_article]
     new_words = Counter(min(r.token_count - OVERLAP, OVERLAP) for r in served)
@@ -56,6 +77,6 @@ if __name__ == "__main__":
     print(f"L2 rows: {total:,} ({on_articles:,} on articles)")
     print(f"rows under {2 * OVERLAP} words after another row: {len(rows):,}")
     print(f"overlap tails (< {OVERLAP} new words): {len(tails):,}, of which on articles: {len(served):,} "
-          f"= {len(served) / on_articles:.2%} of served L2 rows; articles affected: "
+          f"= {len(served) / max(on_articles, 1):.2%} of served L2 rows; articles affected: "
           f"{len({r.sitemap_id for r in served}):,}")
     print("new words per served tail:", buckets)

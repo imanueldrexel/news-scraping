@@ -16,6 +16,12 @@ def _split_with_overlap(text: str, max_tokens: int, overlap_tokens: int) -> List
     start = 0
     while start < len(words):
         end = min(start + max_tokens, len(words))
+        # SYS-142: a last window adding under half a step of new words would be
+        # almost all overlap (81 words -> [80, 21]); the last two share the rest.
+        rest = len(words) - start - overlap_tokens
+        step = max_tokens - overlap_tokens
+        if step < rest < step + step / 2:
+            end = start + (rest + 1) // 2 + overlap_tokens
         chunks.append(" ".join(words[start:end]))
         if end == len(words):
             break
