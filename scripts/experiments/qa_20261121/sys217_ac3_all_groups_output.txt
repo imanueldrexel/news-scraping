@@ -1,0 +1,5 @@
+as_of 2026-10-30 edges 6863 groups 690
+Kejaksaan stakes by holder_kind: [('BADAN PEMULIHAN ASET KEJAKSAAN REPUBLIK INDONESIA KEJAKSAAN ', 'holder'), ('JAKSA AGUNG MUDA BIDANG TINDAK PIDANA KHUSUS KEJAKSAAN REPUB', 'custodian')]
+groups listing a Kejaksaan holder: 0
+eight tickers -> group: {'HOME': None, 'JSKY': 617, 'KBRI': None, 'NUSA': None, 'POLA': 55, 'POOL': 55, 'SMRU': 96, 'TRAM': 96}
+all eight in one group: False

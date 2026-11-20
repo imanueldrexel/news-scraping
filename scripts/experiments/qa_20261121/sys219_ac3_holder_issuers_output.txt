@@ -1,0 +1,7 @@
+KSEI org holders: 2893; with a ticker: 129
+no ticker, name has TBK: 4 holders, 10 relation rows
+    567672 BANK DANAMON INDONESIA Tbk, PT - REGISTRAR -> ['ADMF', 'ARMY', 'HOME', 'NUSA', 'POSA', 'SIMA']
+    570789 PT. KRESNA ASSET MANAGEMENT S/A PT. M CASH INTEGRASI TBK -> ['NFCX', 'TFAS']
+    568636 PT Bank SMBC Indonesia Tbk - REGISTRAR -> ['BTPS']
+    570897 KOPERASI PEGAWAI PT INDOSAT TBK (KOPINDOSAT) -> ['PADA']
+no ticker, normalise_org name equals a listed legal name: 0

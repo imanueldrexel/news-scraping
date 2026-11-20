@@ -1,0 +1,20 @@
+SYS-216  AC2 no column check                            KILLED    1 failed in 0.49s
+SYS-216  AC2 unknown ticker not checked                 KILLED    1 failed, 2 passed in 0.48s
+SYS-216  AC2 no validation at all                       KILLED    1 failed, 2 passed in 0.47s
+SYS-216  AC3 every row rewritten (no IS DISTINCT)       KILLED    1 failed in 0.51s
+SYS-216  AC3 unnamed companies cleared                  KILLED    1 failed in 0.49s
+SYS-217  AC1 JAMPIDSUS pattern removed                  KILLED    1 failed in 0.45s
+SYS-217  AC2 pattern overreaches (GOVERNMENT|PERSERO)   KILLED    1 failed, 1 passed in 0.45s
+SYS-219  AC1 'perusahaan perseroan' kept                KILLED    1 failed in 0.45s
+SYS-219  AC1 RELI full-name alias dropped               KILLED    1 failed, 2 passed in 0.47s
+SYS-219  AC2 holder never earns a ticker                KILLED    1 failed in 1.54s
+SYS-219  AC2 pre-fix ingest (resolve on the raw name)   KILLED    1 failed, 1 passed in 1.70s
+SYS-219  extra: stale pairs kept on re-load             KILLED    1 failed, 1 passed in 1.75s
+SYS-220  AC1 empty cell overwrites (pre-fix)            KILLED    1 failed in 0.53s
+SYS-220  AC2 new company gets a made-up sector          KILLED    1 failed in 0.57s
+SYS-221  AC1 links_extracted defaults true              KILLED    1 failed in 0.50s
+SYS-221  AC1 attempts nullable                          KILLED    1 failed in 0.54s
+SYS-221  AC1 last_link_error varchar                    KILLED    1 failed in 0.50s
+SYS-221  AC2 A2 not registered                          KILLED    1 failed in 0.49s
+2026-11-21 04:55:15,693 INFO Applying migrate_entity_links_a2.sql ...
+restore A2 on newsaggregator_test: ['migrate_entity_links_a2.sql']
