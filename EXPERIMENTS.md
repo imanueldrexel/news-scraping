@@ -189,6 +189,17 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-21 — SYS-123: link pilot run 1 (G2), 301 articles through SYS-122's prompt
+- **Question / hypothesis:** does SYS-122's link prompt (`newscrawler/core/link_extractor.py` at 9ffa27f, reply `{"links": [...]}`, 9 types, 3 states) keep enough links of the gated types for the 150-link hand check (>= 20 each of supplier_of, customer_of, lender_to), and what does it cost?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/link_pilot.py run` (prod, read-only session; `deepseek-v4-flash`, off-peak, Fri 2026-11-20 23:22 UTC). Draw: 43 queued articles per cue group, in queue order (finance first, newest), no article in two groups. Groups (Postgres `~*`): supply `\y(pemasok|memasok|pasokan ke|pelanggan utama|offtaker|off-taker|pembeli (utama|tunggal))\y`, contract `\y(kontrak|perjanjian kerja sama|nota kesepahaman|mou|memenangkan tender)\y`, lender `\y(pinjaman|fasilitas kredit|kredit sindikasi|pembiayaan (dari|kepada|untuk)|menyalurkan kredit)\y`, jv `\y(usaha patungan|joint venture|perusahaan patungan|kemitraan strategis|bermitra dengan)\y`, ma `\y(akuisisi|mengakuisisi|mengambil alih|merger|penggabungan usaha)\y`, subsidiary `\y(anak usaha|anak perusahaan|induk usaha|pemegang saham (pengendali|mayoritas)|kepemilikan saham)\y`, group `\y(grup|kelompok usaha|konglomerasi)\y`. Then `link_pilot.py sample`.
+- **Result:**
+  - 301 articles sent, 0 with no response, 0 unusable replies. 538 links kept, 1 dropped (`self`), 130 articles with no link. 308,572 in / 43,054 out tokens, **$0.0721** (not in api_usage_log). `entity_relations(news)` 0/0 and `articles.links_extracted` 0/0, before/after.
+  - By type: subsidiary_of 107, shareholder_of 92, contract_with 91, acquires 86, jv_partner 58, same_group 56, **supplier_of 18, lender_to 15, customer_of 15**. States: berjalan 368, rencana 90, berakhir 80.
+  - The gated types mostly come from other cue groups: supplier_of jv 7, group 5, supply 3; customer_of ma 7, jv 5; lender_to lender 10.
+  - `sample` refused: "supplier_of has 18, customer_of has 15, lender_to has 15 links in the pilot; the hand check needs at least 20 of each".
+- **Conclusion / do not repeat:** at this yield, 20 of each gated type needs about 400 articles, so `--per-group 80` (~560 articles, ~$0.13) leaves margin. Do not weight the draw toward the supply group: it produced 3 of the 18 supplier_of links. Precision is not measured yet (no hand check); the owner decides the larger run.
+- **Links:** #300, #315, `scripts/experiments/link_pilot.py`, `reports/link_pilot.jsonl` (local, not committed: 1 MB of article text)
+
 ### 2026-11-21 — SYS-142: overlap-tail baseline for the AC4 check, and which window shape keeps stored layouts
 - **Question / hypothesis:** (1) How many overlap tails does the current chunker still write per day, so AC4's "0 since the merge" has a baseline? (2) Even windows (the 2026-10-12 suggestion) vs splitting only the last two windows: which one meets AC1/AC2 and leaves more stored layouts unchanged?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/probe_overlap_tails.py --since 20261120` (new filter on `chunks.created_at`; read-only, prod). Then an inline fuzz of `_split_with_overlap` for n = 1..1499 at (80,20), (450,50), (10,0), (10,9), (3,2), (81,20), checking ≤ max, overlap = `overlap`, ≥ step/2 new words per window, first and last word covered.
