@@ -1,0 +1,23 @@
+SYS-118  non-unique index                              KILLED    1 failed in 0.52s
+SYS-118  migration not registered                      KILLED    1 failed in 0.52s
+SYS-215  pre-fix build_plan (listed tickers only)      KILLED    1 failed in 1.06s
+SYS-215  undo skips ticker removals                    KILLED    1 failed, 1 passed in 1.31s
+SYS-215  anchored rows stripped too                    KILLED    1 failed in 1.04s
+SYS-121  no column check                               KILLED    1 failed in 1.34s
+SYS-121  connect before the layout check               KILLED    1 failed in 1.32s
+SYS-121  MASYARAKAT not a custodian                    KILLED    1 failed, 1 passed in 1.33s
+SYS-121  flag wins over custodian                      KILLED    1 failed, 2 passed in 1.32s
+SYS-121  flag ignored                                  KILLED    1 failed, 2 passed in 1.30s
+SYS-121  plain insert, no upsert                       KILLED    1 failed in 1.77s
+SYS-121  as_of ignored (first month only)              KILLED    1 failed in 1.61s
+SYS-212  custodian is an edge                          KILLED    1 failed in 0.44s
+SYS-212  stake edge from above 20                      KILLED    1 failed, 1 passed in 0.44s
+SYS-212  no split                                      KILLED    1 failed, 2 passed in 0.44s
+SYS-212  split cuts the highest stake                  KILLED    1 failed, 2 passed in 0.43s
+SYS-212  flag is not an edge                           KILLED    1 failed, 3 passed in 0.44s
+SYS-213  gate ignores ratio and p                      KILLED    1 failed in 27.24s
+SYS-213  every candidate is an event                   KILLED    1 failed, 1 passed in 28.93s
+SYS-213  baseline pool includes the group              SURVIVED  2 passed in 27.19s
+SYS-213  candidates include reacted members            SURVIVED  2 passed in 27.50s
+SYS-213  outcome window not forward (same day)         SURVIVED  2 passed in 27.17s
+SYS-213  outcome window after the follow               KILLED    1 failed in 0.89s
