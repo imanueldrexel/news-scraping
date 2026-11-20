@@ -323,6 +323,10 @@ class DataFlowRepositoryImpl(DataFlowRepository):
     def extract_knowledge(self, batch_size: Optional[int] = None) -> int:
         return self.knowledge_extractor.extract_all()
 
+    def extract_links(self, limit: Optional[int] = None) -> int:
+        from newscrawler.core.link_extractor import LinkExtractor
+        return LinkExtractor(self.knowledge_datasource).extract_all(limit)
+
     def load_entities_for_query(
         self,
         entity_name: Optional[str] = None,

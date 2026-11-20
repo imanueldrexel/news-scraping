@@ -112,6 +112,54 @@ class SQLAlchemyKnowledgeDataSource:
         upsert_entity's mention_count += 1 on the next attempt -- SYS-20)."""
         return self.client.get_session()
 
+    # ── Link extraction (SYS-122) ────────────────────────────────────────────
+
+    def get_articles_pending_links(self, batch_size: int, max_attempts: int) -> List[dict]:
+        """link_extractor.LINK_QUEUE_SQL: up to batch_size articles waiting for extract_links."""
+        from newscrawler.core.filter_rubric import TOPICS_FINANCE
+        from newscrawler.core.link_extractor import LINK_QUEUE_SQL
+        with self.client.get_session() as session:
+            rows = session.execute(LINK_QUEUE_SQL, {"batch_size": batch_size, "max_attempts": max_attempts,
+                                                    "finance_topics": list(TOPICS_FINANCE)}).fetchall()
+        return [{"article_id": row.articles_id, "sitemap_id": row.sitemap_id,
+                 "extracted_text": row.extracted_text or "", "posted_at": row.posted_at} for row in rows]
+
+    def get_link_entities(self, sitemap_id: int) -> List[tuple]:
+        """The article's ORGANIZATION/PERSON entities as (entity_id, name), in prompt list order."""
+        from newscrawler.core.link_extractor import LINK_ENTITIES_SQL
+        with self.client.get_session() as session:
+            return [(row.entity_id, row.name)
+                    for row in session.execute(LINK_ENTITIES_SQL, {"sitemap_id": sitemap_id}).fetchall()]
+
+    def record_link_failure(self, article_id: int, error_msg: str) -> None:
+        """SYS-19's poison-pill count for the link job, on its own commit."""
+        sql = text("""
+            UPDATE articles
+            SET links_extract_attempts = links_extract_attempts + 1,
+                last_link_error = :error_msg
+            WHERE articles_id = :article_id
+        """)
+        with self.client.get_session() as session:
+            session.execute(sql, {"article_id": article_id, "error_msg": (error_msg or "")[:1000]})
+            session.commit()
+
+    def save_links(self, article_id: int, sitemap_id: int, links: List[dict], model: str) -> None:
+        """The article's kept links and its links_extracted flag, in one transaction. A link already stored
+        for this article (entity_relations_news_uq) is left as it is."""
+        insert = text("""
+            INSERT INTO entity_relations (subject_id, object_id, relation_type, source, state, sitemap_id,
+                                          evidence, evidence_norm, model)
+            VALUES (:subject_id, :object_id, :relation_type, 'news', :state, :sitemap_id,
+                    :evidence, :evidence_norm, :model)
+            ON CONFLICT (subject_id, object_id, relation_type, sitemap_id) WHERE source = 'news' DO NOTHING
+        """)
+        with self.client.get_session() as session:
+            for link in links:
+                session.execute(insert, {**link, "sitemap_id": sitemap_id, "model": model})
+            session.execute(text("UPDATE articles SET links_extracted = true WHERE articles_id = :a"),
+                            {"a": article_id})
+            session.commit()
+
     # ── Entity persistence ───────────────────────────────────────────────────
 
     def upsert_entity(self, model: EntityModel, session=None) -> int:

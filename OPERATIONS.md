@@ -49,6 +49,7 @@
 | `RAG_TOP_K` | `5` | Articles (source cards) behind one search answer |
 | `RAG_MIN_SEMANTIC_SCORE` | `0.55` | The cosine similarity a paragraph needs to be a source. SYS-110 (#284): 0.55 is the old 0.60 on the scale `search_l2` used to report (`1 - d²/2` of FAISS's squared distance); the same hits pass |
 | `RAG_LLM_PROVIDER` | `openai` | SYS-98 (#267, ADR-005): who writes the search page's answers. `openai` = SumoPod DeepSeek (`OPENAI_*`; owner decision 2026-10-07), `gemini` = Gemini (20/day free tier), empty = the newsletter's rule. A forced provider without its key: the page shows articles with "Ringkasan AI sedang tidak tersedia", never the other provider |
+| `LINKS_DAILY_COST_LIMIT_USD` | `1.0` | SYS-122: `extract_links`' own spend per day, read from `api_usage_log` under `links:<model>` (never the extraction's key). The spec estimates ~$0.7-0.9/day ongoing; the one-time pass (SYS-124) spreads over nights under it |
 | `RAG_DAILY_COST_LIMIT_USD` | `1.0` | SYS-98: the page's own spend per day, read from `api_usage_log` under `web:<model>` (never the extraction's key, so search never eats `KNOWLEDGE_DAILY_COST_LIMIT_USD`). ~$0.001 per answer; at the cap the page shows articles only until midnight |
 | `PRICE_LAKE_DIR` | _(none)_ | SYS-120: the owner's price lake, Springboard's `data/clean` folder (`<TICKER>.JK/<year>.parquet`, IHSG in `_idx_JKSE`). Read-only; no price copy is kept here. `scripts/experiments/probe_price_source.py` checks it |
 | `RAG_ANSWER_TIMEOUT_S` / `RAG_ANSWER_MAX_TOKENS` | `30` / `600` | SYS-98: per-answer timeout and output bound (OpenAI-compatible provider) |
@@ -110,6 +111,12 @@ Extracts pending articles, finance topics first (then newest), until the queue i
 
 `scripts/migrate_api_usage_tokens.sql` was applied to `newsaggregator` on 2026-10-04 (owner-approved, after a verified `backup_db.py` dump `newsaggregator_20261004T133211Z.dump`); the usage insert names its three new columns. Run it on a weekend, or after 10:00 UTC on a weekday (17:00 WIB), when the price is off-peak; the 19:00 WIB crawl ends well before the next peak block. Not scheduled yet (owner's go).
 
+
+### Link extraction (SYS-122, entity links M2)
+```powershell
+venv\Scripts\python.exe scripts/extract_links.py --limit 300   # or process_event({"task": "extract_links"}, None)
+```
+Sends each extracted article holding >= 2 distinct ORGANIZATION/PERSON entities (`links_extracted = false`, `links_extract_attempts` below `KNOWLEDGE_EXTRACT_MAX_ATTEMPTS`; finance topics first, then newest) with its numbered entity list to the extraction provider, and writes the links that pass `validate_links` to `entity_relations` (`source='news'`). Same stops as extract_knowledge: the peak window, `LINKS_DAILY_COST_LIMIT_USD`, `KNOWLEDGE_MAX_CONSECUTIVE_ERRORS` failed calls in a row; a call with no response never counts against the article. The `crawl_log` row (task `extract_links`) notes `N/M articles linked; tokens, $; K links kept; dropped: <reason>: n; stopped: <reason>`. Not scheduled (OPS-48).
 ### Newsletter generation (Phase 3)
 ```python
 lambda_handler.process_event({"task": "newsletter"}, None)

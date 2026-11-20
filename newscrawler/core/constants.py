@@ -166,6 +166,10 @@ KNOWLEDGE_PRICE_OUTPUT_PEAK    = float(os.getenv("KNOWLEDGE_PRICE_OUTPUT_PEAK", 
 # crashes _process_extraction) burns one Gemini call per run forever without this --
 # it's re-selected as part of the newest-first pending query every single time.
 KNOWLEDGE_EXTRACT_MAX_ATTEMPTS = int(os.getenv("KNOWLEDGE_EXTRACT_MAX_ATTEMPTS", 3))
+# SYS-122 (ADR-009): extract_links' own daily dollars, read from api_usage_log under
+# links:<model>, so the link job never eats KNOWLEDGE_DAILY_COST_LIMIT_USD. The spec's
+# ongoing estimate is ~$0.7-0.9/day; the one-time pass (SYS-124) spreads over nights.
+LINKS_DAILY_COST_LIMIT_USD = float(os.getenv("LINKS_DAILY_COST_LIMIT_USD", 1.0))
 
 # ── Newsletter (Phase 3) ─────────────────────────────────────────────────────
 # SYS-40 (#126): the digest groups each topic's articles with average-linkage

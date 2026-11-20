@@ -14,10 +14,10 @@ logger.setLevel(logging.INFO)
 # else/validation, so a typo'd CRAWL_TASK or a missing "task" key ran the whole
 # website list, called no service method, wrote no crawl_log row, raised nothing,
 # and exited 0 -- indistinguishable from a healthy run everywhere we look.
-VALID_TASKS = ("sitemap", "full_text", "all", "extract_knowledge", "newsletter")
-# These two ignore website_name entirely (process everything pending across all
+VALID_TASKS = ("sitemap", "full_text", "all", "extract_knowledge", "extract_links", "newsletter")
+# These ignore website_name entirely (process everything pending across all
 # sources), so an empty/absent website list is expected for them, not an error.
-WEBSITE_AGNOSTIC_TASKS = ("extract_knowledge", "newsletter")
+WEBSITE_AGNOSTIC_TASKS = ("extract_knowledge", "extract_links", "newsletter")
 # The tasks that embed articles into NEWS_L1/NEWS_L2 (crawl_newsdetails).
 FAISS_WRITING_TASKS = ("full_text", "all")
 
@@ -54,6 +54,9 @@ class CrawlerAPI:
         elif task == "extract_knowledge":
             # website-agnostic: processes all pending articles across all sources
             self.crawler_service.extract_knowledge()
+        elif task == "extract_links":
+            # website-agnostic (SYS-122): links between the entities of extracted articles
+            self.crawler_service.extract_links()
         elif task == "newsletter":
             # website-agnostic. OPS-38: the digest of a finished day -- the one asked
             # for, else yesterday. Today's would be a partial day.

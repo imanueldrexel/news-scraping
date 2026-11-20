@@ -739,6 +739,11 @@ class CrawlerServiceImpl(CrawlerService):
         logger.info(f"Knowledge extraction complete. Processed {count} articles.")
         return result
 
+    def extract_links(self, limit=None):
+        # SYS-122: the one crawl_log bracket, shared with scripts/extract_links.py.
+        from newscrawler.application.links_app import run_logged
+        return run_logged(self.data_flow_repo, limit)
+
     def generate_newsletter(self, target_date=None):
         # DBT-74 (#346): the one crawl_log bracket, shared with the newsletter's own composition root.
         from newscrawler.application.newsletter_app import run_logged
