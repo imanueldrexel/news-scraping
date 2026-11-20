@@ -115,3 +115,7 @@ Every reader-facing signal line ends with "Bukan rekomendasi investasi." A detec
 - **Sector freshness:** was parked "until G1"; it now parks until M4 (SYS-132). The gate's same-sector baseline for the remaining detectors needs current sectors.
 - **Success for this step:** G2 is reached with a verdict: pilot precision >= 85% overall and >= 80% on supplier / customer / lender (pass, then the owner decides the paid pass) or below (stop). Pilot spend is reported before the pass is asked for.
 - **Risk:** the pilot's 150 hand-checked links are the owner's reading time. If the owner has none, G2 stalls; QA can pre-label and the owner then spot-checks.
+- **2026-11-21, M2 tickets rewritten in bounded form (PM):** SYS-221 #491 (migration A2: `articles.links_extracted`, `links_extract_attempts`, `last_link_error`), SYS-122 #299 (`extract_links`: 4 ACs, nine link types with no board types, a `state` per link, pure parts importable), SYS-123 #300 (pilot G2: 4 ACs; 150 precision rows with >= 20 each of supplier / customer / lender, plus 50 recall rows). The October texts are kept as comments. Two design calls:
+  - The `entity_links` view leaves A2 for SYS-125: nothing reads it before G2.
+  - **The pilot writes nothing to `entity_relations` or `articles`** (JSONL only), so a failed G2 re-runs on the same articles without a production write or a cleanup.
+  - Not released yet: the owner releases them as `status: ready-for-dev`.

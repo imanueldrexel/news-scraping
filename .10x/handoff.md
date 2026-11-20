@@ -2,7 +2,7 @@
 
 ## From: PM (2026-11-21, G1) -> To: PM (/write-ticket), then owner, then SDE
 **Read first:** the "2026-11-21: G1 decided" section of `.10x/decisions/product-manager/entity-links.md`, and the G1 comment on #315.
-- PM: rewrite migration A2 (new SYS id, from SYS-115's split), SYS-122 #299 and SYS-123 #300 in bounded form. Owner releases them as `status: ready-for-dev`.
+- PM: done 2026-11-21: SYS-221 #491 (A2), SYS-122 #299 and SYS-123 #300 are in bounded form. The owner releases them as `status: ready-for-dev`; dev order is SYS-221, SYS-122, SYS-123.
 - SDE: nothing new until then. SYS-129 #306 is dropped. SYS-127/131 and A3 come after G2.
 - QA: SYS-213 AC4 is now recorded on #315; SYS-213, 216, 217, 219 and 220 are in the queue.
 

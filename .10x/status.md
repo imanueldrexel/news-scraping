@@ -4,7 +4,8 @@
 - [ ] QA: SYS-216, SYS-217, SYS-219, SYS-213 (round 2, B1 #489 only).
 - [x] Owner: SYS-220 #490 released as ready-for-dev (option A). Sector freshness parked until G1.
 - [x] Owner: G1 decided on #315: FAIL; group_divergence dropped; continue to the M2 pilot (G2) only.
-- [ ] PM: rewrite migration A2, SYS-122 #299, SYS-123 #300 in bounded form; owner releases them.
+- [x] PM: SYS-221 #491 (A2), SYS-122 #299, SYS-123 #300 rewritten in bounded form.
+- [ ] Owner: release SYS-221, SYS-122, SYS-123 as ready-for-dev (in that order).
 - [ ] Owner: close SYS-129 #306 as not planned.
 - [ ] Dev: SYS-220.
 
