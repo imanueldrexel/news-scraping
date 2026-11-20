@@ -19,6 +19,7 @@ CUSTODIAN_PATTERNS = [re.compile(p) for p in (
     r"\bUBS SWITZERLAND\b", r"\bJULIUS BAER\b", r"\bLGT BANK\b", r"\bMORGAN STANLEY\b", r"\bJ\.? ?P\.? MORGAN\b",
     r"\bGOLDMAN SACHS\b", r"\bCITIBANK\b", r"\bSTANDARD CHARTERED\b", r"\bCREDIT SUISSE\b", r"\bBNP PARIBAS\b",
     r"\bDEUTSCHE (?:BK|BANK)\b", r"\bUNION BANCAIRE PRIVEE\b",
+    r"\bJAKSA AGUNG MUDA BIDANG TINDAK PIDANA KHUSUS\b",    # holds seized stakes for the state (SYS-217)
 )]
 FLAGS = {"CONTROLLER": "controller", "AFFILIATE OF THE CONTROLLER": "affiliate"}
 
