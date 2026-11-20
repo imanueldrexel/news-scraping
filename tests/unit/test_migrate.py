@@ -143,3 +143,14 @@ class TestApplyPending:
         ran = [c[0] for c in conn._executed
                if not c[0].strip().upper().startswith(("INSERT", "SELECT", "CREATE TABLE IF NOT EXISTS SCHEMA"))]
         assert ran == []
+
+
+def test_ac2_migration_a2_is_last_in_migrate_py_and_in_claude_md():
+    """SYS-221 (#491) AC2: the A2 file is the newest migration in both documented lists, in the same order."""
+    import re
+    claude_md = os.path.join(os.path.dirname(os.path.dirname(_SCRIPT)), "CLAUDE.md")
+    with open(claude_md, encoding="utf-8") as f:
+        documented = re.findall(r"-f scripts/(migrate_\w+\.sql)", f.read())
+    listed = _load().MIGRATIONS
+    assert listed[-1] == "migrate_entity_links_a2.sql"
+    assert documented == listed
