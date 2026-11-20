@@ -421,9 +421,21 @@ def match_previous(timeline: Sequence, past: Sequence[dict]) -> Optional[tuple]:
     ids = {t.sitemap_id for t in timeline}
     for edition in sorted(past, key=lambda e: e["day"], reverse=True):
         for story in edition["stories"]:
-            if story.get("latar") and ids & set((story.get("cluster_ids") or []) + (story.get("terkait_ids") or [])):
+            if story.get("latar") and _overlaps(story, ids):
                 return edition["day"], story["latar"]
     return None
+
+
+def _overlaps(story: dict, ids: set) -> bool:
+    return bool(ids & set((story.get("cluster_ids") or []) + (story.get("terkait_ids") or [])))
+
+
+def fell_back_match(timeline: Sequence, past: Sequence[dict]) -> Optional[date]:
+    """SYS-210: the newest past edition whose story overlaps today's timeline but fell back (no latar), the
+    story `match_previous` skips; None when none does. Only for the log line."""
+    ids = {t.sitemap_id for t in timeline}
+    days = [e["day"] for e in past if any(not s.get("latar") and _overlaps(s, ids) for s in e["stories"])]
+    return max(days) if days else None
 
 
 def write_arcs(summarizer, cands: Sequence[Candidate], choice: "Choice", digest_date: date,
@@ -451,8 +463,14 @@ def write_arcs(summarizer, cands: Sequence[Candidate], choice: "Choice", digest_
             try:
                 previous = match_previous(timeline, inputs.past)
                 if inputs.past:
-                    logger.info(f"Story memory for {cand.story.judul!r}: "
-                                f"{'edition of ' + str(previous[0]) if previous else 'no match'}")
+                    skipped = None if previous else fell_back_match(timeline, inputs.past)
+                    if previous:
+                        found = f"edition of {previous[0]}"
+                    elif skipped:
+                        found = f"edition of {skipped} fell back (no latar), skipped"
+                    else:
+                        found = "no match"
+                    logger.info(f"Story memory for {cand.story.judul!r}: {found}")
                 arc = write_arc(summarizer, shown, timeline, digest_date, rejections, previous)
             except QuotaExhausted:
                 stats["stopped"] = "quota"
