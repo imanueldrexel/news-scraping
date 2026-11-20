@@ -3921,6 +3921,13 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Conclusion / do not repeat:** the sector source exists, so SYS-216 AC1 is met. The loader should read Route 1 + the 7 overrides + the 6 fills, with codes checked against the taxonomy. The baseline uses the sector letter (ADR-009 "same sector"). Don't use Route 2 for companies, and don't name-match Route 3 without the two spelling aliases.
 - **Links:** SYS-216 #485, SYS-213 #479; `data/idx_ic/`.
 
+## 2026-11-20 -- SYS-216 (#485): does the owner's rule, built mechanically, give the counts above?
+- **Question / hypothesis:** parsing the Route 1 "Stocks table" and the Route 3 "Companies table" and applying the rule (7 overrides, 6 fills, every code in the taxonomy) reproduces 944/944 and the per-sector counts.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/build_listed_sectors.py` → `newscrawler/core/reference/idx_listed_sectors.csv`; then a read-only `load_listed_sectors.validate` of that file against production's `listed_companies` tickers.
+- **Result:** 944/944, route1 931 + route3 13; sectors A 88 B 113 C 68 D 132 E 154 F 41 G 104 H 91 I 44 J 69 K 40 -- identical to the entry above. The taxonomy parse gives 130 sub-industries; every code is in it. All 944 tickers exist on production (944 rows, 0 with a sector, unchanged).
+- **Conclusion / do not repeat:** the committed CSV is the sector file; rebuild it with the script, never by hand. Re-running `load_listed_companies.py` wipes the sectors (it upserts the company CSV's empty sector column): SYS-220 #490.
+- **Links:** SYS-216 #485, SYS-220 #490.
+
 ## 2026-11-20 -- QA of SYS-121 (#298): are KSEI holders that are listed companies resolved to their issuer entity?
 - **Question / hypothesis:** the ingest resolves a holder through `entity_resolution.resolve`; a listed company that holds another listed company should become its issuer entity, so its subsidiaries join its owner group (SYS-212).
 - **Method:** read-only on production after the 2026-11-20 06:31 WIB load: `venv\Scripts\python.exe scripts/experiments/qa_20261120/sys121_holder_issuers.py` (KSEI org holders with no ticker whose name has TBK, or whose normalise_org name equals a listed legal name), then `resolve(name, None, anchors)` on five of them (inline, not kept).
