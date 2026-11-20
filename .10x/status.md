@@ -1,3 +1,11 @@
+## 2026-11-21 (later): PM, which tickets to release
+- [x] QA 11-21: SYS-213/216/217/219/220/221 closed; the ready-for-qa queue is empty.
+- [x] PM: SYS-208 re-measured at $0 (2 of 3 on-topic, so AC2 holds without code); SYS-210/211 found superseded by SYS-151. Comments ask QA to close all three.
+- [x] Owner released the P3 lane: SRC-64 #492 (new, split from SRC-47), SRC-47 #157 (OKEZONE only), SRC-42 #145, SYS-142 #324, all rewritten in bounded form (`decisions/product-manager/backlog-priorities-2026-11-21.md`).
+- [ ] Dev: SYS-122, then the P3 lane (SRC-64, SRC-47, SRC-42, SYS-142), then SYS-123.
+- [ ] QA: close SYS-208, SYS-210, SYS-211 per the 11-21 comments.
+- [ ] Owner: SRC-56 TEMPO (retire or wait); close SYS-129 #306.
+
 ## 2026-11-21: PM, after the production loads
 - [x] Dev: SYS-216, SYS-217, SYS-219 on production (backup, company + alias load, sector load, KSEI re-ingest); live ACs met.
 - [x] SYS-213 B1 clears with no code change; handed back to QA (owner). G1 report: statistic 0.979, p 0.9927, FAIL.

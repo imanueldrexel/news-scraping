@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM (2026-11-21, G1) -> To: PM (/write-ticket), then owner, then SDE
+## From: PM (2026-11-21, later) -> To: SDE (dev orchestrator), QA, owner
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
+- SDE: build SYS-122 #299 first. Then the P3 lane, in this order: SRC-64 #492, SRC-47 #157, SRC-42 #145, SYS-142 #324. Then SYS-123 #300. Stop at the 6 ready-for-qa cap. None of the P3s writes to production. SYS-142 does not re-chunk stored articles.
+- QA: SYS-208 #472, SYS-210 #476 and SYS-211 #477 carry PM comments recommending close (re-measured / superseded by SYS-151).
+- Owner: SRC-56 TEMPO (0 sitemaps for 7 weeks): retire or wait. Its last comment is a vendor advertisement. Also close SYS-129 #306 as not planned.
+
+## (History) From: PM (2026-11-21, G1) -> To: PM (/write-ticket), then owner, then SDE
 **Read first:** the "2026-11-21: G1 decided" section of `.10x/decisions/product-manager/entity-links.md`, and the G1 comment on #315.
 - PM: done 2026-11-21: SYS-221 #491 (A2), SYS-122 #299 and SYS-123 #300 are in bounded form. The owner releases them as `status: ready-for-dev`; dev order is SYS-221, SYS-122, SYS-123.
 - SDE: nothing new until then. SYS-129 #306 is dropped. SYS-127/131 and A3 come after G2.

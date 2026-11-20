@@ -26,3 +26,4 @@
 - 2026-11-21: production loads done; G1 FAIL (0.979, p 0.99), owner's call on #315 next; SYS-220 #490 released with option A (no overwrite of a stored sector by an empty cell); sector freshness parked until G1 (entity-links.md).
 - 2026-11-21: **G1 decided**: FAIL; group_divergence dropped (SYS-129 not built); continue to the M2 pilot only (A2, SYS-122, SYS-123 -> G2); paid pass SYS-124 waits on G2; sector freshness parks until M4 (entity-links.md).
 - 2026-11-21: M2-to-G2 tickets in bounded form: SYS-221 #491, SYS-122 #299, SYS-123 #300 (the pilot writes no rows); awaiting release (entity-links.md).
+- [backlog-priorities-2026-11-21](backlog-priorities-2026-11-21.md) -- QA queue empty; SYS-122 -> SYS-123 stay the main lane; P3 lane released (owner): SRC-64 #492 (new), SRC-47 (OKEZONE only), SRC-42, SYS-142; SYS-208/210/211 recommended to QA as close (re-measured / superseded by SYS-151)
