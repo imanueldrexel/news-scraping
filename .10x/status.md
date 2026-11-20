@@ -1,3 +1,9 @@
+## 2026-11-20: PM, next dev release
+- [x] QA 11-20: SYS-118/119/121/212/215 closed; SYS-213 qa-failed on AC3 (#489, sectors empty).
+- [x] Owner released SYS-216 #485, SYS-217 #486, SYS-219 #488 as `status: ready-for-dev` (`decisions/product-manager/backlog-priorities-2026-11-20.md`).
+- [ ] Dev: SYS-216, SYS-217, SYS-219 in that order. One prod re-ingest for SYS-217/219 AC3; SYS-216 AC4 load. Backup + owner approval.
+- [ ] QA: SYS-213 round 2 (B1 #489 only) after all three are on production; then owner G1 call.
+
 ## 2026-11-19: PM, next dev release
 - [x] Owner released 4 tickets as `status: ready-for-dev`: SYS-215 #484, SYS-118 #295, SYS-212 #478, SYS-213 #479 (`decisions/product-manager/backlog-priorities-2026-11-19.md`).
 - [ ] Dev: SYS-121 (needs the KSEI file), then SYS-215, SYS-118, SYS-212, SYS-213. Stop at the 6 ready-for-qa cap.

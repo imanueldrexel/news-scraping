@@ -22,3 +22,4 @@
 - 2026-11-18: SYS-120 price facts answered (parquet lake, not a DB); owner: IHSG gaps fixed at source (springboard#45) + SYS-120 AC5 guard (entity-links.md)
 - [backlog-priorities-2026-11-19](backlog-priorities-2026-11-19.md) -- owner released SYS-215, SYS-118, SYS-212, SYS-213 (`status: ready-for-dev`); G1 now waits only on the owner's KSEI file; SYS-208 re-measure first
 - 2026-11-19: KSEI file in hand (monthly, reminder on the 7th); owner-group rule = >= 20% OR issuer controller/affiliate flag, custodians excluded; SYS-121/SYS-212 AC5 added (entity-links.md)
+- [backlog-priorities-2026-11-20](backlog-priorities-2026-11-20.md) -- owner released SYS-216, SYS-217, SYS-219 (`status: ready-for-dev`) so the groups and sectors are right before SYS-213's G1 backtest; SYS-218 waits for SYS-125

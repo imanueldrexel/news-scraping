@@ -1,6 +1,11 @@
 # Current Handoff
 
-## From: PM (2026-11-19) -> To: SDE (dev orchestrator), owner
+## From: PM (2026-11-20) -> To: SDE (dev orchestrator), then QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-20.md`.
+- SDE: ready-for-dev order is SYS-216 #485 (sectors; AC1 met, source in `data/idx_ic/`), SYS-217 #486, SYS-219 #488. Production: SYS-216 AC4 load, plus one shared KSEI re-ingest for SYS-217 AC3 and SYS-219 AC3. Backup + owner approval.
+- QA: after all three are on production, SYS-213 round 2 re-checks only B1 #489 (`tests/qa/qa_1120/test_qa_sys213_ac3.py`).
+
+## (History) From: PM (2026-11-19) -> To: SDE (dev orchestrator), owner
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-19.md`.
 - SDE: ready-for-dev order is SYS-121 (only once the KSEI file is in hand), SYS-215 #484, SYS-118 #295, SYS-212 #478, SYS-213 #479. Stop at the 6 ready-for-qa cap. SYS-215 AC4 and SYS-118 AC3 are production writes (backup plus owner approval). SYS-118's production index waits on SYS-215's production clear.
 - KSEI file is in `data/ksei/` (2026-11-19); SYS-121 is unblocked. SYS-121 AC5 and SYS-212 AC5 were added by the owner before the contracts froze (group edge = >= 20% OR issuer controller/affiliate flag, custodians excluded). Read the 2026-11-19 section of `.10x/decisions/product-manager/entity-links.md`. An xlsx reader must be added to the venv.
