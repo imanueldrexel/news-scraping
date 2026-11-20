@@ -92,6 +92,10 @@ class NewsArticlesTable(Base):
     # (filter_rubric.TOPICS_NEWS) and its confidence among the news classes.
     topic                      = Column(String, nullable=True)
     topic_confidence           = Column(Float, nullable=True)
+    # SYS-221 (#491): scripts/migrate_entity_links_a2.sql -- extract_links' per-article state.
+    links_extracted            = Column(Boolean, nullable=False, default=False)
+    links_extract_attempts     = Column(Integer, nullable=False, default=0)
+    last_link_error            = Column(String, nullable=True)
 
     def __init__(self, sitemap: NewsDetailsModel):
         self.sitemap_id = sitemap.sitemap_id
