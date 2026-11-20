@@ -7,10 +7,10 @@ Contract frozen: 2026-11-21
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given an OKEZONE entry listed under `www/news` whose `<loc>` host is `bola.okezone.com` (and likewise `sports`, `women`, `celebrity`), when `_scrape` reads it, then its `category` is the host label and `category_gate(category, "OKEZONE")` returns `deny`. | tests/unit/test_src47_acceptance.py::test_ac1_soft_host_entry_is_stored_under_its_host_and_denied | yes |
-| AC2 | unit | Given entries under the same branch on `news.okezone.com`, `economy.okezone.com` and `www.okezone.com`, when they are read, then their `category` is the branch name, as it is today. | tests/unit/test_src47_acceptance.py::test_ac2_news_hosts_keep_the_branch_name | yes |
-| AC3 | run: 1 | Given the first scheduled crawl after the merge, when QA selects the OKEZONE rows it listed on `bola\|sports\|women\|celebrity` hosts, then each has `category` = its host label, `crawl_status = 'rejected_filter'` and no `articles` row. | QA, first scheduled crawl after the merge | no (waits on run) |
-| AC4 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website OKEZONE --sample-size 2` | Given the change, when the check runs, then OKEZONE is healthy. | check_crawlers.py --website OKEZONE: exit 0, STALE (sampled branch economy/inspirasibisnis 11 days old; same at HEAD on 11-19/20/21 -> OPS-52 #493) | QA decides |
+| AC1 | unit | Given an OKEZONE entry listed under `www/news` whose `<loc>` host is `bola.okezone.com` (and likewise `sports`, `women`, `celebrity`), when `_scrape` reads it, then its `category` is the host label and `category_gate(category, "OKEZONE")` returns `deny`. | tests/unit/test_src47_acceptance.py::test_ac1_soft_host_entry_is_stored_under_its_host_and_denied | yes (QA 11-21, mutant killed) |
+| AC2 | unit | Given entries under the same branch on `news.okezone.com`, `economy.okezone.com` and `www.okezone.com`, when they are read, then their `category` is the branch name, as it is today. | tests/unit/test_src47_acceptance.py::test_ac2_news_hosts_keep_the_branch_name | yes (QA 11-21, mutant killed) |
+| AC3 | run: 1 | Given the first scheduled crawl after the merge, when QA selects the OKEZONE rows it listed on `bola\|sports\|women\|celebrity` hosts, then each has `category` = its host label, `crawl_status = 'rejected_filter'` and no `articles` row. | QA, first scheduled crawl after the merge | HELD (no scheduled crawl since ac68af9 at QA time) |
+| AC4 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website OKEZONE --sample-size 2` | Given the change, when the check runs, then OKEZONE is healthy. | check_crawlers.py --website OKEZONE: exit 0, STALE (sampled branch economy/inspirasibisnis 11 days old; same at HEAD on 11-19/20/21 -> OPS-52 #493) | yes (QA 11-21 LIVE: exit 0, STALE not in UNHEALTHY; STALE since 11-18, before the change) |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_src47_acceptance.py -q`
@@ -24,6 +24,16 @@ Contract frozen: 2026-11-21
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | - | NIT | - | mutant `category_gate(host)` without the source survives AC1/AC2: equivalent today (bola/sports/women/celebrity are in the global vocabulary; OKEZONE has no SOURCE_SOFT_LEAVES) | open |
+| N2 | - | NIT | - | OKEZONE now reports `derives_category_from_url() is True`, so `test_no_exception_is_denied_at_category_level` skips it and `repair_stale_branch_categories.py` would accept it; its SOFT_BRANCH_EXCEPTIONS is empty, so nothing is lost today | open |
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-11-21 dev: ac68af9 `OkezoneCrawler._get_branch_name_from_url` returns the host label only when `category_gate(host, "OKEZONE")` denies it, else None (branch name kept). Verify 7 passed; tests/unit 4585 passed, 4 failed = SRC-42's parked red tests. AC4 STALE is pre-existing (OPS-52 #493).
+
+## QA pre-check (2026-11-21, HEAD 758d455, red e1cc8c1) -- HELD, round not consumed (rule 12)
+- verify 7 passed; tests/unit 4610 passed, 6 skipped, 4 failed (all SRC-42's parked red tests from 1bdc785, not a regression).
+- red-test diff since e1cc8c1: empty.
+- Mutants in a scratch copy of newscrawler/: M1 fix reverted -> AC1 4 red; M2 host label always -> AC2 3 red; M3 gate without source -> survives (N1).
+- AC4 LIVE: check_crawlers --website OKEZONE --sample-size 2 -> exit 0, STALE (economy/inspirasibisnis 11 days), LISTED/SOFT 49/24, detail 2/2. Reading tested: healthy = not in check_crawlers.UNHEALTHY (exit 0). STALE in crawler_health 11-18..11-21, before ac68af9; tracked by OPS-52 #493.
+- Diff vs Out of scope: one file (okezone_crawler.py); no foto/video rule, no fleet rule, no re-settling. Holds.
+- AC3 waits on the first scheduled crawl after ac68af9.
