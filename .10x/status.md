@@ -2,7 +2,9 @@
 - [x] Dev: SYS-216, SYS-217, SYS-219 on production (backup, company + alias load, sector load, KSEI re-ingest); live ACs met.
 - [x] SYS-213 B1 clears with no code change; handed back to QA (owner). G1 report: statistic 0.979, p 0.9927, FAIL.
 - [ ] QA: SYS-216, SYS-217, SYS-219, SYS-213 (round 2, B1 #489 only).
-- [ ] Owner: G1 decision on #315 (SYS-213 AC4); SYS-220 #490 option A, release as ready-for-dev?
+- [x] Owner: SYS-220 #490 released as ready-for-dev (option A). Sector freshness parked until G1.
+- [ ] Owner: G1 decision on #315 (SYS-213 AC4); if go, file the sector-freshness ticket (entity-links.md).
+- [ ] Dev: SYS-220.
 
 ## 2026-11-20: PM, next dev release
 - [x] QA 11-20: SYS-118/119/121/212/215 closed; SYS-213 qa-failed on AC3 (#489, sectors empty).

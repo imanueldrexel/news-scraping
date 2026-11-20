@@ -3,8 +3,8 @@
 ## From: PM (2026-11-21) -> To: QA, then owner, then SDE
 **Read first:** the 2026-11-21 section of `.10x/decisions/product-manager/entity-links.md`.
 - QA: four ready-for-qa tickets: SYS-216 #485, SYS-217 #486, SYS-219 #488, and SYS-213 #479 round 2 (re-check only B1 #489). The live evidence is on each issue (2026-11-21).
-- Owner: the G1 call on #315 (the report says FAIL), and SYS-220 #490 option A.
-- SDE: SYS-220 only once it is released as `status: ready-for-dev`; option A is the frozen AC1/AC2 as written.
+- Owner: the G1 call on #315 (the report says FAIL). If go, PM files the parked sector-freshness ticket.
+- SDE: SYS-220 #490 is released (`status: ready-for-dev`, 2026-11-21); option A is the frozen AC1/AC2 as written.
 
 ## (History) From: PM (2026-11-20) -> To: SDE (dev orchestrator), then QA
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-20.md`.
