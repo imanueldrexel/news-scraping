@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM (2026-11-21) -> To: QA, then owner, then SDE
+## From: PM (2026-11-21, G1) -> To: PM (/write-ticket), then owner, then SDE
+**Read first:** the "2026-11-21: G1 decided" section of `.10x/decisions/product-manager/entity-links.md`, and the G1 comment on #315.
+- PM: rewrite migration A2 (new SYS id, from SYS-115's split), SYS-122 #299 and SYS-123 #300 in bounded form. Owner releases them as `status: ready-for-dev`.
+- SDE: nothing new until then. SYS-129 #306 is dropped. SYS-127/131 and A3 come after G2.
+- QA: SYS-213 AC4 is now recorded on #315; SYS-213, 216, 217, 219 and 220 are in the queue.
+
+## (History) From: PM (2026-11-21) -> To: QA, then owner, then SDE
 **Read first:** the 2026-11-21 section of `.10x/decisions/product-manager/entity-links.md`.
 - QA: four ready-for-qa tickets: SYS-216 #485, SYS-217 #486, SYS-219 #488, and SYS-213 #479 round 2 (re-check only B1 #489). The live evidence is on each issue (2026-11-21).
 - Owner: the G1 call on #315 (the report says FAIL). If go, PM files the parked sector-freshness ticket.

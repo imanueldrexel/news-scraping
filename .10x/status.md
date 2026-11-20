@@ -3,7 +3,9 @@
 - [x] SYS-213 B1 clears with no code change; handed back to QA (owner). G1 report: statistic 0.979, p 0.9927, FAIL.
 - [ ] QA: SYS-216, SYS-217, SYS-219, SYS-213 (round 2, B1 #489 only).
 - [x] Owner: SYS-220 #490 released as ready-for-dev (option A). Sector freshness parked until G1.
-- [ ] Owner: G1 decision on #315 (SYS-213 AC4); if go, file the sector-freshness ticket (entity-links.md).
+- [x] Owner: G1 decided on #315: FAIL; group_divergence dropped; continue to the M2 pilot (G2) only.
+- [ ] PM: rewrite migration A2, SYS-122 #299, SYS-123 #300 in bounded form; owner releases them.
+- [ ] Owner: close SYS-129 #306 as not planned.
 - [ ] Dev: SYS-220.
 
 ## 2026-11-20: PM, next dev release

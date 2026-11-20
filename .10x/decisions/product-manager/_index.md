@@ -24,3 +24,4 @@
 - 2026-11-19: KSEI file in hand (monthly, reminder on the 7th); owner-group rule = >= 20% OR issuer controller/affiliate flag, custodians excluded; SYS-121/SYS-212 AC5 added (entity-links.md)
 - [backlog-priorities-2026-11-20](backlog-priorities-2026-11-20.md) -- owner released SYS-216, SYS-217, SYS-219 (`status: ready-for-dev`) so the groups and sectors are right before SYS-213's G1 backtest; SYS-218 waits for SYS-125
 - 2026-11-21: production loads done; G1 FAIL (0.979, p 0.99), owner's call on #315 next; SYS-220 #490 released with option A (no overwrite of a stored sector by an empty cell); sector freshness parked until G1 (entity-links.md).
+- 2026-11-21: **G1 decided**: FAIL; group_divergence dropped (SYS-129 not built); continue to the M2 pilot only (A2, SYS-122, SYS-123 -> G2); paid pass SYS-124 waits on G2; sector freshness parks until M4 (entity-links.md).
