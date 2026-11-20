@@ -6,7 +6,7 @@
 - [x] Owner: G1 decided on #315: FAIL; group_divergence dropped; continue to the M2 pilot (G2) only.
 - [x] PM: SYS-221 #491 (A2), SYS-122 #299, SYS-123 #300 rewritten in bounded form.
 - [x] Owner released SYS-221, SYS-122, SYS-123 (2026-11-21).
-- [x] Dev: SYS-221 built, ready-for-qa (b9b99b5); production apply waits on the owner (AC3).
+- [x] Dev: SYS-221 built, ready-for-qa (b9b99b5); applied to production 2026-11-21 (owner-approved, backup first), AC3 met.
 - [ ] Dev: SYS-122, then SYS-123: paused, the QA queue is at 6 (SYS-213, 216, 217, 219, 220, 221).
 - [ ] Owner: close SYS-129 #306 as not planned.
 - [ ] Dev: SYS-220.
