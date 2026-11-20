@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM (2026-11-21, later) -> To: SDE (dev orchestrator), QA, owner
+## From: QA (2026-11-21, close review) -> To: PM, owner
+**Read first:** `.10x/decisions/qa/close-recommendations-2026-11-21.md` (also `.10x/reviews/2026-11-21-qa-report.md`).
+- None of SYS-208/210/211 is closed: they were never built (no red commit, no ledger), and their ACs are not met on today's code. Probes: `tests/qa/qa_1121/test_qa_close_recommendations.py` (2 pass, 2 fail by design; the failing two are ready-made red tests).
+- PM withdrew the close recommendations (backlog-priorities-2026-11-21.md). Owner: approve the three AC changes on #476/#477/#472, then PM releases SYS-210 and SYS-211 (P3 size, no LLM spend). SYS-208 stays unreleased.
+- SDE: the dev order from the PM handoff below is unchanged.
+
+## (History) From: PM (2026-11-21, later) -> To: SDE (dev orchestrator), QA, owner
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
 - SDE: build SYS-122 #299 first. Then the P3 lane, in this order: SRC-64 #492, SRC-47 #157, SRC-42 #145, SYS-142 #324. Then SYS-123 #300. Stop at the 6 ready-for-qa cap. None of the P3s writes to production. SYS-142 does not re-chunk stored articles.
 - QA: SYS-208 #472, SYS-210 #476 and SYS-211 #477 carry PM comments recommending close (re-measured / superseded by SYS-151).

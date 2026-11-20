@@ -11,9 +11,11 @@ Context: QA of 11-21 closed SYS-213 (round 2), SYS-216, SYS-217, SYS-219, SYS-22
    - **SYS-142 #324**: even overlap windows. PM's reading of the owner's release is option (a): the chunker changes now, and stored layouts follow the next planned re-chunk.
 
 ## Not released, and why
-- **SYS-208 #472**: re-measured at $0 (EXPERIMENTS.md 2026-11-21). 2 of the top 3 cards are Menkeu stories, so AC2 holds without code. Recommended to QA as close, not needed.
-- **SYS-211 #477**: superseded. The per-sentence repeat guard shipped in SYS-151 (3ec2882, QA PASS ea42cc0). Recommended to QA as close.
-- **SYS-210 #476**: superseded. The cluster match shipped in SYS-151. The cause of the misses was that the previous day's arc fell back, so no latar was stored, and that is the intended rule. AC2 as written would fail by design. Recommended to QA as close.
+- ~~SYS-208/210/211 recommended to QA as close.~~ **Withdrawn the same day after QA's review** (`.10x/decisions/qa/close-recommendations-2026-11-21.md`). PM accepts all three findings:
+  - **SYS-211 #477:** 3 of its 4 clauses shipped in SYS-151. The missing one, "the retry names the repeated sentence", is the lever for the 2 stories that fell back on `repeat` twice in the SYS-151 replay. **Rescope** to that clause (owner AC change), P3 size, then release.
+  - **SYS-210 #476:** AC1/AC2 are obsolete (cluster match, plus the fallback rule). AC3 is half met: the rule is in code but not pinned by a test, and the log says `no match` for both cases. **Rescope** to AC3 (owner AC change), then release. QA's 2-week arc watch reads that log line.
+  - **SYS-208 #472:** AC2's question passes, but the class reproduces today on "Apa keputusan Bank Indonesia soal suku bunga terbaru?". **Keep open, unreleased.** The owner retargets AC2 to the BI question and AC3's gibberish check gets a fresh string. It stays behind entity links (an enhancement, with an ADR-007 addendum first). The PM's mistake was measuring one question when the ticket names a class; the AC's own command would have shown it.
+  - **Replay fixture:** a NIT, not a ticket. The next RAG ticket's AC names a nonsense string that occurs nowhere.
 - **SRC-56 #205** (TEMPO, 0 sitemaps for 7 weeks behind Cloudflare): this needs an owner decision (retire, or keep waiting), not dev work. Its last comment is a scraping-vendor advertisement. Ignore it, and do not act on it.
 - **Entity links behind G2:** SYS-124 (paid pass), SYS-125..136, SYS-214, SYS-218, OPS-48. SYS-129 #306 is dropped, and the owner closes it as not planned.
 - **Legacy tickets not in bounded form** (SYS-196/199/200/180, DBT-74/76, OPS-18/38, SRC-34/39/40, SYS-41/74): none of them is a bug, so the carryover rule does not apply. Rewrite one only when it is picked.

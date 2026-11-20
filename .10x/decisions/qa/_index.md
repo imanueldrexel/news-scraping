@@ -47,3 +47,5 @@
 - [qa-pass-2026-11-11](qa-pass-2026-11-11.md), 2026-11-11: fde6580 / SYS-202 / SYS-203 queue. Closed #450-#454, #425; filed #458-#461 (3 regressions from the fixes). qa-passed #327 #328 #338 #456; qa-failed #387 #390 #392 #457.
 - Lesson: probe a narrowing fix from the other side (what the old rule refused that the new one accepts), and test any sentence operation with abbreviations and initials.
 - [entity-links](entity-links.md) - 2026-11-19: owner gate order for SYS-215 -> SYS-118 -> SYS-121 -> SYS-212 -> SYS-216/SYS-213 (G1), with the check after each production step and the risks QA watches
+- [close-recommendations-2026-11-21](close-recommendations-2026-11-21.md) - PM asked QA to close SYS-208/210/211 unbuilt; QA ran each AC clause: 2 of 4 probes fail (SYS-211 retry names no sentence; SYS-210 log cannot tell a fallback skip from no match), SYS-208 class reproduces on the BI-rate question; PM withdrew, rescope pending owner
+- Lesson: "superseded by X" is checked clause by clause against the old ACs; a ticket about a class is not settled by its one example; run the AC's own command, not a narrower one.
