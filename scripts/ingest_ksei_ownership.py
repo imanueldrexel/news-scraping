@@ -7,8 +7,9 @@ The file is read and its layout checked before the database is opened (core/ksei
 the entity of its SHARE_CODE, which must be in listed_companies; the holder is resolved like an extracted name
 (an alias, else the listed company its name earns, else the organisation of the same normalise_org name), and a
 holder nobody knows becomes a new entity (PERSON when the file says Individual). holder_kind is custodian,
-controller, affiliate or holder (core.ksei_ownership.holder_kind). Rows are upserted by (subject, object, as_of),
-so loading a month again changes no row count. One file is one transaction.
+controller, affiliate or holder (core.ksei_ownership.holder_kind). Rows are upserted by (subject, object, as_of)
+and a stored pair of that as_of the file no longer gives is removed, so loading a month again changes no row
+count and leaves no row under a holder that now resolves elsewhere. One file is one transaction.
 
 Usage:
     python scripts/ingest_ksei_ownership.py data/ksei/<file>.xlsx              # dry run: the report, nothing written
@@ -33,8 +34,9 @@ load_dotenv(os.path.join(ROOT, ".env"))
 from sqlalchemy import text  # noqa: E402
 
 from newscrawler.core.entity_normalizer import EntityNormalizer  # noqa: E402
-from newscrawler.core.entity_resolution import normalise_org, resolve  # noqa: E402
-from newscrawler.core.ksei_ownership import Holding, KseiLayoutError, holder_kind, read_holdings  # noqa: E402
+from newscrawler.core.entity_resolution import normalise_org  # noqa: E402
+from newscrawler.core.ksei_ownership import (Holding, KseiLayoutError, compact_anchors, holder_kind,  # noqa: E402
+                                            holder_ticker, read_holdings)
 from newscrawler.infrastructure.datasource.dataflow.model.entity_model import EntityModel  # noqa: E402
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source import (  # noqa: E402
     SQLAlchemyKnowledgeDataSource)
@@ -49,6 +51,9 @@ UPSERT = text(
     "VALUES (:s, :o, 'shareholder_of', 'ksei', :p, :d, :k) "
     "ON CONFLICT (subject_id, object_id, as_of) WHERE source = 'ksei' "
     "DO UPDATE SET stake_pct = EXCLUDED.stake_pct, holder_kind = EXCLUDED.holder_kind")
+STORED = text("SELECT subject_id, object_id FROM entity_relations WHERE source = 'ksei' AND as_of = :d")
+DELETE = text("DELETE FROM entity_relations WHERE source = 'ksei' AND subject_id = :s AND object_id = :o "
+              "AND as_of = :d")
 
 
 class _Resolver:
@@ -59,6 +64,7 @@ class _Resolver:
         self.normalizer = EntityNormalizer()
         self.aliases = ds.load_alias_map()
         self.anchors = ds.load_listed_anchors()
+        self.compact = compact_anchors(self.anchors)
         self.tickers = ds.load_ticker_entities()
         self.orgs: Dict[str, int] = {}
         for entity_id, name in ds.load_organization_names():
@@ -79,7 +85,7 @@ class _Resolver:
         entity_type = "PERSON" if h.classification == "Individual" else "ORGANIZATION"
         entity_id = self.normalizer.resolve_alias(h.holder, self.aliases)
         if entity_id is None and entity_type == "ORGANIZATION":
-            ticker = resolve(h.holder, None, self.anchors).ticker
+            ticker = holder_ticker(h.holder, self.anchors, self.compact)
             entity_id = self.issuer(ticker, create) if ticker else self.orgs.get(normalise_org(h.holder))
         if entity_id is None and create:
             entity_id = self._upsert(h.holder, entity_type)
@@ -144,11 +150,16 @@ def main(argv=None) -> int:
             # Two names of one entity on the same issuer: the stakes add up, the larger one's kind stays.
             pairs[(holder, issuer)] = (stake + h.stake_pct,
                                        kinds[h.holder + "\0" + (h.flag or "")] if h.stake_pct > stake else kind)
+        # The month's file is the month: a stored pair it no longer gives (its holder now resolves to another
+        # entity, SYS-219) is removed, so a re-load leaves no row behind under the old holder.
+        stale = [(s, o) for s, o in session.execute(STORED, {"d": as_of}) if (s, o) not in pairs]
+        for s, o in stale:
+            session.execute(DELETE, {"s": s, "o": o, "d": as_of})
         for (holder, issuer), (stake, kind) in pairs.items():
             session.execute(UPSERT, {"s": holder, "o": issuer, "p": round(stake, 4), "d": as_of, "k": kind})
         session.commit()
-    print("as_of %s: %d relation(s) upserted, %d entit(y/ies) upserted, %d self-held row(s) skipped" % (
-        as_of, len(pairs), resolver.created, self_held))
+    print("as_of %s: %d relation(s) upserted, %d stale relation(s) removed, %d entit(y/ies) upserted, "
+          "%d self-held row(s) skipped" % (as_of, len(pairs), len(stale), resolver.created, self_held))
     return 0
 
 

@@ -1,4 +1,4 @@
-# built by scripts/experiments/build_listed_aliases.py from idx_listed_companies.csv and the owner's review 2026-11-17-listed-alias-seed.csv: legal and ticker aliases per company, kept rows as short.
+# built by scripts/experiments/build_listed_aliases.py from idx_listed_companies.csv and the owner's review 2026-11-17-listed-alias-seed.csv: legal (also the full IDX profile name) and ticker aliases per company, kept rows as short.
 alias,ticker,kind
 Adaro Andalan Indonesia Tbk.,AADI,legal
 AADI,AADI,ticker
@@ -62,6 +62,7 @@ AGAR.JK,AGAR,ticker
 Samator Indo Gas Tbk.,AGII,legal
 AGII,AGII,ticker
 AGII.JK,AGII,ticker
+PT Aneka Gas Industri Tbk.,AGII,legal
 Bank Raya Indonesia Tbk.,AGRO,legal
 AGRO,AGRO,ticker
 AGRO.JK,AGRO,ticker
@@ -121,6 +122,7 @@ AMFG.JK,AMFG,ticker
 Ateliers Mecaniques D Indonesi,AMIN,legal
 AMIN,AMIN,ticker
 AMIN.JK,AMIN,ticker
+PT Ateliers Mecaniques D Indonesie Tbk.,AMIN,legal
 Amman Mineral Internasional Tb,AMMN,legal
 AMMN,AMMN,ticker
 AMMN.JK,AMMN,ticker
@@ -212,6 +214,7 @@ ASGR.JK,ASGR,ticker
 Cilacap Samudera Fishing Indus,ASHA,legal
 ASHA,ASHA,ticker
 ASHA.JK,ASHA,ticker
+PT Cilacap Samudera Fishing Industry Tbk,ASHA,legal
 Astra International Tbk.,ASII,legal
 ASII,ASII,ticker
 ASII.JK,ASII,ticker
@@ -354,6 +357,7 @@ BRI,BBRI,short
 Pelayaran Nasional Bina Buana,BBRM,legal
 BBRM,BBRM,ticker
 BBRM.JK,BBRM,ticker
+Pelayaran Nasional Bina Buana Raya Tbk,BBRM,legal
 Krom Bank Indonesia Tbk.,BBSI,legal
 BBSI,BBSI,ticker
 BBSI.JK,BBSI,ticker
@@ -463,6 +467,7 @@ PT Bank Pembangunan Daerah Jawa Barat dan Banten Tbk,BJBR,short
 Bank Pembangunan Daerah Jawa T,BJTM,legal
 BJTM,BJTM,ticker
 BJTM.JK,BJTM,ticker
+Bank Pembangunan Daerah Jawa Timur Tbk,BJTM,legal
 Bukit Darmo Property Tbk,BKDP,legal
 BKDP,BKDP,ticker
 BKDP.JK,BKDP,ticker
@@ -651,12 +656,14 @@ CAMP.JK,CAMP,ticker
 Capitol Nusantara Indonesia Tb,CANI,legal
 CANI,CANI,ticker
 CANI.JK,CANI,ticker
+PT Capitol Nusantara Indonesia Tbk.,CANI,legal
 Metro Healthcare Indonesia Tbk,CARE,legal
 CARE,CARE,ticker
 CARE.JK,CARE,ticker
 Industri dan Perdagangan Bintr,CARS,legal
 CARS,CARS,ticker
 CARS.JK,CARS,ticker
+PT Industri dan Perdagangan Bintraco Dharma Tbk,CARS,legal
 Capital Financial Indonesia Tb,CASA,legal
 CASA,CASA,ticker
 CASA.JK,CASA,ticker
@@ -748,6 +755,7 @@ Cimory,CMRY,short
 Exploitasi Energi Indonesia Tb,CNKO,legal
 CNKO,CNKO,ticker
 CNKO.JK,CNKO,ticker
+Exploitasi Energi Indonesia Tbk,CNKO,legal
 Nusantara Sejahtera Raya Tbk.,CNMA,legal
 CNMA,CNMA,ticker
 CNMA.JK,CNMA,ticker
@@ -860,6 +868,7 @@ Intiland,DILD,short
 Distribusi Voucher Nusantara T,DIVA,legal
 DIVA,DIVA,ticker
 DIVA.JK,DIVA,ticker
+PT Distribusi Voucher Nusantara Tbk,DIVA,legal
 Central Omega Resources Tbk.,DKFT,legal
 DKFT,DKFT,ticker
 DKFT.JK,DKFT,ticker
@@ -908,6 +917,7 @@ Dharma Samudera Fishing Indust,DSFI,legal
 DSFI,DSFI,ticker
 DSFI.JK,DSFI,ticker
 Dharma Samudera Fishing Industries,DSFI,short
+Dharma Samudera Fishing Ind. Tbk,DSFI,legal
 Dharma Satya Nusantara Tbk.,DSNG,legal
 DSNG,DSNG,ticker
 DSNG.JK,DSNG,ticker
@@ -1005,6 +1015,7 @@ ESTA.JK,ESTA,ticker
 Ever Shine Tex Tbk.,ESTI,legal
 ESTI,ESTI,ticker
 ESTI.JK,ESTI,ticker
+Ever Shine Textile Industry Tbk,ESTI,legal
 Eterindo Wahanatama Tbk,ETWA,legal
 ETWA,ETWA,ticker
 ETWA.JK,ETWA,ticker
@@ -1044,6 +1055,7 @@ Fortune Resources Investment T,FITT,legal
 FITT,FITT,ticker
 FITT.JK,FITT,ticker
 PT Hotel Fitra International Tbk,FITT,short
+PT Fortune Resources Investment Tbk,FITT,legal
 Falmaco Nonwoven Industri Tbk.,FLMC,legal
 FLMC,FLMC,ticker
 FLMC.JK,FLMC,ticker
@@ -1124,6 +1136,7 @@ PT Gowa Makassar Tourism Development Tbk,GMTD,short
 Visi Telekomunikasi Infrastruk,GOLD,legal
 GOLD,GOLD,ticker
 GOLD.JK,GOLD,ticker
+PT Visi Telekomunikasi Infrastruktur Tbk.,GOLD,legal
 Intra Golflink Resorts Tbk.,GOLF,legal
 GOLF,GOLF,ticker
 GOLF.JK,GOLF,ticker
@@ -1139,6 +1152,7 @@ Gojek,GOTO,short
 Perdana Gapuraprima Tbk.,GPRA,legal
 GPRA,GPRA,ticker
 GPRA.JK,GPRA,ticker
+Perdana Gapura Prima Tbk,GPRA,legal
 Geoprima Solusi Tbk.,GPSO,legal
 GPSO,GPSO,ticker
 GPSO.JK,GPSO,ticker
@@ -1467,9 +1481,11 @@ JGLE.JK,JGLE,ticker
 Jakarta International Hotels &,JIHD,legal
 JIHD,JIHD,ticker
 JIHD.JK,JIHD,ticker
+Jakarta International Hotels & Development Tbk,JIHD,legal
 Jaya Konstruksi Manggala Prata,JKON,legal
 JKON,JKON,ticker
 JKON.JK,JKON,ticker
+Jaya Konstruksi Manggala Pratama Tbk,JKON,legal
 Asuransi Jiwa Syariah Jasa Mit,JMAS,legal
 JMAS,JMAS,ticker
 JMAS.JK,JMAS,ticker
@@ -1491,6 +1507,7 @@ JSMR.JK,JSMR,ticker
 Jakarta Setiabudi Internasiona,JSPT,legal
 JSPT,JSPT,ticker
 JSPT.JK,JSPT,ticker
+Jakarta Setiabudi Internasional Tbk,JSPT,legal
 Jasuindo Tiga Perkasa Tbk.,JTPE,legal
 JTPE,JTPE,ticker
 JTPE.JK,JTPE,ticker
@@ -1512,6 +1529,7 @@ KBAG.JK,KBAG,ticker
 KMI Wire & Cable Tbk.,KBLI,legal
 KBLI,KBLI,ticker
 KBLI.JK,KBLI,ticker
+KMI Wire and Cable Tbk,KBLI,legal
 Kabelindo Murni Tbk.,KBLM,legal
 KBLM,KBLM,ticker
 KBLM.JK,KBLM,ticker
@@ -1521,6 +1539,7 @@ KBLV.JK,KBLV,ticker
 Kertas Basuki Rachmat Indonesi,KBRI,legal
 KBRI,KBRI,ticker
 KBRI.JK,KBRI,ticker
+Kertas Basuki Rachmat Indonesia Tbk,KBRI,legal
 Kedawung Setia Industrial Tbk.,KDSI,legal
 KDSI,KDSI,ticker
 KDSI.JK,KDSI,ticker
@@ -1539,6 +1558,7 @@ KETR.JK,KETR,ticker
 Keramika Indonesia Assosiasi T,KIAS,legal
 KIAS,KIAS,ticker
 KIAS.JK,KIAS,ticker
+Keramika Indonesia Assosiasi Tbk,KIAS,legal
 Kedaung Indah Can Tbk,KICI,legal
 KICI,KICI,ticker
 KICI.JK,KICI,ticker
@@ -1567,6 +1587,7 @@ KKGI.JK,KKGI,ticker
 Pelayaran Kurnia Lautan Semest,KLAS,legal
 KLAS,KLAS,ticker
 KLAS.JK,KLAS,ticker
+PT Pelayaran Kurnia Lautan Semesta Tbk,KLAS,legal
 Kalbe Farma Tbk.,KLBF,legal
 KLBF,KLBF,ticker
 KLBF.JK,KLBF,ticker
@@ -1819,6 +1840,7 @@ META.JK,META,ticker
 Multifiling Mitra Indonesia Tb,MFMI,legal
 MFMI,MFMI,ticker
 MFMI.JK,MFMI,ticker
+Multifiling Mitra Indonesia Tbk,MFMI,legal
 NexAI Digital Infrastruktur Tb,MGLV,legal
 MGLV,MGLV,ticker
 MGLV.JK,MGLV,ticker
@@ -1858,9 +1880,11 @@ MITI.JK,MITI,ticker
 Multikarya Asia Pasifik Raya T,MKAP,legal
 MKAP,MKAP,ticker
 MKAP.JK,MKAP,ticker
+PT Multikarya Asia Pasifik Raya Tbk,MKAP,legal
 Mitra Komunikasi Nusantara Tbk,MKNT,legal
 MKNT,MKNT,ticker
 MKNT.JK,MKNT,ticker
+PT Remitra Global International Tbk,MKNT,legal
 Metropolitan Kentjana Tbk.,MKPI,legal
 MKPI,MKPI,ticker
 MKPI.JK,MKPI,ticker
@@ -1962,6 +1986,7 @@ MTSM.JK,MTSM,ticker
 Malacca Trust Wuwungan Insuran,MTWI,legal
 MTWI,MTWI,ticker
 MTWI.JK,MTWI,ticker
+PT Malacca Trust Wuwungan Insurance Tbk.,MTWI,legal
 Mutuagung Lestari Tbk.,MUTU,legal
 MUTU,MUTU,ticker
 MUTU.JK,MUTU,ticker
@@ -2096,6 +2121,7 @@ PADI.JK,PADI,ticker
 Provident Investasi Bersama Tb,PALM,legal
 PALM,PALM,ticker
 PALM.JK,PALM,ticker
+PT Provident Investasi Bersama Tbk,PALM,legal
 Bima Sakti Pertiwi Tbk.,PAMG,legal
 PAMG,PAMG,ticker
 PAMG.JK,PAMG,ticker
@@ -2188,6 +2214,7 @@ PMMP.JK,PMMP,ticker
 Prima Multi Usaha Indonesia Tb,PMUI,legal
 PMUI,PMUI,ticker
 PMUI.JK,PMUI,ticker
+PT Prima Multi Usaha Indonesia Tbk,PMUI,legal
 Bank Pan Indonesia Tbk,PNBN,legal
 PNBN,PNBN,ticker
 PNBN.JK,PNBN,ticker
@@ -2265,6 +2292,7 @@ PSAB.JK,PSAB,ticker
 Pancaran Samudera Transport Tb,PSAT,legal
 PSAT,PSAT,ticker
 PSAT.JK,PSAT,ticker
+PT Pancaran Samudera Transport Tbk,PSAT,legal
 Prasidha Aneka Niaga Tbk,PSDN,legal
 PSDN,PSDN,ticker
 PSDN.JK,PSDN,ticker
@@ -2322,6 +2350,7 @@ PURA.JK,PURA,ticker
 Trinitan Metals and Minerals T,PURE,legal
 PURE,PURE,ticker
 PURE.JK,PURE,ticker
+PT Trinitan Metals and Minerals Tbk,PURE,legal
 Puri Global Sukses Tbk.,PURI,legal
 PURI,PURI,ticker
 PURI.JK,PURI,ticker
@@ -2361,6 +2390,7 @@ RATU.JK,RATU,ticker
 Ristia Bintang Mahkotasejati T,RBMS,legal
 RBMS,RBMS,ticker
 RBMS.JK,RBMS,ticker
+Ristia Bintang Mahkotasejati Tbk,RBMS,legal
 Utama Radar Cahaya Tbk.,RCCC,legal
 RCCC,RCCC,ticker
 RCCC.JK,RCCC,ticker
@@ -2376,6 +2406,7 @@ RELF.JK,RELF,ticker
 Reliance Sekuritas Indonesia T,RELI,legal
 RELI,RELI,ticker
 RELI.JK,RELI,ticker
+Reliance Sekuritas Indonesia Tbk,RELI,legal
 Kian Santang Muliatama Tbk.,RGAS,legal
 RGAS,RGAS,ticker
 RGAS.JK,RGAS,ticker
@@ -2385,6 +2416,7 @@ RICY.JK,RICY,ticker
 Rig Tenders Indonesia Tbk.,RIGS,legal
 RIGS,RIGS,ticker
 RIGS.JK,RIGS,ticker
+Rig Tenders Tbk,RIGS,legal
 Rimo International Lestari Tbk,RIMO,legal
 RIMO,RIMO,ticker
 RIMO.JK,RIMO,ticker
@@ -2450,12 +2482,14 @@ SBMA.JK,SBMA,ticker
 Supreme Cable Manufacturing &,SCCO,legal
 SCCO,SCCO,ticker
 SCCO.JK,SCCO,ticker
+PT Supreme Cable Manufacturing & Commerce Tbk,SCCO,legal
 Surya Citra Media Tbk.,SCMA,legal
 SCMA,SCMA,ticker
 SCMA.JK,SCMA,ticker
 Selaras Citra Nusantara Perkas,SCNP,legal
 SCNP,SCNP,ticker
 SCNP.JK,SCNP,ticker
+PT Selaras Citra Nusantara Perkasa Tbk,SCNP,legal
 Organon Pharma Indonesia Tbk.,SCPI,legal
 SCPI,SCPI,ticker
 SCPI.JK,SCPI,ticker
@@ -2465,9 +2499,11 @@ SDMU.JK,SDMU,ticker
 Millennium Pharmacon Internati,SDPC,legal
 SDPC,SDPC,ticker
 SDPC.JK,SDPC,ticker
+Millennium Pharmacon International Tbk,SDPC,legal
 Bank Woori Saudara Indonesia 1,SDRA,legal
 SDRA,SDRA,ticker
 SDRA.JK,SDRA,ticker
+PT Bank Woori Saudara Indonesia 1906 Tbk,SDRA,legal
 Semacom Integrated Tbk.,SEMA,legal
 SEMA,SEMA,ticker
 SEMA.JK,SEMA,ticker
@@ -2484,6 +2520,7 @@ PT Sampoerna Agro Tbk,SGRO,short
 Hotel Sahid Jaya International,SHID,legal
 SHID,SHID,ticker
 SHID.JK,SHID,ticker
+Hotel Sahid Jaya Tbk,SHID,legal
 Sillo Maritime Perdana Tbk.,SHIP,legal
 SHIP,SHIP,ticker
 SHIP.JK,SHIP,ticker
@@ -2541,6 +2578,7 @@ SMDR.JK,SMDR,ticker
 Sumber Mineral Global Abadi Tb,SMGA,legal
 SMGA,SMGA,ticker
 SMGA.JK,SMGA,ticker
+PT Sumber Mineral Global Abadi Tbk,SMGA,legal
 Semen Indonesia (Persero) Tbk.,SMGR,legal
 SMGR,SMGR,ticker
 SMGR.JK,SMGR,ticker
@@ -2632,6 +2670,7 @@ SSMS.JK,SSMS,ticker
 Sunson Textile Manufacture Tbk,SSTM,legal
 SSTM,SSTM,ticker
 SSTM.JK,SSTM,ticker
+Sunson Textile Manufacturer Tbk,SSTM,legal
 Sumber Tani Agung Resources Tb,STAA,legal
 STAA,STAA,ticker
 STAA.JK,STAA,ticker
@@ -2639,6 +2678,7 @@ PT Sumber Tani Agung Resources Tbk,STAA,short
 Calculus Global Ventures Tbk.,STAR,legal
 STAR,STAR,ticker
 STAR.JK,STAR,ticker
+PT Buana Artha Anugerah Tbk.,STAR,legal
 Lovina Beach Brewery Tbk.,STRK,legal
 STRK,STRK,ticker
 STRK.JK,STRK,ticker
@@ -2670,6 +2710,7 @@ SWAT.JK,SWAT,ticker
 Saraswanti Indoland Developmen,SWID,legal
 SWID,SWID,ticker
 SWID.JK,SWID,ticker
+PT Saraswanti Indoland Development Tbk,SWID,legal
 Tunas Alfin Tbk.,TALF,legal
 TALF,TALF,ticker
 TALF.JK,TALF,ticker
@@ -2799,6 +2840,7 @@ TRGU.JK,TRGU,ticker
 Trimegah Sekuritas Indonesia T,TRIM,legal
 TRIM,TRIM,ticker
 TRIM.JK,TRIM,ticker
+PT Trimegah Sekuritas Indonesia Tbk,TRIM,legal
 Perintis Triniti Properti Tbk.,TRIN,legal
 TRIN,TRIN,ticker
 TRIN.JK,TRIN,ticker
@@ -2929,12 +2971,14 @@ PT Wijaya Karya Bangunan Gedung Tbk,WEGE,short
 WEHA Transportasi Indonesia Tb,WEHA,legal
 WEHA,WEHA,ticker
 WEHA.JK,WEHA,ticker
+PT WEHA Transportasi Indonesia Tbk,WEHA,legal
 Wira Global Solusi Tbk.,WGSH,legal
 WGSH,WGSH,ticker
 WGSH.JK,WGSH,ticker
 Wicaksana Overseas Internation,WICO,legal
 WICO,WICO,ticker
 WICO.JK,WICO,ticker
+Wicaksana Overseas International Tbk,WICO,legal
 Widiant Jaya Krenindo Tbk.,WIDI,legal
 WIDI,WIDI,ticker
 WIDI.JK,WIDI,ticker

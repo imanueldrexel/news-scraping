@@ -5,12 +5,13 @@ import re
 from typing import List, Mapping, NamedTuple, Optional
 
 _PUNCTUATION = re.compile(r"[^\w\s]")
-_LEGAL_FORMS = re.compile(r"\b(?:pt|tbk|persero|perseroan)\b")
+_LEGAL_FORMS = re.compile(r"\b(?:perusahaan\s+perseroan|pt|tbk|persero|perseroan)\b")
 
 
 def normalise_org(name: str) -> str:
-    """Casefold, punctuation to spaces, drop the legal forms (PT, Tbk, Persero, Perseroan), collapse spaces:
-    'PT Bank Rakyat Indonesia (Persero) Tbk.' -> 'bank rakyat indonesia', 'BBCA.JK' -> 'bbca jk'."""
+    """Casefold, punctuation to spaces, drop the legal forms (PT, Tbk, Persero, Perseroan, and Persero spelt out as
+    Perusahaan Perseroan, SYS-219), collapse spaces: 'PT Bank Rakyat Indonesia (Persero) Tbk.' -> 'bank rakyat
+    indonesia', 'PERUSAHAAN PERSEROAN (PERSERO) PT WIJAYA KARYA TBK' -> 'wijaya karya', 'BBCA.JK' -> 'bbca jk'."""
     return " ".join(_LEGAL_FORMS.sub(" ", _PUNCTUATION.sub(" ", name.casefold())).split())
 
 

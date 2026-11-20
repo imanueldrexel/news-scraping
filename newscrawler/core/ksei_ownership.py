@@ -2,7 +2,9 @@
 scripts/ingest_ksei_ownership.py. Layout: EXPERIMENTS.md 2026-11-19 (header on row 5, 13 columns)."""
 import re
 from datetime import date, datetime, timedelta
-from typing import List, NamedTuple, Optional
+from typing import Dict, List, Mapping, NamedTuple, Optional
+
+from newscrawler.core.entity_resolution import normalise_org, resolve
 
 COLUMNS = ("DATE", "SHARE_CODE", "ISSUER_NAME", "INVESTOR_NAME", "INVESTOR_CLASSIFICATION",
            "CONTROLLER_OR_AFFILIATE", "PERCENTAGE")      # the columns the ingest reads
@@ -22,6 +24,8 @@ CUSTODIAN_PATTERNS = [re.compile(p) for p in (
     r"\bJAKSA AGUNG MUDA BIDANG TINDAK PIDANA KHUSUS\b",    # holds seized stakes for the state (SYS-217)
 )]
 FLAGS = {"CONTROLLER": "controller", "AFFILIATE OF THE CONTROLLER": "affiliate"}
+# A holder's own securities account number after its name: "PT NUSANTARA INFRASTRUCTURE TBK - CPD010982852331".
+ACCOUNT_SUFFIX = re.compile(r"\s+-\s+\S*\d\S*\s*$")
 
 
 class KseiLayoutError(ValueError):
@@ -48,6 +52,22 @@ def holder_kind(name: str, flag: Optional[str]) -> str:
     if flag not in FLAGS:
         raise KseiLayoutError(f"unknown CONTROLLER_OR_AFFILIATE value {flag!r}")
     return FLAGS[flag]
+
+
+def compact_anchors(anchors: Mapping[str, str]) -> Dict[str, str]:
+    """`anchors` keyed with the spaces removed; a key two tickers share is left out."""
+    out: Dict[str, Optional[str]] = {}
+    for alias, ticker in anchors.items():
+        key = alias.replace(" ", "")
+        out[key] = ticker if out.get(key, ticker) == ticker else None
+    return {k: t for k, t in out.items() if t}
+
+
+def holder_ticker(name: str, anchors: Mapping[str, str], compact: Mapping[str, str]) -> Optional[str]:
+    """The listed company a holder's name earns (SYS-219): `resolve` on the name without its account number, else
+    the same name with spaces ignored, since KSEI spaces some names apart (BETON JAYA for Betonjaya)."""
+    bare = ACCOUNT_SUFFIX.sub("", name)
+    return resolve(bare, None, anchors).ticker or compact.get(normalise_org(bare).replace(" ", ""))
 
 
 def _as_date(value) -> date:

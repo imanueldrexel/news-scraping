@@ -62,3 +62,23 @@ def test_ac2_a_listed_holder_is_its_issuer_entity_and_no_untickered_entity_is_ma
             "SELECT name FROM entities WHERE normalized_name LIKE '%sys219%' AND ticker IS NULL")).fetchall()
     assert subjects == [(X,)]
     assert untickered == []
+
+
+def test_a_month_loaded_again_after_the_holder_resolves_keeps_no_row_under_the_old_holder(client, tmp_path):
+    rows = [{"DATE": datetime(2026, 10, 30), "SHARE_CODE": Y, "ISSUER_NAME": "SYS219 ANAK BETON Tbk",
+             "INVESTOR_NAME": "PT SYS219 INDUK KARYA HOLDING TBK", "INVESTOR_CLASSIFICATION": "Corporate",
+             "CONTROLLER_OR_AFFILIATE": "CONTROLLER", "PERCENTAGE": 30.0}]
+    path = _xlsx(tmp_path, HEADER, rows)
+    assert _script().main([path, "--apply"]) == 0                     # no anchor yet: an untickered holder
+    with client.get_session() as s:
+        s.execute(text("INSERT INTO listed_company_aliases (normalized_alias, alias, ticker, kind) "
+                       "VALUES ('sys219 induk karya holding', 'Sys219 Induk Karya Holding', :x, 'legal')"), {"x": X})
+        s.commit()
+    assert _script().main([path, "--apply"]) == 0
+
+    with client.get_session() as s:
+        subjects = s.execute(text(
+            "SELECT e.ticker FROM entity_relations r JOIN entities e ON e.entity_id = r.subject_id "
+            "JOIN entities o ON o.entity_id = r.object_id WHERE r.source = 'ksei' AND o.ticker = :y"),
+            {"y": Y}).fetchall()
+    assert subjects == [(X,)]
