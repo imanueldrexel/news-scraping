@@ -277,15 +277,17 @@ def build_prompt(shown: Sequence[dict], timeline: Sequence[TimelineItem], digest
     return prompt
 
 
-def repeats_latar(latar: str, previous_latar: str) -> bool:
-    """SYS-151: a sentence of the latar has at least LATAR_REPEAT_SHARE of its content words in the previous
-    edition's latar. Per sentence: one retold sentence beside new ones kept the whole latar under the line."""
+def repeated_sentences(latar: str, previous_latar: str) -> List[str]:
+    """SYS-151: the sentences of the latar with at least LATAR_REPEAT_SHARE of their content words in the
+    previous edition's latar. Per sentence: one retold sentence beside new ones kept the whole latar under the
+    line. SYS-211: the refusal quotes them, so the retry knows which to replace."""
     seen = story_words.content_words(previous_latar)
+    repeated = []
     for sentence in arc_style.sentences(latar):
         words = story_words.content_words(sentence)
         if words and sum(w in seen for w in words) >= LATAR_REPEAT_SHARE * len(words):
-            return True
-    return False
+            repeated.append(sentence)
+    return repeated
 
 
 def _text(data: dict, key: str, required: bool) -> str:
@@ -592,9 +594,11 @@ def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[
     problems = ([f"{'; '.join(style)} -- {STYLE_ASK}"] if style else []) + numbers + dates + causes
     problems += [f'artikel [{i}] tidak menyebut {", ".join(anchors)}: jika membahas peristiwa lain, pindahkan ke '
                  f'"tidak_terkait" dan jangan memakai faktanya' for i in strays]
-    repeated = bool(previous_latar) and repeats_latar(latar, previous_latar)
+    repeated = repeated_sentences(latar, previous_latar) if previous_latar else []
     if repeated:
-        problems.append("latar mengulang latar edisi sebelumnya: ceritakan hanya apa yang berubah sejak edisi itu")
+        quoted = "; ".join(f'"{s}"' for s in repeated)
+        problems.append(f"latar mengulang latar edisi sebelumnya ({quoted}): ganti kalimat itu dan ceritakan hanya "
+                        "apa yang berubah sejak edisi itu")
     problems += [f"cuplikan [{i}] bukan bagian dari alur peristiwa ini (\"{timeline[i - n].headline[:60]}\"): "
                  "keluarkan dari alur dan jangan memakai faktanya" for i in off]
     if problems:
