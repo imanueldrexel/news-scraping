@@ -75,6 +75,13 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
 - **Owner reading time:** about 1 h for phase 1 (100 merges, 50 articles, 30 entities) and about 1 h for phase 2 (250 judgements, 50 lines).
 
 ## Status
-- 2026-11-21 late: owner aligned on C done properly, with the four review points.
-- Tickets have not been filed yet. The proposed set goes to the owner first (see handoff).
-- SYS-133 #310 (`/entitas`) and SYS-135 #312 (Terkait) get rewritten in bounded form.
+- 2026-11-21 late: owner aligned on C done properly, with the four review points. ADR-034 accepted.
+- **Tickets filed 2026-11-21:**
+  - SYS-224 #496 (Wikidata keys)
+  - SYS-225 #497 (merge batch 1)
+  - SYS-226 #498 (LLM tie-break)
+  - SYS-227 #499 (resolve on write)
+  - SYS-228 #500 (co-mention table)
+  - SYS-133 #310 and SYS-135 #312, rewritten in bounded form (old text in comments)
+- **SYS-222 #494 blocks SYS-225:** merge does not repoint `entity_relations`, and 6,863 KSEI rows exist. Its Out of scope excludes `ksei` rows, so the owner needs to bring them in.
+- The stopped entity-links tickets were closed not planned (owner, 2026-11-21): SYS-113, SYS-124..132, SYS-134, SYS-136, OPS-48, SYS-214, SYS-218. Tracker #315 has been rewritten for entity pages.

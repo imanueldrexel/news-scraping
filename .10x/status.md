@@ -2,7 +2,9 @@
 - [x] Owner aligned. Reviewer points accepted: batch 1 = top 500, registries/Wikidata before the LLM, rail bar pre-registered, tokoh terpegah separate.
 - [x] Concentration measured: top 500 persons+orgs hold 0.328 of their mentions; hubs are 4 locations >= 5% of articles (EXPERIMENTS.md 2026-11-21).
 - [x] PM plan revised and bars frozen (`decisions/product-manager/entity-pages.md`); CTO Wikidata and batch-size rows revised.
-- [ ] PM: file the 7 tickets in the handoff on the owner's go (/write-ticket).
+- [x] PM: filed SYS-224..228 (#496-#500) and rewrote SYS-133 #310 and SYS-135 #312. ADR-034 written. Closed 15 stopped entity-links tickets as not planned; tracker #315 rewritten.
+- [ ] Owner: bring KSEI rows into SYS-222 #494's scope, since it blocks SYS-225.
+- [ ] SDE: SYS-224 first.
 ## 2026-11-21 (night): entity pages after G2
 - [x] PM + CTO: deep research done (`reports/Products built on news entities.md`); fragmentation measured (EXPERIMENTS.md 2026-11-21).
 - [x] PM/CTO: phased plan written (decisions/product-manager/entity-pages.md, decisions/cto/entity-pages.md).

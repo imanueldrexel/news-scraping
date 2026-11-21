@@ -1,6 +1,21 @@
 # Current Handoff
 
-## From: PM (2026-11-21, late, entity pages revised) -> To: owner, then PM (/write-ticket), then SDE
+## From: PM (2026-11-21, late, entity-pages tickets filed) -> To: owner, then SDE, QA
+**Read first:** ADR-034 (`.10x/adrs/034-entity-pages-canonicalisation.md`), `.10x/decisions/product-manager/entity-pages.md`, tracker #315.
+- **Owner:** bring `source='ksei'` rows into SYS-222 #494's AC1-AC3. Its Out of scope excludes them, but 6,863 exist, and SYS-225's merges would fail the FK on them.
+- **SDE order:**
+  1. SYS-224 #496;
+  2. SYS-222 #494;
+  3. SYS-225 #497 (dry run, then the owner hand check, then apply);
+  4. SYS-226 #498;
+  5. SYS-227 #499;
+  6. SYS-228 #500;
+  7. SYS-133 #310;
+  8. SYS-135 #312, which can start any time (it needs only SYS-212).
+- **The bars are frozen in the tickets.** Seed 20261121 for every sample. A failed bar means a new ticket, never a re-tune.
+- **QA:** SYS-123 #300 is still in-qa (AC1, AC2, AC4).
+
+## (History) From: PM (2026-11-21, late, entity pages revised) -> To: owner, then PM (/write-ticket), then SDE
 **Read first:** `.10x/decisions/product-manager/entity-pages.md` (the "Pre-registered bars" section is frozen), and EXPERIMENTS.md 2026-11-21 "How concentrated are person/org mentions?".
 - **Owner aligned:** build C done properly. Batch 1 is the top 500 persons and organisations, keyed by registries and Wikidata before any LLM. The bars are pre-registered. Tokoh terpegah stays out.
 - **PM, on the owner's go:** file the tickets via /write-ticket:
