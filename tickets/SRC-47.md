@@ -9,7 +9,7 @@ Contract frozen: 2026-11-21
 |----|------|-----------|-------|--------|
 | AC1 | unit | Given an OKEZONE entry listed under `www/news` whose `<loc>` host is `bola.okezone.com` (and likewise `sports`, `women`, `celebrity`), when `_scrape` reads it, then its `category` is the host label and `category_gate(category, "OKEZONE")` returns `deny`. | tests/unit/test_src47_acceptance.py::test_ac1_soft_host_entry_is_stored_under_its_host_and_denied | yes (QA 11-21, mutant killed) |
 | AC2 | unit | Given entries under the same branch on `news.okezone.com`, `economy.okezone.com` and `www.okezone.com`, when they are read, then their `category` is the branch name, as it is today. | tests/unit/test_src47_acceptance.py::test_ac2_news_hosts_keep_the_branch_name | yes (QA 11-21, mutant killed) |
-| AC3 | run: 1 | Given the first scheduled crawl after the merge, when QA selects the OKEZONE rows it listed on `bola\|sports\|women\|celebrity` hosts, then each has `category` = its host label, `crawl_status = 'rejected_filter'` and no `articles` row. | QA, first scheduled crawl after the merge that lists >= 1 such URL (PM reading, 2026-11-21 comment) | HELD (11-21 07:00 run listed 0 such rows; next scheduled run 19:00) |
+| AC3 | run: 1 | Given the first scheduled crawl after the merge, when QA selects the OKEZONE rows it listed on `bola\|sports\|women\|celebrity` hosts, then each has `category` = its host label, `crawl_status = 'rejected_filter'` and no `articles` row. | QA, first scheduled crawl after the merge that lists >= 1 such URL (PM reading, 2026-11-21 comment) | HELD (11-21 07:00 and 19:00 runs listed 0 such rows; next scheduled run 11-22 07:00) |
 | AC4 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website OKEZONE --sample-size 2` | Given the change, when the check runs, then OKEZONE is healthy. | check_crawlers.py --website OKEZONE: exit 0, STALE (sampled branch economy/inspirasibisnis 11 days old; same at HEAD on 11-19/20/21 -> OPS-52 #493) | yes (QA 11-21 LIVE: exit 0, STALE not in UNHEALTHY; STALE since 11-18, before the change) |
 
 ## Verify
@@ -41,3 +41,7 @@ Contract frozen: 2026-11-21
 - AC4 LIVE: check_crawlers --website OKEZONE --sample-size 2 -> exit 0, STALE (economy/inspirasibisnis 11 days), LISTED/SOFT 49/24, detail 2/2. Reading tested: healthy = not in check_crawlers.UNHEALTHY (exit 0). STALE in crawler_health 11-18..11-21, before ac68af9; tracked by OPS-52 #493.
 - Diff vs Out of scope: one file (okezone_crawler.py); no foto/video rule, no fleet rule, no re-settling. Holds.
 - AC3 waits on the first scheduled crawl after ac68af9.
+
+## QA check 3 (2026-11-21 19:3x WIB, HEAD 424b314, red e1cc8c1) -- HELD (AC3), round not consumed (rule 12)
+- verify 7 passed; tests/unit 4621 passed, 6 skipped, 0 failed (SRC-42's red tests are green since c9db945). Red-test diff since e1cc8c1: empty.
+- AC3: the 19:00 run's OKEZONE listing (crawl_log 7371, sitemap_id 475992-476044) stored 53 rows: ototekno 15, economy 15, news 21, edukasi 2; 0 on bola|sports|women|celebrity hosts. Still the empty set; waits for the 11-22 07:00 run or a later one that lists at least one.
