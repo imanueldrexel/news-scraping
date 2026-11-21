@@ -191,6 +191,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-21 — SYS-224: Wikidata kind check by SPARQL property path times out; ask per class instead
+- **Question / hypothesis:** can one SPARQL query per name decide human / organisation for all of its search candidates (`VALUES ?item {...}` with `EXISTS { ?item wdt:P31/wdt:P279* wd:Q43229 }`)?
+- **Method:** `scripts/wikidata_keys.py --top 500` (first version), live against wikidata.org / query.wikidata.org, 60 s read timeout.
+- **Result:** the first 5 names worked (Prabowo Subianto → Q2107268 exact, Bank Indonesia → Q1906161 exact, Gibran → Q18342893 exact, Polri single_word, Donald Trump ambiguous), and the 6th (`bursa efek indonesia`, 11 candidates) failed with `ReadTimeout: HTTPSConnectionPool(host='query.wikidata.org') ... (read timeout=60)`. The second version reads each candidate's P31 classes from `wbgetentities` claims and asks `ASK { wd:<class> wdt:P279* wd:Q43229 }` once per class, with a bound subject. Top 10 came back in seconds: 5 exact, 3 ambiguous (Donald Trump, OJK, DPR RI), 2 single_word (Polri, TNI). The full 500 run reached 94 names before Claude Code stopped it for low system memory, not because of the script. The cache keeps those names, minus the 5 fetched by version 1, which were dropped so every record comes from one method.
+- **Conclusion / do not repeat:** never put `wdt:P31/wdt:P279*` over an unbound item list in a VALUES block; walk up from the bound class. Resume with `scripts/wikidata_keys.py --top 500`: it fetches only the names missing from `data/wikidata/cache.json`.
+- **Links:** SYS-224 (#496), ADR-034 §2.
+
 ### 2026-11-21 — SYS-135: how often would a top story carry a group-only Terkait line, and what does it say?
 - **Question / hypothesis:** with SYS-135's rule (other listed members of the story's KSEI owner groups that are in the week's news, at most 3, most mentioned first), how many articles would carry a line, and is it dominated by one group?
 - **Method:** read-only on production: `get_group_news_rows` + `NewsletterGenerator._group_news` for the week ending 2026-11-20, then `group_members` on every article that names a listed company, as if it were a one-article story (scratchpad `sys135_probe.py`, inlined logic only).

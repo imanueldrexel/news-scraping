@@ -1,0 +1,5741 @@
+{
+ "ahmad muzani": [
+  {
+   "aliases": [
+    "Ahmad Muzani",
+    "H Ahmad Muzani",
+    "H. AHMAD MUZANI",
+    "H. Ahmad Muzani"
+   ],
+   "human": true,
+   "labels": [
+    "Ahmad Muzani"
+   ],
+   "org": false,
+   "qid": "Q18421363"
+  }
+ ],
+ "airlangga hartarto": [
+  {
+   "aliases": [
+    "Airlangga Hartanto",
+    "Airlangga hartarto",
+    "H.E. Airlangga Hartarto",
+    "IR. H. AIRLANGGA HARTARTO, MMT, MBA",
+    "Ir H Airlangga Hartarto mmt mba",
+    "Ir. H. Airlangga Hartarto, M.M.T., M.B.A.",
+    "Ir. H. Airlangga Hartarto, MMT, MBA",
+    "Ir. H. Airlangga Hartarto, Mmt, Mba",
+    "Ir. H. Airlangga Hartarto, mmt, mba",
+    "Ir.H.Airlangga Hartarto,mmt,mba",
+    "Menteri Ekonomi"
+   ],
+   "human": true,
+   "labels": [
+    "Airlangga Hartarto"
+   ],
+   "org": false,
+   "qid": "Q12471140"
+  }
+ ],
+ "andi amran sulaiman": [
+  {
+   "aliases": [
+    "Andi Amran Sulaiman",
+    "Dr.Ir.H.A.Amran Sulaiman,mp"
+   ],
+   "human": true,
+   "labels": [
+    "Amran Sulaiman"
+   ],
+   "org": false,
+   "qid": "Q19752868"
+  }
+ ],
+ "aneka tambang": [
+  {
+   "aliases": [
+    "ANEKA TAMBANG (PERSERO) TBK (PT)",
+    "ANTM",
+    "Aneka Tambang (persero) Tbk",
+    "Aneka Tambang Tbk",
+    "Aneka Tambang Tbk.",
+    "Aneka Tambang, Tbk.",
+    "Aneka tambang",
+    "Antam",
+    "PT ANTAM (Persero) Tbk",
+    "PT ANTAM Tbk",
+    "PT Aneka Tambang",
+    "PT Aneka Tambang (Persero) Tbk",
+    "PT Aneka Tambang (persero) Tbk",
+    "PT Aneka Tambang Tbk",
+    "PT Aneka Tambang Tbk.",
+    "PT Aneka Tambang, Tbk.",
+    "PT. Aneka Tambang Tbk",
+    "PT. Aneka Tambang Tbk.",
+    "Pt. Aneka Tambang",
+    "Pt. Aneka Tambang Tbk",
+    "antam"
+   ],
+   "human": false,
+   "labels": [
+    "Aneka Tambang"
+   ],
+   "org": true,
+   "qid": "Q12472074"
+  },
+  {
+   "aliases": [
+    "PT Aneka Tambang Resources Indonesia",
+    "PT. Aneka Tambang Resources Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Aneka Tambang Resources Indonesia"
+   ],
+   "org": true,
+   "qid": "Q118751122"
+  }
+ ],
+ "asean": [
+  {
+   "aliases": [
+    "Association of South-East Asian Nations",
+    "Association of Southeast Asian Nations",
+    "Perbara",
+    "Perhimpunan Bangsa-Bangsa Asia Tenggara"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN"
+   ],
+   "org": true,
+   "qid": "Q7768"
+  },
+  {
+   "aliases": [
+    "AFF",
+    "ASEAN Football Federation",
+    "Asean Football Federation",
+    "Federasi Sepak Bola Perhimpunan Bangsa-bangsa Asia Tenggara",
+    "Federasi sepak bola asean"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN Football Federation",
+    "Federasi Sepak Bola Perbara"
+   ],
+   "org": true,
+   "qid": "Q297590"
+  },
+  {
+   "aliases": [
+    "AANZFTA",
+    "AFTA",
+    "ASEAN Free Trade Area",
+    "ASEAN Free trade area",
+    "ASEAN Plus Three",
+    "ASEAN-3",
+    "Asean plus three",
+    "Asia-Pacific Free Trade Agreement",
+    "Kawasan perdagangan bebas asean"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN Free Trade Area",
+    "Kawasan Perdagangan Bebas ASEAN"
+   ],
+   "org": true,
+   "qid": "Q297472"
+  },
+  {
+   "aliases": [
+    "ASEAN ParaGames"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN Para Games",
+    "Pesta Olahraga Difabel Asia Tenggara"
+   ],
+   "org": false,
+   "qid": "Q149432"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "ASEAN Hymn"
+   ],
+   "org": false,
+   "qid": "Q3269472"
+  },
+  {
+   "aliases": [
+    "AIPA",
+    "ASEAN Inter-Parliamentary Assembly"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN Inter-Parliamentary Assembly",
+    "Majelis Antar-Parlemen ASEAN"
+   ],
+   "org": true,
+   "qid": "Q28135536"
+  },
+  {
+   "aliases": [
+    "12th ASEAN Para Games",
+    "ASEAN Para Games 2023"
+   ],
+   "human": false,
+   "labels": [
+    "2023 ASEAN Para Games",
+    "Pesta Olahraga Difabel Asia Tenggara 2023"
+   ],
+   "org": false,
+   "qid": "Q112944108"
+  },
+  {
+   "aliases": [
+    "ASEAN Smart Cities Network"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN Smart Cities Network",
+    "Jaringan Kota Cerdas Perbara"
+   ],
+   "org": false,
+   "qid": "Q55080260"
+  },
+  {
+   "aliases": [
+    "APG VI",
+    "ASEAN ParaGames 2011"
+   ],
+   "human": false,
+   "labels": [
+    "2011 ASEAN ParaGames",
+    "Pesta Olahraga Difabel Asia Tenggara 2011"
+   ],
+   "org": false,
+   "qid": "Q4620248"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "ASEAN Journal of Community Engagement",
+    "ASEAN journal of community engagement"
+   ],
+   "org": false,
+   "qid": "Q96704578"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Aseanpithecus"
+   ],
+   "org": false,
+   "qid": "Q115198309"
+  },
+  {
+   "aliases": [
+    "Arts Asiatiques",
+    "Aseanie",
+    "Aséanie",
+    "BEFEO",
+    "Bulletin de l'École française d'Extrême Orient",
+    "Bulletin of the French School of Asian Studies",
+    "Cahiers d'Extrême-Asie",
+    "EFEO",
+    "Ecole Francaise d'Extreme Orient",
+    "Ecole francaise d'Extreme Orient",
+    "Ecole francaise d'Extreme-Orient",
+    "Ecole française d'Extrême-Orient",
+    "French School of Asian Studies",
+    "French School of the Far East",
+    "L'Ecole francaise d'Extreme Orient",
+    "Sinologie française",
+    "The French School of the Far East",
+    "The École française d'Extrême-Orient",
+    "École Française d'Extrême Orient",
+    "École française d'Extrême Orient",
+    "École française d'extrême-orient"
+   ],
+   "human": false,
+   "labels": [
+    "École française d'Extrême-Orient"
+   ],
+   "org": true,
+   "qid": "Q273559"
+  },
+  {
+   "aliases": [
+    "Sisingamangaraja MRT station"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN MRT station",
+    "Stasiun MRT ASEAN Headquarters"
+   ],
+   "org": false,
+   "qid": "Q61365133"
+  },
+  {
+   "aliases": [
+    "ARF"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN Regional Forum",
+    "Forum Regional ASEAN"
+   ],
+   "org": true,
+   "qid": "Q7886981"
+  },
+  {
+   "aliases": [
+    "ASEAN Hyundai Cup",
+    "Piala AFF",
+    "Piala Mitsubishi Electric ASEAN"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN Championship",
+    "Kejuaraan Sepak Bola ASEAN"
+   ],
+   "org": false,
+   "qid": "Q862567"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "ASEAN Heritage Park"
+   ],
+   "org": false,
+   "qid": "Q4654172"
+  },
+  {
+   "aliases": [
+    "The ASEAN Basketball League"
+   ],
+   "human": false,
+   "labels": [
+    "ASEAN Basketball League",
+    "Liga Bola Basket ASEAN"
+   ],
+   "org": true,
+   "qid": "Q1189445"
+  },
+  {
+   "aliases": [
+    "12-MTA",
+    "12-methyl-tetradecanoic acid",
+    "15:0 anteiso",
+    "15:0ai",
+    "C15:0ai",
+    "a15:0",
+    "aC15:0",
+    "anteiso-15:0",
+    "anteiso-C15",
+    "anteiso-C15:0",
+    "aseanostatin P5",
+    "sarcinic acid"
+   ],
+   "human": false,
+   "labels": [
+    "methyl myristic acid"
+   ],
+   "org": false,
+   "qid": "Q27119789"
+  }
+ ],
+ "badan gizi nasional": [
+  {
+   "aliases": [
+    "BGN",
+    "Badan Gizi Nasional"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Gizi Nasional",
+    "National Nutrition Agency"
+   ],
+   "org": true,
+   "qid": "Q129752911"
+  }
+ ],
+ "badan meteorologi klimatologi dan geofisika": [],
+ "badan nasional penanggulangan bencana": [
+  {
+   "aliases": [
+    "Badan Koordinasi Nasional Penanggulangan Bencana",
+    "Badan Nasional Penanggulangan Bencana",
+    "Badan nasional penanggulangan bencana",
+    "Bakornas",
+    "Bakornas PB",
+    "Indonesian National Board for Disaster Management"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Nasional Penanggulangan Bencana"
+   ],
+   "org": true,
+   "qid": "Q1661746"
+  }
+ ],
+ "badan pusat statistik": [
+  {
+   "aliases": [
+    "BPS",
+    "BPS - Statistics Indonesia",
+    "Badan Pusat Statistik",
+    "Central Bureau of Statistics",
+    "Statistics Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik",
+    "Statistics Indonesia"
+   ],
+   "org": true,
+   "qid": "Q3449895"
+  },
+  {
+   "aliases": [
+    "CBS",
+    "Центральне бюро статистики Сирії"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik Suriah",
+    "Central Bureau of Statistics"
+   ],
+   "org": true,
+   "qid": "Q5060484"
+  },
+  {
+   "aliases": [
+    "Badan Pusat Statistik Kota Bukittinggi"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik Kota Bukittingi"
+   ],
+   "org": false,
+   "qid": "Q115101904"
+  },
+  {
+   "aliases": [
+    "Badan Pusat Statistik KAB. Lumajang",
+    "Badan Pusat Statistik Kabupaten Lumajang"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik Kabupaten Lumajang"
+   ],
+   "org": true,
+   "qid": "Q140276444"
+  },
+  {
+   "aliases": [
+    "Badan Pusat Statistik KAB. Langkat",
+    "Badan Pusat Statistik Kabupaten Langkat"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik Kabupaten Langkat"
+   ],
+   "org": true,
+   "qid": "Q140276468"
+  },
+  {
+   "aliases": [
+    "Badan Pusat Statistik KAB. Solok Selatan",
+    "Badan Pusat Statistik Kabupaten Solok Selatan"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik Kabupaten Solok Selatan"
+   ],
+   "org": true,
+   "qid": "Q140276780"
+  },
+  {
+   "aliases": [
+    "BPS Kabupaten Maybrat",
+    "Badan Pusat Statistik Kabupaten Maybrat"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik Kabupaten Maybrat"
+   ],
+   "org": true,
+   "qid": "Q140276901"
+  },
+  {
+   "aliases": [
+    "Badan Pusat Statistik Kota Sibolga"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik Kota Sibolga"
+   ],
+   "org": true,
+   "qid": "Q140276485"
+  },
+  {
+   "aliases": [
+    "Badan Pusat Statistik KAB. Bekasi",
+    "Badan Pusat Statistik Kabupaten Bekasi"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik Kabupaten Bekasi"
+   ],
+   "org": true,
+   "qid": "Q140276356"
+  },
+  {
+   "aliases": [
+    "Badan Pusat Statistik KAB. Maros",
+    "Badan Pusat Statistik Kabupaten Maros"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pusat Statistik Kabupaten Maros"
+   ],
+   "org": true,
+   "qid": "Q140276600"
+  }
+ ],
+ "bahlil lahadalia": [
+  {
+   "aliases": [
+    "Bahlil Lahadalia, S.E."
+   ],
+   "human": true,
+   "labels": [
+    "Bahlil Lahadalia"
+   ],
+   "org": false,
+   "qid": "Q65204620"
+  }
+ ],
+ "bank central asia": [
+  {
+   "aliases": [
+    "BBCA",
+    "BCA",
+    "BCA Bank",
+    "BCA Indonesia",
+    "PT Bank Central Asia",
+    "PT Bank Central Asia Tbk.",
+    "PT. Bank Central Asia, Tbk."
+   ],
+   "human": false,
+   "labels": [
+    "Bank Central Asia"
+   ],
+   "org": true,
+   "qid": "Q806626"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bank Central Asia"
+   ],
+   "org": false,
+   "qid": "Q64759045"
+  },
+  {
+   "aliases": [
+    "Bank Central Asia Syariah",
+    "Bca syariah"
+   ],
+   "human": false,
+   "labels": [
+    "BCA Syariah"
+   ],
+   "org": true,
+   "qid": "Q12473003"
+  }
+ ],
+ "bank mandiri": [
+  {
+   "aliases": [
+    "BMRI",
+    "Bank Mandiri",
+    "Bank Mandiri (Persero)",
+    "PT Bank Mandiri",
+    "PT Bank Mandiri (Persero) Tbk",
+    "PT Bank Mandiri Tbk"
+   ],
+   "human": false,
+   "labels": [
+    "Bank Mandiri",
+    "Mandiri"
+   ],
+   "org": true,
+   "qid": "Q806639"
+  },
+  {
+   "aliases": [
+    "BMTP",
+    "Bank sinar harapan bali",
+    "PT Bank Mandiri Taspen"
+   ],
+   "human": false,
+   "labels": [
+    "Bank Mandiri Taspen"
+   ],
+   "org": true,
+   "qid": "Q12474525"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bank Mandiri Bandung Surapati"
+   ],
+   "org": false,
+   "qid": "Q130855302"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bank Mandiri"
+   ],
+   "org": false,
+   "qid": "Q134495498"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bank Mandiri Museum",
+    "Museum Bank Mandiri"
+   ],
+   "org": true,
+   "qid": "Q1978377"
+  },
+  {
+   "aliases": [
+    "Glinding Tipis",
+    "Kihatama Butai",
+    "Lindeteves-Stokvis Soerabaia"
+   ],
+   "human": false,
+   "labels": [
+    "Bank Mandiri KCP Surabaya Pahlawan",
+    "Gedung Bank Mandiri KCP Surabaya Pahlawan"
+   ],
+   "org": false,
+   "qid": "Q133456561"
+  },
+  {
+   "aliases": [
+    "Gedung Bank Exim",
+    "Kantoorgebouw van Borsumij Soerabaja"
+   ],
+   "human": false,
+   "labels": [
+    "Bank Mandiri KC Surabaya Niaga",
+    "Gedung Bank Mandiri KC Surabaya Niaga"
+   ],
+   "org": false,
+   "qid": "Q133456658"
+  },
+  {
+   "aliases": [
+    "Gedung Bank Mandiri KCP Surabaya Jembatan Merah"
+   ],
+   "human": false,
+   "labels": [
+    "Bank Mandiri KCP Surabaya Jembatan Merah",
+    "Gedung Bank Mandiri KCP Surabaya Jembatan Merah"
+   ],
+   "org": false,
+   "qid": "Q133819954"
+  },
+  {
+   "aliases": [
+    "Gedung Bank Mandiri KCP Semarang Mpu Tantular",
+    "Kantoor Nederlandsche Handel Maatschappij Semarang",
+    "Kantor Bank Exim Semarang"
+   ],
+   "human": false,
+   "labels": [
+    "Bank Mandiri KCP Semarang Mpu Tantular building",
+    "Gedung Bank Mandiri KCP Semarang Mpu Tantular"
+   ],
+   "org": false,
+   "qid": "Q133860608"
+  }
+ ],
+ "bank negara indonesia": [
+  {
+   "aliases": [
+    "BBNI",
+    "BNI",
+    "BNI 46",
+    "Bank BNI",
+    "Bank Negara Indonesia (Persero)",
+    "Bank negara indonesia",
+    "PT Bank Negara Indonesia (Persero) Tbk",
+    "PT Bank Negara Indonesia Tbk",
+    "PT. Bank Negara Indonesia (Persero) Tbk.",
+    "State Bank of Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Bank Negara Indonesia"
+   ],
+   "org": true,
+   "qid": "Q2882611"
+  },
+  {
+   "aliases": [
+    "Gedung BNI Yogyakarta",
+    "Nol Kilometer Yogyakarta",
+    "Titik Nol Yogyakarta"
+   ],
+   "human": false,
+   "labels": [
+    "BNI KCU Yogyakarta",
+    "Bank Negara Indonesia Branch Office Yogyakarta"
+   ],
+   "org": false,
+   "qid": "Q97240544"
+  },
+  {
+   "aliases": [
+    "Wisma BNI"
+   ],
+   "human": false,
+   "labels": [
+    "Wisma 46"
+   ],
+   "org": false,
+   "qid": "Q2361543"
+  }
+ ],
+ "bareskrim polri": [
+  {
+   "aliases": [
+    "Badan Reserse Kriminal Kepolisian Republik Indonesia",
+    "Badan Reserse Kriminal Polri",
+    "Bareskrim",
+    "Criminal Investigation Agency (Indonesia)",
+    "Criminal Investigation Agency of the Indonesian National Police",
+    "Korps Reserse Polri",
+    "bareskrim polri"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Reserse Kriminal",
+    "Criminal Investigation Agency"
+   ],
+   "org": true,
+   "qid": "Q12473208"
+  }
+ ],
+ "basarnas": [
+  {
+   "aliases": [
+    "Badan sar nasional",
+    "Basarnas"
+   ],
+   "human": false,
+   "labels": [
+    "Badan SAR Nasional",
+    "National Search and Rescue Agency"
+   ],
+   "org": true,
+   "qid": "Q6978311"
+  }
+ ],
+ "benjamin netanyahu": [
+  {
+   "aliases": [
+    "Ben Nitay",
+    "Benjamin Nitai",
+    "Big Yahu"
+   ],
+   "human": true,
+   "labels": [
+    "Benjamin Netanyahu"
+   ],
+   "org": false,
+   "qid": "Q43723"
+  },
+  {
+   "aliases": [
+    "#389 – Benjamin Netanyahu: Israel, Palestine, Power, Corruption, Hate, and Peace | Lex Fridman Podcast"
+   ],
+   "human": false,
+   "labels": [
+    "Benjamin Netanyahu: Israel, Palestine, Power, Corruption, Hate, and Peace | Lex Fridman Podcast #389"
+   ],
+   "org": false,
+   "qid": "Q120618167"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Benjamin Netanyahu speech to joint session of Congress, 2015"
+   ],
+   "org": false,
+   "qid": "Q20502247"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Benjamin Netanyahu's 2015 address to the United States Congress"
+   ],
+   "org": false,
+   "qid": "Q135206043"
+  },
+  {
+   "aliases": [
+    "2024 visit by Benjamin Netanyahu to the United States"
+   ],
+   "human": false,
+   "labels": [
+    "Benjamin Netanyahu speech to joint session of Congress, 2024"
+   ],
+   "org": false,
+   "qid": "Q127800324"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [],
+   "org": false,
+   "qid": "Q59435987"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [],
+   "org": false,
+   "qid": "Q17880471"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Benjamin Netanyahu’s Calculated Ambiguity toward the Two-State Solution"
+   ],
+   "org": false,
+   "qid": "Q127463630"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Benjamin Netanyahu’s Long Premiership and the Rise of the New Political Center: Is there a Qualitative Change in the Israeli Party System?"
+   ],
+   "org": false,
+   "qid": "Q129064977"
+  }
+ ],
+ "bloomberg": [
+  {
+   "aliases": [
+    "Bloomberg"
+   ],
+   "human": false,
+   "labels": [
+    "Bloomberg L.P."
+   ],
+   "org": true,
+   "qid": "Q13977"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bloomberg"
+   ],
+   "org": false,
+   "qid": "Q22339051"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bloomberg News"
+   ],
+   "org": true,
+   "qid": "Q14270642"
+  },
+  {
+   "aliases": [
+    "Bloomberg TV"
+   ],
+   "human": false,
+   "labels": [
+    "Bloomberg Television"
+   ],
+   "org": true,
+   "qid": "Q13975"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bloomberg"
+   ],
+   "org": false,
+   "qid": "Q4088394"
+  },
+  {
+   "aliases": [
+    "Bing D Aguilar"
+   ],
+   "human": false,
+   "labels": [
+    "Bloomberg Billionaires Index"
+   ],
+   "org": false,
+   "qid": "Q39086802"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bloomberg Markets"
+   ],
+   "org": false,
+   "qid": "Q721648"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bloomberg TV Indonesia",
+    "Bloomberg TV Indonesia Jakarta"
+   ],
+   "org": true,
+   "qid": "Q15524972"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bloomberg HT Radyo"
+   ],
+   "org": true,
+   "qid": "Q97260733"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "BTVI",
+    "Bloomberg TV India"
+   ],
+   "org": true,
+   "qid": "Q28153705"
+  },
+  {
+   "aliases": [
+    "Bloomberg School of Public Health",
+    "Johns Hopkins School of Hygiene and Public Health",
+    "Johns Hopkins School of Public Health",
+    "The Bloomberg School"
+   ],
+   "human": false,
+   "labels": [
+    "Johns Hopkins Bloomberg School of Public Health"
+   ],
+   "org": true,
+   "qid": "Q858206"
+  },
+  {
+   "aliases": [
+    "Business week",
+    "BusinessWeek"
+   ],
+   "human": false,
+   "labels": [
+    "Bloomberg Businessweek",
+    "BusinessWeek"
+   ],
+   "org": false,
+   "qid": "Q833195"
+  },
+  {
+   "aliases": [
+    "Bloomberg Habertürk",
+    "BloombergHT"
+   ],
+   "human": false,
+   "labels": [
+    "Bloomberg HT"
+   ],
+   "org": true,
+   "qid": "Q6087645"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Bloomberg.com"
+   ],
+   "org": false,
+   "qid": "Q112610835"
+  },
+  {
+   "aliases": [
+    "Bloomberg company database"
+   ],
+   "human": false,
+   "labels": [
+    "Bloomberg private company database"
+   ],
+   "org": false,
+   "qid": "Q52148486"
+  }
+ ],
+ "bmkg": [
+  {
+   "aliases": [
+    "BMKG",
+    "Badan Meteorologi dan Geofisika",
+    "Badan Meteorologi, Klimatologi Dan Geofisika",
+    "Badan Meteorologi, Klimatologi, dan Geofisika",
+    "Badan meteorologi, klimatologi, dan geofisika",
+    "Lembaga Meteorologi dan Geofisika",
+    "Pusat Meteorologi dan Geofisika"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Meteorologi, Klimatologi, dan Geofisika",
+    "Indonesian Agency for Meteorology, Climatology and Geophysics"
+   ],
+   "org": true,
+   "qid": "Q2826615"
+  }
+ ],
+ "bpjs ketenagakerjaan": [
+  {
+   "aliases": [
+    "BPJS Ket",
+    "BPJS TK",
+    "Badan Penyelenggara Jaminan Sosial Bidang Ketenagakerjaan",
+    "Badan Penyelenggara Jaminan Sosial Ketenagakerjaan",
+    "PT Jamsostek"
+   ],
+   "human": false,
+   "labels": [
+    "BPJS Ketenagakerjaan"
+   ],
+   "org": true,
+   "qid": "Q12487245"
+  }
+ ],
+ "budi prasetyo": [
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Budi Prasetyo"
+   ],
+   "org": false,
+   "qid": "Q109563976"
+  },
+  {
+   "aliases": [
+    "Budi Prasetyo, S.H., M.H."
+   ],
+   "human": true,
+   "labels": [
+    "Budi Prasetyo"
+   ],
+   "org": false,
+   "qid": "Q138543270"
+  },
+  {
+   "aliases": [
+    "Budi Prasetyo S.H.,m.H."
+   ],
+   "human": true,
+   "labels": [
+    "Budi Prasetyo"
+   ],
+   "org": false,
+   "qid": "Q122211361"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Budi Prasetyono"
+   ],
+   "org": false,
+   "qid": "Q109436116"
+  }
+ ],
+ "bursa efek indonesia": [
+  {
+   "aliases": [
+    "BEI",
+    "Bursa efek indonesia",
+    "IDX",
+    "XIDX"
+   ],
+   "human": false,
+   "labels": [
+    "Bursa Efek Indonesia",
+    "Indonesia Stock Exchange"
+   ],
+   "org": true,
+   "qid": "Q1661737"
+  }
+ ],
+ "danantara": [
+  {
+   "aliases": [
+    "BPI Danantara",
+    "BPI Daya Anagata Nusantara",
+    "Danantara",
+    "Danantara Indonesia",
+    "Daya Anagata Nusantara",
+    "Daya Anagata Nusantara Agency for Investment Management"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pengelola Investasi Daya Anagata Nusantara",
+    "Daya Anagata Nusantara Investment Management Agency"
+   ],
+   "org": true,
+   "qid": "Q131299051"
+  },
+  {
+   "aliases": [
+    "DIM",
+    "Danantara Investment Management",
+    "Holding Investasi Danantara"
+   ],
+   "human": false,
+   "labels": [
+    "PT Danantara Investment Management (Persero)"
+   ],
+   "org": true,
+   "qid": "Q138135632"
+  },
+  {
+   "aliases": [
+    "DAM",
+    "Danantara Asset Management",
+    "Holding Operasional Danantara"
+   ],
+   "human": false,
+   "labels": [
+    "PT Danantara Asset Management (Persero)"
+   ],
+   "org": true,
+   "qid": "Q138135623"
+  }
+ ],
+ "danantara indonesia": [
+  {
+   "aliases": [
+    "BPI Danantara",
+    "BPI Daya Anagata Nusantara",
+    "Danantara",
+    "Danantara Indonesia",
+    "Daya Anagata Nusantara",
+    "Daya Anagata Nusantara Agency for Investment Management"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Pengelola Investasi Daya Anagata Nusantara",
+    "Daya Anagata Nusantara Investment Management Agency"
+   ],
+   "org": true,
+   "qid": "Q131299051"
+  }
+ ],
+ "dedi mulyadi": [
+  {
+   "aliases": [
+    "Dedi Mulyadi, S.H",
+    "Dedi Mulyadi, S.H.",
+    "H. Dedi Mulyadi, S.H.",
+    "KDM",
+    "Kang Dedi Mulyadi"
+   ],
+   "human": true,
+   "labels": [
+    "Dedi Mulyadi"
+   ],
+   "org": false,
+   "qid": "Q16174166"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Dedi Mulyadi"
+   ],
+   "org": false,
+   "qid": "Q109697898"
+  },
+  {
+   "aliases": [
+    "Dedi Mulyadi, Se, Mm"
+   ],
+   "human": true,
+   "labels": [
+    "Dedi Mulyadi"
+   ],
+   "org": false,
+   "qid": "Q109728113"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Dedi Mulyadi"
+   ],
+   "org": false,
+   "qid": "Q123879217"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Dedi Mulyadi"
+   ],
+   "org": false,
+   "qid": "Q123878313"
+  }
+ ],
+ "denny indrayana": [
+  {
+   "aliases": [
+    "Denny indrayana",
+    "Prof H Denny Indrayana, S.H., Ll.M., Ph.D."
+   ],
+   "human": true,
+   "labels": [
+    "Denny Indrayana"
+   ],
+   "org": false,
+   "qid": "Q12481262"
+  }
+ ],
+ "destry damayanti": [
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Destry Damayanti"
+   ],
+   "org": false,
+   "qid": "Q85990660"
+  }
+ ],
+ "dpr": [
+  {
+   "aliases": [
+    "DPR",
+    "Dewan Perwakilan Rakyat",
+    "lower chamber"
+   ],
+   "human": false,
+   "labels": [
+    "lower house",
+    "majelis rendah"
+   ],
+   "org": false,
+   "qid": "Q375928"
+  },
+  {
+   "aliases": [
+    "DPR"
+   ],
+   "human": false,
+   "labels": [
+    "Dewan Perwakilan Rakyat",
+    "house of representatives"
+   ],
+   "org": false,
+   "qid": "Q2145277"
+  },
+  {
+   "aliases": [
+    "DPR",
+    "Donetsk Republic",
+    "the Donetsk People's Republic"
+   ],
+   "human": false,
+   "labels": [
+    "Donetsk People's Republic",
+    "Republik Rakyat Donetsk"
+   ],
+   "org": true,
+   "qid": "Q16150196"
+  },
+  {
+   "aliases": [
+    "DPR RI",
+    "DPR-RI",
+    "DPRS",
+    "Dewan Perwakilan Rakyat",
+    "House of Representatives",
+    "Indonesian House of Representatives",
+    "People's Representative Council",
+    "dprri",
+    "the House of Representatives of Indonesia",
+    "the House of Representatives of the Republic of Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Dewan Perwakilan Rakyat",
+    "the House of Representatives of the Republic of Indonesia"
+   ],
+   "org": true,
+   "qid": "Q2670027"
+  },
+  {
+   "aliases": [
+    "DPReview",
+    "dpreview.com"
+   ],
+   "human": false,
+   "labels": [
+    "Digital Photography Review"
+   ],
+   "org": true,
+   "qid": "Q5275948"
+  },
+  {
+   "aliases": [
+    "DPR"
+   ],
+   "human": false,
+   "labels": [
+    "Democratic Party of Russia"
+   ],
+   "org": true,
+   "qid": "Q1186305"
+  },
+  {
+   "aliases": [
+    "Dense Passage Retrieval"
+   ],
+   "human": false,
+   "labels": [
+    "dense passage retrieval"
+   ],
+   "org": false,
+   "qid": "Q137169136"
+  },
+  {
+   "aliases": [
+    "DERMATOPATHIA PIGMENTOSA RETICULARIS",
+    "DERMATOPATHIA PIGMENTOSA RETICULARIS; DPR",
+    "DPR"
+   ],
+   "human": false,
+   "labels": [
+    "dermatopathia pigmentosa reticularis"
+   ],
+   "org": false,
+   "qid": "Q5262702"
+  },
+  {
+   "aliases": [
+    "(2R)-pyrrolidine-2-carboxylic acid",
+    "(R)-2-Carboxypyrrolidine",
+    "(R)-pyrrolidine-2-carboxylic acid",
+    "D-Pro",
+    "D-Prolin",
+    "D-Proline",
+    "DPR"
+   ],
+   "human": false,
+   "labels": [
+    "D-proline"
+   ],
+   "org": false,
+   "qid": "Q20035962"
+  },
+  {
+   "aliases": [
+    "DPR"
+   ],
+   "human": false,
+   "labels": [
+    "Donetsk People's Republic"
+   ],
+   "org": true,
+   "qid": "Q114334914"
+  },
+  {
+   "aliases": [
+    "DPR Korea",
+    "DPRK",
+    "Democratic People's Republic of Korea",
+    "N. Korea",
+    "Republik Demokratik Rakyat Korea",
+    "korut",
+    "kp"
+   ],
+   "human": false,
+   "labels": [
+    "Korea Utara",
+    "North Korea"
+   ],
+   "org": true,
+   "qid": "Q423"
+  },
+  {
+   "aliases": [
+    "2019 DPR Election",
+    "DPR Election 2019",
+    "Pemilihan Umum Anggota Dewan Perwakilan Rakyat 2019",
+    "People's Representative Council Election 2019"
+   ],
+   "human": false,
+   "labels": [
+    "2019 Indonesian People's Representative Council election",
+    "pemilihan umum DPR 2019"
+   ],
+   "org": false,
+   "qid": "Q108887023"
+  },
+  {
+   "aliases": [
+    "DPRR"
+   ],
+   "human": false,
+   "labels": [
+    "Digital Prosopography of the Roman Republic"
+   ],
+   "org": false,
+   "qid": "Q100166489"
+  },
+  {
+   "aliases": [
+    "Asia/Pyongyang",
+    "DPRK time",
+    "North Korea time",
+    "North Korean timezone",
+    "PYT",
+    "Pyongyang Standard Time",
+    "UTC+08:30",
+    "UTC+09:00",
+    "time in North Korea"
+   ],
+   "human": false,
+   "labels": [
+    "Pyongyang time",
+    "Waktu Pyongyang"
+   ],
+   "org": false,
+   "qid": "Q20757515"
+  }
+ ],
+ "dpr ri": [
+  {
+   "aliases": [
+    "DPR RI",
+    "DPR-RI",
+    "DPRS",
+    "Dewan Perwakilan Rakyat",
+    "House of Representatives",
+    "Indonesian House of Representatives",
+    "People's Representative Council",
+    "dprri",
+    "the House of Representatives of Indonesia",
+    "the House of Representatives of the Republic of Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Dewan Perwakilan Rakyat",
+    "the House of Representatives of the Republic of Indonesia"
+   ],
+   "org": true,
+   "qid": "Q2670027"
+  },
+  {
+   "aliases": [
+    "DPR RI periode 2009-2014"
+   ],
+   "human": false,
+   "labels": [
+    "17th People's Representative Council",
+    "Dewan Perwakilan Rakyat Republik Indonesia periode 2009-2014"
+   ],
+   "org": true,
+   "qid": "Q19751214"
+  },
+  {
+   "aliases": [
+    "DPR RI periode 1971–1977",
+    "Dewan Perwakilan Rakyat Republik Indonesia periode 1971–1977"
+   ],
+   "human": false,
+   "labels": [
+    "Dewan Perwakilan Rakyat Republik Indonesia (1971–1977)",
+    "People's Representative Council 1971-1977"
+   ],
+   "org": true,
+   "qid": "Q108803644"
+  },
+  {
+   "aliases": [
+    "DPR RI periode 1992-1997",
+    "Dewan Perwakilan Rakyat Republik Indonesia periode 1992-1997",
+    "Dewan Perwakilan Rakyat Republik Indonesia yang 13"
+   ],
+   "human": false,
+   "labels": [
+    "13th People's Representative Council",
+    "Dewan Perwakilan Rakyat Republik Indonesia (1992–1997)"
+   ],
+   "org": true,
+   "qid": "Q65209724"
+  },
+  {
+   "aliases": [
+    "DPR RI periode 1982–1987"
+   ],
+   "human": false,
+   "labels": [
+    "11th People's Representative Council",
+    "Dewan Perwakilan Rakyat Republik Indonesia periode 1982–1987"
+   ],
+   "org": true,
+   "qid": "Q115228130"
+  },
+  {
+   "aliases": [
+    "DPR RI periode 1987-1992"
+   ],
+   "human": false,
+   "labels": [
+    "12th People's Representative Council",
+    "Dewan Perwakilan Rakyat Republik Indonesia periode 1987-1992"
+   ],
+   "org": true,
+   "qid": "Q115228182"
+  },
+  {
+   "aliases": [
+    "DPR RI periode 1977–1982"
+   ],
+   "human": false,
+   "labels": [
+    "Dewan Perwakilan Rakyat Republik Indonesia periode 1977–1982"
+   ],
+   "org": true,
+   "qid": "Q115228086"
+  }
+ ],
+ "federal reserve": [
+  {
+   "aliases": [
+    "FRS",
+    "Fed",
+    "Federal Reserve",
+    "The Fed"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Reserve System"
+   ],
+   "org": true,
+   "qid": "Q53536"
+  },
+  {
+   "aliases": [
+    "United States banknote"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Reserve Note"
+   ],
+   "org": false,
+   "qid": "Q1747582"
+  },
+  {
+   "aliases": [
+    "FRBNY",
+    "New York Fed"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Reserve Bank of New York"
+   ],
+   "org": true,
+   "qid": "Q115860"
+  },
+  {
+   "aliases": [
+    "Chair of the Board of Governors of the Federal Reserve System",
+    "Chair of the Fed",
+    "Fed Chair",
+    "Fed chairman",
+    "Fed chairwoman",
+    "Federal Reserve chair"
+   ],
+   "human": false,
+   "labels": [
+    "Chair of the Federal Reserve"
+   ],
+   "org": false,
+   "qid": "Q2666591"
+  },
+  {
+   "aliases": [
+    "Federal Reserve District bank"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Reserve Bank"
+   ],
+   "org": false,
+   "qid": "Q4481787"
+  },
+  {
+   "aliases": [
+    "Board of Governors of the Federal Reserve System (U.S.)",
+    "FBR",
+    "Federal Reserve Board",
+    "Federal Reserve Board of Governors",
+    "US Federal Reserve Board"
+   ],
+   "human": false,
+   "labels": [
+    "Board of Governors of the Federal Reserve System"
+   ],
+   "org": true,
+   "qid": "Q5440396"
+  },
+  {
+   "aliases": [
+    "Chicago Fed",
+    "FRB Chicago"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Reserve Bank of Chicago"
+   ],
+   "org": true,
+   "qid": "Q965251"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Federal Reserve Act"
+   ],
+   "org": false,
+   "qid": "Q2982567"
+  },
+  {
+   "aliases": [
+    "FRB Minneapolis",
+    "Federal Reserve Bank of Minneapolis Ninth Federal Reserve District",
+    "Minneapolis Fed"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Reserve Bank of Minneapolis"
+   ],
+   "org": true,
+   "qid": "Q2503528"
+  },
+  {
+   "aliases": [
+    "Boston Fed",
+    "FRBB"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Reserve Bank of Boston"
+   ],
+   "org": true,
+   "qid": "Q4384803"
+  },
+  {
+   "aliases": [
+    "FRB St. Louis",
+    "Federal Reserve Bank of Saint Louis",
+    "St. Louis Fed"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Reserve Bank of St. Louis"
+   ],
+   "org": true,
+   "qid": "Q4383730"
+  }
+ ],
+ "goto gojek tokopedia": [
+  {
+   "aliases": [
+    "GOTO",
+    "GoTo Gojek Tokopedia",
+    "Gojek-Tokopedia",
+    "PT GoTo Gojek Tokopedia Tbk",
+    "PT Goto Gojek Tokopedia Tbk"
+   ],
+   "human": false,
+   "labels": [
+    "GoTo Group",
+    "Grup GoTo"
+   ],
+   "org": true,
+   "qid": "Q106914877"
+  }
+ ],
+ "houthi": [
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Houthi"
+   ],
+   "org": false,
+   "qid": "Q112660832"
+  },
+  {
+   "aliases": [
+    "Ansar Allah",
+    "Ansarullah",
+    "Houthi movement",
+    "Houthi rebels"
+   ],
+   "human": false,
+   "labels": [
+    "Houthis",
+    "Hutsi"
+   ],
+   "org": true,
+   "qid": "Q3042087"
+  },
+  {
+   "aliases": [
+    "Houthi rebellion",
+    "Sa'dah War",
+    "Sa'dah conflict"
+   ],
+   "human": false,
+   "labels": [
+    "Houthi insurgency",
+    "Pemberontakan Sa'dah"
+   ],
+   "org": false,
+   "qid": "Q255997"
+  },
+  {
+   "aliases": [
+    "September 21 Revolution"
+   ],
+   "human": false,
+   "labels": [
+    "Houthi takeover in Yemen"
+   ],
+   "org": false,
+   "qid": "Q18145759"
+  },
+  {
+   "aliases": [
+    "conflict in Najran"
+   ],
+   "human": false,
+   "labels": [
+    "Houthi–Saudi Arabian conflict"
+   ],
+   "org": false,
+   "qid": "Q20896823"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Houthi tribe"
+   ],
+   "org": true,
+   "qid": "Q55751464"
+  },
+  {
+   "aliases": [
+    "Houthi motto",
+    "Houthi slogan",
+    "slogan of the Houthi movement"
+   ],
+   "human": false,
+   "labels": [
+    "Sarkha"
+   ],
+   "org": true,
+   "qid": "Q30324741"
+  },
+  {
+   "aliases": [
+    "Houthi Yemen",
+    "Houthi-controlled territory of Yemen"
+   ],
+   "human": false,
+   "labels": [
+    "Houthi-controlled Yemen"
+   ],
+   "org": true,
+   "qid": "Q133865200"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Houthis in the 2026 Iran war"
+   ],
+   "org": false,
+   "qid": "Q138824360"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Houthi attacks on commercial vessels"
+   ],
+   "org": false,
+   "qid": "Q133523383"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Houthi insurgency in Yemen"
+   ],
+   "org": false,
+   "qid": "Q23037317"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Houthi–Emirati conflict"
+   ],
+   "org": false,
+   "qid": "Q110714827"
+  }
+ ],
+ "joko widodo": [
+  {
+   "aliases": [
+    "JKW",
+    "Jokowi",
+    "Mulyono"
+   ],
+   "human": true,
+   "labels": [
+    "Joko Widodo"
+   ],
+   "org": false,
+   "qid": "Q3318231"
+  },
+  {
+   "aliases": [
+    "Joko Widodo Sh",
+    "Joko Widodo, Sh"
+   ],
+   "human": true,
+   "labels": [
+    "Joko Widodo"
+   ],
+   "org": false,
+   "qid": "Q108892779"
+  },
+  {
+   "aliases": [
+    "H Joko Widodo",
+    "H. Joko Widodo"
+   ],
+   "human": true,
+   "labels": [
+    "Joko Widodo"
+   ],
+   "org": false,
+   "qid": "Q108895460"
+  },
+  {
+   "aliases": [
+    "Prof. Dr. Joko Widodo, M. Pd."
+   ],
+   "human": true,
+   "labels": [
+    "Joko Widodo"
+   ],
+   "org": false,
+   "qid": "Q114287588"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Joko Widodo"
+   ],
+   "org": false,
+   "qid": "Q109699400"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Joko Widodo"
+   ],
+   "org": false,
+   "qid": "Q103278621"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Joko Widodo"
+   ],
+   "org": false,
+   "qid": "Q123879918"
+  },
+  {
+   "aliases": [
+    "Jecko",
+    "Joko Widodo (peneliti)",
+    "Joko Widodo (researcher)",
+    "Joko Widodo, S.Si., M.Si., Ph.D"
+   ],
+   "human": true,
+   "labels": [
+    "Joko Widodo (peneliti)",
+    "Joko Widodo (researcher)"
+   ],
+   "org": false,
+   "qid": "Q137214386"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Joko Widodo Dalam Bingkai Harian Umum Republika"
+   ],
+   "org": false,
+   "qid": "Q127592828"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Joko Widodo 2019 presidential campaign",
+    "Kampanye kepresidenan Joko Widodo 2019"
+   ],
+   "org": true,
+   "qid": "Q60681806"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Joko Widodo's family",
+    "keluarga Joko Widodo"
+   ],
+   "org": true,
+   "qid": "Q63384199"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Joko Widodo presidential campaign, 2014",
+    "Kampanye kepresidenan Joko Widodo 2014"
+   ],
+   "org": true,
+   "qid": "Q55615277"
+  }
+ ],
+ "kejaksaan agung": [
+  {
+   "aliases": [
+    "AGO",
+    "Attorney General Office",
+    "Kejagung",
+    "Kejakgung",
+    "Kejaksaan Agung",
+    "Kejaksaan Agung R.I.",
+    "Kejaksaan Agung Republik Indonesia",
+    "Office of the Attorney General of Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Attorney General Office of Indonesia",
+    "Kejaksaan Agung Indonesia"
+   ],
+   "org": true,
+   "qid": "Q12490460"
+  },
+  {
+   "aliases": [
+    "SPP",
+    "SPPC",
+    "Supreme People's Procuratorate",
+    "The Society of Public Prosecutors of China",
+    "The Supreme People's Procuratorate of the People's Republic of China"
+   ],
+   "human": false,
+   "labels": [
+    "Kejaksaan Agung Rakyat",
+    "Supreme People's Procuratorate of the People's Republic of China"
+   ],
+   "org": true,
+   "qid": "Q2682024"
+  },
+  {
+   "aliases": [
+    "Kejaksaan RI",
+    "Kejaksaan Republik Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Kejaksaan Indonesia",
+    "Public Prosecution Service of the Republic of Indonesia"
+   ],
+   "org": true,
+   "qid": "Q12490461"
+  }
+ ],
+ "kementerian agama": [
+  {
+   "aliases": [
+    "Depag",
+    "Departemen Agama",
+    "Departemen Agama Republik Indonesia",
+    "Kemen Agama",
+    "Kemenag",
+    "Kemenag RI",
+    "Kementerian Agama",
+    "Kementerian Agama Indonesia",
+    "Kementerian Agama RI",
+    "Kementerian Agama Republik Indonesia",
+    "Kementerian agama republik indonesia",
+    "Ministry of Religion",
+    "Ministry of Religious Affairs",
+    "Ministry of Religious Affairs of Indonesia",
+    "Ministry of Religious Affairs of the Republic of Indonesia",
+    "Religious Affairs Ministry"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Agama",
+    "Ministry of Religious Affairs"
+   ],
+   "org": true,
+   "qid": "Q12490738"
+  },
+  {
+   "aliases": [
+    "Ministry of Religion",
+    "religious affairs ministry"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Agama",
+    "ministry of religious affairs"
+   ],
+   "org": false,
+   "qid": "Q2142766"
+  },
+  {
+   "aliases": [
+    "MoRA"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Agama (Brunei)",
+    "Ministry of Religious Affairs"
+   ],
+   "org": true,
+   "qid": "Q19646292"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Agama dan Parlemen"
+   ],
+   "org": false,
+   "qid": "Q135257872"
+  }
+ ],
+ "kementerian dalam negeri": [
+  {
+   "aliases": [
+    "Departemen Dalam Negeri Republik Indonesia",
+    "Depdagri",
+    "Indonesian Ministry of Home Affairs",
+    "Kemendagri",
+    "Kemendagri RI",
+    "Kementerian Dalam Negeri",
+    "Kementerian Dalam Negeri Indonesia",
+    "Kementerian Dalam Negeri RI",
+    "Kementerian Dalam Negeri Republik Indonesia",
+    "Kementerian Kependudukan Republik Indonesia",
+    "Kementerian dalam negeri republik indonesia",
+    "Ministry of Home Affairs of the Republic of Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Dalam Negeri",
+    "Ministry of Home Affairs"
+   ],
+   "org": true,
+   "qid": "Q6867142"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Dalam Negeri",
+    "Ministry of Interior"
+   ],
+   "org": true,
+   "qid": "Q6867226"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Dalam Negeri dan Hubungan Kerajaan (Belanda)",
+    "Ministry of the Interior and Kingdom Relations"
+   ],
+   "org": true,
+   "qid": "Q2491421"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Home Ministry",
+    "Kementerian Dalam Negeri Jepang"
+   ],
+   "org": true,
+   "qid": "Q1142265"
+  },
+  {
+   "aliases": [
+    "MOIS"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Dalam Negeri dan Keamanan",
+    "Ministry of the Interior and Safety"
+   ],
+   "org": true,
+   "qid": "Q488954"
+  },
+  {
+   "aliases": [
+    "Chinese Ministry of the Interior",
+    "Ministry of the Interior of the Republic of China",
+    "MoI",
+    "interior ministry (China)"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Dalam Negeri Republik Tiongkok",
+    "Ministry of the Interior"
+   ],
+   "org": true,
+   "qid": "Q713201"
+  },
+  {
+   "aliases": [
+    "Bavarian State Ministry of the Interior, for Building and Transport"
+   ],
+   "human": false,
+   "labels": [
+    "Bavarian Ministry of the Interior",
+    "Kementerian Dalam Negeri Bayern"
+   ],
+   "org": true,
+   "qid": "Q812438"
+  },
+  {
+   "aliases": [
+    "KSA Ministry of Interior",
+    "Saudi Interior Ministry",
+    "Saudi Ministry of Interior"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Dalam Negeri Arab Saudi",
+    "Ministry of Interior"
+   ],
+   "org": true,
+   "qid": "Q6867237"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Dalam Negeri Malaysia",
+    "Ministry of Home Affairs"
+   ],
+   "org": true,
+   "qid": "Q4294304"
+  },
+  {
+   "aliases": [
+    "Ministry of the Interior (Ottoman Empire)"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Dalam Negeri (Kesultanan Utsmaniyah)",
+    "Ottoman Secretary of the Interior"
+   ],
+   "org": true,
+   "qid": "Q6091468"
+  },
+  {
+   "aliases": [
+    "internal affairs ministry",
+    "ministry of home affairs",
+    "ministry of interior",
+    "ministry of internal affairs",
+    "ministry of the interior"
+   ],
+   "human": false,
+   "labels": [
+    "interior ministry",
+    "menteri dalam negeri"
+   ],
+   "org": false,
+   "qid": "Q6589202"
+  },
+  {
+   "aliases": [
+    "British - Home Office",
+    "British Home Office",
+    "HO",
+    "Home Department",
+    "Home Office",
+    "The Home Office"
+   ],
+   "human": false,
+   "labels": [
+    "Home Office"
+   ],
+   "org": true,
+   "qid": "Q763388"
+  },
+  {
+   "aliases": [
+    "Bundesinnenministerium",
+    "Bundesministerium des Innern",
+    "Federal Ministry of the Interior and Community",
+    "Interior Minister of Germany",
+    "Ministry of the Interior of Germany"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Ministry of the Interior"
+   ],
+   "org": true,
+   "qid": "Q502698"
+  }
+ ],
+ "kementerian energi dan sumber daya mineral esdm": [],
+ "kementerian esdm": [],
+ "kementerian imigrasi dan pemasyarakatan": [
+  {
+   "aliases": [
+    "Kemen Imipas",
+    "Kemenimipas",
+    "Kementerian Imigrasi Dan Pemasyarakatan",
+    "Kementerian Imigrasi dan Pemasyarakatan Indonesia",
+    "Kementerian Imigrasi dan Pemasyarakatan RI",
+    "Kementerian Imigrasi dan Pemasyarakatan Republik Indonesia",
+    "Kementerian Imipas",
+    "Kemimipas"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Imigrasi dan Pemasyarakatan",
+    "Ministry of Immigration and Correction"
+   ],
+   "org": true,
+   "qid": "Q131379661"
+  }
+ ],
+ "kementerian kehutanan": [
+  {
+   "aliases": [
+    "forestry ministry",
+    "ministry of forestry"
+   ],
+   "human": false,
+   "labels": [
+    "forest ministry",
+    "kementerian kehutanan"
+   ],
+   "org": false,
+   "qid": "Q1438355"
+  },
+  {
+   "aliases": [
+    "Kemen Kehutanan",
+    "Kemenhut",
+    "Kemenhut RI",
+    "Kementerian Kehutanan Indonesia",
+    "Kementerian Kehutanan RI",
+    "Kementerian Kehutanan Republik Indonesia",
+    "Kemhut"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Kehutanan",
+    "Ministry of Forestry"
+   ],
+   "org": true,
+   "qid": "Q131386450"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Kehutanan Indonesia",
+    "Ministry of Forestry of Indonesia"
+   ],
+   "org": true,
+   "qid": "Q19943550"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Kehutanan"
+   ],
+   "org": false,
+   "qid": "Q134495196"
+  }
+ ],
+ "kementerian kesehatan": [
+  {
+   "aliases": [
+    "health ministry",
+    "healthcare ministry",
+    "ministry of health care",
+    "ministry of healthcare"
+   ],
+   "human": false,
+   "labels": [
+    "kementerian kesehatan",
+    "ministry of health"
+   ],
+   "org": false,
+   "qid": "Q1519799"
+  },
+  {
+   "aliases": [
+    "Departemen Kesehatan Republik Indonesia",
+    "Depkes",
+    "Indonesian Ministry of Health",
+    "Kemen Kesehatan",
+    "Kemenkes",
+    "Kemenkes RI",
+    "Kementerian Kesehatan",
+    "Kementerian Kesehatan Indonesia",
+    "Kementerian Kesehatan RI",
+    "Kementerian Kesehatan Republik Indonesia",
+    "Kementerian kesehatan republik indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan",
+    "Ministry of Health of Indonesia"
+   ],
+   "org": true,
+   "qid": "Q12490745"
+  },
+  {
+   "aliases": [
+    "Ministry of Health",
+    "Ministry of Health of the State of Palestine",
+    "PMOH",
+    "Palestinian MOH",
+    "Palestinian Ministry of Health"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan",
+    "Ministry of Health of Palestine"
+   ],
+   "org": true,
+   "qid": "Q724644"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan",
+    "Ministry of Health, Welfare and Sport"
+   ],
+   "org": true,
+   "qid": "Q1056190"
+  },
+  {
+   "aliases": [
+    "MOH"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan",
+    "Ministry of Health"
+   ],
+   "org": true,
+   "qid": "Q30280615"
+  },
+  {
+   "aliases": [
+    "DOH",
+    "Department of Health",
+    "MOHW",
+    "Wèishēng Shǔ",
+    "Zhōnghuá Mínguó Wèishēng Fúlì Bù"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan dan Kesejahteraan",
+    "Ministry of Health and Welfare"
+   ],
+   "org": true,
+   "qid": "Q697240"
+  },
+  {
+   "aliases": [
+    "Japanese Ministry of Health",
+    "Japanese Ministry of Health, Labour, and Welfare",
+    "Kōsei-rōdō-shō",
+    "MHLW",
+    "MHLW Japan",
+    "Ministry of Health, Labour, and Welfare",
+    "Ministry of Health, Labour, and Welfare of Japan"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan, Tenaga Kerja, dan Sosial Jepang",
+    "Ministry of Health, Labour and Welfare"
+   ],
+   "org": true,
+   "qid": "Q1191238"
+  },
+  {
+   "aliases": [
+    "Ministério da Saúde do Brasil"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan Brasil",
+    "Ministry of Health of Brasil"
+   ],
+   "org": true,
+   "qid": "Q6867090"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan dan Kesejahteraan Keluarga",
+    "Ministry of Health and Family Welfare"
+   ],
+   "org": true,
+   "qid": "Q3525265"
+  },
+  {
+   "aliases": [
+    "Health Ministry of Israel",
+    "Israel Ministry of Health",
+    "Israeli Health Ministry",
+    "Israeli Ministry of Health"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan (Israel)",
+    "Ministry of Health"
+   ],
+   "org": true,
+   "qid": "Q2079801"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan, Badan Penelitian dan Pengembangan Kesehatan, Pusat Teknologi Terapan Kesehatan dan Epidemiologi Klinik"
+   ],
+   "org": true,
+   "qid": "Q52637685"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Kesehatan, Badan Penelitian dan Pengembangan Kesehatan, Pusat Biomedis dan Teknologi Dasar Kesehatan"
+   ],
+   "org": true,
+   "qid": "Q74556430"
+  }
+ ],
+ "kementerian ketenagakerjaan": [
+  {
+   "aliases": [
+    "Kemen Ketenagakerjaan",
+    "Kemen Naker",
+    "Kementerian Ketenagakerjaan",
+    "Kementerian Ketenagakerjaan Indonesia",
+    "Kementerian Ketenagakerjaan RI",
+    "Kementerian Ketenagakerjaan Republik Indonesia",
+    "Kementerian Tenaga Kerja",
+    "Kemnaker",
+    "Kemnaker RI",
+    "Ministry of Manpower (Indonesia)"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Ketenagakerjaan",
+    "Ministry of Manpower"
+   ],
+   "org": true,
+   "qid": "Q11046949"
+  },
+  {
+   "aliases": [
+    "Ministry of Labor"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Ketenagakerjaan",
+    "Ministry of Labor, ROC"
+   ],
+   "org": true,
+   "qid": "Q5176432"
+  }
+ ],
+ "kementerian keuangan": [
+  {
+   "aliases": [
+    "department of finance",
+    "finance department",
+    "ministry of finance"
+   ],
+   "human": false,
+   "labels": [
+    "finance ministry",
+    "kementerian keuangan"
+   ],
+   "org": false,
+   "qid": "Q15711797"
+  },
+  {
+   "aliases": [
+    "Departemen Keuangan Republik Indonesia",
+    "Depkeu",
+    "Kemen Keu",
+    "Kemenkeu",
+    "Kemenkeu RI",
+    "Kementerian Keuangan",
+    "Kementerian Keuangan Indonesia",
+    "Kementerian Keuangan RI",
+    "Kementerian Keuangan Republik Indonesia",
+    "Ministry of Finance",
+    "MoF"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Keuangan",
+    "Ministry of Finance of Indonesia"
+   ],
+   "org": true,
+   "qid": "Q12490741"
+  },
+  {
+   "aliases": [
+    "Ministerie van Financiën"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Keuangan",
+    "Ministry of Finance"
+   ],
+   "org": true,
+   "qid": "Q1037511"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Keuangan",
+    "Ministry of Finance"
+   ],
+   "org": true,
+   "qid": "Q4294796"
+  },
+  {
+   "aliases": [
+    "Bundesfinanzministerium",
+    "Bundesministerium der Finanzen",
+    "Ministry of Finance of Germany"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Ministry of Finance",
+    "Kementerian Keuangan Federal"
+   ],
+   "org": true,
+   "qid": "Q499118"
+  },
+  {
+   "aliases": [
+    "Japanese Ministry of Finance",
+    "MOF",
+    "MOF Japan",
+    "MOF, Japan",
+    "MoF",
+    "Zaimu-shō"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Keuangan (Jepang)",
+    "Ministry of Finance of Japan"
+   ],
+   "org": true,
+   "qid": "Q1322605"
+  },
+  {
+   "aliases": [
+    "Chinese Ministry of Finance",
+    "Ministry of Finance of China"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Keuangan Republik Rakyat Tiongkok",
+    "Ministry of Finance of the People's Republic of China"
+   ],
+   "org": true,
+   "qid": "Q832407"
+  },
+  {
+   "aliases": [
+    "MOF",
+    "Ministry of Finance (Republic of China)",
+    "Ministry of Finance (Taiwan)"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Keuangan (Taiwan)",
+    "Ministry of Finance of Taiwan"
+   ],
+   "org": true,
+   "qid": "Q697099"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Keuangan Mesir",
+    "Ministry of Finance"
+   ],
+   "org": true,
+   "qid": "Q4294784"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Keuangan Arab Saudi",
+    "Ministry of Finance"
+   ],
+   "org": true,
+   "qid": "Q12250988"
+  }
+ ],
+ "kementerian koordinator bidang perekonomian": [
+  {
+   "aliases": [
+    "Kemenko Bid Perekonomian",
+    "Kemenko Perekonomian",
+    "Kementerian Koordinator Bidang Perekonomian",
+    "Kementerian Koordinator Bidang Perekonomian Indonesia",
+    "Kementerian Koordinator Bidang Perekonomian RI",
+    "Kementerian Koordinator Bidang Perekonomian Republik Indonesia",
+    "Kementerian Koordinator Perekonomian Republik Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Coordinating Ministry for Economic Affairs",
+    "Kementerian Koordinator Bidang Perekonomian"
+   ],
+   "org": true,
+   "qid": "Q12490744"
+  }
+ ],
+ "kementerian perhubungan": [
+  {
+   "aliases": [
+    "Departemen Perhubungan Republik Indonesia",
+    "Dephub",
+    "Kemen Perhubungan",
+    "Kemenhub",
+    "Kementerian Perhubungan Indonesia",
+    "Kementerian Perhubungan RI",
+    "Kementerian Perhubungan Republik Indonesia",
+    "Kementerian Transportasi Republik Indonesia",
+    "Kementerian perhubungan republik indonesia",
+    "Kemhub",
+    "Ministry of Transportation (Indonesia)"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Perhubungan"
+   ],
+   "org": true,
+   "qid": "Q6867637"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Perhubungan Republik Rakyat Tiongkok",
+    "Ministry of Transport of the People's Republic of China"
+   ],
+   "org": true,
+   "qid": "Q832416"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Perhubungan Arab Saudi",
+    "Ministry of Transport and Logistic Services of Saudi Arabia"
+   ],
+   "org": true,
+   "qid": "Q12250992"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Perhubungan"
+   ],
+   "org": false,
+   "qid": "Q38892134"
+  },
+  {
+   "aliases": [
+    "Kementerian Perhubungan dan Penerangan",
+    "MCI"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Komunikasi dan Informasi",
+    "Ministry of Digital Development and Information"
+   ],
+   "org": true,
+   "qid": "Q3024268"
+  },
+  {
+   "aliases": [
+    "MinCom"
+   ],
+   "human": false,
+   "labels": [
+    "Ministry of Communications"
+   ],
+   "org": true,
+   "qid": "Q39075587"
+  }
+ ],
+ "kementerian perindustrian": [
+  {
+   "aliases": [
+    "Departemen Perindustrian",
+    "Kemen Perin",
+    "Kemen Perindustrian",
+    "Kementerian Perindustrian",
+    "Kementerian Perindustrian Indonesia",
+    "Kementerian Perindustrian RI",
+    "Kementerian Perindustrian Republik Indonesia",
+    "Kemperin",
+    "Ministry of Industry of Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Perindustrian",
+    "Ministry of Industry"
+   ],
+   "org": true,
+   "qid": "Q14917353"
+  },
+  {
+   "aliases": [
+    "MIIT",
+    "Ministry of Industry and Information Technology"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Perindustrian dan Teknologi Informasi Tiongkok",
+    "Ministry of Industry and Information Technology of the People's Republic of China"
+   ],
+   "org": true,
+   "qid": "Q1002010"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Perindustrian Astronautika",
+    "Ministry of Astronautics Industry of the People's Republic of China"
+   ],
+   "org": true,
+   "qid": "Q10872185"
+  }
+ ],
+ "kementerian pertanian": [
+  {
+   "aliases": [
+    "agriculture ministry"
+   ],
+   "human": false,
+   "labels": [
+    "kementerian pertanian",
+    "ministry of agriculture"
+   ],
+   "org": false,
+   "qid": "Q1364302"
+  },
+  {
+   "aliases": [
+    "Kemen Pertanian",
+    "Kementan",
+    "Kementan RI",
+    "Kementerian Pertanian",
+    "Kementerian Pertanian Indonesia",
+    "Kementerian Pertanian RI",
+    "Kementerian Pertanian Republik Indonesia",
+    "Ministry of Agriculture of the Republic of Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Pertanian",
+    "Ministry of Agriculture"
+   ],
+   "org": true,
+   "qid": "Q12490751"
+  },
+  {
+   "aliases": [
+    "Japanese Ministry of Agriculture, Forestry and Fisheries",
+    "MAFF",
+    "MAFF Japan",
+    "MAFF, Japan",
+    "Ministry of Agriculture Forestry and Fisheries",
+    "Ministry of Agriculture and Commerce",
+    "Ministry of Agriculture and Forestry",
+    "Ministry of Agriculture, Forestry and Fisheries of Japan",
+    "Ministry of Agriculture, Forestry and Fisheries, Japan",
+    "Nōrin-suisan-shō"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Pertanian, Kehutanan dan Perikanan (Jepang)",
+    "Ministry of Agriculture, Forestry and Fisheries"
+   ],
+   "org": true,
+   "qid": "Q1376786"
+  },
+  {
+   "aliases": [
+    "MOA",
+    "Zhōnghuá Rénmín Gònghéguó Nóngyèbù"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Pertanian Republik Rakyat Tiongkok",
+    "Ministry of Agriculture of the People's Republic of China"
+   ],
+   "org": true,
+   "qid": "Q1050095"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Pertanian Rusia",
+    "Ministry of Agriculture"
+   ],
+   "org": true,
+   "qid": "Q4294685"
+  },
+  {
+   "aliases": [
+    "Ministry of Agriculture"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Pertanian & Kesejahteraan Petani",
+    "Ministry of Agriculture and Farmers' Welfare"
+   ],
+   "org": true,
+   "qid": "Q3634069"
+  },
+  {
+   "aliases": [
+    "Ministry of Agriculture",
+    "Ministry of Agriculture, Food and Rural Affairs (South Korea)",
+    "Nongnim Chucksan Sikpum-bu"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Pertanian, Pangan, dan Pedesaan",
+    "Ministry of Agriculture, Food and Rural Affairs"
+   ],
+   "org": true,
+   "qid": "Q624460"
+  },
+  {
+   "aliases": [
+    "MEWA",
+    "Ministry of Environment Water and Agriculture",
+    "Ministry of Environment, Water & Agriculture",
+    "Ministry of Environment, Water, and Agriculture"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Pertanian Arab Saudi",
+    "Ministry of Environment, Water, and Agriculture (Saudi Arabia)"
+   ],
+   "org": true,
+   "qid": "Q12250966"
+  },
+  {
+   "aliases": [
+    "Kementerian Pertanian & Industry Asas Tani Malaysia",
+    "MAFS",
+    "MOA",
+    "Ministry of Agriculture",
+    "Ministry of Agriculture and Agro Based Industry"
+   ],
+   "human": false,
+   "labels": [
+    "Ministry of Agriculture and Food Security"
+   ],
+   "org": true,
+   "qid": "Q22222773"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [],
+   "org": true,
+   "qid": "Q113897755"
+  }
+ ],
+ "kementerian sosial": [
+  {
+   "aliases": [
+    "Department of Social Security",
+    "Ministry of Social Affairs",
+    "Ministry of Social Development",
+    "Ministry of Social Protection",
+    "Ministry of Social Security",
+    "social affairs ministry",
+    "social ministry"
+   ],
+   "human": false,
+   "labels": [
+    "kementerian sosial",
+    "ministry of social affairs"
+   ],
+   "org": false,
+   "qid": "Q2305901"
+  },
+  {
+   "aliases": [
+    "Kemen Sosial",
+    "Kemensos",
+    "Kemensos RI",
+    "Kementerian Sosial",
+    "Kementerian Sosial Indonesia",
+    "Kementerian Sosial RI",
+    "Kementerian Sosial Republik Indonesia",
+    "Kemsos",
+    "MoSA"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Sosial",
+    "Ministry of Social Affairs"
+   ],
+   "org": true,
+   "qid": "Q11046702"
+  },
+  {
+   "aliases": [
+    "MoSA",
+    "Wizarate of Social Affairs",
+    "WoSA",
+    "ministry of social affairs",
+    "social affairs ministry",
+    "social development ministry"
+   ],
+   "human": false,
+   "labels": [
+    "Kementerian Sosial Arab Saudi",
+    "Ministry of Social Affairs of Saudi Arabia"
+   ],
+   "org": true,
+   "qid": "Q12250971"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Sosial Saxony Bawah, Kesehatan dan Kesetaraan, Perpustakaan",
+    "Niedersächsisches Ministerium für Soziales, Gesundheit und Gleichstellung, Bibliothek"
+   ],
+   "org": true,
+   "qid": "Q28738636"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kementerian Sosial",
+    "Ministry of Social Affairs"
+   ],
+   "org": false,
+   "qid": "Q3315339"
+  }
+ ],
+ "kepolisian": [
+  {
+   "aliases": [
+    "police force",
+    "police service",
+    "polisi"
+   ],
+   "human": false,
+   "labels": [
+    "kepolisian",
+    "police"
+   ],
+   "org": false,
+   "qid": "Q35535"
+  },
+  {
+   "aliases": [
+    "London Metropolitan Police",
+    "MPS",
+    "Met Police",
+    "Metropolitan Police Force",
+    "Metropolitan Police Service",
+    "Scotland Yard",
+    "the Met"
+   ],
+   "human": false,
+   "labels": [
+    "Kepolisian Metropolitan",
+    "Metropolitan Police"
+   ],
+   "org": true,
+   "qid": "Q1139213"
+  },
+  {
+   "aliases": [
+    "PNP"
+   ],
+   "human": false,
+   "labels": [
+    "Kepolisian Nasional Filipina",
+    "Philippine National Police"
+   ],
+   "org": true,
+   "qid": "Q963772"
+  },
+  {
+   "aliases": [
+    "Kepolisian Thailand",
+    "Royal Thai Police"
+   ],
+   "human": false,
+   "labels": [
+    "Kepolisian Kerajaan Thailand",
+    "Royal Thai Police"
+   ],
+   "org": true,
+   "qid": "Q1831399"
+  },
+  {
+   "aliases": [
+    "Kepolisian Indonesia",
+    "Kepolisian Negara Republik Indonesia",
+    "Kepolisian RI",
+    "Kepolisian Republik Indonesia",
+    "Markas Besar Kepolisian Negara Republik Indonesia",
+    "Markas Besar Kepolisian Republik Indonesia",
+    "POLRI"
+   ],
+   "human": false,
+   "labels": [
+    "Indonesian National Police",
+    "Kepolisian Negara Republik Indonesia"
+   ],
+   "org": true,
+   "qid": "Q3103954"
+  },
+  {
+   "aliases": [
+    "Armed Police",
+    "Armed Police Forces",
+    "CPAP",
+    "CPAPF",
+    "Chinese People's Armed Police Force",
+    "PAP",
+    "PAP Force",
+    "PAP Forces",
+    "PAPF",
+    "People's Armed Police",
+    "People's Armed Police Force"
+   ],
+   "human": false,
+   "labels": [
+    "Kepolisian Bersenjata Rakyat",
+    "People's Armed Police"
+   ],
+   "org": true,
+   "qid": "Q2440398"
+  },
+  {
+   "aliases": [
+    "RMP"
+   ],
+   "human": false,
+   "labels": [
+    "Kepolisian Kerajaan Malaysia",
+    "Royal Malaysia Police"
+   ],
+   "org": true,
+   "qid": "Q1664804"
+  },
+  {
+   "aliases": [
+    "NPF"
+   ],
+   "human": false,
+   "labels": [
+    "Kepolisian Nigeria",
+    "Nigeria Police Force"
+   ],
+   "org": true,
+   "qid": "Q836615"
+  },
+  {
+   "aliases": [
+    "Serbian Police"
+   ],
+   "human": false,
+   "labels": [
+    "Kepolisian Republik Serbia",
+    "Police of the Republic of Serbia"
+   ],
+   "org": true,
+   "qid": "Q950567"
+  },
+  {
+   "aliases": [
+    "National Police of Iceland"
+   ],
+   "human": false,
+   "labels": [
+    "Icelandic Police",
+    "Kepolisian Islandia"
+   ],
+   "org": true,
+   "qid": "Q3481484"
+  },
+  {
+   "aliases": [
+    "Central Java Regional Police",
+    "Kepolisian Daerah Jawa Tengah",
+    "Polda Jateng",
+    "Polda Jawa Tengah",
+    "Regional Police Central Java"
+   ],
+   "human": false,
+   "labels": [
+    "Central Java Regional Police",
+    "Kepolisian Daerah Jawa Tengah"
+   ],
+   "org": false,
+   "qid": "Q12490951"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kepolisian Mumbai",
+    "Mumbai Police"
+   ],
+   "org": true,
+   "qid": "Q6935316"
+  },
+  {
+   "aliases": [
+    "Polda",
+    "provincial police"
+   ],
+   "human": false,
+   "labels": [
+    "Kepolisian Daerah",
+    "Regional Police"
+   ],
+   "org": false,
+   "qid": "Q12490967"
+  }
+ ],
+ "komisi iii dpr ri": [
+  {
+   "aliases": [
+    "Commission 3 of People's Representative Council",
+    "Commission III of People's Representative Council",
+    "Commission III of the House of Representatives",
+    "Komisi 3",
+    "Komisi 3 DPR RI",
+    "Komisi III",
+    "Komisi III DPR",
+    "Komisi III DPR RI",
+    "Third Commission of the House of Representatives"
+   ],
+   "human": false,
+   "labels": [
+    "Commission III of the House of Representatives of the Republic of Indonesia",
+    "Komisi III Dewan Perwakilan Rakyat Republik Indonesia"
+   ],
+   "org": true,
+   "qid": "Q25469787"
+  }
+ ],
+ "komisi pemberantasan korupsi": [
+  {
+   "aliases": [
+    "Corruption Eradication Commission of Indonesia",
+    "Indonesian Corruption Eradication Commission",
+    "KPK",
+    "KPK RI",
+    "Komisi Pemberantasan Korupsi"
+   ],
+   "human": false,
+   "labels": [
+    "Corruption Eradication Commission",
+    "Komisi Pemberantasan Korupsi"
+   ],
+   "org": true,
+   "qid": "Q3273955"
+  },
+  {
+   "aliases": [
+    "MACC",
+    "Public Service Owned by Malaysian Federal Government",
+    "SPRM"
+   ],
+   "human": false,
+   "labels": [
+    "Komisi Pemberantasan Korupsi Federal Malaysia",
+    "Malaysian Anti-Corruption Commission"
+   ],
+   "org": true,
+   "qid": "Q6741935"
+  }
+ ],
+ "komisi pemberantasan korupsi kpk": [],
+ "lapas kelas iia cibinong": [
+  {
+   "aliases": [
+    "Cibinong Class IIA Prison",
+    "Cibinong Prison",
+    "Lapas Kelas II A Cibinong",
+    "Lapas Kelas IIA Cibinong",
+    "Lapas Klas II A Cibinong",
+    "Lapas Klas IIA Cibinong",
+    "Lapas Pondok Rajek Cibinong",
+    "Lembaga Pemasyarakatan Kelas 2 A Cibinong",
+    "Pondok Rajeg Prison"
+   ],
+   "human": false,
+   "labels": [
+    "Class IIA Cibinong Correctional Institution",
+    "Lembaga Pemasyarakatan Kelas IIA Cibinong"
+   ],
+   "org": true,
+   "qid": "Q109325221"
+  }
+ ],
+ "listyo sigit prabowo": [
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Listyo Sigit Prabowo"
+   ],
+   "org": false,
+   "qid": "Q28723955"
+  }
+ ],
+ "logam mulia": [
+  {
+   "aliases": [
+    "noble element"
+   ],
+   "human": false,
+   "labels": [
+    "logam mulia",
+    "noble metal"
+   ],
+   "org": false,
+   "qid": "Q585302"
+  }
+ ],
+ "mahkamah agung": [
+  {
+   "aliases": [
+    "apex court",
+    "court of last resort",
+    "highest court of appeal"
+   ],
+   "human": false,
+   "labels": [
+    "mahkamah agung",
+    "supreme court"
+   ],
+   "org": false,
+   "qid": "Q190752"
+  },
+  {
+   "aliases": [
+    "MA RI",
+    "MARI",
+    "Mahkamah Agung",
+    "Mahkamah Agung Republik Indonesia",
+    "Supreme Court"
+   ],
+   "human": false,
+   "labels": [
+    "Mahkamah Agung Republik Indonesia",
+    "Supreme Court of the Republic of Indonesia"
+   ],
+   "org": true,
+   "qid": "Q4200557"
+  },
+  {
+   "aliases": [
+    "Article 3 Court",
+    "Article III Court",
+    "Article Three Court",
+    "SCOTUS",
+    "Supreme Court",
+    "Supreme Court of the U.S.",
+    "Supreme Court of the United States of America",
+    "U.S. Supreme Court",
+    "US Supreme Court",
+    "United States Supreme Court"
+   ],
+   "human": false,
+   "labels": [
+    "Mahkamah Agung Amerika Serikat",
+    "Supreme Court of the United States"
+   ],
+   "org": true,
+   "qid": "Q11201"
+  },
+  {
+   "aliases": [
+    "Canadian Supreme Court",
+    "SCC"
+   ],
+   "human": false,
+   "labels": [
+    "Mahkamah Agung Kanada",
+    "Supreme Court of Canada"
+   ],
+   "org": true,
+   "qid": "Q196615"
+  },
+  {
+   "aliases": [
+    "SPC",
+    "Supreme People's Court"
+   ],
+   "human": false,
+   "labels": [
+    "Mahkamah Agung Rakyat",
+    "Supreme People's Court of the People's Republic of China"
+   ],
+   "org": true,
+   "qid": "Q691994"
+  },
+  {
+   "aliases": [
+    "SCOTUK",
+    "SCUK",
+    "U.K. Supreme Court",
+    "UK Supreme Court",
+    "UKSC",
+    "United Kingdom Supreme Court"
+   ],
+   "human": false,
+   "labels": [
+    "Mahkamah Agung Inggris",
+    "Supreme Court of the United Kingdom"
+   ],
+   "org": true,
+   "qid": "Q1122261"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Mahkamah Agung Belanda",
+    "Supreme Court of the Netherlands"
+   ],
+   "org": true,
+   "qid": "Q133765"
+  },
+  {
+   "aliases": [
+    "Japan Saikō Saibansho",
+    "Pengadilan Tertinggi Jepang",
+    "Saiko Saibansho",
+    "Saikō Saibansho",
+    "Supreme court of Japan"
+   ],
+   "human": false,
+   "labels": [
+    "Mahkamah Agung Jepang",
+    "Supreme Court of Japan"
+   ],
+   "org": true,
+   "qid": "Q1142255"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Mahkamah Agung Internasional",
+    "Permanent Court of International Justice"
+   ],
+   "org": true,
+   "qid": "Q838946"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Israeli Supreme Court",
+    "Mahkamah Agung Israel"
+   ],
+   "org": true,
+   "qid": "Q399798"
+  },
+  {
+   "aliases": [
+    "SC",
+    "Supreme Court"
+   ],
+   "human": false,
+   "labels": [
+    "Dewan Tinggi Filipina",
+    "Supreme Court of the Philippines"
+   ],
+   "org": true,
+   "qid": "Q514212"
+  },
+  {
+   "aliases": [
+    "India Supreme Court",
+    "Indian Supreme Court",
+    "SCI",
+    "SCOI",
+    "SCOIN",
+    "Supreme Court"
+   ],
+   "human": false,
+   "labels": [
+    "Dewan Tertinggi India",
+    "Supreme Court of India"
+   ],
+   "org": true,
+   "qid": "Q213380"
+  }
+ ],
+ "mahkamah konstitusi": [
+  {
+   "aliases": [
+    "MK",
+    "constitutional council",
+    "constitutional tribunal"
+   ],
+   "human": false,
+   "labels": [
+    "constitutional court",
+    "mahkamah konstitusi"
+   ],
+   "org": true,
+   "qid": "Q32766"
+  },
+  {
+   "aliases": [
+    "Constitutional Court",
+    "Constitutional Court of Indonesia",
+    "MK",
+    "MK RI",
+    "MKRI",
+    "Mahkamah Konstitusi",
+    "Mahkamah Konstitusi RI",
+    "Mahkamah Konstitusi Ri",
+    "The Constitutional Court of the Republic of Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Constitutional Court of the Republic of Indonesia",
+    "Mahkamah Konstitusi Republik Indonesia"
+   ],
+   "org": true,
+   "qid": "Q3000949"
+  },
+  {
+   "aliases": [
+    "Constitutional Court of South Korea",
+    "Portal:Constitutional Court of Korea",
+    "South Korean Constitutional Court"
+   ],
+   "human": false,
+   "labels": [
+    "Constitutional Court of Korea",
+    "Mahkamah Konstitusi Korea"
+   ],
+   "org": true,
+   "qid": "Q488491"
+  },
+  {
+   "aliases": [
+    "Verfassungsgerichtshof"
+   ],
+   "human": false,
+   "labels": [
+    "Constitutional Court of Austria",
+    "Mahkamah Konstitusi Austria"
+   ],
+   "org": true,
+   "qid": "Q873868"
+  },
+  {
+   "aliases": [
+    "Thai Constitutional Court"
+   ],
+   "human": false,
+   "labels": [
+    "Constitutional Court of Thailand",
+    "Mahkamah Konstitusi Thailand"
+   ],
+   "org": true,
+   "qid": "Q593273"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Constitutional Court of Ukraine",
+    "Mahkamah Konstitusi Ukraina"
+   ],
+   "org": true,
+   "qid": "Q2714836"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Constitutional Court of Turkey",
+    "Mahkamah Konstitusi Turki"
+   ],
+   "org": true,
+   "qid": "Q2037815"
+  },
+  {
+   "aliases": [
+    "HCC",
+    "Hungarian Constitutional Court"
+   ],
+   "human": false,
+   "labels": [
+    "Constitutional Court of Hungary",
+    "Mahkamah Konstitusi Hongaria"
+   ],
+   "org": true,
+   "qid": "Q923292"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Constitutional Court of Armenia",
+    "Mahkamah Konstitusi Armenia"
+   ],
+   "org": true,
+   "qid": "Q3129220"
+  },
+  {
+   "aliases": [
+    "SCC"
+   ],
+   "human": false,
+   "labels": [
+    "Mahkamah Konstitusi Agung Mesir",
+    "Supreme Constitutional Court of Egypt"
+   ],
+   "org": true,
+   "qid": "Q2156821"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Constitutional Court of South Africa",
+    "Mahkamah Konstitusi Afrika Selatan"
+   ],
+   "org": true,
+   "qid": "Q1133886"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Constitutional Court of Belgium",
+    "Mahkamah Konstitusi Belgia"
+   ],
+   "org": true,
+   "qid": "Q1755321"
+  }
+ ],
+ "mpr": [
+  {
+   "aliases": [
+    "M.P.R.S",
+    "MPR",
+    "MPR RI",
+    "MPR-RI",
+    "Majelis Permusyawaratan Rakyat",
+    "People's Consultative Assembly of the Republic of Indonesia",
+    "The People’s Consultative Assembly"
+   ],
+   "human": false,
+   "labels": [
+    "Majelis Permusyawaratan Rakyat",
+    "People's Consultative Assembly"
+   ],
+   "org": true,
+   "qid": "Q818711"
+  },
+  {
+   "aliases": [
+    "MPR",
+    "Metroid Prime: Remastered"
+   ],
+   "human": false,
+   "labels": [
+    "Metroid Prime Remastered"
+   ],
+   "org": false,
+   "qid": "Q116734030"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Matrikelportal Rostock"
+   ],
+   "org": false,
+   "qid": "Q9008980"
+  },
+  {
+   "aliases": [
+    "MPR"
+   ],
+   "human": false,
+   "labels": [
+    "Mouvement Populaire de la Révolution",
+    "Popular Movement of the Revolution"
+   ],
+   "org": true,
+   "qid": "Q1670999"
+  },
+  {
+   "aliases": [
+    "MPR",
+    "Minnesota Educational Radio, Inc."
+   ],
+   "human": false,
+   "labels": [
+    "Minnesota Public Radio"
+   ],
+   "org": true,
+   "qid": "Q6868408"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Youth Writers’ Week"
+   ],
+   "org": false,
+   "qid": "Q136804618"
+  },
+  {
+   "aliases": [
+    "25-Dx",
+    "Dap1",
+    "HPR6.6",
+    "IZA",
+    "MPR",
+    "progesterone receptor membrane component 1"
+   ],
+   "human": false,
+   "labels": [
+    "PGRMC1"
+   ],
+   "org": false,
+   "qid": "Q18035892"
+  },
+  {
+   "aliases": [
+    "AL033362",
+    "Igf-2",
+    "Igf-II",
+    "M6pr",
+    "Mpr",
+    "Peg2",
+    "insulin-like growth factor 2"
+   ],
+   "human": false,
+   "labels": [
+    "Igf2"
+   ],
+   "org": false,
+   "qid": "Q14874350"
+  },
+  {
+   "aliases": [
+    "25-Dx",
+    "25Dx",
+    "MPR",
+    "VEMA",
+    "progesterone receptor membrane component 1"
+   ],
+   "human": false,
+   "labels": [
+    "Pgrmc1"
+   ],
+   "org": false,
+   "qid": "Q24372811"
+  },
+  {
+   "aliases": [
+    "AA415812",
+    "HPR6.6",
+    "PPMR",
+    "Vema",
+    "mPR",
+    "progesterone receptor membrane component 1"
+   ],
+   "human": false,
+   "labels": [
+    "Pgrmc1"
+   ],
+   "org": false,
+   "qid": "Q18257778"
+  },
+  {
+   "aliases": [
+    "MP RS",
+    "MPRS",
+    "Member of Parliament, Rajya Sabha"
+   ],
+   "human": false,
+   "labels": [
+    "member of Rajya Sabha"
+   ],
+   "org": false,
+   "qid": "Q17324844"
+  },
+  {
+   "aliases": [
+    "Broutzaiika",
+    "Mproutzaiika"
+   ],
+   "human": false,
+   "labels": [],
+   "org": false,
+   "qid": "Q12874015"
+  }
+ ],
+ "mpr ri": [
+  {
+   "aliases": [
+    "M.P.R.S",
+    "MPR",
+    "MPR RI",
+    "MPR-RI",
+    "Majelis Permusyawaratan Rakyat",
+    "People's Consultative Assembly of the Republic of Indonesia",
+    "The People’s Consultative Assembly"
+   ],
+   "human": false,
+   "labels": [
+    "Majelis Permusyawaratan Rakyat",
+    "People's Consultative Assembly"
+   ],
+   "org": true,
+   "qid": "Q818711"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "MPR RI dari masa ke masa"
+   ],
+   "org": false,
+   "qid": "Q132767467"
+  }
+ ],
+ "msci": [
+  {
+   "aliases": [
+    "M. Sc.",
+    "M.S.",
+    "M.Sc.",
+    "M.Sci.",
+    "MS",
+    "MSc",
+    "MSci",
+    "Magister Scientiae",
+    "Master in Science",
+    "Master of Science (Research)",
+    "S.M.",
+    "SM",
+    "Sc.M.",
+    "ScM",
+    "Sci.M."
+   ],
+   "human": false,
+   "labels": [
+    "Magister Sains",
+    "Master of Science"
+   ],
+   "org": false,
+   "qid": "Q950900"
+  },
+  {
+   "aliases": [
+    "MSCI Barra",
+    "MSCI Inc.",
+    "Morgan Stanley Capital International"
+   ],
+   "human": false,
+   "labels": [
+    "MSCI"
+   ],
+   "org": true,
+   "qid": "Q768773"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "MscI"
+   ],
+   "org": false,
+   "qid": "Q49914404"
+  },
+  {
+   "aliases": [
+    "Dynacon",
+    "Dynacon Enterprises",
+    "Dynacon Enterprises Limited",
+    "MSCI",
+    "Microsat Systems Canada",
+    "Microsatellite Systems Canada Inc."
+   ],
+   "human": false,
+   "labels": [
+    "Microsat Systems Canada Inc."
+   ],
+   "org": true,
+   "qid": "Q1651359"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Mścisław"
+   ],
+   "org": false,
+   "qid": "Q60491858"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Mścigniew"
+   ],
+   "org": false,
+   "qid": "Q11788262"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Mściwuj"
+   ],
+   "org": false,
+   "qid": "Q11788273"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Mścisława"
+   ],
+   "org": false,
+   "qid": "Q11788272"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Mścibor"
+   ],
+   "org": false,
+   "qid": "Q11788258"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Mścigniewa"
+   ],
+   "org": false,
+   "qid": "Q11788263"
+  },
+  {
+   "aliases": [
+    "Mstislavl",
+    "Mstislavlis",
+    "Mścisław"
+   ],
+   "human": false,
+   "labels": [
+    "Mscislaŭ"
+   ],
+   "org": false,
+   "qid": "Q744167"
+  },
+  {
+   "aliases": [
+    "Mscislaŭ District",
+    "Mscislaŭski rajon",
+    "Mstislav District",
+    "Mstislavsky raion"
+   ],
+   "human": false,
+   "labels": [
+    "Mstsislaw District"
+   ],
+   "org": false,
+   "qid": "Q1644438"
+  },
+  {
+   "aliases": [
+    "Mstsibava"
+   ],
+   "human": false,
+   "labels": [
+    "Mscibava"
+   ],
+   "org": false,
+   "qid": "Q3917461"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Mscižski sieĺsaviet"
+   ],
+   "org": false,
+   "qid": "Q4305570"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Msciž"
+   ],
+   "org": false,
+   "qid": "Q6515468"
+  },
+  {
+   "aliases": [
+    "S&P Merval"
+   ],
+   "human": false,
+   "labels": [
+    "MSCI Merval"
+   ],
+   "org": false,
+   "qid": "Q366943"
+  }
+ ],
+ "nvidia": [
+  {
+   "aliases": [
+    "NVIDIA",
+    "nVIDIA",
+    "nVidia"
+   ],
+   "human": false,
+   "labels": [
+    "Nvidia"
+   ],
+   "org": true,
+   "qid": "Q182477"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Nvidia N1",
+    "Nvidia RTX Spark"
+   ],
+   "org": false,
+   "qid": "Q139759548"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "NVIDIA GameWorks",
+    "Nvidia GameWorks"
+   ],
+   "org": false,
+   "qid": "Q20715676"
+  },
+  {
+   "aliases": [
+    "Geforce",
+    "NVIDIA GeForce",
+    "NVIDIA Geforce",
+    "Nvidia GeForce",
+    "Nvidia Geforce",
+    "geometry force",
+    "nVIDIA GeForce",
+    "nVIDIA Geforce",
+    "nVidia GeForce",
+    "nVidia Geforce"
+   ],
+   "human": false,
+   "labels": [
+    "GeForce"
+   ],
+   "org": false,
+   "qid": "Q825762"
+  },
+  {
+   "aliases": [
+    "Compute Unified Device Architecture",
+    "Cuda",
+    "NVIDIA CUDA",
+    "NVIDIA Compute Unified Device Architecture",
+    "NVIDIA Cuda",
+    "Nvidia CUDA",
+    "Nvidia Compute Unified Device Architecture",
+    "Nvidia Cuda"
+   ],
+   "human": false,
+   "labels": [
+    "CUDA",
+    "cuda"
+   ],
+   "org": false,
+   "qid": "Q477690"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [],
+   "org": false,
+   "qid": "Q27076301"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [],
+   "org": false,
+   "qid": "Q28133964"
+  },
+  {
+   "aliases": [
+    "Nvidia Tegra"
+   ],
+   "human": false,
+   "labels": [
+    "Tegra"
+   ],
+   "org": false,
+   "qid": "Q1061159"
+  },
+  {
+   "aliases": [
+    "Nvidia Shield",
+    "Shield Android TV",
+    "Shield Console"
+   ],
+   "human": false,
+   "labels": [
+    "Nvidia Shield TV"
+   ],
+   "org": false,
+   "qid": "Q19605735"
+  },
+  {
+   "aliases": [
+    "30 series",
+    "3000 series",
+    "GeForce 3000 series",
+    "GeForce RTX 30 series",
+    "Geforce 30 series",
+    "Geforce RTX 30 series",
+    "Nvidia GeForce RTX 30 series",
+    "Nvidia Geforce RTX 30 series",
+    "Nvidia RTX 30 series",
+    "RTX 30 series"
+   ],
+   "human": false,
+   "labels": [
+    "GeForce 30 series",
+    "Seri GeForce 30"
+   ],
+   "org": false,
+   "qid": "Q98822806"
+  },
+  {
+   "aliases": [
+    "GeForce RTX",
+    "Nvidia GeForce RTX",
+    "RTX"
+   ],
+   "human": false,
+   "labels": [
+    "Nvidia RTX"
+   ],
+   "org": false,
+   "qid": "Q56274119"
+  },
+  {
+   "aliases": [
+    "GeForce RTX 4080 16 GB",
+    "Nvidia GeForce RTX 4080",
+    "Nvidia GeForce RTX 4080 16 GB",
+    "RTX 4080",
+    "RTX 4080 16 GB"
+   ],
+   "human": false,
+   "labels": [
+    "GeForce RTX 4080"
+   ],
+   "org": false,
+   "qid": "Q114062792"
+  },
+  {
+   "aliases": [
+    "Nvidia GeForce RTX 4070 Ti",
+    "RTX 4070 Ti"
+   ],
+   "human": false,
+   "labels": [
+    "GeForce RTX 4070 Ti"
+   ],
+   "org": false,
+   "qid": "Q116004030"
+  },
+  {
+   "aliases": [
+    "Optimus"
+   ],
+   "human": false,
+   "labels": [
+    "Nvidia Optimus"
+   ],
+   "org": false,
+   "qid": "Q957576"
+  }
+ ],
+ "ombudsman ri": [
+  {
+   "aliases": [
+    "Komisi Ombudsman Nasional",
+    "ORI",
+    "Ombudsman",
+    "Ombudsman RI",
+    "Ombudsman republik indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Ombudsman Republik Indonesia"
+   ],
+   "org": true,
+   "qid": "Q12501331"
+  }
+ ],
+ "otoritas jasa keuangan": [
+  {
+   "aliases": [
+    "FSA"
+   ],
+   "human": false,
+   "labels": [
+    "Financial Services Authority",
+    "Otoritas Jasa Keuangan"
+   ],
+   "org": true,
+   "qid": "Q638053"
+  },
+  {
+   "aliases": [
+    "Financial Services Authority of Indonesia",
+    "IFSA",
+    "OJK",
+    "Otoritas Jasa Keuangan"
+   ],
+   "human": false,
+   "labels": [
+    "Indonesian Financial Services Authority",
+    "Otoritas Jasa Keuangan"
+   ],
+   "org": true,
+   "qid": "Q17051470"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "OTORITAS JASA KEUANGAN (FINANCIAL SERVICES AUTHORITY) DAN INDUSTRI PERBANKAN SYARIAH DI INDONESIA"
+   ],
+   "org": false,
+   "qid": "Q128962308"
+  }
+ ],
+ "otoritas jasa keuangan ojk": [],
+ "partai demokrat": [
+  {
+   "aliases": [
+    "American Democratic Party",
+    "Democrat",
+    "Democratic Party",
+    "Democratic Party (United States)",
+    "Democratic Party of the United States",
+    "Democrats",
+    "Demokrat",
+    "Dems",
+    "Partai Demokrat AS",
+    "Partai Demokrat Amerika Serikat",
+    "The Democrats",
+    "U.S. Democratic Party",
+    "US Democratic Party",
+    "United States Democratic Party"
+   ],
+   "human": false,
+   "labels": [
+    "Democratic Party",
+    "Partai Demokrat"
+   ],
+   "org": true,
+   "qid": "Q29552"
+  },
+  {
+   "aliases": [
+    "Democrat Party (Thailand)",
+    "Democratic Party",
+    "Democratic Party (Thailand)",
+    "Templat:Partai Demokrat (Thailand)/meta/shortname"
+   ],
+   "human": false,
+   "labels": [
+    "Democrat Party",
+    "Partai Demokrat"
+   ],
+   "org": true,
+   "qid": "Q1186248"
+  },
+  {
+   "aliases": [
+    "DIKO"
+   ],
+   "human": false,
+   "labels": [
+    "Democratic Party (Cyprus)",
+    "Partai Demokrat"
+   ],
+   "org": true,
+   "qid": "Q816863"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Democratic Party",
+    "Partai Demokrat"
+   ],
+   "org": true,
+   "qid": "Q281986"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Democratic Party",
+    "Partai Demokrat"
+   ],
+   "org": true,
+   "qid": "Q1029792"
+  },
+  {
+   "aliases": [
+    "DP",
+    "Democratic Party (Japan, 2016)",
+    "Minshintō",
+    "The Democratic Party"
+   ],
+   "human": false,
+   "labels": [
+    "Democratic Party",
+    "Partai Demokrat"
+   ],
+   "org": true,
+   "qid": "Q23055252"
+  },
+  {
+   "aliases": [
+    "Dem",
+    "Partai Demokrat",
+    "Partai Demokrat (Indonesia)"
+   ],
+   "human": false,
+   "labels": [
+    "Democratic Party",
+    "Partai Demokrat (Indonesia)"
+   ],
+   "org": true,
+   "qid": "Q1186227"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Democratic Party",
+    "Partai Demokrat"
+   ],
+   "org": true,
+   "qid": "Q523216"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Democratic Party",
+    "Partai Demokrat"
+   ],
+   "org": true,
+   "qid": "Q3073267"
+  },
+  {
+   "aliases": [
+    "DP Uganda",
+    "Democratic Party Uganda",
+    "Partai Demokratik (Uganda)"
+   ],
+   "human": false,
+   "labels": [
+    "Democratic Party",
+    "Partai Demokrat"
+   ],
+   "org": true,
+   "qid": "Q4157645"
+  }
+ ],
+ "partai gerindra": [
+  {
+   "aliases": [
+    "Gerakan Indonesia Raya",
+    "Gerindra",
+    "Gerindra Party",
+    "Great Indonesia Movement",
+    "Partai Gerindra",
+    "the Great Indonesia Movement Party"
+   ],
+   "human": false,
+   "labels": [
+    "Great Indonesia Movement Party",
+    "Partai Gerakan Indonesia Raya"
+   ],
+   "org": true,
+   "qid": "Q4261459"
+  }
+ ],
+ "partai golkar": [
+  {
+   "aliases": [
+    "GOLKAR",
+    "Golkar",
+    "Golongan Karya",
+    "Golongan Karya Party",
+    "Joint Secretariat of Functional Groups",
+    "Partai Golkar",
+    "Partai golongan karya",
+    "Party of Functional Groups",
+    "Sekber Golkar"
+   ],
+   "human": false,
+   "labels": [
+    "Golkar",
+    "Partai Golongan Karya"
+   ],
+   "org": true,
+   "qid": "Q1536552"
+  }
+ ],
+ "pdi perjuangan": [
+  {
+   "aliases": [
+    "Indonesian Democratic Party of Struggle",
+    "PDI Perjuangan",
+    "PDI-P",
+    "PDI-Perjuangan",
+    "PDIP",
+    "PDI–P",
+    "Partai Demokrasi Indonesia-Perjuangan",
+    "Partai demokrasi indonesia perjuangan",
+    "Pdi perjuangan"
+   ],
+   "human": false,
+   "labels": [
+    "Indonesian Democratic Party – Struggle",
+    "Partai Demokrasi Indonesia Perjuangan"
+   ],
+   "org": true,
+   "qid": "Q1186306"
+  }
+ ],
+ "pemerintah provinsi dki jakarta": [
+  {
+   "aliases": [
+    "Government of Jakarta",
+    "Pemerintah Daerah Khusus Ibukota",
+    "Pemerintah Jakarta",
+    "Pemerintah Provinsi DKI Jakarta",
+    "Pemerintah Provinsi Jakarta",
+    "Pemerintahan DKI Jakarta",
+    "Pemprov DKI",
+    "Pemprov DKI Jakarta",
+    "Pemprov Jakarta"
+   ],
+   "human": false,
+   "labels": [
+    "Government of Special Capital Region of Jakarta",
+    "Pemerintah Provinsi Daerah Khusus Ibukota Jakarta"
+   ],
+   "org": true,
+   "qid": "Q19747123"
+  }
+ ],
+ "pemerintah provinsi jawa barat": [
+  {
+   "aliases": [
+    "Pemerintah Jawa Barat",
+    "Pemerintah Provinsi Jawa Barat",
+    "Pemprov Jawa Barat"
+   ],
+   "human": false,
+   "labels": [
+    "Government of West Java",
+    "Pemerintah Provinsi Jawa Barat"
+   ],
+   "org": true,
+   "qid": "Q112153809"
+  }
+ ],
+ "pertamina": [
+  {
+   "aliases": [
+    "PT Pertamina",
+    "Persero",
+    "Pertamina (Persero)",
+    "Perusahaan Pertambangan Minyak dan Gas Bumi Negara"
+   ],
+   "human": false,
+   "labels": [
+    "Pertamina"
+   ],
+   "org": true,
+   "qid": "Q1641044"
+  },
+  {
+   "aliases": [
+    "Gampong Pertamina",
+    "Pertamina Village",
+    "Pertamina, Rantau Peureulak, Aceh Timur",
+    "Pertamina, Ranto Peureulak, Aceh Timur"
+   ],
+   "human": false,
+   "labels": [
+    "Pertamina"
+   ],
+   "org": false,
+   "qid": "Q12912784"
+  },
+  {
+   "aliases": [
+    "Gampong Pertamina",
+    "Kampung Pertamina",
+    "Kampung Pertamina, Rantau, Aceh Tamiang",
+    "Pertamina Village",
+    "Pertamina, Rantau, Aceh Tamiang"
+   ],
+   "human": false,
+   "labels": [
+    "Pertamina"
+   ],
+   "org": false,
+   "qid": "Q12488894"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Pertamina Energy Tower",
+    "Pertamina Tower"
+   ],
+   "org": false,
+   "qid": "Q16898265"
+  },
+  {
+   "aliases": [
+    "Pertamina tongkang"
+   ],
+   "human": false,
+   "labels": [
+    "Pertamina Trans Kontinental"
+   ],
+   "org": true,
+   "qid": "Q12505202"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Pertamina Dex"
+   ],
+   "org": false,
+   "qid": "Q19752507"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Pertamina Pedeve"
+   ],
+   "org": false,
+   "qid": "Q110103104"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Pertamina Gas"
+   ],
+   "org": true,
+   "qid": "Q115789956"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Pertamina Semarang"
+   ],
+   "org": false,
+   "qid": "Q106282287"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "PERTAMINA/UPDN V"
+   ],
+   "org": false,
+   "qid": "Q106282288"
+  },
+  {
+   "aliases": [
+    "PGEO",
+    "PT Pertamina Geothermal Energy Tbk"
+   ],
+   "human": false,
+   "labels": [
+    "Pertamina Geothermal Energy"
+   ],
+   "org": true,
+   "qid": "Q109430798"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Sky Racing Team by VR46",
+    "VR46 Racing"
+   ],
+   "org": true,
+   "qid": "Q16599362"
+  },
+  {
+   "aliases": [
+    "UPER",
+    "Universitas Pertamina"
+   ],
+   "human": false,
+   "labels": [
+    "Pertamina University",
+    "Universitas Pertamina"
+   ],
+   "org": true,
+   "qid": "Q25468023"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Pertamina oil products",
+    "Produk bahan bakar minyak Pertamina"
+   ],
+   "org": false,
+   "qid": "Q97195483"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Pertamina Jaya Hospital",
+    "RS Pertamina Jaya"
+   ],
+   "org": true,
+   "qid": "Q37103689"
+  }
+ ],
+ "perum bulog": [
+  {
+   "aliases": [
+    "BULOG",
+    "Badan urusan logistik",
+    "Bulog",
+    "Kabulog",
+    "Perum Bulog"
+   ],
+   "human": false,
+   "labels": [
+    "Badan Urusan Logistik",
+    "Indonesian Bureau of Logistics"
+   ],
+   "org": true,
+   "qid": "Q2826598"
+  }
+ ],
+ "perusahaan listrik negara": [
+  {
+   "aliases": [
+    "PLN",
+    "PLN Persero",
+    "PPLN",
+    "PT PLN",
+    "PT PLN (Persero)",
+    "PT PLN Persero",
+    "PT Perusahaan Listrik Negara (Persero)",
+    "PT. PLN (Persero)",
+    "PT. PLN Persero"
+   ],
+   "human": false,
+   "labels": [
+    "Perusahaan Listrik Negara"
+   ],
+   "org": true,
+   "qid": "Q4201636"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Perusahaan Listrik Negara Gas dan Geothermal"
+   ],
+   "org": false,
+   "qid": "Q122417540"
+  },
+  {
+   "aliases": [
+    "PLN Engineering",
+    "PLN Enjiniring",
+    "PT PLN Engineering",
+    "PT PLN Enjiniring",
+    "Perusahaan Listrik Negara Enjiniring"
+   ],
+   "human": false,
+   "labels": [
+    "PT Prima Layanan Nasional Enjiniring"
+   ],
+   "org": false,
+   "qid": "Q122417526"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Perusahaan Listrik Negara Icon Plus"
+   ],
+   "org": false,
+   "qid": "Q122417539"
+  }
+ ],
+ "polda metro jaya": [
+  {
+   "aliases": [
+    "Greater Jakarta Regional Police",
+    "Kepolisian Daerah Metro Jaya",
+    "Polda Metro Jaya",
+    "Regional Police Greater Jakarta"
+   ],
+   "human": false,
+   "labels": [
+    "Jakarta Regional Metropolitan Police",
+    "Kepolisian Daerah Metropolitan Jakarta Raya"
+   ],
+   "org": false,
+   "qid": "Q12490960"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Polda Metro Jaya",
+    "Polda Metro Jaya (Transjakarta)"
+   ],
+   "org": false,
+   "qid": "Q19944093"
+  }
+ ],
+ "prabowo": [
+  {
+   "aliases": [
+    "Prabowo",
+    "Prabowo Soebianto",
+    "Prabowo Subianto",
+    "Prabowo Subianto Djojohadikusumo"
+   ],
+   "human": true,
+   "labels": [
+    "Prabowo Subianto"
+   ],
+   "org": false,
+   "qid": "Q2107268"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Prabowo"
+   ],
+   "org": false,
+   "qid": "Q120221151"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Prabowo"
+   ],
+   "org": false,
+   "qid": "Q114287525"
+  },
+  {
+   "aliases": [
+    "Prabowo (given name)"
+   ],
+   "human": false,
+   "labels": [
+    "Prabowo"
+   ],
+   "org": false,
+   "qid": "Q136389339"
+  },
+  {
+   "aliases": [
+    "AKBP Drs Prabowo",
+    "Prabowo"
+   ],
+   "human": true,
+   "labels": [
+    "Prabowo"
+   ],
+   "org": false,
+   "qid": "Q139593087"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Prabowo"
+   ],
+   "org": false,
+   "qid": "Q123882159"
+  },
+  {
+   "aliases": [
+    "Dr. Ir. Prabowo Pudjowidodo, Ms"
+   ],
+   "human": true,
+   "labels": [
+    "Prabowo Pudjowidodo"
+   ],
+   "org": false,
+   "qid": "Q109726876"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Prabowo Sang Kontroversi: Kisah Penculikan, Isu Kudeta, dan Tumbangnya Seorang Bintang"
+   ],
+   "org": false,
+   "qid": "Q132744345"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Prabowo Untuk Indonesia Raya"
+   ],
+   "org": false,
+   "qid": "Q132773672"
+  },
+  {
+   "aliases": [
+    "Dr. Prabowo Surjono, SH, MH"
+   ],
+   "human": true,
+   "labels": [
+    "Prabowo Surjono"
+   ],
+   "org": false,
+   "qid": "Q109699079"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Prabowo Rafsanjani Rizki"
+   ],
+   "org": false,
+   "qid": "Q138291399"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kampanye kepresidenan Prabowo Subianto 2019",
+    "Prabowo Subianto 2019 presidential campaign"
+   ],
+   "org": true,
+   "qid": "Q60768240"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Kampanye kepresidenan Prabowo Subianto 2024",
+    "Prabowo Subianto 2024 presidential campaign"
+   ],
+   "org": true,
+   "qid": "Q116290731"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Prabowo S."
+   ],
+   "org": false,
+   "qid": "Q123710365"
+  }
+ ],
+ "pramono anung": [
+  {
+   "aliases": [
+    "Dr Ir H Pramono Anung Wibowo Mm",
+    "Dr. Ir. H. Pramono Anung Wibowo, Mm",
+    "Gubernur DKJ",
+    "IR. H. PRAMONO ANUNG WIBOWO, MM",
+    "Ir. H. Pramono Anung W, Mm",
+    "Ir. H. Pramono Anung Wibowo. MM",
+    "Mas Pram",
+    "Pramono Anung Wibowo",
+    "Pramono anung"
+   ],
+   "human": true,
+   "labels": [
+    "Pramono Anung"
+   ],
+   "org": false,
+   "qid": "Q12506342"
+  }
+ ],
+ "pt bank rakyat indonesia persero tbk": [],
+ "pt bank syariah indonesia tbk": [
+  {
+   "aliases": [
+    "BRIS",
+    "PT Bank BRIsyariah Tbk",
+    "PT Bank Syariah Indonesia Tbk"
+   ],
+   "human": false,
+   "labels": [
+    "Bank Syariah Indonesia"
+   ],
+   "org": true,
+   "qid": "Q96100113"
+  }
+ ],
+ "pt pertamina patra niaga": [
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Pertamina Patra Niaga"
+   ],
+   "org": false,
+   "qid": "Q109433850"
+  }
+ ],
+ "pt telkom indonesia persero tbk": [],
+ "purbaya yudhi sadewa": [
+  {
+   "aliases": [
+    "Purbaya Sadewa"
+   ],
+   "human": true,
+   "labels": [
+    "Purbaya Yudhi Sadewa"
+   ],
+   "org": false,
+   "qid": "Q117349989"
+  }
+ ],
+ "reuters": [
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reuters"
+   ],
+   "org": true,
+   "qid": "Q130879"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reuters"
+   ],
+   "org": false,
+   "qid": "Q83377360"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reuters"
+   ],
+   "org": false,
+   "qid": "Q1509580"
+  },
+  {
+   "aliases": [
+    "ApteMod",
+    "ModApte",
+    "Reuters"
+   ],
+   "human": false,
+   "labels": [
+    "Reuters-21578"
+   ],
+   "org": false,
+   "qid": "Q112662578"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reuterswärd"
+   ],
+   "org": false,
+   "qid": "Q46530447"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reuterskiöld"
+   ],
+   "org": false,
+   "qid": "Q47456964"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reutersvärd"
+   ],
+   "org": false,
+   "qid": "Q32999144"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reutershahn"
+   ],
+   "org": false,
+   "qid": "Q123411157"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reuters"
+   ],
+   "org": false,
+   "qid": "Q58505110"
+  },
+  {
+   "aliases": [
+    "Reuterstadt Stavenhagen"
+   ],
+   "human": false,
+   "labels": [
+    "Stavenhagen"
+   ],
+   "org": true,
+   "qid": "Q50986"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reutershagen"
+   ],
+   "org": false,
+   "qid": "Q1486513"
+  },
+  {
+   "aliases": [
+    "Stavenhagen station"
+   ],
+   "human": false,
+   "labels": [
+    "Reuterstadt Stavenhagen station"
+   ],
+   "org": false,
+   "qid": "Q50376514"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "reuters.com"
+   ],
+   "org": false,
+   "qid": "Q22343541"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Reutershagen tram stop"
+   ],
+   "org": false,
+   "qid": "Q62526396"
+  }
+ ],
+ "suahasil nazara": [
+  {
+   "aliases": [
+    "Prof. Suahasil Nazara, S.E., M.Sc, Ph.D.",
+    "Suahasil Nazara, S.E., M.Sc., Ph.D."
+   ],
+   "human": true,
+   "labels": [
+    "Suahasil Nazara"
+   ],
+   "org": false,
+   "qid": "Q77195503"
+  }
+ ],
+ "sufmi dasco ahmad": [
+  {
+   "aliases": [
+    "Dr. Ir. Sufmi Dasco Ahmad, Sh, Mh",
+    "Dr. Sufmi Dasco Ahmad",
+    "Ir Sufmi Dasco Ahmad",
+    "Ir. Sufmi Dasco Ahmad",
+    "Ir. Sufmi Dasco Ahmad, Sh, Mh",
+    "Prof. H. Sufmi Dasco Ahmad"
+   ],
+   "human": true,
+   "labels": [
+    "Sufmi Dasco Ahmad"
+   ],
+   "org": false,
+   "qid": "Q69711711"
+  }
+ ],
+ "sugiono": [
+  {
+   "aliases": [
+    "Kolonel Sugiono",
+    "Sugiono, Kolonel"
+   ],
+   "human": true,
+   "labels": [
+    "Sugiono",
+    "Sugiyono Mangunwiyoto"
+   ],
+   "org": false,
+   "qid": "Q7635139"
+  },
+  {
+   "aliases": [
+    "Sugiono"
+   ],
+   "human": true,
+   "labels": [
+    "Sugiono"
+   ],
+   "org": false,
+   "qid": "Q96987568"
+  },
+  {
+   "aliases": [
+    "Sugiono, S.H"
+   ],
+   "human": true,
+   "labels": [
+    "Sugiono"
+   ],
+   "org": false,
+   "qid": "Q109427954"
+  },
+  {
+   "aliases": [
+    "Sugiono, S.Ag.,m.Pd.I"
+   ],
+   "human": true,
+   "labels": [
+    "Sugiono"
+   ],
+   "org": false,
+   "qid": "Q109419166"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Sugiono"
+   ],
+   "org": false,
+   "qid": "Q114288881"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Sugiono"
+   ],
+   "org": false,
+   "qid": "Q119618394"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Sugiono"
+   ],
+   "org": false,
+   "qid": "Q123877319"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [],
+   "org": false,
+   "qid": "Q138791440"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Sugiono"
+   ],
+   "org": false,
+   "qid": "Q123883375"
+  },
+  {
+   "aliases": [],
+   "human": true,
+   "labels": [
+    "Sugiono",
+    "Sugiono (militer)"
+   ],
+   "org": false,
+   "qid": "Q120905927"
+  }
+ ],
+ "suyudi ario seto": [
+  {
+   "aliases": [
+    "Kombes Pol Suyudi Ario Seto, S.H., S.I.K., M.Si.",
+    "Suyudi Ario Seto"
+   ],
+   "human": true,
+   "labels": [
+    "Suyudi Ario Seto"
+   ],
+   "org": false,
+   "qid": "Q56399428"
+  }
+ ],
+ "the fed": [
+  {
+   "aliases": [
+    "FRS",
+    "Fed",
+    "Federal Reserve",
+    "The Fed"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Reserve System"
+   ],
+   "org": true,
+   "qid": "Q53536"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "The FED"
+   ],
+   "org": false,
+   "qid": "Q135017212"
+  },
+  {
+   "aliases": [
+    "Federalist",
+    "The Federalist",
+    "The Federalist Papers"
+   ],
+   "human": false,
+   "labels": [
+    "Federalist Papers",
+    "The Federalist Papers"
+   ],
+   "org": false,
+   "qid": "Q858036"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "The Fed"
+   ],
+   "org": false,
+   "qid": "Q7733613"
+  },
+  {
+   "aliases": [
+    "Jetty Hotel",
+    "The Fed"
+   ],
+   "human": false,
+   "labels": [
+    "Federal Hotel"
+   ],
+   "org": true,
+   "qid": "Q141907069"
+  },
+  {
+   "aliases": [
+    "thefederalist.com"
+   ],
+   "human": false,
+   "labels": [
+    "The Federalist"
+   ],
+   "org": false,
+   "qid": "Q17086113"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Federal Register"
+   ],
+   "org": false,
+   "qid": "Q5440362"
+  },
+  {
+   "aliases": [
+    "Federation",
+    "Second Federation",
+    "The Federation",
+    "UFP",
+    "the Federation"
+   ],
+   "human": false,
+   "labels": [],
+   "org": false,
+   "qid": "Q1110"
+  },
+  {
+   "aliases": [
+    "ComLaw",
+    "Federal Register of Legislation",
+    "Legislation Register"
+   ],
+   "human": false,
+   "labels": [
+    "The Federal Register of Legislation"
+   ],
+   "org": false,
+   "qid": "Q57686106"
+  },
+  {
+   "aliases": [
+    "The Federal University of Viçosa",
+    "UFV",
+    "Universidade Federal De Viçosa",
+    "Universidade Federal de Viçosa",
+    "Universidade Federal de Viçosa (UFV)"
+   ],
+   "human": false,
+   "labels": [
+    "Federal University of Viçosa"
+   ],
+   "org": true,
+   "qid": "Q5814528"
+  },
+  {
+   "aliases": [
+    "BDZV",
+    "Bundesverband Digitalpublisher und Zeitungsverleger e. V.",
+    "Federation of German Newspaper Publishers",
+    "German Newspaper Union",
+    "The Federation of German Newspaper Publishers"
+   ],
+   "human": false,
+   "labels": [
+    "Bundesverband Deutscher Zeitungsverleger"
+   ],
+   "org": true,
+   "qid": "Q1008861"
+  },
+  {
+   "aliases": [
+    "The Federation of the West Indies"
+   ],
+   "human": false,
+   "labels": [
+    "Federasi Hindia Barat",
+    "West Indies Federation"
+   ],
+   "org": true,
+   "qid": "Q652560"
+  }
+ ],
+ "tni": [
+  {
+   "aliases": [
+    "Angkatan Perang Republik Indonesia",
+    "Military of Indonesia",
+    "Militer Indonesia",
+    "TNI",
+    "Tentara Indonesia",
+    "Tentara Keamanan Rakyat",
+    "Tentara Keselamatan Rakyat",
+    "Tentara Nasional Indonesia",
+    "Tentara Republik Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Indonesian National Armed Forces",
+    "Tentara Nasional Indonesia"
+   ],
+   "org": true,
+   "qid": "Q855515"
+  },
+  {
+   "aliases": [
+    "TNI",
+    "VIST"
+   ],
+   "human": false,
+   "labels": [
+    "Bandara Satna",
+    "Satna Airport"
+   ],
+   "org": false,
+   "qid": "Q7426329"
+  },
+  {
+   "aliases": [
+    "TNI"
+   ],
+   "human": false,
+   "labels": [
+    "Transnational Institute"
+   ],
+   "org": true,
+   "qid": "Q1859678"
+  },
+  {
+   "aliases": [
+    "Angkatan Laut Indonesia",
+    "Angkatan Laut RI",
+    "Angkatan Laut Republik Indonesia",
+    "Indonesian National Armed Forces Sea Force",
+    "Markas Besar TNI Angkatan Laut",
+    "Navy Headquarters",
+    "Navy of Indonesia",
+    "TNI AL",
+    "TNI Angkatan Laut",
+    "TNI-AL",
+    "Tentara Nasional Indonesia Angkatan Laut",
+    "na Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Indonesian Navy",
+    "Tentara Nasional Indonesia Angkatan Laut"
+   ],
+   "org": true,
+   "qid": "Q2704661"
+  },
+  {
+   "aliases": [
+    "CG7178",
+    "DROTROPONI",
+    "DmTpnI",
+    "Dmel\\CG7178",
+    "Dmel_CG7178",
+    "HDP",
+    "HL-I",
+    "HL08042",
+    "HLI",
+    "Tn I",
+    "TnI",
+    "TpnI",
+    "WupA",
+    "chrX:17947374..17947524",
+    "fliH",
+    "hdp-a",
+    "hdp2",
+    "wings up A",
+    "wup-A"
+   ],
+   "human": false,
+   "labels": [
+    "wupA"
+   ],
+   "org": false,
+   "qid": "Q29726037"
+  },
+  {
+   "aliases": [
+    "TnI",
+    "cTNI",
+    "troponin I3, cardiac type"
+   ],
+   "human": false,
+   "labels": [
+    "Tnni3"
+   ],
+   "org": false,
+   "qid": "Q24369037"
+  },
+  {
+   "aliases": [
+    "TNI"
+   ],
+   "human": false,
+   "labels": [
+    "Transnationality Index"
+   ],
+   "org": false,
+   "qid": "Q7834725"
+  },
+  {
+   "aliases": [
+    "Michael Newton Institute",
+    "TNI"
+   ],
+   "human": false,
+   "labels": [
+    "The Newton Institute"
+   ],
+   "org": true,
+   "qid": "Q140756997"
+  },
+  {
+   "aliases": [
+    "Indonesian National Armed Forces Air Force",
+    "TNI AU",
+    "TNI Angkatan Udara",
+    "TNI-AU",
+    "Tentara Nasional Indonesia Angkatan Udara",
+    "af of Indonesia",
+    "air force of Indonesia",
+    "angkatan udara Indonesia",
+    "angkatan udara RI"
+   ],
+   "human": false,
+   "labels": [
+    "Indonesian Air Force",
+    "Tentara Nasional Indonesia Angkatan Udara"
+   ],
+   "org": true,
+   "qid": "Q1304002"
+  },
+  {
+   "aliases": [
+    "Angkatan Darat Indonesia",
+    "Angkatan Darat RI",
+    "Army Headquarters",
+    "Army of Indonesia",
+    "Indonesian Armed Forces Land Force",
+    "Jenis Baret Angkatan Darat",
+    "Markas Besar TNI Angkatan Darat",
+    "TNI AD",
+    "TNI Angkatan Darat",
+    "TNI-AD",
+    "Tentara Nasional Indonesia Angkatan Darat",
+    "ar Indonesia"
+   ],
+   "human": false,
+   "labels": [
+    "Indonesian Army",
+    "Tentara Nasional Indonesia Angkatan Darat"
+   ],
+   "org": true,
+   "qid": "Q2862927"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Tnine Amellou"
+   ],
+   "org": true,
+   "qid": "Q7810790"
+  },
+  {
+   "aliases": [
+    "Desa Tniumanu",
+    "Tniumanu, Laen Manen, Malaka",
+    "Tniumanu, Laenmanen, Malaka"
+   ],
+   "human": false,
+   "labels": [
+    "Tniumanu"
+   ],
+   "org": false,
+   "qid": "Q14752459"
+  }
+ ],
+ "universitas gadjah mada": [
+  {
+   "aliases": [
+    "Gadjah Mada",
+    "Gajah Mada University",
+    "UGM",
+    "Universitas Gadjah Mada",
+    "Universitas Gadjah Mada, Yogyakarta"
+   ],
+   "human": false,
+   "labels": [
+    "Gadjah Mada University",
+    "Universitas Gadjah Mada"
+   ],
+   "org": true,
+   "qid": "Q1145992"
+  },
+  {
+   "aliases": [
+    "Gajah Mada University Press",
+    "Universitas Gadjah Mada Press",
+    "Universitas Gajah Mada Press"
+   ],
+   "human": false,
+   "labels": [
+    "UGM Press"
+   ],
+   "org": true,
+   "qid": "Q97224460"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Universitas Gadjah Mada, Fakultas Kedokteran Gigi"
+   ],
+   "org": true,
+   "qid": "Q74539747"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Fakultas Kedokteran Universitas Gadjah Mada",
+    "Universitas Gadjah Mada, Faculty of Medicine"
+   ],
+   "org": true,
+   "qid": "Q74538656"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Universitas Gadjah Mada, Fakultas Teknologi Pertanian"
+   ],
+   "org": true,
+   "qid": "Q74540686"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Universitas Gadjah Mada, Sekolah Pascasarjana, Program Studi Pengkajian Seni Pertunjukan dan Seni Rupa"
+   ],
+   "org": true,
+   "qid": "Q74535450"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Universitas Gadjah Mada, Faculty of Agriculture"
+   ],
+   "org": true,
+   "qid": "Q74553299"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Universitas Gadjah Mada, Fakultas Psikologi"
+   ],
+   "org": true,
+   "qid": "Q74552881"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Universitas Gadjah Mada, Departemen Ilmu Komputer, Elektronika dan Instrumensai"
+   ],
+   "org": true,
+   "qid": "Q74538119"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Universitas Gadjah Mada, Departemen Teknik Sipil dan Lingkungan"
+   ],
+   "org": true,
+   "qid": "Q74548187"
+  },
+  {
+   "aliases": [],
+   "human": false,
+   "labels": [
+    "Universitas Gadjah Mada, Fakultas Kedokteran Hewan"
+   ],
+   "org": true,
+   "qid": "Q74555374"
+  }
+ ],
+ "zulkifli hasan": [
+  {
+   "aliases": [
+    "Dr (hc). Zulkifli Hasan, Se., Mm.",
+    "H. Zulkifli Hasan",
+    "H. Zulkifli Hasan, Se, Mm.",
+    "H.E. Mr. Zulkifli Hasan",
+    "H.E. Zulkifli Hasan",
+    "Zulkifli Hasan",
+    "Zulkifli Hasan Se Mm",
+    "Zulkifli Hasan, SE, MM",
+    "Zulkifli Hasan, Se, Mm",
+    "Zulkifli Hasan, Se., Mm."
+   ],
+   "human": true,
+   "labels": [
+    "Zulkifli Hasan"
+   ],
+   "org": false,
+   "qid": "Q4260406"
+  },
+  {
+   "aliases": [
+    "Zulkifli bin Hasan"
+   ],
+   "human": true,
+   "labels": [
+    "Zulkifli Hasan"
+   ],
+   "org": false,
+   "qid": "Q123759844"
+  }
+ ]
+}
