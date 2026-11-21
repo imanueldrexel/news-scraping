@@ -20,6 +20,8 @@ I122 = "tests/integration/test_sys122_acceptance.py"
 LX = "newscrawler/core/link_extractor.py"
 U123 = "tests/unit/test_sys123_acceptance.py"
 LP = "scripts/experiments/link_pilot.py"
+U142 = "tests/unit/test_sys142_acceptance.py"
+CH = "newscrawler/core/chunker.py"
 KDS = "newscrawler/infrastructure/datasource/dataflow/write/sqlalchemy/sql_alchemy_knowledge_data_source.py"
 
 MUTANTS = {
@@ -77,6 +79,17 @@ MUTANTS = {
         ("AC2 blank verdict skipped", LP,
          '        if not verdict:\n            return _refuse(f"row {r[\'row_id\']}: verdict is blank")',
          "        if not verdict:\n            continue", [U123]),
+    ],
+    "SYS-142": [
+        ("AC1 fix reverted", CH, "        if step < rest < step + step / 2:\n", "        if False:\n", [U142]),
+        ("AC1 split band a quarter step", CH, "if step < rest < step + step / 2:", "if step < rest < step + step / 4:",
+         [U142]),
+        ("AC2 split point a third", CH, "            end = start + (rest + 1) // 2 + overlap_tokens",
+         "            end = start + rest // 3 + overlap_tokens", [U142]),
+        ("AC2 split without overlap", CH, "            end = start + (rest + 1) // 2 + overlap_tokens",
+         "            end = start + (rest + 1) // 2", [U142]),
+        ("AC3 a full window split too", CH, "if step < rest < step + step / 2:", "if step <= rest < step + step / 2:",
+         [U142]),
     ],
 }
 

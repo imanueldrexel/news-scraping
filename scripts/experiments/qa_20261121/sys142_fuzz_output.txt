@@ -1,0 +1,8 @@
+max 80 overlap 20: smallest split window 50, fewest new words 30
+max 450 overlap 50: smallest split window 250, fewest new words 200
+max 100 overlap 10: smallest split window 55, fewest new words 45
+max 10 overlap 3: smallest split window 7, fewest new words 4
+max 5 overlap 1: smallest split window 3, fewest new words 2
+max 3 overlap 1: smallest split window 2, fewest new words 1
+max 60 overlap 30: smallest split window 45, fewest new words 15
+violations: 0 []
