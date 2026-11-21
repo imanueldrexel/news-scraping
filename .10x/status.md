@@ -1,3 +1,7 @@
+## 2026-11-21 (night): entity pages after G2
+- [x] PM + CTO: deep research done (eports/Products built on news entities.md); fragmentation measured (EXPERIMENTS.md 2026-11-21).
+- [x] PM/CTO: phased plan written (decisions/product-manager/entity-pages.md, decisions/cto/entity-pages.md). Proposed, awaiting the owner.
+- [ ] Owner: align on the phases; then PM files the phase-1 tickets and rewrites SYS-133/SYS-135 (/write-ticket).
 ## 2026-11-21 (evening): G2 hand check done -- FAIL
 - [x] Owner: 150 verdicts + 50 recall filled. SDE: `score` -> overall 0.567, supplier_of 0.424, lender_to 0.500 (G2: FAIL); EXPERIMENTS entry 0b29b9d; posted on #300. Claude's second read: 142/150 agree (kappa 0.89).
 - [x] CTO: stop at "clean knowledge base + Terkait"; no SYS-124 (`decisions/cto/entity-links.md`, 2026-11-21 evening). **Owner aligned.**

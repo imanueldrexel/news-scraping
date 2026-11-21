@@ -1,6 +1,11 @@
 # Current Handoff
 
-## From: PM (2026-11-21, evening, G2 decided) -> To: owner, QA, next PM release
+## From: PM + CTO (2026-11-21, night, entity pages) -> To: owner, then PM (/write-ticket)
+**Read first:** `.10x/decisions/product-manager/entity-pages.md`, `.10x/decisions/cto/entity-pages.md`, `reports/Products built on news entities.md`.
+- Owner: align on the phased plan (canonicalise head entities first, then /entitas + group Terkait, then the watchlist + scoped Q&A).
+- PM, once aligned: file the phase-1 tickets (merge rules widened, mononyms per article, resolve-on-write, hand check) and rewrite SYS-133 #310 and SYS-135 #312 in bounded form.
+
+## (History) From: PM (2026-11-21, evening, G2 decided) -> To: owner, QA, next PM release
 **Read first:** the "2026-11-21 (evening): G2 FAIL" section of `.10x/decisions/product-manager/entity-links.md`.
 - Owner aligned: the entity-links programme stops at "clean knowledge base + Terkait". G2 FAIL is recorded on #315.
 - Owner: close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.

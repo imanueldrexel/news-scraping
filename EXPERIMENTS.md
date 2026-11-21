@@ -190,6 +190,21 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-21 — Entity coverage and fragmentation outside listed companies (before widening entity linking to politics/economy)
+- **Question / hypothesis:** after M1 canonicalised listed companies, is the rest of the knowledge base (persons, government bodies, parties) clean enough to build entity pages and co-mention features on directly?
+- **Method:** read-only queries on production (`SET TRANSACTION READ ONLY`): counts per `entities.entity_type`; `entity_mentions` totals and per-article density for November; `entity_aliases` count; name variants via `name ilike` for KPK, Prabowo and Purbaya; top entities by distinct articles since 2026-11-01.
+- **Result:**
+  - 257,233 articles, of which 217,843 are extracted. There are 1,966,465 mentions over 217,255 articles, about 8.8 per article in November.
+  - Entities: 116,368 ORGANIZATION, 94,071 PERSON and 80,057 LOCATION. Only about 9,700 have 20 or more mentions (org 3,953, person 3,019, location 2,724).
+  - There are 1,807 alias rows. `entity_relations` holds only KSEI `shareholder_of` rows (6,863).
+  - **Not canonicalised:**
+    - KPK is at least 8 entities: "Komisi Pemberantasan Korupsi" 2,664, "Komisi Pemberantasan Korupsi (KPK)" 1,013, "KPK" 753, and 5 variants of 2–9 each.
+    - "Prabowo Subianto" has 20,793 mentions, and a separate bare "Prabowo" has 1,614. The bare name is ambiguous with "Listyo Sigit Prabowo" (2,153).
+    - "Purbaya Yudhi Sadewa" has 1,955, plus "Purbaya" 72 and misspellings ("Yudi" 8, "Sadewo" 2).
+  - November's top entities by articles: Jakarta 19,652, Indonesia 12,207, Prabowo Subianto 5,425, Gibran 3,337, Polri 1,738, Bank Indonesia 1,724, BEI 1,385, DPR RI 1,290.
+- **Conclusion / do not repeat:** pages or co-mention counts for persons and government bodies would today split one entity across its variants and undercount it. KPK's largest variant holds about 60% of its mentions. Canonicalising organisations and persons beyond listed companies is a prerequisite for widening entity linking. Location hubs (Jakarta, Indonesia) dominate raw co-mention counts and need hub suppression or exclusion.
+- **Links:** tracker #315; research `reports/Products built on news entities.md`.
+
 ### 2026-11-21 — SYS-123: G2 hand check of pilot 2 -- FAIL, link precision 0.567 (prompt 9ffa27f)
 - **Question / hypothesis:** are the links SYS-122's prompt keeps precise enough to store (G2: overall >= 0.85, supplier_of and lender_to >= 0.80; customer_of folded into supplier_of, owner 2026-11-21)?
 - **Method:** `link_pilot.py sample --pilot reports/link_pilot_2.jsonl` (560 articles, `deepseek-v4-flash`, prompt at 9ffa27f), 150 precision + 50 recall rows; the owner filled every verdict in `tests/fixtures/link_handcheck.xlsx` (guide `reports/link_handcheck_guide.md`), `reports/link_handcheck_xlsx.py import .`, then `link_pilot.py score`. Second rater: Claude judged the same 150 rows from evidence + headline before seeing the owner's column (`compare.py`, inlined method: per-row y/n, agreement and Cohen's kappa).
