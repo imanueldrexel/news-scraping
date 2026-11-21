@@ -1,5 +1,5 @@
 # SRC-64 (#492) -- IDXCHANNEL: idxc-live lists 100 video-player pages per run; 85 are saved as ~500-character articles under category video
-Status: needs-decision (dev)
+Status: in-dev
 Round: 0 / 3
 Red commit: (none yet)
 Contract frozen: 2026-11-21
@@ -25,4 +25,5 @@ Contract frozen: 2026-11-21
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-11-21 owner: option (a) approved, including the recall_general 0.8976 -> 0.8916 drop. Inside this ticket, refresh the gold strata in place (labels unchanged, the 6 `video` rows stay labelled news) and re-measure the sidecar; weights unchanged, every SYS-37 gate must still pass. Start after SRC-42 lands, on its refreshed gold.
 - 2026-11-21 dev: parked before the red commit. AC2's `video` deny for IDXCHANNEL (SOURCE_SOFT_LEAVES["IDXCHANNEL"] = {idxc-live, video}, SOFT_BRANCH_DENY pointing at it) moves 5 frozen gold strata and the sidecar's recall_general 0.8976 -> 0.8916 (gates still pass): all 6 gold `video` rows are labelled news. Same gold/sidecar refresh blocker as SRC-42; owner decides.

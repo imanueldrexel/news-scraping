@@ -56,3 +56,8 @@ Context: QA of 11-21 closed SYS-213 (round 2), SYS-216, SYS-217, SYS-219, SYS-22
 - Trackers, and enhancements with October-style bodies and no ACs: OPS-18, SRC-34, SYS-41, SRC-39, SRC-40, SRC-56, OPS-38, SYS-74, SYS-150, DBT-74, DBT-76, SYS-180, SYS-196, SYS-199, SYS-200. Each is rewritten through /write-ticket only when it is picked.
 
 **QA queue:** 3 (SYS-123, SYS-142, SRC-47), under the cap of 6.
+
+## 2026-11-21 (late): owner decisions
+- All ranked tickets released as `status: ready-for-dev`.
+- SYS-222: `ksei` rows in scope (body rewritten, 5 ACs).
+- SRC-42 and SRC-64: option (a) approved (gold strata refresh + sidecar re-measure, weights unchanged, gates must pass). Both ready-for-dev; SRC-42 goes first because it clears the 4 red unit tests every other ticket is checked against; SRC-64 follows on its refreshed gold.

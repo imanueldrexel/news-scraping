@@ -83,5 +83,5 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
   - SYS-227 #499 (resolve on write)
   - SYS-228 #500 (co-mention table)
   - SYS-133 #310 and SYS-135 #312, rewritten in bounded form (old text in comments)
-- **SYS-222 #494 blocks SYS-225:** merge does not repoint `entity_relations`, and 6,863 KSEI rows exist. Its Out of scope excludes `ksei` rows, so the owner needs to bring them in.
+- **SYS-222 #494 blocks SYS-225:** merge does not repoint `entity_relations`, and 6,863 KSEI rows exist. The owner brought `ksei` rows into its scope (2026-11-21); a KSEI `as_of` collision skips that merge for the owner to decide.
 - The stopped entity-links tickets were closed not planned (owner, 2026-11-21): SYS-113, SYS-124..132, SYS-134, SYS-136, OPS-48, SYS-214, SYS-218. Tracker #315 has been rewritten for entity pages.

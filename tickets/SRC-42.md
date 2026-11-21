@@ -1,5 +1,5 @@
 # SRC-42 (#145) -- SINDONEWS `kalam` and JPNN `ramadan` carry haji operations and mudik logistics (news by the rubric) but are denied as religion/holiday verticals at both branch and category level
-Status: needs-decision (dev)
+Status: in-dev
 Round: 0 / 3
 Red commit: 1bdc785
 Contract frozen: 2026-11-21
@@ -23,4 +23,5 @@ Contract frozen: 2026-11-21
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-11-21 owner: option (a) approved. Inside this ticket, refresh the gold strata in place (`filter_gold.jsonl`, labels unchanged) and re-measure the sidecar `metrics_test` and its sha-keyed caches; probe weights stay unchanged and every SYS-37 gate must still pass. Do SRC-42 first; SRC-64 builds on its refreshed gold.
 - 2026-11-21 dev: fix built (tickets/SRC-42.fix.patch; Verify 35 passed) but parked: lifting `kalam`/`ramadan` moves 4 frozen gold rows soft_category -> mixed_bucket and the probe sidecar's recall_general 0.8976 -> 0.9036 (all gates pass), so test_label_filter_gold stratum + sidecar drift tests fail; fixing them edits filter_gold.jsonl / the probe artifact (Out of scope: retraining). Owner decides. AC2 tests pass at HEAD (regression guards).

@@ -1,6 +1,11 @@
 # Current Handoff
 
-## From: PM (2026-11-21, late, ready-to-dev ranking) -> To: SDE, owner
+## From: PM (2026-11-21, late, owner decisions) -> To: SDE
+- **SYS-222 #494:** the owner brought `source='ksei'` rows into scope. The body has been rewritten (5 ACs: both sources repointed; news duplicates collapsed; a KSEI `as_of` collision skips that merge with `ksei collision`; undo; extract_links refusal). The old text is kept as a comment. Still before SYS-225.
+- **SRC-42 #145 and SRC-64 #492:** the owner approved option (a) for both: a gold strata refresh in place plus a sidecar re-measure inside each ticket. Weights stay unchanged and the SYS-37 gates must still pass. Both are `status: ready-for-dev`; the ledgers are `in-dev`. Do SRC-42 first (its patch is at `tickets/SRC-42.fix.patch`), which clears the 4 red tests in tests/unit; SRC-64 follows on the refreshed gold.
+- SDE order: SRC-42, SYS-224, SYS-223, SYS-222, SYS-225, SYS-135, SYS-227, SYS-226 (conditional), SYS-228, SYS-133, SRC-64, OPS-52.
+
+## (History) From: PM (2026-11-21, late, ready-to-dev ranking) -> To: SDE, owner
 **Read first:** the "2026-11-21 (late): ready-to-dev ranking" section of `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
 - SDE order: SYS-224 #496, SYS-223 #495, SYS-222 #494, SYS-225 #497, SYS-135 #312 (during the owner's hand check), SYS-227 #499, SYS-226 #498 (only if the tie queue is over 200 pairs), SYS-228 #500, SYS-133 #310, OPS-52 #493.
 - All 10 are labelled `status: ready-for-dev` (owner, 2026-11-21). Dependencies still set the order: SYS-225 waits on SYS-222 and the owner hand check; SYS-227/228/133 follow the apply. SYS-222 waits on the owner's KSEI scope decision before dev starts it.
