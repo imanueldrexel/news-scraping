@@ -1,8 +1,13 @@
+## 2026-11-21 (evening): G2 hand check done -- FAIL
+- [x] Owner: 150 verdicts + 50 recall filled. SDE: `score` -> overall 0.567, supplier_of 0.424, lender_to 0.500 (G2: FAIL); EXPERIMENTS entry 0b29b9d; posted on #300. Claude's second read: 142/150 agree (kappa 0.89).
+- [x] CTO: recommend stop at "clean knowledge base + Terkait"; no SYS-124 (`decisions/cto/entity-links.md`, 2026-11-21 evening). Proposed, awaiting owner.
+- [ ] Owner: record G2 on #315; close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.
+- [ ] QA: SYS-123 re-checks AC1, AC2 (changed) and AC4.
 ## 2026-11-21 (QA round + PM on the holds)
 - [x] QA: SYS-122, SYS-210, SYS-211 PASS (closed). SRC-47, SYS-123, SYS-142 HELD (no round consumed).
 - [x] Owner: SYS-123 pilot 2 approved (`run --per-group 80`, ~$0.13); owner fills all 150 verdicts personally.
-- [ ] SDE: run SYS-123 pilot 2 off-peak, then `sample --pilot reports/link_pilot_2.jsonl`.
-- [ ] Owner: fill `tests/fixtures/link_handcheck.csv` (150 `verdict`, 50 `missed`); then `score`, EXPERIMENTS entry, G2 on #315.
+- [x] SDE: run SYS-123 pilot 2 off-peak, then `sample --pilot reports/link_pilot_2.jsonl`.
+- [x] Owner: fill the hand check (150 `verdict`, 50 `missed`); then `score`, EXPERIMENTS entry. G2 on #315 still open.
 - [ ] QA: SYS-142 AC4 after the 07:00 crawl finishes; SRC-47 AC3 on the first run that lists a soft-host URL.
 ## 2026-11-21 (later): PM, which tickets to release
 - [x] QA 11-21: SYS-213/216/217/219/220/221 closed; the ready-for-qa queue is empty.

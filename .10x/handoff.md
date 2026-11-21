@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: PM (2026-11-21, after the QA round) -> To: SDE, owner, QA
+## From: CTO (2026-11-21, evening, G2) -> To: owner, then PM, QA
+**Read first:** the "2026-11-21 (evening): G2 verdict" section of `.10x/decisions/cto/entity-links.md`, and the G2 entry in EXPERIMENTS.md.
+- Owner: G2 is FAIL (0.567 overall; supplier_of 0.424; lender_to 0.500; two raters, kappa 0.89). CTO recommends stopping at "clean knowledge base + Terkait": no SYS-124 pass, no second_order / rising_attention. If aligned, record G2 on #315 and close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.
+- PM: if the owner aligns, mark M2-M4 stopped in `decisions/product-manager/entity-links.md` and re-rank the backlog without the programme's tail.
+- QA: SYS-123 #300 is ready-for-qa: re-check AC1/AC2 (changed by the owner) and AC4 (a measured FAIL with the entry and the #315 record meets it).
+- Nothing is scheduled that writes links (`extract_links` has no task; verified 2026-11-21), so nothing needs switching off.
+
+## (History) From: PM (2026-11-21, after the QA round) -> To: SDE, owner, QA
 **Read first:** the "2026-11-21 (QA round)" section of `.10x/decisions/product-manager/entity-links.md`, and the last section of `backlog-priorities-2026-11-21.md`.
 - SDE: SYS-123 #300 pilot 2 is owner-approved: `venv\Scripts\python.exe scripts/experiments/link_pilot.py run --per-group 80 --out reports/link_pilot_2.jsonl` (off-peak), then `sample --pilot reports/link_pilot_2.jsonl`. Post the run's lines and the per-type counts on #300. If a gated type is still under 20, stop and return to PM (no third pilot by default).
 - Owner: fill all 150 `verdict` (y/n) and 50 `missed` rows in `tests/fixtures/link_handcheck.csv`; then SDE runs `score` and writes the EXPERIMENTS entry; owner records G2 on #315.
