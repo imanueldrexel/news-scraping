@@ -19,7 +19,7 @@ class TestIsSoftBranch:
         "musik", "film", "filmon", "idxtainment", "ecotainment", "entertainment_life_style",
         "lifestyle", "gaya-hidup", "fashion", "beauty", "women", "woman", "mom", "cewekbanget",
         "kuliner", "resep", "food", "food-travel", "travel", "wisata",
-        "religi", "ramadan", "kalam", "games", "games-news", "quiz", "zodiak", "fiction",
+        "religi", "games", "games-news", "quiz", "zodiak", "fiction",
         "fotostop_news", "konsultasigadget", "gadget", "bobo", "intisari", "gridoto", "motorplus",
         "donwori", "advetorial", "siaran-pers", "vstory", "blog", "english", "english_edition",
         # SYS-49 (#147): opinion / analysis / editorial sections.

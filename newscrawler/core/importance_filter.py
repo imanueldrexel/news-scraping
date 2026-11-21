@@ -54,7 +54,7 @@ logger.setLevel(logging.INFO)
 OFFTOPIC_CATEGORIES_EXACT = {
     "hiburan", "fashion", "lifestyle", "olahraga", "bola", "sport", "sports",
     "kuliner", "sajian", "travel", "wisata", "destinasi", "piknik",
-    "religi", "kalam", "ramadan", "forum-mahasiswa",
+    "religi", "forum-mahasiswa",
     "entertainment", "gaya-hidup", "idxtainment", "ecotainment",
     "entertainment_life_style", "travelista", "sepak-bola", "sepakbola", "jelita",
     # SYS-34: IDNTIMES's vocabulary (poems, K-drama recaps, OOTD, kuliner).
@@ -274,6 +274,13 @@ SOURCE_SOFT_LEAVES = {
     # decides. `inews-tv/religi` is already denied by the substring rule.
     "INEWS": frozenset({
         "inews-tv/talkshow",
+        # SRC-42 (#145): 6 navigation rows; `ramadan` left the fleet list
+        "ramadan",
+    }),
+    # SRC-42 (#145): 500 stored rows of niat tarawih, doa buka puasa and jadwal
+    # imsak. JPNN's `ramadan` is mudik logistics and stays with the probe.
+    "MEDIAINDONESIA": frozenset({
+        "ramadan",
     }),
     # SRC-62 (#333): investor.id's money-lab is a personal-finance guides column, the section of each
     # post-sitemap link (INVESTORID has one branch, so this is a category-level deny, settled before

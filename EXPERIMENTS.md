@@ -191,6 +191,16 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-21 — SRC-42: refresh the gold strata and re-measure the probe sidecar after lifting `kalam`/`ramadan` (owner option (a))
+- **Question / hypothesis:** lifting `kalam`/`ramadan` from the global deny lists changes the live rule on the frozen gold set. Do the committed probe weights, re-measured under the new rule, still pass every SYS-37 gate, and which strata move?
+- **Method:** one throwaway pass, labels and `importance_probe.npz` untouched:
+  - every `filter_gold_sample.jsonl` row's stratum recomputed by `label_filter_gold.assign_stratum` (after a no-op round-trip check that `write_jsonl` reproduces the file byte for byte); `filter_gold.jsonl` takes each row's stratum from the sample by `sitemap_id` (its rows carry no `crawl_status`);
+  - `probe_test_embeddings.npz` re-keyed to the new gold sha256 with `X` asserted identical to HEAD and `texts_sha256` re-checked (headlines and bodies unchanged), saved with `np.savez_compressed` like the original;
+  - sidecar `metrics_test`, `metrics_test_per_stratum`, `gates_met_exactly` and `gold_sha256` recomputed the way `TestCommittedProbeGatesRecomputed` does: `trainer.gate_metrics` over the committed matrix with the committed weights, `topic_macro_f1` by `trainer.macro_f1`; `confusion_test` asserted unchanged.
+- **Result:** 4 rows moved `soft_category` → `mixed_bucket` (SINDONEWS `kalam` 8415, 8484; JPNN `ramadan` 13686, 13768 (test)); all four are labelled `is_news = False`. Test split: recall_general 0.8976 → 0.9036, recall_all 0.876 → 0.878, precision_all 0.93991 → 0.94004; recall_finance (0.9405), precision_mixed, precision_allow, topic_accuracy and the uncertain band are unchanged. Every gate passes within the owner's tolerance, and `gates_met_exactly` stays false (recall_finance 0.941 < 0.95, as before). gold sha d821b970a09e → b4ccb783091a. No `backups/sys37_topic_backfill_*.json` records the old sha.
+- **Conclusion / do not repeat:** a deny-list change that moves gold rows needs only this in-place re-measure, not a retrain; the weights did not change. `tests/unit` then passes (4615).
+- **Links:** SRC-42 (#145), SRC-64 (#492) builds on this gold.
+
 ### 2026-11-21 — How concentrated are person/org mentions? (sizing the first canonicalisation batch)
 - **Question / hypothesis:** the owner's reviewer suggested merging only the top 300–500 entities first, on the claim that mentions concentrate in a few names. What share of person and organisation mentions do the top N hold, and which entities are hubs for a co-mention rail?
 - **Method:** read-only queries on production (`SET TRANSACTION READ ONLY`, scratchpad `ro.py`):

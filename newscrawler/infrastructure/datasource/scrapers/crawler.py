@@ -174,12 +174,11 @@ SOFT_BRANCH_WORDS = (
     "women", "woman", "mom", "momandkids", "cewekbanget", "nakita", "nova",
     # food / travel
     "kuliner", "sajian", "resep", "food", "travel", "wisata", "destinasi", "piknik", "travelista",
-    # religion guides (doa, tausiyah, daily reflections). NOTE (SRC-35): the
-    # SINDONEWS `kalam` and JPNN `ramadan` samples were haji operations and
-    # mudik logistics -- news by the rubric, denied by the SYS-31 category
-    # list today, so dropping the branch changes nothing observable. Recorded
-    # on the ticket for SYS-37's probe to revisit; do not "fix" it here.
-    "religi", "ramadan", "kalam",
+    # religion guides (doa, tausiyah, daily reflections). SRC-42: `kalam` and
+    # `ramadan` are not here -- SINDONEWS `kalam` and JPNN `ramadan` are haji
+    # operations and mudik logistics, so the probe decides; `ramadan` is denied
+    # only where it is soft, through SOURCE_SOFT_LEAVES.
+    "religi",
     # games / quizzes / horoscopes / fiction / photo and gadget gear
     "games", "game", "quiz", "horoskop", "zodiak", "fiction", "puisi", "gridgames",
     "fotostop", "konsultasifotografi", "konsultasigadget", "gadget",
