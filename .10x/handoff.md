@@ -1,6 +1,21 @@
 # Current Handoff
 
-## From: PM + CTO (2026-11-21, night, entity pages) -> To: owner, then PM (/write-ticket)
+## From: PM (2026-11-21, late, entity pages revised) -> To: owner, then PM (/write-ticket), then SDE
+**Read first:** `.10x/decisions/product-manager/entity-pages.md` (the "Pre-registered bars" section is frozen), and EXPERIMENTS.md 2026-11-21 "How concentrated are person/org mentions?".
+- **Owner aligned:** build C done properly. Batch 1 is the top 500 persons and organisations, keyed by registries and Wikidata before any LLM. The bars are pre-registered. Tokoh terpegah stays out.
+- **PM, on the owner's go:** file the tickets via /write-ticket:
+  1. Wikidata QID lookup for the top 500 (cache, auto-accept rule, tie queue);
+  2. merge batch 1 through SYS-117's tool, widened to all types, with single-word names resolved per article;
+  3. LLM tie-break on the queue (200-pair pilot ≥ 0.95, else owner review);
+  4. resolve-on-write (extends SYS-119);
+  5. nightly co-mention table under the frozen rule;
+  6. SYS-133 #310 rewritten as `/entitas`;
+  7. SYS-135 #312 rewritten as group-only Terkait.
+
+  Hand checks are `owner` ACs.
+- **SDE order:** 1 → 2 → 3 → owner hand check → 4 → 5 → 6 → 7.
+
+## (History) From: PM + CTO (2026-11-21, night, entity pages) -> To: owner, then PM (/write-ticket)
 **Read first:** `.10x/decisions/product-manager/entity-pages.md`, `.10x/decisions/cto/entity-pages.md`, `reports/Products built on news entities.md`.
 - Owner: align on the phased plan (canonicalise head entities first, then /entitas + group Terkait, then the watchlist + scoped Q&A).
 - PM, once aligned: file the phase-1 tickets (merge rules widened, mononyms per article, resolve-on-write, hand check) and rewrite SYS-133 #310 and SYS-135 #312 in bounded form.

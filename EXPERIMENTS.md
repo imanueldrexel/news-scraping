@@ -186,9 +186,41 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **A word-list or place-rule fix needs an inverse probe as well as held-out synonyms (2026-11-06 QA):** run true sentences that now contain the new word or shape. That found 3 of the 4 regressions of the 11-05/06 fixes ("tertekan tajam" read as a cause, "Kemarin harganya berapa?" read as a new subject, "dari <name> hingga Lebaran" read as a place). -> 2026-11-06 QA audit entry
 - **"Is this word a name / a word of the movement?" is answered by the archive, not a list (2026-11-07, ADR-032):** mid-sentence casing separates names from common words (kemarin 1469 lower / 7 capitalised, Sritex 0/10), and the words after a movement verb vs after a cause marker separate "tajam / sepanjang" from "aksi / sentimen". Rebuild with `scripts/build_word_classes.py`; do not hand-edit the two files. Count acronyms as capitalised or lowercase noise makes "ihsg" common. -> 2026-11-07 entry. **Amended 2026-11-10:** casing does NOT tell a common noun ("gula", "timah") from a time word or particle. The follow-up openers are a closed class (`followup._SHARED_OPENERS`); `common_words.txt` decides only the -kah form. The movement builder must skip headings with no stop, "terjun", and possessed -nya nouns. -> 2026-11-10 entry
 - **Entity links from SYS-122's prompt (9ffa27f) are 57% precise by hand check (2026-11-21, SYS-123 G2 FAIL):** lender_to 0.50 and subsidiary_of 0.46 are mostly direction reversals, and jv_partner (0.29) is used for any partnership. Do not run SYS-124 or store links from this prompt. A changed prompt needs a new ticket and a re-run of `link_pilot.py`. -> 2026-11-21 G2 hand-check entry
+- **Person/org mentions are long-tailed; size entity canonicalisation by page completeness, not mention share (2026-11-21):** the top 500 raw entities hold 0.328 of 1.18M person+org mentions. Hubs for a co-mention rail are locations: only Jakarta, Indonesia, Amerika Serikat and Jawa Barat (plus Prabowo) appear in ≥ 5% of articles. -> 2026-11-21 concentration entry
 - **SumoPod's deepseek-v4-flash ignores `thinking: disabled` since 2026-11; send `reasoning_effort="none"` (2026-11-10, SYS-202):** without it every call spends `max_tokens` on reasoning and answers `''` (HTTP 200, `finish_reason=length`). "minimal" still reasons fully; "low", `enable_thinking`, `chat_template_kwargs` and `reasoning.enabled` still reason 35-39 tokens. -> 2026-11-10 SYS-202 entry
 
 ## Log
+
+### 2026-11-21 — How concentrated are person/org mentions? (sizing the first canonicalisation batch)
+- **Question / hypothesis:** the owner's reviewer suggested merging only the top 300–500 entities first, on the claim that mentions concentrate in a few names. What share of person and organisation mentions do the top N hold, and which entities are hubs for a co-mention rail?
+- **Method:** read-only queries on production (`SET TRANSACTION READ ONLY`, scratchpad `ro.py`):
+  - mentions per `entity_id` from `entity_mentions`, ranked within each `entity_type`, with the cumulative share at ranks 100/300/500/1000/2000/3000;
+  - a crude variant probe: for the top 300 person+org entities whose name has 5 or more characters, the same-type entities whose `normalized_name` contains that name as whole words;
+  - distinct articles per entity, for entities in more than 4,000 articles.
+- **Result:**
+  - **Share of mentions held by the top N entities, ranked by raw entity_id:**
+
+    | Type | Mentions | Top 100 | Top 300 | Top 500 | Top 1000 | Top 3000 |
+    |---|---|---|---|---|---|---|
+    | ORGANIZATION | 692,044 | 0.234 | 0.350 | 0.409 | 0.490 | 0.618 |
+    | PERSON | 489,866 | 0.235 | 0.330 | 0.378 | 0.451 | 0.578 |
+    | LOCATION | 784,555 | 0.478 | 0.602 | 0.653 | 0.713 | 0.793 |
+
+  - **Persons and organisations combined (1,181,910 mentions):**
+    - The top 300 hold 0.276 and the top 500 hold 0.328. The top 1000 hold 0.400 and the top 2000 hold 0.477.
+    - Mentions at the cut-off rank: rank 300 has 379, rank 500 has 242, rank 1000 has 126 and rank 2000 has 67.
+  - **Crude variant probe:**
+    - 222 of the top 300 have at least one same-type entity whose name contains theirs. That is 9,157 such entities holding 121,983 mentions, against the head's 311,709.
+    - This is an upper bound. Containment also catches distinct entities ("Komisi III DPR" contains "DPR").
+    - Variant pairs at the very top include "DPR RI" 5,602 / "DPR" 3,060 and "Amerika Serikat" / "United States".
+  - **Entities in the most articles (share of 217,255):**
+    - Jakarta 0.390 (largely the dateline), Indonesia 0.214, Prabowo Subianto 0.096, Amerika Serikat 0.059, Jawa Barat 0.050.
+    - Every other entity is at 0.037 or below.
+- **Conclusion / do not repeat:**
+  - Person and organisation mentions are long-tailed. The top 500 hold about a third of raw mentions, not most of them. Their variants could add up to roughly 0.39× the head's own mentions (upper bound).
+  - Starting small is still right. The top 500 (each with ≥ 242 mentions) are the names that get looked up, and the tail below about 67 mentions is rarely looked up. Measure batch 1 by **page completeness**: the share of a looked-up entity's mentions that reach its canonical id, on a sample. "Share of all mentions" is not the measure.
+  - Hubs are locations. Only 5 entities appear in ≥ 5% of articles: 4 locations and Prabowo, who is meaningful co-mention signal and must not be excluded. NPMI handles popular persons and organisations.
+- **Links:** tracker #315; `.10x/decisions/product-manager/entity-pages.md` (revision 2026-11-21 late).
 
 ### 2026-11-21 — Entity coverage and fragmentation outside listed companies (before widening entity linking to politics/economy)
 - **Question / hypothesis:** after M1 canonicalised listed companies, is the rest of the knowledge base (persons, government bodies, parties) clean enough to build entity pages and co-mention features on directly?

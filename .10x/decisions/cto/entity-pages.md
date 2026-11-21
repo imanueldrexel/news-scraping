@@ -15,7 +15,8 @@ Build C, but **canonicalisation comes first**. Pages, co-mentions, the watchlist
 | Keep it clean | Resolve on write: the extractor's normaliser looks names up in the widened alias table (extends SYS-119 beyond listed companies) | Without it the nightly extraction re-creates variants, and the merge rots. |
 | Co-mentions | A nightly precomputed table (pair, n_articles, n_outlets, NPMI, last_seen), built by SQL from `entity_mentions` with hubs excluded. Pages read it; nothing is computed per request. | 2M mentions; the web app must stay light (one uvicorn worker) |
 | Page | FastAPI + Jinja + htmx, as in Tanya Berita. Postgres reads only; no FAISS load for the page itself. Strings in `core/web_copy.py`. | Same stack and rules (no `| safe`) |
-| Wikidata | Not now. Gated (thin Indonesian labels, disambiguation needed). | Registry-sourced and safe in principle, but not needed for v1 |
+| Wikidata | **Revised 2026-11-21 late (owner's reviewer): used as a merge key only.** A QID for top-500 persons and government bodies, auto-accepted only on one exact multi-word match of the right kind (P31 human or organisation). Responses are cached in a file so a run reproduces. Multi-word aliases feed `entity_aliases`; single-word ones never do. Facts beyond the identifier stay gated. | Registry-first beats LLM judgement for merges. Wikidata is free and needs no key. The cache keeps the pipeline offline after the one lookup. |
+| Batch size | **Revised 2026-11-21 late:** batch 1 is the top 500 persons and organisations (≥ 242 mentions each, 0.328 of raw person+org mentions). Batch 2 (ranks 501–2000) runs only after batch 1's hand check. | Measured long tail (EXPERIMENTS.md 2026-11-21 concentration). A smaller batch gives an earlier hand check and a smaller blast radius. |
 
 ## Money and load
 - LLM: $0 for pages, co-mentions, the watchlist and scoped Q&A. Canonicalisation costs a single-digit dollar amount one-off (estimate, confirmed by the pilot). Extraction keeps priority on the SumoPod balance.
@@ -34,4 +35,5 @@ Build C, but **canonicalisation comes first**. Pages, co-mentions, the watchlist
 - Merges: reversible through SYS-117's undo, but expensive to find once bad merges spread into the pages. That is why a hand check comes before any apply.
 
 ## Status
-Proposed 2026-11-21, together with PM; awaiting the owner.
+- Proposed 2026-11-21, together with PM.
+- 2026-11-21 late: the owner aligned on C done properly. The bars are pre-registered in `../product-manager/entity-pages.md`, with the hub rule fixed as a LOCATION in ≥ 5% of articles.

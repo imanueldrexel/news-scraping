@@ -1,54 +1,80 @@
 # Entity pages: product decisions (PM, 2026-11-21)
 
-Follows the stop of entity-links at G2 (`entity-links.md`, 2026-11-21 evening). Research: `reports/Products built on news entities.md` (deep research, 4 threads, notes in `research_notes/Products built on news entities/`). Measured state: EXPERIMENTS.md 2026-11-21 "Entity coverage and fragmentation outside listed companies". CTO: `../cto/entity-pages.md`.
+This follows the stop of entity-links at G2 (`entity-links.md`, 2026-11-21 evening).
+- Research: `reports/Products built on news entities.md`.
+- Measured state, EXPERIMENTS.md 2026-11-21: "Entity coverage and fragmentation outside listed companies" and "How concentrated are person/org mentions?".
+- CTO: `../cto/entity-pages.md`.
 
 ## Problem
-The owner reads Indonesian hard news (politics, economy, law, regional) every day and wants to follow **people, institutions and companies across all ~30 portals**. Today the archive can't answer "what has the news said about X lately, and who keeps appearing with X". The knowledge base has the mentions, but outside listed companies one entity is split into many: KPK is 8 entities, a bare "Prabowo" sits apart from "Prabowo Subianto" and is ambiguous with "Listyo Sigit Prabowo", and only 1,807 aliases exist across 290,000 entities.
+The owner reads Indonesian hard news (politics, economy, law, regional) every day. They want to follow **people, institutions and companies across all ~30 portals**. Today the archive can't answer "what has the news said about X lately, and who keeps appearing with X". The knowledge base has the mentions, but outside listed companies one entity is split into many:
+- KPK is 8 entities.
+- "DPR RI" (5,602) and "DPR" (3,060) are separate.
+- A bare "Prabowo" is ambiguous with "Listyo Sigit Prabowo".
+- Only 1,807 aliases exist across 290,000 entities.
 
 ## Who uses it
-The owner, alone (the same user as the newsletter and Tanya Berita). There are no accounts and no public release. A public "tokoh terpegah" ranking would be a separate decision.
+The owner, alone: the same user as the newsletter and Tanya Berita. There are no accounts and no public release.
 
-## Evidence (research)
-- 15 of 18 shipped entity-news patterns need only mentions and co-mentions. Typed facts in shipped products come from registries or humans, never from news-extracted relations.
-- No Indonesian portal or vendor offers a cross-portal page per person or company with a timeline and co-mentioned entities. Portals have single-outlet tag lists. Vendors sell PR dashboards (from Rp1.5M a month in 2021).
-- Individuals use per-entity pages and filters, not global graph views.
-- Off-the-shelf Indonesian entity linkers reach F1 0.42-0.58 (IndEL), so the fix is a curated alias table for the head entities.
+## Decision (owner, 2026-11-21 late)
+- **Build C, done properly:** canonicalise first, then `/entitas` plus group-only Terkait.
+- The owner's reviewer gave four points, all accepted:
+  1. start smaller than 9,700;
+  2. registries before LLM judgement, with every merge logged and reversible;
+  3. pre-register the co-mention rail's noise bar;
+  4. keep "tokoh terpegah" as a separate decision.
 
-## Scope (recommended, phased; awaiting the owner)
-| Phase | Build | P | Effort | LLM |
-|---|---|---|---|---|
-| 1 | **Head canonicalisation**: merge the variants of the ~9,700 entities with >= 20 mentions (persons and organisations first), resolve bare mononyms per article (only when the same article names the full name), and add role words (Menkeu, Kapolri) as aliases only where the role holder is unambiguous for a dated range, else leave them. **Resolve on write**, so the nightly extraction stops making new variants. | P0 | 1.5-2 weeks | deterministic rules first; LLM only on an ambiguous queue, piloted on 200 pairs, hard cap |
-| 2 | **`/entitas` page (C)**: search, a weekly mention sparkline, headlines filtered by aboutness (title or first two paragraphs), KSEI holders, group and sector for listed companies, and a co-mention rail ("muncul bersama di N artikel": >= 3 articles, >= 2 outlets, NPMI-ranked, hubs excluded, each with links) | P1 | 4-6 days | $0 |
-| 2 | **Group-only Terkait line** (SYS-135 rewritten): for a top story on a KSEI-group company, other group members in this week's news | P1 | ~2 days | $0 |
-| 3 | **Watchlist block** in the 5-minute edition: stories per watched entity, "new names this week", and spikes against an 8-week baseline | P2 | 2-3 days | $0 |
-| 3 | **Entity-scoped Tanya Berita**: when the question names an entity, restrict retrieval to its articles, falling back when the set is small | P2 | 2-3 days | $0 |
+## Evidence
+- 15 of 18 shipped entity-news patterns need only mentions and co-mentions. No Indonesian product offers cross-portal entity pages. Individuals use pages and filters, not graphs. Indonesian off-the-shelf linkers reach F1 0.42–0.58.
+- **Concentration (measured 2026-11-21):** person and organisation mentions are long-tailed. The top 500 raw entities hold 0.328 of 1.18M mentions, and the top 2000 hold 0.477. Rank 500 has 242 mentions and rank 2000 has 67. So batch 1 is the top 500. They are the names that get looked up, but they are not "most of the mentions". Batch 1 is judged by **page completeness**, not by share of all mentions.
+- **Hubs are locations:** only Jakarta (0.39 of articles), Indonesia (0.21), Amerika Serikat (0.059) and Jawa Barat (0.050) appear in ≥ 5% of articles, plus Prabowo (0.096). Prabowo is signal, not noise.
 
-## Success criteria
-- **Phase 1:**
-  - Alias-merge precision >= 0.95 on a 100-merge hand check weighted by mentions.
+## Scope
+| Phase | Build | P | Effort |
+|---|---|---|---|
+| 1a | **Registry keys for the top 500 persons and organisations** (ranked by mentions, each with ≥ 242). Organisations: ticker (`listed_companies`, already canonical) or KSEI holder record. Government bodies, parties and well-known people: a **Wikidata QID**. Auto-accept a QID only when exactly one candidate of the right kind (human, or organisation) has a label or a multi-word alias equal to the name. Every other candidate goes to the tie queue. Wikidata responses are cached in a file, so the run reproduces. | P0 | 2–3 days |
+| 1b | **Merge batch 1.** Candidates come from shared keys (same QID or ticker) and from deterministic rules: "Name (ACR)" ↔ "ACR" ↔ "Name", honorific strip, the "RI" suffix, edit distance ≤ 1 on long names. Only the tie queue goes to the LLM (a 200-pair pilot must reach ≥ 0.95, or the queue goes to the owner). Merges go through SYS-117's tool: dry run, `entity_merges` log, exact undo, pg_dump first. **Single-word names are never merged globally.** A bare "Prabowo" maps to a full name only inside an article that names exactly one matching full name. | P0 | 3–4 days |
+| 1c | **Resolve on write:** extraction looks names up in the widened alias table, extending SYS-119 beyond listed companies, so new variants stop appearing nightly. | P0 | 1–2 days |
+| 1d | Batch 2 (ranks 501–2000, ≥ 67 mentions), **only if batch 1 passes its hand check.** | P2 | 2–3 days |
+| 2 | **`/entitas` page (C):** search, a weekly mention chart, headlines where the entity is in the title or first two paragraphs, and the co-mention rail ("muncul bersama di N artikel", with links). For listed companies it also shows KSEI holders, group and sector. Pages exist for persons and organisations only. Locations appear on the rail, but hubs are excluded. | P1 | 4–6 days |
+| 2 | **Group-only Terkait line** (SYS-135 rewritten): for a top story about a KSEI-group company, list the other group members in this week's news. | P1 | ~2 days |
+| 3 | Watchlist block in the 5-minute edition; entity-scoped Tanya Berita. | P2 | 2–3 days each |
+
+LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its 200-pair pilot). Wikidata is free.
+
+## Pre-registered bars (fixed 2026-11-21, before any result; a change needs the owner and a new ticket)
+- **Merges (phase 1):**
+  - Merge precision ≥ 0.95 on a 100-merge hand check, sampled weighted by mentions. This is the gate, because a wrong merge is worse than a missed one.
+  - 0 Prabowo / Listyo Sigit Prabowo cross-merges on a 50-article spot check.
   - KPK becomes 1 entity.
-  - 0 Prabowo/Listyo cross-merges on a 50-article spot check.
-  - The share of head-entity mentions on canonical ids is reported before and after.
-  - New variants created per night after resolve-on-write are reported, and the target is near 0 for head entities.
-- **Phase 2:**
-  - Co-mention rail: precision@10 on 25 stratified anchors (250 judgements), with hub or noise at most 20%. If it is worse, the rail shrinks to "same story" links.
-  - Terkait: >= 0.9 on 50 hand-checked lines.
-  - The owner opens at least one entity page a week outside the newsletter (server log).
-- **Phase 3:**
-  - The owner reads the watchlist block on >= 4 of 7 days.
-  - Spikes rated useful >= 50%.
-  - Entity-scoped Q&A: recall@5 with vs without the filter on 30 labelled questions.
-- **Kill rule:** a feature unused for 4 weeks is removed.
+- **Page completeness (phase 1, reported, gate ≥ 0.85):**
+  - Sample 30 entities from the top 500 with seed 20261121.
+  - For each, find its variants by name search. Completeness is the canonical id's mentions divided by the canonical id's plus the variants' mentions.
+  - The before/after numbers go in EXPERIMENTS.md.
+- **Co-mention rail (phase 2):**
+  - **Window:** the last 90 days.
+  - **Floors:** a pair needs ≥ 3 shared articles and ≥ 2 outlets.
+  - **Ranking:** NPMI.
+  - **Hub rule:** a LOCATION in ≥ 5% of all articles, recomputed nightly, is excluded. A person or organisation is never excluded for frequency.
+  - **Test set:** 25 anchors drawn with seed 20261121 before the rail is built: 10 persons, 10 organisations and 5 listed companies, stratified by mention band. The rail's top 10 for each makes 250 judgements, each "meaningful" or "hub/noise".
+  - **PASS:** hub/noise ≤ 20%, i.e. at most 50 of 250.
+  - **FAIL:** the rail ships as "same story" links. Do not re-tune the floors and re-judge the same anchors. A re-test needs new anchors and a new ticket.
+- **Terkait:** ≥ 0.9 correct on 50 hand-checked lines.
+- **Use:** the owner opens at least one entity page a week outside the newsletter, measured from the server log. **Kill rule:** a feature unused for 4 weeks is removed.
 
 ## Not building
-Typed relations from news (G2), graph visualisations, GraphRAG or LightRAG re-indexing, personalisation or recommendation, accounts, and public release. These are gated (each needs its own hand check first): a quote tracker (">= 0.9 attribution on 50 quotes"), Wikidata enrichment of the top few hundred persons, and a public weekly ranking.
+- Typed relations from news (G2).
+- Graph visualisations, GraphRAG, accounts, public release.
+- Location pages in v1.
+- **"Tokoh terpegah" weekly ranking:** a separate decision, not part of this plan. It turns a personal tool into a publication, which carries reputational risk (a wrong count about a named person is published) as well as product risk.
+- Gated behind their own hand checks: a quote tracker, and Wikidata facts beyond the identifier (offices, parties). In this plan Wikidata is used only as a merge key and alias source.
 
 ## Risks
-- **A wrong merge persists and poisons every page.** Exact rules first, then a dry run, the owner's review of the top merges, pg_dump, and SYS-117's exact undo.
-- **Mononyms:** "Prabowo" means two people. It is resolved per article and never by a global merge.
-- **Hubs** (Jakarta in about half of the articles) drown the co-mention rail: hub exclusion, NPMI and outlet floors.
-- **Without resolve-on-write,** the merge rots nightly.
-- **Owner reading time** for the hand checks: about 1 h for phase 1 and about 1 h for phase 2.
+- **A wrong merge persists:** registry keys first, single-word names never global, dry run, owner review of the top merges, pg_dump, and exact undo.
+- **Wikidata picks the wrong person:** auto-accept only one exact multi-word match of the right kind; everything else goes to the tie queue. Single-word Wikidata aliases are never used as global aliases.
+- **Without resolve-on-write,** merges rot nightly.
+- **Owner reading time:** about 1 h for phase 1 (100 merges, 50 articles, 30 entities) and about 1 h for phase 2 (250 judgements, 50 lines).
 
 ## Status
-Proposed 2026-11-21, awaiting the owner's alignment. Tickets are not filed yet (they go through `/write-ticket` once aligned). SYS-133 #310 (`/entitas`) and SYS-135 #312 (Terkait) get rewritten in bounded form, and new tickets are filed for phase 1.
+- 2026-11-21 late: owner aligned on C done properly, with the four review points.
+- Tickets have not been filed yet. The proposed set goes to the owner first (see handoff).
+- SYS-133 #310 (`/entitas`) and SYS-135 #312 (Terkait) get rewritten in bounded form.
