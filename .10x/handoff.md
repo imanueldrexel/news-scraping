@@ -3,7 +3,7 @@
 ## From: PM (2026-11-21, late, ready-to-dev ranking) -> To: SDE, owner
 **Read first:** the "2026-11-21 (late): ready-to-dev ranking" section of `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
 - SDE order: SYS-224 #496, SYS-223 #495, SYS-222 #494, SYS-225 #497, SYS-135 #312 (during the owner's hand check), SYS-227 #499, SYS-226 #498 (only if the tie queue is over 200 pairs), SYS-228 #500, SYS-133 #310, OPS-52 #493.
-- Labelled `status: ready-for-dev` now: SYS-224, SYS-223, SYS-135, OPS-52.
+- All 10 are labelled `status: ready-for-dev` (owner, 2026-11-21). Dependencies still set the order: SYS-225 waits on SYS-222 and the owner hand check; SYS-227/228/133 follow the apply. SYS-222 waits on the owner's KSEI scope decision before dev starts it.
 - Owner: (1) bring `ksei` rows into SYS-222's ACs; (2) approve one gold + sidecar refresh for SRC-42 #145 and SRC-64 #492, both now `status: needs-decision`. SRC-42's red tests keep 4 failures in tests/unit.
 
 ## (History) From: PM (2026-11-21, late, entity-pages tickets filed) -> To: owner, then SDE, QA
