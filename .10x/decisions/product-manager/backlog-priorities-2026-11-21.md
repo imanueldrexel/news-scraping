@@ -61,3 +61,28 @@ Context: QA of 11-21 closed SYS-213 (round 2), SYS-216, SYS-217, SYS-219, SYS-22
 - All ranked tickets released as `status: ready-for-dev`.
 - SYS-222: `ksei` rows in scope (body rewritten, 5 ACs).
 - SRC-42 and SRC-64: option (a) approved (gold strata refresh + sidecar re-measure, weights unchanged, gates must pass). Both ready-for-dev; SRC-42 goes first because it clears the 4 red unit tests every other ticket is checked against; SRC-64 follows on its refreshed gold.
+
+## 2026-11-21 (evening, after the QA round): owner decisions with QA input
+QA round result:
+- **PASS, closed:** SRC-64, OPS-52, SYS-222, SYS-223.
+- **HELD:** SRC-42 (AC3, tonight's SINDONEWS full_text) and SRC-47 (AC3).
+- **Filed:** SRC-65 #501.
+
+QA input is in `.10x/decisions/qa/qa-pass-2026-11-21-evening.md`.
+- **SRC-47 #157: AC3 time-boxed to the 2026-11-28 19:00 run (owner).**
+  - The measured soft-host rate is 0.7% of OKEZONE listings, not 2.7%. They appear on 4 of 21 days, so P(at least one in 7 days) is about 0.77.
+  - If the set is still empty at the time box, the owner chooses: change AC3 to a live read-only proxy, or waive it.
+  - AC3 itself is unchanged.
+- **SRC-65 #501: released as P3 filler (owner),** `status: ready-for-dev`. It goes in a gap in the entity-pages lane, e.g. during the SYS-225 hand check, and is due before Feb 2027. No gold refresh is needed (0 gold rows are DETIK `ramadan`).
+- **SRC-42 #145:** no decision. QA re-checks AC3 after tonight's run.
+
+**SDE order now:**
+1. SYS-224
+2. SYS-225 (owner hand check; SRC-65 fills that gap)
+3. SYS-135
+4. SYS-227
+5. SYS-226 (conditional)
+6. SYS-228
+7. SYS-133
+
+The QA queue is 2 of 6.

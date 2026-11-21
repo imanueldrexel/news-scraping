@@ -1,3 +1,8 @@
+## 2026-11-21 (evening): QA round + owner decisions
+- [x] QA: SRC-64, OPS-52, SYS-222, SYS-223 PASS (closed). SRC-42 and SRC-47 HELD on run ACs. SRC-65 #501 filed.
+- [x] Owner: SRC-47 AC3 time-boxed to the 11-28 19:00 run. SRC-65 released as P3 filler.
+- [ ] QA: SRC-42 AC3 after tonight's SINDONEWS full_text; SRC-47 AC3 on any run through 11-28 that lists a soft-host URL.
+- [ ] SDE: SYS-224 first; SRC-65 during the SYS-225 hand check.
 ## 2026-11-21 (late): entity pages -- owner aligned on C done properly
 - [x] Owner aligned. Reviewer points accepted: batch 1 = top 500, registries/Wikidata before the LLM, rail bar pre-registered, tokoh terpegah separate.
 - [x] Concentration measured: top 500 persons+orgs hold 0.328 of their mentions; hubs are 4 locations >= 5% of articles (EXPERIMENTS.md 2026-11-21).

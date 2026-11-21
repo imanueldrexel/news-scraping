@@ -1,6 +1,22 @@
 # Current Handoff
 
-## From: PM (2026-11-21, late, owner decisions) -> To: SDE
+## From: PM + QA (2026-11-21, evening, after the QA round) -> To: QA, SDE
+**Read first:** `.10x/decisions/qa/qa-pass-2026-11-21-evening.md`, and the "2026-11-21 (evening, after the QA round)" section of `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
+
+**QA:**
+- SRC-42 #145 AC3: re-check after tonight's SINDONEWS full_text, using the 200 `kalam` rows with sitemap_id 476344-476543.
+- SRC-47 #157 AC3: watch every scheduled run through the 2026-11-28 19:00 one. If no run lists a soft-host URL, put the owner's choice (live proxy or waive) in front of the owner.
+
+**SDE order:**
+1. SYS-224
+2. SYS-225 (owner hand check; SRC-65 #501 fills that gap)
+3. SYS-135
+4. SYS-227
+5. SYS-226 (conditional)
+6. SYS-228
+7. SYS-133
+
+## (History) From: PM (2026-11-21, late, owner decisions) -> To: SDE
 - **SYS-222 #494:** the owner brought `source='ksei'` rows into scope. The body has been rewritten (5 ACs: both sources repointed; news duplicates collapsed; a KSEI `as_of` collision skips that merge with `ksei collision`; undo; extract_links refusal). The old text is kept as a comment. Still before SYS-225.
 - **SRC-42 #145 and SRC-64 #492:** the owner approved option (a) for both: a gold strata refresh in place plus a sidecar re-measure inside each ticket. Weights stay unchanged and the SYS-37 gates must still pass. Both are `status: ready-for-dev`; the ledgers are `in-dev`. Do SRC-42 first (its patch is at `tickets/SRC-42.fix.patch`), which clears the 4 red tests in tests/unit; SRC-64 follows on the refreshed gold.
 - SDE order: SRC-42, SYS-224, SYS-223, SYS-222, SYS-225, SYS-135, SYS-227, SYS-226 (conditional), SYS-228, SYS-133, SRC-64, OPS-52.
