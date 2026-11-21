@@ -85,3 +85,13 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
   - SYS-133 #310 and SYS-135 #312, rewritten in bounded form (old text in comments)
 - **SYS-222 #494 blocks SYS-225:** merge does not repoint `entity_relations`, and 6,863 KSEI rows exist. The owner brought `ksei` rows into its scope (2026-11-21); a KSEI `as_of` collision skips that merge for the owner to decide.
 - The stopped entity-links tickets were closed not planned (owner, 2026-11-21): SYS-113, SYS-124..132, SYS-134, SYS-136, OPS-48, SYS-214, SYS-218. Tracker #315 has been rewritten for entity pages.
+
+## 2026-11-21 (night): PM + QA on the dev run's three open decisions (owner answered)
+- **SYS-224 fetch: resume now (owner).** Done: 5 foreground passes; accepted 249 / queued 147 / no-candidate 104; handed off (#496, a0672cd).
+- **SYS-135 label: "Terkait (satu grup usaha):" (owner).** Landed before QA (4596fdb); tests read the constant.
+- **SYS-135 AC4: real replay (owner), but sizing changed the cost.**
+  - Measured: about 1 Terkait line per edition (14 lines from 55 top stories, last 14 stored editions).
+  - So 50 lines need about 50 replayed days, ~5,000 LLM calls, est. $1.5-3 and 3-4 h. The "under $1" quoted before the answer was too low.
+  - Only 29 stored editions exist (about 29 lines at $0).
+  - Re-asked with three options: hybrid (stored + ~25 replayed days), full ~50-day replay, or wait for live editions. **No answer yet** (the reply was unreadable); nothing spent.
+- **State group:** Danantara's group has 30 listed members and was the most common line in the probe ("BBRI, BMRI, BBNI"). AC4 judges correctness as frozen; the owner also notes "useful?" per line, which does not gate. Many "correct but useless" lines would mean a new ticket, not a re-tuned bar.

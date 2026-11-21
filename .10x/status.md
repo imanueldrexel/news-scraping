@@ -1,3 +1,8 @@
+## 2026-11-21 (night): dev run + PM/QA decisions
+- [x] Dev: SRC-65, SYS-135, SYS-224 handed off (ready-for-qa queue 5: #501, #312, #496, #157, #145).
+- [x] Owner: SYS-224 resume now (done), SYS-135 label "Terkait (satu grup usaha):" (done).
+- [ ] Owner: SYS-135 AC4 source. ~1 line per edition, so 50 lines need ~50 replayed days (est. $1.5-3); options: hybrid / full replay / wait for live.
+- [ ] SDE next: SYS-225 (the queue reaches 6 with it).
 ## 2026-11-21 (evening): QA round + owner decisions
 - [x] QA: SRC-64, OPS-52, SYS-222, SYS-223 PASS (closed). SRC-42 and SRC-47 HELD on run ACs. SRC-65 #501 filed.
 - [x] Owner: SRC-47 AC3 time-boxed to the 11-28 19:00 run. SRC-65 released as P3 filler.

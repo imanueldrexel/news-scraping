@@ -50,3 +50,4 @@
 - [entity-links](entity-links.md) - 2026-11-19: owner gate order for SYS-215 -> SYS-118 -> SYS-121 -> SYS-212 -> SYS-216/SYS-213 (G1), with the check after each production step and the risks QA watches
 - [close-recommendations-2026-11-21](close-recommendations-2026-11-21.md) - PM asked QA to close SYS-208/210/211 unbuilt; QA ran each AC clause: 2 of 4 probes fail (SYS-211 retry names no sentence; SYS-210 log cannot tell a fallback skip from no match), SYS-208 class reproduces on the BI-rate question; PM withdrew, rescope pending owner
 - Lesson: "superseded by X" is checked clause by clause against the old ACs; a ticket about a class is not settled by its one example; run the AC's own command, not a narrower one.
+- [entity-pages](entity-pages.md) - 2026-11-21 night: QA view on SYS-224 resume, SYS-135 AC4 (near-tautological bar; extraction errors and the state group are what a hand check can catch), wording change before QA

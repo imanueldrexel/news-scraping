@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM + QA (2026-11-21, evening, after the QA round) -> To: QA, SDE
+## From: PM + QA (2026-11-21, night, after the dev run) -> To: owner, then SDE, QA
+**Read first:** the "2026-11-21 (night)" section of `.10x/decisions/product-manager/entity-pages.md`, and `.10x/decisions/qa/entity-pages.md`.
+- **Owner:** choose SYS-135 AC4's line source: hybrid (29 stored + ~25 replayed days), full ~50-day replay, or wait for live editions. Nothing has been spent yet.
+- **QA:** SRC-65 #501, SYS-135 #312 (AC4 HELD until the lines exist), SYS-224 #496 are ready-for-qa.
+- **SDE:** SYS-225 next. It needs `data/wikidata/keys.jsonl` + `tie_queue.jsonl` (committed a0672cd).
+
+## (History) From: PM + QA (2026-11-21, evening, after the QA round) -> To: QA, SDE
 **Read first:** `.10x/decisions/qa/qa-pass-2026-11-21-evening.md`, and the "2026-11-21 (evening, after the QA round)" section of `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
 
 **QA:**
