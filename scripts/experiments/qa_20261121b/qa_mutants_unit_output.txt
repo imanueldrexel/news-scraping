@@ -1,0 +1,20 @@
+SRC-42   AC1 kalam back in SOFT_BRANCH_WORDS            KILLED    1 failed in 18.08s
+SRC-42   AC1 ramadan back in SOFT_BRANCH_WORDS          KILLED    1 failed, 1 passed in 10.58s
+SRC-42   AC1 ramadan back in OFFTOPIC exact             KILLED    1 failed, 3 passed in 10.47s
+SRC-42   AC1 kalam back in OFFTOPIC exact               KILLED    1 failed, 2 passed in 10.26s
+SRC-42   AC2 MEDIAINDONESIA leaf emptied                KILLED    1 failed, 4 passed in 10.32s
+SRC-42   AC2 MEDIAINDONESIA crawler deny removed        KILLED    1 failed, 4 passed in 11.74s
+SRC-42   AC2 INEWS ramadan removed                      KILLED    1 failed, 5 passed in 15.23s
+SRC-42   AC2 religi out of OFFTOPIC exact               SURVIVED  35 passed in 16.98s
+SRC-64   AC1 IDXCHANNEL crawler deny removed            KILLED    1 failed in 17.26s
+SRC-64   AC2 video not in IDXCHANNEL leaves             KILLED    1 failed, 1 passed in 9.98s
+SRC-64   AC1 idxc-live not in IDXCHANNEL leaves         KILLED    1 failed in 11.87s
+SRC-64   AC1/AC2 foto denied too                        KILLED    1 failed, 1 passed in 15.69s
+SRC-64   AC2 video denied fleet-wide                    KILLED    1 failed, 1 passed in 16.73s
+OPS-52   AC1 fix reverted (no other branches)           KILLED    1 failed in 11.42s
+OPS-52   AC2 non-finance branches counted               KILLED    1 failed, 1 passed in 15.34s
+OPS-52   AC1 keeps the stalest                          KILLED    1 failed in 15.73s
+SYS-223  AC1 fix reverted (LIMIT want)                  KILLED    1 failed in 1.04s
+SYS-223  AC1 over-fetch by failures only                KILLED    1 failed, 1 passed in 1.07s
+SYS-223  AC2 seen filter dropped                        KILLED    1 failed in 0.83s
+SYS-223  extra: no [:want] slice                        SURVIVED  2 passed in 0.58s

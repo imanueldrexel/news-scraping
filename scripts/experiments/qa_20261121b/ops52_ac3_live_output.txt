@@ -1,0 +1,12 @@
+2026-11-21 19:28:16,344 INFO OKEZONE: dropped 24 soft branch(es) before listing (SRC-35): bola/boladunia, bola/ligachampion, bola/ligaindonesia, bola/ligainggris, bola/ligaitalia ... +19 more
+2026-11-21 19:28:16,345 INFO Scrape economy/inspirasibisnis on OKEZONE
+2026-11-21 19:28:17,055 INFO Scrape economy/smartmoney on OKEZONE
+2026-11-21 19:28:19,058 INFO Trafilatura extraction successful.
+2026-11-21 19:28:19,130 INFO Trafilatura extraction successful.
+NOTE: partial run (--website) -> 2026-11-21-okezone.json; the scheduled 2026-11-21.json is left intact (OPS-10)
+SOURCE         STATUS   BRANCH       LISTED/SOFT LINKS  DTOs  DETAIL(ok/tot)  SECS   NOTE
+------------------------------------------------------------------------------------------------------------------------------------
+OKEZONE        OK       economy/insp 49/24       100    2     2/2 (2331ch)    3.5    
+
+Crawler health: OK=1, FALLBACK=0, PARTIAL=0, BROKEN=0, ERROR=0 (of 1)
+Report written to C:/Users/bdrex/AppData/Local/Temp/claude/C--Users-bdrex-Documents-Personal-news-scraping-2/87a332bc-ff78-4b01-bb75-312068b6c6e7/scratchpad/health\2026-11-21-okezone.json
