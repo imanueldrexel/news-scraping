@@ -9,7 +9,7 @@ Contract frozen: 2026-11-21
 |----|------|-----------|-------|--------|
 | AC1 | unit | Given an OKEZONE entry listed under `www/news` whose `<loc>` host is `bola.okezone.com` (and likewise `sports`, `women`, `celebrity`), when `_scrape` reads it, then its `category` is the host label and `category_gate(category, "OKEZONE")` returns `deny`. | tests/unit/test_src47_acceptance.py::test_ac1_soft_host_entry_is_stored_under_its_host_and_denied | yes (QA 11-21, mutant killed) |
 | AC2 | unit | Given entries under the same branch on `news.okezone.com`, `economy.okezone.com` and `www.okezone.com`, when they are read, then their `category` is the branch name, as it is today. | tests/unit/test_src47_acceptance.py::test_ac2_news_hosts_keep_the_branch_name | yes (QA 11-21, mutant killed) |
-| AC3 | run: 1 | Given the first scheduled crawl after the merge, when QA selects the OKEZONE rows it listed on `bola\|sports\|women\|celebrity` hosts, then each has `category` = its host label, `crawl_status = 'rejected_filter'` and no `articles` row. | QA, first scheduled crawl after the merge | HELD (no scheduled crawl since ac68af9 at QA time) |
+| AC3 | run: 1 | Given the first scheduled crawl after the merge, when QA selects the OKEZONE rows it listed on `bola\|sports\|women\|celebrity` hosts, then each has `category` = its host label, `crawl_status = 'rejected_filter'` and no `articles` row. | QA, first scheduled crawl after the merge that lists >= 1 such URL (PM reading, 2026-11-21 comment) | HELD (11-21 07:00 run listed 0 such rows; next scheduled run 19:00) |
 | AC4 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website OKEZONE --sample-size 2` | Given the change, when the check runs, then OKEZONE is healthy. | check_crawlers.py --website OKEZONE: exit 0, STALE (sampled branch economy/inspirasibisnis 11 days old; same at HEAD on 11-19/20/21 -> OPS-52 #493) | yes (QA 11-21 LIVE: exit 0, STALE not in UNHEALTHY; STALE since 11-18, before the change) |
 
 ## Verify
@@ -29,6 +29,10 @@ Contract frozen: 2026-11-21
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-11-21 dev: ac68af9 `OkezoneCrawler._get_branch_name_from_url` returns the host label only when `category_gate(host, "OKEZONE")` denies it, else None (branch name kept). Verify 7 passed; tests/unit 4585 passed, 4 failed = SRC-42's parked red tests. AC4 STALE is pre-existing (OPS-52 #493).
+
+## QA check 2 (2026-11-21 17:0x WIB, HEAD 43081c4, red e1cc8c1) -- HELD (AC3), round not consumed (rule 12)
+- verify 7 passed; tests/unit 4613 passed, 6 skipped, 4 failed (same 4 SRC-42 parked red tests). Red-test diff since e1cc8c1: empty.
+- AC3: last OKEZONE crawl_log rows are the 11-21 07:00 run (sitemap 7315 at 00:04 UTC, full_text 7342); no OKEZONE sitemap row on bola|sports|women|celebrity hosts since. Still the empty set; waits for the 19:00 run or later.
 
 ## QA pre-check (2026-11-21, HEAD 758d455, red e1cc8c1) -- HELD, round not consumed (rule 12)
 - verify 7 passed; tests/unit 4610 passed, 6 skipped, 4 failed (all SRC-42's parked red tests from 1bdc785, not a regression).
