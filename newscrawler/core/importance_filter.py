@@ -200,6 +200,9 @@ SOURCE_SOFT_LEAVES = {
         "jogja/plesir",
         # food: "5 Coffee Shop di Senayan", "5 Resep MPASI 6 Bulan"
         "tempat-makan", "makanan-anak",
+        # SRC-65 (#501): food.detik.com/ramadan, recipes and kuliner ("Resep
+        # Dadar Gulung Isi Unti Kelapa"); listed since SRC-42 freed the name
+        "ramadan",
         # music / celebrity / pop culture: Grammy nominees, concert line-ups,
         # anime, film synopses and song lyrics filed under regional `budaya`
         "music", "pop/awards", "pop/culture", "pop/music", "pop/pensi", "pop/trending", "culture",
