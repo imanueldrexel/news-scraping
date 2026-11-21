@@ -22,6 +22,8 @@ U123 = "tests/unit/test_sys123_acceptance.py"
 LP = "scripts/experiments/link_pilot.py"
 U142 = "tests/unit/test_sys142_acceptance.py"
 CH = "newscrawler/core/chunker.py"
+U210 = "tests/unit/test_sys210_acceptance.py"
+NE = "newscrawler/core/newsletter_edition.py"
 KDS = "newscrawler/infrastructure/datasource/dataflow/write/sqlalchemy/sql_alchemy_knowledge_data_source.py"
 
 MUTANTS = {
@@ -90,6 +92,22 @@ MUTANTS = {
          "            end = start + (rest + 1) // 2", [U142]),
         ("AC3 a full window split too", CH, "if step < rest < step + step / 2:", "if step <= rest < step + step / 2:",
          [U142]),
+    ],
+    "SYS-210": [
+        ("AC1 a story with no latar matched", NE, '            if story.get("latar") and _overlaps(story, ids):',
+         "            if _overlaps(story, ids):", [U210]),
+        ("AC2 fallback not looked up (pre-fix log)", NE,
+         "                    skipped = None if previous else fell_back_match(timeline, inputs.past)",
+         "                    skipped = None", [U210]),
+        ("AC2 fallback line without the date", NE,
+         'found = f"edition of {skipped} fell back (no latar), skipped"', 'found = "fell back (no latar), skipped"',
+         [U210]),
+        ("AC2 oldest fallen-back edition", NE, "    return max(days) if days else None",
+         "    return min(days) if days else None", [U210]),
+        ("AC3 no-match wording changed", NE, '                        found = "no match"',
+         '                        found = "nothing"', [U210]),
+        ("AC3 edition wording changed", NE, '                        found = f"edition of {previous[0]}"',
+         '                        found = "matched"', [U210]),
     ],
 }
 
