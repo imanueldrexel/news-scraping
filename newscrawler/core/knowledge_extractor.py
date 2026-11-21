@@ -242,10 +242,13 @@ class KnowledgeExtractor:
 
         run = _RunState()
         # A transient failure leaves the article pending (OPS-09), so the next query offers it
-        # again: `run.seen` keeps one run from retrying it.
+        # again: `run.seen` keeps one run from retrying it, and the query fetches past the seen rows
+        # that can still be pending (every attempt not extracted) so they cannot end the run while
+        # unseen articles wait behind them (SYS-223).
         while not run.stopped and run.attempted < KNOWLEDGE_MAX_PER_RUN:
-            articles = [a for a in self.ds.get_articles_pending_extraction(
-                min(self.batch_size, KNOWLEDGE_MAX_PER_RUN - run.attempted)) if a["article_id"] not in run.seen]
+            want = min(self.batch_size, KNOWLEDGE_MAX_PER_RUN - run.attempted)
+            articles = [a for a in self.ds.get_articles_pending_extraction(want + run.attempted - run.processed)
+                        if a["article_id"] not in run.seen][:want]
             if not articles:
                 break
             logger.info(f"Found {len(articles)} articles pending extraction.")
