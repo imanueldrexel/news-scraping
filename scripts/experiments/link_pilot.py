@@ -11,8 +11,8 @@ stay queued and a failed gate can be re-run on the same ones (`run --same-as <js
 run     draws queued articles (SYS-122's LINK_QUEUE_SQL) stratified over the relation-cue groups of
         EXPERIMENTS.md 2026-10-11, sends each through SYS-122's prompt and validate_links on the configured
         provider (it spends money: ~$0.0004 an article), and writes one JSON line per article.
-sample  writes the hand-check file: 150 precision rows (>= 20 each of supplier_of, customer_of, lender_to,
-        the rest stratified by type) with a blank `verdict` (y/n), and 50 recall rows (supply/contract
+sample  writes the hand-check file: 150 precision rows (>= 20 each of supplier_of and lender_to, a
+        customer_of link folded into supplier_of with subject and object swapped; the rest stratified by type) with a blank `verdict` (y/n), and 50 recall rows (supply/contract
         articles with their links) with a blank `missed` (how many stated links the model missed).
 score   precision overall and per type, recall reported. G2 PASSES when overall >= 0.85 and each gated type
         >= 0.80. Exit 0 PASS, 1 FAIL, 2 refused.
@@ -31,7 +31,10 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(os.path.join(ROOT, ".env"))
 
-GATED = ("supplier_of", "customer_of", "lender_to")
+# AC1/AC2 changed (owner, 2026-11-21): "B customer_of A" is "A supplier_of B", and customer_of alone was too
+# rare and unstable to judge (14 links in pilot 2, 10 of pilot 1's 15 gone on a re-run), so it is folded.
+GATED = ("supplier_of", "lender_to")
+FOLDED = {"customer_of": "supplier_of"}
 PER_GATED_TYPE = 20
 PRECISION_ROWS = 150
 RECALL_ROWS = 50
@@ -173,17 +176,24 @@ def cmd_run(args) -> int:
 
 # ── sample ───────────────────────────────────────────────────────────────────
 
+def _folded(link: dict) -> dict:
+    """A customer_of link as the supplier_of link it states (subject and object swapped)."""
+    if link["relation"] not in FOLDED:
+        return link
+    return {**link, "relation": FOLDED[link["relation"]], "subject": link["object"], "object": link["subject"]}
+
+
 def _link_rows(records):
     for record in records:
         names = record["entities"]
-        for link in record["links"]:
+        for link in map(_folded, record["links"]):
             yield record, link, names[link["subject"] - 1], names[link["object"] - 1]
 
 
 def _described(record) -> str:
     names = record["entities"]
     return "; ".join(f"{names[l['subject'] - 1]} {l['relation']} {names[l['object'] - 1]} ({l['state']})"
-                     for l in record["links"]) or "(none)"
+                     for l in map(_folded, record["links"])) or "(none)"
 
 
 def cmd_sample(args) -> int:
