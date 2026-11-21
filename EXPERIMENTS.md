@@ -191,6 +191,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-21 — SYS-135: how often would a top story carry a group-only Terkait line, and what does it say?
+- **Question / hypothesis:** with SYS-135's rule (other listed members of the story's KSEI owner groups that are in the week's news, at most 3, most mentioned first), how many articles would carry a line, and is it dominated by one group?
+- **Method:** read-only on production: `get_group_news_rows` + `NewsletterGenerator._group_news` for the week ending 2026-11-20, then `group_members` on every article that names a listed company, as if it were a one-article story (scratchpad `sys135_probe.py`, inlined logic only).
+- **Result:** latest KSEI as_of 6,863 edges, 942 issuer tickers, 690 groups (largest: 30, 15, 10, 8, 7 listed members); 4,578 (article, issuer) mentions in 1,973 articles; 1,268 would carry a line, 150 distinct lines. The most common lines are `BBRI, BMRI, BBNI` (280), `INCO, TINS, PTBA` (233), `BMRI, BBNI, BRIS` (85): the state group (30 listed) dominates.
+- **Conclusion / do not repeat:** the line works on production data; whether the state-group lines read as "satu grup" correctly is AC4's owner hand check (50 lines, >= 45), not a dev decision. Do not cap or exclude the state group without an owner decision and a ticket.
+- **Links:** SYS-135 (#312), SYS-212 (#478), ADR-034.
+
 ### 2026-11-21 — SRC-64: refresh the gold strata and re-measure the probe sidecar after denying IDXCHANNEL `video`/`idxc-live` (owner option (a))
 - **Question / hypothesis:** denying `video` for IDXCHANNEL (`SOURCE_SOFT_LEAVES`) moves the gold rows filed under it. On SRC-42's refreshed gold, do the committed weights still pass every SYS-37 gate?
 - **Method:** the same in-place pass as the SRC-42 entry below (strata by `assign_stratum` on the sample, copied to gold by `sitemap_id`; `probe_test_embeddings.npz` re-keyed with `X` unchanged; `metrics_test` from the committed weights). Then live: `scripts/experiments/verify_branch_scope_live.py --website IDXCHANNEL` and `scripts/check_crawlers.py --website IDXCHANNEL --sample-size 2`.

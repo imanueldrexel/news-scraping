@@ -61,6 +61,25 @@ class SQLAlchemyNewsletterDataSource:
             rows = session.execute(sql, {"before": before, "since": before - timedelta(days=days)}).fetchall()
         return [{"day": row.digest_date, "stories": row.stories} for row in rows]
 
+    def get_group_news_rows(self, since: date, until: date) -> dict:
+        """SYS-135: the latest KSEI as_of's edges (holder, issuer, stake_pct, holder_kind), the issuers'
+        tickers, and the distinct (sitemap_id, issuer) pairs of mentions posted since..until."""
+        with self.client.get_session() as session:
+            edges = [tuple(row) for row in session.execute(text("""
+                SELECT subject_id, object_id, stake_pct::float, holder_kind FROM entity_relations
+                WHERE source = 'ksei'
+                  AND as_of = (SELECT max(as_of) FROM entity_relations WHERE source = 'ksei')
+            """))]
+            issuers = sorted({e[1] for e in edges})
+            tickers = {row.entity_id: row.ticker for row in session.execute(text(
+                "SELECT entity_id, ticker FROM entities WHERE entity_id = ANY(:ids) AND ticker IS NOT NULL"),
+                {"ids": issuers})}
+            mentions = [tuple(row) for row in session.execute(text("""
+                SELECT DISTINCT sitemap_id, entity_id FROM entity_mentions
+                WHERE entity_id = ANY(:ids) AND posted_at BETWEEN :since AND :until
+            """), {"ids": sorted(tickers), "since": since, "until": until})]
+        return {"edges": edges, "tickers": tickers, "mentions": mentions}
+
     def get_timeline_rows(self, sitemap_ids) -> dict:
         """SYS-147 (#337): {sitemap_id: {headline, source, posted_at, l1_text}}
         for the story arcs' timeline items. Only sitemaps with an article row

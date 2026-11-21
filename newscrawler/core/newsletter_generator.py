@@ -22,6 +22,7 @@ from newscrawler.core.constants import (
     SOURCE_AUTHORITY,
 )
 from newscrawler.core.filter_rubric import TOPICS_FINANCE, TOPICS_NEWS
+from newscrawler.core.link_graph import Edge, build_groups
 from newscrawler.core.story_grouping import group_clusters, pick_shown
 from newscrawler.core.summarizer import QuotaExhausted, Summarizer, SummarizerError, build_summarizer
 
@@ -190,7 +191,22 @@ class NewsletterGenerator:
         return newsletter_edition.build(editor, plan.sections, plan.date, len(plan.articles),
                                         len(self._unique_sources(plan.articles)),
                                         no_call_reason=plan.stats.stopped or "no_provider",
-                                        arcs=self._arc_inputs(plan) if use_arcs else None, previous=previous)
+                                        arcs=self._arc_inputs(plan) if use_arcs else None, previous=previous,
+                                        group_news=self._group_news(plan.date))
+
+    def _group_news(self, day: date) -> Optional["newsletter_edition.GroupNews"]:
+        """SYS-135: KSEI owner groups and the listed companies named in the week ending `day`. None (no
+        Terkait line, logged) while entity_relations holds no KSEI rows."""
+        rows = self.ds.get_group_news_rows(day - timedelta(days=6), day)
+        if not rows["edges"]:
+            logger.warning("No KSEI rows in entity_relations: the edition has no Terkait lines.")
+            return None
+        named, week = {}, {}
+        for sitemap_id, entity_id in rows["mentions"]:
+            named.setdefault(sitemap_id, set()).add(entity_id)
+            week[entity_id] = week.get(entity_id, 0) + 1
+        groups = build_groups([Edge(*e) for e in rows["edges"]]).groups
+        return newsletter_edition.GroupNews(named, groups, week, rows["tickers"])
 
     def _arc_inputs(self, plan: DayPlan) -> "newsletter_edition.ArcInputs":
         """NEWS_L1's search, the timeline lookup and a story's centroid from the plan's vectors.

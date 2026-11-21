@@ -22,7 +22,7 @@ import os
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, FrozenSet, Hashable, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from newscrawler.core import newsletter_copy as copy
 from newscrawler.core import story_words
@@ -47,6 +47,7 @@ EDITION_SUFFIX = "-ringkas"
 # when not a top story, always get a Sekilas line; and a Sekilas line that repeats a top
 # story is hidden (`echoes`).
 GUARANTEED_TOP = 6
+GROUP_TERKAIT_MAX = 3          # SYS-135: members named on a top story's Terkait line
 ECHO_MIN_EVENT_WORDS = 2       # shared content words that are not names: what happened, not only who
 ECHO_MIN_EVENT_WORDS_UNNAMED = 4   # ... when no name is shared: a name that opens both sentences is not
                                    # recognised ("Komdigi ..."; 10-03's sisa-kuota story twice, v5 replay)
@@ -185,6 +186,30 @@ class ArcInputs:
     lookup: Callable
     centroid: Callable[[list], Sequence[float]]
     past: Sequence[dict] = ()     # SYS-151: the last editions' {"day", "stories"}, newest first
+
+
+class GroupNews(NamedTuple):
+    """SYS-135 (ADR-034): what a top story's Terkait line is built from. No model call: KSEI owner groups only."""
+    named: Dict[int, Set]           # sitemap_id -> the listed companies (entity ids) the article names
+    groups: Sequence[FrozenSet]     # link_graph.build_groups on the latest KSEI as_of
+    week: Dict[Hashable, int]       # listed company -> this week's articles that name it
+    tickers: Dict[Hashable, str]    # the listed members' tickers
+
+
+def group_members(cand: Candidate, news: GroupNews) -> List[str]:
+    """The tickers of the other listed members of the groups the story's `terkait` articles name, that are
+    in this week's news: at most GROUP_TERKAIT_MAX, most mentioned this week first."""
+    related = cand.cluster.get("related") or cand.cluster["articles"]
+    named = set().union(*(news.named.get(a["sitemap_id"], ()) for a in related))
+    others = {m for g in news.groups if g & named for m in g
+              if m not in named and m in news.tickers and news.week.get(m, 0) > 0}
+    ranked = sorted(others, key=lambda m: (-news.week[m], news.tickers[m]))
+    return [news.tickers[m] for m in ranked[:GROUP_TERKAIT_MAX]]
+
+
+def _terkait(cand: Candidate, news: Optional[GroupNews]) -> List[str]:
+    members = group_members(cand, news) if news else []
+    return [f"**{copy.GROUP_TERKAIT}** {', '.join(members)}", ""] if members else []
 
 
 def edition_path(digest_path: str) -> str:
@@ -378,7 +403,7 @@ def reader_words(markdown: str) -> int:
     return sum(1 for token in text.split() if re.search(r"\w", token))
 
 
-def _story(cand: Candidate) -> List[str]:
+def _story(cand: Candidate, news: Optional[GroupNews] = None) -> List[str]:
     story, links = cand.story, cand.cluster.get("links") or []
     lead = links[0] if links else None
     lines = [f"### [{_md(story.judul)}]({lead['link']})" if lead else f"### {story.judul}", "", story.inti, ""]
@@ -387,13 +412,14 @@ def _story(cand: Candidate) -> List[str]:
         lines.append("")
     if story.mengapa_penting:
         lines.append(f"**{copy.WHY_IT_MATTERS}** {story.mengapa_penting}")
+    lines += _terkait(cand, news)
     reported = f"**{copy.REPORTED_BY.format(n=copy.angka(cand.portals))}**"
     if lead:
         reported += f" · [{copy.READ_AT.format(outlet=copy.outlet(lead['source']))}]({lead['link']})"
     return lines + [reported, ""]
 
 
-def _prose_story(cand: Candidate, arc: Optional[StoryArc]) -> List[str]:
+def _prose_story(cand: Candidate, arc: Optional[StoryArc], news: Optional[GroupNews] = None) -> List[str]:
     """SYS-149 (owner 2026-10-13: pure prose, no labels): the arc's judul and
     its paragraphs (today, then the back-story closed by the agenda); a story
     whose arc failed is its summary as prose (inti and poin, then why it matters)."""
@@ -407,6 +433,7 @@ def _prose_story(cand: Candidate, arc: Optional[StoryArc]) -> List[str]:
     lines = [f"### [{_md(judul)}]({lead['link']})" if lead else f"### {judul}", ""]
     for paragraph in paragraphs:
         lines += [paragraph, ""]
+    lines += _terkait(cand, news)
     reported = f"**{copy.REPORTED_BY.format(n=copy.angka(cand.portals))}**"
     if lead:
         reported += f" · [{copy.READ_AT.format(outlet=copy.outlet(lead['source']))}]({lead['link']})"
@@ -640,8 +667,8 @@ def _sekilas(cands: Sequence[Candidate], choice: Choice, previous: Sequence[Show
 
 
 def render(cands: Sequence[Candidate], choice: Choice, digest_date: date, article_count: int, outlet_count: int,
-           digest_stories: int, arcs: Optional[Dict[int, StoryArc]] = None, previous: Sequence[Shown] = ()
-           ) -> Tuple[str, int, List[SekilasLine]]:
+           digest_stories: int, arcs: Optional[Dict[int, StoryArc]] = None, previous: Sequence[Shown] = (),
+           group_news: Optional[GroupNews] = None) -> Tuple[str, int, List[SekilasLine]]:
     """(markdown, words, sekilas lines kept). While the edition is over
     WORD_BUDGET the lowest Sekilas line that is not one of the day's largest
     stories is dropped; top stories and guaranteed lines never are. With the
@@ -653,7 +680,7 @@ def render(cands: Sequence[Candidate], choice: Choice, digest_date: date, articl
     unsummarized = sum(1 for c in cands if not c.summarized)
     while True:
         markdown = _markdown(by_id, choice, sekilas, unsummarized, digest_date, article_count, outlet_count,
-                             digest_stories, arcs)
+                             digest_stories, arcs, group_news)
         count = reader_words(markdown)
         droppable = [k for k, s in enumerate(sekilas) if not s.guaranteed]
         if count <= WORD_BUDGET:
@@ -672,14 +699,16 @@ def render(cands: Sequence[Candidate], choice: Choice, digest_date: date, articl
 
 
 def _markdown(by_id, choice: Choice, sekilas, unsummarized: int, digest_date: date, article_count: int,
-              outlet_count: int, digest_stories: int, arcs: Optional[Dict[int, StoryArc]] = None) -> str:
+              outlet_count: int, digest_stories: int, arcs: Optional[Dict[int, StoryArc]] = None,
+              group_news: Optional[GroupNews] = None) -> str:
     lines = [f"# {copy.TITLE}", "", f"> {copy.DATELINE_EDITION.format(tanggal=copy.tanggal(digest_date))}", ""]
     if unsummarized:      # candidates left out for want of a summary (SYS-84's notice, worded for the edition)
         lines += [f"> {copy.degraded_edition(unsummarized)}", ""]
     lines += [f"## {copy.SIXTY_SECONDS}", ""] + [f"- {sentence}" for _, sentence in choice.sixty] + [""]
     lines += [f"## {copy.TOP_STORIES}", ""]
     for cid in choice.utama:
-        lines += _story(by_id[cid]) if arcs is None else _prose_story(by_id[cid], arcs.get(cid))
+        lines += (_story(by_id[cid], group_news) if arcs is None
+                  else _prose_story(by_id[cid], arcs.get(cid), group_news))
     if sekilas:
         lines += [f"## {copy.AT_A_GLANCE}", ""] + [s.line for s in sekilas] + [""]
     archive = copy.FOOTER_FULL_EDITION.format(n=copy.angka(digest_stories))
@@ -720,11 +749,13 @@ def drop_repeated_tops(cands: Sequence[Candidate], choice: Choice, previous: Seq
 
 def build(summarizer, sections: Sequence[dict], digest_date: date, article_count: int,
           outlet_count: int, no_call_reason: str = "no_provider",
-          arcs: Optional[ArcInputs] = None, previous: Optional[str] = None) -> Optional[Edition]:
+          arcs: Optional[ArcInputs] = None, previous: Optional[str] = None,
+          group_news: Optional[GroupNews] = None) -> Optional[Edition]:
     """The edition, or None when no shown story has a summary (nothing to edit).
     `arcs` (SYS-149, NEWSLETTER_ARCS): the 3-4 top stories told as arcs, in
     prose; None is today's edition, byte for byte. `previous` (SYS-89): the previous edition's
-    markdown; its stories are not shown again without a new fact."""
+    markdown; its stories are not shown again without a new fact. `group_news` (SYS-135): a top story
+    naming a grouped listed company gets a Terkait line; None, no line."""
     cands = candidates(sections)
     if not any(c.summarized for c in cands):
         return None          # the caller reports it (the operator's note, at ERROR)
@@ -743,7 +774,7 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
             written, arc_stats, arc_trace = write_arcs(summarizer, cands, choice, digest_date, arcs)
     digest_stories = sum(len(s["clusters"]) for s in sections)
     markdown, count, sekilas = render(cands, choice, digest_date, article_count, outlet_count, digest_stories,
-                                      written, before)
+                                      written, before, group_news)
     by_id = {c.id: c for c in cands}
     hidden = _sekilas(cands, choice, before)[1]
     echoed = [by_id[i].story.sekilas for i in hidden]

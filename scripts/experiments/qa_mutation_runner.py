@@ -1695,8 +1695,9 @@ M = [
  ('sys149_prompt_says_8', 'newscrawler/core/newsletter_edition.py',
   'utama_min=policy.utama_min, utama_max=policy.utama_max,', 'utama_min=policy.utama_min, utama_max=8,'),
  ('sys149_arcs_in_bullets', 'newscrawler/core/newsletter_edition.py',
-  '        lines += _story(by_id[cid]) if arcs is None else _prose_story(by_id[cid], arcs.get(cid))',
-  '        lines += _story(by_id[cid])'),
+  '        lines += (_story(by_id[cid], group_news) if arcs is None\n'
+  '                  else _prose_story(by_id[cid], arcs.get(cid), group_news))',
+  '        lines += (_story(by_id[cid], group_news))'),
  ('sys149_footer_without_arcs_disclosure', 'newscrawler/core/newsletter_edition.py',
   'copy.footer(article_count, outlet_count, arcs=arcs is not None)', 'copy.footer(article_count, outlet_count)'),
  ('sys149_fourth_story_never_moved', 'newscrawler/core/newsletter_edition.py',
