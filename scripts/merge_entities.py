@@ -16,8 +16,11 @@ Usage:
     python scripts/merge_entities.py --undo-batch <id>     # reverse a batch, newest change first
 
 Exit codes: 0 ok, 1 a group failed or there is no anchor to resolve against, 2 refused (a scheduled crawl holds
-the run lock, or extract_knowledge is running: both write entities).
+the run lock, or extract_knowledge / extract_links is running: they write entities and entity_relations).
 entity_ticker_removals.old_ticker is '' when the entity had no ticker before the batch gave it one.
+entity_relations rows follow the merged entity (SYS-222): a row that would duplicate the survivor's (news) or
+point the survivor at itself is deleted, and a ticker group with a merge whose ksei row would collide with the
+survivor's on (holder, issuer, as_of) is skipped whole ("ksei collision") for the owner to decide.
 """
 import argparse
 import contextlib
@@ -39,11 +42,16 @@ from sqlalchemy import text  # noqa: E402
 from newscrawler.core.entity_resolution import resolve  # noqa: E402
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient  # noqa: E402
 from newscrawler.tools import run_lock  # noqa: E402
+from newscrawler.tools.crawl_log_orphans import limit_hours  # noqa: E402
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
 logger = logging.getLogger("merge_entities")
 
 EXTRACTION_RUNNING_HOURS = 8    # a `started` extract_knowledge row older than this is an orphan (crawl_log_orphans)
+
+
+class KseiCollision(Exception):
+    """A merge would give the survivor two ksei rows of one (holder, issuer, as_of); its group is skipped."""
 
 
 class Row(NamedTuple):
@@ -142,15 +150,37 @@ def _merge(session, batch_id: str, survivor_id: int, merged: Row) -> None:
         "INSERT INTO entity_aliases (alias_name, normalized_alias, entity_id) "
         "VALUES (:name, :nn, :s) ON CONFLICT (normalized_alias) DO NOTHING RETURNING alias_id"),
         {"name": entity["name"], "nn": entity["normalized_name"], "s": survivor_id})]
+    dropped = [r[0] for r in session.execute(text(
+        "DELETE FROM entity_relations r WHERE (r.subject_id = :m AND r.object_id = :s) "
+        "OR (r.subject_id = :s AND r.object_id = :m) OR (r.source = 'news' AND EXISTS ("
+        "SELECT 1 FROM entity_relations k WHERE k.source = 'news' AND k.relation_type = r.relation_type "
+        "AND k.sitemap_id = r.sitemap_id AND ((r.subject_id = :m AND k.subject_id = :s AND k.object_id = r.object_id) "
+        "OR (r.object_id = :m AND k.object_id = :s AND k.subject_id = r.subject_id)))) RETURNING to_jsonb(r)"), ids)]
+    relations = [{"relation_id": r[0], "side": "subject"} for r in session.execute(text(
+        "UPDATE entity_relations SET subject_id = :s WHERE subject_id = :m RETURNING relation_id"), ids)]
+    relations += [{"relation_id": r[0], "side": "object"} for r in session.execute(text(
+        "UPDATE entity_relations SET object_id = :s WHERE object_id = :m RETURNING relation_id"), ids)]
     session.execute(text("DELETE FROM entities WHERE entity_id = :m"), {"m": merged.entity_id})
     _recount(session, survivor_id)
     entity["_repointed_aliases"] = moved_aliases       # the ledger has no column for them
+    entity["_repointed_relations"] = relations
+    entity["_deleted_relations"] = dropped
     session.execute(text(
         "INSERT INTO entity_merges (batch_id, survivor_id, merged_entity, repointed_mentions, deleted_mentions, "
         "aliases_added, survivor_before) VALUES (:b, :s, CAST(:me AS jsonb), :rm, CAST(:dm AS jsonb), :aa, "
         "CAST(:sb AS jsonb))"),
         {"b": batch_id, "s": survivor_id, "me": _jsonb(entity), "rm": repointed, "dm": _jsonb(deleted),
          "aa": added, "sb": _jsonb(before)})
+
+
+def _ksei_collision(session, survivor_id: int, merged_id: int) -> bool:
+    """A ksei row of the merged entity whose repointed copy would hit the survivor's row of the same other end and
+    as_of: entity_relations_ksei_uq would fail, and which stake is right is the owner's call."""
+    return session.execute(text(
+        "SELECT EXISTS (SELECT 1 FROM entity_relations r JOIN entity_relations k ON k.source = 'ksei' "
+        "AND k.as_of = r.as_of AND ((r.subject_id = :m AND k.subject_id = :s AND k.object_id = r.object_id) "
+        "OR (r.object_id = :m AND k.object_id = :s AND k.subject_id = r.subject_id)) WHERE r.source = 'ksei')"),
+        {"s": survivor_id, "m": merged_id}).scalar()
 
 
 def _set_ticker(session, batch_id: str, entity_id: int, new: Optional[str]) -> None:
@@ -165,18 +195,21 @@ def apply_group(session, batch_id: str, group: Group) -> None:
         _set_ticker(session, batch_id, row.entity_id, None)
     if group.survivor:
         for row in group.merged:
+            if _ksei_collision(session, group.survivor.entity_id, row.entity_id):
+                raise KseiCollision("%d (%s) into %d" % (row.entity_id, row.name, group.survivor.entity_id))
             _merge(session, batch_id, group.survivor.entity_id, row)
         if group.survivor.ticker != group.ticker:
             _set_ticker(session, batch_id, group.survivor.entity_id, group.ticker)
 
 
 def _refusal(session) -> Optional[str]:
-    running = session.execute(text(
-        "SELECT count(*) FROM crawl_log WHERE task = 'extract_knowledge' AND status = 'started' "
-        "AND started_at > NOW() - make_interval(hours => :h)"), {"h": EXTRACTION_RUNNING_HOURS}).scalar()
-    if running:
-        logger.error("refusing to write: extract_knowledge is running (%d crawl_log row(s) in `started`)", running)
-        return "extract_knowledge is running"
+    for task, hours in (("extract_knowledge", EXTRACTION_RUNNING_HOURS), ("extract_links", int(limit_hours("extract_links")))):
+        running = session.execute(text(
+            "SELECT count(*) FROM crawl_log WHERE task = :t AND status = 'started' "
+            "AND started_at > NOW() - make_interval(hours => :h)"), {"t": task, "h": hours}).scalar()
+        if running:
+            logger.error("refusing to write: %s is running (%d crawl_log row(s) in `started`)", task, running)
+            return "%s is running" % task
     return None
 
 
@@ -197,6 +230,12 @@ def undo_batch(session, batch_id: str) -> int:
                              "CAST(:j AS jsonb))"), {"j": _jsonb(merged)})
         session.execute(text("UPDATE entity_mentions SET entity_id = :m WHERE mention_id = ANY(CAST(:ids AS bigint[]))"),
                         {"m": merged["entity_id"], "ids": m.repointed_mentions})
+        for side in ("subject", "object"):
+            session.execute(text("UPDATE entity_relations SET %s_id = :m WHERE relation_id = ANY(CAST(:ids AS bigint[]))"
+                                 % side), {"m": merged["entity_id"], "ids": [
+                                     r["relation_id"] for r in merged.get("_repointed_relations", []) if r["side"] == side]})
+        session.execute(text("INSERT INTO entity_relations SELECT * FROM jsonb_populate_recordset("
+                             "NULL::entity_relations, CAST(:j AS jsonb))"), {"j": _jsonb(merged.get("_deleted_relations", []))})
         session.execute(text("INSERT INTO entity_mentions SELECT * FROM jsonb_populate_recordset("
                              "NULL::entity_mentions, CAST(:j AS jsonb))"), {"j": _jsonb(m.deleted_mentions)})
         session.execute(text("DELETE FROM entity_aliases WHERE alias_id = ANY(CAST(:ids AS bigint[]))"),
@@ -258,16 +297,21 @@ def _run(args) -> int:
             report(groups)
             return 0
         batch_id = "merge-%s-%s" % (datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"), uuid.uuid4().hex[:6])
-        failed = 0
+        failed = skipped = 0
         for group in groups:
             try:
                 apply_group(session, batch_id, group)
                 session.commit()
+            except KseiCollision as e:
+                session.rollback()
+                skipped += 1
+                print("%s: group skipped, merge of %s: ksei collision" % (group.ticker, e))
             except Exception:
                 session.rollback()
                 failed += 1
                 logger.exception("group %s rolled back", group.ticker)
-        logger.info("batch %s: %d group(s) applied, %d failed", batch_id, len(groups) - failed, failed)
+        logger.info("batch %s: %d group(s) applied, %d skipped (ksei collision), %d failed", batch_id,
+                    len(groups) - failed - skipped, skipped, failed)
         return 1 if failed else 0
 
 
