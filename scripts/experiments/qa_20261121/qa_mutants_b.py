@@ -1,0 +1,69 @@
+"""QA 2026-11-21 (second queue: SYS-122, SYS-123, SYS-142, SYS-210, SYS-211): one mutant per fixed behaviour,
+applied in a scratch copy of HEAD (never the live tree).
+
+    venv\\Scripts\\python.exe scripts/experiments/qa_20261121/qa_mutants_b.py <scratch tree> [ticket ...]
+
+Reuses qa_mutants.run(): each mutant replaces one exact string in one file of the copy, runs the named
+acceptance tests there with the main venv, records red/green and restores the file. STALE = old string not
+found exactly once, never counted as killed."""
+import importlib.util
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("qa_mutants_a", os.path.join(HERE, "qa_mutants.py"))
+base = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(base)
+
+U122 = "tests/unit/test_sys122_acceptance.py"
+I122 = "tests/integration/test_sys122_acceptance.py"
+LX = "newscrawler/core/link_extractor.py"
+KDS = "newscrawler/infrastructure/datasource/dataflow/write/sqlalchemy/sql_alchemy_knowledge_data_source.py"
+
+MUTANTS = {
+    "SYS-122": [
+        ("AC1 evidence not checked", LX,
+         '        elif not (isinstance(link.get("evidence"), str) and normalise_space(link["evidence"])',
+         '        elif False and not (isinstance(link.get("evidence"), str) and normalise_space(link["evidence"])',
+         [U122]),
+        ("AC1 article not whitespace-normalised", LX, "    article = normalise_space(article_text)",
+         "    article = article_text", [U122]),
+        ("AC1 subject = object kept", LX, '        elif link["subject"] == link["object"]:', "        elif False:",
+         [U122]),
+        ("AC1 director_of on the list", LX, '"shareholder_of", "same_group")', '"shareholder_of", "same_group", "director_of")', [U122]),
+        ("AC2 links_extracted not excluded", LX, "      AND NOT a.links_extracted\n", "", [I122]),
+        ("AC2 one-entity articles queued", LX, ">= 2\n    ORDER BY", ">= 1\n    ORDER BY", [I122]),
+        ("AC2 attempt cap ignored", LX, "      AND a.links_extract_attempts < :max_attempts\n", "", [I122]),
+        ("AC2 finance-first dropped", LX, "             COALESCE(a.topic = ANY(:finance_topics), FALSE) DESC,\n", "",
+         [I122]),
+        ("AC2 links_extracted never set", KDS,
+         '            session.execute(text("UPDATE articles SET links_extracted = true WHERE articles_id = :a"),\n'
+         '                            {"a": article_id})\n', "", [I122]),
+        ("AC2 source not news", KDS, "VALUES (:subject_id, :object_id, :relation_type, 'news',",
+         "VALUES (:subject_id, :object_id, :relation_type, 'kb',", [I122]),
+        ("AC3 unparseable reply not counted", LX,
+         '            self.ds.record_link_failure(article_id, "no usable reply (safety block/parse failure)")\n', "",
+         [I122]),
+        ("AC3 transient error counted", LX,
+         "            run.transient_failures += 1\n            run.consecutive_failures += 1\n",
+         "            run.transient_failures += 1\n            self.ds.record_link_failure(article_id, str(e))\n"
+         "            run.consecutive_failures += 1\n", [I122]),
+        ("AC3 no stop after 5 in a row", LX,
+         "            if run.consecutive_failures >= KNOWLEDGE_MAX_CONSECUTIVE_ERRORS:", "            if False:", [I122]),
+        ("AC4 budget ignored", LX, "            if spent >= LINKS_DAILY_COST_LIMIT_USD:", "            if False:",
+         [I122]),
+        ("AC4 note without drops", LX, "dropped: {dropped}; ", "", [I122]),
+        ("AC4 note without cost", LX, "${self.cost_usd:.4f}; ", "", [I122]),
+        ("AC4 note without tokens", LX, 'f"{self.processed}/{self.attempted} articles linked; {self.input_tokens} in / "',
+         'f"{self.processed}/{self.attempted} articles linked; "', [I122]),
+        ("AC4 usage not logged", LX,
+         "        self.ds.increment_api_call_count(self.api_name, input_tokens=completion.input_tokens,",
+         "        (lambda *a, **k: None)(self.api_name, input_tokens=completion.input_tokens,", [I122]),
+    ],
+}
+
+if __name__ == "__main__":
+    base.MUTANTS = MUTANTS
+    tree = sys.argv[1]
+    results = base.run(tree, sys.argv[2:] or list(MUTANTS))
+    print("killed %d / %d" % (sum(r[2] == "KILLED" for r in results), len(results)))
