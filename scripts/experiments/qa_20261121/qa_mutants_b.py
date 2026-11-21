@@ -18,6 +18,8 @@ _spec.loader.exec_module(base)
 U122 = "tests/unit/test_sys122_acceptance.py"
 I122 = "tests/integration/test_sys122_acceptance.py"
 LX = "newscrawler/core/link_extractor.py"
+U123 = "tests/unit/test_sys123_acceptance.py"
+LP = "scripts/experiments/link_pilot.py"
 KDS = "newscrawler/infrastructure/datasource/dataflow/write/sqlalchemy/sql_alchemy_knowledge_data_source.py"
 
 MUTANTS = {
@@ -59,6 +61,22 @@ MUTANTS = {
         ("AC4 usage not logged", LX,
          "        self.ds.increment_api_call_count(self.api_name, input_tokens=completion.input_tokens,",
          "        (lambda *a, **k: None)(self.api_name, input_tokens=completion.input_tokens,", [I122]),
+    ],
+    "SYS-123": [
+        ("AC1 refusal threshold 19", LP, "PER_GATED_TYPE = 20", "PER_GATED_TYPE = 19", [U123]),
+        ("AC1 no refusal", LP, "    if short:\n        return _refuse(", "    if False:\n        return _refuse(", [U123]),
+        ("AC1 no recall rows", LP, "    for record in rng.sample(recall_pool, RECALL_ROWS):",
+         "    for record in []:", [U123]),
+        ("AC1 gated quota not drawn first", LP, "        chosen += rng.sample(by_type[t], PER_GATED_TYPE)",
+         "        chosen += []", [U123]),
+        ("AC2 gated min 0.75", LP, "OVERALL_MIN, GATED_MIN = 0.85, 0.80", "OVERALL_MIN, GATED_MIN = 0.85, 0.75",
+         [U123]),
+        ("AC2 overall min 0.83", LP, "OVERALL_MIN, GATED_MIN = 0.85, 0.80", "OVERALL_MIN, GATED_MIN = 0.83, 0.80",
+         [U123]),
+        ("AC2 gated compare <=", LP, "        if p < GATED_MIN:", "        if p <= GATED_MIN:", [U123]),
+        ("AC2 blank verdict skipped", LP,
+         '        if not verdict:\n            return _refuse(f"row {r[\'row_id\']}: verdict is blank")',
+         "        if not verdict:\n            continue", [U123]),
     ],
 }
 
