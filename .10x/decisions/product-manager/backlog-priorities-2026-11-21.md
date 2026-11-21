@@ -24,3 +24,8 @@ Context: QA of 11-21 closed SYS-213 (round 2), SYS-216, SYS-217, SYS-219, SYS-22
 ## Success
 - All four P3s reach QA PASS, with their `run: 1` ACs, before or alongside SYS-123's hand check.
 - The ready-for-qa queue stays under 6.
+
+## 2026-11-21 (after the QA round): the three held tickets
+- **SYS-142 #324:** HELD on AC4, waits only for the 07:00 crawl to finish; QA re-runs `probe_overlap_tails.py --since 20261121` and needs L2 rows > 0. No decision needed.
+- **SRC-47 #157:** HELD on AC3. The 07:00 OKEZONE listing stored 0 soft-host rows (88 new rows: news, economy, ototekno, edukasi, muslim); at ~2.7% of listings 2-3 per run are expected. QA reads AC3 as "the first scheduled run that lists at least one bola/sports/women/celebrity URL" (likely 1-3 runs), not a vacuous pass on zero rows. Owner did not object.
+- **SYS-123 #300:** HELD on AC4. Owner approved pilot 2 (`--per-group 80`, ~$0.13) and will fill all 150 verdicts personally (entity-links.md, 2026-11-21 QA round).

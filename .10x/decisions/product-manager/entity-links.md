@@ -119,3 +119,11 @@ Every reader-facing signal line ends with "Bukan rekomendasi investasi." A detec
   - The `entity_links` view leaves A2 for SYS-125: nothing reads it before G2.
   - **The pilot writes nothing to `entity_relations` or `articles`** (JSONL only), so a failed G2 re-runs on the same articles without a production write or a cleanup.
   - Not released yet: the owner releases them as `status: ready-for-dev`.
+
+## 2026-11-21 (QA round): SYS-122 closed; SYS-123 pilot 2 approved (owner)
+- **State:** SYS-122 #299 PASS (closed). SYS-123 #300 AC1-AC3 pass (AC3 LIVE on production, QA spent $0.0015); AC4 HELD because `sample` refused correctly: pilot 1 kept 538 links but only supplier_of 18, customer_of 15, lender_to 15 (< 20 each).
+- **Owner decision 1: approve pilot 2 as the dev proposed.** `link_pilot.py run --per-group 80 --out reports/link_pilot_2.jsonl` (~560 articles, ~$0.13). Expected gated counts by linear scaling: ~33 / 28 / 28 (margin >= 8 each). It re-sends pilot 1's 301 articles (~$0.07 of it): accepted, because the draw is deterministic and avoiding it costs a code change worth more than it saves. Rejected: per-group 60 (~25/21/21, risk of a second refusal and paying twice); lowering the bar to 15 (one verdict would move a type 6.7 points around the 80% gate); parking G2.
+- **Owner decision 2: the owner fills all 150 precision verdicts personally** (not QA pre-fill + 30-row spot-check). Strongest G2 evidence, no reviewer bias; costs ~1-1.5 h of the owner's reading. The 50 recall rows (`missed`) are reported, not gated, and are the owner's too.
+- **Next steps, in order:** SDE runs pilot 2 off-peak (weekend or outside UTC 01-04/06-10) and `sample --pilot reports/link_pilot_2.jsonl` -> `tests/fixtures/link_handcheck.csv`; owner fills `verdict` (y/n) on 150 rows and `missed` on 50; SDE runs `score`, writes the EXPERIMENTS.md entry (score output, prompt version 9ffa27f, recall, pilot dollars 1 + 2); owner records G2 on #315; QA re-checks AC4 only.
+- **If pilot 2 still leaves a gated type under 20:** stop and come back to PM; do not run a third pilot by default (the gated types come from other cue groups, so it signals a prompt/type-mix issue, not sample size).
+- **Success for this step unchanged:** G2 verdict at >= 85% overall and >= 80% each gated type; total pilot spend (~$0.20) reported before the SYS-124 ask.

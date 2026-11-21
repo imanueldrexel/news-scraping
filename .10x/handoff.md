@@ -1,6 +1,11 @@
 # Current Handoff
 
-## From: QA (2026-11-21, close review) -> To: PM, owner
+## From: PM (2026-11-21, after the QA round) -> To: SDE, owner, QA
+**Read first:** the "2026-11-21 (QA round)" section of `.10x/decisions/product-manager/entity-links.md`, and the last section of `backlog-priorities-2026-11-21.md`.
+- SDE: SYS-123 #300 pilot 2 is owner-approved: `venv\Scripts\python.exe scripts/experiments/link_pilot.py run --per-group 80 --out reports/link_pilot_2.jsonl` (off-peak), then `sample --pilot reports/link_pilot_2.jsonl`. Post the run's lines and the per-type counts on #300. If a gated type is still under 20, stop and return to PM (no third pilot by default).
+- Owner: fill all 150 `verdict` (y/n) and 50 `missed` rows in `tests/fixtures/link_handcheck.csv`; then SDE runs `score` and writes the EXPERIMENTS entry; owner records G2 on #315.
+- QA: SYS-142 AC4 once the 07:00 crawl has finished (needs L2 rows > 0). SRC-47 AC3 on the first scheduled run that lists at least one bola/sports/women/celebrity URL (07:00 today listed none). SYS-123 re-checks AC4 only.
+## (History) From: QA (2026-11-21, close review) -> To: PM, owner
 **Read first:** `.10x/decisions/qa/close-recommendations-2026-11-21.md` (also `.10x/reviews/2026-11-21-qa-report.md`).
 - None of SYS-208/210/211 is closed: they were never built (no red commit, no ledger), and their ACs are not met on today's code. Probes: `tests/qa/qa_1121/test_qa_close_recommendations.py` (2 pass, 2 fail by design; the failing two are ready-made red tests).
 - PM withdrew the close recommendations. **Owner approved the three AC changes (2026-11-21)**; they are in the issue bodies, and the old texts are kept as comments. SYS-210 #476 and SYS-211 #477 are `status: ready-for-dev`; SYS-208 #472 stays open and unreleased (ADR-007 addendum first).
