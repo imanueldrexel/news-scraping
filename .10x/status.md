@@ -1,7 +1,8 @@
 ## 2026-11-21 (evening): G2 hand check done -- FAIL
 - [x] Owner: 150 verdicts + 50 recall filled. SDE: `score` -> overall 0.567, supplier_of 0.424, lender_to 0.500 (G2: FAIL); EXPERIMENTS entry 0b29b9d; posted on #300. Claude's second read: 142/150 agree (kappa 0.89).
-- [x] CTO: recommend stop at "clean knowledge base + Terkait"; no SYS-124 (`decisions/cto/entity-links.md`, 2026-11-21 evening). Proposed, awaiting owner.
-- [ ] Owner: record G2 on #315; close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.
+- [x] CTO: stop at "clean knowledge base + Terkait"; no SYS-124 (`decisions/cto/entity-links.md`, 2026-11-21 evening). **Owner aligned.**
+- [x] PM: decision noted (`decisions/product-manager/entity-links.md`, 2026-11-21 evening); G2 recorded on #315.
+- [ ] Owner: close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.
 - [ ] QA: SYS-123 re-checks AC1, AC2 (changed) and AC4.
 ## 2026-11-21 (QA round + PM on the holds)
 - [x] QA: SYS-122, SYS-210, SYS-211 PASS (closed). SRC-47, SYS-123, SYS-142 HELD (no round consumed).

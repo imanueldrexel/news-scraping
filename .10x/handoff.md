@@ -1,6 +1,14 @@
 # Current Handoff
 
-## From: CTO (2026-11-21, evening, G2) -> To: owner, then PM, QA
+## From: PM (2026-11-21, evening, G2 decided) -> To: owner, QA, next PM release
+**Read first:** the "2026-11-21 (evening): G2 FAIL" section of `.10x/decisions/product-manager/entity-links.md`.
+- Owner aligned: the entity-links programme stops at "clean knowledge base + Terkait". G2 FAIL is recorded on #315.
+- Owner: close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.
+- QA: SYS-123 #300 re-checks AC1, AC2 (owner-changed) and AC4.
+- Owner, open question: Terkait (SYS-135 #312) is not built and needed news links. Rewrite it as a KSEI-group-only line (no model calls), or drop it.
+- Next PM release: rank the remaining lanes without the programme's tail.
+
+## (History) From: CTO (2026-11-21, evening, G2) -> To: owner, then PM, QA
 **Read first:** the "2026-11-21 (evening): G2 verdict" section of `.10x/decisions/cto/entity-links.md`, and the G2 entry in EXPERIMENTS.md.
 - Owner: G2 is FAIL (0.567 overall; supplier_of 0.424; lender_to 0.500; two raters, kappa 0.89). CTO recommends stopping at "clean knowledge base + Terkait": no SYS-124 pass, no second_order / rising_attention. If aligned, record G2 on #315 and close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.
 - PM: if the owner aligns, mark M2-M4 stopped in `decisions/product-manager/entity-links.md` and re-rank the backlog without the programme's tail.
