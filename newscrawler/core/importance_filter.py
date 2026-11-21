@@ -282,6 +282,11 @@ SOURCE_SOFT_LEAVES = {
     "MEDIAINDONESIA": frozenset({
         "ramadan",
     }),
+    # SRC-64 (#492): `idxc-live` lists the `/idxc-live/video-1/` player pages ("IHSG Dibuka Cerah ke
+    # 8.378"): market titles over a video player, 85 saved at 502 chars on average under `video`.
+    "IDXCHANNEL": frozenset({
+        "idxc-live", "video",
+    }),
     # SRC-62 (#333): investor.id's money-lab is a personal-finance guides column, the section of each
     # post-sitemap link (INVESTORID has one branch, so this is a category-level deny, settled before
     # fetch by SYS-50). 2026-10-19, the 3 newest of 90 stored: "Gaji Pertama Cepat Habis? Ini 6 Cara

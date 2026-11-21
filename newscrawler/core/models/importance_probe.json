@@ -20,7 +20,7 @@
  ],
  "soft_threshold": 0.39,
  "gold_path": "tests/fixtures/filter_gold.jsonl",
- "gold_sha256": "b4ccb783091a0b2da41e7f017429a7d27b39087163d847fc15fda692b3f63022",
+ "gold_sha256": "31b336a8c0152ceb92ece24e703a9b78d393fdc991d97397028f0bf63beaa090",
  "n_train": 3081,
  "n_test": 763,
  "sklearn_version": "1.6.1",
@@ -42,12 +42,12 @@
  "gates_met_exactly": false,
  "metrics_test": {
   "recall_finance": 0.9405405405405406,
-  "recall_general": 0.9036144578313253,
+  "recall_general": 0.8975903614457831,
   "precision_mixed": 0.92,
   "precision_allow": 0.944078947368421,
   "topic_accuracy": 0.822,
-  "recall_all": 0.878,
-  "precision_all": 0.9400428265524625,
+  "recall_all": 0.876,
+  "precision_all": 0.9399141630901288,
   "uncertain_band_share": 0.20445609436435125,
   "n": 763,
   "topic_macro_f1": 0.8075726871251446
@@ -55,9 +55,9 @@
  "metrics_test_per_stratum": {
   "econ_politics_boundary": {
    "n": 64,
-   "recall": 0.9285714285714286,
+   "recall": 0.9107142857142857,
    "precision": 1.0,
-   "kept": 52,
+   "kept": 51,
    "news": 56
   },
   "finance_pending": {
@@ -89,11 +89,11 @@
    "news": 92
   },
   "mixed_bucket": {
-   "n": 172,
-   "recall": 0.8617021276595744,
+   "n": 171,
+   "recall": 0.8709677419354839,
    "precision": 0.9310344827586207,
    "kept": 87,
-   "news": 94
+   "news": 93
   },
   "religion_boundary": {
    "n": 32,
@@ -103,11 +103,11 @@
    "news": 18
   },
   "soft_category": {
-   "n": 41,
+   "n": 42,
    "recall": 0.0,
    "precision": null,
    "kept": 0,
-   "news": 5
+   "news": 6
   },
   "soft_save": {
    "n": 19,

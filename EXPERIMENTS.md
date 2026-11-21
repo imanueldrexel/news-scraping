@@ -191,6 +191,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-21 — SRC-64: refresh the gold strata and re-measure the probe sidecar after denying IDXCHANNEL `video`/`idxc-live` (owner option (a))
+- **Question / hypothesis:** denying `video` for IDXCHANNEL (`SOURCE_SOFT_LEAVES`) moves the gold rows filed under it. On SRC-42's refreshed gold, do the committed weights still pass every SYS-37 gate?
+- **Method:** the same in-place pass as the SRC-42 entry below (strata by `assign_stratum` on the sample, copied to gold by `sitemap_id`; `probe_test_embeddings.npz` re-keyed with `X` unchanged; `metrics_test` from the committed weights). Then live: `scripts/experiments/verify_branch_scope_live.py --website IDXCHANNEL` and `scripts/check_crawlers.py --website IDXCHANNEL --sample-size 2`.
+- **Result:** 5 IDXCHANNEL `video` rows moved out of `mixed_bucket` (77859, 77894 → `soft_save`; 77881 (test), 77932, 77947 → `soft_category`); all are labelled news and stay so. Test split: recall_general 0.9036 → 0.8976, recall_all 0.878 → 0.876, precision_all 0.94004 → 0.93991; every gate passes within the owner's tolerance (exact misses: recall_finance 0.941, recall_general 0.898 < 0.90). This is the pre-SRC-42 value; the owner accepted down to 0.8916. gold sha b4ccb783091a → 31b336a8c015. Live: 17 branches, 4 dropped (`ecotainment`, `idxc-live`, `idxtainment`, `video`), 1,028 URLs, 0 `video-1`, `foto-1` 100 (the kept desk, which the probe still prints as LEAK and exits 1 for). Health: OK, market-news 2/2 (868 ch).
+- **Conclusion / do not repeat:** SRC-42 and SRC-64 together leave the probe's measured recall where it was before both; the weights were not retrained.
+- **Links:** SRC-64 (#492), SRC-42 (#145), SRC-45 (#155).
+
 ### 2026-11-21 — SRC-42: refresh the gold strata and re-measure the probe sidecar after lifting `kalam`/`ramadan` (owner option (a))
 - **Question / hypothesis:** lifting `kalam`/`ramadan` from the global deny lists changes the live rule on the frozen gold set. Do the committed probe weights, re-measured under the new rule, still pass every SYS-37 gate, and which strata move?
 - **Method:** one throwaway pass, labels and `importance_probe.npz` untouched:
