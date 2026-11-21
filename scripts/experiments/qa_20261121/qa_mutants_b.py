@@ -24,6 +24,8 @@ U142 = "tests/unit/test_sys142_acceptance.py"
 CH = "newscrawler/core/chunker.py"
 U210 = "tests/unit/test_sys210_acceptance.py"
 NE = "newscrawler/core/newsletter_edition.py"
+U211 = "tests/unit/test_sys211_acceptance.py"
+SA = "newscrawler/core/story_arc.py"
 KDS = "newscrawler/infrastructure/datasource/dataflow/write/sqlalchemy/sql_alchemy_knowledge_data_source.py"
 
 MUTANTS = {
@@ -108,6 +110,18 @@ MUTANTS = {
          '                        found = "nothing"', [U210]),
         ("AC3 edition wording changed", NE, '                        found = f"edition of {previous[0]}"',
          '                        found = "matched"', [U210]),
+    ],
+    "SYS-211": [
+        ("AC1 pre-fix message (no quote)", SA, 'f"latar mengulang latar edisi sebelumnya ({quoted}): ganti',
+         'f"latar mengulang latar edisi sebelumnya: ganti', [U211]),
+        ("AC1 sentence cut to 40 chars", SA, """quoted = "; ".join(f'"{s}"' for s in repeated)""",
+         """quoted = "; ".join(f'"{s[:40]}"' for s in repeated)""", [U211]),
+        ("AC2 only the first repeated sentence", SA, """quoted = "; ".join(f'"{s}"' for s in repeated)""",
+         """quoted = "; ".join(f'"{s}"' for s in repeated[:1])""", [U211]),
+        ("AC2 the whole latar quoted", SA, """quoted = "; ".join(f'"{s}"' for s in repeated)""",
+         "quoted = latar", [U211]),
+        ("AC3 repeat never refused", SA, "    repeated = repeated_sentences(latar, previous_latar) if previous_latar else []",
+         "    repeated = []", ["tests/unit/test_sys151_acceptance.py"]),
     ],
 }
 

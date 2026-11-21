@@ -1,0 +1,6 @@
+SYS-211  AC1 pre-fix message (no quote)                 KILLED    1 failed in 0.96s
+SYS-211  AC1 sentence cut to 40 chars                   KILLED    1 failed in 1.26s
+SYS-211  AC2 only the first repeated sentence           KILLED    1 failed, 1 passed in 0.74s
+SYS-211  AC2 the whole latar quoted                     KILLED    1 failed, 1 passed in 0.75s
+SYS-211  AC3 repeat never refused                       KILLED    1 failed, 2 passed in 0.95s
+killed 5 / 5
