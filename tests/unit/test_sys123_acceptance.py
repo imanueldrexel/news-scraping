@@ -1,5 +1,8 @@
 """SYS-123 (#300) AC1-AC2: the link pilot's `sample` (the 150-link precision + 50-row recall hand-check
-file) and `score` (G2: overall >= 0.85 and supplier_of / customer_of / lender_to each >= 0.80)."""
+file) and `score` (G2: overall >= 0.85 and supplier_of / lender_to each >= 0.80).
+
+AC1/AC2 changed (owner, 2026-11-21): "B customer_of A" is "A supplier_of B", so `sample` folds a customer_of
+link into supplier_of with subject and object swapped, and only supplier_of and lender_to are gated."""
 import csv
 import importlib.util
 import json
@@ -52,25 +55,50 @@ def test_ac1_sample_refuses_when_a_gated_type_has_fewer_than_20_links(tmp_path, 
     assert not out.exists()
 
 
-def test_ac1_sample_writes_150_precision_rows_with_20_of_each_gated_type_and_50_recall_rows(tmp_path):
+def _rows(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def test_ac1_sample_writes_150_precision_rows_with_20_supplier_and_lender_no_customer_and_50_recall_rows(tmp_path):
     pilot, out = tmp_path / "pilot.jsonl", tmp_path / "handcheck.csv"
     _write_jsonl(pilot, _records(ENOUGH))
     assert _pilot().main(["sample", "--pilot", str(pilot), "--out", str(out)]) == 0
-    with open(out, newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
+    rows = _rows(out)
     precision = [r for r in rows if r["kind"] == "precision"]
     recall = [r for r in rows if r["kind"] == "recall"]
     assert len(precision) == 150 and len(recall) == 50
-    for relation in ("supplier_of", "customer_of", "lender_to"):
+    for relation in ("supplier_of", "lender_to"):
         assert sum(r["relation"] == relation for r in precision) >= 20, relation
+    assert not any(r["relation"] == "customer_of" for r in precision)
     assert all(r["verdict"] == "" for r in precision) and all(r["missed"] == "" for r in recall)
 
 
+def test_ac1_a_customer_of_link_is_written_as_supplier_of_with_subject_and_object_swapped(tmp_path):
+    pilot, out = tmp_path / "pilot.jsonl", tmp_path / "handcheck.csv"
+    records = _records(ENOUGH)
+    _write_jsonl(pilot, records)
+    assert _pilot().main(["sample", "--pilot", str(pilot), "--out", str(out)]) == 0
+    customer_ids = {str(r["sitemap_id"]) for r in records if r["links"][0]["relation"] == "customer_of"}
+    folded = [r for r in _rows(out) if r["kind"] == "precision" and r["sitemap_id"] in customer_ids]
+    assert folded, "no customer_of article was drawn"
+    for r in folded:   # the article says "A<n> customer_of B<n>", i.e. B<n> supplies A<n>
+        n = r["sitemap_id"]
+        assert (r["relation"], r["subject"], r["object"]) == ("supplier_of", f"B{n}", f"A{n}")
+
+
+def test_ac1_supplier_and_customer_links_count_together_toward_the_20(tmp_path):
+    pilot, out = tmp_path / "pilot.jsonl", tmp_path / "handcheck.csv"
+    _write_jsonl(pilot, _records({**ENOUGH, "supplier_of": 12, "customer_of": 10}))
+    assert _pilot().main(["sample", "--pilot", str(pilot), "--out", str(out)]) == 0
+    assert sum(r["relation"] == "supplier_of" for r in _rows(out) if r["kind"] == "precision") >= 20
+
+
 def _handcheck(path, wrong_by_type, blank_row=None):
-    """150 precision rows: 20 each of the three gated types and 90 contract_with; `wrong_by_type` many
-    of each type marked n, the rest y."""
+    """150 precision rows: 20 each of the two gated types and 110 contract_with (no customer_of row, as
+    `sample` writes them); `wrong_by_type` many of each type marked n, the rest y."""
     rows, row_id = [], 0
-    for relation, n in (("supplier_of", 20), ("customer_of", 20), ("lender_to", 20), ("contract_with", 90)):
+    for relation, n in (("supplier_of", 20), ("lender_to", 20), ("contract_with", 110)):
         for i in range(n):
             row_id += 1
             rows.append({"row_id": str(row_id), "kind": "precision", "relation": relation,
@@ -85,16 +113,23 @@ def _handcheck(path, wrong_by_type, blank_row=None):
 
 def test_ac2_score_passes_at_the_thresholds(tmp_path, capsys):
     path = tmp_path / "handcheck.csv"
-    _handcheck(path, {"supplier_of": 4, "customer_of": 4, "lender_to": 4, "contract_with": 10})  # 0.80 each, 0.85
+    _handcheck(path, {"supplier_of": 4, "lender_to": 4, "contract_with": 14})  # 0.80 each, 128/150 = 0.853
     _pilot().main(["score", "--csv", str(path)])
     out = capsys.readouterr().out
-    assert "overall" in out and "supplier_of" in out and "customer_of" in out and "lender_to" in out
+    assert "overall" in out and "supplier_of" in out and "lender_to" in out
     assert "PASS" in out
 
 
 def test_ac2_score_fails_when_one_gated_type_is_under_080(tmp_path, capsys):
     path = tmp_path / "handcheck.csv"
     _handcheck(path, {"supplier_of": 5})            # supplier_of 0.75, overall 0.967
+    _pilot().main(["score", "--csv", str(path)])
+    assert "PASS" not in capsys.readouterr().out
+
+
+def test_ac2_score_fails_when_lender_to_is_under_080(tmp_path, capsys):
+    path = tmp_path / "handcheck.csv"
+    _handcheck(path, {"lender_to": 5})              # lender_to 0.75, overall 0.967
     _pilot().main(["score", "--csv", str(path)])
     assert "PASS" not in capsys.readouterr().out
 
