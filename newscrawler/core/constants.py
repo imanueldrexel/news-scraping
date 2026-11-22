@@ -170,6 +170,9 @@ KNOWLEDGE_EXTRACT_MAX_ATTEMPTS = int(os.getenv("KNOWLEDGE_EXTRACT_MAX_ATTEMPTS",
 # links:<model>, so the link job never eats KNOWLEDGE_DAILY_COST_LIMIT_USD. The spec's
 # ongoing estimate is ~$0.7-0.9/day; the one-time pass (SYS-124) spreads over nights.
 LINKS_DAILY_COST_LIMIT_USD = float(os.getenv("LINKS_DAILY_COST_LIMIT_USD", 1.0))
+# SYS-226 (ADR-034 §4): the entity tie-break's own daily dollars, read under kb:<model>. Its whole queue
+# is a few hundred calls (~$0.1), so the cap only stops a runaway.
+TIEBREAK_DAILY_COST_LIMIT_USD = float(os.getenv("TIEBREAK_DAILY_COST_LIMIT_USD", 0.5))
 
 # ── Newsletter (Phase 3) ─────────────────────────────────────────────────────
 # SYS-40 (#126): the digest groups each topic's articles with average-linkage

@@ -191,6 +191,24 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-22 — SYS-226: the tie-break pilot, 200 of the tie queue's 437 open pairs (deepseek-v4-flash)
+- **Question / hypothesis:** what pairs do SYS-224's tie queue and SYS-225's rules leave open, and what does the model answer on a 200-pair pilot (seed 20261121) for the owner's AC3 check?
+- **Method:**
+  - First a read-only prototype of the pairing (inlined in what became `scripts/tiebreak_entities.py`'s `build_pairs`). A pair is a queued entity and a same-type entity named by a label or alias of one of its Wikidata candidates. Pairs already in one SYS-225 group, and single-word persons, are excluded.
+  - Then `scripts/tiebreak_entities.py --sample 4 --seed 1` (smoke) and `--sample 200 --seed 20261121` (the pilot) on production. The pilot writes `reports/SYS-226-tiebreak/` (not committed, because the review file holds headlines).
+- **Result:**
+  - **437 open pairs:** 242 from `single_word` rows, 166 from `ambiguous` and 29 from `kind`. They mix real ties (Gerindra / Partai Gerindra, The Fed / Federal Reserve) with names that only a Wikidata alias links (KPK / PKB, NATO / Anadolu).
+  - **Pilot:** 80 `same`, 116 `different`, 4 `unsure`, 0 unparseable, 0 missing fields. 204 calls under `kb:deepseek-v4-flash` (with the smoke run): 72,082 in / 11,021 out tokens, $0.0174.
+  - The `different` answers include parent / unit pairs as instructed ("TNI / TNI Angkatan Laut", "DPRD / DPRD Provinsi Sumatera Barat").
+  - `same` answers a reader may doubt, pending the owner's judgement:
+    - PDIP / PDI (two parties since 1999);
+    - Danantara / PT Danantara Investment Management (Persero) (a subsidiary);
+    - Kementerian Hukum / Kementerian Hukum dan HAM (the ministry split in 2024);
+    - World Bank / Grup Bank Dunia;
+    - Kepolisian / Polisi.
+- **Conclusion / do not repeat:** the pilot's precision is the owner's call (AC3, `reports/SYS-226-tiebreak/handcheck.csv`, bar ≥ 0.95 of the 80). If it fails, the queue stays with the owner, and any prompt change needs a new ticket. Do not re-run the pilot with a tuned prompt on the same seed.
+- **Links:** SYS-226 #498, ADR-034 §4, `newscrawler/core/entity_tiebreak.py`.
+
 ### 2026-11-22 — SYS-225: merge batch 1's plan on production (dry run), and page completeness before / after
 - **Question / hypothesis:** with ADR-034 §3's keys and rules over the top 500 persons and organisations, how many variants fold, which rule readings make wrong merges, and does page completeness reach the 0.85 bar?
 - **Method:** read-only on production: `scripts/merge_entities.py --top 500 --handcheck reports/SYS-225-handcheck` (dry run, writes the AC4 samples; not committed, they hold headlines and links), `scripts/merge_entities.py --completeness --sample 30 --seed 20261121` (`SET TRANSACTION READ ONLY`), and for "after" the same measure over the plan merged in memory (inlined: load the script, drop the merged entities, add their mentions to the survivors, replace `load_entities`, call `completeness`).
