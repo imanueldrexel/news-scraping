@@ -95,3 +95,9 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
   - Only 29 stored editions exist (about 29 lines at $0).
   - Re-asked with three options: hybrid (stored + ~25 replayed days), full ~50-day replay, or wait for live editions. **No answer yet** (the reply was unreadable); nothing spent.
 - **State group:** Danantara's group has 30 listed members and was the most common line in the probe ("BBRI, BMRI, BBNI"). AC4 judges correctness as frozen; the owner also notes "useful?" per line, which does not gate. Many "correct but useless" lines would mean a new ticket, not a re-tuned bar.
+
+## 2026-11-22 (night): rail check result (SYS-228 AC5), explained to the owner
+- Built 22:44 on the merged entities (463,895 pairs). Claude labelled the 250 judgements as the owner's delegate: **69 hub/noise, FAIL** (bar ≤ 50).
+- The noise is concentrated: 5 of 25 anchors (Reuters 10, Nafan Aji Gusta 9, Barito Pacific 8, Amman 8, Ateng Hartono 7) hold 42 of the 69; 14 anchors have 0 or 1.
+- Causes: stock-list / market-wrap articles 22, duplicate entities 13, co-quoted analysts 10, wire attribution 10, statistics-table items 7, one syndicated release 5, venue / own name 2. List + wire alone: 32 (would pass).
+- **PM recommendation: keep the strict FAIL.** SYS-133 ships with `ENTITY_RAIL=same_story` (its AC4 builds that mode anyway, so no extra work). The co-mention table keeps building nightly (26 s). A re-test is a new ticket with fresh anchors, and only after (a) article-kind exclusion for list / wrap / wire pieces and (b) SYS-233 plus a duplicate-variant merge. The owner may override to lenient (pass); asked 2026-11-22.
