@@ -191,6 +191,34 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-23 — SYS-228 rail research 2: an LLM judge and a 4-round method search on 75 development anchors (26.1% → 12.0%)
+- **Question / hypothesis:** can a method change, not a looser bar, bring the rail's hub/noise rate under 20% (owner 2026-11-23: one experiment never decides a required feature)? Scored on development anchors only; the 5 held-out draws are untouched.
+- **Method:**
+  - Anchor sets frozen first: `scripts/experiments/rail_eval_draw.py` → `data/rail_eval/draws.json` (3b2524f): dev1, dev2 and ho1..ho5, seeds 20261123..20261129, disjoint from each other and from v1. Strict rules written down: `data/rail_eval/labelling_guide.md`.
+  - Judge: `scripts/experiments/rail_judge.py` (deepseek-v4-flash, logged `eval:`; cache `reports/rail_eval/judge_cache.jsonl`, local). Calibrated on the 250 v1 hand labels with `--calibrate`:
+    - round 1: 0.880 agreement, kappa 0.733 (duplicates by entry number misread, `venue`/`quote` over-applied);
+    - round 2, guide clarified (no rule loosened): 0.944, kappa 0.857;
+    - final (duplicates proposed per anchor pool, then each pair confirmed by a strict yes/no call): **0.952, kappa 0.879**, judge 67 noise against hand 69.
+  - Search: `scripts/experiments/rail_variants.py`, with `--check`: the v1 variant reproduces `entity_comentions` on 24 of 25 anchors (Meta ranks 5/6 swap, a 0.001 NPMI tie after the window moved a day).
+- **Result** (pooled over v1+dev1+dev2, 750 entries at most; the coverage column counts anchors with < 5 entries):
+
+  | Round | Best variant | Pooled | v1 / dev1 / dev2 | < 5 |
+  |---|---|---|---|---|
+  | baseline | article/flat/npmi/3-2/none (v1) | 0.261 | 0.284 on v1 | 0 |
+  | 1 (360, v1 only) | orgcut + name dedupe | 0.196 | — | 0 |
+  | 2 (216) | + articles with event_type market_movement / commodity_price / economic_data count 0 (`evorg2`) | 0.146 | — | 4 |
+  | 4 (108) | article/evorg2/npmi/3-2/names2 (+ venue-named entries dropped, alias dedupe) | **0.120** | 0.134 / 0.183 / 0.042 | 1 |
+
+  - Round 3 looked flat because of two bugs: the shell turned the venue regex's `\b` into a backspace (no venue was ever dropped), and the large-pool duplicate call lumped related names (Prabowo ~ Listyo Sigit Prabowo, Hery Gunardi ~ BRI), so the duplicate count moved by ±8 between runs. Both fixed before round 4.
+  - Left at the best variant: list 33, wire 20, quote 13, dup 14, venue 7. **19–21 of the wire rows are the Reuters and AFP anchors**: a news agency's rail is credit lines whatever the counting.
+  - Headline salience (`head1`) and resource-allocation weighting never helped; PMI and Jaccard were dropped after round 1.
+- **Conclusion / do not repeat:**
+  - Article-kind exclusion by the extractor's own `event_type` is the largest single gain; one per-article count signal is not (research 1).
+  - Never trust an LLM duplicate grouping over a large pool; confirm each pair.
+  - Write regexes with the Edit tool, not through a heredoc.
+  - These are development numbers, chosen on the same anchors, so they are optimistic. Nothing is decided until the held-out test: 5 draws, 1,250 entries, hand-labelled.
+- **Links:** SYS-228 #500, ADR-034 §8–9, research 1 below.
+
 ### 2026-11-23 — SYS-228 rail research 1: do simple shared-article signals separate the 69 noise pairs?
 - **Question / hypothesis:** the AC5 sheet (69/250 hub-noise, strict, Claude as the owner's delegate) failed. Can a cheap per-article signal of a pair's shared articles (entity density, ORG density, list-style headline, syndicated headlines, headline salience, resource-allocation weight) tell the noise pairs apart, so that one filter fixes the rail?
 - **Method:** `scripts/experiments/probe_rail_noise_signals.py` (read only), over the 250 labelled pairs of `reports/SYS-228-rail/labels.csv`; AUC of each signal against the hub-noise label (Mann-Whitney).
