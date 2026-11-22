@@ -101,3 +101,11 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
 - The noise is concentrated: 5 of 25 anchors (Reuters 10, Nafan Aji Gusta 9, Barito Pacific 8, Amman 8, Ateng Hartono 7) hold 42 of the 69; 14 anchors have 0 or 1.
 - Causes: stock-list / market-wrap articles 22, duplicate entities 13, co-quoted analysts 10, wire attribution 10, statistics-table items 7, one syndicated release 5, venue / own name 2. List + wire alone: 32 (would pass).
 - **PM recommendation: keep the strict FAIL.** SYS-133 ships with `ENTITY_RAIL=same_story` (its AC4 builds that mode anyway, so no extra work). The co-mention table keeps building nightly (26 s). A re-test is a new ticket with fresh anchors, and only after (a) article-kind exclusion for list / wrap / wire pieces and (b) SYS-233 plus a duplicate-variant merge. The owner may override to lenient (pass); asked 2026-11-22.
+
+## 2026-11-23: owner overrules "fail → fallback": the rail MUST go on
+- Owner: one experiment (one draw of 25 anchors, one rater, one configuration) does not decide the feature. Be ambitious; try hundreds of approaches; research before solving; no tricks on the requirement.
+- **What stays:** the bar (≤ 20% hub/noise), the strict labels (the 7 noise kinds of 2026-11-22, to be written as a labelling guide), no re-grading of the same sample until it passes.
+- **What changes:** `ENTITY_RAIL=same_story` is a temporary safety net for SYS-133, not the end state. The 69/250 result is recorded as **rail v1 FAIL** and becomes development data.
+- Research 1 (EXPERIMENTS.md 2026-11-23): no single per-article signal separates the noise (best AUC 0.707, headline salience); each noise kind needs its own signal.
+- **Proposed protocol (awaiting owner):** dev set = the 25 v1 anchors + 2 new dev draws; method search over ~7 families (counting unit, article weighting, article-kind exclusion, mention role, score, floors, top-10 de-duplication / diversity, LLM re-rank), scored by an LLM judge calibrated on the 250 hand labels; the winner confirmed on 5 fresh held-out draws (125 anchors, 1,250 judgements, hand-labelled), pass = pooled ≤ 20% with per-draw spread reported. Cost < $3 LLM.
+- Same principle applies to SYS-226 (437 tie pairs parked after one pilot): to be reopened with the same method.

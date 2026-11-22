@@ -191,6 +191,17 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-23 — SYS-228 rail research 1: do simple shared-article signals separate the 69 noise pairs?
+- **Question / hypothesis:** the AC5 sheet (69/250 hub-noise, strict, Claude as the owner's delegate) failed. Can a cheap per-article signal of a pair's shared articles (entity density, ORG density, list-style headline, syndicated headlines, headline salience, resource-allocation weight) tell the noise pairs apart, so that one filter fixes the rail?
+- **Method:** `scripts/experiments/probe_rail_noise_signals.py` (read only), over the 250 labelled pairs of `reports/SYS-228-rail/labels.csv`; AUC of each signal against the hub-noise label (Mann-Whitney).
+- **Result:** no single signal separates them.
+  - Best: neither name in the headline, AUC 0.707 (noise 0.97 vs meaningful 0.89 of shared articles).
+  - ORG density per shared article, AUC 0.615, but strong on the `list` kind alone: 12.0 ORGs per article against 4.5 for meaningful pairs.
+  - Entity count 0.532, ≥ 20 entities 0.528, digit-led headline 0.446, near-duplicate headlines 0.506 (only the `release` kind: 0.54), resource allocation 0.555.
+  - Extraction caps the entities per article, so list articles do not look crowded by entity count, only by ORG share.
+- **Conclusion / do not repeat:** one per-article filter cannot fix the rail; each noise kind needs its own signal (list: ORG share; release: headline near-duplicates; dup: merges; wire / quote / table: the mention's role in its sentence, which needs the text, not counts). The next step is a method search scored on a development set, confirmed on fresh anchor draws (owner 2026-11-23: one experiment never decides the feature).
+- **Links:** SYS-228 #500, ADR-034 §8–9.
+
 ### 2026-11-22 — SYS-228: how big is the 90-day co-mention table, and can Python build it?
 - **Question / hypothesis:** with 1.6M mention rows in 90 days, can the pairs be counted in Python, so that the unit-tested function is the production path? Or must the counting be SQL?
 - **Method:** read-only on production:
