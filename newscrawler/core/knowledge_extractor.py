@@ -380,14 +380,12 @@ class KnowledgeExtractor:
         event_type   = normalize_event_type(extraction.get("event_type"))
         article_text = article_meta["extracted_text"]
 
-        for person in self._valid_dicts(extraction.get("persons")):
-            name = person.get("name", "").strip()
+        names = [p.get("name", "").strip() for p in self._valid_dicts(extraction.get("persons"))]
+        full_names = [n for n in names if len(self.normalizer.normalize(n).split()) > 1]
+        for name in names:
             if not name:
                 continue
-            entity_id = self._resolve_or_upsert(
-                name, "PERSON", subtype=None, ticker=None,
-                session=session,
-            )
+            entity_id = self._resolve_person(name, full_names, session)
             self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
 
         for org in self._valid_dicts(extraction.get("organizations")):
@@ -440,6 +438,17 @@ class KnowledgeExtractor:
         entity_id = self.ds.upsert_entity(model, session=session)
         self.alias_map[normalized] = entity_id
         return entity_id
+
+    def _resolve_person(self, name: str, full_names: list, session) -> int:
+        """A person's entity id (ADR-034 §6). A single-word name takes the full-name entity of its article that
+        contains it when there is exactly one: "Prabowo" is also Listyo Sigit Prabowo's. Otherwise its own."""
+        word = self.normalizer.normalize(name)
+        if len(word.split()) == 1:
+            holders = {self._resolve_or_upsert(full, "PERSON", subtype=None, ticker=None, session=session)
+                       for full in full_names if word in self.normalizer.normalize(full).split()}
+            if len(holders) == 1:
+                return holders.pop()
+        return self._resolve_or_upsert(name, "PERSON", subtype=None, ticker=None, session=session)
 
     def _resolve_org(self, name: str, org: dict, session) -> int:
         """An organisation's entity id (SYS-119, ADR-009): an alias row; else the entity of the ticker its name
