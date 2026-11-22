@@ -2,7 +2,7 @@
 
 ## From: PM + QA (2026-11-21, night, after the dev run) -> To: owner, then SDE, QA
 **Read first:** the "2026-11-21 (night)" section of `.10x/decisions/product-manager/entity-pages.md`, and `.10x/decisions/qa/entity-pages.md`.
-- **Owner:** SYS-135 AC4's 50 lines (#312) are on hold: the owner decided 2026-11-22 to detach Danantara/TASPEN/ASABRI from KSEI groups (SYS-229 #502), drop the line on market wraps (SYS-230 #503) and on a repeat within 7 days (SYS-231 #504). After they land, recompute the lines ($0, `scripts/experiments/sys135_terkait_lines.py`, logs of the 21 replays are not kept in the repo: rerun replays or read `terkait_ids` again) and re-post.
+- **Owner:** SYS-135 AC4's 50 lines (#312) are on hold: the owner decided 2026-11-22 to detach Danantara/TASPEN/ASABRI from KSEI groups (SYS-229 #502), drop the line on market wraps (SYS-230 #503) and on a repeat within 7 days (SYS-231 #504). After they land, recompute the lines ($0, `scripts/experiments/sys135_terkait_lines.py`, `--dir digests` for the stored editions; `--dir digests/preview/sys135 --log-dir reports/sys135_replay_editions` for the 21 replays, whose `terkait_ids` are kept there) and re-post.
 - **QA:** SRC-65 #501, SYS-135 #312 (AC4 HELD on the owner's count of the 50 lines), SYS-224 #496 are ready-for-qa.
 - **SDE:** SYS-225 next. It needs `data/wikidata/keys.jsonl` + `tie_queue.jsonl` (committed a0672cd).
 
