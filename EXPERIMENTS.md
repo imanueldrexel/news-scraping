@@ -191,6 +191,30 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-22 — SYS-225: merge batch 1's plan on production (dry run), and page completeness before / after
+- **Question / hypothesis:** with ADR-034 §3's keys and rules over the top 500 persons and organisations, how many variants fold, which rule readings make wrong merges, and does page completeness reach the 0.85 bar?
+- **Method:** read-only on production: `scripts/merge_entities.py --top 500 --handcheck reports/SYS-225-handcheck` (dry run, writes the AC4 samples; not committed, they hold headlines and links), `scripts/merge_entities.py --completeness --sample 30 --seed 20261121` (`SET TRANSACTION READ ONLY`), and for "after" the same measure over the plan merged in memory (inlined: load the script, drop the merged entities, add their mentions to the survivors, replace `load_entities`, call `completeness`).
+- **Result:**
+  - **First plan, the rules read literally:** 289 groups, 871 entities folded, 47,897 mentions moved. The wrong merges came from two readings:
+    - a parenthesis that is no acronym: "Partai Demokrat (Amerika Serikat)" into Partai Demokrat, "Kementerian Keuangan (Direktorat Jenderal …)" into the ministry;
+    - a one-letter edit inside a short acronym: "Komisi III DPRD" into "Komisi III DPR", "Kementerian SDM" into "Kementerian ESDM".
+  - **Narrowed:** one side of "A (B)" must be a single word, and no edit-distance link when the edited word has ≤ 3 letters or is a number. That gave 271 groups, but Polri lost its long forms: "Polri" is carried by both "Kepolisian Negara RI" and "Indonesian National Police", and the "an ACR with two long names is no key" guard dropped it.
+  - **Final:** an ACR keys only the long name that carries it in the most mentions. 274 groups, 777 entities folded, 50,993 mentions moved:
+    - Polri absorbs "Kepolisian" (907), "Kepolisian Negara Republik Indonesia" (547) and "… (Polri)" (412);
+    - DPR RI absorbs "DPR" (3,133) and 16 forms of "Dewan Perwakilan Rakyat";
+    - Komisi Pemberantasan Korupsi absorbs "… (KPK)" (1,055), "KPK" (764) and 6 more.
+  - Prabowo: "Prabowo" (single word) is in no group. In the 50 sampled Prabowo articles, no Prabowo mention changes entity (the plan's Prabowo merges are 3 one-mention typos of Prabowo Subianto).
+  - Doubtful merges left for the owner's AC4 check: "KBank Indonesia" → Bank Indonesia (1), "BPRD DKI Jakarta" → DPRD DKI Jakarta (1), "Ahmad Muzadi" → Ahmad Muzani (1), "Polri (Polsek)" / "TNI (Koramil)" (1 each), and "Kepolisian" → Polri (907, generic "the police").
+  - **Page completeness (30 of the top 500, seed 20261121):**
+    - Before: mean **0.890** (pooled 0.872). KPK / Komisi Pemberantasan Korupsi are 2 entities.
+    - After (simulated): mean **0.975** (pooled 0.981), on a different sample because the top 500 re-rank. Remaining gaps: Suharyanto 0.755 (the search's two-edit names are other people), Satpol PP 0.838 ("Satpol-PP", "Sat Pol PP").
+  - The completeness search's first version under-found variants: Polri read 1.000 before the merge because the search compared only whole names. It now compares each side of a parenthesis too, and a legal form ("(Persero)") is no name: without that, every "PT … (Persero)" was a variant of PT KAI (0.161).
+- **Conclusion / do not repeat:**
+  - Read "Name (ACR)" with one single-word side, and give an ACR to its most-mentioned long name. Dropping an ACR that has two long names loses Polri.
+  - Keep edit-distance links away from words of ≤ 3 letters (DPR / DPRD).
+  - The plan clears the completeness bar in simulation. The gate is the owner's AC4 hand check (`reports/SYS-225-handcheck/merges.csv`, `prabowo_articles.csv`) before any `--apply`.
+- **Links:** SYS-225 #497, ADR-034 §3/§9, `newscrawler/core/entity_merge_rules.py`.
+
 ### 2026-11-21 — SYS-224: Wikidata kind check by SPARQL property path times out; ask per class instead
 - **Question / hypothesis:** can one SPARQL query per name decide human / organisation for all of its search candidates (`VALUES ?item {...}` with `EXISTS { ?item wdt:P31/wdt:P279* wd:Q43229 }`)?
 - **Method:** `scripts/wikidata_keys.py --top 500` (first version), live against wikidata.org / query.wikidata.org, 60 s read timeout.

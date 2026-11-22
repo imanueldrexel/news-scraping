@@ -21,24 +21,40 @@ entity_ticker_removals.old_ticker is '' when the entity had no ticker before the
 entity_relations rows follow the merged entity (SYS-222): a row that would duplicate the survivor's (news) or
 point the survivor at itself is deleted, and a ticker group with a merge whose ksei row would collide with the
 survivor's on (holder, issuer, as_of) is skipped whole ("ksei collision") for the owner to decide.
+
+SYS-225 (#497, ADR-034 §3, §5): `--top N` plans a batch over persons and organisations instead: the top N by
+mentions and their variants, grouped by a shared QID (data/wikidata/keys.jsonl, SYS-224) or ticker or a name
+rule (`core.entity_merge_rules`). It merges, logs and undoes exactly as above, and every merged name becomes an
+entity_aliases row pointing at the survivor. A group whose merged member holds a ticker is skipped ("ticker"):
+listed companies are folded by the ticker plan.
+    python scripts/merge_entities.py --top 500                          # dry run: the batch's groups
+    python scripts/merge_entities.py --top 500 --handcheck DIR          # dry run + the owner's samples (AC4)
+    python scripts/merge_entities.py --top 500 --apply
+    python scripts/merge_entities.py --completeness --sample 30 --seed 20261121    # read-only page completeness
 """
 import argparse
 import contextlib
+import csv
 import json
 import logging
 import os
+import random
+import re
 import sys
 import uuid
 from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Dict, List, NamedTuple, Optional
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 from dotenv import load_dotenv
-load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+load_dotenv(os.path.join(ROOT, ".env"))
 
 from sqlalchemy import text  # noqa: E402
 
+from newscrawler.core.entity_merge_rules import HONORIFICS, Entity, build_batch_plan, strip_name  # noqa: E402
+from newscrawler.core.entity_normalizer import EntityNormalizer  # noqa: E402
 from newscrawler.core.entity_resolution import resolve  # noqa: E402
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient  # noqa: E402
 from newscrawler.tools import run_lock  # noqa: E402
@@ -48,10 +64,18 @@ logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=loggin
 logger = logging.getLogger("merge_entities")
 
 EXTRACTION_RUNNING_HOURS = 8    # a `started` extract_knowledge row older than this is an orphan (crawl_log_orphans)
+KEYS_FILE = os.path.join(ROOT, "data", "wikidata", "keys.jsonl")
+MERGE_SAMPLE, PRABOWO_SAMPLE, COMPLETENESS_TOP = 100, 50, 500     # ADR-034 §9's hand checks
+SEED = 20261121
+_normalize = EntityNormalizer().normalize
 
 
 class KseiCollision(Exception):
     """A merge would give the survivor two ksei rows of one (holder, issuer, as_of); its group is skipped."""
+
+
+class TickerOnMerged(Exception):
+    """A batch merge would delete an entity that holds a ticker the survivor lacks; its group is skipped."""
 
 
 class Row(NamedTuple):
@@ -202,6 +226,165 @@ def apply_group(session, batch_id: str, group: Group) -> None:
             _set_ticker(session, batch_id, group.survivor.entity_id, group.ticker)
 
 
+def load_entities(session) -> List[Entity]:
+    rows = session.execute(text(
+        "SELECT e.entity_id, e.name, e.normalized_name, e.entity_type, e.ticker, count(m.mention_id) AS mentions "
+        "FROM entities e LEFT JOIN entity_mentions m ON m.entity_id = e.entity_id "
+        "WHERE e.entity_type IN ('PERSON', 'ORGANIZATION') GROUP BY e.entity_id")).fetchall()
+    return [Entity(r.entity_id, r.name, r.normalized_name, r.entity_type, r.ticker, r.mentions) for r in rows]
+
+
+def top_ids(entities: List[Entity], n: int) -> List[int]:
+    """The top n by mentions, ordered as scripts/wikidata_keys.py ranks them."""
+    ranked = sorted((e for e in entities if e.mentions), key=lambda e: (-e.mentions, e.entity_id))
+    return [e.entity_id for e in ranked[:n]]
+
+
+def load_qids(entities: List[Entity], path: str = KEYS_FILE) -> Dict[int, str]:
+    """SYS-224's accepted QIDs, each kept only while its row's name is still that entity's (ids differ per DB)."""
+    names = {e.entity_id: e.normalized_name for e in entities}
+    qids = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            row = json.loads(line)
+            if row["qid"] and names.get(row["entity_id"]) == row["normalized_name"]:
+                qids[row["entity_id"]] = row["qid"]
+    return qids
+
+
+def batch_plan(session, top: int):
+    entities = load_entities(session)
+    return build_batch_plan(entities, top_ids(entities, top), load_qids(entities))
+
+
+def batch_report(groups) -> None:
+    for g in groups:
+        print("%-12s %7d  %s <- %s" % (g.survivor.entity_type, g.survivor.mentions, g.survivor.name,
+                                       "; ".join("%s (%d)" % (m.name, m.mentions) for m in g.merged)))
+    print("groups: %d, entities folded away: %d, mentions moved: %d" % (
+        len(groups), sum(len(g.merged) for g in groups), sum(m.mentions for g in groups for m in g.merged)))
+
+
+def apply_batch_group(session, batch_id: str, group) -> None:
+    for row in group.merged:
+        if row.ticker and row.ticker != group.survivor.ticker:
+            raise TickerOnMerged("%d (%s) holds %s" % (row.entity_id, row.name, row.ticker))
+    apply_group(session, batch_id, Group(group.survivor.ticker, group.survivor, group.merged, []))
+
+
+def write_handcheck(session, groups, out_dir: str, seed: int) -> None:
+    """ADR-034 §9 / AC4: 100 planned merges drawn weighted by the merged entity's mentions, and 50 articles that
+    mention a Prabowo with where each of their Prabowo mentions would go."""
+    os.makedirs(out_dir, exist_ok=True)
+    rng = random.Random(seed)
+    pairs = [(g.survivor, m) for g in groups for m in g.merged]
+    # weighted draw without replacement: the largest u ** (1 / w) (Efraimidis-Spirakis)
+    drawn = sorted(pairs, key=lambda p: rng.random() ** (1.0 / max(p[1].mentions, 1)), reverse=True)[:MERGE_SAMPLE]
+    with open(os.path.join(out_dir, "merges.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["entity_type", "survivor_id", "survivor", "survivor_mentions", "merged_id", "merged",
+                    "merged_mentions", "correct (y/n)"])
+        for survivor, merged in drawn:
+            w.writerow([survivor.entity_type, survivor.entity_id, survivor.name, survivor.mentions,
+                        merged.entity_id, merged.name, merged.mentions, ""])
+    into = {m.entity_id: g.survivor for g in groups for m in g.merged}
+    mentions = session.execute(text(
+        "SELECT m.sitemap_id, e.entity_id, e.name, s.headline, s.link FROM entity_mentions m "
+        "JOIN entities e ON e.entity_id = m.entity_id JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
+        "WHERE e.entity_type = 'PERSON' AND e.normalized_name ~ '(^| )prabowo( |$)' "
+        "ORDER BY m.sitemap_id, e.entity_id")).fetchall()
+    articles: Dict[int, list] = defaultdict(list)
+    for r in mentions:
+        articles[r.sitemap_id].append(r)
+    picked = rng.sample(sorted(articles), min(PRABOWO_SAMPLE, len(articles)))
+    with open(os.path.join(out_dir, "prabowo_articles.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["sitemap_id", "headline", "link", "prabowo mentions: name -> after the batch",
+                    "cross-merge (y/n)"])
+        for sid in sorted(picked):
+            rows = articles[sid]
+            w.writerow([sid, rows[0].headline, rows[0].link, "; ".join(
+                "%s -> %s" % (r.name, into[r.entity_id].name if r.entity_id in into else "(unchanged)")
+                for r in rows), ""])
+    print("hand check: %d merges, %d articles in %s" % (len(drawn), len(picked), out_dir))
+
+
+def _clean_words(normalized: str) -> List[str]:
+    return [w for w in strip_name(normalized).split() if w not in HONORIFICS] or normalized.split()
+
+
+def _initials(words: List[str]) -> str:
+    return "".join(w[0] for w in words) if len(words) >= 3 else ""
+
+
+def _within_two_edits(a: str, b: str) -> bool:
+    if abs(len(a) - len(b)) > 2:
+        return False
+    previous = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        current = [i]
+        for j, cb in enumerate(b, 1):
+            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (ca != cb)))
+        if min(current) > 2:
+            return False
+        previous = current
+    return previous[-1] <= 2
+
+
+def name_forms(name: str, normalized: str) -> List[List[str]]:
+    """The cleaned words of a name and, for "A (B)", of A and of B; a legal form in the parenthesis is no name."""
+    m = re.match(r"^(.+?)\s*\(([^()]+)\)$", name.strip())
+    parts = [normalized] + ([_normalize(m.group(1)), _normalize(m.group(2))] if m else [])
+    return [_clean_words(p) for p in parts if p and p not in ("persero", "perseroda", "perum", "tbk")]
+
+
+def is_variant(canonical: List[str], other: List[str]) -> bool:
+    """Name search for page completeness, wider than the merge rules: the same words in any order (honorifics
+    anywhere, the RI suffix off), an acronym of three or more initials, or two edits on names of 8+ characters.
+    It is applied to each side of a parenthesis too, so "Kepolisian RI (Polri)" is a variant of "Polri"."""
+    a, b = " ".join(canonical), " ".join(other)
+    if set(canonical) == set(other):
+        return True
+    if (len(other) == 1 and other[0] == _initials(canonical)) or (len(canonical) == 1 and
+                                                                  canonical[0] == _initials(other)):
+        return True
+    return min(len(a), len(b)) >= 8 and a[0] == b[0] and _within_two_edits(a, b)
+
+
+def completeness(session, sample: int, seed: int) -> int:
+    """ADR-034 §9 / AC5: for `sample` entities of the top 500 (seed), their mentions over theirs plus their name
+    variants'; and how many entities carry the name or an alias "komisi pemberantasan korupsi" / "kpk"."""
+    session.execute(text("SET TRANSACTION READ ONLY"))
+    entities = load_entities(session)
+    by_id = {e.entity_id: e for e in entities}
+    forms = {e.entity_id: name_forms(e.name, e.normalized_name) for e in entities}
+    by_first = defaultdict(set)     # a variant has a form starting with the first letter of a canonical's word
+    for e in entities:
+        if e.mentions:
+            for form in forms[e.entity_id]:
+                by_first[(e.entity_type, form[0][:1])].add(e.entity_id)
+    scores, pooled = [], [0, 0]
+    for eid in random.Random(seed).sample(top_ids(entities, COMPLETENESS_TOP), sample):
+        c = by_id[eid]
+        pool = {o for form in forms[eid] for w in form for o in by_first[(c.entity_type, w[:1])]}
+        found = [by_id[o] for o in pool if o != eid and any(
+            is_variant(a, b) for a in forms[eid] for b in forms[o])]
+        variants = sum(v.mentions for v in found)
+        scores.append(c.mentions / (c.mentions + variants))
+        pooled[0] += c.mentions
+        pooled[1] += c.mentions + variants
+        print("%.3f %-12s %7d  %s | %s" % (scores[-1], c.entity_type, c.mentions, c.name, "; ".join(
+            "%s (%d)" % (v.name, v.mentions) for v in sorted(found, key=lambda v: -v.mentions)[:6])))
+    names = ("komisi pemberantasan korupsi", "kpk")
+    kpk = session.execute(text(
+        "SELECT entity_id FROM entities WHERE normalized_name = ANY(:n) UNION "
+        "SELECT entity_id FROM entity_aliases WHERE normalized_alias = ANY(:n)"), {"n": list(names)}).scalars().all()
+    print("completeness: mean %.3f (pooled %.3f) over %d entities; kpk / komisi pemberantasan korupsi: %d "
+          "entit%s %s" % (sum(scores) / len(scores), pooled[0] / pooled[1], len(scores), len(kpk),
+                          "y" if len(kpk) == 1 else "ies", sorted(kpk)))
+    return 0
+
+
 def _refusal(session) -> Optional[str]:
     for task, hours in (("extract_knowledge", EXTRACTION_RUNNING_HOURS), ("extract_links", int(limit_hours("extract_links")))):
         running = session.execute(text(
@@ -261,7 +444,15 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--apply", action="store_true", help="Write the plan (default: report only)")
     parser.add_argument("--undo-batch", metavar="BATCH_ID", help="Reverse every change of one --apply run")
+    parser.add_argument("--top", type=int, metavar="N",
+                        help="Plan the ADR-034 batch: the top N persons and organisations and their variants")
+    parser.add_argument("--handcheck", metavar="DIR", help="With --top, dry run only: write the owner's samples")
+    parser.add_argument("--completeness", action="store_true", help="Read-only: page completeness of a sample")
+    parser.add_argument("--sample", type=int, default=30, help="--completeness: entities drawn from the top 500")
+    parser.add_argument("--seed", type=int, default=SEED, help="--completeness / --handcheck draw seed")
     args = parser.parse_args(argv)
+    if args.handcheck and (args.apply or not args.top):
+        parser.error("--handcheck needs --top and is a dry run")
 
     writes = args.apply or args.undo_batch
     try:
@@ -287,6 +478,10 @@ def _run(args) -> int:
                 return 2
         if args.undo_batch:
             return undo_batch(session, args.undo_batch)
+        if args.completeness:
+            return completeness(session, args.sample, args.seed)
+        if args.top:
+            return _run_batch(session, args)
         aliases, listed = load_anchors(session)
         if not aliases or not listed:
             logger.error("listed_companies / listed_company_aliases are empty: without the anchor every ticker "
@@ -313,6 +508,33 @@ def _run(args) -> int:
         logger.info("batch %s: %d group(s) applied, %d skipped (ksei collision), %d failed", batch_id,
                     len(groups) - failed - skipped, skipped, failed)
         return 1 if failed else 0
+
+
+def _run_batch(session, args) -> int:
+    groups = batch_plan(session, args.top)
+    if not args.apply:
+        batch_report(groups)
+        if args.handcheck:
+            write_handcheck(session, groups, args.handcheck, args.seed)
+        return 0
+    batch_id = "batch-%s-%s" % (datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"), uuid.uuid4().hex[:6])
+    failed = skipped = 0
+    for group in groups:
+        try:
+            apply_batch_group(session, batch_id, group)
+            session.commit()
+        except (KseiCollision, TickerOnMerged) as e:
+            session.rollback()
+            skipped += 1
+            print("%s: group skipped, merge of %s: %s" % (group.survivor.name, e,
+                                                          "ksei collision" if isinstance(e, KseiCollision) else "ticker"))
+        except Exception:
+            session.rollback()
+            failed += 1
+            logger.exception("group %s rolled back", group.survivor.name)
+    logger.info("batch %s: %d group(s) applied, %d skipped (ksei collision / ticker), %d failed", batch_id,
+                len(groups) - failed - skipped, skipped, failed)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
