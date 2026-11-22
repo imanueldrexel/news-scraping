@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Column, BigInteger, Integer, String, Date, TIMESTAMP, ForeignKey, Index, Numeric
+from sqlalchemy import Column, BigInteger, Integer, String, Date, TIMESTAMP, ForeignKey, Index, Numeric, Float
 
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.table import Base
 from newscrawler.infrastructure.datasource.dataflow.model.entity_model import (
@@ -97,3 +97,17 @@ class ApiUsageLogTable(Base):
     input_tokens  = Column(BigInteger, nullable=False, default=0)
     output_tokens = Column(BigInteger, nullable=False, default=0)
     cost_usd      = Column(Numeric(12, 6), nullable=False, default=0)
+
+class EntityComentionsTable(Base):
+    """SYS-228 (migrate_entity_comentions.sql): the nightly co-mention pairs, rebuilt whole by core/comentions.py."""
+    __tablename__ = "entity_comentions"
+
+    entity_a   = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    entity_b   = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    n_articles = Column(Integer, nullable=False)
+    n_outlets  = Column(Integer, nullable=False)
+    npmi       = Column(Float, nullable=False)
+    built_at   = Column(TIMESTAMP, nullable=False, default=datetime.utcnow)
+
+
+Index("idx_entity_comentions_b", EntityComentionsTable.entity_b)

@@ -152,5 +152,6 @@ def test_ac2_migration_a2_is_last_in_migrate_py_and_in_claude_md():
     with open(claude_md, encoding="utf-8") as f:
         documented = re.findall(r"-f scripts/(migrate_\w+\.sql)", f.read())
     listed = _load().MIGRATIONS
-    assert listed[-1] == "migrate_entity_links_a2.sql"
+    # it was the newest until SYS-228's migrate_entity_comentions.sql followed it
+    assert listed.index("migrate_entity_links_a2.sql") == listed.index("migrate_entity_comentions.sql") - 1
     assert documented == listed

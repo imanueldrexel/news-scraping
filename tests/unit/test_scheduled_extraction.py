@@ -92,6 +92,7 @@ def _wire(script, monkeypatch, result, before=100, after=40, fail=None):
     monkeypatch.setattr("newscrawler.tools.run_lock.refused_by_run_lock", lambda log: False)
     monkeypatch.setattr(script, "open_run_log", lambda d: (None, None))
     monkeypatch.setattr(script, "_notify", lambda message: sent.append("Extraction " + message))
+    monkeypatch.setattr(script, "build_comentions", lambda: True)      # SYS-228: a subprocess on the real DB
     return sent
 
 

@@ -191,6 +191,30 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-22 — SYS-228: how big is the 90-day co-mention table, and can Python build it?
+- **Question / hypothesis:** with 1.6M mention rows in 90 days, can the pairs be counted in Python, so that the unit-tested function is the production path? Or must the counting be SQL?
+- **Method:** read-only on production:
+  - SQL counts of distinct (entity, article) rows, article pairs and distinct pairs, before and after dropping entities in < 3 articles and LOCATION hubs (inlined `WITH m AS (SELECT DISTINCT entity_id, sitemap_id FROM entity_mentions WHERE posted_at >= current_date - 90) ...`);
+  - then `core.comentions.build_pairs` over `_WindowArticles` under `REPEATABLE READ READ ONLY`, timed with `tracemalloc`, with nothing written.
+- **Result:**
+  - The window holds 1,607,007 entity-article rows over 177,024 articles: 8.8M article pairs, 3.64M distinct pairs, 546k with ≥ 3 articles.
+  - After pruning (df ≥ 3 and no hub location: 58,110 entities), 1.28M rows remain: 5.9M article pairs, 1.83M distinct pairs.
+  - `build_pairs` keeps a pair's count and outlet bitmask in one int. It returned **457,609 pairs in 39 s at a 368 MB traced peak**:
+    - by type: LOCATION–ORG 101k, ORG–PERSON 85k, LOCATION–LOCATION 83k, ORG–ORG 74k, LOCATION–PERSON 72k, PERSON–PERSON 42k;
+    - Jakarta is in no pair (hub).
+- **Conclusion / do not repeat:** Python is fine in a process of its own. It is not fine inside the extraction process, which holds the ~4 GB pipeline, so the nightly job calls `scripts/build_comentions.py` as a subprocess. A dict of tuple keys plus outlet sets would need several times the memory; keep the packed int.
+- **Links:** SYS-228 #500, ADR-034 §8.
+
+### 2026-11-22 — SYS-228 AC5: the 25 rail anchors, drawn before any build
+- **Method:** `scripts/comention_anchors.py --draw` (read-only, seed 20261121) → `data/comention_anchors.json` (committed).
+  - Persons and organisations come from merge batch 1's survivors (SYS-225's plan over the top 500).
+  - Listed companies are organisations that hold a `listed_companies` ticker and have ≥ 242 mentions (rank 500's count).
+  - Each group is split into 3 rank bands and drawn round-robin.
+- **Result:**
+  - The first draw counted any ticker holder as listed. Restricting it to `listed_companies` tickers drew the same 25.
+  - "Meta" (Meta Platforms) is among them because it holds ticker META, which on IDX is Nusantara Infrastructure. That is a resolution bug, filed as **SYS-232 (#505)**. The draw is kept: re-drawing to drop it would be choosing anchors.
+- **Links:** SYS-228 #500, SYS-232 #505.
+
 ### 2026-11-22 — SYS-226: the tie-break pilot, 200 of the tie queue's 437 open pairs (deepseek-v4-flash)
 - **Question / hypothesis:** what pairs do SYS-224's tie queue and SYS-225's rules leave open, and what does the model answer on a 200-pair pilot (seed 20261121) for the owner's AC3 check?
 - **Method:**

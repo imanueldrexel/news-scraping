@@ -176,9 +176,22 @@ def _run(log_path) -> int:
     with client.get_session() as session:
         after = pending_count(session)
     line = summary_line(result, before, after)
+    built = build_comentions()
+    line += " · co-mentions %s" % ("rebuilt" if built else "FAILED (crawl_log task=comentions)")
     logger.info("SUMMARY: %s", line)
     _notify(line + (" · log %s" % log_path if log_path else ""))
-    return 1 if is_failure(result) else 0
+    return 1 if is_failure(result) or not built else 0
+
+
+def build_comentions() -> bool:
+    """SYS-228: the co-mention table after the night's mentions, in its own process (this one holds the pipeline)."""
+    import subprocess
+    done = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "scripts", "build_comentions.py")],
+                          cwd=REPO_ROOT, capture_output=True, text=True)
+    for out in (done.stdout, done.stderr):
+        for line in out.splitlines():
+            logger.info("[comentions] %s", line)
+    return done.returncode == 0
 
 
 def _notify(message: str) -> None:

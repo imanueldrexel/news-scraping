@@ -66,6 +66,7 @@ MIGRATIONS = [
     "migrate_entity_links_a1.sql",
     "migrate_entities_ticker_uq.sql",
     "migrate_entity_links_a2.sql",
+    "migrate_entity_comentions.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the

@@ -648,7 +648,7 @@ M = [
  ('ext_quota_stop_not_a_failure', 'scripts/run_scheduled_extraction.py',
   'FAILURE_STOPS = ("failed calls in a row", "quota exhausted")', 'FAILURE_STOPS = ("failed calls in a row",)'),
  ('ext_outage_exits_0', 'scripts/run_scheduled_extraction.py',
-  'return 1 if is_failure(result) else 0', 'return 0'),
+  'return 1 if is_failure(result) or not built else 0', 'return 0'),
  ('ext_lock_wait_gives_up_as_free', 'scripts/run_scheduled_extraction.py',
   '            return False\n        sleep(poll_s)', '            return True\n        sleep(poll_s)'),
  ('ext_lock_refusal_exits_0', 'scripts/run_scheduled_extraction.py',
