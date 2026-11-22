@@ -2,8 +2,8 @@
 
 ## From: PM + QA (2026-11-21, night, after the dev run) -> To: owner, then SDE, QA
 **Read first:** the "2026-11-21 (night)" section of `.10x/decisions/product-manager/entity-pages.md`, and `.10x/decisions/qa/entity-pages.md`.
-- **Owner:** choose SYS-135 AC4's line source: hybrid (29 stored + ~25 replayed days), full ~50-day replay, or wait for live editions. Nothing has been spent yet.
-- **QA:** SRC-65 #501, SYS-135 #312 (AC4 HELD until the lines exist), SYS-224 #496 are ready-for-qa.
+- **Owner:** hand-check the 50 SYS-135 Terkait lines posted on #312 (hybrid source, chosen 2026-11-22: 29 stored + 21 replayed; sheet `reports/sys135_terkait_check.md`, commit fa9917f). Reply with the wrong line numbers; >= 45 correct passes AC4.
+- **QA:** SRC-65 #501, SYS-135 #312 (AC4 HELD on the owner's count of the 50 lines), SYS-224 #496 are ready-for-qa.
 - **SDE:** SYS-225 next. It needs `data/wikidata/keys.jsonl` + `tie_queue.jsonl` (committed a0672cd).
 
 ## (History) From: PM + QA (2026-11-21, evening, after the QA round) -> To: QA, SDE
