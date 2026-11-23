@@ -48,6 +48,7 @@ EDITION_SUFFIX = "-ringkas"
 # story is hidden (`echoes`).
 GUARANTEED_TOP = 6
 GROUP_TERKAIT_MAX = 3          # SYS-135: members named on a top story's Terkait line
+GROUP_TERKAIT_WRAP = 5         # SYS-230: a story naming more listed companies is a market wrap and has no line
 ECHO_MIN_EVENT_WORDS = 2       # shared content words that are not names: what happened, not only who
 ECHO_MIN_EVENT_WORDS_UNNAMED = 4   # ... when no name is shared: a name that opens both sentences is not
                                    # recognised ("Komdigi ..."; 10-03's sisa-kuota story twice, v5 replay)
@@ -198,9 +199,11 @@ class GroupNews(NamedTuple):
 
 def group_members(cand: Candidate, news: GroupNews) -> List[str]:
     """The tickers of the other listed members of the groups the story's `terkait` articles name, that are
-    in this week's news: at most GROUP_TERKAIT_MAX, most mentioned this week first."""
+    in this week's news: at most GROUP_TERKAIT_MAX, most mentioned this week first. None on a market wrap."""
     related = cand.cluster.get("related") or cand.cluster["articles"]
     named = set().union(*(news.named.get(a["sitemap_id"], ()) for a in related))
+    if len(named & news.tickers.keys()) > GROUP_TERKAIT_WRAP:
+        return []
     others = {m for g in news.groups if g & named for m in g
               if m not in named and m in news.tickers and news.week.get(m, 0) > 0}
     ranked = sorted(others, key=lambda m: (-news.week[m], news.tickers[m]))
