@@ -1,3 +1,11 @@
+## 2026-11-23: PM status check (entity pages)
+- [x] Rail v2 held-out PASS 156/1,202 = 0.130 (9e7ee77). Owner re-label (3307d40) reverted at the owner's request (a34dabf); 0.130 stands.
+- [x] SYS-225 merge batch 1 applied on production (261/274 groups); SYS-224 closed.
+- [ ] QA queue at 6 (SYS-225/226/227/228, SYS-135, SRC-47): dev starts nothing new until QA reviews.
+- [ ] SYS-228 AC4: run 1 of 3 (2026-11-22); runs 2-3 are the nightly builds after 11-23 and 11-24 extraction.
+- [ ] Dev after QA: SYS-234 #507 (rail v2 build), then SYS-133 #310; SYS-229/230/231 (Terkait fixes) ready-for-dev; SYS-232/233/235 unreleased.
+- [ ] Research next: SYS-226 tie-break (437 pairs parked after the 0.875 pilot), same process as the rail.
+
 ## 2026-11-21 (night): dev run + PM/QA decisions
 - [x] Dev: SRC-65, SYS-135, SYS-224 handed off (ready-for-qa queue 5: #501, #312, #496, #157, #145).
 - [x] Owner: SYS-224 resume now (done), SYS-135 label "Terkait (satu grup usaha):" (done).
