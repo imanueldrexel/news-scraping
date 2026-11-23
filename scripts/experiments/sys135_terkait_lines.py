@@ -197,6 +197,7 @@ def _collect(client, gen, ctx, folder, label, log_dir, check):
             if check:
                 # AC4 (c): a replay's printed line equals the recomputed one
                 row["recomputed_ok"] = not (label == "replay" or own) or (printed or []) == line
+                row["code_printed"] = own and printed is not None
                 row["holds"] = bool(line) and row["recomputed_ok"] and all(
                     x["in_group"] and x["named_in"] is not None for x in members)
             rows.append(row)
@@ -209,12 +210,20 @@ def main() -> int:
     parser.add_argument("--label", required=True, help="stored | replay, written on every row")
     parser.add_argument("--out", required=True)
     parser.add_argument("--log-dir", help="folder of replay_<date>.log (the edition's own terkait_ids)")
-    parser.add_argument("--check", type=int, metavar="N",
+    parser.add_argument("--check", metavar="N|all",
                         help="AC4: check N lines (--dir's, newest first; then, with --log-dir, the replays in "
-                             "--replay-dir) and print PASS when >= 90%% of N hold (a), (b) and (c)")
+                             "--replay-dir), or every line of --dir with `all`, and print PASS when >= 90%% of "
+                             "them hold (a), (b) and (c)")
+    parser.add_argument("--min-printed", type=int, default=0, metavar="K",
+                        help="with --check: PASS also needs >= K lines printed by the code (stored editions "
+                             "from %s, read from their own stories)" % LANDED.isoformat())
     parser.add_argument("--replay-dir", default=os.path.join("digests", "preview", "sys135"),
                         help="with --check and --log-dir: the replayed editions' folder")
     args = parser.parse_args()
+    if args.check is not None and args.check != "all" and not args.check.isdigit():
+        parser.error("--check takes a line count or `all`")
+    every = args.check == "all"
+    want = None if every or args.check is None else int(args.check)
 
     client = SQLAlchemyClient()
     ds = SQLAlchemyNewsletterDataSource(client)
@@ -237,11 +246,13 @@ def main() -> int:
         # a stored edition's line is the rule's on its shown articles; a replay's printed line must equal it (c)
         rows = [r for r in _collect(client, gen, ctx, args.dir, args.label, None, check=True)
                 if r["line"] or (r["printed"] and r["date"] >= LANDED.isoformat())]
-        if len(rows) < args.check and args.log_dir:
+        # `all` checks every line of --dir as it is; the old replays predate SYS-229/230 and are left out
+        if not every and len(rows) < want and args.log_dir:
             stored_days = {r["date"] for r in rows}
             rows += [r for r in _collect(client, gen, ctx, args.replay_dir, "replay", args.log_dir, check=True)
                      if r["date"] not in stored_days]
-        rows = rows[:args.check]
+        if not every:
+            rows = rows[:want]
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -256,10 +267,16 @@ def main() -> int:
         for x in r["members"]:
             b = f"sitemap {x['named_in']}" if x["named_in"] is not None else "NOT NAMED IN A MENTION"
             print(f"      {x['ticker']:<5} (a) {'ok' if x['in_group'] else 'NOT IN GROUP'}  (b) {b}")
-    held, need = sum(r["holds"] for r in rows), -(-args.check * 9 // 10)
-    print(f"{held} of {len(rows)} lines hold (a), (b) and (c); need >= {need} of {args.check}")
-    if len(rows) < args.check:
-        print(f"FAIL: only {len(rows)} lines (need {args.check})")
+    total = len(rows) if every else want
+    held, need = sum(r["holds"] for r in rows), -(-total * 9 // 10)
+    printed = sum(r["code_printed"] for r in rows)
+    print(f"{held} of {len(rows)} lines hold (a), (b) and (c); need >= {need} of {total}")
+    print(f"{printed} lines printed by the code (editions from {LANDED.isoformat()}); need >= {args.min_printed}")
+    if len(rows) < total or not rows:
+        print(f"FAIL: only {len(rows)} lines (need {total or 1})")
+        return 1
+    if printed < args.min_printed:
+        print(f"FAIL: only {printed} lines printed by the code (need {args.min_printed})")
         return 1
     print("PASS" if held >= need else "FAIL")
     return 0 if held >= need else 1

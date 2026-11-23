@@ -191,6 +191,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-23 — SYS-135 AC4 `--check all --min-printed 5` (owner's D1): 10/10 lines hold, 0 printed by the code yet (FAIL on the floor)
+- **Question / hypothesis:** under the reworded AC4 (every line, >= 90% hold, >= 5 printed by the code), what does the check give today?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/sys135_terkait_lines.py --dir digests --label stored --out reports\sys135_terkait_check.jsonl --check all --min-printed 5` (read-only).
+- **Result:** `10 of 10 lines hold (a), (b) and (c); need >= 9 of 10`, `0 lines printed by the code (editions from 2026-11-24); need >= 5`, `FAIL: only 0 lines printed by the code (need 5)`, exit 1. These are the same 10 lines as the `--check 50` entry below. `--check all` leaves out the 21 old replays, because they predate SYS-229/230.
+- **Conclusion / do not repeat:** the check is ready. It turns PASS once 5 lines printed by the code exist in the stored editions from 2026-11-24, at ~0.35 a day around 2026-12-08, provided they hold. Until then QA holds AC4. Don't fill the floor with replays: AC4 counts stored editions only.
+- **Links:** SYS-135 (#312), D1 in `.10x/decisions/cto/quality-judging.md`.
+
 ### 2026-11-23 — OPS-53: which second-family judges the SumoPod key can call (no Google paid tier needed)
 - **Question / hypothesis:** the panel's second judge (gemini-2.5-flash on Google's free tier: 20 requests a day) limits ADR-035 bars to 20 items a day. Does SumoPod, which already bills DeepSeek, serve another family on the same key?
 - **Method:** `OpenAI(api_key=OPENAI_API_KEY, base_url=OPENAI_BASE_URL).models.list()` (GET /v1/models: free and read-only; no completion was called).
