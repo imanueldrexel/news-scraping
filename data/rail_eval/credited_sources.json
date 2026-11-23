@@ -1,0 +1,119 @@
+{
+ "credit_share_min": 0.15,
+ "sources": [
+  {
+   "entity_id": 964,
+   "name": "Anadolu Agency",
+   "mentions_90d": 270,
+   "credit_share": 0.867
+  },
+  {
+   "entity_id": 29981,
+   "name": "AFP",
+   "mentions_90d": 820,
+   "credit_share": 0.65
+  },
+  {
+   "entity_id": 588,
+   "name": "Reuters",
+   "mentions_90d": 1556,
+   "credit_share": 0.55
+  },
+  {
+   "entity_id": 4539,
+   "name": "Al Jazeera",
+   "mentions_90d": 394,
+   "credit_share": 0.533
+  },
+  {
+   "entity_id": 84125,
+   "name": "The Guardian",
+   "mentions_90d": 100,
+   "credit_share": 0.517
+  },
+  {
+   "entity_id": 2880,
+   "name": "Anadolu",
+   "mentions_90d": 183,
+   "credit_share": 0.483
+  },
+  {
+   "entity_id": 38629,
+   "name": "X",
+   "mentions_90d": 153,
+   "credit_share": 0.417
+  },
+  {
+   "entity_id": 19710,
+   "name": "BBC",
+   "mentions_90d": 204,
+   "credit_share": 0.4
+  },
+  {
+   "entity_id": 1066,
+   "name": "Trading Economics",
+   "mentions_90d": 318,
+   "credit_share": 0.367
+  },
+  {
+   "entity_id": 6431,
+   "name": "CNN",
+   "mentions_90d": 304,
+   "credit_share": 0.367
+  },
+  {
+   "entity_id": 23303,
+   "name": "Associated Press",
+   "mentions_90d": 163,
+   "credit_share": 0.317
+  },
+  {
+   "entity_id": 1800,
+   "name": "Stockbit Sekuritas",
+   "mentions_90d": 189,
+   "credit_share": 0.3
+  },
+  {
+   "entity_id": 1781,
+   "name": "Stockbit",
+   "mentions_90d": 301,
+   "credit_share": 0.267
+  },
+  {
+   "entity_id": 6430,
+   "name": "Axios",
+   "mentions_90d": 157,
+   "credit_share": 0.233
+  },
+  {
+   "entity_id": 10189,
+   "name": "IRNA",
+   "mentions_90d": 111,
+   "credit_share": 0.233
+  },
+  {
+   "entity_id": 14063,
+   "name": "Xinhua",
+   "mentions_90d": 116,
+   "credit_share": 0.217
+  },
+  {
+   "entity_id": 359,
+   "name": "Bloomberg",
+   "mentions_90d": 1002,
+   "credit_share": 0.2
+  },
+  {
+   "entity_id": 2298,
+   "name": "Wall Street Journal",
+   "mentions_90d": 127,
+   "credit_share": 0.183
+  },
+  {
+   "entity_id": 358,
+   "name": "Forbes",
+   "mentions_90d": 127,
+   "credit_share": 0.167
+  }
+ ]
+}

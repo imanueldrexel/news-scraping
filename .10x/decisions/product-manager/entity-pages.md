@@ -109,3 +109,13 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
 - Research 1 (EXPERIMENTS.md 2026-11-23): no single per-article signal separates the noise (best AUC 0.707, headline salience); each noise kind needs its own signal.
 - **Proposed protocol (awaiting owner):** dev set = the 25 v1 anchors + 2 new dev draws; method search over ~7 families (counting unit, article weighting, article-kind exclusion, mention role, score, floors, top-10 de-duplication / diversity, LLM re-rank), scored by an LLM judge calibrated on the 250 hand labels; the winner confirmed on 5 fresh held-out draws (125 anchors, 1,250 judgements, hand-labelled), pass = pooled ≤ 20% with per-draw spread reported. Cost < $3 LLM.
 - Same principle applies to SYS-226 (437 tie pairs parked after one pilot): to be reopened with the same method.
+
+## 2026-11-23: owner decision, credited sources get no co-mention rail
+- Owner: **yes**: a news agency or credited outlet gets no co-mention rail and is on no other entity's rail, "otherwise it keeps co-mentioning the story again and again". It stays an entity (the 2026-10-04 rule keeps wire agencies named in a story); its page shows same-story links.
+- Correction: on 2026-10-04 the owner excluded the *publishing* outlet, not wire agencies. This is a new rule, not that one.
+- **The list is data-defined and frozen before the held-out test:** `data/rail_eval/credited_sources.json`, from `scripts/experiments/probe_credited_sources.py`: share of an organisation's sampled articles that credit it ("dilansir / melansir / mengutip … X") ≥ 0.15, top 600 organisations, 60 articles each.
+  - 19 sources: Anadolu (x2), AFP, Reuters, Al Jazeera, The Guardian, X, BBC, Trading Economics, CNN, AP, Stockbit (x2), Axios, IRNA, Xinhua, Bloomberg, WSJ, Forbes.
+  - Reviewed once by hand: Logam Mulia (0.15) removed, being Antam's gold brand, not a publisher.
+  - Borderline, kept by the owner's reason: Stockbit (credited as a data source), X (credited posts).
+  - Institutions score ~0 (DPR, Polri, OJK, BI, KPK all 0.00).
+- **Scoring of the final test, declared now:** held-out anchors on the list (Bloomberg ho2, Al Jazeera ho5, Trading Economics ho5) render same-story pages. They are left out of the co-mention noise count and reported separately (3 of 125).
