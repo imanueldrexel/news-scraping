@@ -25,13 +25,13 @@ Four tickets wait on the owner.
   - Merge anchors (SYS-225 delegate check): 97 correct, 3 wrong. A judge that always says "correct" scores 0.97 ≥ 0.90.
   - On the rail (42 ok, 8 noise), "always ok" scores 0.84.
   - Agreement alone cannot tell a judge from the base rate.
-- **The LLM budget is ~$100 on SumoPod; monetization is deferred.** A Gemini bill would be a separate Google account.
+- **The LLM budget is ~$100 on SumoPod; monetization is deferred.** SumoPod also serves Gemini, GPT, Claude and Qwen models on the same key (GET /v1/models, 2026-11-23).
 
 ## Recommendations
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
 | D1 | SYS-135 AC4's 50 lines | **Change N:** check every line that exists, ≥ 90% hold, with at least 5 lines printed by the code from 2026-11-24 (so that (c) is tested on real output). | 50 was a hand-check sample size. A $0 script checks the whole population. Waiting to March verifies nothing more, while the feature is already live. ETA ~2026-12-08 (5 lines / 0.35 a day). |
-| D2 | Gemini capacity | **Enable Gemini paid tier 1 with a $5 Google budget cap, but spend on merges only after D5 passes.** Finish the rail calibration on the free tier anyway (11-24/25, $0). | The free tier turns every ADR-035 bar into a weeks-long wait, which defeats "no hand checks". Expected spend is ≤ $4 in total, outside the SumoPod $100. Two families stay (self-preference bias). Swapping in a SumoPod model would need an ADR change and evidence it is another family. |
+| D2 | Gemini capacity | **Revised (owner asked why, 2026-11-23): no Google paid tier.** Call the second judge through SumoPod, which lists `gemini/gemini-3.5-flash`, `gemini/gemini-3.7-flash`, `gpt-5-mini`, `qwen3.8-flash` and others on the same key and balance. Pick a Gemini model to keep ADR-035's families (DeepSeek + Gemini). Before the switch: one test call to confirm it answers JSON, and read SumoPod's price for it. Restart the rail calibration on the new judge (the 23 answers cached from gemini-2.5-flash are discarded: a judge is frozen before it is calibrated). | Paying Google was only about throughput (free tier 20/day), never quality. SumoPod removes the cap with no second bill. Cost: a few dollars from the ~$100 balance (price to be confirmed). Free fallback: batch ~20 items per Gemini free-tier call (about 400 items a day), calibrated in that same batched form. |
 | D3 | SYS-225 `--prune` on production | **Approve with conditions:** verified pg_dump first; a `--dry-run` that lists the merges to undo; the run only if the merge task is calibrated under D5; then AC5 completeness re-measured. | Each undo is exact and reversible. A wrong merge (Prabowo ~ Listyo) costs a reader more than a missed merge. Risk: the strict panel will also undo some correct merges (on the rail it false-failed ~5 of 23). |
 | D4 | Rail judge 0.52 | **Don't tune in OPS-53. Open a research entry first (ADR-035 rule 3).** Tune prompt/evidence on the 250 v1 delegate rows and the dev anchors, keep the 50 owner rows held out for calibration only. Rail v2 (SYS-234) proceeds; it is not re-measured now. P2. | Tuning on the 50 owner rows would leak the test set. No rail bar is scheduled; `ENTITY_RAIL=same_story` stays the fallback. |
 | D5 (new) | Calibration gate weakness | **New ticket (OPS-54):** calibration also needs Cohen's kappa ≥ 0.60 and ≥ 10 failing-label anchors. Merge anchors are the SYS-225 100 (3 wrong) plus SYS-226's 80 rated pairs (10 wrong): 180 rows, 13 negatives, all delegate (`delegate-anchored`). | Without it, the panel could pass merge calibration by saying "correct" every time, and then prune nothing. This changes ADR-035's rule, so it is the owner's call. |
@@ -39,7 +39,7 @@ Four tickets wait on the owner.
 ## Order once the owner agrees
 1. QA: OPS-53 and SYS-231. Dev: the rail calibration resumes 11-24/11-25 ($0).
 2. Owner: D1 (SYS-135 AC4 text) and D5 (ADR-035 amendment, OPS-54).
-3. OPS-54 built. Gemini billing turned on (D2). Merge calibration on the 180 anchors (~$0.60).
+3. OPS-54 built. Second judge switched to a SumoPod Gemini model (D2). Merge calibration on the 180 anchors (~$0.60).
 4. If calibrated: SYS-225 merge task + per-merge undo, dry run, backup, `--prune` (D3). If not calibrated: the owner chooses to keep or undo batch 1 (it passed AC5; 97/100 by the delegate).
 
 ## Success criteria
@@ -54,5 +54,5 @@ Four tickets wait on the owner.
 
 ## Risks
 - The merge panel may not calibrate either (the rail did not). Then SYS-225 AC4 cannot pass, and the owner decides batch 1's fate.
-- A Google bill is a second payment channel. The $5 cap and a budget alert bound it.
+- The SumoPod judge spends from the shared ~$100 balance that also pays extraction, the newsletter and search; the run's $ cap (CALIBRATE_MAX_USD and a prune cap) bounds it.
 - Delegate-only merge anchors inherit the delegate's leniency (rail: 0.14 vs the owner's 0.26). This is flagged on every line, and owner flags are added as anchors.
