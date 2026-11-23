@@ -38,8 +38,8 @@ Four tickets wait on the owner.
 
 ## Order once the owner agrees
 1. QA: OPS-53 and SYS-231. Dev: the rail calibration resumes 11-24/11-25 ($0).
-2. Owner: D1 (SYS-135 AC4 text) and D5 (ADR-035 amendment, OPS-54).
-3. OPS-54 #512 (GLM judge) and OPS-55 (D5) built. Merge calibration on the 180 anchors (~$0.60).
+2. Owner: D1 (SYS-135 AC4 text) and D5 (ADR-035 amendment, OPS-55).
+3. OPS-54 #512 (GLM judge) and OPS-55 (D5) built. Merge calibration on the 180 anchors (~$0.02 with GLM).
 4. If calibrated: SYS-225 merge task + per-merge undo, dry run, backup, `--prune` (D3). If not calibrated: the owner chooses to keep or undo batch 1 (it passed AC5; 97/100 by the delegate).
 
 ## Success criteria
