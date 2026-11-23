@@ -94,7 +94,9 @@ def score():
     for name in SETS:
         with open(os.path.join(OUT_DIR, "%s.csv" % name), encoding="utf-8") as f:
             entries += list(csv.DictReader(f))
-    allowed = set(rail_judge.KINDS) | {"dup", "n/a"}
+    # added during the held-out test, both counted as noise (stricter): an extraction artifact (initials as a
+    # person), or no visible link in the shared articles
+    allowed = set(rail_judge.KINDS) | {"dup", "n/a", "junk", "unrelated"}
     bad = [e for e in entries if e["label"] not in allowed]
     if bad:
         print("%d rows have no valid label, e.g. %s ~ %s: %r" % (len(bad), bad[0]["anchor"], bad[0]["other"],

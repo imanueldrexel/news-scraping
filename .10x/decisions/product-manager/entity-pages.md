@@ -119,3 +119,10 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
   - Borderline, kept by the owner's reason: Stockbit (credited as a data source), X (credited posts).
   - Institutions score ~0 (DPR, Polri, OJK, BI, KPK all 0.00).
 - **Scoring of the final test, declared now:** held-out anchors on the list (Bloomberg ho2, Al Jazeera ho5, Trading Economics ho5) render same-story pages. They are left out of the co-mention noise count and reported separately (3 of 125).
+
+## 2026-11-23 (later): rail v2 held-out test PASS
+- 156/1,202 = **0.130** over 5 fresh draws (0.102–0.152 per draw; cluster CI 0.094–0.171), bar 0.20; 1 of 122 anchors under 5 entries.
+- SYS-133 ships the **co-mention rail**, built by **SYS-234 #507**, not the same-story fallback; credited sources keep same-story pages.
+- Initials-only persons (A, S, M …) are 30 of the 156: **SYS-235 #508** (P2), 1,855 entities / 20,514 mentions.
+- Owner spot check of 50 entries ready: `reports/rail_eval/heldout/owner_spot_check.csv` (local).
+- Next by the same process: SYS-226's tie-break (437 pairs parked after one pilot).

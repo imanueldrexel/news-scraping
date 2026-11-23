@@ -191,6 +191,28 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-23 — SYS-228 rail v2 held-out test: 156/1,202 = 13.0% hub/noise over 5 fresh draws (PASS, bar 20%)
+- **Question / hypothesis:** does the frozen rail v2 method (`data/rail_eval/final_method.json`, 4bc4ea6) stay under 20% on anchors nothing was tuned on?
+- **Method:**
+  - `scripts/experiments/rail_heldout.py --build` built the rails for ho1..ho5 (seeds 20261125..29), 122 scored anchors. Bloomberg, Al Jazeera and Trading Economics are credited sources: same-story pages, not scored.
+  - Every entry was labelled by hand by Claude, as the owner's delegate, under `data/rail_eval/labelling_guide.md`, from up to 4 shared headlines and sentences, without the LLM judge's labels.
+  - Then `--score`. Sheets and labels are in `reports/rail_eval/heldout/` (local: they hold headlines).
+- **Result:**
+  - **pooled 0.130**; per draw 0.102 / 0.142 / 0.116 / 0.139 / 0.152;
+  - anchor-cluster bootstrap 95% CI 0.094–0.171;
+  - persons 0.176, organisations 0.087, listed 0.120;
+  - 1 of 122 anchors under 5 entries (Galeri 24).
+  - Kinds: list 61, dup 33, junk 30, wire 13, release 7, quote 6, venue 4, unrelated 2.
+  - `junk` and `unrelated` were added during the test, both counted as noise:
+    - `junk` = an initials-only "person" (A, S, M), whose rail is unrelated crime stories: 30 rows. Without those three anchors the rate would be 0.108; not used. Filed as SYS-235 #508: 1,855 such entities, 20,514 mentions in 90 days.
+    - `unrelated` = no visible link in the shared articles.
+  - The `list` rows left are mostly profile and inauguration lists (an official's predecessor or successor), rich lists, weather-warning region lists and bank lists.
+- **Conclusion / do not repeat:**
+  - Rail v2 passes. SYS-133 ships the co-mention rail, built by SYS-234 #507.
+  - One rater (Claude), same family as the dev judge; the owner's 50-entry spot check is `reports/rail_eval/heldout/owner_spot_check.csv`.
+  - Held-out sheets are never re-labelled or re-scored to change this result.
+- **Links:** SYS-228 #500, SYS-234 #507, SYS-235 #508, ADR-034 amendment 2026-11-23.
+
 ### 2026-11-23 — SYS-228 rail research 2: an LLM judge and a 4-round method search on 75 development anchors (26.1% → 12.0%)
 - **Question / hypothesis:** can a method change, not a looser bar, bring the rail's hub/noise rate under 20% (owner 2026-11-23: one experiment never decides a required feature)? Scored on development anchors only; the 5 held-out draws are untouched.
 - **Method:**

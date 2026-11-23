@@ -29,6 +29,25 @@
    - Rail hub/noise ≤ 20% of 250 judgements (25 anchors drawn with seed 20261121: 10 persons, 10 organisations, 5 listed companies). If it fails, the rail ships as same-story links. The floors are not re-tuned on the same anchors.
    - Terkait ≥ 0.9 on 50 lines.
 
+## Amendment 2026-11-23: rail v2 (owner: the rail must go on; one experiment never decides it)
+- **v1 (§8) failed its check:** 69/250 hub/noise (Claude as the owner's delegate, strict).
+- **The owner changed the test, not the bar:**
+  - ≤ 20% pooled over **5 fresh held-out draws** of 25 anchors (seeds 20261125..29, `data/rail_eval/draws.json`);
+  - labelled by hand under `data/rail_eval/labelling_guide.md`;
+  - the method frozen before any held-out rail (`data/rail_eval/final_method.json`).
+- **Owner rule:** a credited source has no co-mention rail and is on no rail. The list is data-defined and frozen: `data/rail_eval/credited_sources.json`, 19 organisations credited in ≥ 15% of their sampled articles.
+- **Rail v2:**
+  - an article counts 0 when its `event_type` is market_movement, commodity_price or economic_data, or when it holds ≥ 6 organisations making up ≥ 60% of its entities;
+  - pairs need ≥ 3 shared articles and ≥ 2 outlets;
+  - the score is NPMI × ln(1 + shared articles);
+  - the top 10 drops an entry whose normalised name contains, or is contained in, the anchor's or a higher entry's name, or shares an acronym or alias with them;
+  - it also drops venue-named entries and credited sources.
+- **Result:**
+  - development (72 anchors): 0.085;
+  - **held-out 156/1,202 = 0.130** (draws 0.102–0.152; anchor-cluster bootstrap 95% CI 0.094–0.171);
+  - 1 of 122 anchors under 5 entries.
+  - EXPERIMENTS.md 2026-11-23 has the detail. SYS-133 ships this rail, not the same-story fallback.
+
 ## Consequences
 - Pages for the top 500 come about a week after the start, not two weeks.
 - The tail stays fragmented until batch 2.
