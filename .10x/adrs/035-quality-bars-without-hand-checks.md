@@ -51,3 +51,8 @@ The first owner flag that contradicts a bar the panel passed, or the panel faili
 - The panel is DeepSeek (`deepseek-v4-flash`) + Zhipu GLM (`glm-5.3-flash`), both on the SumoPod key and balance, GLM at $0.015 / M input and $0.25 / M output. Gemini on Google's free tier (20 requests a day) is dropped from the panel. Ticket OPS-54 #512.
 - Why: the free tier capped every bar at 20 items a day; SumoPod serves other families on the key we already pay (EXPERIMENTS.md 2026-11-23). ~990 calls cost ~$0.07.
 - Risk accepted: DeepSeek and GLM are both Chinese open-weight families, so their errors may correlate more than DeepSeek's and Gemini's would. The calibration on owner anchors measures the pair as it is.
+
+## Amendment (owner, 2026-11-23 night): calibration rejects a rubber stamp
+- A task is calibrated only when the panel has agreement >= 0.90 on >= 30 anchors, **and Cohen's kappa >= 0.60, and it finds >= 3/4 of the failing-label anchors, of which there are >= 10.** Ticket OPS-55 #513.
+- Why: on the 180 merge anchors (13 wrong), an always-correct judge agrees on 0.928. Kappa alone passes a panel that finds 7 of 13 wrong merges (kappa 0.68).
+- Consequence: the rail (8 owner `noise` rows) stays uncalibrated until owner flags bring it to 10.

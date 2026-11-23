@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: SDE + PM + CTO (2026-11-23, night) -> To: Owner, QA, SDE
+## From: CTO + PM (2026-11-23, night, owner decided D1/D2/D3/D5) -> To: SDE, QA
+**Read first:** `.10x/decisions/cto/quality-judging.md` (D1, D3, D5) and ADR-035's two night amendments.
+- **Decided:** D1 SYS-135 AC4 = every line, >= 90%, >= 5 printed by the code (`--check all --min-printed 5`). D2 second judge glm-5.3-flash (OPS-54 #512). D5 calibration also needs kappa >= 0.60 and >= 3/4 recall on >= 10 failing anchors (OPS-55 #513). D3 SYS-225 prod `--prune` pre-approved behind 6 gates (#497 comment).
+- **SDE order:** OPS-54 #512, then OPS-55 #513, then the rail calibration rerun (OPS-53 AC4 / OPS-54 AC3), then SYS-135 #312 (two flags; PASS when 5 code-printed lines exist, ~12-08), then SYS-225 #497 AC4 through D3's gates, then SYS-234 #507 when released.
+- **QA:** OPS-53 #509, SYS-231 #504 round 2 (#511 only); SYS-227/228 AC4 runs.
+- D4 (rail judge research, P2) has no ticket yet.
+
+## (History) From: SDE + PM + CTO (2026-11-23, night) -> To: Owner, QA, SDE
 **Read first:** `.10x/decisions/product-manager/quality-judging.md`.
 - **Owner:** decide D1 (SYS-135 AC4: all lines, >= 90%, >= 5 printed from 11-24), D2 (Gemini paid tier, $5 cap), D3 (SYS-225 prune on prod, with conditions), D4 (rail judge: research, not tuning), D5 (OPS-54: kappa >= 0.60 and >= 10 failing anchors).
 - **QA:** OPS-53 #509 (AC4 partial until the Gemini resets), SYS-231 #504 round 2 (#511 only); SYS-227/228 AC4 runs as before.

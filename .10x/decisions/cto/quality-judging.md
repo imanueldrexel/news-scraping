@@ -44,7 +44,7 @@
 - No ticket waits on an owner label after OPS-53 lands; no new `owner` AC for labelling.
 - Review on the first owner flag that contradicts a passed bar, or OPS-53 AC4 agreement < 0.90 on the rail.
 
-## 2026-11-23 (night): D1, D5, D3 -- CTO recommendation (proposed, awaiting the owner)
+## 2026-11-23 (night): D1, D5, D3 -- DECIDED (owner approved the CTO recommendation as written)
 Context: PM file `../product-manager/quality-judging.md`. D2 is decided: the second judge is glm-5.3-flash through
 SumoPod, OPS-54 #512.
 

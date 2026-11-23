@@ -1,7 +1,7 @@
 ## 2026-11-23 (night): dev run + PM/CTO proposal (awaiting owner)
 - [x] Dev: SYS-231 r2 (693d05d) and OPS-53 (3303a3d) ready-for-qa. SYS-135 --check built (19021fe): 10 of 50 lines exist. OPS-53 AC4 partial: rail agreement 0.522 on 23/50, Gemini free tier 20/day.
 - [x] Owner: D2 decided (glm-5.3-flash, OPS-54 #512, released). CTO proposal for D1/D5/D3 in `.10x/decisions/cto/quality-judging.md`.
-- [ ] Owner: D1, D3, D5 in `.10x/decisions/product-manager/quality-judging.md` (SYS-135 N, Gemini paid tier, SYS-225 prune approval, rail research, OPS-54 kappa floor).
+- [x] Owner: D1, D3, D5 approved as written (SYS-135 AC4 changed; OPS-55 #513 filed and released; SYS-225 prune pre-approved behind 6 gates), recorded in `.10x/decisions/product-manager/quality-judging.md` (SYS-135 N, Gemini paid tier, SYS-225 prune approval, rail research, OPS-54 kappa floor).
 - [ ] Dev: resume `judge_panel.py --task rail --calibrate` after the 11-24 and 11-25 Gemini resets.
 
 ## 2026-11-23 (late): QA run + PM on the blockers (owner decided)
