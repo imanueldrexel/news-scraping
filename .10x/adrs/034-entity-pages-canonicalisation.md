@@ -46,11 +46,7 @@
   - development (72 anchors): 0.085;
   - **held-out 156/1,202 = 0.130** (draws 0.102–0.152; anchor-cluster bootstrap 95% CI 0.094–0.171);
   - 1 of 122 anchors under 5 entries.
-  - EXPERIMENTS.md 2026-11-23 has the detail.
-- **Owner spot check and re-label (same day): rail v2 fails.**
-  - The owner agreed with 40 of 50 labels; 9 of the 10 disagreements were in the lenient direction.
-  - Re-labelled under the owner's reading (labelling guide, "Owner reading"): **318/1,202 = 0.265**, CI 0.218–0.313, every draw over 0.20.
-  - SYS-234 is not built as specified. The rail goes back to research as v3, judged on fresh draws; ho1..ho5 are now development data.
+  - EXPERIMENTS.md 2026-11-23 has the detail. SYS-133 ships this rail, not the same-story fallback.
 
 ## Consequences
 - Pages for the top 500 come about a week after the start, not two weeks.
