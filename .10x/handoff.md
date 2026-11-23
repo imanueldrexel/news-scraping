@@ -1,6 +1,17 @@
 # Current Handoff
 
-## From: PM + QA (2026-11-21, night, after the dev run) -> To: owner, then SDE, QA
+## From: CTO + PM (2026-11-23, afternoon, no owner hand checks) -> To: SDE, QA, every later PM
+**Read first:** ADR-035 (`.10x/adrs/035-quality-bars-without-hand-checks.md`) and `.10x/decisions/cto/quality-judging.md`.
+- **Rule (owner):** the owner never labels or hand-checks again. A factual bar is a `live:` script; a semantic bar is a `live:` run of the OPS-53 judge panel on a fresh seed, passing at the one-sided 95% Wilson bound. `owner` ACs are for decisions only. A quality bar is measured in a research experiment (dev draws, frozen method + panel) before its build ticket is released (write-ticket rules 3 and 8).
+- **SDE order:**
+  1. OPS-53 #509 (judge panel; `rail` task; AC4 calibrates on the owner's 50 rail rows);
+  2. SYS-225 #497 AC4 (add the `merge` task, run 300 merges of batch-20261122131547-0cb2b4; `--undo-batch` on FAIL);
+  3. SYS-234 #507;
+  4. SYS-135 #312 AC4 `--check 50`, after SYS-229/230/231.
+- **QA:** SYS-226 #498 (AC3 is now an owner decision, already in force); SYS-227 #499 and SYS-228 #500 AC4 runs 2-3; SRC-47 #157 AC3 through the 11-28 19:00 run.
+- **Owner, only if OPS-53 AC4's rail agreement is < 0.90:** decide whether rail v2's held-out 0.130 (delegate labels) is re-measured by the panel.
+
+## (History) From: PM + QA (2026-11-21, night, after the dev run) -> To: owner, then SDE, QA
 **Read first:** the "2026-11-21 (night)" section of `.10x/decisions/product-manager/entity-pages.md`, and `.10x/decisions/qa/entity-pages.md`.
 - **Owner:** SYS-135 AC4's 50 lines (#312) are on hold: the owner decided 2026-11-22 to detach Danantara/TASPEN/ASABRI from KSEI groups (SYS-229 #502), drop the line on market wraps (SYS-230 #503) and on a repeat within 7 days (SYS-231 #504). After they land, recompute the lines ($0, `scripts/experiments/sys135_terkait_lines.py`, `--dir digests` for the stored editions; `--dir digests/preview/sys135 --log-dir reports/sys135_replay_editions` for the 21 replays, whose `terkait_ids` are kept there) and re-post.
 - **QA:** SRC-65 #501, SYS-135 #312 (AC4 HELD on the owner's count of the 50 lines), SYS-224 #496 are ready-for-qa.

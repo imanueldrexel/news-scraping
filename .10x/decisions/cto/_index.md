@@ -12,3 +12,4 @@
 - 2026-11-18 (night) entity-links: non-IDX tickers are cleared (SYS-215), not merged; SYS-215 off the G1 path; held items and their owner steps listed
 - 2026-11-21 (evening) entity-links: G2 FAIL (0.567, two raters, kappa 0.89); recommend stop at clean KB + Terkait, no SYS-124; one prompt revision cannot reach the gates (ceiling 0.75); owner aligned 2026-11-21
 - [entity-pages](entity-pages.md) -- 2026-11-21: build C after canonicalisation; deterministic merge rules + SYS-117 undo widened to all types; mononyms per article; resolve-on-write; nightly co-mention table; $0 LLM for pages; owner aligned 2026-11-21 late (batch 1 top 500; Wikidata QID as merge key only)
+- [quality-judging](quality-judging.md) -- 2026-11-23: no owner hand checks (owner aligned): factual bars are scripts, semantic bars go to the OPS-53 #509 two-family judge panel calibrated on the owner's existing labels, pass at the Wilson bound; research before any build (ADR-035)

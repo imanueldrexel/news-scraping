@@ -20,6 +20,7 @@ Every new bug and every new or changed requirement gets a GitHub issue **before*
 - **A ticket is a contract QA can check (OPS-50, owner 2026-11-14):**
   - 2–5 numbered criteria `AC<k> [unit|integration|live: <cmd>|run: N|owner]: Given …, when …, then …`;
   - one **Verify** command that exits 0;
+  - **no owner hand checks** (owner 2026-11-23, ADR-035): `owner` is for decisions only; a factual bar is a `live:` script, a semantic bar a `live:` run of the OPS-53 judge panel at the Wilson bound, measured on dev draws in an experiment before the build ticket;
   - an **Out of scope** list;
   - a body under ~30 lines, with design in an ADR. Templates: `.github/ISSUE_TEMPLATE/`.
 - **IDs:** a title starts with `[AREA-NN]`: `SYS` pipeline · `OPS` observability/tooling · `SRC` per-source scraper · `DBT` tech debt. Use the next free number (`gh issue list --state all --search "[SYS-" --json title`).

@@ -20,7 +20,7 @@ scoped ones).
    - `integration`: a test against `newsaggregator_test`;
    - `live: <command>`: QA runs the command read-only against prod and states the expected output;
    - `run: N`: the next N scheduled runs show `<observable>`;
-   - `owner`: the owner reads or decides. Avoid it; prefer a measurable proxy.
+   - `owner`: the owner decides (spend, retire a source, a product trade-off). **Never for labelling or hand checks** (owner 2026-11-23, `.10x/decisions/cto/quality-judging.md`): a factual bar is a `live:` script, a semantic bar (precision, noise, correctness of a judgement) is a `live:` run of the frozen judge panel on a fresh seed, passing at the conservative end of its interval.
 
    Each "then" is observable: a value, a count, a refusal reason, an exit code. "Works well", "reads naturally" and "handles synonyms" are not criteria.
 4. **One Verify command** that exits 0 when every `unit`/`integration` AC holds, normally
@@ -28,6 +28,7 @@ scoped ones).
 5. **Out of scope is mandatory.** List the neighbouring cases this ticket deliberately does not cover. That list is what stops the next QA round from growing the ticket.
 6. **The body stays under ~30 lines.** Design rationale goes in an ADR (`.10x/adrs/NNN-*.md`) that the ticket links. QA-filed tickets have no Fix section.
 7. **Labels.** Bug: `bug` + one of `P0 - critical`/`P1 - high`/`P2 - medium`/`P3 - low` + one area. Requirement: `enhancement` + one area. Areas: `area: pipeline`, `area: observability`, `area: scraper`, `area: tech-debt`, `area: web`.
+8. **Research before the build.** A ticket whose AC sets a quality bar cites the EXPERIMENTS.md entry that measured that bar on development draws with the frozen method and judge. Without one, file the research ticket first; the build ticket only re-checks fresh held-out draws.
 
 ## Body
 ```

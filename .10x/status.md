@@ -1,3 +1,10 @@
+## 2026-11-23 (afternoon): no owner hand checks (CTO + PM, owner aligned)
+- [x] QA run: all 6 HELD, 0 blockers (ledger commits 68a5f7f..2aa1010).
+- [x] Owner: no hand checks; research before the build (ADR-035, `decisions/cto/quality-judging.md`). write-ticket rules 3 and 8.
+- [x] OPS-53 #509 filed and released (judge panel). AC changes: SYS-135 AC4, SYS-225 AC4 (both back to ready-for-dev); SYS-226 AC3, SYS-228 AC5 decided.
+- [ ] SDE order: OPS-53, then SYS-225's merge task + 300-merge run, then SYS-234 #507; SYS-135 `--check` after SYS-229/230/231.
+- [ ] QA: SYS-226 (AC3 decided), SYS-227/228 AC4 runs 2-3 (11-23, 11-24 21:00), SRC-47 AC3 through 11-28 19:00.
+
 ## 2026-11-23: PM status check (entity pages)
 - [x] Rail v2 held-out PASS 156/1,202 = 0.130 (9e7ee77). Owner re-label (3307d40) reverted at the owner's request (a34dabf); 0.130 stands.
 - [x] SYS-225 merge batch 1 applied on production (261/274 groups); SYS-224 closed.
