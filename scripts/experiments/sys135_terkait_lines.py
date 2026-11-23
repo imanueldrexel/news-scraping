@@ -45,6 +45,9 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
 )
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient  # noqa: E402
 
+# AC4: the first edition built after SYS-229, SYS-230 and SYS-231 landed (11-23); from it, a stored edition's
+# printed line is the code's own, checked against the rule like a replay's (c)
+LANDED = date(2026, 11, 24)
 LINK = re.compile(r"\]\((https?://[^)]+)\)")
 LEAD = re.compile(r"^### \[(.+)\]\((https?://[^)]+)\)")
 
@@ -79,6 +82,13 @@ def _terkait_ids(log_dir, day):
     return {s["judul"]: s["terkait_ids"] for s in ast.literal_eval(found.group(1))["stories"]} if found else {}
 
 
+def _stored_ids(client, day):
+    """{story judul: terkait_ids} of the stored edition of day (newsletter_digests._edition.stories), or {}."""
+    found = _read(client, "SELECT categories -> '_edition' -> 'stories' FROM newsletter_digests WHERE digest_date = :d",
+                  {"d": day})
+    return {s["judul"]: s["terkait_ids"] for s in (found[0][0] or [])} if found and found[0][0] else {}
+
+
 def _path(adjacency, start, goal, group):
     """The shortest node path from `start` to `goal` inside `group` over group edges."""
     seen, queue = {start: None}, deque([start])
@@ -97,12 +107,113 @@ def _path(adjacency, start, goal, group):
     return None
 
 
+def _named_in_text(client, member, names, ticker, since, until):
+    """AC4 (b): a sitemap_id of a mention of `member` posted since..until whose article (headline or text) contains
+    the member's name, one of its aliases or its ticker, as whole words; None when none does."""
+    aliases = [r[0] for r in _read(client, "SELECT alias_name FROM entity_aliases WHERE entity_id = :m", {"m": member})]
+    words = sorted({w.strip() for w in [names.get(member) or "", ticker, *aliases] if w and len(w.strip()) >= 2})
+    pattern = r"\m(" + "|".join(re.sub(r"([\\.^$|?*+()\[\]{}-])", r"\\\1", w) for w in words) + r")\M"
+    found = _read(client, """
+        SELECT em.sitemap_id FROM entity_mentions em
+        JOIN articles a ON a.sitemap_id = em.sitemap_id JOIN sitemaps s ON s.sitemap_id = em.sitemap_id
+        WHERE em.entity_id = :m AND em.posted_at BETWEEN :since AND :until
+          AND (s.headline ~* :p OR a.extracted_text ~* :p)
+        LIMIT 1""", {"m": member, "since": since, "until": until, "p": pattern})
+    return found[0][0] if found else None
+
+
+def _collect(client, gen, ctx, folder, label, log_dir, check):
+    """The rows (one per Terkait line) of the editions in `folder`, newest first."""
+    stake, adjacency, names = ctx
+    rows, lines_by_day = [], {}
+    # oldest first: with --check, an edition's line is hidden when one of the 7 days before showed it (SYS-231)
+    for ringkas in sorted(glob.glob(os.path.join(folder, "????-??-??-ringkas.md"))):
+        day = date.fromisoformat(os.path.basename(ringkas)[:10])
+        full = ringkas.replace("-ringkas", "")
+        if not os.path.exists(full):
+            continue
+        blocks = open(full, encoding="utf-8").read().split("\n### ")
+        news = gen._group_news(day)
+        if news is None:
+            continue
+        if check:
+            news = news._replace(shown=list(news.shown) + [
+                frozenset(t) for d, ts in lines_by_day.items() if 1 <= (day - d).days <= ne.GROUP_TERKAIT_MEMORY_DAYS
+                for t in ts])
+        logged = _terkait_ids(log_dir, day)
+        own = check and label != "replay" and day >= LANDED
+        if own:
+            logged = _stored_ids(client, day)
+        for headline, lead, printed in _stories(ringkas):
+            block = next((b for b in blocks if lead in b), None)
+            if block is None:
+                print(f"{day}: no full-digest block for {lead}", file=sys.stderr)
+                continue
+            ids = logged.get(headline)
+            if ids is None:
+                terkait = block.split("**Artikel terkait:**", 1)[-1]
+                links = LINK.findall(terkait) or LINK.findall(block)
+                ids = [r[0] for r in _read(client, "SELECT sitemap_id FROM sitemaps WHERE link = ANY(:l)",
+                                           {"l": links})]
+            cand = ne.Candidate(1, "markets", {"articles": [{"sitemap_id": i} for i in ids]})
+            line = ne.group_members(cand, news)
+            if line:
+                lines_by_day.setdefault(day, []).append(line)
+            if not line and not printed:
+                continue
+            named = set().union(*(news.named.get(i, ()) for i in ids))
+            by_ticker = {news.tickers[m]: m for m in news.tickers}
+            members = []
+            for ticker in line:
+                m = by_ticker[ticker]
+                group = next((g for g in news.groups if m in g and g & named), None)
+                via = sorted((n for n in named if n in (group or ())), key=lambda n: news.tickers.get(n, ""))
+                path = _path(adjacency, via[0], m, group) if via else None
+                hops = []
+                for a, b in zip(path or (), (path or ())[1:]):
+                    e = stake.get((a, b)) or stake.get((b, a))
+                    hops.append(f"{names.get(e.holder, e.holder)} -> {news.tickers.get(e.issuer, names.get(e.issuer))}"
+                                f" ({e.stake_pct:g}% {e.holder_kind})")
+                week = [r[0] for r in _read(client, """
+                    SELECT s.headline FROM entity_mentions em JOIN sitemaps s ON s.sitemap_id = em.sitemap_id
+                    WHERE em.entity_id = :m AND em.posted_at BETWEEN :since AND :until
+                    ORDER BY s.sitemap_id DESC LIMIT 50""", {"m": m, "since": day - timedelta(days=6), "until": day})]
+                # a headline that names the member is quicker to check than the latest mention
+                words = {ticker.lower()} | {w for w in str(names.get(m, "")).lower().split() if len(w) > 3
+                                            and w not in ("bank", "persero", "indonesia")}
+                example = next((h for h in week if words & set(re.findall(r"\w+", h.lower()))), week[0] if week else None)
+                member = {"ticker": ticker, "name": names.get(m), "via": news.tickers.get(via[0]) if via else None,
+                          "path": hops, "week_mentions": news.week.get(m, 0), "example": example}
+                if check:
+                    # AC4 (a) in the story company's KSEI group on the latest as_of, (b) named in a mention's text
+                    member["in_group"] = path is not None
+                    member["named_in"] = _named_in_text(client, m, names, ticker, day - timedelta(days=6), day)
+                members.append(member)
+            row = {"date": day.isoformat(), "source": label, "headline": headline, "lead": lead,
+                   "terkait_from": "edition" if headline in logged else "digest",
+                   "story_tickers": sorted(news.tickers[n] for n in named if n in news.tickers),
+                   "line": line, "printed": printed, "mismatch": printed is not None and printed != line,
+                   "members": members}
+            if check:
+                # AC4 (c): a replay's printed line equals the recomputed one
+                row["recomputed_ok"] = not (label == "replay" or own) or (printed or []) == line
+                row["holds"] = bool(line) and row["recomputed_ok"] and all(
+                    x["in_group"] and x["named_in"] is not None for x in members)
+            rows.append(row)
+    return sorted(rows, key=lambda r: r["date"], reverse=True) if check else rows
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--dir", required=True, help="folder of <date>-ringkas.md + <date>.md")
     parser.add_argument("--label", required=True, help="stored | replay, written on every row")
     parser.add_argument("--out", required=True)
     parser.add_argument("--log-dir", help="folder of replay_<date>.log (the edition's own terkait_ids)")
+    parser.add_argument("--check", type=int, metavar="N",
+                        help="AC4: check N lines (--dir's, newest first; then, with --log-dir, the replays in "
+                             "--replay-dir) and print PASS when >= 90%% of N hold (a), (b) and (c)")
+    parser.add_argument("--replay-dir", default=os.path.join("digests", "preview", "sys135"),
+                        help="with --check and --log-dir: the replayed editions' folder")
     args = parser.parse_args()
 
     client = SQLAlchemyClient()
@@ -118,67 +229,40 @@ def main() -> int:
             adjacency.setdefault(e.issuer, set()).add(e.holder)
     names = dict(_read(client, "SELECT entity_id, name FROM entities WHERE entity_id = ANY(:ids)",
                        {"ids": sorted({n for e in edges for n in (e.holder, e.issuer)})}))
+    ctx = (stake, adjacency, names)
 
-    rows = []
-    for ringkas in sorted(glob.glob(os.path.join(args.dir, "????-??-??-ringkas.md"))):
-        day = date.fromisoformat(os.path.basename(ringkas)[:10])
-        full = ringkas.replace("-ringkas", "")
-        if not os.path.exists(full):
-            continue
-        blocks = open(full, encoding="utf-8").read().split("\n### ")
-        news = gen._group_news(day)
-        if news is None:
-            continue
-        logged = _terkait_ids(args.log_dir, day)
-        for headline, lead, printed in _stories(ringkas):
-            block = next((b for b in blocks if lead in b), None)
-            if block is None:
-                print(f"{day}: no full-digest block for {lead}", file=sys.stderr)
-                continue
-            ids = logged.get(headline)
-            if ids is None:
-                terkait = block.split("**Artikel terkait:**", 1)[-1]
-                links = LINK.findall(terkait) or LINK.findall(block)
-                ids = [r[0] for r in _read(client, "SELECT sitemap_id FROM sitemaps WHERE link = ANY(:l)",
-                                           {"l": links})]
-            cand = ne.Candidate(1, "markets", {"articles": [{"sitemap_id": i} for i in ids]})
-            line = ne.group_members(cand, news)
-            if not line and not printed:
-                continue
-            named = set().union(*(news.named.get(i, ()) for i in ids))
-            by_ticker = {news.tickers[m]: m for m in news.tickers}
-            members = []
-            for ticker in line:
-                m = by_ticker[ticker]
-                group = next(g for g in news.groups if m in g and g & named)
-                via = sorted((n for n in named if n in group), key=lambda n: news.tickers.get(n, ""))[0]
-                path = _path(adjacency, via, m, group)
-                hops = []
-                for a, b in zip(path, path[1:]):
-                    e = stake.get((a, b)) or stake.get((b, a))
-                    hops.append(f"{names.get(e.holder, e.holder)} -> {news.tickers.get(e.issuer, names.get(e.issuer))}"
-                                f" ({e.stake_pct:g}% {e.holder_kind})")
-                week = [r[0] for r in _read(client, """
-                    SELECT s.headline FROM entity_mentions em JOIN sitemaps s ON s.sitemap_id = em.sitemap_id
-                    WHERE em.entity_id = :m AND em.posted_at BETWEEN :since AND :until
-                    ORDER BY s.sitemap_id DESC LIMIT 50""", {"m": m, "since": day - timedelta(days=6), "until": day})]
-                # a headline that names the member is quicker to check than the latest mention
-                words = {ticker.lower()} | {w for w in str(names.get(m, "")).lower().split() if len(w) > 3
-                                            and w not in ("bank", "persero", "indonesia")}
-                example = next((h for h in week if words & set(re.findall(r"\w+", h.lower()))), week[0] if week else None)
-                members.append({"ticker": ticker, "name": names.get(m), "via": news.tickers.get(via), "path": hops,
-                                "week_mentions": news.week.get(m, 0), "example": example})
-            rows.append({"date": day.isoformat(), "source": args.label, "headline": headline, "lead": lead,
-                         "terkait_from": "edition" if headline in logged else "digest",
-                         "story_tickers": sorted(news.tickers[n] for n in named if n in news.tickers),
-                         "line": line, "printed": printed, "mismatch": printed is not None and printed != line,
-                         "members": members})
+    if not args.check:
+        rows = _collect(client, gen, ctx, args.dir, args.label, args.log_dir, check=False)
+    else:
+        # a stored edition's line is the rule's on its shown articles; a replay's printed line must equal it (c)
+        rows = [r for r in _collect(client, gen, ctx, args.dir, args.label, None, check=True)
+                if r["line"] or (r["printed"] and r["date"] >= LANDED.isoformat())]
+        if len(rows) < args.check and args.log_dir:
+            stored_days = {r["date"] for r in rows}
+            rows += [r for r in _collect(client, gen, ctx, args.replay_dir, "replay", args.log_dir, check=True)
+                     if r["date"] not in stored_days]
+        rows = rows[:args.check]
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     days = len({r["date"] for r in rows})
     print(f"{len(rows)} lines from {days} editions ({sum(r['mismatch'] for r in rows)} printed != rule) -> {args.out}")
-    return 0
+    if not args.check:
+        return 0
+    for r in rows:
+        c = "ok" if r["recomputed_ok"] else f"printed {', '.join(r['printed'] or []) or '-'}"
+        print(f"{r['date']} {r['source']:<6} {'ok  ' if r['holds'] else 'FAIL'} {', '.join(r['line']) or '-':<20} "
+              f"(c) {c}  {r['headline'][:60]}")
+        for x in r["members"]:
+            b = f"sitemap {x['named_in']}" if x["named_in"] is not None else "NOT NAMED IN A MENTION"
+            print(f"      {x['ticker']:<5} (a) {'ok' if x['in_group'] else 'NOT IN GROUP'}  (b) {b}")
+    held, need = sum(r["holds"] for r in rows), -(-args.check * 9 // 10)
+    print(f"{held} of {len(rows)} lines hold (a), (b) and (c); need >= {need} of {args.check}")
+    if len(rows) < args.check:
+        print(f"FAIL: only {len(rows)} lines (need {args.check})")
+        return 1
+    print("PASS" if held >= need else "FAIL")
+    return 0 if held >= need else 1
 
 
 if __name__ == "__main__":
