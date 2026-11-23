@@ -41,6 +41,7 @@ from newscrawler.core import web_copy
 from newscrawler.core.constants import RAG_QUESTION_MAX_CHARS, RAG_WARM_AT_STARTUP
 from newscrawler.core.newsletter_copy import tanggal
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
+from newscrawler.web import entity_pages
 from newscrawler.web import filters as web_filters
 from newscrawler.web.query_processor import FAILED, OK, AnswerResult, QueryProcessor, card
 from newscrawler.web.session_manager import SessionManager
@@ -82,6 +83,7 @@ _faiss_ds:  Optional[ChunkFAISSDatasource]   = None
 _processor: Optional[QueryProcessor]         = None
 _stats_ds:  Optional[SQLAlchemyNewsletterDataSource] = None
 _site_stats: Optional[SiteStatsCache] = None
+_entity_store: Optional[entity_pages.EntityStore] = None
 _sessions = SessionManager()
 _turns = TurnStore()
 
@@ -135,6 +137,18 @@ def _get_stats_ds() -> SQLAlchemyNewsletterDataSource:
                     _db_client = SQLAlchemyClient()
                 _stats_ds = SQLAlchemyNewsletterDataSource(_db_client)
     return _stats_ds
+
+
+def _get_entity_store() -> entity_pages.EntityStore:
+    """SYS-133: Postgres only; an entity page never loads the embedding model or FAISS."""
+    global _db_client, _entity_store
+    if _entity_store is None:
+        with _singleton_lock:
+            if _entity_store is None:
+                if _db_client is None:
+                    _db_client = SQLAlchemyClient()
+                _entity_store = entity_pages.EntityStore(_db_client)
+    return _entity_store
 
 
 # DBT-16 (#51): the crawler is another process and saves NEWS_L1/L2 after
@@ -214,6 +228,24 @@ async def index(request: Request):
         "topics": [(t, web_copy.topic_name(t)) for t in web_filters.TOPIC_CHOICES],
         "portals": stats.portal_options,
     })
+
+
+@app.get("/entitas", response_class=HTMLResponse)
+async def entitas_search(request: Request, q: str = ""):
+    """SYS-133: persons and organisations by name or alias, most-mentioned first."""
+    results = await run_in_threadpool(lambda: entity_pages.search(_get_entity_store(), q))
+    return templates.TemplateResponse(request, "entitas_cari.html", {"q": q.strip(), "results": results,
+                                                                       "notice": None})
+
+
+@app.get("/entitas/{entity_id}", response_class=HTMLResponse)
+async def entitas_page(request: Request, entity_id: int):
+    """SYS-133 (ADR-034): one person's or organisation's page across every portal; 404 for a location."""
+    view = await run_in_threadpool(lambda: entity_pages.page(_get_entity_store(), entity_id, date.today()))
+    if view is None:
+        return templates.TemplateResponse(request, "entitas_cari.html", {
+            "q": "", "results": [], "notice": web_copy.ENTITY_NOT_FOUND}, status_code=404)
+    return templates.TemplateResponse(request, "entitas.html", {"page": view})
 
 
 @app.post("/api/query/form", response_class=HTMLResponse)

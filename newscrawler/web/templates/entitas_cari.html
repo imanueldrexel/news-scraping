@@ -1,0 +1,49 @@
+{#- SYS-133: /entitas, the search for a person's or organisation's page (also the 404 of an entity page). -#}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ copy.ENTITY_SEARCH_TITLE }}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <h1><a class="home" href="/entitas">{{ copy.ENTITY_TITLE }}</a></h1>
+    <a class="dateline" href="/">{{ copy.TITLE }}</a>
+  </header>
+
+  <section class="hero" aria-labelledby="entity-heading">
+    <h2 id="entity-heading">{{ copy.ENTITY_HEADING }}</h2>
+    <form class="search" action="/entitas" method="get" role="search">
+      <div class="search-row">
+        <label class="visually-hidden" for="entity-q">{{ copy.ENTITY_SEARCH_LABEL }}</label>
+        <input type="text" name="q" id="entity-q" value="{{ q }}" placeholder="{{ copy.ENTITY_SEARCH_PLACEHOLDER }}"
+               required autocomplete="off">
+        <button type="submit" class="btn">{{ copy.ENTITY_SEARCH }}</button>
+      </div>
+    </form>
+    {% if notice %}<p class="form-notice" role="alert">{{ notice }}</p>{% endif %}
+  </section>
+
+  {% if q %}
+  <section class="entity-results" aria-labelledby="results-heading">
+    <h2 id="results-heading">{{ copy.ENTITY_RESULTS.format(q=q) }}</h2>
+    {% if results %}
+    <ol class="entity-list">
+      {% for r in results %}
+      <li>
+        <a href="/entitas/{{ r.entity_id }}">{{ r.name }}</a>
+        <span class="entity-meta">{{ copy.ENTITY_KINDS[r.entity_type] }} · {{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="empty" role="status">{{ copy.ENTITY_NO_RESULTS.format(q=q) }}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</main>
+</body>
+</html>

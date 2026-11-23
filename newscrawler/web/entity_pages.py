@@ -1,0 +1,289 @@
+"""SYS-133 (#310, ADR-034): /entitas, the search and the cross-portal page of a person or an organisation.
+
+`EntityStore` reads Postgres only, never FAISS. `search` and `page` turn its rows into what the templates show:
+the mentions of the last WEEKS weeks, the latest HEADLINES articles that name the entity in the title or the first
+two paragraphs (the L1 chunk), the rail, and for a listed company its KSEI holders, owner group and sector."""
+import re
+from datetime import date, timedelta
+from typing import Dict, List, NamedTuple, Optional, Sequence
+
+from sqlalchemy import text
+
+from newscrawler.core import web_copy as copy
+from newscrawler.core.comentions import WINDOW_DAYS
+from newscrawler.core.constants import ENTITY_RAIL
+from newscrawler.core.entity_normalizer import EntityNormalizer
+from newscrawler.core.link_graph import Edge, build_groups
+from newscrawler.core.newsletter_copy import outlet
+from newscrawler.core.utils.utils import unescape_headline
+from newscrawler.web.query_processor import safe_link
+
+PAGE_TYPES = ("PERSON", "ORGANIZATION")     # a location has no page (ADR-034 §1)
+RAIL_MODES = ("comention", "same_story")
+SEARCH_LIMIT = 50
+WEEKS = 26
+HEADLINES = 20
+HEADLINE_SCAN = 300     # the latest articles of the entity searched for its name in the title or L1 chunk
+RAIL_SIZE = 10
+RAIL_LINKS = 20         # shared articles listed under one rail entry, newest first; the count shows them all
+
+if ENTITY_RAIL not in RAIL_MODES:
+    raise ValueError(f"ENTITY_RAIL={ENTITY_RAIL!r}; expected one of {RAIL_MODES}")
+
+
+class ArticleRow(NamedTuple):
+    sitemap_id: int
+    headline: str
+    link: str
+    source: str
+    posted_at: date
+    l1_text: str
+
+
+class EntityRow(NamedTuple):
+    entity_id: int
+    name: str
+    entity_type: str
+    mention_count: int
+    ticker: Optional[str]
+
+
+class PairRow(NamedTuple):
+    entity_id: int          # the other entity of the pair
+    name: str
+    entity_type: str
+    n_articles: int
+
+
+class HolderRow(NamedTuple):
+    name: str
+    stake_pct: float
+    as_of: date
+
+
+class Page(NamedTuple):
+    entity: EntityRow
+    weeks: List[dict]       # {"start", "count", "height"}, oldest first
+    headlines: List[dict]
+    rail_mode: str
+    pairs: List[dict]       # comention: {"entity_id", "name", "linked", "n", "articles"}
+    stories: List[dict]     # same_story: {"judul", "articles"}
+    listed: Optional[dict]  # {"ticker", "sector", "holders", "as_of", "group"} for a listed company
+
+
+def search(store, q: str) -> List[EntityRow]:
+    """Persons and organisations whose name or alias contains `q`, most-mentioned first."""
+    if not q.strip():
+        return []
+    rows = [r for r in store.search(q.strip()) if r.entity_type in PAGE_TYPES]
+    return sorted(rows, key=lambda r: (-r.mention_count, r.name))[:SEARCH_LIMIT]
+
+
+def page(store, entity_id: int, today: date) -> Optional[Page]:
+    """The page of a person or organisation; None for an unknown id or a location."""
+    entity = store.entity(entity_id)
+    if entity is None or entity.entity_type not in PAGE_TYPES:
+        return None
+    since = today - timedelta(days=WINDOW_DAYS)
+    pairs, stories = ([], _same_story(store, entity_id, since)) if ENTITY_RAIL == "same_story" \
+        else (_pairs(store, entity_id, since), [])
+    return Page(entity, _weeks(store, entity_id, today), _headlines(store, entity_id), ENTITY_RAIL, pairs, stories,
+                _listed(store, entity) if entity.entity_type == "ORGANIZATION" else None)
+
+
+def _article(a: ArticleRow) -> dict:
+    return {"sitemap_id": a.sitemap_id, "headline": a.headline, "link": safe_link(a.link),
+            "outlet": outlet(a.source), "date": copy.tanggal_kartu(a.posted_at)}
+
+
+def _weeks(store, entity_id: int, today: date) -> List[dict]:
+    first = today - timedelta(days=today.weekday()) - timedelta(weeks=WEEKS - 1)     # Monday weeks
+    counts = dict(store.weekly_mentions(entity_id, first))
+    weeks = [(first + timedelta(weeks=k), counts.get(first + timedelta(weeks=k), 0)) for k in range(WEEKS)]
+    top = max((n for _, n in weeks), default=0) or 1
+    return [{"start": start, "count": n, "height": round(100 * n / top)} for start, n in weeks]
+
+
+def _names_pattern(names: Sequence[str]) -> Optional["re.Pattern"]:
+    names = sorted({n.casefold().strip() for n in names if n and n.strip()}, key=len, reverse=True)
+    if not names:
+        return None
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n) for n in names) + r")(?!\w)")
+
+
+def _headlines(store, entity_id: int) -> List[dict]:
+    pattern = _names_pattern(store.names(entity_id))
+    if pattern is None:
+        return []
+    named = [a for a in store.recent_articles(entity_id, HEADLINE_SCAN)
+             if pattern.search(a.headline.casefold()) or pattern.search((a.l1_text or "").casefold())]
+    return [_article(a) for a in named[:HEADLINES]]
+
+
+def _pairs(store, entity_id: int, since: date) -> List[dict]:
+    pairs = store.comention_pairs(entity_id, RAIL_SIZE)
+    shared = store.shared_articles(entity_id, [p.entity_id for p in pairs], since) if pairs else {}
+    return [{"entity_id": p.entity_id, "name": p.name, "linked": p.entity_type in PAGE_TYPES, "n": p.n_articles,
+             "articles": [_article(a) for a in shared.get(p.entity_id, [])[:RAIL_LINKS]]} for p in pairs]
+
+
+def _same_story(store, entity_id: int, since: date) -> List[dict]:
+    """The newsletter's top stories (newsletter_digests `_edition.stories`, SYS-151) holding one of the entity's
+    articles, newest first, each with the articles the edition showed under it."""
+    mine = store.entity_sitemap_ids(entity_id, since)
+    picked = []
+    for _day, stories in store.edition_stories(since):
+        for story in stories or []:
+            members = set(story.get("cluster_ids") or []) | set(story.get("terkait_ids") or [])
+            if members & mine and len(picked) < RAIL_SIZE:
+                picked.append(story)
+    rows = store.articles_by_id(sorted({s for story in picked for s in story.get("terkait_ids") or []}))
+    return [{"judul": story.get("judul", ""),
+             "articles": [_article(rows[s]) for s in story.get("terkait_ids") or [] if s in rows]}
+            for story in picked]
+
+
+def _listed(store, entity: EntityRow) -> Optional[dict]:
+    listed = store.listed(entity.entity_id)
+    if listed is None:
+        return None
+    ticker, sector = listed
+    holders = store.ksei_holders(entity.entity_id)
+    group = next((g for g in build_groups([Edge(*e) for e in store.ksei_edges()]).groups
+                  if entity.entity_id in g), frozenset())
+    members = store.listed_entities(sorted(group - {entity.entity_id}))
+    return {"ticker": ticker, "sector": sector,
+            "holders": [{"name": h.name, "stake": copy.persen(h.stake_pct)} for h in holders],
+            "as_of": copy.tanggal_singkat(holders[0].as_of) if holders else "",
+            "group": [{"entity_id": eid, "name": name, "ticker": t}
+                      for eid, (name, t) in sorted(members.items(), key=lambda m: m[1][1])]}
+
+
+_ARTICLE_COLUMNS = "s.sitemap_id, s.headline, s.link, s.sources"
+
+
+def _row(r, posted_at, l1_text="") -> ArticleRow:
+    return ArticleRow(r.sitemap_id, unescape_headline(r.headline or ""), r.link or "", r.sources or "", posted_at,
+                      l1_text or "")
+
+
+class EntityStore:
+    """The /entitas reads. Only SELECTs; one session per call."""
+
+    def __init__(self, client):
+        self.client = client
+
+    def _all(self, sql: str, **params) -> list:
+        with self.client.get_session() as session:
+            return session.execute(text(sql), params).fetchall()
+
+    def search(self, q: str) -> List[EntityRow]:
+        # entities.normalized_name and entity_aliases.normalized_alias hold EntityNormalizer's form
+        like = "%" + re.sub(r"([\\%_])", r"\\\1", EntityNormalizer().normalize(q)) + "%"
+        rows = self._all(
+            "SELECT entity_id, name, entity_type, mention_count, ticker FROM entities "
+            "WHERE entity_type = ANY(:types) AND (normalized_name LIKE :like OR entity_id IN "
+            "(SELECT entity_id FROM entity_aliases WHERE normalized_alias LIKE :like)) "
+            "ORDER BY mention_count DESC, name LIMIT :limit",
+            types=list(PAGE_TYPES), like=like, limit=SEARCH_LIMIT)
+        return [EntityRow(*r) for r in rows]
+
+    def entity(self, entity_id: int) -> Optional[EntityRow]:
+        rows = self._all("SELECT entity_id, name, entity_type, mention_count, ticker FROM entities "
+                         "WHERE entity_id = :id", id=entity_id)
+        return EntityRow(*rows[0]) if rows else None
+
+    def names(self, entity_id: int) -> List[str]:
+        return [r[0] for r in self._all(
+            "SELECT name FROM entities WHERE entity_id = :id "
+            "UNION SELECT alias_name FROM entity_aliases WHERE entity_id = :id", id=entity_id)]
+
+    def weekly_mentions(self, entity_id: int, since: date) -> list:
+        return [(r.week, r.n) for r in self._all(
+            "SELECT date_trunc('week', posted_at)::date AS week, count(*) AS n FROM entity_mentions "
+            "WHERE entity_id = :id AND posted_at >= :since GROUP BY 1 ORDER BY 1", id=entity_id, since=since)]
+
+    def recent_articles(self, entity_id: int, limit: int) -> List[ArticleRow]:
+        rows = self._all(
+            # the latest mentions first, then the joins for those only (Prabowo has ~30k mentions)
+            f"SELECT {_ARTICLE_COLUMNS}, m.posted_at, c.text_content AS l1_text FROM ("
+            "  SELECT sitemap_id, posted_at FROM entity_mentions WHERE entity_id = :id "
+            "  ORDER BY posted_at DESC, sitemap_id DESC LIMIT :limit) m "
+            "JOIN articles a ON a.sitemap_id = m.sitemap_id JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
+            "LEFT JOIN chunks c ON c.sitemap_id = m.sitemap_id AND c.chunk_level = 1 "
+            "ORDER BY m.posted_at DESC, m.sitemap_id DESC",
+            id=entity_id, limit=limit)
+        return [_row(r, r.posted_at, r.l1_text) for r in rows]
+
+    def comention_pairs(self, entity_id: int, limit: int) -> List[PairRow]:
+        rows = self._all(
+            "SELECT e.entity_id, e.name, e.entity_type, p.n_articles FROM ("
+            "  SELECT entity_b AS other, n_articles, npmi FROM entity_comentions WHERE entity_a = :id"
+            "  UNION ALL SELECT entity_a, n_articles, npmi FROM entity_comentions WHERE entity_b = :id) p "
+            "JOIN entities e ON e.entity_id = p.other ORDER BY p.npmi DESC, e.entity_id LIMIT :limit",
+            id=entity_id, limit=limit)
+        return [PairRow(*r) for r in rows]
+
+    def shared_articles(self, entity_id: int, others: Sequence[int], since: date,
+                        per_pair: int = RAIL_LINKS) -> Dict[int, List[ArticleRow]]:
+        rows = self._all(
+            # the pairs' shared articles, at most `per_pair` newest each, before the article joins
+            f"SELECT x.other, {_ARTICLE_COLUMNS}, x.posted_at FROM ("
+            "  SELECT o.entity_id AS other, m.sitemap_id, m.posted_at, row_number() OVER ("
+            "    PARTITION BY o.entity_id ORDER BY m.posted_at DESC, m.sitemap_id DESC) AS k "
+            "  FROM entity_mentions o JOIN entity_mentions m ON m.sitemap_id = o.sitemap_id AND m.entity_id = :id "
+            "  WHERE o.entity_id = ANY(:others) AND o.posted_at >= :since AND m.posted_at >= :since) x "
+            "JOIN articles a ON a.sitemap_id = x.sitemap_id JOIN sitemaps s ON s.sitemap_id = x.sitemap_id "
+            "WHERE x.k <= :per_pair ORDER BY x.posted_at DESC, s.sitemap_id DESC",
+            id=entity_id, others=list(others), since=since, per_pair=per_pair)
+        out: Dict[int, List[ArticleRow]] = {}
+        for r in rows:
+            out.setdefault(r.other, []).append(_row(r, r.posted_at))
+        return out
+
+    def listed(self, entity_id: int) -> Optional[tuple]:
+        """(ticker, the sector's reader name) of a listed company; None otherwise."""
+        rows = self._all("SELECT lc.ticker, lc.sector FROM entities e JOIN listed_companies lc ON lc.ticker = e.ticker "
+                         "WHERE e.entity_id = :id", id=entity_id)
+        return (rows[0].ticker, copy.sector_name(rows[0].sector)) if rows else None
+
+    def ksei_holders(self, entity_id: int) -> List[HolderRow]:
+        """The company's holders in its latest KSEI file, largest stake first."""
+        return [HolderRow(*r) for r in self._all(
+            "SELECT e.name, r.stake_pct::float, r.as_of FROM entity_relations r "
+            "JOIN entities e ON e.entity_id = r.subject_id "
+            "WHERE r.source = 'ksei' AND r.object_id = :id AND r.as_of = "
+            "(SELECT max(as_of) FROM entity_relations WHERE source = 'ksei' AND object_id = :id) "
+            "ORDER BY r.stake_pct DESC, e.name", id=entity_id)]
+
+    def ksei_edges(self) -> list:
+        """(holder, issuer, stake_pct, holder_kind) of the latest KSEI as_of, as the newsletter's groups (SYS-135)."""
+        return [tuple(r) for r in self._all(
+            "SELECT subject_id, object_id, stake_pct::float, holder_kind FROM entity_relations "
+            "WHERE source = 'ksei' AND as_of = (SELECT max(as_of) FROM entity_relations WHERE source = 'ksei')")]
+
+    def listed_entities(self, ids: Sequence[int]) -> Dict[int, tuple]:
+        """{entity_id: (name, ticker)} of the listed companies among `ids`."""
+        if not ids:
+            return {}
+        return {r.entity_id: (r.name, r.ticker) for r in self._all(
+            "SELECT e.entity_id, e.name, e.ticker FROM entities e JOIN listed_companies lc ON lc.ticker = e.ticker "
+            "WHERE e.entity_id = ANY(:ids)", ids=list(ids))}
+
+    def entity_sitemap_ids(self, entity_id: int, since: date) -> set:
+        return {r[0] for r in self._all("SELECT sitemap_id FROM entity_mentions WHERE entity_id = :id "
+                                        "AND posted_at >= :since", id=entity_id, since=since)}
+
+    def edition_stories(self, since: date) -> list:
+        return [(r.digest_date, r.stories) for r in self._all(
+            "SELECT digest_date, categories -> '_edition' -> 'stories' AS stories FROM newsletter_digests "
+            "WHERE digest_date >= :since AND jsonb_typeof(categories -> '_edition' -> 'stories') = 'array' "
+            "ORDER BY digest_date DESC", since=since)]
+
+    def articles_by_id(self, ids: Sequence[int]) -> Dict[int, ArticleRow]:
+        if not ids:
+            return {}
+        rows = self._all(
+            f"SELECT {_ARTICLE_COLUMNS}, to_date(s.posted_at::text, 'YYYYMMDD') AS posted_at FROM sitemaps s "
+            "JOIN articles a ON a.sitemap_id = s.sitemap_id WHERE s.sitemap_id = ANY(:ids)", ids=list(ids))
+        return {r.sitemap_id: _row(r, r.posted_at) for r in rows}

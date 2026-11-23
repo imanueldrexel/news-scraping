@@ -191,6 +191,17 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-23 — SYS-133 /entitas page time on production: p95 316 ms over the top 10 + 1 listed (PASS, bar 1000 ms)
+- **Question / hypothesis:** does an entity page stay under 1 s on the live DB without FAISS, for the biggest entities (Prabowo ~30k mentions)?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/time_entity_pages.py --top 10` (read-only through PGOPTIONS, 3 requests per page through the app, one search request first to open the DB pool, printed apart).
+- **Result:**
+  - First version: p95 1,483 ms, FAIL. The cold first page of a big entity was slow in `recent_articles` (376 ms) and `shared_articles` (~120 ms), because both joined every mention of the entity before sorting and limiting.
+  - After the LIMIT / per-pair `row_number()` moved inside the mention subquery, before the joins: 33 pages, **p95 316 ms**, max 360 ms (Prabowo), search "kpk" 30 ms, FAISS loaded: False → PASS.
+  - Cold profile, ranks 31–34: 96–204 ms per page. `shared_articles` is the largest part (32–124 ms).
+  - Same-story mode: Prabowo 340 ms, Bank Indonesia 74 ms, 10 stories each.
+- **Conclusion / do not repeat:** limit the entity's mentions in a subquery first, then join articles/sitemaps/chunks. The DB caches were warm from the first run, so the 316 ms is warm; the cold profile above is the honest upper picture.
+- **Links:** SYS-133 #310, `newscrawler/web/entity_pages.py`.
+
 ### 2026-11-23 — SYS-228 rail v2 held-out test: 156/1,202 = 13.0% hub/noise over 5 fresh draws (PASS, bar 20%)
 - **Question / hypothesis:** does the frozen rail v2 method (`data/rail_eval/final_method.json`, 4bc4ea6) stay under 20% on anchors nothing was tuned on?
 - **Method:**

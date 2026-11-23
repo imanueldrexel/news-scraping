@@ -76,6 +76,57 @@ UNVERIFIED = "Sebagian angka belum terverifikasi; cek sumbernya."
 EXPIRED = "Pertanyaan ini sudah kedaluwarsa. Ajukan lagi untuk melihat jawabannya."
 
 
+# ── Entity pages (SYS-133, ADR-034) ─────────────────────────────────────────
+ENTITY_PAGE_TITLE = "{name} · Entitas · NewsAggregator"
+ENTITY_SEARCH_TITLE = "Entitas · NewsAggregator"
+ENTITY_TITLE = "Entitas"
+ENTITY_HEADING = "Ikuti tokoh dan lembaga di semua portal berita."
+ENTITY_SEARCH_LABEL = "Nama tokoh atau lembaga"
+ENTITY_SEARCH_PLACEHOLDER = "Contoh: KPK, Sri Mulyani, OJK"
+ENTITY_SEARCH = "Cari"
+ENTITY_RESULTS = "Hasil untuk “{q}”"
+ENTITY_NO_RESULTS = "Tidak ada tokoh atau lembaga yang cocok dengan “{q}”."
+ENTITY_KINDS = {"PERSON": "Tokoh", "ORGANIZATION": "Lembaga"}
+ENTITY_MENTIONS = "disebut di {n} artikel"
+ENTITY_WEEKS = "Artikel per pekan, 26 pekan terakhir"
+ENTITY_WEEK = "Pekan {tanggal}: {n} artikel"
+ENTITY_HEADLINES = "Berita terbaru"
+ENTITY_NO_HEADLINES = "Belum ada berita yang menyebutnya di judul atau dua paragraf pertama."
+ENTITY_RAIL_PAIRS = "Sering muncul bersama"
+ENTITY_COMENTION = "muncul bersama di {n} artikel"
+ENTITY_SHARED = "Lihat artikelnya"
+ENTITY_RAIL_STORIES = "Dalam cerita yang sama"
+ENTITY_NO_RAIL = "Belum cukup artikel untuk ditampilkan."
+ENTITY_HOLDERS = "Pemegang saham di atas 1% (KSEI)"
+ENTITY_AS_OF = "per {tanggal}"
+ENTITY_NO_HOLDERS = "Belum ada data kepemilikan."
+ENTITY_GROUP = "Satu grup usaha"
+ENTITY_NO_GROUP = "Tidak tercatat dalam grup usaha."
+ENTITY_SECTOR = "Sektor"
+ENTITY_SECTOR_NONE = "Belum tercatat"
+ENTITY_NOT_FOUND = "Halaman ini tidak ditemukan."
+ENTITY_BACK = "Cari tokoh atau lembaga lain"
+# IDX-IC sector letters as listed_companies stores them (newscrawler/core/reference/idx_listed_sectors.csv).
+SECTOR_NAMES = {
+    "A": "Energi", "B": "Barang Baku", "C": "Perindustrian", "D": "Barang Konsumen Primer",
+    "E": "Barang Konsumen Non-Primer", "F": "Kesehatan", "G": "Keuangan", "H": "Properti & Real Estat",
+    "I": "Teknologi", "J": "Infrastruktur", "K": "Transportasi & Logistik",
+}
+
+
+def persen(value: float) -> str:
+    """55.25 -> '55,25%', 6.1 -> '6,1%'."""
+    return f"{value:.2f}".rstrip("0").rstrip(".").replace(".", ",") + "%"
+
+
+def sector_name(code: Optional[str]) -> str:
+    """The reader's name of an IDX-IC sector letter; ENTITY_SECTOR_NONE when none is stored. An unknown
+    letter raises: the store and this table disagree."""
+    if not code:
+        return ENTITY_SECTOR_NONE
+    return SECTOR_NAMES[code]
+
+
 def angka(n: int) -> str:
     return nc.angka(n)
 
