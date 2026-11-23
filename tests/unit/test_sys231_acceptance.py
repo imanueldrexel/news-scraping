@@ -105,3 +105,32 @@ def test_ac3_the_line_is_stored_with_the_editions_stories_for_the_next_editions(
         == ["AADI", "MDKA"]
 
     assert _lines(_edition(ds, D, _arcs())) == []
+
+
+def test_b1_arcs_off_edition_with_a_terkait_line_stores_its_tickers():
+    """QA round 1, B1 (#511): with story arcs off (NEWSLETTER_ARCS=0) the line is shown and stored too."""
+    yesterday = D - timedelta(days=1)
+    ds = FakeDs({yesterday: {"aadi": 5, "mdka": 2}, D: {"aadi": 5, "mdka": 2}})
+    stored = _edition(ds, yesterday)
+    assert _lines(stored) == [f"{LINE} AADI, MDKA"]
+    stories = stored.stats().get("stories")
+    assert stories, f"no stories stored with the edition: {stories!r}"
+    assert any(s.get("terkait_tickers") == ["AADI", "MDKA"] for s in stories)
+
+    ds.editions.append({"day": yesterday, "stories": stories})
+    assert _lines(_edition(ds, D)) == []
+
+
+def test_b1_arc_memory_skips_a_stored_arcs_off_story():
+    """SYS-151's memory reads a story without latar (an arcs-off edition's) as no told story: the newest
+    edition that told it as an arc still gives the latar."""
+    from types import SimpleNamespace
+    yesterday = D - timedelta(days=1)
+    off = _edition(FakeDs({yesterday: {"aadi": 5, "mdka": 2}}), yesterday).stats()["stories"]
+    m1 = next(s for s in off if s["judul"] == "Judul m1")
+    assert m1["latar"] == "" and m1["arc"] is False and m1["cluster_ids"] == [101]
+    told = {"judul": "Judul m1", "terkait_ids": [101], "cluster_ids": [101], "latar": "Latar lama.", "arc": True}
+    past = [{"day": yesterday, "stories": off}, {"day": D - timedelta(days=3), "stories": [told]}]
+    timeline = [SimpleNamespace(sitemap_id=101)]
+    assert ne.match_previous(timeline, past) == (D - timedelta(days=3), "Latar lama.")
+    assert ne.match_previous(timeline, past[:1]) is None

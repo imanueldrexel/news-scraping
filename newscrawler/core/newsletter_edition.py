@@ -162,8 +162,8 @@ class Edition:
     # DBT-75 (#347): what the edition was built from, for replays: the candidates, the choice, the kept
     # Sekilas lines and the ids hidden as echoes. Not part of stats() (not stored in the row).
     trace: dict = field(default_factory=dict)
-    # SYS-149 (#339): with the story arcs, their counts and the edition's stories (judul, terkait and
-    # alur sitemap ids: SYS-151's story memory reads them). None without arcs: the row is unchanged.
+    # SYS-149 (#339): with the story arcs, their counts (None without arcs). The edition's stories (judul,
+    # terkait and alur sitemap ids, Terkait tickers) are stored with or without arcs (SYS-151, SYS-231).
     arcs: Optional[dict] = None
     stories: Optional[list] = None
 
@@ -175,7 +175,8 @@ class Edition:
                "echoes_hidden": list(self.echoes_hidden)}
         if self.arcs is not None:
             out["arcs"] = dict(self.arcs)
-            out["stories"] = list(self.stories or [])
+        if self.stories is not None:
+            out["stories"] = list(self.stories)
         return out
 
 
@@ -789,10 +790,10 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     if echoed:
         logger.info(f"Sekilas lines hidden as repeats of a top story: {echoed}")
     trace = {"candidates": cands, "choice": choice, "kept": sekilas, "echoes": hidden}
-    stories = None
     if written is not None:
         trace["arcs"] = arc_trace
-        stories = _stories(cands, choice, written, group_news)
+    # SYS-231: stored with the arcs off too, so the next editions read the Terkait line it showed
+    stories = _stories(cands, choice, written or {}, group_news)
     return Edition(markdown, count, len(choice.utama), len(sekilas), sum(1 for c in cands if not c.summarized),
                    fallback, reasons, choice.sixty_trimmed, echoed, trace=trace, arcs=arc_stats, stories=stories)
 

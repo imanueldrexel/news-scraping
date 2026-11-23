@@ -40,7 +40,9 @@ class TestOff:
         import newscrawler.core.newsletter_generator as ng
         monkeypatch.setattr(ng, "NEWSLETTER_ARCS", False)   # build_edition() follows the switch
         default, off = gen.build_edition(plan), gen.build_edition(plan, arcs=False)
-        assert default.markdown == off.markdown and "arcs" not in off.stats() and "stories" not in off.stats()
+        assert default.markdown == off.markdown and "arcs" not in off.stats()
+        # SYS-231 (#511): the stories are stored with the arcs off too, none of them as an arc
+        assert len(off.stats()["stories"]) == off.utama and not any(s["arc"] for s in off.stats()["stories"])
         assert searched == [] and off.utama == 6
 
 
