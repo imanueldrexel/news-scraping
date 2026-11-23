@@ -20,11 +20,16 @@
    - Atoms are complete-linkage clusters within a 72 h window, cut so that no dev hard-negative pair merges.
    - Hard vetoes on conflicting stated dates, key numbers and disjoint co-entities.
    - Syndication is collapsed first.
-3. **The LLM only merges.**
-   - A cached pairwise judge (argument by argument; unsure = different; both orders) decides atom-to-moment joins against the moment's medoid.
+3. **The LLM only merges: the tree proposes, the judge approves** (amended 2026-11-24, owner).
+   - Moments are the parents of a hierarchy whose leaves are the atoms. The atoms are a moment's **angles**, shown inside it (the owner's "one moment per occurrence").
+   - Candidate merges come nearest-first from agglomerative clustering over atom centroids within the window.
+   - Every parent merge is approved by a cached pairwise judge (argument by argument; unsure = different; both orders), comparing the two sides' medoids.
+   - A "different" or "unsure" verdict becomes a **cannot-link**, and the next-nearest merge is tried. A veto never blocks a true sibling higher in the tree.
    - Never transitive closure.
-   - It spends `TIMELINE_DAILY_COST_LIMIT_USD` (0.50, `timeline:<model>`) most-salient first.
-   - **When it is out of budget or down, atoms stay separate** (over-split, never mixed).
+   - The judge spends `TIMELINE_DAILY_COST_LIMIT_USD` (0.50, `timeline:<model>`) most-salient first.
+   - **When it is out of budget or down, untried merges stay split** (over-split, never mixed).
+   - **Rejected:** taking parents by a distance cut with no judge. The SYS-67 inversion (two KPK cases at 0.20, angles of one scandal at 0.23-0.45) means every cut that joins the angles has already mixed the KPK cases.
+   - R4 compares this with the top-k + medoid-join method on mixing rate, calls per day and duplicates.
 4. **The label LLM is not the judge LLM.** Labels are written only for changed non-singleton moments, behind a deterministic name/number pre-check, with the headline as fallback.
 5. **Stable IDs:** never-reused ids, Hungarian carry-forward on member Jaccard, freeze after 3 quiet days, and tombstones with successors.
 6. **Event vectors are versioned day files, not FAISS**, so there is no run-lock or generation coupling. The encoder is chosen by R2 (multilingual-e5-large-instruct is the candidate).

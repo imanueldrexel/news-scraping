@@ -20,6 +20,8 @@ Research:
 
    Extraction keeps its own $1.50 cap, of which it already spends ~$1.45/day (`api_usage_log`, last 7 days: 31,375 calls, $10.15). Total project run-rate rises to ~$2/day.
 
+3. **Moment formation (2026-11-24, owner, amending ADR-036):** hierarchical. The tree proposes parent merges nearest-first, and the judge approves each one. Parents are the moments and the atoms are their angles. A veto becomes a cannot-link. Parents taken by a distance cut alone are rejected (the SYS-67 inversion).
+
 ## Strategy
 - **Order:** research R0-R5 now (offline, ~$3-5 of `eval:` spend). The build tickets follow only after SYS-133 #310 passes QA, and only once the gate run on fresh test entities passes.
 - **The bet:** purity from construction, recall from the budget. Without the judge's budget the timeline is over-split, never mixed. This is the owner's tolerated failure, so the feature is safe to ship at any spend level.

@@ -7,8 +7,8 @@
   2. syndication collapse;
   3. pure complete-linkage atoms with vetoes;
   4. top-k candidates;
-  5. a cached pair judge, most-salient first, under `TIMELINE_DAILY_COST_LIMIT_USD` 0.50, defaulting to split;
-  6. a medoid join, with no transitive closure;
+  5. a hierarchical merge queue over the atoms; the cached pair judge approves each parent merge, most-salient first, under `TIMELINE_DAILY_COST_LIMIT_USD` 0.50, defaulting to split; a veto becomes a cannot-link;
+  6. parents = moments, atoms = their angles; no transitive closure;
   7. stable IDs;
   8. labels with a pre-check;
   9. salience and `entity_events`.
