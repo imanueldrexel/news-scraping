@@ -1,0 +1,20 @@
+    38 entities               buffers read=4                       exec 0.046 ms
+    38 (                      buffers hit=12 read=2541, temp read=635 written=760 exec 67.940 ms
+    38 (                      buffers hit=73895 read=16546         exec 62.065 ms
+    38 entity_mentions        buffers hit=2301 read=17806          exec 75.459 ms
+    38 entities               buffers read=7                       exec 0.076 ms
+    38 (                      buffers hit=3000 read=20710          exec 80.193 ms
+   840 entities               buffers hit=4                        exec 0.031 ms
+   840 (                      buffers hit=5764 read=867            exec 8.843 ms
+   840 (                      buffers hit=51278 read=1349          exec 26.961 ms
+   840 entity_mentions        buffers hit=6733                     exec 10.721 ms
+   840 entities               buffers hit=7                        exec 0.049 ms
+   840 (                      buffers hit=10206 read=129           exec 11.523 ms
+   840 entities               buffers hit=4                        exec 0.025 ms
+   467 entities               buffers hit=4                        exec 0.015 ms
+   467 (                      buffers hit=2768 read=767            exec 6.565 ms
+   467 (                      buffers hit=10666 read=4821          exec 38.677 ms
+   467 entity_mentions        buffers hit=4501                     exec 8.770 ms
+   467 entities               buffers hit=7                        exec 0.053 ms
+   467 (                      buffers hit=8103                     exec 8.203 ms
+   467 entities               buffers hit=4                        exec 0.024 ms

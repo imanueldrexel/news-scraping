@@ -1,0 +1,2 @@
+newsletter edge tuple len 5; GIAA group ['GIAA', 'GMFI']; BRIS group has BBRI,BMRI: True; largest 15 listed
+entitas    edge tuple len 5; GIAA group ['GIAA', 'GMFI']; BRIS group has BBRI,BMRI: True; largest 15 listed

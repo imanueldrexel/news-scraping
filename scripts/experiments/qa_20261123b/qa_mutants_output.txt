@@ -1,0 +1,25 @@
+SYS-133  AC1 locations listed                           KILLED    1 failed in 2.11s
+SYS-133  AC1 sorted by name                             KILLED    1 failed in 1.71s
+SYS-133  AC2 25 weeks                                   KILLED    1 failed, 1 passed in 1.72s
+SYS-133  AC2 25 headlines                               KILLED    1 failed, 2 passed in 1.74s
+SYS-133  AC2 L1 chunk ignored                           KILLED    1 failed, 2 passed in 1.73s
+SYS-133  AC2 name filter gone                           KILLED    1 failed, 2 passed in 1.69s
+SYS-133  AC2 12 rail pairs                              KILLED    1 failed, 3 passed in 1.73s
+SYS-133  AC2 rail links dropped                         KILLED    1 failed, 3 passed in 1.74s
+SYS-133  AC3 person gets KSEI sections                  SURVIVED  8 passed in 1.55s
+SYS-133  AC3 group never found                          KILLED    1 failed, 4 passed in 1.73s
+SYS-133  AC4 same_story ignored                         KILLED    1 failed, 6 passed in 1.75s
+SYS-133  AC4 template | safe                            KILLED    1 failed, 7 passed in 1.83s
+SYS-229  AC1 state-holder rule gone                     KILLED    1 failed in 0.46s
+SYS-229  AC1 TASPEN not listed                          KILLED    1 failed in 0.44s
+SYS-229  AC1 ASABRI not listed                          KILLED    1 failed in 0.44s
+SYS-229  wiring: newsletter edges lose the name         KILLED    1 failed, 2781 passed, 4 warnings in 102.36s (0:01:42)
+SYS-230  AC1 wrap rule gone                             KILLED    1 failed in 0.52s
+SYS-230  AC2 wrap at 5                                  KILLED    1 failed, 1 passed in 0.54s
+SYS-230  AC1 wrap at 7                                  KILLED    1 failed in 0.53s
+SYS-231  AC1 memory never read                          KILLED    1 failed in 0.56s
+SYS-231  AC1 order-sensitive match                      KILLED    1 failed in 0.55s
+SYS-231  AC1 6-day memory                               KILLED    1 failed in 0.58s
+SYS-231  AC2 8-day memory                               KILLED    1 failed, 1 passed in 0.58s
+SYS-231  AC3 line not stored                            KILLED    1 failed in 0.55s
+SYS-231  AC1 generator ignores stored lines             KILLED    1 failed in 0.56s

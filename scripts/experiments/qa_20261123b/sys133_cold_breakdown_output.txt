@@ -1,0 +1,10 @@
+    467 Mahkamah Konstitusi          names=     3 weekly=   176 recent300=   165 pairs=    20 shared=   152  cold_sum=   516  page_again=   91 ms
+    766 Komisi Pemberantasan Korupsi names=     2 weekly=   264 recent300=    97 pairs=    18 shared=   113  cold_sum=   493  page_again=   60 ms
+     42 Joko Widodo                  names=     2 weekly=   153 recent300=    84 pairs=    12 shared=   252  cold_sum=   502  page_again=   54 ms
+   5898 Badan Meteorologi, Klimatolo names=     2 weekly=   161 recent300=   106 pairs=    14 shared=   101  cold_sum=   383  page_again=   69 ms
+     20 Aneka Tambang                names=     2 weekly=    13 recent300=    18 pairs=     5 shared=    17  cold_sum=    54  page_again=  134 ms
+   2467 MPR                          names=     2 weekly=     9 recent300=    28 pairs=    11 shared=    89  cold_sum=   140  page_again=   69 ms
+    717 Bahlil Lahadalia             names=     2 weekly=   118 recent300=   143 pairs=    11 shared=   142  cold_sum=   416  page_again=   56 ms
+      7 Pertamina                    names=     2 weekly=   139 recent300=   143 pairs=    13 shared=    74  cold_sum=   371  page_again=   49 ms
+     33 Badan Pusat Statistik        names=     2 weekly=   113 recent300=   100 pairs=     8 shared=    67  cold_sum=   291  page_again=   45 ms
+    659 PT Bank Rakyat Indonesia (Pe names=     2 weekly=    62 recent300=   115 pairs=    12 shared=   158  cold_sum=   349  page_again=  156 ms

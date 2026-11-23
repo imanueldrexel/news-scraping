@@ -1,0 +1,37 @@
+warm-up (DB pool, search template): 46.0 ms
+      38 PERSON       Prabowo Subianto                         run 1:  3556.0 ms
+      38 PERSON       Prabowo Subianto                         run 2:   344.6 ms
+      38 PERSON       Prabowo Subianto                         run 3:   316.8 ms
+     840 ORGANIZATION DPR RI                                   run 1:  1006.9 ms
+     840 ORGANIZATION DPR RI                                   run 2:    84.5 ms
+     840 ORGANIZATION DPR RI                                   run 3:    82.2 ms
+    1037 ORGANIZATION Polri                                    run 1:  1520.4 ms
+    1037 ORGANIZATION Polri                                    run 2:   176.1 ms
+    1037 ORGANIZATION Polri                                    run 3:   154.9 ms
+    1122 PERSON       Gibran Rakabuming Raka                   run 1:   300.1 ms
+    1122 PERSON       Gibran Rakabuming Raka                   run 2:   114.6 ms
+    1122 PERSON       Gibran Rakabuming Raka                   run 3:   110.6 ms
+      29 ORGANIZATION Otoritas Jasa Keuangan                   run 1:  1188.9 ms
+      29 ORGANIZATION Otoritas Jasa Keuangan                   run 2:    77.8 ms
+      29 ORGANIZATION Otoritas Jasa Keuangan                   run 3:    69.7 ms
+      28 ORGANIZATION Bank Indonesia                           run 1:   837.5 ms
+      28 ORGANIZATION Bank Indonesia                           run 2:    70.7 ms
+      28 ORGANIZATION Bank Indonesia                           run 3:    71.9 ms
+     907 PERSON       Donald Trump                             run 1:  1807.8 ms
+     907 PERSON       Donald Trump                             run 2:   124.2 ms
+     907 PERSON       Donald Trump                             run 3:   111.8 ms
+      30 ORGANIZATION Bursa Efek Indonesia                     run 1:   779.9 ms
+      30 ORGANIZATION Bursa Efek Indonesia                     run 2:    82.0 ms
+      30 ORGANIZATION Bursa Efek Indonesia                     run 3:    73.9 ms
+    1036 ORGANIZATION TNI                                      run 1:   457.5 ms
+    1036 ORGANIZATION TNI                                      run 2:   103.9 ms
+    1036 ORGANIZATION TNI                                      run 3:   100.6 ms
+      31 ORGANIZATION Kementerian Keuangan                     run 1:   543.7 ms
+      31 ORGANIZATION Kementerian Keuangan                     run 2:    79.1 ms
+      31 ORGANIZATION Kementerian Keuangan                     run 3:    73.0 ms
+      20 ORGANIZATION Aneka Tambang                            run 1:   608.9 ms
+      20 ORGANIZATION Aneka Tambang                            run 2:   141.7 ms
+      20 ORGANIZATION Aneka Tambang                            run 3:   129.5 ms
+search 'kpk': 40.9 ms
+pages: 33, p95 1807.8 ms (budget 1000), max 3556.0 ms; FAISS loaded: False
+FAIL
