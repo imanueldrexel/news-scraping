@@ -191,6 +191,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-23 — OPS-53: which second-family judges the SumoPod key can call (no Google paid tier needed)
+- **Question / hypothesis:** the panel's second judge (gemini-2.5-flash on Google's free tier: 20 requests a day) limits ADR-035 bars to 20 items a day. Does SumoPod, which already bills DeepSeek, serve another family on the same key?
+- **Method:** `OpenAI(api_key=OPENAI_API_KEY, base_url=OPENAI_BASE_URL).models.list()` (GET /v1/models: free and read-only; no completion was called).
+- **Result:** 60 models, among them `gemini/gemini-3.5-flash`, `gemini/gemini-3.5-flash-lite`, `gemini/gemini-3.7-flash`, `gemini/gemini-3.8-flash`, `gpt-5-mini`, `gpt-5.4-mini`, `claude-haiku-5-5`, `qwen3.8-flash`, `glm-5.3-flash`, `kimi-k3`. Neither the prices nor JSON-mode support were checked.
+- **Conclusion / do not repeat:** the second family does not need a Google bill or the free tier. Through SumoPod it is one `OpenAICompatProvider` with another model name, on the shared balance. Next: one test call per candidate (JSON reply, price), then freeze the panel before calibrating it.
+- **Links:** OPS-53 (#509), ADR-035.
+
 ### 2026-11-23 — OPS-53: the two-family panel on the owner's 50 rail rows (first 23): agreement 0.52, and Gemini's free tier caps it at 20 items a day
 - **Question / hypothesis:** does the strict DeepSeek + Gemini panel (ADR-035) agree with the owner's rail spot check (`reports/rail_eval/heldout/owner_spot_check.csv`, owner labels 39 `ok` + 3 `meaningful` = 42 ok, 8 noise) on >= 0.90?
 - **Method:** `venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate` (guide `data/rail_eval/labelling_guide.md`, binary `ok`/`noise`/`unsure`, replies cached in `reports/judge_panel/rail_cache.jsonl`).
