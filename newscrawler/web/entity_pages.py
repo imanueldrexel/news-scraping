@@ -257,10 +257,12 @@ class EntityStore:
             "ORDER BY r.stake_pct DESC, e.name", id=entity_id)]
 
     def ksei_edges(self) -> list:
-        """(holder, issuer, stake_pct, holder_kind) of the latest KSEI as_of, as the newsletter's groups (SYS-135)."""
+        """(holder, issuer, stake_pct, holder_kind, holder name) of the latest KSEI as_of, as the newsletter's
+        groups (SYS-135)."""
         return [tuple(r) for r in self._all(
-            "SELECT subject_id, object_id, stake_pct::float, holder_kind FROM entity_relations "
-            "WHERE source = 'ksei' AND as_of = (SELECT max(as_of) FROM entity_relations WHERE source = 'ksei')")]
+            "SELECT r.subject_id, r.object_id, r.stake_pct::float, r.holder_kind, h.name FROM entity_relations r "
+            "JOIN entities h ON h.entity_id = r.subject_id "
+            "WHERE r.source = 'ksei' AND r.as_of = (SELECT max(as_of) FROM entity_relations WHERE source = 'ksei')")]
 
     def listed_entities(self, ids: Sequence[int]) -> Dict[int, tuple]:
         """{entity_id: (name, ticker)} of the listed companies among `ids`."""

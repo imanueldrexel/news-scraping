@@ -191,6 +191,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-23 — SYS-229 on production: the state group splits (30 listed → largest 15)
+- **Question / hypothesis:** with Danantara, TASPEN and ASABRI out of the group edges, do production's groups read as the 2026-11-22 detach probe predicted?
+- **Method:** read-only, `get_group_news_rows` for the week 2026-11-16..22, `build_groups` with the holder names dropped (old rule) and kept (new rule). The three holders' `normalized_name`s in `entities` are exactly `danantara asset management`, `pt taspen persero`, `pt asabri persero`, which are the `NOT_GROUP_HOLDERS` keys.
+- **Result:** before: 690 groups, the largest with 30 listed members (GIAA, BBRI, TLKM, JSMR … one state group). After: 700 groups, the largest with 15. GIAA → {GIAA, GMFI}. BRIS → {AGRO, BBNI, BBRI, BMRI, BRIS}, because the BSI co-ownership is kept. JSMR is in no group.
+- **Conclusion / do not repeat:** matches the probe. The BRIS group still joins three state banks, by the owner's choice (AC3).
+- **Links:** SYS-229 #502, SYS-135 #312.
+
 ### 2026-11-23 — SYS-133 /entitas page time on production: p95 316 ms over the top 10 + 1 listed (PASS, bar 1000 ms)
 - **Question / hypothesis:** does an entity page stay under 1 s on the live DB without FAISS, for the biggest entities (Prabowo ~30k mentions)?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/time_entity_pages.py --top 10` (read-only through PGOPTIONS, 3 requests per page through the app, one search request first to open the DB pool, printed apart).

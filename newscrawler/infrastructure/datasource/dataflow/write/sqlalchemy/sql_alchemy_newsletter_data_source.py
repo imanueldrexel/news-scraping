@@ -62,13 +62,14 @@ class SQLAlchemyNewsletterDataSource:
         return [{"day": row.digest_date, "stories": row.stories} for row in rows]
 
     def get_group_news_rows(self, since: date, until: date) -> dict:
-        """SYS-135: the latest KSEI as_of's edges (holder, issuer, stake_pct, holder_kind), the issuers'
-        tickers, and the distinct (sitemap_id, issuer) pairs of mentions posted since..until."""
+        """SYS-135: the latest KSEI as_of's edges (holder, issuer, stake_pct, holder_kind, holder name), the
+        issuers' tickers, and the distinct (sitemap_id, issuer) pairs of mentions posted since..until."""
         with self.client.get_session() as session:
             edges = [tuple(row) for row in session.execute(text("""
-                SELECT subject_id, object_id, stake_pct::float, holder_kind FROM entity_relations
-                WHERE source = 'ksei'
-                  AND as_of = (SELECT max(as_of) FROM entity_relations WHERE source = 'ksei')
+                SELECT r.subject_id, r.object_id, r.stake_pct::float, r.holder_kind, h.name
+                FROM entity_relations r JOIN entities h ON h.entity_id = r.subject_id
+                WHERE r.source = 'ksei'
+                  AND r.as_of = (SELECT max(as_of) FROM entity_relations WHERE source = 'ksei')
             """))]
             issuers = sorted({e[1] for e in edges})
             tickers = {row.entity_id: row.ticker for row in session.execute(text(

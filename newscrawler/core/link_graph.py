@@ -2,10 +2,15 @@
 entity_relations (source 'ksei'), and the groups are computed on demand, never stored."""
 from typing import Dict, FrozenSet, Hashable, List, NamedTuple, Set, Tuple
 
+from newscrawler.core.entity_normalizer import EntityNormalizer
+
 GROUP_STAKE_PCT = 20        # a non-custodian stake from here up is a group edge
 FLAGGED = ("controller", "affiliate")    # the issuer's own CONTROLLER_OR_AFFILIATE flag is one too (owner 2026-11-19)
 KINDS = ("holder", "custodian") + FLAGGED
 MAX_LISTED = 60             # a component with more listed members is split
+# The state's holding and pension funds hold a stake in most BUMN, so their stakes would join every state company
+# into one group; they are no group edge at any stake or flag (owner 2026-11-22, SYS-229). Normalised names.
+NOT_GROUP_HOLDERS = frozenset({"danantara asset management", "pt taspen persero", "pt asabri persero"})
 
 
 class Edge(NamedTuple):
@@ -13,6 +18,7 @@ class Edge(NamedTuple):
     issuer: Hashable
     stake_pct: float
     holder_kind: str
+    holder_name: str = ""   # the holder entity's name, for NOT_GROUP_HOLDERS
 
 
 class Groups(NamedTuple):
@@ -24,6 +30,8 @@ def is_group_edge(edge: Edge) -> bool:
     """Never a custodian: issuers flag their controller's nominee accounts too (EXPERIMENTS.md 2026-11-19)."""
     if edge.holder_kind not in KINDS:
         raise ValueError(f"unknown holder_kind {edge.holder_kind!r} on {edge}")
+    if EntityNormalizer().normalize(edge.holder_name) in NOT_GROUP_HOLDERS:
+        return False
     return edge.holder_kind != "custodian" and (edge.stake_pct >= GROUP_STAKE_PCT or edge.holder_kind in FLAGGED)
 
 
