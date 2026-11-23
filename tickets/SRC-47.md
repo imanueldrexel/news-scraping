@@ -1,6 +1,6 @@
 # SRC-47 (#157) -- OKEZONE: articles on soft hosts (bola, sports, women, celebrity) listed through kept feeds are stored under the feed's name and reach the probe
-Status: in-qa
-Round: 0 / 3
+Status: closed (qa-passed)
+Round: 1 / 3
 Red commit: e1cc8c1
 Contract frozen: 2026-11-21
 
@@ -9,7 +9,7 @@ Contract frozen: 2026-11-21
 |----|------|-----------|-------|--------|
 | AC1 | unit | Given an OKEZONE entry listed under `www/news` whose `<loc>` host is `bola.okezone.com` (and likewise `sports`, `women`, `celebrity`), when `_scrape` reads it, then its `category` is the host label and `category_gate(category, "OKEZONE")` returns `deny`. | tests/unit/test_src47_acceptance.py::test_ac1_soft_host_entry_is_stored_under_its_host_and_denied | yes (QA 11-21, mutant killed) |
 | AC2 | unit | Given entries under the same branch on `news.okezone.com`, `economy.okezone.com` and `www.okezone.com`, when they are read, then their `category` is the branch name, as it is today. | tests/unit/test_src47_acceptance.py::test_ac2_news_hosts_keep_the_branch_name | yes (QA 11-21, mutant killed) |
-| AC3 | run: 1 | Given the first scheduled crawl after the merge, when QA selects the OKEZONE rows it listed on `bola\|sports\|women\|celebrity` hosts, then each has `category` = its host label, `crawl_status = 'rejected_filter'` and no `articles` row. | QA, first scheduled crawl after the merge that lists >= 1 such URL (PM reading, 2026-11-21 comment) | HELD (5 runs 11-21 07:00 .. 11-23 07:00 listed 0 such rows; owner time-box through the 11-28 19:00 run) |
+| AC3 changed (owner, 2026-11-23) | live: `venv\Scripts\python.exe scripts/experiments/qa_20261123/src47_ac3_replay.py` | Given every OKEZONE sitemap row already stored with a link on a `bola`, `sports`, `women` or `celebrity` host, when the fix's category code (`_get_branch_name_from_url`) and `category_gate(category, \"OKEZONE\")` are replayed on its link, then each gets its host label and `deny` (a denied row is settled `rejected_filter` before it is fetched, SYS-50), and the script prints `PASS` and exits 0. **AC3 changed (owner, 2026-11-23): was the first scheduled crawl that lists such a URL (none in 5 runs; the listing rate is 0.7%).** | QA 11-23: PASS: 575 soft-host rows, 575 with the host label and deny (bola 132, celebrity 165, sports 121, women 157); fix-reverted mutant -> 0 of 575, exit 1 | yes (QA 11-23 LIVE, read-only) |
 | AC4 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website OKEZONE --sample-size 2` | Given the change, when the check runs, then OKEZONE is healthy. | check_crawlers.py --website OKEZONE: exit 0, STALE (sampled branch economy/inspirasibisnis 11 days old; same at HEAD on 11-19/20/21 -> OPS-52 #493) | yes (QA 11-21 LIVE: exit 0, STALE not in UNHEALTHY; STALE since 11-18, before the change) |
 
 ## Verify
@@ -53,3 +53,8 @@ Contract frozen: 2026-11-21
 ## QA check 5 (2026-11-23 14:xx WIB, HEAD 9ea9c03, red e1cc8c1) -- HELD (AC3), round not consumed (rule 12)
 - verify 7 passed; tests/unit 4653 passed, 6 skipped, 2 failed (test_repo_hygiene FileNotFoundError on the HANDOFF_*.md deleted uncommitted in the working tree; not this diff). Red-test diff since e1cc8c1: empty. Code unchanged since check 4.
 - AC3: the 11-22 19:00 run (crawl_log 7512, 45 rows) and the 11-23 07:00 run (7598, 18 rows) stored 63 OKEZONE rows (sitemap_id 479503-480957): news/* 38, economy/* 15, ototekno/* 6, edukasi 2, muslim 2; 0 on bola|sports|women|celebrity hosts. Empty set after 5 runs. The owner's time-box runs through the 11-28 19:00 run, then the owner chooses an AC3 change to a live read-only proxy or a waiver.
+
+## QA round 1 (2026-11-23 evening, HEAD 54d61ba, red e1cc8c1) -- PASS
+- AC3 changed (owner, 2026-11-23, ADR-035): the run-based AC (empty set after 5 runs) became a read-only replay, `scripts/experiments/qa_20261123/src47_ac3_replay.py`: PASS, 575 of 575 stored soft-host rows get their host label and deny; with the fix reverted (scratch copy) 0 of 575, exit 1. The pre-fetch deny -> rejected_filter step is SYS-50's, covered by tests/unit/test_sitemap_terminal_state.py.
+- AC1, AC2: verify 7 passed, red-test diff empty, mutants killed 11-21, code unchanged since. AC4: LIVE 11-21 holds (code unchanged; not re-run against the live site).
+- tests/unit 4653 passed, 6 skipped, 2 failed (test_repo_hygiene, uncommitted HANDOFF_*.md deletions). N1, N2 stay NITs.
