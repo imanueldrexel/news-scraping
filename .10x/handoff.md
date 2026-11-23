@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: CTO + PM (2026-11-23, afternoon, no owner hand checks) -> To: SDE, QA, every later PM
+## From: QA + PM + CTO (2026-11-23, evening, held tickets) -> To: SDE, QA
+**Read first:** `.10x/decisions/qa/held-tickets-2026-11-23.md`, ADR-035 (with its evening amendment).
+- **Closed:** SYS-226 #498, SRC-47 #157 (PASS).
+- **SDE order:** OPS-53 #509; SYS-225 #497 AC4 (OPS-53 `merge` task + undo of one merge, then `judge_panel.py --task merge --batch batch-20261122131547-0cb2b4 --prune`); SYS-234 #507; SYS-135 #312 AC4 `--check 50` with the name check after SYS-229/230/231. The ready-for-qa queue is 2, so dev may start.
+- **QA:** SYS-227 #499 and SYS-228 #500 AC4 after the 11-24 21:00 extraction + comentions runs (SYS-227 reading: entities created during each run).
+
+## (History) From: CTO + PM (2026-11-23, afternoon, no owner hand checks) -> To: SDE, QA, every later PM
 **Read first:** ADR-035 (`.10x/adrs/035-quality-bars-without-hand-checks.md`) and `.10x/decisions/cto/quality-judging.md`.
 - **Rule (owner):** the owner never labels or hand-checks again. A factual bar is a `live:` script; a semantic bar is a `live:` run of the OPS-53 judge panel on a fresh seed, passing at the one-sided 95% Wilson bound. `owner` ACs are for decisions only. A quality bar is measured in a research experiment (dev draws, frozen method + panel) before its build ticket is released (write-ticket rules 3 and 8).
 - **SDE order:**

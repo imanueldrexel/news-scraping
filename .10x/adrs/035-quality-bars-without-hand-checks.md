@@ -40,5 +40,9 @@
 - Literature: prediction-powered inference (arXiv 2406.04291, 2408.15204), Trust or Escalate (arXiv 2407.18370),
   self-preference bias (arXiv 2410.21819), MT-Bench (arXiv 2306.05685).
 
+## Amendment (owner, 2026-11-23 evening)
+- Where items can be fixed one by one, judge every item and undo the wrong ones instead of gating the whole set on a sample (SYS-225: a 300-sample gate failed 55% of the time at the measured 3% error and reverted all 261 groups).
+- A factual check must be able to fail: it tests something the code does not compute from the same rule (SYS-135 AC4's name check).
+
 ## Review point
 The first owner flag that contradicts a bar the panel passed, or the panel failing calibration on a task.

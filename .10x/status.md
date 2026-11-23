@@ -1,3 +1,9 @@
+## 2026-11-23 (evening): held tickets (QA + PM + CTO, owner decided)
+- [x] SYS-226 #498 PASS, closed. SRC-47 #157 PASS, closed (AC3 -> replay, 575/575).
+- [x] AC changes: SYS-225 AC4 judge every merge + per-merge undo; SYS-135 AC4 + name check. Both ready-for-dev.
+- [ ] QA: SYS-227/228 AC4 after the 11-24 21:00 runs. Queue: 2.
+- [ ] SDE: OPS-53 #509 -> SYS-225 (merge task, per-merge undo, --prune) -> SYS-234 #507; SYS-135 after SYS-229/230/231.
+
 ## 2026-11-23 (afternoon): no owner hand checks (CTO + PM, owner aligned)
 - [x] QA run: all 6 HELD, 0 blockers (ledger commits 68a5f7f..2aa1010).
 - [x] Owner: no hand checks; research before the build (ADR-035, `decisions/cto/quality-judging.md`). write-ticket rules 3 and 8.

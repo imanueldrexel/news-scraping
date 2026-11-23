@@ -26,9 +26,9 @@
 ## Applied to the four held tickets (owner-approved AC changes, 2026-11-23)
 | Ticket | Change | State |
 |---|---|---|
-| SYS-135 #312 AC4 | `live:` `sys135_terkait_lines.py --check 50` against the AC's own definition | ready-for-dev, after SYS-229/230/231 |
-| SYS-225 #497 AC4 | OPS-53 panel, 300 merges of the applied batch, <= 8 wrong; undo on FAIL | ready-for-dev, after OPS-53 |
-| SYS-226 #498 AC3 | decided: the pilot fails (0.875); no tie-break merge reaches the apply | ready-for-qa |
+| SYS-135 #312 AC4 | `live:` `sys135_terkait_lines.py --check 50`: group + week mention **from an article naming the member** (evening change) | ready-for-dev, after SYS-229/230/231 |
+| SYS-225 #497 AC4 | OPS-53 panel judges **every** merge; each wrong/unsure merge undone on its own (evening change; the 300-sample gate failed 55% at 3% error) | ready-for-dev, after OPS-53 |
+| SYS-226 #498 AC3 | decided: the pilot fails (0.875); no tie-break merge reaches the apply | PASS, closed |
 | SYS-228 #500 AC5 | decided: v1 fails; rail continues as v2 (SYS-234), same_story stays the fallback | ready-for-qa (AC4 runs) |
 
 ## Trade-offs accepted
