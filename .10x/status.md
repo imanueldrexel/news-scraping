@@ -1,3 +1,9 @@
+## 2026-11-24: PM interview, entity timeline (owner aligned)
+- [x] PM: owner interviewed; goal is a "Linimasa" of key moments on /entitas (`.10x/decisions/product-manager/entity-timeline.md`). Sugiono probe: the archive really starts ~2026-09; no backfill in v1 (EXPERIMENTS.md 2026-11-24).
+- [x] Research: `reports/Entity timeline event salience.md` (salience formula, four-signal clustering, gates with Wilson sample sizes, no Indonesian benchmark).
+- [ ] CTO/architect: design the research experiment (syndication collapse, purity sweep on the top 20 entities, spliced-moment judge calibration). Offline, alongside the queue.
+- [ ] PM: file the build ticket after SYS-133 #310 passes QA and the research meets the gates.
+
 ## 2026-11-23 (night): dev run + PM/CTO proposal (awaiting owner)
 - [x] Dev: SYS-231 r2 (693d05d) and OPS-53 (3303a3d) ready-for-qa. SYS-135 --check built (19021fe): 10 of 50 lines exist. OPS-53 AC4 partial: rail agreement 0.522 on 23/50, Gemini free tier 20/day.
 - [x] Owner: D2 decided (glm-5.3-flash, OPS-54 #512, released). CTO proposal for D1/D5/D3 in `.10x/decisions/cto/quality-judging.md`.

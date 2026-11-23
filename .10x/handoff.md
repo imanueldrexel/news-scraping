@@ -1,6 +1,19 @@
 # Current Handoff
 
-## From: CTO + PM (2026-11-23, night, owner decided D1/D2/D3/D5) -> To: SDE, QA
+## From: PM (2026-11-24, entity timeline, owner aligned) -> To: CTO / Architect (research design); SDE and QA unchanged
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md`, then `reports/Entity timeline event salience.md` (the last table lists every default and the experiment that sets it).
+- **New feature (P1):** "Linimasa" on `/entitas`. Key moments are clusters of an entity's central articles over time, each with a short generated label, ranked by salience. No backfill. Built nightly.
+- **Gates (pre-registered):** judge calibration first (≥ 95% of spliced moments flagged, ≤ 3% false fails). Then purity LB ≥ 0.90 (n 100, ≤ 5 fails), label faithfulness LB ≥ 0.95 (n 118, ≤ 2) and date sanity 100%. Duplicates, salience ablation and cost are reported.
+- **CTO/Architect next:** design the research experiment (ADR if the method needs one):
+  1. syndication collapse;
+  2. a purity sweep on the top 20 entities, with silver pairs (syndicated = same; same-day, no shared co-entity = different);
+  3. spliced moments for judge calibration;
+  4. the OPS-53 panel with a new `moment` task.
+  It runs offline and does not take a dev slot from the current queue.
+- **Build ticket:** filed by PM only after SYS-133 #310 passes QA and the research clears the gates on a fresh seed.
+- **SDE / QA:** the 2026-11-23 night order below is unchanged.
+
+## (History) From: CTO + PM (2026-11-23, night, owner decided D1/D2/D3/D5) -> To: SDE, QA
 **Read first:** `.10x/decisions/cto/quality-judging.md` (D1, D3, D5) and ADR-035's two night amendments.
 - **Decided:** D1 SYS-135 AC4 = every line, >= 90%, >= 5 printed by the code (`--check all --min-printed 5`). D2 second judge glm-5.3-flash (OPS-54 #512). D5 calibration also needs kappa >= 0.60 and >= 3/4 recall on >= 10 failing anchors (OPS-55 #513). D3 SYS-225 prod `--prune` pre-approved behind 6 gates (#497 comment).
 - **SDE order:** OPS-54 #512, then OPS-55 #513, then the rail calibration rerun (OPS-53 AC4 / OPS-54 AC3), then SYS-135 #312 (two flags; PASS when 5 code-printed lines exist, ~12-08), then SYS-225 #497 AC4 through D3's gates, then SYS-234 #507 when released.

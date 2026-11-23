@@ -191,6 +191,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-24 — Why Sugiono's /entitas page shows no old news: the archive starts ~2026-09, not the page
+- **Question / hypothesis:** the owner opened Sugiono's /entitas page and saw only recent headlines. Is he fragmented across entities, is the page cutting the history, or is the old news missing?
+- **Method:** read-only SQL through `SQLAlchemyClient`: `entities WHERE normalized_name LIKE '%sugiono%'` with `mention_count`; `entity_mentions` of the top id by `to_char(posted_at,'YYYY-MM')`; `articles JOIN sitemaps` counted by `posted_at/100`. Page limits read from `newscrawler/web/entity_pages.py`.
+- **Result:** not fragmented: entity 4238 "Sugiono" (PERSON) holds 1,254 mentions; the other ten "…Sugiono" rows are other people or a street (≤ 4 mentions each). His mentions: about 110 from 2022-12 to 2026-08 (0-7 a month, 68 in 2026-05), then 182 (09), 531 (10), 430 (11, to the 24th). The whole archive has the same shape: ~100-1,000 articles a month before 2026, 4,585 in 2026-04, 14,533 in 2026-05, then 42,740 (09), 93,418 (10), 74,197 (11). On top of that the page shows only `WEEKS = 26` of chart and the latest `HEADLINES = 20` of the last `HEADLINE_SCAN = 300` mentions, with no paging.
+- **Conclusion / do not repeat:** the crawl is news-sitemap driven (recent days only), so the archive's real depth begins ~2026-09; older articles are incidental. A minister in office since 2024-10 has almost no 2024-2025 news here. The owner chose not to backfill: the entity timeline (PM `entity-timeline`) is built on the archive as it grows.
+- **Links:** SYS-133 (#310), `.10x/decisions/product-manager/entity-timeline.md`.
+
 ### 2026-11-23 — OPS-54: the DeepSeek + GLM panel on the owner's 50 rail rows: agreement 0.680, kappa 0.010, $0.0091
 - **Question / hypothesis:** with `glm-5.3-flash` through SumoPod in place of gemini-2.5-flash's free tier, does the panel judge all 50 owner rail rows, at what agreement and cost?
 - **Method:** `venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate` (24 DeepSeek replies reused from the OPS-53 cache; the 22 Gemini replies there are keyed by judge, so they are not read).

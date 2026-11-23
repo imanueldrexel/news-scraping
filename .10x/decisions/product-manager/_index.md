@@ -38,3 +38,4 @@
 - 2026-11-23 (late): QA blockers -- SYS-231 #511 released now (AC3 unchanged); SYS-133 #510 held until SYS-234 #507 is handed off, AC5 stays cold (entity-pages.md).
 
 - [quality-judging](quality-judging.md) -- 2026-11-23 night: PM+CTO proposal on SYS-135 N, Gemini capacity, SYS-225 prune, rail judge 0.52, and a kappa/negatives floor for calibration (OPS-54 proposed); awaiting owner
+- [entity-timeline](entity-timeline.md) -- 2026-11-24 owner aligned: "Linimasa" on /entitas, key moments = clustered central articles over time with a short generated label (scope B); no backfill; salience = canonical volume x effective outlets x entity-relative Kleinberg burst x refer-back; gates purity LB >= 0.90 (n 100, <= 5) + label LB >= 0.95 (n 118, <= 2) after judge calibration on spliced moments; research (purity sweep, top 20 entities) now, build after SYS-133; P1
