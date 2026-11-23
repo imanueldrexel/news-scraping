@@ -1,0 +1,22 @@
+{
+ "frozen": "2026-11-23, before any held-out rail was generated",
+ "method": "article/evorg2/any/npmi_log/3-2/names2",
+ "meaning": {
+  "unit": "article",
+  "weight": "evorg2: an article counts 0 when its event_type is market_movement, commodity_price or economic_data, or when it is ORG-heavy (>= 6 ORGs and >= 60% of its entities)",
+  "salience": "any",
+  "score": "npmi * log(1 + shared articles)",
+  "floors": ">= 3 shared articles, >= 2 outlets",
+  "dedupe": "names2: drop an entry whose normalised name contains or is contained in the anchor's or a higher entry's, shares an acronym or alias with them, is venue-named, or is a credited source"
+ },
+ "credited_sources": "data/rail_eval/credited_sources.json (owner 2026-11-23): no rail, on no rail",
+ "development_result": {"pooled": 0.085, "v1": 0.105, "dev1": 0.100, "dev2": 0.050, "anchors_under_5_entries": 1, "judge": "LLM, 0.952 agreement with hand labels"},
+ "held_out_test": {
+  "sets": ["ho1", "ho2", "ho3", "ho4", "ho5"],
+  "labels": "by hand (Claude as the owner's delegate) under data/rail_eval/labelling_guide.md, plus a 50-entry owner spot check",
+  "pass": "pooled hub/noise <= 20% (the ADR-034 bar), per-draw rates reported",
+  "reported_guard": "anchors with fewer than 5 entries <= 10% of the scored anchors",
+  "credited_anchors": "Bloomberg (ho2), Al Jazeera (ho5), Trading Economics (ho5): same-story pages, not scored, reported apart",
+  "no_retuning": "the method above is not changed after any held-out rail is seen"
+ }
+}

@@ -53,15 +53,16 @@ WRAP_EVENTS = {"market_movement", "commodity_price"}
 DATA_EVENTS = WRAP_EVENTS | {"economic_data"}
 FLOORS = ((3, 2), (5, 2), (5, 3))
 DEDUPE = ("none", "names", "names2")
-# names2 (round 3): names, plus an alias shared with a higher entry, plus no venue-named or news-agency entries
+# names2 (round 3): names, plus an alias shared with a higher entry, plus no venue-named or credited-source entries
 VENUE = re.compile(r"^(gedung|kantor|kompleks|istana|balai|wisma|hotel|aula|ruang|graha|pendopo)\b", re.I)
-AGENCIES = {"reuters", "afp", "agence france presse", "associated press", "ap", "bloomberg", "xinhua", "antara",
-            "kyodo", "yonhap", "anadolu", "tass", "sputnik", "bernama", "kantor berita antara"}
+# owner 2026-11-23: a credited source has no rail and is on no rail; the list is frozen (probe_credited_sources.py)
+with open(os.path.join(ROOT, "data", "rail_eval", "credited_sources.json"), encoding="utf-8") as _f:
+    CREDITED = {s["entity_id"] for s in json.load(_f)["sources"]}
 LEGAL = re.compile(r"\b(pt|tbk|persero|ri|republik indonesia|the)\b")
 
 
 def variants():
-    for v in itertools.product(UNITS, ("orgcut", "evorg", "evorg2"), ("any",), SCORES, FLOORS, ("names", "names2")):
+    for v in itertools.product(UNITS, ("evorg", "evorg2"), ("any",), SCORES, FLOORS, ("names2",)):
         yield dict(zip(("unit", "weight", "salience", "score", "floors", "dedupe"), v))
 
 
@@ -180,7 +181,7 @@ def rail(win, a, arts, v):
         if v["dedupe"] in ("names", "names2"):
             nb, ab = norm(win.name[b]), acronyms(win.name[b])
             if v["dedupe"] == "names2":
-                if VENUE.match(win.name[b]) or nb in AGENCIES:
+                if VENUE.match(win.name[b]) or b in CREDITED:
                     continue
                 ab = ab | win.aliases(b)
             if any(nb and (nb in x or x in nb) for x in seen if x) or (ab & seen_acr) or nb in seen_acr:
@@ -205,7 +206,10 @@ def dev_anchors(session, sets):
             raise SystemExit("%s is held out: it is rebuilt only by the final test" % name)
         if name != "v1":
             out += [(name, a) for a in draws[name]["anchors"]]
-    return [(s, rail_judge.survivor(session, a["entity_id"]), a) for s, a in out]
+    picked = [(s, rail_judge.survivor(session, a["entity_id"]), a) for s, a in out]
+    credited = [a["name"] for s, eid, a in picked if eid in CREDITED]
+    print("credited-source anchors, same-story pages, not scored: %s" % (credited or "none"))
+    return [x for x in picked if x[1] not in CREDITED]
 
 
 def check(session, win, anchors):
@@ -267,7 +271,7 @@ def main():
     groups = {eid: judge.dup_groups(meta[eid], list(pool.values())) for eid, pool in pools.items()}
 
     def labels_of(eid, r):
-        return judge.apply_dups(r, [pair_label[(eid, e["other"])] for e in r], eid, groups[eid])
+        return judge.apply_dups(r, [pair_label[(eid, e["other"])] for e in r], eid, groups.get(eid, []))
 
     if args.dump:
         for s2, eid, a in anchors:

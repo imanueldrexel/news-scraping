@@ -217,6 +217,12 @@ One line each; read this before starting on a scraper or pipeline problem.
   - Never trust an LLM duplicate grouping over a large pool; confirm each pair.
   - Write regexes with the Edit tool, not through a heredoc.
   - These are development numbers, chosen on the same anchors, so they are optimistic. Nothing is decided until the held-out test: 5 draws, 1,250 entries, hand-labelled.
+- **Round 5, after the owner's credited-source rule** (`data/rail_eval/credited_sources.json`, 56025be: Reuters, AFP and Stockbit are dev anchors on it and are not scored):
+  - best: article/evorg2/npmi_log/3-2/names2, **0.085 pooled** (v1 0.105, dev1 0.100, dev2 0.050), 1 anchor under 5 entries;
+  - the top 16 variants all fall between 0.085 and 0.104, so the result does not rest on one setting;
+  - left over: list 24, dup 14, quote 11, venue 9;
+  - Logam Mulia (dev2) gets an empty rail: nearly all its news is commodity_price. That is the method's coverage cost, and it is counted.
+  - The method is frozen in `data/rail_eval/final_method.json` before any held-out rail.
 - **Links:** SYS-228 #500, ADR-034 §8–9, research 1 below.
 
 ### 2026-11-23 — SYS-228 rail research 1: do simple shared-article signals separate the 69 noise pairs?
