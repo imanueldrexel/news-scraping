@@ -1,3 +1,9 @@
+## 2026-11-23 (late): QA run + PM on the blockers (owner decided)
+- [x] QA: SYS-229 #502 and SYS-230 #503 PASS (closed). SYS-227/228 HELD (AC4 1 of 3). SYS-133 BLOCKED by #510 (AC5 cold p95 1807.8 ms). SYS-231 BLOCKED by #511 (AC3 arcs off).
+- [x] Owner: SYS-231 released for round 2 (#511, AC3 unchanged). SYS-133 #510 held until SYS-234 is handed off; AC5 stays cold.
+- [ ] SDE order: OPS-53 #509, then SYS-231 round 2 (small; before SYS-135's `--check`), SYS-225 AC4, SYS-234 #507, then SYS-133 round 2 (#510), then SYS-135 AC4.
+- [ ] QA: SYS-227/228 AC4 after the 11-23 and 11-24 21:00 runs.
+
 ## 2026-11-23 (evening): held tickets (QA + PM + CTO, owner decided)
 - [x] SYS-226 #498 PASS, closed. SRC-47 #157 PASS, closed (AC3 -> replay, 575/575).
 - [x] AC changes: SYS-225 AC4 judge every merge + per-merge undo; SYS-135 AC4 + name check. Both ready-for-dev.

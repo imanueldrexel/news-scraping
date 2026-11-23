@@ -126,3 +126,14 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
 - Initials-only persons (A, S, M …) are 30 of the 156: **SYS-235 #508** (P2), 1,855 entities / 20,514 mentions.
 - Owner spot check of 50 entries ready: `reports/rail_eval/heldout/owner_spot_check.csv` (local).
 - Next by the same process: SYS-226's tie-break (437 pairs parked after one pilot).
+
+## 2026-11-23 (late): QA blockers #510 and #511 -- owner decided
+- **#511 (SYS-231 AC3):** with arcs off, the Terkait line is shown but not stored. **Released now** (SYS-231 #504 -> `status: ready-for-dev`), and AC3 is not changed.
+  - Why: the fix is small, and the bug surfaces on an arcs rollback.
+  - Changing AC3 to "arcs on" would carry a bug (the no-carryover rule).
+  - It also clears SYS-135's `--check`.
+- **#510 (SYS-133 AC5):** a cold first view takes 1.0-3.6 s. **AC5 is kept as cold:** almost every real view is a first view, and the bar is not measured warm. **The release is held until SYS-234 #507 is handed off.**
+  - The rail reads are about 68% of the data Prabowo's page reads, and SYS-234 rewrites them.
+  - AC5 must be measured on the v2 rail.
+  - This is the order originally planned (SYS-234, then SYS-133).
+- PM principle: a performance bar is measured on the code that ships, so a perf blocker waits for a rewrite of its own hot path that is already planned.

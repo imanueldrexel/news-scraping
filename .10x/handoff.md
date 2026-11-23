@@ -1,6 +1,20 @@
 # Current Handoff
 
-## From: QA + PM + CTO (2026-11-23, evening, held tickets) -> To: SDE, QA
+## From: QA + PM (2026-11-23, late, QA blockers) -> To: SDE, QA
+**Read first:** the "2026-11-23 (late)" section of `.10x/decisions/product-manager/entity-pages.md`.
+- **Closed:** SYS-229 #502, SYS-230 #503 (PASS).
+- **SDE order:**
+  1. OPS-53 #509;
+  2. **SYS-231 #504 round 2** (blocker #511: store the stories with arcs off too; AC3 unchanged; check that SYS-151's arc memory still reads a non-arc story correctly);
+  3. SYS-225 #497 AC4;
+  4. SYS-234 #507;
+  5. **SYS-133 #310 round 2** (blocker #510, cold p95 < 1000 ms on the v2 rail read; released after SYS-234 is handed off);
+  6. SYS-135 #312 AC4 `--check 50`.
+- **QA:** SYS-227 #499 and SYS-228 #500 AC4 after the 11-23 and 11-24 21:00 runs. Then SYS-231 round 2: re-check #511 only.
+
+
+
+## (History) From: QA + PM + CTO (2026-11-23, evening, held tickets) -> To: SDE, QA
 **Read first:** `.10x/decisions/qa/held-tickets-2026-11-23.md`, ADR-035 (with its evening amendment).
 - **Closed:** SYS-226 #498, SRC-47 #157 (PASS).
 - **SDE order:** OPS-53 #509; SYS-225 #497 AC4 (OPS-53 `merge` task + undo of one merge, then `judge_panel.py --task merge --batch batch-20261122131547-0cb2b4 --prune`); SYS-234 #507; SYS-135 #312 AC4 `--check 50` with the name check after SYS-229/230/231. The ready-for-qa queue is 2, so dev may start.
