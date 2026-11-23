@@ -85,3 +85,4 @@ Salience ablation comes after purity holds. Log everything in EXPERIMENTS.md.
 
 ## Status
 - 2026-11-24: owner aligned on this file. Next: CTO/architect design the research experiment (purity sweep, top 20 entities). Build ticket after SYS-133 PASS. No ticket filed yet.
+- 2026-11-24 (later): CTO + architect design done (ADR-036 proposed). Owner: one moment per occurrence; TIMELINE $0.50/day + $10 history. The clustering row of the scope table is superseded by `../architect/entity-timeline.md` (judge decides merges, atoms are complete linkage; the 0.55 average-linkage cut and the 0.45-0.65 band are dropped).

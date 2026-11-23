@@ -1,0 +1,46 @@
+# ADR-036: Entity timeline as corpus-level event atoms merged by a cached pair judge
+
+**Status:** proposed (2026-11-24; to be accepted with the research's measured defaults) · **Deciders:** owner, CTO, architect, PM · **Ticket:** none yet (research first)
+
+## Context
+- The owner wants a timeline of key moments per person or organisation on `/entitas`, with one moment per real-world occurrence (`.10x/decisions/product-manager/entity-timeline.md`). Mixed moments are the worst failure.
+- In-house:
+  - Cosine inverts related and unrelated events. Two KPK cases sit 0.20 apart; angles of one scandal sit 0.23-0.45 apart (SYS-67).
+  - No floor separates "same thread" from "similar topic" (SYS-147).
+  - An LLM asked to flag a mixed cluster returned `[]` (SYS-67).
+- Current practice (`reports/Entity timeline current practice.md`):
+  - No documented product lets an LLM draw cluster boundaries.
+  - LLM-TLS (ACL 2024) gets 89.6 precision from a "same event?" judge on retrieval-blocked pairs. Asking the LLM to cluster a list directly scored F1 56.7 ± 16.
+  - LLMs are weakest on borderline items (55-57%) and over-merge events that share a trigger.
+- Budget: extraction spends ~$1.45 of its $1.50/day. The owner granted the timeline a separate $0.50/day plus $10 once.
+
+## Decision
+1. **Events are corpus-level.** One `events` table. An entity's timeline is a view: the events where the entity is central in ≥ 1 member, ranked by salience (report 1's formula).
+2. **Purity comes from construction, not from the LLM.**
+   - Atoms are complete-linkage clusters within a 72 h window, cut so that no dev hard-negative pair merges.
+   - Hard vetoes on conflicting stated dates, key numbers and disjoint co-entities.
+   - Syndication is collapsed first.
+3. **The LLM only merges.**
+   - A cached pairwise judge (argument by argument; unsure = different; both orders) decides atom-to-moment joins against the moment's medoid.
+   - Never transitive closure.
+   - It spends `TIMELINE_DAILY_COST_LIMIT_USD` (0.50, `timeline:<model>`) most-salient first.
+   - **When it is out of budget or down, atoms stay separate** (over-split, never mixed).
+4. **The label LLM is not the judge LLM.** Labels are written only for changed non-singleton moments, behind a deterministic name/number pre-check, with the headline as fallback.
+5. **Stable IDs:** never-reused ids, Hungarian carry-forward on member Jaccard, freeze after 3 quiet days, and tombstones with successors.
+6. **Event vectors are versioned day files, not FAISS**, so there is no run-lock or generation coupling. The encoder is chosen by R2 (multilingual-e5-large-instruct is the candidate).
+7. **Nothing is precomputed at request time**: `/entitas` reads `entity_events ⋈ events` only.
+8. Every numeric default is set by the R0-R5 research (`.10x/decisions/architect/entity-timeline.md`) before the build ticket, and the gates are run on fresh test entities (ADR-035).
+
+## Consequences
+- Every extra dollar buys recall, never risk. A zero-budget night degrades to over-split moments.
+- One verdict serves every entity the two articles share. The cost is linear in articles, not in entities.
+- Report 1's four-signal score with average linkage at 0.55, and its "LLM only on a 0.45-0.65 band", are superseded.
+- Adds `datasketch` (and probably a 2.2 GB encoder), one migration (4 tables) and one nightly step.
+- **Open (measured in R4):** whether an LLM event line per article (an extraction-prompt change) pays for itself; whether $0.50/day fully merges a Prabowo-class entity.
+
+## Alternatives rejected
+- **Per-entity moments:** labels × entities, and inconsistent splits across pages.
+- **Online incremental assignment:** order-dependent.
+- **LLM clusters a list:** unstable, F1 56.7 ± 16.
+- **Threshold-only clustering:** inverted by SYS-67.
+- **BERTopic / HDBSCAN / Leiden:** BERTopic gives topics, not events; HDBSCAN leans toward big clusters; Leiden is GPL and needs Python ≥ 3.10 for the current releases.

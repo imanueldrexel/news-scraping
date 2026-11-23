@@ -1,6 +1,33 @@
 # Current Handoff
 
-## From: PM (2026-11-24, entity timeline, owner aligned) -> To: CTO / Architect (research design); SDE and QA unchanged
+## From: CTO + Architect (2026-11-24, entity timeline design, proposed) -> To: Owner (align), then PM (/write-ticket the research), SDE (run it); QA unchanged
+**Read first:** `.10x/decisions/architect/entity-timeline.md`, then ADR-036 and `.10x/decisions/cto/entity-timeline.md`. Background: `reports/Entity timeline current practice.md`.
+- **Design (A, corpus-level events):**
+  1. EVENT_VEC day files;
+  2. syndication collapse;
+  3. pure complete-linkage atoms with vetoes;
+  4. top-k candidates;
+  5. a cached pair judge, most-salient first, under `TIMELINE_DAILY_COST_LIMIT_USD` 0.50, defaulting to split;
+  6. a medoid join, with no transitive closure;
+  7. stable IDs;
+  8. labels with a pre-check;
+  9. salience and `entity_events`.
+
+  `/entitas` reads it with a SELECT only.
+- **Research R0-R5 before any build ticket** (~$3-5 `eval:`):
+  - R0: 30 dev entities, seed 20261124, 3 tiers;
+  - R1: syndication rule;
+  - R2: encoder hard-negative AUC (MiniLM / e5 / e5-instruct);
+  - R3: atom cut;
+  - R4: the judge's mixing rate, with and without an event line, and its cost per tier;
+  - R5: calibration, purity, labels and date, end to end.
+
+  The gate run is R5 on fresh test entities.
+- **New judge_panel tasks:** `event_pair`, `moment`, `moment_label`.
+- **Owner open:** align on ADR-036 (proposed).
+- **SDE / QA:** the 2026-11-23 night order is unchanged. The research is an offline lane and takes no queue slot.
+
+## (History) From: PM (2026-11-24, entity timeline, owner aligned) -> To: CTO / Architect (research design); SDE and QA unchanged
 **Read first:** `.10x/decisions/product-manager/entity-timeline.md`, then `reports/Entity timeline event salience.md` (the last table lists every default and the experiment that sets it).
 - **New feature (P1):** "Linimasa" on `/entitas`. Key moments are clusters of an entity's central articles over time, each with a short generated label, ranked by salience. No backfill. Built nightly.
 - **Gates (pre-registered):** judge calibration first (≥ 95% of spliced moments flagged, ≤ 3% false fails). Then purity LB ≥ 0.90 (n 100, ≤ 5 fails), label faithfulness LB ≥ 0.95 (n 118, ≤ 2) and date sanity 100%. Duplicates, salience ablation and cost are reported.

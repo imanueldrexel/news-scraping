@@ -16,3 +16,4 @@
 
 - [nli-faithfulness](nli-faithfulness.md) -- ADR-024; arm B training outside the app, ADR-028
 - [entity-links](entity-links.md) -- ADR-009 (Proposed): modules, DDL for A1/A2/A3, resolution tiers, gate computation
+- [entity-timeline](entity-timeline.md) -- 2026-11-24: ADR-036 (Proposed): corpus-level events; pure complete-linkage atoms + vetoes; cached pair judge merges (default split, $0.50/day); stable IDs; EVENT_VEC day files (not FAISS); research R0-R5 before build

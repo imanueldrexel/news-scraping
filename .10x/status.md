@@ -1,3 +1,10 @@
+## 2026-11-24 (later): CTO + architect, entity timeline design (proposed)
+- [x] Research 2 (current practice 2024-2026): `reports/Entity timeline current practice.md`. It overturns report 1's clustering core: the judge decides merges, atoms are complete linkage.
+- [x] Owner: one moment per real-world occurrence; `TIMELINE_DAILY_COST_LIMIT_USD` 0.50 + $10 one-off history.
+- [x] Design: `.10x/decisions/architect/entity-timeline.md`, ADR-036 (proposed), `.10x/decisions/cto/entity-timeline.md`. Measured: extraction $1.45/day of 1.50; 7,142 entities >= 20 mentions; Prabowo 243/day.
+- [ ] Owner: align on the design (ADR-036 proposed).
+- [ ] Next: file the research ticket (R0-R5, ~$3-5 eval spend) with /write-ticket; dev runs it offline. Build tickets after SYS-133 PASS + the gate run on fresh entities.
+
 ## 2026-11-24: PM interview, entity timeline (owner aligned)
 - [x] PM: owner interviewed; goal is a "Linimasa" of key moments on /entitas (`.10x/decisions/product-manager/entity-timeline.md`). Sugiono probe: the archive really starts ~2026-09; no backfill in v1 (EXPERIMENTS.md 2026-11-24).
 - [x] Research: `reports/Entity timeline event salience.md` (salience formula, four-signal clustering, gates with Wilson sample sizes, no Indonesian benchmark).

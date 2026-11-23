@@ -1,0 +1,35 @@
+# Entity timeline (Linimasa): CTO decisions (2026-11-24)
+
+Upstream: `../product-manager/entity-timeline.md`. Design: `../architect/entity-timeline.md`, ADR-036 (proposed).
+Research:
+- `reports/Entity timeline event salience.md`, the academic literature;
+- `reports/Entity timeline current practice.md`, practice from 2024-2026, which revises the first report.
+
+## Build vs buy
+**Build, in the existing stack.**
+- No vendor serves Indonesian entity timelines over our own 30-portal archive.
+- NewsCatcher and Perigon cluster their own feeds, per query.
+- No open-source story clusterer is usable as-is. Priberam (2022) ships pre-extracted features only, there is no public Story Forest code, Kagi's repo is the front end only, and BERTopic models topics, not events.
+- The venv already has the pieces: complete linkage, Hungarian matching, faiss and sentence-transformers. The only new dependency is `datasketch` (MIT, Python 3.9).
+
+## Owner decisions (2026-11-24)
+1. **Granularity:** one moment per real-world occurrence. The angles of one scandal on the same days form one moment.
+2. **LLM budget:**
+   - a separate `TIMELINE_DAILY_COST_LIMIT_USD = 0.50` (~$15/month), logged `timeline:<model>`;
+   - plus a one-off **$10** for the existing ~3 months of history.
+
+   Extraction keeps its own $1.50 cap, of which it already spends ~$1.45/day (`api_usage_log`, last 7 days: 31,375 calls, $10.15). Total project run-rate rises to ~$2/day.
+
+## Strategy
+- **Order:** research R0-R5 now (offline, ~$3-5 of `eval:` spend). The build tickets follow only after SYS-133 #310 passes QA, and only once the gate run on fresh test entities passes.
+- **The bet:** purity from construction, recall from the budget. Without the judge's budget the timeline is over-split, never mixed. This is the owner's tolerated failure, so the feature is safe to ship at any spend level.
+- **Reversibility:** a two-way door. New tables, a nightly step and a page section. Nothing changes NEWS_L1/L2, extraction, the newsletter or Tanya Berita. Removal = drop the step and hide the section. The kill rule (unused 4 weeks) stays.
+
+## Risks
+- **Budget ceiling:** at $0.50/day, Prabowo-class pages may stay partly over-split. R4 measures the calls each tier needs; if the gap is large, it is the owner's call to raise the cap.
+- **The SumoPod balance is shared.** A drained balance stops extraction, the newsletter, search and the timeline together. The timeline's cap keeps it from being the one that drains it.
+- **Encoder download:** ~2.2 GB on the laptop, plus ~15 min a night on CPU and ~20 h once for history. This is only incurred if R2's test shows the instruct model wins.
+- **Event lines in extraction:** an extraction-prompt change if R4 proves it pays. That would be its own ticket and its own cost line, not bundled.
+
+## Review point
+After R5's gate run on fresh entities. Then again 4 weeks after go-live, under the kill rule.
