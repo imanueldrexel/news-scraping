@@ -43,3 +43,42 @@
 ## Success criteria / review point
 - No ticket waits on an owner label after OPS-53 lands; no new `owner` AC for labelling.
 - Review on the first owner flag that contradicts a passed bar, or OPS-53 AC4 agreement < 0.90 on the rail.
+
+## 2026-11-23 (night): D1, D5, D3 -- CTO recommendation (proposed, awaiting the owner)
+Context: PM file `../product-manager/quality-judging.md`. D2 is decided: the second judge is glm-5.3-flash through
+SumoPod, OPS-54 #512.
+
+### D1 -- SYS-135 AC4 count (two-way door, light rigor)
+- **Recommendation:**
+  - check every Terkait line that exists, `PASS` at >= 90% holding (a), (b) and (c);
+  - at least 5 of the lines must be printed by the code (editions from 2026-11-24, read from their stored stories);
+  - command: `--check all --min-printed 5`.
+- Why: 50 was a hand-reading sample size. A $0 script checks the population. Only (c) is untested today, and 5 lines printed by the code test it.
+- Alternatives: >= 10 printed (~12-22); keep 50 (~mid-March 2027); paid replays (~2,200 calls for <= 7 lines, not editions readers got).
+- Trade-off: a small population (~15 lines), so one bad line is ~7%.
+- Review if: (c) mismatches on any printed line, which is a code bug and gets its own ticket.
+
+### D5 -- the calibration gate must reject a rubber stamp (rule change; reversible, moderate rigor)
+- **The problem, with numbers.** On the 180 merge anchors (167 correct, 13 wrong), a judge that always says "correct" agrees on 0.928 >= 0.90. It passes today's gate, then prunes nothing. On the rail's 50 rows, "always ok" agrees on 0.84.
+- **Recommendation (OPS-55):** calibrated means all three of:
+  - agreement >= 0.90;
+  - Cohen's kappa >= 0.60 (an always-same judge scores 0);
+  - the panel finds >= 3/4 of the failing-label anchors, of which there are >= 10.
+  - Each number is printed, and the refusal stays `uncalibrated`.
+- Why recall too: kappa alone passes a panel that finds 7 of 13 wrong merges with no false flags (kappa 0.68). For a prune, the point is to find the wrong merges.
+- Merge anchors: SYS-225's 100 + SYS-226's 80 = 180, 13 wrong, all delegate (`delegate-anchored`).
+- Consequence accepted: the rail has 8 owner `noise` rows, so it stays uncalibrated until owner flags bring it to 10. That fits D4 (no rail bar is scheduled).
+- Alternatives: kappa alone (weaker, above); prediction-powered inference (sound, but heavier than needed at 13 negatives).
+
+### D3 -- SYS-225 `--prune` on production (writes prod; each step reversible: high rigor on the gates, not the decision)
+- **Recommendation: pre-approve the write, gated in this order:**
+  1. OPS-54 and OPS-55 have landed, and the merge task calibrates under D5 (else stop: back to the owner).
+  2. Per-merge undo is built, with an integration test on `newsaggregator_test`: one merge is restored exactly and the group's other merges stay.
+  3. `scripts/backup_db.py` dump, verified.
+  4. `--prune --dry-run` on prod: it lists the merges to undo, and the count goes in the ticket.
+  5. The real run, outside the 21:00 extraction window (extraction writes `entity_mentions` and resolves through aliases).
+  6. A second run undoes nothing, no remaining merge joins Prabowo Subianto with Listyo Sigit Prabowo, and AC5 completeness is re-measured (>= 0.85; 0.954 now).
+- Expected effect: the strict combination undoes some correct merges too (each disagreement is an undo). If ~5% of the correct ones are flagged, that is ~37 of ~733, and a re-merge later is possible. The ~3% wrong ones (~23) are mostly caught. Completeness has a 0.10 margin.
+- If calibration fails: keep batch 1 (it passed AC5 at 0.954) and undo the 3 merges known wrong (Jamdatun, Kejaksaan RI -> Kejaksaan, Kepolisian -> Polri) by per-merge undo. The owner decides SYS-225 AC4.
+- Alternatives: the whole-batch undo (loses 261 groups and the completeness gain); do nothing (3% wrong merges stay on the entity pages).
+
