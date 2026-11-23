@@ -206,7 +206,11 @@ class NewsletterGenerator:
             named.setdefault(sitemap_id, set()).add(entity_id)
             week[entity_id] = week.get(entity_id, 0) + 1
         groups = build_groups([Edge(*e) for e in rows["edges"]]).groups
-        return newsletter_edition.GroupNews(named, groups, week, rows["tickers"])
+        # SYS-231: the lines the editions of the last days showed (stored with their stories), not shown again
+        shown = [frozenset(story.get("terkait_tickers") or ())
+                 for edition in self.ds.get_recent_editions(day, newsletter_edition.GROUP_TERKAIT_MEMORY_DAYS)
+                 for story in edition["stories"] if story.get("terkait_tickers")]
+        return newsletter_edition.GroupNews(named, groups, week, rows["tickers"], shown)
 
     def _arc_inputs(self, plan: DayPlan) -> "newsletter_edition.ArcInputs":
         """NEWS_L1's search, the timeline lookup and a story's centroid from the plan's vectors.

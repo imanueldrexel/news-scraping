@@ -49,6 +49,7 @@ EDITION_SUFFIX = "-ringkas"
 GUARANTEED_TOP = 6
 GROUP_TERKAIT_MAX = 3          # SYS-135: members named on a top story's Terkait line
 GROUP_TERKAIT_WRAP = 5         # SYS-230: a story naming more listed companies is a market wrap and has no line
+GROUP_TERKAIT_MEMORY_DAYS = 7  # SYS-231: a line shown in an edition this many days back is not shown again
 ECHO_MIN_EVENT_WORDS = 2       # shared content words that are not names: what happened, not only who
 ECHO_MIN_EVENT_WORDS_UNNAMED = 4   # ... when no name is shared: a name that opens both sentences is not
                                    # recognised ("Komdigi ..."; 10-03's sisa-kuota story twice, v5 replay)
@@ -195,6 +196,7 @@ class GroupNews(NamedTuple):
     groups: Sequence[FrozenSet]     # link_graph.build_groups on the latest KSEI as_of
     week: Dict[Hashable, int]       # listed company -> this week's articles that name it
     tickers: Dict[Hashable, str]    # the listed members' tickers
+    shown: Sequence[FrozenSet[str]] = ()    # SYS-231: the ticker sets of the lines of the last editions
 
 
 def group_members(cand: Candidate, news: GroupNews) -> List[str]:
@@ -207,7 +209,8 @@ def group_members(cand: Candidate, news: GroupNews) -> List[str]:
     others = {m for g in news.groups if g & named for m in g
               if m not in named and m in news.tickers and news.week.get(m, 0) > 0}
     ranked = sorted(others, key=lambda m: (-news.week[m], news.tickers[m]))
-    return [news.tickers[m] for m in ranked[:GROUP_TERKAIT_MAX]]
+    members = [news.tickers[m] for m in ranked[:GROUP_TERKAIT_MAX]]
+    return [] if frozenset(members) in news.shown else members
 
 
 def _terkait(cand: Candidate, news: Optional[GroupNews]) -> List[str]:
@@ -524,8 +527,9 @@ def write_arcs(summarizer, cands: Sequence[Candidate], choice: "Choice", digest_
     return arcs, stats, trace
 
 
-def _stories(cands: Sequence[Candidate], choice: "Choice", arcs: Dict[int, StoryArc]) -> list:
-    """The edition's top stories as SYS-151's story memory reads them."""
+def _stories(cands: Sequence[Candidate], choice: "Choice", arcs: Dict[int, StoryArc],
+             group_news: Optional[GroupNews] = None) -> list:
+    """The edition's top stories as SYS-151's story memory and SYS-231's Terkait memory read them."""
     by_id = {c.id: c for c in cands}
     out = []
     for cid in choice.utama:
@@ -536,7 +540,8 @@ def _stories(cands: Sequence[Candidate], choice: "Choice", arcs: Dict[int, Story
                     "cluster_ids": [a["sitemap_id"] for a in cand.cluster["articles"]],
                     "alur_ids": [t.sitemap_id for t in arc.alur_items] if arc else [],
                     "latar": arc.latar if arc else "",
-                    "arc": arc is not None})
+                    "arc": arc is not None,
+                    "terkait_tickers": group_members(cand, group_news) if group_news else []})
     return out
 
 
@@ -787,7 +792,7 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     stories = None
     if written is not None:
         trace["arcs"] = arc_trace
-        stories = _stories(cands, choice, written)
+        stories = _stories(cands, choice, written, group_news)
     return Edition(markdown, count, len(choice.utama), len(sekilas), sum(1 for c in cands if not c.summarized),
                    fallback, reasons, choice.sixty_trimmed, echoed, trace=trace, arcs=arc_stats, stories=stories)
 
