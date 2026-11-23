@@ -211,6 +211,30 @@ One line each; read this before starting on a scraper or pipeline problem.
   - Rail v2 passes. SYS-133 ships the co-mention rail, built by SYS-234 #507.
   - One rater (Claude), same family as the dev judge; the owner's 50-entry spot check is `reports/rail_eval/heldout/owner_spot_check.csv`.
   - Held-out sheets are never re-labelled or re-scored to change this result.
+- **Owner spot check (same day): the PASS is in doubt.**
+  - 50 entries (seed 20261130): the owner agreed on 39 of 50 (0.78).
+  - 8 rows Claude called meaningful are noise to the owner: NATO ~ Moskow, Brimob ~ Kampung Boncos, Agus Gumiwang ~ PT Ferron Par Pharmaceuticals, Darmawan Prasodjo ~ Andi Arief, M Nafan Aji Gusta ~ MSCI, Barito Renewables ~ Friderica Widyasari Dewi, BSI ~ JICC, Partai Buruh ~ Universitas Riau.
+  - 3 rows go the other way: BNI ~ Grha BNI, Soekarno ~ Abadi Soesman, Dony Oskaria ~ BPI Danantara. The last was wrong under the guide itself: a person and the body he runs are not a dup.
+  - The owner then withdrew Soekarno ~ Abadi Soesman ("treat it as I was wrong"): it is noise, linked only through Guruh Soekarnoputra's death. That makes 9 rows against Claude and 2 for, agreement 40/50.
+  - On the sample, the owner's noise rate is 13/50 = 0.26, against Claude's 7/50 = 0.14. Claude's labelling was lenient: an anchor that is only a bystander in the shared articles (named in passing, one of several units or stocks, a commentator on the topic) was counted as meaningful.
+  - Rule set before the check: 4 or more disagreements in one direction means all 1,202 entries are re-labelled under the owner's reading and the new rate is reported, pass or fail. This is a stricter rater, not a re-score to rescue the result.
+- **Re-label under the owner's reading (same day): rail v2 FAILS.**
+  - The owner's answers, written as the "Owner reading" section of `data/rail_eval/labelling_guide.md`:
+    - a place counts only when it is the anchor's own (Brimob ~ Kampung Boncos is "only a place", Jasa Marga ~ Ciawi is its road);
+    - a side that only comments is noise (Darmawan ~ Andi Arief: "Andi Arief only comments");
+    - links through a third party, and press campaigns, are noise;
+    - a dup is only the same entity.
+  - Method: `scripts/experiments/rail_relabel_owner.py`. Claude re-read all 1,202 entries from 2 shared headlines and sentences each. The labels are in `reports/rail_eval/heldout/owner_rule_labels.json`; the first labels and the sheets are unchanged.
+  - **Pooled 318/1,202 = 0.265**, cluster bootstrap 95% CI 0.218–0.313. Every draw is over 0.20: 0.237 / 0.271 / 0.260 / 0.273 / 0.283.
+  - 164 entries moved to noise and 2 to meaningful.
+  - By group: persons 0.355, organisations 0.203, listed 0.200. By entry type: LOCATION 84/156 = 0.538, PERSON 0.219, ORGANIZATION 0.232.
+  - Kinds: list 82, place 63, quote 49, dup 32, junk 30, release 27, unrelated 17, wire 15, venue 3.
+  - 28 of 122 anchors are at 50% noise or more: the initials-only persons, commentator anchors (Yusuf Rendy Manilet 0.9, Nafan 0.8, Ibrahim Assuaibi 0.8, Mahfud MD 0.7), and international or story-driven anchors whose rails are places.
+  - Agreement with the owner's 50 is now 50/50. That figure is optimistic: the rules were written from those rows.
+- **Conclusion / do not repeat:**
+  - Rail v2 does not pass the owner's bar. SYS-234 #507 must not be built as specified.
+  - ho1..ho5 are now development data. A rail v3 is judged only on fresh draws.
+  - Where v3 has room to improve: LOCATION entries (54% noise) and commentator anchors. Also SYS-235: without the initials-only anchors the rate would be 0.246, which still fails.
 - **Links:** SYS-228 #500, SYS-234 #507, SYS-235 #508, ADR-034 amendment 2026-11-23.
 
 ### 2026-11-23 — SYS-228 rail research 2: an LLM judge and a 4-round method search on 75 development anchors (26.1% → 12.0%)
