@@ -46,3 +46,8 @@
 
 ## Review point
 The first owner flag that contradicts a bar the panel passed, or the panel failing calibration on a task.
+
+## Amendment (owner, 2026-11-23 night): the second family is GLM, through SumoPod
+- The panel is DeepSeek (`deepseek-v4-flash`) + Zhipu GLM (`glm-5.3-flash`), both on the SumoPod key and balance, GLM at $0.015 / M input and $0.25 / M output. Gemini on Google's free tier (20 requests a day) is dropped from the panel. Ticket OPS-54 #512.
+- Why: the free tier capped every bar at 20 items a day; SumoPod serves other families on the key we already pay (EXPERIMENTS.md 2026-11-23). ~990 calls cost ~$0.07.
+- Risk accepted: DeepSeek and GLM are both Chinese open-weight families, so their errors may correlate more than DeepSeek's and Gemini's would. The calibration on owner anchors measures the pair as it is.
