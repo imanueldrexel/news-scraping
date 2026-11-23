@@ -191,6 +191,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-23 — OPS-54: the DeepSeek + GLM panel on the owner's 50 rail rows: agreement 0.680, kappa 0.010, $0.0091
+- **Question / hypothesis:** with `glm-5.3-flash` through SumoPod in place of gemini-2.5-flash's free tier, does the panel judge all 50 owner rail rows, at what agreement and cost?
+- **Method:** `venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate` (24 DeepSeek replies reused from the OPS-53 cache; the 22 Gemini replies there are keyed by judge, so they are not read).
+- **Result:** 50 of 50 judged, exit 0. Agreement **0.680**, Cohen's kappa **0.010**, spend **$0.0091** (`eval:deepseek-v4-flash` + `eval:glm-5.3-flash` at $0.015/$0.25 per M). 16 disagreements with the owner: 6 where both judges said `ok` and the owner `noise` (NATO~Moskow, Brimob~Kampung Boncos, Darmawan~Andi Arief, Nafan~MSCI, Barito~Friderica, BSI~JICC), 1 where both said `noise` and the owner `ok` (Amazon~Jamie Dimon), 9 strict fails (the judges split, or GLM had no parseable answer). **3 GLM replies were cut at max_tokens=3000 with empty text** (Grha BNI, Ferron, Abadi Soesman) and counted as `noise`, and those empty replies are cached.
+- **Conclusion / do not repeat:** GLM makes the panel a full-run tool at ~$0.0002 per row. The rail task does not calibrate: kappa 0.01 is far from OPS-55's proposed 0.60 floor, so the rail needs D4 research, not another run of this prompt. Cut GLM replies are a bug, OPS-56 (#514): delete their three cache rows before any rerun.
+- **Links:** OPS-54 (#512), OPS-56 (#514), ADR-035.
+
 ### 2026-11-23 — SYS-135 AC4 `--check all --min-printed 5` (owner's D1): 10/10 lines hold, 0 printed by the code yet (FAIL on the floor)
 - **Question / hypothesis:** under the reworded AC4 (every line, >= 90% hold, >= 5 printed by the code), what does the check give today?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/sys135_terkait_lines.py --dir digests --label stored --out reports\sys135_terkait_check.jsonl --check all --min-printed 5` (read-only).

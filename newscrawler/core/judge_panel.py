@@ -17,6 +17,9 @@ from newscrawler.core.peak_hours import cost_usd, is_peak
 
 
 UNSURE = "unsure"
+# a judge model's own $ per million (input, output) tokens; any other priced judge is DeepSeek's peak_hours price.
+# SumoPod returns no price, so the owner set GLM's rate (OPS-54)
+JUDGE_PRICE_PER_M = {"glm-5.3-flash": (0.015, 0.25)}
 Z_ONE_SIDED_95 = 1.645
 MIN_ANCHORS, MIN_AGREEMENT = 30, 0.90
 DELEGATE_TAG = "[delegate-anchored]"
@@ -96,6 +99,13 @@ def combine(task: Task, answers: Dict[str, Optional[str]]) -> Verdict:
     return Verdict(task.failing, f"strict: {reason}")
 
 
+def _cost(model: str, input_tokens: int, output_tokens: int) -> float:
+    if model in JUDGE_PRICE_PER_M:
+        price_in, price_out = JUDGE_PRICE_PER_M[model]
+        return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+    return cost_usd(input_tokens, output_tokens, is_peak(datetime.now(timezone.utc)))
+
+
 class Panel:
     """Asks every judge, logs each call's usage as `eval:<model>`, and combines the answers. `cache`
     (judge name, item key) -> raw reply keeps a judged item from being judged again."""
@@ -115,8 +125,7 @@ class Panel:
             raise               # every later call fails too: the run stops, and the cache resumes it
         except ProviderTransientError as e:
             raise NoAnswer(f"{judge.name}: no answer for {key}: {str(e)[:160]}") from e
-        usd = cost_usd(reply.input_tokens, reply.output_tokens, is_peak(datetime.now(timezone.utc))) \
-            if judge.priced else 0.0
+        usd = _cost(judge.name, reply.input_tokens, reply.output_tokens) if judge.priced else 0.0
         self.spent += usd
         self.unpriced_calls += not judge.priced
         self.log_usage(f"eval:{judge.name}", reply.input_tokens, reply.output_tokens, usd)

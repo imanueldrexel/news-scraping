@@ -4,8 +4,9 @@
     venv\\Scripts\\python.exe scripts/judge_panel.py --task rail --calibrate
 
 --calibrate judges the task's anchor rows and prints the panel's agreement with them, Cohen's kappa and the spend
-(logged as `eval:<model>` in api_usage_log), whatever the agreement. The judges are DeepSeek (OPENAI_MODEL, priced)
-and Gemini (GEMINI_MODEL, unpriced: its calls are counted). Each judge's reply is cached per item in
+(logged as `eval:<model>` in api_usage_log), whatever the agreement. The judges are DeepSeek (OPENAI_MODEL) and
+GLM (GLM_JUDGE), both through SumoPod on OPENAI_API_KEY and both priced (OPS-54). Each judge's reply is cached per
+item and judge in
 reports/judge_panel/<task>_cache.jsonl (local: it holds headlines), so an item is judged once and a run stopped by
 a quota resumes. The database is written only by the usage log.
 """
@@ -14,7 +15,6 @@ import csv
 import json
 import os
 import sys
-import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -23,16 +23,12 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(os.path.join(ROOT, ".env"))
 
 from newscrawler.core import judge_panel as jp  # noqa: E402
-from newscrawler.core.constants import (  # noqa: E402
-    GEMINI_API_KEY, GEMINI_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL,
-)
-from newscrawler.core.extraction_provider import (  # noqa: E402
-    GeminiProvider, OpenAICompatProvider, ProviderQuotaExhausted,
-)
+from newscrawler.core.constants import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL  # noqa: E402
+from newscrawler.core.extraction_provider import OpenAICompatProvider, ProviderQuotaExhausted  # noqa: E402
 
 ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_spot_check.csv")}
 CALIBRATE_MAX_USD = 0.10
-GEMINI_FREE_TIER_INTERVAL_S = 12.5
+GLM_JUDGE = "glm-5.3-flash"     # the second family (ADR-035 amended); priced in jp.JUDGE_PRICE_PER_M
 RAIL_OWNER_LABELS = {"ok": "ok", "meaningful": "ok", "noise": "noise"}
 
 
@@ -48,24 +44,11 @@ def rail_anchors(path):
     return items, anchors
 
 
-class Paced:
-    """A judge called at most once per interval_s: Gemini's free tier allows 5 requests a minute per model."""
-
-    def __init__(self, judge, interval_s):
-        self.judge, self.interval_s, self.last = judge, interval_s, 0.0
-        self.name, self.priced = judge.name, judge.priced
-
-    def complete(self, prompt):
-        time.sleep(max(0.0, self.last + self.interval_s - time.monotonic()))
-        self.last = time.monotonic()
-        return self.judge.complete(prompt)
-
-
 def judges():
-    if not OPENAI_API_KEY or not GEMINI_API_KEY:
-        raise SystemExit("the panel needs both judges: OPENAI_API_KEY and GEMINI_API_KEY")
+    if not OPENAI_API_KEY:
+        raise SystemExit("the panel needs OPENAI_API_KEY: both judges are called through SumoPod")
     return [OpenAICompatProvider(OPENAI_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL),
-            Paced(GeminiProvider(GEMINI_MODEL, GEMINI_API_KEY), GEMINI_FREE_TIER_INTERVAL_S)]
+            OpenAICompatProvider(GLM_JUDGE, OPENAI_API_KEY, OPENAI_BASE_URL)]
 
 
 def main() -> int:
