@@ -1,3 +1,8 @@
+## 2026-11-23 (night): dev run + PM/CTO proposal (awaiting owner)
+- [x] Dev: SYS-231 r2 (693d05d) and OPS-53 (3303a3d) ready-for-qa. SYS-135 --check built (19021fe): 10 of 50 lines exist. OPS-53 AC4 partial: rail agreement 0.522 on 23/50, Gemini free tier 20/day.
+- [ ] Owner: D1-D5 in `.10x/decisions/product-manager/quality-judging.md` (SYS-135 N, Gemini paid tier, SYS-225 prune approval, rail research, OPS-54 kappa floor).
+- [ ] Dev: resume `judge_panel.py --task rail --calibrate` after the 11-24 and 11-25 Gemini resets.
+
 ## 2026-11-23 (late): QA run + PM on the blockers (owner decided)
 - [x] QA: SYS-229 #502 and SYS-230 #503 PASS (closed). SYS-227/228 HELD (AC4 1 of 3). SYS-133 BLOCKED by #510 (AC5 cold p95 1807.8 ms). SYS-231 BLOCKED by #511 (AC3 arcs off).
 - [x] Owner: SYS-231 released for round 2 (#511, AC3 unchanged). SYS-133 #510 held until SYS-234 is handed off; AC5 stays cold.

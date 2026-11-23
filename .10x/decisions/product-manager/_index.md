@@ -36,3 +36,5 @@
 - 2026-11-23: **no owner hand checks** (owner, ADR-035, `../cto/quality-judging.md`). PM rules: never write an `owner` AC for labelling; a quality bar is measured in a research experiment before its build ticket is released. AC changes: SYS-135 AC4 and SYS-225 AC4 to `live:` checks (both back to ready-for-dev), SYS-226 AC3 and SYS-228 AC5 decided as failed. OPS-53 #509 filed and released.
 - 2026-11-23 (evening): held tickets resolved with QA + CTO, owner decided: SRC-47 AC3 -> replay (PASS), SYS-225 AC4 -> judge every merge + per-merge undo, SYS-135 AC4 + name check, run ACs keep 3 runs (../qa/held-tickets-2026-11-23.md).
 - 2026-11-23 (late): QA blockers -- SYS-231 #511 released now (AC3 unchanged); SYS-133 #510 held until SYS-234 #507 is handed off, AC5 stays cold (entity-pages.md).
+
+- [quality-judging](quality-judging.md) -- 2026-11-23 night: PM+CTO proposal on SYS-135 N, Gemini capacity, SYS-225 prune, rail judge 0.52, and a kappa/negatives floor for calibration (OPS-54 proposed); awaiting owner

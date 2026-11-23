@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: QA + PM (2026-11-23, late, QA blockers) -> To: SDE, QA
+## From: SDE + PM + CTO (2026-11-23, night) -> To: Owner, QA, SDE
+**Read first:** `.10x/decisions/product-manager/quality-judging.md`.
+- **Owner:** decide D1 (SYS-135 AC4: all lines, >= 90%, >= 5 printed from 11-24), D2 (Gemini paid tier, $5 cap), D3 (SYS-225 prune on prod, with conditions), D4 (rail judge: research, not tuning), D5 (OPS-54: kappa >= 0.60 and >= 10 failing anchors).
+- **QA:** OPS-53 #509 (AC4 partial until the Gemini resets), SYS-231 #504 round 2 (#511 only); SYS-227/228 AC4 runs as before.
+- **SDE:** resume the rail calibration on 11-24/11-25; SYS-225 AC4 and SYS-135 hand-off wait on D1-D5; SYS-234 #507 when released.
+
+## (History) From: QA + PM (2026-11-23, late, QA blockers) -> To: SDE, QA
 **Read first:** the "2026-11-23 (late)" section of `.10x/decisions/product-manager/entity-pages.md`.
 - **Closed:** SYS-229 #502, SYS-230 #503 (PASS).
 - **SDE order:**
