@@ -1,0 +1,175 @@
+"""OPS-53 (#509, ADR-035): the frozen two-family judge panel for semantic quality bars.
+
+Two judges of different model families answer each item under one guide per task. The combination is strict: a
+disagreement, an `unsure` or an unparseable answer is the task's failing label. A task's verdicts count only when
+the panel agrees with its anchor rows (the owner's labels; a delegate's when the task has none, flagged
+`delegate-anchored`) on >= MIN_AGREEMENT of at least MIN_ANCHORS rows, and a bar passes at the conservative end:
+the one-sided 95% Wilson upper bound of the failure rate.
+"""
+import json
+import math
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Callable, Dict, Optional, Sequence, Tuple, Union
+
+from newscrawler.core.extraction_provider import ProviderQuotaExhausted, ProviderTransientError
+from newscrawler.core.peak_hours import cost_usd, is_peak
+
+
+UNSURE = "unsure"
+Z_ONE_SIDED_95 = 1.645
+MIN_ANCHORS, MIN_AGREEMENT = 30, 0.90
+DELEGATE_TAG = "[delegate-anchored]"
+
+
+class NoAnswer(Exception):
+    """A judge gave no answer (network, timeout, 5xx, a per-minute 429): the item is left unjudged, not failed, so a
+    rerun asks again (OPS-09: no response is not an unusable response)."""
+
+
+@dataclass(frozen=True)
+class Task:
+    name: str
+    labels: Tuple[str, ...]     # what a judge may answer, besides `unsure`
+    failing: str                # the verdict of a disagreement, an `unsure` or an unparseable answer
+    guide: str                  # the guide's path, relative to the repo root
+    prompt: Callable[[str, dict], str]   # (guide text, item) -> the judge's prompt
+
+
+@dataclass(frozen=True)
+class Verdict:
+    label: str
+    reason: str
+
+
+@dataclass(frozen=True)
+class Anchor:
+    item_id: str
+    label: str
+    labeller: str               # "owner" | "delegate"
+
+
+@dataclass(frozen=True)
+class Calibration:
+    agreement: float
+    kappa: Optional[float]      # None when both sides use one label only (chance agreement is 1)
+    n: int
+    delegate_only: bool
+
+
+@dataclass(frozen=True)
+class Score:
+    k: int
+    n: int
+    rate: float
+    bound: float
+    passed: bool
+
+
+def _rail_prompt(guide: str, item: dict) -> str:
+    return (f"{guide}\n\n## Judge this entry\nAnchor: {item['anchor']}\nOther: {item['other']}\n"
+            f"Shared articles:\n{item['evidence']}\n\n"
+            'Answer JSON only: {"label": "ok" (meaningful), "noise" (any hub-noise kind) or "unsure", '
+            '"why": "<= 15 words"}')
+
+
+RAIL = Task("rail", ("ok", "noise"), "noise", "data/rail_eval/labelling_guide.md", _rail_prompt)
+TASKS = {RAIL.name: RAIL}
+
+
+def parse_answer(task: Task, text: Optional[str]) -> Optional[str]:
+    """A judge's label, `unsure`, or None when the reply is not one of them."""
+    try:
+        label = json.loads(text or "").get("label")
+    except (ValueError, AttributeError):
+        return None
+    label = label.strip().lower() if isinstance(label, str) else None
+    return label if label in task.labels or label == UNSURE else None
+
+
+def combine(task: Task, answers: Dict[str, Optional[str]]) -> Verdict:
+    """The panel verdict on one item from each judge's parsed answer (None: unparseable)."""
+    reason = ", ".join(f"{name}={answer!r}" for name, answer in answers.items())
+    labels = set(answers.values())
+    if len(labels) == 1 and next(iter(labels)) in task.labels:
+        return Verdict(next(iter(labels)), reason)
+    return Verdict(task.failing, f"strict: {reason}")
+
+
+class Panel:
+    """Asks every judge, logs each call's usage as `eval:<model>`, and combines the answers. `cache`
+    (judge name, item key) -> raw reply keeps a judged item from being judged again."""
+
+    def __init__(self, task: Task, judges: Sequence, log_usage: Callable, guide_text: str = "",
+                 cache: Optional[dict] = None, on_answer: Optional[Callable] = None):
+        self.task, self.judges, self.log_usage = task, list(judges), log_usage
+        self.guide_text, self.cache, self.on_answer = guide_text, {} if cache is None else cache, on_answer
+        self.spent, self.unpriced_calls = 0.0, 0
+
+    def _ask(self, judge, key: str, prompt: str) -> Optional[str]:
+        if (judge.name, key) in self.cache:
+            return self.cache[(judge.name, key)]
+        try:
+            reply = judge.complete(prompt)
+        except ProviderQuotaExhausted:
+            raise               # every later call fails too: the run stops, and the cache resumes it
+        except ProviderTransientError as e:
+            raise NoAnswer(f"{judge.name}: no answer for {key}: {str(e)[:160]}") from e
+        usd = cost_usd(reply.input_tokens, reply.output_tokens, is_peak(datetime.now(timezone.utc))) \
+            if judge.priced else 0.0
+        self.spent += usd
+        self.unpriced_calls += not judge.priced
+        self.log_usage(f"eval:{judge.name}", reply.input_tokens, reply.output_tokens, usd)
+        self.cache[(judge.name, key)] = reply.text
+        if self.on_answer:
+            self.on_answer(judge.name, key, reply.text)
+        return reply.text
+
+    def judge(self, item: dict, key: str = "") -> Verdict:
+        prompt = self.task.prompt(self.guide_text, item)
+        return combine(self.task, {j.name: parse_answer(self.task, self._ask(j, key or prompt, prompt))
+                                   for j in self.judges})
+
+
+def wilson_upper(k: int, n: int, z: float = Z_ONE_SIDED_95) -> float:
+    """The one-sided 95% Wilson upper bound of the rate k/n."""
+    p = k / n
+    centre = p + z * z / (2 * n)
+    spread = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (centre + spread) / (1 + z * z / n)
+
+
+def calibrate(task: Task, verdicts: Dict[str, Verdict], anchors: Sequence[Anchor]) -> Calibration:
+    """The panel's agreement and Cohen's kappa on the task's owner anchor rows, or on its delegate rows when no
+    owner row exists (then `delegate_only`)."""
+    owner = [a for a in anchors if a.labeller == "owner"]
+    rows = [a for a in (owner or anchors) if a.item_id in verdicts]
+    if not rows:
+        return Calibration(0.0, None, 0, not owner)
+    pairs = [(verdicts[a.item_id].label, a.label) for a in rows]
+    agreement = sum(p == a for p, a in pairs) / len(pairs)
+    chance = sum((sum(p == lab for p, _ in pairs) / len(pairs)) * (sum(a == lab for _, a in pairs) / len(pairs))
+                 for lab in set(task.labels) | {a for _, a in pairs})
+    kappa = None if chance >= 1 else (agreement - chance) / (1 - chance)
+    return Calibration(agreement, kappa, len(pairs), not owner)
+
+
+def scored_run(task: Task, verdicts: Sequence[Verdict], max_failure: float, calibration: Calibration,
+               out: Callable[[str], None] = print) -> Union[Score, str]:
+    """The bar's result, or "uncalibrated" when the panel does not agree with the task's anchors."""
+    tag = f" {DELEGATE_TAG}" if calibration.delegate_only else ""
+    if calibration.n < MIN_ANCHORS or calibration.agreement < MIN_AGREEMENT:
+        out(f"{task.name}: uncalibrated: panel agreement {calibration.agreement:.3f} on {calibration.n} anchor rows "
+            f"(needs >= {MIN_AGREEMENT:.2f} on >= {MIN_ANCHORS}){tag}")
+        return "uncalibrated"
+    n = len(verdicts)
+    k = sum(v.label == task.failing for v in verdicts)
+    rate, bound = k / n, wilson_upper(k, n)
+    passed = bound <= max_failure
+    out(f"{task.name}: {k} of {n} {task.failing}, rate {rate:.3f}, one-sided 95% Wilson upper bound {bound:.3f}, "
+        f"bar {max_failure:.3f}: {'PASS' if passed else 'FAIL'}{tag}")
+    return Score(k, n, rate, bound, passed)
+
+
+def kappa_text(kappa: Optional[float]) -> str:
+    return "n/a" if kappa is None else f"{kappa:.3f}"
