@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: PM (2026-11-24, ADR-036 accepted, research lane filed) -> To: SDE; QA when handed off
+## From: PM (2026-11-24 night, SYS-242 released) -> To: SDE; QA when handed off
+**Read first:** the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
+- **Released by the owner:** SYS-242 #524 (P3 bug, `core/event_card.py`): a function word after a number becomes its unit and causes a false `conflicting_number` veto. It must land before SYS-240 #520 runs.
+- **Tonight, any order:** OPS-57 #515, SYS-238 #518 (SYS-237 closed), SYS-239 #519, SYS-242 #524. Stop at 6 ready-for-qa (3 now, all HELD on runs).
+- **After those land:** SYS-240, then SYS-241.
+- **Unchanged:** SYS-234 #507 is not released; SYS-133 r2 (#510) waits on it.
+
+## (History) From: PM (2026-11-24, ADR-036 accepted, research lane filed) -> To: SDE; QA when handed off
 **Read first:** ADR-036, then `.10x/decisions/architect/entity-timeline.md` ("Research experiment"), then the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
 - **Filed and released** (`status: ready-for-dev`):
   - OPS-57 #515: judge tasks + constructed anchors;

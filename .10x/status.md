@@ -1,3 +1,9 @@
+## 2026-11-24 (night): PM status check, SYS-242 released (owner)
+- [x] Closed today: SYS-225, OPS-55, OPS-56, OPS-58, SYS-236, SYS-237. QA queue 3 (SYS-227/228/135, all HELD on runs).
+- [x] Owner: SYS-242 #524 released (`status: ready-for-dev`); before SYS-240 runs.
+- [ ] SDE tonight: OPS-57 #515, SYS-238 #518, SYS-239 #519, SYS-242 #524 (stop when the ready-for-qa queue reaches 6). SYS-240/241 after those land.
+- [ ] PM: SYS-232/233/235 (entity bugs) get a slot before the timeline build lane is filed (no bug carryover).
+
 ## 2026-11-24 (evening): CTO, SYS-225 AC4 after gate 1 failed (owner decided D6)
 - [x] QA: SYS-225 not run (status was needs-decision). Gate 1 failed (merge task agreement 0.889, kappa 0.418, recall 9/13).
 - [x] Owner: D6 approved. SYS-225 AC4 = undo the 3 known-wrong merges (`--undo-merged`, D3 gates 3-6), ready-for-dev; OPS-58 #523 constructed merge anchors filed, ready-for-dev.
