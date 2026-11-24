@@ -173,6 +173,10 @@ LINKS_DAILY_COST_LIMIT_USD = float(os.getenv("LINKS_DAILY_COST_LIMIT_USD", 1.0))
 # SYS-226 (ADR-034 §4): the entity tie-break's own daily dollars, read under kb:<model>. Its whole queue
 # is a few hundred calls (~$0.1), so the cap only stops a runaway.
 TIEBREAK_DAILY_COST_LIMIT_USD = float(os.getenv("TIEBREAK_DAILY_COST_LIMIT_USD", 0.5))
+# SYS-239 (ADR-036): the entity timeline's own daily dollars, logged under timeline:<model> (owner
+# 2026-11-24), and the share of it one entity's pairs may spend before they wait for the deferred drain.
+TIMELINE_DAILY_COST_LIMIT_USD = float(os.getenv("TIMELINE_DAILY_COST_LIMIT_USD", 0.50))
+TIMELINE_ENTITY_SHARE = float(os.getenv("TIMELINE_ENTITY_SHARE", 0.15))
 
 # ── Newsletter (Phase 3) ─────────────────────────────────────────────────────
 # SYS-40 (#126): the digest groups each topic's articles with average-linkage
