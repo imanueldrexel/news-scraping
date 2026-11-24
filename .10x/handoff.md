@@ -3,9 +3,10 @@
 ## From: PM (2026-11-25, OPS-59 released) -> To: SDE; QA when handed off
 **Read first:** the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
 - **Released by the owner:** OPS-59 #526 (P2 bug, `core/judge_panel.py`): the OPS-55 recall term counts anchors labelled the failing label (`undecided` for `event_pair`), which no anchor carries. For `event_pair` it must count `different`. Land before SYS-240: its AC3 silver pairs need a calibrated `event_pair` judge.
-- **Now, any order:** SYS-242 #524, SYS-239 #519, OPS-59 #526. Then SYS-240 #520, then SYS-241 #521. Queue: 1 ready-for-qa (SYS-135, HELD to ~12-08), cap 6.
+- **Also released:** OPS-60 #527 (P3): the R0 script must refuse to overwrite an existing `dev_entities.json` (exit 2, both sha256s) and write elsewhere only with `--out`. Land before SYS-240.
+- **Now, any order:** SYS-242 #524, SYS-239 #519, OPS-59 #526, OPS-60 #527. Then SYS-240 #520, then SYS-241 #521. Queue: 1 ready-for-qa (SYS-135, HELD to ~12-08), cap 6.
 - **Not released:** SYS-232 #505, SYS-233 #506, SYS-235 #508 (owner: decide later; needed before the build lane), SYS-234 #507 (SYS-133 r2 #510 waits on it).
-- **Trap (QA 11-25):** SYS-243's R0 script rewrites the committed `reports/timeline_eval/dev_entities.json`; SYS-240's R1-R3 scripts must read it, never redraw it.
+- **Trap (QA 11-25):** SYS-243's R0 script rewrites the committed `reports/timeline_eval/dev_entities.json`; SYS-240's R1-R3 scripts must read it, never redraw it (committed sha256 74b89a7e). "A" (33102, SYS-235) stays in it; report it as a known mixed row.
 
 ## (History) From: PM (2026-11-24 night, SYS-242 released) -> To: SDE; QA when handed off
 **Read first:** the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.

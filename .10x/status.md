@@ -1,7 +1,8 @@
 ## 2026-11-25: PM status check, OPS-59 released (owner)
 - [x] QA 11-25: SYS-227, SYS-228, OPS-57, SYS-238, SYS-243 PASS (closed). SYS-135 HELD on AC4 (~2026-12-08). Queue: 1.
 - [x] Owner: OPS-59 #526 released (`status: ready-for-dev`), before SYS-240. SYS-232/233/235 kept unreleased.
-- [ ] SDE: SYS-242 #524, SYS-239 #519, OPS-59 #526 (any order), then SYS-240 #520, then SYS-241 #521. Stop at 6 ready-for-qa.
+- [x] Owner: dev draw frozen; OPS-60 #527 (R0 script refuses to overwrite `dev_entities.json`, `--out` for scratch runs) filed and released.
+- [ ] SDE: SYS-242 #524, SYS-239 #519, OPS-59 #526, OPS-60 #527 (any order), then SYS-240 #520, then SYS-241 #521. Stop at 6 ready-for-qa.
 - [ ] Owner: release SYS-232/233/235 before the timeline build lane is filed; SYS-234 #507 still unreleased (SYS-133 r2 waits on it).
 
 ## 2026-11-24 (night): PM status check, SYS-242 released (owner)

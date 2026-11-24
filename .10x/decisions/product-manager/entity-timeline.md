@@ -99,14 +99,17 @@ Salience ablation comes after purity holds. Log everything in EXPERIMENTS.md.
 | SYS-239 #519 | Fair-share judge budget + counters | none |
 | SYS-242 #524 | Bug (P3, QA of SYS-237): a function word after a number (di, lalu, dan) becomes its unit, false `conflicting_number` veto | none |
 | OPS-59 #526 | Bug (P2, QA of OPS-57): `event_pair` can never calibrate (OPS-55 recall counts `undecided` anchors; must count `different`) | none |
-| SYS-240 #520 | Research R0-R3: draws, syndication rule, encoder AUC, atom cut (<= $1) | OPS-57, SYS-236/237/238, SYS-242, OPS-59 |
+| OPS-60 #527 | Bug (P3): the R0 script overwrites the committed frozen dev draw; refuse an existing file (exit 2, both sha256s), `--out` for scratch runs | none |
+| SYS-240 #520 | Research R0-R3: draws, syndication rule, encoder AUC, atom cut (<= $1) | OPS-57, SYS-236/237/238, SYS-242, OPS-59, OPS-60 |
 | SYS-241 #521 | Research R4-R5: judge, budget replay, dev gates (<= $4) | SYS-240, SYS-239 |
 
 Suggested dev order: OPS-57, SYS-236, SYS-237, SYS-239 (in any order), then SYS-238, SYS-240 and SYS-241.
 
 2026-11-24 (night): SYS-236/237 closed. Owner released SYS-242 #524: it goes in before SYS-240 runs, because R3's atom cut and R4's veto recall loss measure the vetoes it skews. Tonight: OPS-57, SYS-238, SYS-239, SYS-242.
 
-2026-11-25 (PM check): OPS-57, SYS-238, SYS-243 closed. Owner released OPS-59 #526: it goes in before SYS-240, whose AC3 silver pairs need a calibrated `event_pair` judge. Dev order: SYS-242, SYS-239, OPS-59 (any order), then SYS-240, then SYS-241. Owner kept SYS-232/233/235 unreleased (decide later; still required before the build lane is filed, no bug carryover).
+2026-11-25 (PM check): OPS-57, SYS-238, SYS-243 closed. Owner released OPS-59 #526: it goes in before SYS-240, whose AC3 silver pairs need a calibrated `event_pair` judge. Dev order: SYS-242, SYS-239, OPS-59, OPS-60 (any order), then SYS-240, then SYS-241.
+
+2026-11-25 (owner): the dev draw `reports/timeline_eval/dev_entities.json` (sha256 74b89a7e, 06e2abd) is frozen: OPS-57's calibration and SYS-240/241 all use it. Guard, not a date pin (merges/splits change IDs anyway): OPS-60 #527, released. "A" (33102, SYS-235) stays in the dev set and is reported as a known mixed row, not redrawn. Owner kept SYS-232/233/235 unreleased (decide later; still required before the build lane is filed, no bug carryover).
 
 **Build lane** (drafted, **not filed**). Write-ticket rule 8: each build ticket cites SYS-240/241's EXPERIMENTS.md entries, and its gate AC re-checks **fresh test entities**. File after SYS-241 lands and SYS-133 #310 passes QA.
 1. Migration `migrate_entity_timeline.sql` (`events`, `event_members`, `event_pair_verdicts`, `entity_events`) + the store, DBT-22.
