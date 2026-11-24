@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: PM (2026-11-24 night, SYS-242 released) -> To: SDE; QA when handed off
+## From: PM (2026-11-25, OPS-59 released) -> To: SDE; QA when handed off
+**Read first:** the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
+- **Released by the owner:** OPS-59 #526 (P2 bug, `core/judge_panel.py`): the OPS-55 recall term counts anchors labelled the failing label (`undecided` for `event_pair`), which no anchor carries. For `event_pair` it must count `different`. Land before SYS-240: its AC3 silver pairs need a calibrated `event_pair` judge.
+- **Now, any order:** SYS-242 #524, SYS-239 #519, OPS-59 #526. Then SYS-240 #520, then SYS-241 #521. Queue: 1 ready-for-qa (SYS-135, HELD to ~12-08), cap 6.
+- **Not released:** SYS-232 #505, SYS-233 #506, SYS-235 #508 (owner: decide later; needed before the build lane), SYS-234 #507 (SYS-133 r2 #510 waits on it).
+- **Trap (QA 11-25):** SYS-243's R0 script rewrites the committed `reports/timeline_eval/dev_entities.json`; SYS-240's R1-R3 scripts must read it, never redraw it.
+
+## (History) From: PM (2026-11-24 night, SYS-242 released) -> To: SDE; QA when handed off
 **Read first:** the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
 - **Released by the owner:** SYS-242 #524 (P3 bug, `core/event_card.py`): a function word after a number becomes its unit and causes a false `conflicting_number` veto. It must land before SYS-240 #520 runs.
 - **Tonight, any order:** OPS-57 #515, SYS-238 #518 (SYS-237 closed), SYS-239 #519, SYS-242 #524. Stop at 6 ready-for-qa (3 now, all HELD on runs).
