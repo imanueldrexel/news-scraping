@@ -191,6 +191,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-24 — OPS-56: rerunning the three cut GLM rail rows -- Ferron is cut again 2 of 3 times
+- **Question / hypothesis:** with a cut reply now left unjudged and uncached (OPS-56), does rerunning `--calibrate` after deleting the three empty `glm-5.3-flash` cache rows (Grha BNI, Ferron, Abadi Soesman) judge all 50 rows? Is the cut a one-off or tied to the item (temperature 0)?
+- **Method:** removed the 3 empty GLM rows from `reports/judge_panel/rail_cache.jsonl` (122 -> 119), then `venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate` four times in a row (each run asks only what the cache lacks).
+- **Result:** run 1: Grha BNI and Abadi answered (`ok`, `noise`), Ferron cut again at 3000 (stderr `glm-5.3-flash: reply cut at max_tokens=3000 for ho4|Agus Gumiwang Kartasasmita|PT Ferron Par Pharmaceuticals`), 49 of 50, exit 2, $0.0008. Run 2: Ferron cut again, identical line, exit 2, $0.0008. Run 3: Ferron answered `{"label": "noise", ...}`, 50 of 50, exit 0. Run 4 (all cached): 50 of 50, stderr empty, exit 0, agreement 0.680, kappa 0.010. Cache: 50 GLM rows, 0 empty.
+- **Conclusion / do not repeat:** the cut is not deterministic despite temperature 0, but it sticks to some items (Ferron: 3 of 4 calls since 2026-11-23 cut). It now costs a rerun (~$0.00075 per cut call, the whole 3000-token budget) instead of a wrong `noise`. The root cause (GLM reasoning under `reasoning_effort="none"`) is still open; a larger task such as SYS-225's `merge` calibration should expect a few reruns.
+- **Links:** OPS-56 (#514), OPS-54 (#512).
+
 ### 2026-11-24 — Why Sugiono's /entitas page shows no old news: the archive starts ~2026-09, not the page
 - **Question / hypothesis:** the owner opened Sugiono's /entitas page and saw only recent headlines. Is he fragmented across entities, is the page cutting the history, or is the old news missing?
 - **Method:** read-only SQL through `SQLAlchemyClient`: `entities WHERE normalized_name LIKE '%sugiono%'` with `mention_count`; `entity_mentions` of the top id by `to_char(posted_at,'YYYY-MM')`; `articles JOIN sitemaps` counted by `posted_at/100`. Page limits read from `newscrawler/web/entity_pages.py`.

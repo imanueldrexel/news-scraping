@@ -26,8 +26,9 @@ DELEGATE_TAG = "[delegate-anchored]"
 
 
 class NoAnswer(Exception):
-    """A judge gave no answer (network, timeout, 5xx, a per-minute 429): the item is left unjudged, not failed, so a
-    rerun asks again (OPS-09: no response is not an unusable response)."""
+    """A judge gave no answer (network, timeout, 5xx, a per-minute 429) or one cut at its token cap: the item is
+    left unjudged, not failed, and nothing is cached, so a rerun asks again (OPS-09: no response is not an unusable
+    response; OPS-56: a cut reply is the cap's fault, not the item's)."""
 
 
 @dataclass(frozen=True)
@@ -129,6 +130,8 @@ class Panel:
         self.spent += usd
         self.unpriced_calls += not judge.priced
         self.log_usage(f"eval:{judge.name}", reply.input_tokens, reply.output_tokens, usd)
+        if reply.cut_at is not None:
+            raise NoAnswer(f"{judge.name}: reply cut at max_tokens={reply.cut_at} for {key}")
         self.cache[(judge.name, key)] = reply.text
         if self.on_answer:
             self.on_answer(judge.name, key, reply.text)

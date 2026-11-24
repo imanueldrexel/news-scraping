@@ -60,6 +60,7 @@ class Completion:
     text: Optional[str]
     input_tokens: int = 0
     output_tokens: int = 0
+    cut_at: Optional[int] = None    # the max_tokens cap when the reply ended on it (finish reason `length`)
 
 
 class ExtractionProvider(Protocol):
@@ -115,13 +116,15 @@ class OpenAICompatProvider:
         usage = getattr(response, "usage", None)
         choices = getattr(response, "choices", None) or []
         text = choices[0].message.content if choices else None
+        cut_at = None
         if choices and getattr(choices[0], "finish_reason", None) == "length":
+            cut_at = self._max_tokens
             # SYS-78: a reply cut at the cap is unparseable JSON and would fail the same way on
             # every retry, so say what happened instead of leaving a bare parse error.
             logger.warning(f"{self.name}: the reply was cut at max_tokens={self._max_tokens} "
                            "(KNOWLEDGE_MAX_OUTPUT_TOKENS); the article will fail to parse until the cap is raised")
         return Completion(text, _tokens(getattr(usage, "prompt_tokens", 0)),
-                          _tokens(getattr(usage, "completion_tokens", 0)))
+                          _tokens(getattr(usage, "completion_tokens", 0)), cut_at)
 
 
 class GeminiProvider:
