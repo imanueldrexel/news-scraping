@@ -150,6 +150,13 @@ def test_ac2_different_or_unsure_records_a_cannot_link_and_the_next_nearest_merg
     assert [j.verdict for j in run.judgments].count("same") == 1
 
 
+def test_ac2_a_refused_branch_merge_cannot_links_every_atom_of_one_branch_with_every_atom_of_the_other():
+    atoms = [_atom("A", 0), _atom("B", 10), _atom("C", 25)]
+    run = _module("event_moments").form_moments(atoms, FakeJudge(same=[("A", "B")]), TARGET)
+    assert _names(run.moments) == [["A", "B"], ["C"]]
+    assert {frozenset(("A", "C")), frozenset(("B", "C"))} <= run.cannot_links
+
+
 # AC3 ---------------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("degrees", [(0, 10, 25), (0, 20, 30)])
