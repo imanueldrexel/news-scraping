@@ -37,3 +37,9 @@ KILLED  provider never sets cut_at: 3 failed
 KILLED  raise before the spend is logged: 1 failed, 2 passed
 KILLED  cache before the raise: 2 failed, 1 passed
 KILLED  reason drops the cap: 1 failed, 2 passed
+
+== round 2 (HEAD 0cd17ca) ==
+ops56_fresh_rerun.py --trials 3: cut 0 of 9 GLM calls; spend $0.0003, exit 0
+AC2 literal trial 1 (scratch copy, 119-row cache): rail: panel (deepseek-v4-flash, glm-5.3-flash) agreement 0.680 on 50 of 50 owner rows, Cohen's kappa 0.010; spend $0.0002 (eval:<model>) + 0 unpriced calls; stderr lines 0
+AC2 literal trial 2 (scratch copy, 119-row cache): rail: panel (deepseek-v4-flash, glm-5.3-flash) agreement 0.680 on 50 of 50 owner rows, Cohen's kappa 0.010; spend $0.0001 (eval:<model>) + 0 unpriced calls; stderr lines 0
+AC2 literal trial 3 (scratch copy, 119-row cache): rail: panel (deepseek-v4-flash, glm-5.3-flash) agreement 0.680 on 50 of 50 owner rows, Cohen's kappa 0.010; spend $0.0001 (eval:<model>) + 0 unpriced calls; stderr lines 0
