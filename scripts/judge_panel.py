@@ -354,7 +354,7 @@ def main() -> int:
     kinds = ' + '.join(sorted({a.labeller for a in anchors})) if cal.delegate_only or cal.constructed_only else 'owner'
     print(f"{task.name}: panel ({names}) agreement {cal.agreement:.3f} on {cal.n} of {len(anchors)} "
           f"{kinds} rows, Cohen's kappa {jp.kappa_text(cal.kappa)}, "
-          f"{task.failing} found {cal.failing_found} of {cal.failing_n}, recall {cal.recall:.3f}, "
+          f"{task.recalled} found {cal.failing_found} of {cal.failing_n}, recall {cal.recall:.3f}, "
           f"{'calibrated' if jp.calibrated(cal, task) else 'uncalibrated (' + jp.GATE_TEXT + jp.missing_text(task, cal) + ')'}; "
           f"spend ${panel.spent:.4f} (eval:<model>) + {panel.unpriced_calls} unpriced calls{tag}")
     if task is jp.MOMENT:

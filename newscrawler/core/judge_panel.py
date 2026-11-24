@@ -46,6 +46,11 @@ class Task:
     guide: str                  # the guide's path, relative to the repo root
     prompt: Callable[[str, dict], str]   # (guide text, item) -> the judge's prompt
     min_each: int = 0           # anchor rows needed of each label (OPS-57: 20 spliced and 20 pure moments)
+    recall_label: str = ""      # the anchor label the recall term counts, when no anchor carries `failing` (OPS-59)
+
+    @property
+    def recalled(self) -> str:
+        return self.recall_label or self.failing
 
 
 @dataclass(frozen=True)
@@ -68,8 +73,8 @@ class Calibration:
     kappa: Optional[float]      # None when both sides use one label only (chance agreement is 1)
     n: int
     delegate_only: bool
-    failing_n: int = 0          # anchor rows labelled the task's failing label
-    failing_found: int = 0      # of those, the ones the panel also gave the failing label
+    failing_n: int = 0          # anchor rows labelled the task's recalled label (its failing label by default)
+    failing_found: int = 0      # of those, the ones the panel also gave that label
     constructed_only: bool = False      # no owner row, and every row is constructed (OPS-57)
     label_counts: Tuple[Tuple[str, int], ...] = ()     # anchor rows per label
 
@@ -139,8 +144,9 @@ RAIL = Task("rail", ("ok", "noise"), "noise", "data/rail_eval/labelling_guide.md
 # SYS-225 AC4: a merge of batch 1 is judged by its two names and the headlines each brought
 MERGE = Task("merge", ("correct", "wrong"), "wrong", "data/merge_eval/judging_guide.md", _merge_prompt)
 # ADR-036's timeline tasks (OPS-57): the safe label of an undecided pair drops it from a silver set
+# no anchor is undecided: calling two events `same` is the error, so the recall counts `different` (OPS-59)
 EVENT_PAIR = Task("event_pair", ("same", "different"), "undecided", "data/timeline_eval/event_pair_guide.md",
-                  _event_pair_prompt)
+                  _event_pair_prompt, recall_label="different")
 MOMENT = Task("moment", ("pure", "mixed"), "mixed", "data/timeline_eval/moment_guide.md", _moment_prompt, min_each=20)
 MOMENT_LABEL = Task("moment_label", ("supported", "unsupported"), "unsupported",
                     "data/timeline_eval/moment_label_guide.md", _moment_label_prompt)
@@ -230,10 +236,10 @@ def calibrate(task: Task, verdicts: Dict[str, Verdict], anchors: Sequence[Anchor
     chance = sum((sum(p == lab for p, _ in pairs) / len(pairs)) * (sum(a == lab for _, a in pairs) / len(pairs))
                  for lab in set(task.labels) | {a for _, a in pairs})
     kappa = None if chance >= 1 else (agreement - chance) / (1 - chance)
-    failing = [p for p, a in pairs if a == task.failing]
+    failing = [p for p, a in pairs if a == task.recalled]
     counts = tuple((lab, sum(a == lab for _, a in pairs)) for lab in task.labels)
     return Calibration(agreement, kappa, len(pairs), not owner and not constructed, len(failing),
-                       sum(p == task.failing for p in failing), constructed, counts)
+                       sum(p == task.recalled for p in failing), constructed, counts)
 
 
 def missing(task: Task, calibration: Calibration) -> Dict[str, int]:
@@ -264,7 +270,7 @@ def calibrated(calibration: Calibration, task: Optional[Task] = None) -> bool:
 
 def calibration_text(task: Task, calibration: Calibration) -> str:
     return (f"agreement {calibration.agreement:.3f} on {calibration.n} anchor rows, kappa "
-            f"{kappa_text(calibration.kappa)}, {task.failing} found {calibration.failing_found} of "
+            f"{kappa_text(calibration.kappa)}, {task.recalled} found {calibration.failing_found} of "
             f"{calibration.failing_n}, recall {calibration.recall:.3f}")
 
 
@@ -280,10 +286,10 @@ def report_calibration(task: Task, verdicts: Dict[str, Verdict], anchors: Sequen
     owner = [a for a in anchors if a.labeller == "owner"]
     groups: Dict[str, list] = {}
     for a in owner or anchors:
-        if a.label == task.failing and a.item_id in verdicts:
-            groups.setdefault(f"{a.labeller} {a.rule}".strip(), []).append(verdicts[a.item_id].label == task.failing)
+        if a.label == task.recalled and a.item_id in verdicts:
+            groups.setdefault(f"{a.labeller} {a.rule}".strip(), []).append(verdicts[a.item_id].label == task.recalled)
     for name, found in groups.items():
-        out(f"  {name} {task.failing} found {sum(found)} of {len(found)}, recall {sum(found) / len(found):.3f}{tag}")
+        out(f"  {name} {task.recalled} found {sum(found)} of {len(found)}, recall {sum(found) / len(found):.3f}{tag}")
     return calibration
 
 
