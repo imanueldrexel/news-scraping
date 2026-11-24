@@ -1,14 +1,17 @@
 """SYS-243 (#525, ADR-036 R0): the entity-timeline research's dev draw.
 
-    venv\\Scripts\\python.exe scripts/experiments/timeline_r0_draws.py
+    venv\\Scripts\\python.exe scripts/experiments/timeline_r0_draws.py [--out PATH]
 
 With seed 20261124, draws PER_TIER PERSON/ORGANIZATION entities from each mention tier (>= 1,000, 242-999, 20-241),
 never one listed in reports/timeline_eval/test_entities_excluded.txt (one entity_id per line, `#` comments; the gate
 run writes it). Then it picks the 72 h windows (WIB days: the day before, the peak day, the day after) around the
 peak mention day, over the last WINDOW_DAYS days, of the BURSTS drawn top-tier entities with the highest peak. It
 writes reports/timeline_eval/dev_entities.json for R1-R3 (SYS-240) and OPS-57's `moment` anchors. Read-only on the
-database; `draw` is pure.
+database; `draw` is pure. An existing file holding another draw is never overwritten (OPS-60): the run exits 2 with
+both sha256, and `--out` writes the draw elsewhere under the same rule.
 """
+import argparse
+import hashlib
 import json
 import os
 import random
@@ -95,6 +98,9 @@ def to_json(seed: int, result: Draw) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="The entity-timeline research's dev draw (SYS-243).")
+    parser.add_argument("--out", help=f"write the draw here instead of {OUT}; an existing other draw is refused")
+    out = parser.parse_args().out or OUT
     from dotenv import load_dotenv
     load_dotenv(os.path.join(REPO, ".env"))
     from sqlalchemy import text
@@ -113,9 +119,7 @@ def main() -> int:
                 "AND posted_at >= current_date - :days GROUP BY 1, 2"), {"ids": top, "days": WINDOW_DAYS}):
             daily.setdefault(entity_id, {})[day] = n
     result = draw(entities, daily, SEED, excluded)
-    os.makedirs(OUT_DIR, exist_ok=True)
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        f.write(to_json(SEED, result))
+    content = to_json(SEED, result).encode("utf-8")
 
     print(f"exclusion list: {len(excluded)} entities" + ("" if os.path.exists(EXCLUDED) else f" (no {EXCLUDED})"))
     for name, _ in TIERS:
@@ -126,7 +130,21 @@ def main() -> int:
     for w in result.burst_windows:
         print(f"burst: {names[w.entity_id]} peak {w.peak_day} ({daily[w.entity_id][w.peak_day]} mentions), "
               f"{w.start.isoformat()} .. {w.end.isoformat()}")
-    print(f"wrote {OUT}")
+    new_sha = hashlib.sha256(content).hexdigest()
+    if os.path.exists(out):
+        with open(out, "rb") as f:
+            old = f.read()
+        if old != content:
+            # the pool and the burst windows follow today's counts, so a later run draws another set (OPS-60)
+            print(f"refused: {out} holds another draw (sha256 {hashlib.sha256(old).hexdigest()}); this run's draw "
+                  f"is sha256 {new_sha}. Nothing written; pass --out to write it elsewhere", file=sys.stderr)
+            return 2
+        print(f"unchanged: {out} already holds this draw (sha256 {new_sha})")
+        return 0
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, "wb") as f:
+        f.write(content)
+    print(f"wrote {out} (sha256 {new_sha})")
     return 0
 
 
