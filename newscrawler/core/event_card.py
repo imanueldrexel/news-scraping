@@ -26,6 +26,9 @@ TOKEN_CHARS = 3.5               # .10x/decisions/product-manager/knowledge-extra
 _SCALE = {"miliar": "miliar", "triliun": "triliun", "juta": "juta", "jt": "juta", "ribu": "ribu", "rb": "ribu"}
 _RP_SCALE = {"m": "miliar", "t": "triliun"}
 _AFTER = re.compile(r"\s*([^\W\d_]+)")
+# a function word after a number counts nothing, so it is no unit ("2 di antaranya", "2023 lalu") (SYS-242)
+_NOT_UNIT = {"di", "ke", "dari", "pada", "dan", "atau", "yang", "ini", "itu", "lalu", "untuk", "dengan", "oleh",
+             "dalam", "sejak", "hingga", "sampai", "tersebut", "juga"}
 _RP_BEFORE = re.compile(r"rp\.?\s*$", re.IGNORECASE)
 
 Entity = Tuple[int, str]                 # (entity_id, name)
@@ -81,6 +84,8 @@ def numbers(text: str) -> List[Number]:
     for m in source_check._NUMBER.finditer(text):
         after = _AFTER.match(text, m.end())
         unit = after.group(1).lower() if after else ""
+        if unit in _NOT_UNIT:
+            unit = ""
         if _RP_BEFORE.search(text[:m.start()]):
             unit = _RP_SCALE.get(unit, unit)
         unit = _SCALE.get(unit, unit)
