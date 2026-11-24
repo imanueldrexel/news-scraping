@@ -118,3 +118,5 @@ Suggested dev order: OPS-57, SYS-236, SYS-237, SYS-239 (in any order), then SYS-
    - purity LB >= 0.90 (n 100, <= 5 fails);
    - labels LB >= 0.95 (n 118, <= 2 fails);
    - date sanity 100%.
+
+- 2026-11-24 (owner): research lane confirmed released; dev order stays: the current entity-pages lane first (OPS-55, rail rerun, SYS-135, SYS-225, SYS-234, SYS-133 r2), then the timeline tickets.
