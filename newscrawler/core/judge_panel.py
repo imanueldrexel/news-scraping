@@ -3,7 +3,8 @@
 Two judges of different model families answer each item under one guide per task. The combination is strict: a
 disagreement, an `unsure` or an unparseable answer is the task's failing label. A task's verdicts count only when
 the panel agrees with its anchor rows (the owner's labels; a delegate's when the task has none, flagged
-`delegate-anchored`) on >= MIN_AGREEMENT of at least MIN_ANCHORS rows, with Cohen's kappa >= MIN_KAPPA and >=
+`delegate-anchored`; rows built wrong or right by construction count as known labels, flagged
+`constructed-anchored`, OPS-57) on >= MIN_AGREEMENT of at least MIN_ANCHORS rows, with Cohen's kappa >= MIN_KAPPA and >=
 MIN_FAILING_RECALL of at least MIN_FAILING_ANCHORS failing-label rows found (OPS-55: a panel that always answers the
 passing label must not calibrate), and a bar passes at the conservative end: the one-sided 95% Wilson upper bound of
 the failure rate.
@@ -28,6 +29,7 @@ MIN_KAPPA, MIN_FAILING_ANCHORS, MIN_FAILING_RECALL = 0.60, 10, 0.75
 GATE_TEXT = (f"needs agreement >= {MIN_AGREEMENT:.2f} on >= {MIN_ANCHORS}, kappa >= {MIN_KAPPA:.2f}, "
              f"recall >= {MIN_FAILING_RECALL:.2f} on >= {MIN_FAILING_ANCHORS}")
 DELEGATE_TAG = "[delegate-anchored]"
+CONSTRUCTED_TAG = "[constructed-anchored]"
 
 
 class NoAnswer(Exception):
@@ -43,6 +45,7 @@ class Task:
     failing: str                # the verdict of a disagreement, an `unsure` or an unparseable answer
     guide: str                  # the guide's path, relative to the repo root
     prompt: Callable[[str, dict], str]   # (guide text, item) -> the judge's prompt
+    min_each: int = 0           # anchor rows needed of each label (OPS-57: 20 spliced and 20 pure moments)
 
 
 @dataclass(frozen=True)
@@ -67,6 +70,8 @@ class Calibration:
     delegate_only: bool
     failing_n: int = 0          # anchor rows labelled the task's failing label
     failing_found: int = 0      # of those, the ones the panel also gave the failing label
+    constructed_only: bool = False      # no owner row, and every row is constructed (OPS-57)
+    label_counts: Tuple[Tuple[str, int], ...] = ()     # anchor rows per label
 
     @property
     def recall(self) -> float:
@@ -103,10 +108,43 @@ def _merge_prompt(guide: str, item: dict) -> str:
             '"unsure", "why": "<= 15 words"}')
 
 
+def _article(article: dict) -> str:
+    return f"[{article['date']}, {article['source']}] {article['headline']}\n     {article['lead']}"
+
+
+def _members(item: dict) -> str:
+    return "\n".join(f"  {k}. {_article(a)}" for k, a in enumerate(item["members"], 1))
+
+
+def _event_pair_prompt(guide: str, item: dict) -> str:
+    return (f"{guide}\n\n## Judge this pair\nA: {_article(item['a'])}\nB: {_article(item['b'])}\n\n"
+            'Answer JSON only: {"label": "same" (one real-world occurrence), "different" or "unsure", '
+            '"why": "<= 15 words"}')
+
+
+def _moment_prompt(guide: str, item: dict) -> str:
+    return (f"{guide}\n\n## Judge this moment\nEntity: {item['entity']}\nArticles:\n{_members(item)}\n\n"
+            'Answer JSON only: {"label": "pure" (every article reports one occurrence), "mixed" (any article '
+            'reports another) or "unsure", "why": "<= 15 words"}')
+
+
+def _moment_label_prompt(guide: str, item: dict) -> str:
+    return (f"{guide}\n\n## Judge this label\nEntity: {item['entity']}\nLabel: {item['label']}\n"
+            f"Articles:\n{_members(item)}\n\n"
+            'Answer JSON only: {"label": "supported" (the articles state every fact and the label names their '
+            'occurrence), "unsupported" or "unsure", "why": "<= 15 words"}')
+
+
 RAIL = Task("rail", ("ok", "noise"), "noise", "data/rail_eval/labelling_guide.md", _rail_prompt)
 # SYS-225 AC4: a merge of batch 1 is judged by its two names and the headlines each brought
 MERGE = Task("merge", ("correct", "wrong"), "wrong", "data/merge_eval/judging_guide.md", _merge_prompt)
-TASKS = {RAIL.name: RAIL, MERGE.name: MERGE}
+# ADR-036's timeline tasks (OPS-57): the safe label of an undecided pair drops it from a silver set
+EVENT_PAIR = Task("event_pair", ("same", "different"), "undecided", "data/timeline_eval/event_pair_guide.md",
+                  _event_pair_prompt)
+MOMENT = Task("moment", ("pure", "mixed"), "mixed", "data/timeline_eval/moment_guide.md", _moment_prompt, min_each=20)
+MOMENT_LABEL = Task("moment_label", ("supported", "unsupported"), "unsupported",
+                    "data/timeline_eval/moment_label_guide.md", _moment_label_prompt)
+TASKS = {t.name: t for t in (RAIL, MERGE, EVENT_PAIR, MOMENT, MOMENT_LABEL)}
 
 
 def parse_answer(task: Task, text: Optional[str]) -> Optional[str]:
@@ -180,26 +218,48 @@ def wilson_upper(k: int, n: int, z: float = Z_ONE_SIDED_95) -> float:
 
 
 def calibrate(task: Task, verdicts: Dict[str, Verdict], anchors: Sequence[Anchor]) -> Calibration:
-    """The panel's agreement and Cohen's kappa on the task's owner anchor rows, or on its delegate rows when no
-    owner row exists (then `delegate_only`)."""
+    """The panel's agreement and Cohen's kappa on the task's owner anchor rows, or, when no owner row exists, on
+    its constructed rows when every row is one (then `constructed_only`), else on all its rows (`delegate_only`)."""
     owner = [a for a in anchors if a.labeller == "owner"]
+    constructed = not owner and bool(anchors) and all(a.labeller == "constructed" for a in anchors)
     rows = [a for a in (owner or anchors) if a.item_id in verdicts]
     if not rows:
-        return Calibration(0.0, None, 0, not owner)
+        return Calibration(0.0, None, 0, not owner and not constructed, constructed_only=constructed)
     pairs = [(verdicts[a.item_id].label, a.label) for a in rows]
     agreement = sum(p == a for p, a in pairs) / len(pairs)
     chance = sum((sum(p == lab for p, _ in pairs) / len(pairs)) * (sum(a == lab for _, a in pairs) / len(pairs))
                  for lab in set(task.labels) | {a for _, a in pairs})
     kappa = None if chance >= 1 else (agreement - chance) / (1 - chance)
     failing = [p for p, a in pairs if a == task.failing]
-    return Calibration(agreement, kappa, len(pairs), not owner, len(failing), sum(p == task.failing for p in failing))
+    counts = tuple((lab, sum(a == lab for _, a in pairs)) for lab in task.labels)
+    return Calibration(agreement, kappa, len(pairs), not owner and not constructed, len(failing),
+                       sum(p == task.failing for p in failing), constructed, counts)
 
 
-def calibrated(calibration: Calibration) -> bool:
+def missing(task: Task, calibration: Calibration) -> Dict[str, int]:
+    """The anchor rows each label lacks of the task's `min_each` (OPS-57)."""
+    have = dict(calibration.label_counts)
+    return {lab: task.min_each - have.get(lab, 0) for lab in task.labels if have.get(lab, 0) < task.min_each}
+
+
+def missing_text(task: Task, calibration: Calibration) -> str:
+    have = dict(calibration.label_counts)
+    return "".join(f"; {n} {lab} anchors missing ({have.get(lab, 0)} of >= {task.min_each})"
+                   for lab, n in missing(task, calibration).items())
+
+
+def anchor_tag(calibration: Calibration) -> str:
+    if calibration.constructed_only:
+        return f" {CONSTRUCTED_TAG}"
+    return f" {DELEGATE_TAG}" if calibration.delegate_only else ""
+
+
+def calibrated(calibration: Calibration, task: Optional[Task] = None) -> bool:
     """Whether the task's verdicts count: the one gate of a scored run and of a prune (SYS-225)."""
     return (calibration.n >= MIN_ANCHORS and calibration.agreement >= MIN_AGREEMENT
             and calibration.kappa is not None and calibration.kappa >= MIN_KAPPA
-            and calibration.failing_n >= MIN_FAILING_ANCHORS and calibration.recall >= MIN_FAILING_RECALL)
+            and calibration.failing_n >= MIN_FAILING_ANCHORS and calibration.recall >= MIN_FAILING_RECALL
+            and not (task and missing(task, calibration)))
 
 
 def calibration_text(task: Task, calibration: Calibration) -> str:
@@ -213,26 +273,27 @@ def report_calibration(task: Task, verdicts: Dict[str, Verdict], anchors: Sequen
     """Print the gate on the combined anchor rows, then the failing-label recall of each source: the delegate's
     rows and each constructed rule (OPS-58), so one rule a judge cannot see is not hidden by the others."""
     calibration = calibrate(task, verdicts, anchors)
-    tag = f" {DELEGATE_TAG}" if calibration.delegate_only else ""
-    ok = calibrated(calibration)
+    tag = anchor_tag(calibration)
+    ok = calibrated(calibration, task)
     out(f"{task.name}: panel {calibration_text(task, calibration)}: "
-        f"{'calibrated' if ok else 'uncalibrated (' + GATE_TEXT + ')'}{tag}")
+        f"{'calibrated' if ok else 'uncalibrated (' + GATE_TEXT + missing_text(task, calibration) + ')'}{tag}")
     owner = [a for a in anchors if a.labeller == "owner"]
     groups: Dict[str, list] = {}
     for a in owner or anchors:
         if a.label == task.failing and a.item_id in verdicts:
             groups.setdefault(f"{a.labeller} {a.rule}".strip(), []).append(verdicts[a.item_id].label == task.failing)
     for name, found in groups.items():
-        out(f"  {name} {task.failing} found {sum(found)} of {len(found)}, recall {sum(found) / len(found):.3f}")
+        out(f"  {name} {task.failing} found {sum(found)} of {len(found)}, recall {sum(found) / len(found):.3f}{tag}")
     return calibration
 
 
 def scored_run(task: Task, verdicts: Sequence[Verdict], max_failure: float, calibration: Calibration,
                out: Callable[[str], None] = print) -> Union[Score, str]:
     """The bar's result, or "uncalibrated" when the panel does not agree with the task's anchors."""
-    tag = f" {DELEGATE_TAG}" if calibration.delegate_only else ""
-    if not calibrated(calibration):
-        out(f"{task.name}: uncalibrated: panel {calibration_text(task, calibration)} ({GATE_TEXT}){tag}")
+    tag = anchor_tag(calibration)
+    if not calibrated(calibration, task):
+        out(f"{task.name}: uncalibrated: panel {calibration_text(task, calibration)} "
+            f"({GATE_TEXT}{missing_text(task, calibration)}){tag}")
         return "uncalibrated"
     n = len(verdicts)
     k = sum(v.label == task.failing for v in verdicts)

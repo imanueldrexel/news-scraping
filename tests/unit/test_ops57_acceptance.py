@@ -134,3 +134,35 @@ def test_ac3_twenty_of_each_is_enough_to_score(capsys):
     result = jp.scored_run(task, _scores(2, 100), 0.10, jp.calibrate(task, verdicts, anchors))
     assert result != "uncalibrated" and result.n == 100
     assert "missing" not in capsys.readouterr().out
+
+
+# Added after the red commit: the constructed anchors AC4's live run judges (core.moment_anchors).
+def _group(sid, day, title, outlets=("KOMPAS", "DETIK")):
+    from datetime import datetime
+    from newscrawler.core.syndication import Article, Group
+    members = [Article(sid + k, o, datetime(2026, 10, day, 8 + k), title, f"{title} isi") for k, o in enumerate(outlets)]
+    return Group(members, members[0], len(members), 1, len(set(outlets)))
+
+
+def test_ac2_copy_groups_are_pure_and_splices_more_than_seven_days_apart_are_mixed():
+    from newscrawler.core.moment_anchors import construct_moment_anchors
+    groups = {(38, "Prabowo Subianto"): [
+        _group(100, 1, "Prabowo lantik menteri baru di Istana"),
+        _group(200, 5, "Prabowo terbang ke Beijing temui Xi"),             # 4 days after 100: never spliced with it
+        _group(300, 13, "Harga beras naik jelang akhir tahun"),
+        _group(400, 21, "Prabowo lantik menteri baru di Istana Negara"),   # 400 shares 100's title: not spliced
+        _group(500, 25, "Satu outlet saja", outlets=("KOMPAS", "KOMPAS")),  # one outlet: not an anchor
+    ]}
+    built = construct_moment_anchors(groups, seed=20261124)
+    again = construct_moment_anchors(groups, seed=20261124)
+    assert [c.anchor for c in built] == [c.anchor for c in again]
+    pure = {c.anchor.item_id for c in built if c.anchor.label == "pure"}
+    spliced = {c.anchor.item_id for c in built if c.anchor.label == "mixed"}
+    assert pure == {"pure|38|100", "pure|38|200", "pure|38|300", "pure|38|400"}
+    assert spliced == {"splice|38|100+300", "splice|38|200+300", "splice|38|200+400", "splice|38|300+400"}
+    for c in built:
+        assert c.anchor.labeller == "constructed" and c.anchor.rule == ("syndicated" if c.anchor.label == "pure"
+                                                                         else "splice")
+        assert [m.published_at for m in c.members] == sorted(m.published_at for m in c.members)
+        if c.anchor.label == "mixed":
+            assert len({m.sitemap_id // 100 for m in c.members}) == 2 and len(c.members) == 4

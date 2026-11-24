@@ -16,6 +16,11 @@ a quota resumes. The database is written only by the usage log.
 OPS-58 (#523): `--constructed` adds wrong-merge anchors built by key (core.merge_anchors: different tickers, different
 accepted QIDs, two different multi-word person names), drawn by `--seed`, and prints recall per delegate / rule.
 
+OPS-57 (#515): `--task moment --calibrate` judges constructed anchors (core.moment_anchors) built from the dev
+entities' syndicated copy groups over the last MOMENT_DAYS days -- a group is `pure`, a splice of two groups more
+than 7 days apart is `mixed` -- drawn by `--seed`, and prints the share of splices flagged mixed, the share of pure
+anchors wrongly flagged, Cohen's kappa and the spend. The dev entities are SYS-243's R0 draw (DEV_ENTITIES).
+
 SYS-225 (#497) AC4: `--prune` calibrates the merge task on its anchors (the delegate's 180 merge ratings, so
 `delegate-anchored`), then judges every open merge of the batch and undoes each one judged `wrong` (a disagreement,
 an `unsure` or an unparseable answer included) on its own, through merge_entities.undo_merges: the group's other
@@ -38,6 +43,9 @@ load_dotenv(os.path.join(ROOT, ".env"))
 
 from newscrawler.core import judge_panel as jp  # noqa: E402
 from newscrawler.core.merge_anchors import construct_wrong_merges  # noqa: E402
+from newscrawler.core.moment_anchors import construct_moment_anchors  # noqa: E402
+from newscrawler.core.event_card import LEAD_CHARS  # noqa: E402
+from newscrawler.core import syndication  # noqa: E402
 from newscrawler.core.constants import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL  # noqa: E402
 from newscrawler.core.extraction_provider import OpenAICompatProvider, ProviderQuotaExhausted  # noqa: E402
 
@@ -50,6 +58,8 @@ GLM_JUDGE = "glm-5.3-flash"     # the second family (ADR-035 amended); priced in
 RAIL_OWNER_LABELS = {"ok": "ok", "meaningful": "ok", "noise": "noise"}
 HEADLINES = 5
 CROSS_MERGE = ("prabowo subianto", "listyo sigit prabowo")     # AC4: no remaining merge may join these two
+DEV_ENTITIES = os.path.join(ROOT, "reports", "timeline_eval", "dev_entities.json")     # SYS-243's R0 draw
+MOMENT_DAYS = 60                # R0's window of articles (entity-timeline.md, "Research experiment")
 
 
 def rail_anchors(path):
@@ -132,6 +142,36 @@ def constructed_anchors(session, items, seed: int):
                                              c.b.name)
         anchors.append(c.anchor)
     return extra, anchors
+
+
+def moment_anchors(session, seed: int):
+    """(items, anchors) of the `moment` task: constructed from the dev entities' copy groups (OPS-57)."""
+    from sqlalchemy import text
+    if not os.path.exists(DEV_ENTITIES):
+        raise SystemExit(f"no dev draw at {DEV_ENTITIES}: run scripts/experiments/timeline_r0_draws.py (SYS-243)")
+    with open(DEV_ENTITIES, encoding="utf-8") as f:
+        entities = [(e["entity_id"], e["name"]) for e in json.load(f)["entities"]]
+    groups = {}
+    for entity_id, name in entities:
+        # published_at exists only from 2026-11-16 (SYS-114, no backfill): an older row is placed at the midnight
+        # (WIB) of its posted_at date, so a splice can span more than 7 days
+        rows = session.execute(text(
+            "SELECT s.sitemap_id, s.sources, COALESCE(s.published_at, to_timestamp(CAST(s.posted_at AS text) || "
+            "' +07', 'YYYYMMDD TZH')) AS published_at, s.headline, a.extracted_text FROM entity_mentions m "
+            "JOIN sitemaps s ON s.sitemap_id = m.sitemap_id JOIN articles a ON a.sitemap_id = s.sitemap_id "
+            "WHERE m.entity_id = :e AND s.posted_at >= CAST(to_char(now() - make_interval(days => :d), 'YYYYMMDD') "
+            "AS integer)"), {"e": entity_id, "d": MOMENT_DAYS}).fetchall()
+        groups[(entity_id, name)] = syndication.collapse(
+            [syndication.Article(r.sitemap_id, r.sources, r.published_at, r.headline, r.extracted_text) for r in rows])
+    items, anchors = {}, []
+    for c in construct_moment_anchors(groups, seed):
+        items[c.anchor.item_id] = {"entity": c.entity, "members": [
+            {"date": m.published_at.strftime("%Y-%m-%d"), "source": m.source, "headline": m.title,
+             "lead": " ".join(m.body.split())[:LEAD_CHARS]} for m in c.members]}
+        anchors.append(c.anchor)
+    print(f"constructed anchors from {len(entities)} dev entities: " + ", ".join(
+        f"{r} {sum(a.rule == r for a in anchors)}" for r in ("splice", "syndicated")))
+    return items, anchors
 
 
 def batch_merges(session, batch_id: str):
@@ -248,7 +288,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     parser.add_argument("--constructed", action="store_true",
                         help="--task merge --calibrate: add the wrong-by-key anchors (OPS-58)")
-    parser.add_argument("--seed", type=int, default=20261124, help="--constructed: the draw's seed")
+    parser.add_argument("--seed", type=int, default=20261124, help="--constructed / --task moment: the draw's seed")
     args = parser.parse_args()
     if args.constructed and (args.task != "merge" or not args.calibrate):
         parser.error("--constructed needs --task merge --calibrate")
@@ -293,8 +333,13 @@ def main() -> int:
                 anchors += more
                 print(f"constructed anchors: {len(more)} (" + ", ".join(
                     f"{r} {sum(a.rule == r for a in more)}" for r in sorted({a.rule for a in more})) + ")")
-    else:
+    elif task is jp.MOMENT:
+        with client.get_session() as session:
+            items, anchors = moment_anchors(session, args.seed)
+    elif task.name in ANCHORS:
         items, anchors = rail_anchors(ANCHORS[task.name])
+    else:
+        raise SystemExit(f"--task {task.name} has no anchor rows yet: its silver set is built in SYS-240/241")
     verdicts, unjudged, stopped = judge_all(panel, items, CALIBRATE_MAX_USD)
 
     by_id = {a.item_id: a for a in anchors}
@@ -304,13 +349,20 @@ def main() -> int:
         print(f"{mark} {item_id:<45} {(a.labeller + ' ' + a.rule).strip():<18} {a.label:<6} panel {verdict.label:<6} "
               f"{verdict.reason}")
     cal = jp.calibrate(task, verdicts, anchors)
-    tag = f" {jp.DELEGATE_TAG}" if cal.delegate_only else ""
+    tag = jp.anchor_tag(cal)
     names = ", ".join(j.name for j in panel.judges)
+    kinds = ' + '.join(sorted({a.labeller for a in anchors})) if cal.delegate_only or cal.constructed_only else 'owner'
     print(f"{task.name}: panel ({names}) agreement {cal.agreement:.3f} on {cal.n} of {len(anchors)} "
-          f"{' + '.join(sorted({a.labeller for a in anchors})) if cal.delegate_only else 'owner'} rows, Cohen's kappa {jp.kappa_text(cal.kappa)}, "
+          f"{kinds} rows, Cohen's kappa {jp.kappa_text(cal.kappa)}, "
           f"{task.failing} found {cal.failing_found} of {cal.failing_n}, recall {cal.recall:.3f}, "
-          f"{'calibrated' if jp.calibrated(cal) else 'uncalibrated (' + jp.GATE_TEXT + ')'}; "
+          f"{'calibrated' if jp.calibrated(cal, task) else 'uncalibrated (' + jp.GATE_TEXT + jp.missing_text(task, cal) + ')'}; "
           f"spend ${panel.spent:.4f} (eval:<model>) + {panel.unpriced_calls} unpriced calls{tag}")
+    if task is jp.MOMENT:
+        pure = [a.item_id for a in anchors if a.label == "pure" and a.item_id in verdicts]
+        flagged = sum(verdicts[i].label == "mixed" for i in pure)
+        print(f"moment: splices flagged mixed {cal.failing_found} of {cal.failing_n} ({cal.recall:.3f}); "
+              f"pure anchors wrongly flagged {flagged} of {len(pure)} ({flagged / len(pure) if pure else 0:.3f}); "
+              f"Cohen's kappa {jp.kappa_text(cal.kappa)}; spend ${panel.spent:.4f} (eval:<model>){tag}")
     if args.constructed:
         jp.report_calibration(task, verdicts, anchors)
     if stopped or unjudged:

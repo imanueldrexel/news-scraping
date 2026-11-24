@@ -190,8 +190,19 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **SumoPod's deepseek-v4-flash ignores `thinking: disabled` since 2026-11; send `reasoning_effort="none"` (2026-11-10, SYS-202):** without it every call spends `max_tokens` on reasoning and answers `''` (HTTP 200, `finish_reason=length`). "minimal" still reasons fully; "low", `enable_thinking`, `chat_template_kwargs` and `reasoning.enabled` still reason 35-39 tokens. -> 2026-11-10 SYS-202 entry
 - **SumoPod's glm-5.3-flash is the reverse: under `reasoning_effort="none"` about 1 call in 6-12 still reasons without end (cut even at 12000), and "low" bounds it (0 of 27 cut, ~110 tokens) (2026-11-24, OPS-56):** a bigger `max_tokens` does not help. -> 2026-11-24 OPS-56 round 2 entry
 - **The `merge` task "calibrates" with OPS-58's constructed anchors only because they are easy (2026-11-24, OPS-58):** the panel finds 120 of 120 key-different pairs, but only 9 of 13 of the delegate's real wrong merges. Read the per-source recall lines, not the combined gate, before letting it prune. -> 2026-11-24 OPS-58 AC4 entry
+- **`sitemaps.published_at` is NULL before 2026-11-16 (151,454 of 200,459 articles since 09-20; SYS-114 has no backfill) (2026-11-24, OPS-57):** a timeline window over 60 days by `published_at` is 8 days. Place an untimed row at its `posted_at` midnight WIB, or the splices and syndication groups vanish. -> 2026-11-24 OPS-57 entry
 
 ## Log
+
+### 2026-11-24 — OPS-57: can constructed `moment` anchors come from top-tier entities' syndicated copies, and does `published_at` cover the 60 days?
+- **Question / hypothesis:** do dev-like entities give >= 20 pure anchors (a syndicated copy group of >= 2 outlets) and >= 20 splices (two such groups of one entity more than 7 days apart, titles sharing < 0.2 of their words) over R0's 60-day window? No judge call, $0.
+- **Method:** (1) `core.syndication.collapse` (minhash 0.8, +-24 h) on the 60-day mentions of entities at five ranks (1st, 51st, 301st, 2001st, 5001st of the 7,240 PERSON/ORG entities with >= 20 mentions). (2) `scripts/judge_panel.py`'s `moment_anchors()` on a scratch stand-in for SYS-243's file: 10 entities drawn with `random.Random(20261124).sample` from the 105 with >= 1,000 mentions (not the R0 draw; never written to `reports/`).
+- **Result:**
+  - (1) Groups with >= 2 outlets: Prabowo Subianto 64 (5,304 articles, collapse 31 s), the 1,756-mention entity 5, the 402-mention one 1, the 68- and 28-mention ones 0. Syndication is a top-tier phenomenon.
+  - (2) With `published_at` only: **splice 2, syndicated 33**. `sitemaps.published_at` is NULL for **151,454 of 200,459** articles since 2026-09-20: SYS-114 stores it from 2026-11-16 on, with no backfill (its out of scope). A 60-day window is really 8 days, and a gap of more than 7 days is rare.
+  - With an untimed row placed at the midnight (WIB) of its `posted_at` date: **splice 40, syndicated 40** (capped), in 75 s; prompts average 2,614 characters (about 750 tokens), at most 3,053.
+- **Conclusion / do not repeat:** the timeline research cannot rely on `published_at` before 2026-11-16. A 60-day window needs the `posted_at` fallback, as `judge_panel.py --task moment` now does; SYS-236's `collapse` refuses a row with no `published_at`. Pure anchors exist only for top-tier entities, so the `moment` anchors come from R0's 10 top-tier dev entities.
+- **Links:** OPS-57 #515, SYS-243 #525 (R0 split out, owner 2026-11-24), SYS-114 #291, SYS-236 #516.
 
 ### 2026-11-24 — OPS-58 AC4: with 120 constructed wrong merges the `merge` task calibrates (0.933 / 0.866 / 0.970), but on the delegate's real wrong merges it is still 9 of 13
 - **Question / hypothesis:** with wrong-by-key anchors (different tickers, different accepted QIDs, two multi-word persons with no shared first token) added to the 180 delegate rows, does the DeepSeek + GLM panel pass OPS-55's gate, and does the recall per source show what carries it?
