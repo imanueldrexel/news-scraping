@@ -213,3 +213,37 @@ def test_ac4_one_merge_is_undone_exactly_and_the_groups_other_merge_stays(client
 
     assert _main(["--undo-batch", undone.batch_id]) == 0
     assert _snapshot(client) == before
+
+
+def _open_merges(s, batch_id):
+    return s.execute(text("SELECT count(*) FROM entity_merges WHERE batch_id = :b AND undone_at IS NULL"),
+                     {"b": batch_id}).scalar()
+
+
+def test_ac4_undo_merged_takes_entity_ids_prints_what_it_undid_and_a_second_run_undoes_nothing(
+        client, undo_world, capsys):
+    assert _main(["--top", "500", "--apply"]) == 0
+    with client.get_session() as s:
+        undone = s.execute(text("SELECT batch_id, (merged_entity->>'entity_id')::bigint AS entity_id, "
+                                "merged_entity->>'name' AS name FROM entity_merges WHERE survivor_id = :s "
+                                "AND undone_at IS NULL ORDER BY merge_id LIMIT 1"),
+                           {"s": undo_world["Badan Sysduaundo Nasional"]}).fetchone()
+        open_before = _open_merges(s, undone.batch_id)
+    argv = ["--undo-merged", str(undone.entity_id), "--batch", undone.batch_id]
+    capsys.readouterr()
+
+    assert _main(argv + ["--dry-run"]) == 0
+    assert undone.name in capsys.readouterr().out
+    with client.get_session() as s:
+        assert _open_merges(s, undone.batch_id) == open_before, "a dry run writes nothing"
+
+    assert _main(argv) == 0
+    assert undone.name in capsys.readouterr().out
+    with client.get_session() as s:
+        assert _open_merges(s, undone.batch_id) == open_before - 1
+        assert _rows(s, "entities", undone.entity_id), "the merged entity exists again"
+
+    assert _main(argv) == 0, "a second run undoes nothing and exits 0"
+    assert "nothing to undo" in capsys.readouterr().out
+    with client.get_session() as s:
+        assert _open_merges(s, undone.batch_id) == open_before - 1

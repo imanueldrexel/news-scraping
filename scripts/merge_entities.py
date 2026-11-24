@@ -31,6 +31,7 @@ listed companies are folded by the ticker plan.
     python scripts/merge_entities.py --top 500 --handcheck DIR          # dry run + the owner's samples (AC4)
     python scripts/merge_entities.py --top 500 --apply
     python scripts/merge_entities.py --completeness --sample 30 --seed 20261121    # read-only page completeness
+    python scripts/merge_entities.py --undo-merged 428722,33652 --batch <id> [--dry-run]  # undo those merges only
 """
 import argparse
 import contextlib
@@ -480,6 +481,27 @@ def undo_merges(session, batch_id: str, merge_ids) -> int:
     return len(targets)
 
 
+def undo_merged(session, batch_id: str, entity_ids, dry_run: bool = False) -> int:
+    """Undo the batch's open merges of these merged entity ids through undo_merges, printing each (SYS-225 AC4).
+    An id with no open merge is reported and skipped, so a second run undoes nothing and exits 0."""
+    merges = session.execute(text(
+        "SELECT merge_id, survivor_id, merged_entity->>'name' AS name, (merged_entity->>'entity_id')::bigint AS "
+        "entity_id, cardinality(repointed_mentions) AS moved FROM entity_merges WHERE batch_id = :b "
+        "AND undone_at IS NULL AND (merged_entity->>'entity_id')::bigint = ANY(:e) ORDER BY merge_id"),
+        {"b": batch_id, "e": list(entity_ids)}).fetchall()
+    for m in merges:
+        print("%s merge %d: %s (%d) out of survivor %d, %d mention(s) back" % (
+            "would undo" if dry_run else "undo", m.merge_id, m.name, m.entity_id, m.survivor_id, m.moved))
+    missing = sorted(set(entity_ids) - {m.entity_id for m in merges})
+    if missing:
+        print("nothing to undo for %s: no open merge in batch %s" % (missing, batch_id))
+    if dry_run or not merges:
+        return 0
+    undo_merges(session, batch_id, [m.merge_id for m in merges])
+    print("undid %d merge(s) of batch %s" % (len(merges), batch_id))
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--apply", action="store_true", help="Write the plan (default: report only)")
@@ -490,11 +512,19 @@ def main(argv=None) -> int:
     parser.add_argument("--completeness", action="store_true", help="Read-only: page completeness of a sample")
     parser.add_argument("--sample", type=int, default=30, help="--completeness: entities drawn from the top 500")
     parser.add_argument("--seed", type=int, default=SEED, help="--completeness / --handcheck draw seed")
+    parser.add_argument("--undo-merged", metavar="IDS",
+                        help="Comma-separated merged entity ids: undo only their merges of --batch, keep the rest")
+    parser.add_argument("--batch", metavar="BATCH_ID", help="--undo-merged: the batch the merges belong to")
+    parser.add_argument("--dry-run", action="store_true", help="--undo-merged: print the merges, change nothing")
     args = parser.parse_args(argv)
     if args.handcheck and (args.apply or not args.top):
         parser.error("--handcheck needs --top and is a dry run")
+    if bool(args.undo_merged) != bool(args.batch):
+        parser.error("--undo-merged and --batch go together")
+    if args.dry_run and not args.undo_merged:
+        parser.error("--dry-run is for --undo-merged")
 
-    writes = args.apply or args.undo_batch
+    writes = args.apply or args.undo_batch or (args.undo_merged and not args.dry_run)
     try:
         # Held for the whole write: a scheduled crawl or extraction must not start under it (ADR-009).
         lock = run_lock.RunLock(purpose="merge_entities") if writes else contextlib.nullcontext()
@@ -511,13 +541,15 @@ def main(argv=None) -> int:
 def _run(args) -> int:
     client = SQLAlchemyClient()
     with client.get_session() as session:
-        if args.apply or args.undo_batch:
+        if args.apply or args.undo_batch or (args.undo_merged and not args.dry_run):
             reason = _refusal(session)
             if reason:
                 logger.error("refused: %s; nothing was changed", reason)
                 return 2
         if args.undo_batch:
             return undo_batch(session, args.undo_batch)
+        if args.undo_merged:
+            return undo_merged(session, args.batch, [int(i) for i in args.undo_merged.split(",")], args.dry_run)
         if args.completeness:
             return completeness(session, args.sample, args.seed)
         if args.top:
