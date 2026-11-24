@@ -83,7 +83,7 @@ SumoPod, OPS-54 #512.
 - Alternatives: the whole-batch undo (loses 261 groups and the completeness gain); do nothing (3% wrong merges stay on the entity pages).
 
 
-## 2026-11-24: D6 -- SYS-225 AC4 after gate 1 failed (PROPOSED, awaiting owner)
+## 2026-11-24: D6 -- SYS-225 AC4 after gate 1 failed -- DECIDED (owner approved A + C, 2026-11-24)
 Context: the panel's `merge` task did not calibrate (agreement 0.889, kappa 0.418, recall 9/13; EXPERIMENTS 2026-11-24).
 It is too strict and too blind at once: on the batch it would undo ~10% of the correct merges (~75) and still miss ~1/3 of the wrong ones.
 - **Recommendation: A now, C before batch 2.**
@@ -92,3 +92,5 @@ It is too strict and too blind at once: on the batch it would undo ~10% of the c
 - Why: batch 1 is live and passed AC5 (0.954). The estimated residual is ~20 wrong merges of 756 (3/100 sample, Wilson upper 7.3%, so <= ~52). Kepolisian -> Polri alone moves 907 mentions, some of them about foreign police, and resolve-on-write (SYS-227) would keep routing through those aliases. No instrument today can check "every merge correct" honestly; tuning the guide on the 180 anchors would grade its own answer key.
 - Alternatives: B, use the panel as triage (flag ~75, Claude rates them, undo the ones rated wrong): that is a delegate hand check under another name, and delegate drift is documented as lenient. D, undo the whole batch: loses 261 groups and the completeness gain. E, prune anyway: about 3 wrong undos for every right one.
 - Trade-offs accepted: ~20 wrong merges stay on the entity pages until C lands. Every one can be undone on its own later.
+- **Applied 2026-11-24:** SYS-225 #497 AC4 changed (undo 428722, 33652, 4146 via `merge_entities.py --undo-merged`; D3 gates 3-6 still apply), `status: ready-for-dev`. C filed as OPS-58 #523 (constructed negatives: different ticker, different QID, surname-only persons; generic-noun/unit negatives left out, as no key makes them true), `status: ready-for-dev`.
+- **Review point:** OPS-58's result. If it calibrates: prune batch 1, then gate batch 2. If it does not: the owner decides batch 2 on the rules alone. Watch per-rule recall against the delegate-13 recall: constructed negatives may be easier than real ones.

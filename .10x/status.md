@@ -1,3 +1,8 @@
+## 2026-11-24 (evening): CTO, SYS-225 AC4 after gate 1 failed (owner decided D6)
+- [x] QA: SYS-225 not run (status was needs-decision). Gate 1 failed (merge task agreement 0.889, kappa 0.418, recall 9/13).
+- [x] Owner: D6 approved. SYS-225 AC4 = undo the 3 known-wrong merges (`--undo-merged`, D3 gates 3-6), ready-for-dev; OPS-58 #523 constructed merge anchors filed, ready-for-dev.
+- [ ] SDE: SYS-225 `--undo-merged` + prod run (backup, dry run posted, outside 21:00, AC5); then OPS-58 before any batch 2 ticket.
+
 ## 2026-11-24 (later): CTO + architect, entity timeline design (proposed)
 - [x] Research 2 (current practice 2024-2026): `reports/Entity timeline current practice.md`. It overturns report 1's clustering core: the judge decides merges, atoms are complete linkage.
 - [x] Owner: one moment per real-world occurrence; `TIMELINE_DAILY_COST_LIMIT_USD` 0.50 + $10 one-off history.
