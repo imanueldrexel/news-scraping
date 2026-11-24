@@ -194,6 +194,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-24 — OPS-57 AC4: the panel's `moment` task on R0's dev draw catches 40 of 40 splices and flags 2 of 40 pure anchors (kappa 0.950, $0.012)
+- **Question / hypothesis:** on constructed anchors from SYS-243's dev entities, does the two-judge panel tell a splice of two events (`mixed`) from a syndicated copy group (`pure`)? Values are reported, not gated (the bars are SYS-241's).
+- **Method:** `venv\Scripts\python.exe scripts/judge_panel.py --task moment --calibrate` (seed 20261124, `reports/timeline_eval/dev_entities.json` from 06e2abd; judges deepseek-v4-flash + glm-5.3-flash).
+- **Result:** 80 of 80 judged, exit 0. Splices flagged `mixed` **40 of 40 (1.000)**; pure anchors wrongly flagged **2 of 40 (0.050)**; agreement 0.975, **Cohen's kappa 0.950**, `calibrated`; spend **$0.0120** (`eval:<model>`), 0 unpriced calls. The two misses: `pure|1071|218309` (judges split, deepseek `pure` / glm `mixed`, so the safe label `mixed`) and `pure|668|419216` (both `mixed`).
+- **Conclusion / do not repeat:** the panel's errors on `moment` are on the safe side (pure called mixed), never a splice passed as pure. A rerun is free from `reports/judge_panel/moment_cache.jsonl`. Whether 0.050 false-mixed is acceptable is SYS-241's call.
+- **Links:** OPS-57 #515, SYS-243 #525, SYS-241.
+
 ### 2026-11-24 — SYS-243 R0: the entity-timeline dev draw (30 entities, 3 burst windows) on production
 - **Question / hypothesis:** what does the seeded R0 draw give on production, and is it reproducible?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r0_draws.py`, twice, then `cmp` of the two `reports/timeline_eval/dev_entities.json`. Read-only. PERSON/ORGANIZATION entities by all-time `entity_mentions` count; `random.Random(20261124).sample` of 10 per tier over the id-sorted pool (top, then mid, then tail); burst peak = the drawn top-tier entity's most-mentioned `posted_at` day in the last 60 days. No exclusion list exists yet.
