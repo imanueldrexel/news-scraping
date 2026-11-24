@@ -183,11 +183,10 @@ def prune(panel, client, batch_id: str, dry_run: bool) -> int:
     verdicts, unjudged, stopped = judge_all(panel, items, PRUNE_MAX_USD)
     cal = jp.calibrate(task, verdicts, anchors)
     tag = f" {jp.DELEGATE_TAG}" if cal.delegate_only else ""
-    print(f"{task.name}: panel agreement {cal.agreement:.3f} on {cal.n} of {len(anchors)} anchor rows, "
-          f"Cohen's kappa {jp.kappa_text(cal.kappa)}{tag}")
+    print(f"{task.name}: panel {jp.calibration_text(task, cal)} ({len(anchors)} anchors){tag}")
     if not stopped and not unjudged:
         if not jp.calibrated(cal):
-            print(f"{task.name}: uncalibrated (needs >= {jp.MIN_AGREEMENT:.2f} on >= {jp.MIN_ANCHORS}); nothing undone")
+            print(f"{task.name}: uncalibrated ({jp.GATE_TEXT}); nothing undone")
             return 1
         judged, more, stopped = judge_all(panel, {k: item for k, (_, item) in merges.items()}, PRUNE_MAX_USD)
         unjudged += more
@@ -277,7 +276,9 @@ def main() -> int:
     tag = f" {jp.DELEGATE_TAG}" if cal.delegate_only else ""
     names = ", ".join(j.name for j in panel.judges)
     print(f"{task.name}: panel ({names}) agreement {cal.agreement:.3f} on {cal.n} of {len(anchors)} "
-          f"{'delegate' if cal.delegate_only else 'owner'} rows, Cohen's kappa {jp.kappa_text(cal.kappa)}; "
+          f"{'delegate' if cal.delegate_only else 'owner'} rows, Cohen's kappa {jp.kappa_text(cal.kappa)}, "
+          f"{task.failing} found {cal.failing_found} of {cal.failing_n}, recall {cal.recall:.3f}, "
+          f"{'calibrated' if jp.calibrated(cal) else 'uncalibrated (' + jp.GATE_TEXT + ')'}; "
           f"spend ${panel.spent:.4f} (eval:<model>) + {panel.unpriced_calls} unpriced calls{tag}")
     if stopped or unjudged:
         print(f"incomplete: {len(verdicts)} of {len(items)} rows judged ({len(unjudged)} without an answer"

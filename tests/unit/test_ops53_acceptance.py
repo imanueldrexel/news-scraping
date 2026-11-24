@@ -34,8 +34,9 @@ def _verdicts(k, n):
 
 
 def _calibrated(n=40, labeller="owner"):
-    anchors = [jp.Anchor(str(i), "ok", labeller) for i in range(n)]
-    return jp.calibrate(jp.RAIL, {a.item_id: jp.Verdict("ok", "") for a in anchors}, anchors)
+    # 10 failing-label rows the panel finds: an all-"ok" sheet no longer calibrates (OPS-55)
+    anchors = [jp.Anchor(str(i), TASK_FAILING if i < 10 else "ok", labeller) for i in range(n)]
+    return jp.calibrate(jp.RAIL, {a.item_id: jp.Verdict(a.label, "") for a in anchors}, anchors)
 
 
 @pytest.mark.parametrize("a, b", [("ok", "noise"), ("noise", "ok"), ("ok", "unsure"), ("unsure", "ok"),

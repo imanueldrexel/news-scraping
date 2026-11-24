@@ -116,10 +116,10 @@ def _prune(monkeypatch, capsys, glm_answers=None, anchor_rows=30, dry_run=False)
     jp = script.jp
     items, anchors = {}, []
     for i in range(anchor_rows):
-        wrong = i < 3
+        wrong = i < 10      # the calibration floor's 10 failing-label rows (OPS-55)
         items[f"a{i}"] = _item(f"Anchor {i}", f"Anchor variant {i}{' bad' if wrong else ''}")
         anchors.append(jp.Anchor(f"a{i}", "wrong" if wrong else "correct", "delegate"))
-    bad = {f"Anchor variant {i} bad": "wrong" for i in range(3)}
+    bad = {f"Anchor variant {i} bad": "wrong" for i in range(10)}
     merges = {"1<-2": (11, _item("Polri", "Kepolisian")), "1<-3": (12, _item("Polri", "Polisi RI")),
               "4<-5": (13, _item("Bursa Efek Indonesia", "Bursa Efek Indonesia (BEI)"))}
     undone = []

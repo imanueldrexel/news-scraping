@@ -3,8 +3,10 @@
 Two judges of different model families answer each item under one guide per task. The combination is strict: a
 disagreement, an `unsure` or an unparseable answer is the task's failing label. A task's verdicts count only when
 the panel agrees with its anchor rows (the owner's labels; a delegate's when the task has none, flagged
-`delegate-anchored`) on >= MIN_AGREEMENT of at least MIN_ANCHORS rows, and a bar passes at the conservative end:
-the one-sided 95% Wilson upper bound of the failure rate.
+`delegate-anchored`) on >= MIN_AGREEMENT of at least MIN_ANCHORS rows, with Cohen's kappa >= MIN_KAPPA and >=
+MIN_FAILING_RECALL of at least MIN_FAILING_ANCHORS failing-label rows found (OPS-55: a panel that always answers the
+passing label must not calibrate), and a bar passes at the conservative end: the one-sided 95% Wilson upper bound of
+the failure rate.
 """
 import json
 import math
@@ -22,6 +24,9 @@ UNSURE = "unsure"
 JUDGE_PRICE_PER_M = {"glm-5.3-flash": (0.015, 0.25)}
 Z_ONE_SIDED_95 = 1.645
 MIN_ANCHORS, MIN_AGREEMENT = 30, 0.90
+MIN_KAPPA, MIN_FAILING_ANCHORS, MIN_FAILING_RECALL = 0.60, 10, 0.75
+GATE_TEXT = (f"needs agreement >= {MIN_AGREEMENT:.2f} on >= {MIN_ANCHORS}, kappa >= {MIN_KAPPA:.2f}, "
+             f"recall >= {MIN_FAILING_RECALL:.2f} on >= {MIN_FAILING_ANCHORS}")
 DELEGATE_TAG = "[delegate-anchored]"
 
 
@@ -59,6 +64,12 @@ class Calibration:
     kappa: Optional[float]      # None when both sides use one label only (chance agreement is 1)
     n: int
     delegate_only: bool
+    failing_n: int = 0          # anchor rows labelled the task's failing label
+    failing_found: int = 0      # of those, the ones the panel also gave the failing label
+
+    @property
+    def recall(self) -> float:
+        return self.failing_found / self.failing_n if self.failing_n else 0.0
 
 
 @dataclass(frozen=True)
@@ -179,12 +190,21 @@ def calibrate(task: Task, verdicts: Dict[str, Verdict], anchors: Sequence[Anchor
     chance = sum((sum(p == lab for p, _ in pairs) / len(pairs)) * (sum(a == lab for _, a in pairs) / len(pairs))
                  for lab in set(task.labels) | {a for _, a in pairs})
     kappa = None if chance >= 1 else (agreement - chance) / (1 - chance)
-    return Calibration(agreement, kappa, len(pairs), not owner)
+    failing = [p for p, a in pairs if a == task.failing]
+    return Calibration(agreement, kappa, len(pairs), not owner, len(failing), sum(p == task.failing for p in failing))
 
 
 def calibrated(calibration: Calibration) -> bool:
     """Whether the task's verdicts count: the one gate of a scored run and of a prune (SYS-225)."""
-    return calibration.n >= MIN_ANCHORS and calibration.agreement >= MIN_AGREEMENT
+    return (calibration.n >= MIN_ANCHORS and calibration.agreement >= MIN_AGREEMENT
+            and calibration.kappa is not None and calibration.kappa >= MIN_KAPPA
+            and calibration.failing_n >= MIN_FAILING_ANCHORS and calibration.recall >= MIN_FAILING_RECALL)
+
+
+def calibration_text(task: Task, calibration: Calibration) -> str:
+    return (f"agreement {calibration.agreement:.3f} on {calibration.n} anchor rows, kappa "
+            f"{kappa_text(calibration.kappa)}, {task.failing} found {calibration.failing_found} of "
+            f"{calibration.failing_n}, recall {calibration.recall:.3f}")
 
 
 def scored_run(task: Task, verdicts: Sequence[Verdict], max_failure: float, calibration: Calibration,
@@ -192,15 +212,14 @@ def scored_run(task: Task, verdicts: Sequence[Verdict], max_failure: float, cali
     """The bar's result, or "uncalibrated" when the panel does not agree with the task's anchors."""
     tag = f" {DELEGATE_TAG}" if calibration.delegate_only else ""
     if not calibrated(calibration):
-        out(f"{task.name}: uncalibrated: panel agreement {calibration.agreement:.3f} on {calibration.n} anchor rows "
-            f"(needs >= {MIN_AGREEMENT:.2f} on >= {MIN_ANCHORS}){tag}")
+        out(f"{task.name}: uncalibrated: panel {calibration_text(task, calibration)} ({GATE_TEXT}){tag}")
         return "uncalibrated"
     n = len(verdicts)
     k = sum(v.label == task.failing for v in verdicts)
     rate, bound = k / n, wilson_upper(k, n)
     passed = bound <= max_failure
     out(f"{task.name}: {k} of {n} {task.failing}, rate {rate:.3f}, one-sided 95% Wilson upper bound {bound:.3f}, "
-        f"bar {max_failure:.3f}: {'PASS' if passed else 'FAIL'}{tag}")
+        f"bar {max_failure:.3f}: {'PASS' if passed else 'FAIL'}; panel {calibration_text(task, calibration)}{tag}")
     return Score(k, n, rate, bound, passed)
 
 
