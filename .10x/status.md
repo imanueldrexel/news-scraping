@@ -9,6 +9,14 @@
   - veto recall loss, per-entity 15% cap, a $0 budget replay at $0.25/$0.50/$1.00, the burst-day slice.
 
   Deferred: the 65/35 two-bucket pool. The gates are unchanged (Wilson).
+- [x] Guardrails spec (`adr_036_implementation_guardrails_fair_share_budget_branch_card_builder.md`) adopted with 5 changes (owner):
+  - a round-based proposal frontier;
+  - a PERSON/ORG gate set;
+  - the mega-entity loophole measured, not fixed;
+  - card facts matched by entity_id / number value / absolute date;
+  - card-level branch vetoes.
+
+  Telemetry counters added.
 - [ ] Owner: align on the amended design (ADR-036 proposed).
 - [ ] Next: file the research ticket (R0-R5, ~$3-5 eval spend) with /write-ticket; dev runs it offline. Build tickets after SYS-133 PASS + the gate run on fresh entities.
 

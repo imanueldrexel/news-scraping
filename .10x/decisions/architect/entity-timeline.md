@@ -79,7 +79,7 @@ active window (last 72 h of members + new) ─► 3 atoms: complete linkage + ve
 | `core/event_vectors.py` | Embeds title + lead with the R2-chosen encoder and instruction. Writes `EVENT_VEC/<yyyymmdd>.npz` (ids + float16) and `EVENT_VEC/encoder.json`. Refuses to mix revisions. | I/O at the edges |
 | `core/syndication.py` | Canonical groups: earliest publication wins; copies count toward volume, not toward outlets. | pure |
 | `core/event_atoms.py` | Complete linkage at the R3 cut. Hard vetoes: conflicting stated dates, conflicting key numbers by value, disjoint non-target co-entities. | pure |
-| `core/event_card.py` | **The branch card** (review 2026-11-24), built by code with no LLM: the medoid's headline and lead, plus the **union** over every atom in the branch of stated dates (the arcs' date code), key numbers by value (SYS-87) and core entities (`entity_mentions`). R4 decides between raw lead and card-only. | pure |
+| `core/event_card.py` | **The branch card** (review 2026-11-24; spec: `adr_036_implementation_guardrails_fair_share_budget_branch_card_builder.md` §2, adopted with changes), built by code with no LLM, ~180-240 tokens a pair: **medoid anchor + consensus**. The medoid article's headline, lead (~300 chars) and all its facts; then facts found in **≥ 2 distinct atoms** of the branch, at most 6 extra entities, 4 extra dates and 5 extra numbers, most frequent first. Facts are matched by **meaning, not string**: entities by `entity_id`, numbers by value (SYS-87 parser), dates only when stated as absolute dates. **Vetoes:** atom-level vetoes use each article's full facts; branch-level vetoes use the card's facts, so a one-off reaction-piece figure cannot block a true merge (safe, because a branch is already pure by construction). R4 decides between raw lead and the card. | pure |
 | `core/event_judge.py` | The "same event?" prompt over two branch cards: argument by argument; unsure = different; strict JSON. Asked once; **only a "same" is re-asked in the reverse order** to confirm, so "different" and "unsure" cost one call. Has a budget, a cache and a resumable queue. | LLM through `Summarizer`/`ask_json` |
 | `core/event_moments.py` | Judge-gated agglomeration: a nearest-first merge queue over atom centroids, cannot-links from vetoes, parents = moments, atoms = angles. Also the ID carry-forward, freeze, tombstones and successor links. The judge is injected, so the module stays pure. | pure |
 | `core/moment_label.py` | One call per changed non-singleton moment. Pre-check: every name (`story_words`) and number (by value) must occur in a member. On a refusal, the medoid headline. | LLM |
@@ -103,7 +103,20 @@ Event vectors are **not FAISS**. They are day files, read per window, so the run
 ### Budget and rationing
 - `TIMELINE_DAILY_COST_LIMIT_USD = 0.50` for spend under `timeline:` (judge and labels).
 - **Order:** cache hits ($0); then labels for moments that are already merged; then judge pairs in descending atom salience, so top entities are merged first.
-- **Per-entity soft cap** (review 2026-11-24): each judged pair is charged to its most prominent central entity. No entity takes more than `TIMELINE_ENTITY_SHARE` (proposed 0.15) of the night's cap until every other entity's queue is empty, so a Prabowo burst day cannot starve the other pages. The review's 65/35 two-bucket round-robin pool is **deferred**; it is built only if R5's budget replay still shows tail pages left unmerged.
+- **Per-entity fair share** (review 2026-11-24; spec §1, adopted with changes). The rule is "any-uncapped gate + primary-entity debit":
+  - **Gate:** a pair is judged while **any** of its gate entities is under `TIMELINE_ENTITY_SHARE` (proposed 0.15) × the cap.
+  - **Gate entities:** the central PERSON/ORG entities of either branch that have a timeline (at or above the floor). Locations never count, otherwise "Indonesia" or "Jakarta" would make every pair eligible.
+  - **Debit:** the actual cost is charged once, to the most prominent eligible entity. Cache hits cost $0.
+  - **Deferred queue:** a pair whose gate entities are all capped waits there. It is **drained in salience order, cap ignored**, while budget remains, so quiet days waste nothing.
+  - **Round-based frontier:** the tree's proposals change after every approved merge (a new parent, a new centroid), so the scheduler runs in rounds:
+    1. every active branch proposes its single nearest next merge;
+    2. the round's proposals are ranked by pair salience (max of the two branches) and gated;
+    3. the verdicts are applied;
+    4. the proposals are recomputed.
+
+    The spec's static sorted list is not used.
+  - **Known loophole, measured not fixed:** a capped mega-entity's pairs continue when charged to an uncapped co-entity. `tail_entity_coverage` shows whether this starves tail pages. A second check on the mega-entity's own share is added only if it does.
+  - The review's 65/35 two-bucket pool stays **deferred**.
 - **When the cap is reached:** stop and leave the rest split. The next night resumes the queue.
 - **Window:** a candidate atom may join a branch when it is within **72 h of the branch's latest atom** (a sliding gap, so Friday-to-Tuesday stories survive). The branch's **total span is capped at 7 days**, so a weeks-long scandal becomes several moments and the arcs layer tells the longer story.
 - **History:** `build_timeline.py --history --budget 10`, one time, newest first, top-460 entities first.
@@ -187,7 +200,12 @@ All of it runs offline under `scripts/experiments/timeline_*.py`, with an EXPERI
 - Reported:
   - the duplicate rate, the adjacent-day ratio, the salience ablation, the largest-moment alarm and the cost;
   - the plain moment-mixing rate next to the Wilson gate (the review's < 1.5% is a point estimate; the gate stays the bound, owner 2026-11-24).
-- **Budget replay** ($0 extra): judge one busy dev week once with no cap, then replay the cached verdicts under $0.25, $0.50 and $1.00 a day, with and without the per-entity cap. Report duplicates and unmerged tail pages per tier at each price.
+- **Budget replay** ($0 extra): judge one busy dev week once with no cap, then replay the cached verdicts under $0.25, $0.50 and $1.00 a day, with and without the fair share. Report duplicates and unmerged tail pages per tier at each price.
+- **Telemetry counters** (spec §3), logged per replay and later in the nightly `crawl_log` note:
+  - `cap_deferrals_count`;
+  - `tail_entity_coverage`: the share of active entities under 1,000 mentions with queued merges that got at least one judgment;
+  - `deferred_drain_ratio`;
+  - `card_truncation_rate`: the share of multi-atom cards that hit a slot cap.
 
 **Gate run:** R5 repeated on the fresh test entities. A PASS releases the build ticket. A FAIL starts a method search on dev (owner rule: one check never decides a required feature); the bar is never lowered.
 

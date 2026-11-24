@@ -26,7 +26,13 @@
    - Every parent merge is approved by a cached pairwise judge (argument by argument; unsure = different). Only a "same" is re-asked in the reverse order, so "different" and "unsure" cost one call. R4 may drop the reverse pass if order flips are < 3%.
    - **The judge compares branch cards, not single medoids** (review 2026-11-24): the medoid's headline and lead plus the union of stated dates, key numbers and core entities across the branch's atoms, built by code at $0.
    - **Window:** an atom joins a branch within 72 h of the branch's latest atom (a sliding gap). A branch spans at most 7 days.
-   - **Fair share:** no single entity spends more than ~15% of the night's cap while other entities have work queued.
+   - **Fair share:**
+     - Gate: any uncapped central PERSON/ORG entity with a timeline.
+     - Debit once, to the most prominent eligible entity, at 15% of the cap.
+     - Pairs with every gate entity capped go to a deferred queue, drained cap-free while budget remains.
+     - The scheduler runs in rounds over the tree's proposal frontier.
+   - **Card facts:** the medoid anchor plus facts in ≥ 2 atoms, matched by entity_id, number value and absolute date; branch-level vetoes use the card's facts.
+   - Implementation spec: `adr_036_implementation_guardrails_fair_share_budget_branch_card_builder.md`, as amended in `.10x/decisions/architect/entity-timeline.md`.
    - A "different" or "unsure" verdict becomes a **cannot-link**, and the next-nearest merge is tried. A veto never blocks a true sibling higher in the tree.
    - Never transitive closure.
    - The judge spends `TIMELINE_DAILY_COST_LIMIT_USD` (0.50, `timeline:<model>`) most-salient first.
