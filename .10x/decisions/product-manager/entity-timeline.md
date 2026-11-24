@@ -86,3 +86,35 @@ Salience ablation comes after purity holds. Log everything in EXPERIMENTS.md.
 ## Status
 - 2026-11-24: owner aligned on this file. Next: CTO/architect design the research experiment (purity sweep, top 20 entities). Build ticket after SYS-133 PASS. No ticket filed yet.
 - 2026-11-24 (later): CTO + architect design done (ADR-036 proposed). Owner: one moment per occurrence; TIMELINE $0.50/day + $10 history. The clustering row of the scope table is superseded by `../architect/entity-timeline.md` (judge decides merges, atoms are complete linkage; the 0.55 average-linkage cut and the 0.45-0.65 band are dropped).
+
+## Tickets (PM, 2026-11-24; owner approved ADR-036)
+**Research lane** (filed and released, `status: ready-for-dev`, offline; takes no slot from the SYS-133 lane).
+
+| Ticket | What | Needs |
+|---|---|---|
+| OPS-57 #515 | Judge panel tasks `event_pair` / `moment` / `moment_label`, constructed anchors | none |
+| SYS-236 #516 | Syndication collapse (`core/syndication.py`, datasketch) | none |
+| SYS-237 #517 | Branch card + branch-level vetoes (`core/event_card.py`) | none |
+| SYS-238 #518 | Atoms + judge-gated merge tree (`core/event_atoms.py`, `core/event_moments.py`) | SYS-237 |
+| SYS-239 #519 | Fair-share judge budget + counters | none |
+| SYS-240 #520 | Research R0-R3: draws, syndication rule, encoder AUC, atom cut (<= $1) | OPS-57, SYS-236/237/238 |
+| SYS-241 #521 | Research R4-R5: judge, budget replay, dev gates (<= $4) | SYS-240, SYS-239 |
+
+Suggested dev order: OPS-57, SYS-236, SYS-237, SYS-239 (in any order), then SYS-238, SYS-240 and SYS-241.
+
+**Build lane** (drafted, **not filed**). Write-ticket rule 8: each build ticket cites SYS-240/241's EXPERIMENTS.md entries, and its gate AC re-checks **fresh test entities**. File after SYS-241 lands and SYS-133 #310 passes QA.
+1. Migration `migrate_entity_timeline.sql` (`events`, `event_members`, `event_pair_verdicts`, `entity_events`) + the store, DBT-22.
+2. Nightly `scripts/build_timeline.py` after co-mentions:
+   - event vectors (EVENT_VEC day files, `encoder.json`);
+   - collapse, atoms, tree + judge under the fair share;
+   - stable IDs (Hungarian carry-forward, freeze after 3 quiet days, tombstones);
+   - one transaction, a `crawl_log` row `task='timeline'`, a Telegram line.
+3. Labels: one call per changed non-singleton moment, with the name/number pre-check and the headline fallback.
+4. Salience (report 1's formula) + the `entity_events` rebuild + display rules.
+5. `/entitas` "Linimasa" section. AC: cold p95 < 1 s.
+6. History run, `--history --budget 10`.
+7. The gate run on fresh test entities:
+   - calibration first;
+   - purity LB >= 0.90 (n 100, <= 5 fails);
+   - labels LB >= 0.95 (n 118, <= 2 fails);
+   - date sanity 100%.

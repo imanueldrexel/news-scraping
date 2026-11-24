@@ -17,8 +17,10 @@
   - card-level branch vetoes.
 
   Telemetry counters added.
-- [ ] Owner: align on the amended design (ADR-036 proposed).
-- [ ] Next: file the research ticket (R0-R5, ~$3-5 eval spend) with /write-ticket; dev runs it offline. Build tickets after SYS-133 PASS + the gate run on fresh entities.
+- [x] Owner: ADR-036 approved (accepted).
+- [x] PM: research lane filed and released (`status: ready-for-dev`): OPS-57 #515, SYS-236 #516, SYS-237 #517, SYS-238 #518, SYS-239 #519, SYS-240 #520 (R0-R3, <= $1), SYS-241 #521 (R4-R5, <= $4).
+- [ ] SDE: OPS-57 / SYS-236 / SYS-237 / SYS-239, then SYS-238, then SYS-240 and SYS-241. Offline lane; the 2026-11-23 SDE order stays first. The ready-for-qa limit (6) still applies.
+- [ ] PM: file the build lane (7 drafts in `product-manager/entity-timeline.md`) after SYS-241 lands and SYS-133 #310 passes.
 
 ## 2026-11-24: PM interview, entity timeline (owner aligned)
 - [x] PM: owner interviewed; goal is a "Linimasa" of key moments on /entitas (`.10x/decisions/product-manager/entity-timeline.md`). Sugiono probe: the archive really starts ~2026-09; no backfill in v1 (EXPERIMENTS.md 2026-11-24).

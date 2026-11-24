@@ -1,6 +1,6 @@
 # ADR-036: Entity timeline as corpus-level event atoms merged by a cached pair judge
 
-**Status:** proposed (2026-11-24; to be accepted with the research's measured defaults) · **Deciders:** owner, CTO, architect, PM · **Ticket:** none yet (research first)
+**Status:** accepted (owner, 2026-11-24; numeric defaults set by the R0-R5 research) · **Deciders:** owner, CTO, architect, PM · **Tickets:** research lane OPS-57 #515, SYS-236 #516, SYS-237 #517, SYS-238 #518, SYS-239 #519, SYS-240 #520, SYS-241 #521; build lane after SYS-241
 
 ## Context
 - The owner wants a timeline of key moments per person or organisation on `/entitas`, with one moment per real-world occurrence (`.10x/decisions/product-manager/entity-timeline.md`). Mixed moments are the worst failure.

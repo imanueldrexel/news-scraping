@@ -1,6 +1,25 @@
 # Current Handoff
 
-## From: CTO + Architect (2026-11-24, entity timeline design, proposed) -> To: Owner (align), then PM (/write-ticket the research), SDE (run it); QA unchanged
+## From: PM (2026-11-24, ADR-036 accepted, research lane filed) -> To: SDE; QA when handed off
+**Read first:** ADR-036, then `.10x/decisions/architect/entity-timeline.md` ("Research experiment"), then the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
+- **Filed and released** (`status: ready-for-dev`):
+  - OPS-57 #515: judge tasks + constructed anchors;
+  - SYS-236 #516: syndication collapse;
+  - SYS-237 #517: branch card + vetoes;
+  - SYS-238 #518: atoms + judge-gated tree;
+  - SYS-239 #519: fair-share budget;
+  - SYS-240 #520: research R0-R3;
+  - SYS-241 #521: research R4-R5.
+- **Order:**
+  1. The 2026-11-23 SDE lane stays first (OPS-55, the rail calibration rerun, SYS-135, SYS-225, SYS-234, SYS-133 r2).
+  2. Then OPS-57 / SYS-236 / SYS-237 / SYS-239.
+  3. Then SYS-238.
+  4. Then SYS-240, then SYS-241.
+
+  The research is offline and read-only on prod (`eval:` spend <= $5 in total).
+- **Build lane:** 7 drafts, filed by PM only after SYS-241's EXPERIMENTS.md entries exist and SYS-133 #310 passes (write-ticket rule 8).
+
+## (History) From: CTO + Architect (2026-11-24, entity timeline design, proposed) -> To: Owner (align), then PM (/write-ticket the research), SDE (run it); QA unchanged
 **Read first:** `.10x/decisions/architect/entity-timeline.md`, then ADR-036 and `.10x/decisions/cto/entity-timeline.md`. Background: `reports/Entity timeline current practice.md`.
 - **Design (A, corpus-level events):**
   1. EVENT_VEC day files;
