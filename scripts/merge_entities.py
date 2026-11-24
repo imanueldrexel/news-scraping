@@ -396,10 +396,39 @@ def _refusal(session) -> Optional[str]:
     return None
 
 
+MERGE_COLUMNS = ("merge_id, survivor_id, merged_entity, repointed_mentions, deleted_mentions, aliases_added, "
+                 "survivor_before")
+
+
+def _undo_merge(session, m) -> None:
+    """Reverse one entity_merges row. Only exact while it is the survivor's newest merge not yet undone."""
+    merged = m.merged_entity
+    session.execute(text("INSERT INTO entities SELECT * FROM jsonb_populate_record(NULL::entities, "
+                         "CAST(:j AS jsonb))"), {"j": _jsonb(merged)})
+    session.execute(text("UPDATE entity_mentions SET entity_id = :m WHERE mention_id = ANY(CAST(:ids AS bigint[]))"),
+                    {"m": merged["entity_id"], "ids": m.repointed_mentions})
+    for side in ("subject", "object"):
+        session.execute(text("UPDATE entity_relations SET %s_id = :m WHERE relation_id = ANY(CAST(:ids AS bigint[]))"
+                             % side), {"m": merged["entity_id"], "ids": [
+                                 r["relation_id"] for r in merged.get("_repointed_relations", []) if r["side"] == side]})
+    session.execute(text("INSERT INTO entity_relations SELECT * FROM jsonb_populate_recordset("
+                         "NULL::entity_relations, CAST(:j AS jsonb))"), {"j": _jsonb(merged.get("_deleted_relations", []))})
+    session.execute(text("INSERT INTO entity_mentions SELECT * FROM jsonb_populate_recordset("
+                         "NULL::entity_mentions, CAST(:j AS jsonb))"), {"j": _jsonb(m.deleted_mentions)})
+    session.execute(text("DELETE FROM entity_aliases WHERE alias_id = ANY(CAST(:ids AS bigint[]))"),
+                    {"ids": m.aliases_added})
+    session.execute(text("UPDATE entity_aliases SET entity_id = :m WHERE alias_id = ANY(CAST(:ids AS bigint[]))"),
+                    {"m": merged["entity_id"], "ids": merged.get("_repointed_aliases", [])})
+    session.execute(text(
+        "UPDATE entities e SET ticker = r.ticker, first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
+        "mention_count = r.mention_count, updated_at = r.updated_at FROM jsonb_populate_record(NULL::entities, "
+        "CAST(:j AS jsonb)) r WHERE e.entity_id = :s"), {"j": _jsonb(m.survivor_before), "s": m.survivor_id})
+    session.execute(text("UPDATE entity_merges SET undone_at = NOW() WHERE merge_id = :i"), {"i": m.merge_id})
+
+
 def undo_batch(session, batch_id: str) -> int:
     merges = session.execute(text(
-        "SELECT merge_id, survivor_id, merged_entity, repointed_mentions, deleted_mentions, aliases_added, "
-        "survivor_before FROM entity_merges WHERE batch_id = :b AND undone_at IS NULL ORDER BY merge_id DESC"),
+        "SELECT %s FROM entity_merges WHERE batch_id = :b AND undone_at IS NULL ORDER BY merge_id DESC" % MERGE_COLUMNS),
         {"b": batch_id}).fetchall()
     removals = session.execute(text(
         "SELECT entity_id, old_ticker FROM entity_ticker_removals WHERE batch_id = :b AND undone_at IS NULL"),
@@ -408,28 +437,7 @@ def undo_batch(session, batch_id: str) -> int:
         logger.error("nothing to undo for batch %s (unknown, or already undone)", batch_id)
         return 1
     for m in merges:
-        merged = m.merged_entity
-        session.execute(text("INSERT INTO entities SELECT * FROM jsonb_populate_record(NULL::entities, "
-                             "CAST(:j AS jsonb))"), {"j": _jsonb(merged)})
-        session.execute(text("UPDATE entity_mentions SET entity_id = :m WHERE mention_id = ANY(CAST(:ids AS bigint[]))"),
-                        {"m": merged["entity_id"], "ids": m.repointed_mentions})
-        for side in ("subject", "object"):
-            session.execute(text("UPDATE entity_relations SET %s_id = :m WHERE relation_id = ANY(CAST(:ids AS bigint[]))"
-                                 % side), {"m": merged["entity_id"], "ids": [
-                                     r["relation_id"] for r in merged.get("_repointed_relations", []) if r["side"] == side]})
-        session.execute(text("INSERT INTO entity_relations SELECT * FROM jsonb_populate_recordset("
-                             "NULL::entity_relations, CAST(:j AS jsonb))"), {"j": _jsonb(merged.get("_deleted_relations", []))})
-        session.execute(text("INSERT INTO entity_mentions SELECT * FROM jsonb_populate_recordset("
-                             "NULL::entity_mentions, CAST(:j AS jsonb))"), {"j": _jsonb(m.deleted_mentions)})
-        session.execute(text("DELETE FROM entity_aliases WHERE alias_id = ANY(CAST(:ids AS bigint[]))"),
-                        {"ids": m.aliases_added})
-        session.execute(text("UPDATE entity_aliases SET entity_id = :m WHERE alias_id = ANY(CAST(:ids AS bigint[]))"),
-                        {"m": merged["entity_id"], "ids": merged.get("_repointed_aliases", [])})
-        session.execute(text(
-            "UPDATE entities e SET ticker = r.ticker, first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
-            "mention_count = r.mention_count, updated_at = r.updated_at FROM jsonb_populate_record(NULL::entities, "
-            "CAST(:j AS jsonb)) r WHERE e.entity_id = :s"), {"j": _jsonb(m.survivor_before), "s": m.survivor_id})
-        session.execute(text("UPDATE entity_merges SET undone_at = NOW() WHERE merge_id = :i"), {"i": m.merge_id})
+        _undo_merge(session, m)
     for r in removals:
         session.execute(text("UPDATE entities SET ticker = NULLIF(:t, '') WHERE entity_id = :e"),
                         {"t": r.old_ticker, "e": r.entity_id})
@@ -438,6 +446,38 @@ def undo_batch(session, batch_id: str) -> int:
     session.commit()
     logger.info("undid batch %s: %d merge(s), %d ticker change(s)", batch_id, len(merges), len(removals))
     return 0
+
+
+def undo_merges(session, batch_id: str, merge_ids) -> int:
+    """Undo each of `merge_ids` on its own and keep the batch's other merges (SYS-225 AC4). A merge is exact to
+    undo only as its survivor's newest, so per survivor every merge from the earliest target on is undone newest
+    first, and the ones not targeted are merged again in their order. The survivor is recounted: extraction may
+    have written to it since the batch. One transaction; returns the number undone."""
+    targets = set(merge_ids)
+    merges = session.execute(text(
+        "SELECT %s FROM entity_merges WHERE batch_id = :b AND undone_at IS NULL ORDER BY merge_id" % MERGE_COLUMNS),
+        {"b": batch_id}).fetchall()
+    unknown = targets - {m.merge_id for m in merges}
+    if unknown:
+        raise ValueError("not open merges of batch %s: %s" % (batch_id, sorted(unknown)))
+    by_survivor: Dict[int, list] = defaultdict(list)
+    for m in merges:
+        by_survivor[m.survivor_id].append(m)
+    for survivor_id, group in by_survivor.items():
+        hit = [m.merge_id for m in group if m.merge_id in targets]
+        if not hit:
+            continue
+        tail = [m for m in group if m.merge_id >= hit[0]]
+        for m in reversed(tail):
+            _undo_merge(session, m)
+        for m in tail:
+            if m.merge_id not in targets:
+                e = m.merged_entity
+                _merge(session, batch_id, survivor_id, Row(e["entity_id"], e["name"], e["ticker"], 0, 0, None))
+        _recount(session, survivor_id)
+    session.commit()
+    logger.info("batch %s: undid %d merge(s) on their own", batch_id, len(targets))
+    return len(targets)
 
 
 def main(argv=None) -> int:

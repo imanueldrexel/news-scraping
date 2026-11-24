@@ -2,6 +2,8 @@
 """OPS-53 (#509, ADR-035): run the frozen two-family judge panel on a task.
 
     venv\\Scripts\\python.exe scripts/judge_panel.py --task rail --calibrate
+    venv\\Scripts\\python.exe scripts/judge_panel.py --task merge --calibrate
+    venv\\Scripts\\python.exe scripts/judge_panel.py --task merge --batch <batch_id> --prune [--dry-run]
 
 --calibrate judges the task's anchor rows and prints the panel's agreement with them, Cohen's kappa and the spend
 (logged as `eval:<model>` in api_usage_log), whatever the agreement. The judges are DeepSeek (OPENAI_MODEL) and
@@ -9,9 +11,17 @@ GLM (GLM_JUDGE), both through SumoPod on OPENAI_API_KEY and both priced (OPS-54)
 item and judge in
 reports/judge_panel/<task>_cache.jsonl (local: it holds headlines), so an item is judged once and a run stopped by
 a quota resumes. The database is written only by the usage log.
+
+SYS-225 (#497) AC4: `--prune` calibrates the merge task on its anchors (the delegate's 180 merge ratings, so
+`delegate-anchored`), then judges every open merge of the batch and undoes each one judged `wrong` (a disagreement,
+an `unsure` or an unparseable answer included) on its own, through merge_entities.undo_merges: the group's other
+merges stay. Nothing is undone while the task is uncalibrated or any merge is unjudged. `--dry-run` only lists.
+Exit codes: 0 ok, 1 uncalibrated or a remaining merge joins Prabowo Subianto with Listyo Sigit Prabowo,
+2 incomplete or refused (the run lock, or extraction is running).
 """
 import argparse
 import csv
+import importlib.util
 import json
 import os
 import sys
@@ -26,10 +36,15 @@ from newscrawler.core import judge_panel as jp  # noqa: E402
 from newscrawler.core.constants import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL  # noqa: E402
 from newscrawler.core.extraction_provider import OpenAICompatProvider, ProviderQuotaExhausted  # noqa: E402
 
-ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_spot_check.csv")}
+ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_spot_check.csv"),
+           "merge": (os.path.join(ROOT, "reports", "SYS-225-handcheck", "merges.csv"),
+                     os.path.join(ROOT, "reports", "SYS-226-tiebreak", "handcheck.csv"))}
 CALIBRATE_MAX_USD = 0.10
+PRUNE_MAX_USD = 0.50            # ~750 merges + 180 anchors at ~$0.0002 a row (EXPERIMENTS 2026-11-23, OPS-54)
 GLM_JUDGE = "glm-5.3-flash"     # the second family (ADR-035 amended); priced in jp.JUDGE_PRICE_PER_M
 RAIL_OWNER_LABELS = {"ok": "ok", "meaningful": "ok", "noise": "noise"}
+HEADLINES = 5
+CROSS_MERGE = ("prabowo subianto", "listyo sigit prabowo")     # AC4: no remaining merge may join these two
 
 
 def rail_anchors(path):
@@ -44,6 +59,90 @@ def rail_anchors(path):
     return items, anchors
 
 
+def merge_evidence(session, entity_id: int):
+    """(article count, newest headlines) of one side of a merge: a folded-away entity's are the mentions its open
+    merge repointed; any other entity's are its own mentions minus those its open merges brought in."""
+    from sqlalchemy import text
+    repointed = session.execute(text(
+        "SELECT repointed_mentions FROM entity_merges WHERE merged_entity->>'entity_id' = :e AND undone_at IS NULL "
+        "ORDER BY merge_id DESC LIMIT 1"), {"e": str(entity_id)}).scalar()
+    if repointed is not None:
+        where, params = "m.mention_id = ANY(:ids)", {"ids": repointed}
+    else:
+        where = ("m.entity_id = :e AND NOT m.mention_id = ANY(COALESCE((SELECT array_agg(r) FROM entity_merges g, "
+                 "unnest(g.repointed_mentions) r WHERE g.survivor_id = :e AND g.undone_at IS NULL), '{}'))")
+        params = {"e": entity_id}
+    count = session.execute(text(f"SELECT count(*) FROM entity_mentions m WHERE {where}"), params).scalar()
+    headlines = session.execute(text(
+        f"SELECT s.headline FROM entity_mentions m JOIN sitemaps s ON s.sitemap_id = m.sitemap_id WHERE {where} "
+        "ORDER BY m.posted_at DESC, m.mention_id DESC LIMIT :n"), dict(params, n=HEADLINES)).scalars().all()
+    return count, headlines
+
+
+def merge_item(session, entity_type: str, a_id: int, a: str, b_id: int, b: str) -> dict:
+    a_count, a_headlines = merge_evidence(session, a_id)
+    b_count, b_headlines = merge_evidence(session, b_id)
+    return {"entity_type": entity_type, "a": a, "a_mentions": a_count, "a_headlines": a_headlines,
+            "b": b, "b_mentions": b_count, "b_headlines": b_headlines}
+
+
+def merge_anchors(session, paths=ANCHORS["merge"]):
+    """(items by `a_id<-b_id`, anchors) from the delegate's two merge checks: SYS-225's planned merges (`correct
+    (y/n)` rates the merge) and SYS-226's tie-break pairs (it rates the model's same/different reason)."""
+    from sqlalchemy import text
+    items, anchors = {}, []
+    batch_csv, tie_csv = paths
+    rows = []
+    with open(batch_csv, encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            rows.append((int(r["survivor_id"]), r["survivor"], int(r["merged_id"]), r["merged"],
+                         r["correct (y/n)"] == "y"))
+    with open(tie_csv, encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            same = r["model reason"].split(":", 1)[0].strip() == "same"
+            rows.append((int(r["a_id"]), r["a"], int(r["b_id"]), r["b"], same == (r["correct (y/n)"] == "y")))
+    for a_id, a, b_id, b, correct in rows:
+        # a tie-break pair's side may since have been folded away by the batch: its type is in its merge row
+        entity_type = session.execute(text(
+            "SELECT COALESCE((SELECT entity_type FROM entities WHERE entity_id = :e), (SELECT merged_entity->>"
+            "'entity_type' FROM entity_merges WHERE merged_entity->>'entity_id' = CAST(:e AS text) "
+            "AND undone_at IS NULL ORDER BY merge_id DESC LIMIT 1))"), {"e": a_id}).scalar()
+        if entity_type is None:
+            raise SystemExit(f"merge anchor {a_id} ({a}) is not in entities: the anchors were rated on production")
+        key = f"{a_id}<-{b_id}"
+        items[key] = merge_item(session, entity_type, a_id, a, b_id, b)
+        anchors.append(jp.Anchor(key, "correct" if correct else "wrong", "delegate"))
+    return items, anchors
+
+
+def batch_merges(session, batch_id: str):
+    """{`survivor_id<-merged_id`: (merge_id, item)} for every open merge of the batch."""
+    from sqlalchemy import text
+    rows = session.execute(text(
+        "SELECT g.merge_id, g.survivor_id, e.name, e.entity_type, (g.merged_entity->>'entity_id')::bigint AS merged_id, "
+        "g.merged_entity->>'name' AS merged FROM entity_merges g JOIN entities e ON e.entity_id = g.survivor_id "
+        "WHERE g.batch_id = :b AND g.undone_at IS NULL ORDER BY g.merge_id"), {"b": batch_id}).fetchall()
+    return {f"{r.survivor_id}<-{r.merged_id}": (r.merge_id, merge_item(session, r.entity_type, r.survivor_id, r.name,
+                                                                        r.merged_id, r.merged)) for r in rows}
+
+
+def cross_merges(session, batch_id: str, skip=(), names=CROSS_MERGE):
+    """The survivors whose open merges of the batch, less the `skip` keys, hold every one of `names` (normalised)
+    in one group."""
+    from sqlalchemy import text
+    rows = session.execute(text(
+        "SELECT g.survivor_id, e.normalized_name, g.merged_entity->>'entity_id' AS merged_id, "
+        "g.merged_entity->>'normalized_name' AS merged FROM entity_merges g "
+        "JOIN entities e ON e.entity_id = g.survivor_id WHERE g.batch_id = :b AND g.undone_at IS NULL"),
+        {"b": batch_id}).fetchall()
+    groups = {}
+    for r in rows:
+        held = groups.setdefault(r.survivor_id, {r.normalized_name})
+        if f"{r.survivor_id}<-{r.merged_id}" not in skip:
+            held.add(r.merged)
+    return sorted(s for s, held in groups.items() if set(names) <= held)
+
+
 def judges():
     if not OPENAI_API_KEY:
         raise SystemExit("the panel needs OPENAI_API_KEY: both judges are called through SumoPod")
@@ -51,20 +150,98 @@ def judges():
             OpenAICompatProvider(GLM_JUDGE, OPENAI_API_KEY, OPENAI_BASE_URL)]
 
 
+def judge_all(panel, items, max_usd):
+    """(verdicts, unjudged ids, stop reason or None): every item judged until the spend cap or a quota stops it."""
+    verdicts, unjudged = {}, []
+    for item_id, item in items.items():
+        if panel.spent >= max_usd:
+            return verdicts, unjudged, f"spend cap ${max_usd:.2f}"
+        try:
+            verdicts[item_id] = panel.judge(item, key=item_id)
+        except jp.NoAnswer as e:
+            print(e, file=sys.stderr)
+            unjudged.append(item_id)
+        except ProviderQuotaExhausted as e:
+            return verdicts, unjudged, f"quota ({e.quota})"
+    return verdicts, unjudged, None
+
+
+def _merge_entities():
+    spec = importlib.util.spec_from_file_location("merge_entities", os.path.join(ROOT, "scripts", "merge_entities.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def prune(panel, client, batch_id: str, dry_run: bool) -> int:
+    """SYS-225 AC4: undo each merge of the batch the calibrated panel does not judge correct, on its own."""
+    task = panel.task
+    with client.get_session() as session:
+        items, anchors = merge_anchors(session)
+        merges = batch_merges(session, batch_id)
+    verdicts, unjudged, stopped = judge_all(panel, items, PRUNE_MAX_USD)
+    cal = jp.calibrate(task, verdicts, anchors)
+    tag = f" {jp.DELEGATE_TAG}" if cal.delegate_only else ""
+    print(f"{task.name}: panel agreement {cal.agreement:.3f} on {cal.n} of {len(anchors)} anchor rows, "
+          f"Cohen's kappa {jp.kappa_text(cal.kappa)}{tag}")
+    if not stopped and not unjudged:
+        if not jp.calibrated(cal):
+            print(f"{task.name}: uncalibrated (needs >= {jp.MIN_AGREEMENT:.2f} on >= {jp.MIN_ANCHORS}); nothing undone")
+            return 1
+        judged, more, stopped = judge_all(panel, {k: item for k, (_, item) in merges.items()}, PRUNE_MAX_USD)
+        unjudged += more
+    if stopped or unjudged:
+        print(f"incomplete: {len(unjudged)} without an answer{', stopped: ' + stopped if stopped else ''}; "
+              f"spend ${panel.spent:.4f}; nothing undone, a rerun resumes from the cache")
+        return 2
+    wrong = [k for k, v in judged.items() if v.label == task.failing]
+    for k in wrong:
+        item = merges[k][1]
+        print(f"undo {k:<16} {item['a']} <- {item['b']}: {judged[k].reason}")
+    print(f"{task.name}: judged {len(judged)}, kept {len(judged) - len(wrong)}, "
+          f"{'would undo' if dry_run else 'undid'} {len(wrong)}; spend ${panel.spent:.4f}{tag}")
+    if wrong and not dry_run:
+        from newscrawler.tools import run_lock
+        me = _merge_entities()
+        try:
+            with run_lock.RunLock(purpose="judge_panel --prune"), client.get_session() as session:
+                reason = me._refusal(session)
+                if reason:
+                    print(f"refused: {reason}; nothing undone")
+                    return 2
+                me.undo_merges(session, batch_id, [merges[k][0] for k in wrong])
+        except run_lock.RunLockHeld as e:
+            print(f"refused: {e}; nothing undone")
+            return 2
+    with client.get_session() as session:
+        joined = cross_merges(session, batch_id, skip=set(wrong) if dry_run else ())
+    print(f"{' ~ '.join(CROSS_MERGE)}: " + (f"joined under survivor(s) {joined}" if joined else
+                                            "no remaining merge joins them"))
+    return 1 if joined else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--task", required=True, choices=sorted(jp.TASKS))
     parser.add_argument("--calibrate", action="store_true", help="judge the anchor rows and print the agreement")
+    parser.add_argument("--batch", help="--task merge --prune: the merge_entities.py batch to prune")
+    parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
+    parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     args = parser.parse_args()
-    if not args.calibrate:
-        raise SystemExit("only --calibrate exists for this task: a scored run needs the task's items")
+    if args.prune and (args.task != "merge" or not args.batch):
+        parser.error("--prune needs --task merge and --batch")
+    if args.dry_run and not args.prune:
+        parser.error("--dry-run goes with --prune")
+    if not args.calibrate and not args.prune:
+        raise SystemExit("only --calibrate (or --prune for merge) exists: a scored run needs the task's items")
     task = jp.TASKS[args.task]
 
     from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source import (
         SQLAlchemyKnowledgeDataSource,
     )
     from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
-    usage = SQLAlchemyKnowledgeDataSource(SQLAlchemyClient())
+    client = SQLAlchemyClient()
+    usage = SQLAlchemyKnowledgeDataSource(client)
 
     cache_path = os.path.join(ROOT, "reports", "judge_panel", f"{task.name}_cache.jsonl")
     cache = {}
@@ -81,31 +258,26 @@ def main() -> int:
 
     guide = open(os.path.join(ROOT, task.guide), encoding="utf-8").read()
     panel = jp.Panel(task, judges(), usage.increment_api_call_count, guide, cache, remember)
-    items, anchors = rail_anchors(ANCHORS[task.name])
-    verdicts, unjudged, stopped = {}, [], None
-    for item_id, item in items.items():
-        if panel.spent >= CALIBRATE_MAX_USD:
-            stopped = f"spend cap ${CALIBRATE_MAX_USD:.2f}"
-            break
-        try:
-            verdicts[item_id] = panel.judge(item, key=item_id)
-        except jp.NoAnswer as e:
-            print(e, file=sys.stderr)
-            unjudged.append(item_id)
-        except ProviderQuotaExhausted as e:
-            stopped = f"quota ({e.quota})"
-            break
+    if args.prune:
+        return prune(panel, client, args.batch, args.dry_run)
+    if task is jp.MERGE:
+        with client.get_session() as session:
+            items, anchors = merge_anchors(session)
+    else:
+        items, anchors = rail_anchors(ANCHORS[task.name])
+    verdicts, unjudged, stopped = judge_all(panel, items, CALIBRATE_MAX_USD)
 
-    owner = {a.item_id: a.label for a in anchors}
+    labels = {a.item_id: a.label for a in anchors}
     for item_id, verdict in verdicts.items():
-        mark = "  " if verdict.label == owner[item_id] else "!="
-        print(f"{mark} {item_id:<45} owner {owner[item_id]:<6} panel {verdict.label:<6} {verdict.reason}")
+        mark = "  " if verdict.label == labels[item_id] else "!="
+        print(f"{mark} {item_id:<45} {anchors[0].labeller} {labels[item_id]:<6} panel {verdict.label:<6} "
+              f"{verdict.reason}")
     cal = jp.calibrate(task, verdicts, anchors)
     tag = f" {jp.DELEGATE_TAG}" if cal.delegate_only else ""
     names = ", ".join(j.name for j in panel.judges)
-    print(f"{task.name}: panel ({names}) agreement {cal.agreement:.3f} on {cal.n} of {len(anchors)} owner rows, "
-          f"Cohen's kappa {jp.kappa_text(cal.kappa)}; spend ${panel.spent:.4f} (eval:<model>) + "
-          f"{panel.unpriced_calls} unpriced calls{tag}")
+    print(f"{task.name}: panel ({names}) agreement {cal.agreement:.3f} on {cal.n} of {len(anchors)} "
+          f"{'delegate' if cal.delegate_only else 'owner'} rows, Cohen's kappa {jp.kappa_text(cal.kappa)}; "
+          f"spend ${panel.spent:.4f} (eval:<model>) + {panel.unpriced_calls} unpriced calls{tag}")
     if stopped or unjudged:
         print(f"incomplete: {len(verdicts)} of {len(items)} rows judged ({len(unjudged)} without an answer"
               f"{', stopped: ' + stopped if stopped else ''}); a rerun resumes from {cache_path}")

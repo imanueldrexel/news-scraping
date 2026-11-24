@@ -77,8 +77,24 @@ def _rail_prompt(guide: str, item: dict) -> str:
             '"why": "<= 15 words"}')
 
 
+def _headlines(items) -> str:
+    return "\n".join(f"  {k}. {h}" for k, h in enumerate(items, 1)) or "  (none)"
+
+
+def _merge_prompt(guide: str, item: dict) -> str:
+    return (f"{guide}\n\n## Judge this merge\nType: {item['entity_type']}\n"
+            f"A (kept): {item['a']} -- {item['a_mentions']} articles. Its newest headlines:\n"
+            f"{_headlines(item['a_headlines'])}\n"
+            f"B (folded into A): {item['b']} -- {item['b_mentions']} articles. Its newest headlines:\n"
+            f"{_headlines(item['b_headlines'])}\n\n"
+            'Answer JSON only: {"label": "correct" (A and B are one real-world entity), "wrong" (they are not) or '
+            '"unsure", "why": "<= 15 words"}')
+
+
 RAIL = Task("rail", ("ok", "noise"), "noise", "data/rail_eval/labelling_guide.md", _rail_prompt)
-TASKS = {RAIL.name: RAIL}
+# SYS-225 AC4: a merge of batch 1 is judged by its two names and the headlines each brought
+MERGE = Task("merge", ("correct", "wrong"), "wrong", "data/merge_eval/judging_guide.md", _merge_prompt)
+TASKS = {RAIL.name: RAIL, MERGE.name: MERGE}
 
 
 def parse_answer(task: Task, text: Optional[str]) -> Optional[str]:
@@ -166,11 +182,16 @@ def calibrate(task: Task, verdicts: Dict[str, Verdict], anchors: Sequence[Anchor
     return Calibration(agreement, kappa, len(pairs), not owner)
 
 
+def calibrated(calibration: Calibration) -> bool:
+    """Whether the task's verdicts count: the one gate of a scored run and of a prune (SYS-225)."""
+    return calibration.n >= MIN_ANCHORS and calibration.agreement >= MIN_AGREEMENT
+
+
 def scored_run(task: Task, verdicts: Sequence[Verdict], max_failure: float, calibration: Calibration,
                out: Callable[[str], None] = print) -> Union[Score, str]:
     """The bar's result, or "uncalibrated" when the panel does not agree with the task's anchors."""
     tag = f" {DELEGATE_TAG}" if calibration.delegate_only else ""
-    if calibration.n < MIN_ANCHORS or calibration.agreement < MIN_AGREEMENT:
+    if not calibrated(calibration):
         out(f"{task.name}: uncalibrated: panel agreement {calibration.agreement:.3f} on {calibration.n} anchor rows "
             f"(needs >= {MIN_AGREEMENT:.2f} on >= {MIN_ANCHORS}){tag}")
         return "uncalibrated"
