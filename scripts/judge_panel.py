@@ -147,7 +147,8 @@ def judges():
     if not OPENAI_API_KEY:
         raise SystemExit("the panel needs OPENAI_API_KEY: both judges are called through SumoPod")
     return [OpenAICompatProvider(OPENAI_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL),
-            OpenAICompatProvider(GLM_JUDGE, OPENAI_API_KEY, OPENAI_BASE_URL)]
+            # OPS-56: under "none" GLM still reasons to any cap on ~1 call in 9; "low" bounds it (EXPERIMENTS 2026-11-24)
+            OpenAICompatProvider(GLM_JUDGE, OPENAI_API_KEY, OPENAI_BASE_URL, reasoning_effort="low")]
 
 
 def judge_all(panel, items, max_usd):

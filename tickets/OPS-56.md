@@ -1,5 +1,5 @@
 # OPS-56 (#514) -- Judge panel: a glm-5.3-flash reply cut at max_tokens counts as the failing label and is cached (3 of 50 rail rows)
-Status: qa-failed
+Status: in-qa
 Round: 1 / 3
 Red commit: a13c9a1
 Contract frozen: 2026-11-24
@@ -7,8 +7,8 @@ Contract frozen: 2026-11-24
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given a judge whose reply ended on the token cap (finish reason `length`), when the panel asks it, then the item is left unjudged with a reason naming the judge and the cap (not the failing label), and the reply is not cached, so a rerun asks again. | | yes (QA r1: 3 passed; 5/5 mutants killed) |
-| AC2 | live: `venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate` | Given the three cut cache rows removed, when the calibration reruns, then all 50 rows are judged and no reply of either judge is cut at the cap (stderr has no `cut at max_tokens` line). | | no (QA r1: B1 #522 -- a rerun after the removal still cuts GLM: 4 of 9 fresh calls, every trial; the 50/50 run made no call) |
+| AC1 | unit | Given a judge whose reply ended on the token cap (finish reason `length`), when the panel asks it, then the item is left unjudged with a reason naming the judge and the cap (not the failing label), and the reply is not cached, so a rerun asks again. | | yes (QA r1: 3 passed; 5/5 mutants killed; r2: 4 passed) |
+| AC2 | live: `venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate` | Given the three cut cache rows removed, when the calibration reruns, then all 50 rows are judged and no reply of either judge is cut at the cap (stderr has no `cut at max_tokens` line). | | yes (r2 dev: GLM judge at reasoning_effort=low; 3 Given-reruns (3 GLM rows deleted each time) 50/50, 0 `cut at max_tokens` lines, exit 0) |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_ops56_acceptance.py -q`
@@ -25,6 +25,7 @@ Contract frozen: 2026-11-24
 | N1 | 1 | NIT | - | GLM's cut warning still says "the article will fail to parse" on a judge call (extraction's wording; Out of scope) | open |
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-11-24 round 2 (B1 #522): GLM's cut is runaway reasoning under effort "none" (1/6 at 3000, 1/12 even at 12000); "low" 0/27. GLM judge now `reasoning_effort="low"` (new provider arg, default "none": DeepSeek/extraction unchanged). AC2 x3 after deleting the 3 rows: 50/50, stderr empty. Test `test_b1_*` added.
 - 2026-11-24 round 0: `Completion.cut_at` (finish reason `length`) -> `Panel._ask` logs the spend, then raises NoAnswer naming judge and cap, no cache. Live: 3 cut rows deleted; Ferron cut again on 2 of 3 reruns (unjudged, retried), 50/50 on the 3rd.
 
 ## QA round 1 (2026-11-24, HEAD bbdaa56, fix 2bff33e, red a13c9a1) -- BLOCKED (1)

@@ -88,9 +88,10 @@ class OpenAICompatProvider:
 
     def __init__(self, model_name: str, api_key: str, base_url: Optional[str] = None, client=None,
                  timeout_s: float = KNOWLEDGE_REQUEST_TIMEOUT_S, max_tokens: int = KNOWLEDGE_MAX_OUTPUT_TOKENS,
-                 sleep=None):
+                 sleep=None, reasoning_effort: str = "none"):
         self.name = model_name
         self._max_tokens = max_tokens
+        self._reasoning_effort = reasoning_effort
         self._sleep = sleep
         if client is None:
             from openai import OpenAI
@@ -106,7 +107,7 @@ class OpenAICompatProvider:
                 temperature=0,
                 max_tokens=self._max_tokens,
                 response_format={"type": "json_object"},
-                reasoning_effort="none",    # SYS-202 (#456): SumoPod ignores `thinking` since 2026-11
+                reasoning_effort=self._reasoning_effort,    # SYS-202 (#456): SumoPod ignores `thinking` since 2026-11
                 extra_body={"thinking": {"type": "disabled"}},
             ), **kwargs)
         except QuotaExhausted as e:

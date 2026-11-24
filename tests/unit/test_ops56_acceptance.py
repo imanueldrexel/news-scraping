@@ -55,3 +55,35 @@ def test_ac1_the_cut_calls_spend_is_still_logged():
     with pytest.raises(jp.NoAnswer):
         panel.judge(ITEM, key=KEY)
     assert ("eval:glm-5.3-flash", 900, 3000) in [row[:3] for row in logged]
+
+
+def _script():
+    import importlib.util
+    import os
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    spec = importlib.util.spec_from_file_location("judge_panel_script", os.path.join(root, "scripts", "judge_panel.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_b1_the_glm_judge_asks_for_low_reasoning_effort_and_deepseek_keeps_none(monkeypatch):
+    """B1 (#522): under reasoning_effort="none" glm-5.3-flash still reasons past any cap on some calls (1 of 12 at
+    12000 tokens); "low" bounds it (EXPERIMENTS 2026-11-24). DeepSeek's request is unchanged (Out of scope)."""
+    script = _script()
+    monkeypatch.setattr(script, "OPENAI_API_KEY", "k")
+    clients = {}
+
+    def fake_openai(**kwargs):
+        client = _chat('{"label": "ok"}', "stop")
+        clients[len(clients)] = client
+        return client
+
+    import openai
+    monkeypatch.setattr(openai, "OpenAI", fake_openai)
+    deepseek, glm = script.judges()
+    deepseek.complete("p")
+    glm.complete("p")
+    assert glm.name == script.GLM_JUDGE
+    assert clients[1].chat.completions.create.call_args.kwargs["reasoning_effort"] == "low"
+    assert clients[0].chat.completions.create.call_args.kwargs["reasoning_effort"] == "none"

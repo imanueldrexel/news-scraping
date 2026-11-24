@@ -592,7 +592,7 @@ M = [
  ('sys202_summary_reasoning_left_on', 'newscrawler/core/summarizer.py',
   '            reasoning_effort="none",\n', ''),
  ('sys202_extraction_reasoning_left_on', 'newscrawler/core/extraction_provider.py',
-  '                reasoning_effort="none",    # SYS-202', '                # SYS-202'),
+  '                reasoning_effort=self._reasoning_effort,    # SYS-202', '                # SYS-202'),
  ('sys39_thinking_left_on', 'newscrawler/core/extraction_provider.py',
   '{"thinking": {"type": "disabled"}}', '{"thinking": {"type": "enabled"}}'),
  ('sys39_json_mode_dropped', 'newscrawler/core/extraction_provider.py',
