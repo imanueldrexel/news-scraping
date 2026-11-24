@@ -1,0 +1,205 @@
+{
+  "seed": 20261124,
+  "entities": [
+    {
+      "entity_id": 1,
+      "name": "Bank Central Asia",
+      "tier": "top",
+      "mentions": 2013
+    },
+    {
+      "entity_id": 20,
+      "name": "Aneka Tambang",
+      "tier": "top",
+      "mentions": 3735
+    },
+    {
+      "entity_id": 301,
+      "name": "Kementerian Ketenagakerjaan",
+      "tier": "top",
+      "mentions": 1854
+    },
+    {
+      "entity_id": 359,
+      "name": "Bloomberg",
+      "tier": "top",
+      "mentions": 1213
+    },
+    {
+      "entity_id": 1071,
+      "name": "Universitas Indonesia",
+      "tier": "top",
+      "mentions": 1038
+    },
+    {
+      "entity_id": 1109,
+      "name": "Kementerian Kesehatan",
+      "tier": "top",
+      "mentions": 1354
+    },
+    {
+      "entity_id": 2431,
+      "name": "Vladimir Putin",
+      "tier": "top",
+      "mentions": 1169
+    },
+    {
+      "entity_id": 5686,
+      "name": "Kementerian Pendidikan Dasar dan Menengah",
+      "tier": "top",
+      "mentions": 1355
+    },
+    {
+      "entity_id": 6234,
+      "name": "Partai Gerindra",
+      "tier": "top",
+      "mentions": 2276
+    },
+    {
+      "entity_id": 61960,
+      "name": "Komisi Pemilihan Umum",
+      "tier": "top",
+      "mentions": 2075
+    },
+    {
+      "entity_id": 6,
+      "name": "Astra International",
+      "tier": "mid",
+      "mentions": 832
+    },
+    {
+      "entity_id": 512,
+      "name": "Dewan Ekonomi Nasional (DEN)",
+      "tier": "mid",
+      "mentions": 582
+    },
+    {
+      "entity_id": 668,
+      "name": "TransJakarta",
+      "tier": "mid",
+      "mentions": 587
+    },
+    {
+      "entity_id": 1365,
+      "name": "PT Adhi Karya (Persero) Tbk",
+      "tier": "mid",
+      "mentions": 273
+    },
+    {
+      "entity_id": 2246,
+      "name": "Doo Financial Futures",
+      "tier": "mid",
+      "mentions": 290
+    },
+    {
+      "entity_id": 6533,
+      "name": "Komisi VIII DPR RI",
+      "tier": "mid",
+      "mentions": 267
+    },
+    {
+      "entity_id": 7056,
+      "name": "Volodymyr Zelensky",
+      "tier": "mid",
+      "mentions": 616
+    },
+    {
+      "entity_id": 33102,
+      "name": "A",
+      "tier": "mid",
+      "mentions": 559
+    },
+    {
+      "entity_id": 35804,
+      "name": "Anang Supriatna",
+      "tier": "mid",
+      "mentions": 417
+    },
+    {
+      "entity_id": 38445,
+      "name": "Roy Suryo",
+      "tier": "mid",
+      "mentions": 859
+    },
+    {
+      "entity_id": 1192,
+      "name": "Mayapada Group",
+      "tier": "tail",
+      "mentions": 36
+    },
+    {
+      "entity_id": 5557,
+      "name": "Adhi S Lukman",
+      "tier": "tail",
+      "mentions": 50
+    },
+    {
+      "entity_id": 21071,
+      "name": "Dolfie Othniel Frederic Palit",
+      "tier": "tail",
+      "mentions": 20
+    },
+    {
+      "entity_id": 31815,
+      "name": "PT Satria Mega Kencana Tbk",
+      "tier": "tail",
+      "mentions": 27
+    },
+    {
+      "entity_id": 50507,
+      "name": "Sundar Pichai",
+      "tier": "tail",
+      "mentions": 35
+    },
+    {
+      "entity_id": 83992,
+      "name": "Dewi Primasari",
+      "tier": "tail",
+      "mentions": 25
+    },
+    {
+      "entity_id": 93790,
+      "name": "Ferdinand Hutahaean",
+      "tier": "tail",
+      "mentions": 50
+    },
+    {
+      "entity_id": 114826,
+      "name": "Israeli military",
+      "tier": "tail",
+      "mentions": 34
+    },
+    {
+      "entity_id": 154161,
+      "name": "Hidayat Nur Wahid",
+      "tier": "tail",
+      "mentions": 66
+    },
+    {
+      "entity_id": 261422,
+      "name": "Ahmad Luthfi H Rahmatullah",
+      "tier": "tail",
+      "mentions": 152
+    }
+  ],
+  "burst_windows": [
+    {
+      "entity_id": 6234,
+      "peak_day": "2026-11-16",
+      "start": "2026-11-15T00:00:00+07:00",
+      "end": "2026-11-18T00:00:00+07:00"
+    },
+    {
+      "entity_id": 2431,
+      "peak_day": "2026-11-19",
+      "start": "2026-11-18T00:00:00+07:00",
+      "end": "2026-11-21T00:00:00+07:00"
+    },
+    {
+      "entity_id": 301,
+      "peak_day": "2026-11-16",
+      "start": "2026-11-15T00:00:00+07:00",
+      "end": "2026-11-18T00:00:00+07:00"
+    }
+  ]
+}

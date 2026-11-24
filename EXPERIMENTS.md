@@ -194,6 +194,21 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-24 — SYS-243 R0: the entity-timeline dev draw (30 entities, 3 burst windows) on production
+- **Question / hypothesis:** what does the seeded R0 draw give on production, and is it reproducible?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r0_draws.py`, twice, then `cmp` of the two `reports/timeline_eval/dev_entities.json`. Read-only. PERSON/ORGANIZATION entities by all-time `entity_mentions` count; `random.Random(20261124).sample` of 10 per tier over the id-sorted pool (top, then mid, then tail); burst peak = the drawn top-tier entity's most-mentioned `posted_at` day in the last 60 days. No exclusion list exists yet.
+- **Result:**
+  - Pools 105 / 362 / 6,779.
+  - Top tier: Bank Central Asia, Aneka Tambang, Kementerian Ketenagakerjaan, Bloomberg, Universitas Indonesia, Kementerian Kesehatan, Vladimir Putin, Kemendikdasmen, Partai Gerindra, KPU (1,038-3,735 mentions). These are the same 10 as OPS-57's smoke stand-in (same seed, same id-sorted pool), so that run's 40 splices + 40 pure anchors are this draw's.
+  - Mid tier includes **"A" (33102, PERSON, 559)**: an initials entity holding unrelated crime stories (SYS-235 #508).
+  - Bursts: Partai Gerindra 2026-11-16 (191 mentions), Vladimir Putin 11-19 (141), Kemnaker 11-16 (111). No Prabowo-class day: Prabowo was not drawn.
+  - Two runs: byte-identical (sha256 74b89a7e...).
+- **Conclusion / do not repeat:**
+  - The draw depends on today's mention counts. An entity crossing a tier floor reshuffles that tier and every tier drawn after it, so the committed file is the frozen dev set; do not regenerate it later without a reason.
+  - The peaks fall on 11-16..19, when the crawl's stored volume jumped (21,645 timestamped articles in the week of 11-16 vs 8,878 the week before), so the "bursts" partly measure crawl volume.
+  - "A" stays in the dev set until SYS-235 splits initials entities; its timeline would be a mix by construction.
+- **Links:** SYS-243 #525, SYS-240 #520, OPS-57 #515, SYS-235 #508.
+
 ### 2026-11-24 — OPS-57: can constructed `moment` anchors come from top-tier entities' syndicated copies, and does `published_at` cover the 60 days?
 - **Question / hypothesis:** do dev-like entities give >= 20 pure anchors (a syndicated copy group of >= 2 outlets) and >= 20 splices (two such groups of one entity more than 7 days apart, titles sharing < 0.2 of their words) over R0's 60-day window? No judge call, $0.
 - **Method:** (1) `core.syndication.collapse` (minhash 0.8, +-24 h) on the 60-day mentions of entities at five ranks (1st, 51st, 301st, 2001st, 5001st of the 7,240 PERSON/ORG entities with >= 20 mentions). (2) `scripts/judge_panel.py`'s `moment_anchors()` on a scratch stand-in for SYS-243's file: 10 entities drawn with `random.Random(20261124).sample` from the 105 with >= 1,000 mentions (not the R0 draw; never written to `reports/`).
