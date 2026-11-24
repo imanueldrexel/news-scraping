@@ -10,8 +10,10 @@
   - SYS-239 #519: fair-share budget;
   - SYS-240 #520: research R0-R3;
   - SYS-241 #521: research R4-R5.
+- **Startable now, no waits (PM check 2026-11-24):** OPS-56 #514, released by the owner today, before or with OPS-55 #513. GLM's cut replies must not feed SYS-225's `merge` calibration. Then SYS-225 #497's per-merge undo, prune gate 2. Its prune run waits on gate 1 (OPS-55 landed and the merge task calibrated) and must run outside the 21:00 window.
+- **Still waiting:** SYS-234 #507 (not released, owner) and SYS-133 r2 (after SYS-234). After that, the next free work is the timeline modules.
 - **Order:**
-  1. The 2026-11-23 SDE lane stays first (OPS-55, the rail calibration rerun, SYS-135, SYS-225, SYS-234, SYS-133 r2).
+  1. The 2026-11-23 SDE lane stays first (OPS-56 + OPS-55, the rail calibration rerun, SYS-135, SYS-225, SYS-234, SYS-133 r2).
   2. Then OPS-57 / SYS-236 / SYS-237 / SYS-239.
   3. Then SYS-238.
   4. Then SYS-240, then SYS-241.
