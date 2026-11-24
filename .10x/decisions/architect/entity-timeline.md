@@ -65,7 +65,7 @@ articles (new, extracted) ─► 1 event vectors (EVENT_VEC/, versioned)        
                            ─► 2 syndication collapse (MinHash + cosine)          no LLM
 active window (last 72 h of members + new) ─► 3 atoms: complete linkage + vetoes  no LLM, pure by construction
                            ─► 4 tree: agglomerative merges over atom centroids, nearest-first (co-entity block)
-                           ─► 5 each proposed parent merge -> pair judge (medoid vs medoid), cached ($0.50 cap)
+                           ─► 5 each proposed parent merge -> pair judge (branch card vs branch card), cached ($0.50 cap)
                                   "same" -> build the parent; "different"/"unsure" -> cannot-link, try the next nearest
                            ─► 6 moments = parents; atoms = their angles (no transitive closure; untried = split)
                            ─► 7 stable IDs: Hungarian on member Jaccard vs last night; freeze after 3 quiet days
@@ -79,7 +79,8 @@ active window (last 72 h of members + new) ─► 3 atoms: complete linkage + ve
 | `core/event_vectors.py` | Embeds title + lead with the R2-chosen encoder and instruction. Writes `EVENT_VEC/<yyyymmdd>.npz` (ids + float16) and `EVENT_VEC/encoder.json`. Refuses to mix revisions. | I/O at the edges |
 | `core/syndication.py` | Canonical groups: earliest publication wins; copies count toward volume, not toward outlets. | pure |
 | `core/event_atoms.py` | Complete linkage at the R3 cut. Hard vetoes: conflicting stated dates, conflicting key numbers by value, disjoint non-target co-entities. | pure |
-| `core/event_judge.py` | The "same event?" prompt: argument by argument; unsure = different; both orders for "same"; strict JSON. Has a budget, a cache and a resumable queue. | LLM through `Summarizer`/`ask_json` |
+| `core/event_card.py` | **The branch card** (review 2026-11-24), built by code with no LLM: the medoid's headline and lead, plus the **union** over every atom in the branch of stated dates (the arcs' date code), key numbers by value (SYS-87) and core entities (`entity_mentions`). R4 decides between raw lead and card-only. | pure |
+| `core/event_judge.py` | The "same event?" prompt over two branch cards: argument by argument; unsure = different; strict JSON. Asked once; **only a "same" is re-asked in the reverse order** to confirm, so "different" and "unsure" cost one call. Has a budget, a cache and a resumable queue. | LLM through `Summarizer`/`ask_json` |
 | `core/event_moments.py` | Judge-gated agglomeration: a nearest-first merge queue over atom centroids, cannot-links from vetoes, parents = moments, atoms = angles. Also the ID carry-forward, freeze, tombstones and successor links. The judge is injected, so the module stays pure. | pure |
 | `core/moment_label.py` | One call per changed non-singleton moment. Pre-check: every name (`story_words`) and number (by value) must occur in a member. On a refusal, the medoid headline. | LLM |
 | `core/moment_salience.py` | The report 1 formula (canonical V, D_eff, Kleinberg burst against the entity's own share with s=2, γ=1, refer-back) plus display rules. | pure |
@@ -102,7 +103,9 @@ Event vectors are **not FAISS**. They are day files, read per window, so the run
 ### Budget and rationing
 - `TIMELINE_DAILY_COST_LIMIT_USD = 0.50` for spend under `timeline:` (judge and labels).
 - **Order:** cache hits ($0); then labels for moments that are already merged; then judge pairs in descending atom salience, so top entities are merged first.
+- **Per-entity soft cap** (review 2026-11-24): each judged pair is charged to its most prominent central entity. No entity takes more than `TIMELINE_ENTITY_SHARE` (proposed 0.15) of the night's cap until every other entity's queue is empty, so a Prabowo burst day cannot starve the other pages. The review's 65/35 two-bucket round-robin pool is **deferred**; it is built only if R5's budget replay still shows tail pages left unmerged.
 - **When the cap is reached:** stop and leave the rest split. The next night resumes the queue.
+- **Window:** a candidate atom may join a branch when it is within **72 h of the branch's latest atom** (a sliding gap, so Friday-to-Tuesday stories survive). The branch's **total span is capped at 7 days**, so a weeks-long scandal becomes several moments and the arcs layer tells the longer story.
 - **History:** `build_timeline.py --history --budget 10`, one time, newest first, top-460 entities first.
 - Event-line extraction is **not** in v1. R4 tests whether it is worth adding to the extraction call; that would be a separate ticket with its own extraction cost.
 
@@ -112,7 +115,10 @@ Event vectors are **not FAISS**. They are day files, read per window, so the run
 | Judge down or budget gone | Pairs unjudged | Atoms stay separate moments (over-split, never mixed); the queue resumes |
 | Chaining through a bridge article | Two events merged | Complete-linkage atoms; every parent merge judged medoid-to-medoid; no transitive closure |
 | Tree order dependence | An early approved merge shapes later ones | Every merge is still judged; cannot-links re-route the queue; R4 measures the effect of shuffled order |
-| Hot-entity mega-moment | A Prabowo blob | Alarm when the largest moment's share of an entity-day exceeds its trailing p95; moment span cap ~72 h; later developments become new moments |
+| Hot-entity mega-moment | A Prabowo blob | Alarm when the largest moment's share of an entity-day exceeds its trailing p95; 7-day span cap; later developments become new moments |
+| Mega-entity budget starvation | Tail pages unmerged on burst days | Per-entity soft cap (0.15); R5 budget replay at $0.25/$0.50/$1.00 |
+| Medoid trap on multi-day branches | False reject, or a conflicting sub-angle hidden in a branch | The judge sees branch cards (the union of dates, numbers and entities across the atoms), not medoids alone; R4 reports false rejects on branches of ≥ 3 atoms |
+| A veto blocks a true angle (e.g. a follow-up quoting an annual figure) | Recall loss | R2/R4 report veto recall loss on panel-confirmed positives (target < 2%); a veto rule that loses more is loosened on dev before the build |
 | Same trigger, different arguments | LLM over-merge | Vetoes (dates, numbers, co-entities); an argument-by-argument prompt; both orders |
 | Contamination-blind judge (SYS-67) | Gate blind | Precondition: the panel flags ≥ 95% of spliced moments |
 | ID churn | Stale labels, page flicker | Hungarian carry-forward (Jaccard ≥ 0.5); label cache keyed by member hash; carry-forward share in the Telegram line |
@@ -131,7 +137,9 @@ All of it runs offline under `scripts/experiments/timeline_*.py`, with an EXPERI
 **R0, draws:**
 - 30 dev entities, seed 20261124, stratified 10 / 10 / 10 by tier: ≥ 1,000, 242-999 and 20-241 mentions.
 - The last 60 days of central articles.
+- **Burst slice** (review 2026-11-24): the full 72 h windows around the peak day of 2-3 top-tier dev entities (e.g. Prabowo's 1,057-article day), to stress tree depth, branch cards and the budget.
 - The test entities are a fresh draw from the remaining entities, made only for the gate run. Dev and test never share an entity.
+- Every "golden" pair or moment is panel-confirmed at the Wilson bound (ADR-035), never hand-labelled.
 
 **R1, syndication:**
 - MinHash Jaccard ≥ 0.8 against cosine ≥ 0.95 with title Jaccard ≥ 0.6, both within ±24 h.
@@ -157,7 +165,11 @@ All of it runs offline under `scripts/experiments/timeline_*.py`, with an EXPERI
 **R4, judge:**
 - Judge-model mixing rate: "same" verdicts on panel-confirmed hard negatives, with unsure = different.
 - Recall on positives.
-- Arms: title + lead vs title + lead + an LLM event line generated for the dev items only.
+- **Input arms** (amended after the review, 2026-11-24): raw title + lead (~700 tokens a pair) vs the code-built branch card (~300). The card replaces the earlier "LLM event line" arm, so no extraction change is tested or needed. An LLM event line is tried only if both arms miss the bar.
+- **Position bias:** run both orders on the whole R4 sample and report the flip rate. **Decision rule:** if the flip rate is < 3% on the winning input, the build drops the confirming reverse pass, roughly doubling merges per dollar.
+- **Veto recall loss:** the share of panel-confirmed same-event pairs blocked by each veto (dates, numbers, co-entities), reported per veto.
+- **Precision per dollar:** approved true merges per $ for each arm.
+- **Branch false-reject rate:** panel check of rejected merges between branches of ≥ 3 atoms (target < 10%, reported).
 - **Moment-formation arms** (amended 2026-11-24):
   - (a) **tree proposes, judge approves**: nearest-first agglomeration with cannot-links (primary);
   - (b) top-k = 8 candidates + a medoid join.
@@ -172,7 +184,10 @@ All of it runs offline under `scripts/experiments/timeline_*.py`, with an EXPERI
 - Purity: LB ≥ 0.90 on 100 non-singleton moments with ≤ 5 fails.
 - Labels: LB ≥ 0.95 on 118 with ≤ 2 fails.
 - Date sanity 100%.
-- Reported: the duplicate rate, the adjacent-day ratio, the salience ablation, the largest-moment alarm and the cost.
+- Reported:
+  - the duplicate rate, the adjacent-day ratio, the salience ablation, the largest-moment alarm and the cost;
+  - the plain moment-mixing rate next to the Wilson gate (the review's < 1.5% is a point estimate; the gate stays the bound, owner 2026-11-24).
+- **Budget replay** ($0 extra): judge one busy dev week once with no cap, then replay the cached verdicts under $0.25, $0.50 and $1.00 a day, with and without the per-entity cap. Report duplicates and unmerged tail pages per tier at each price.
 
 **Gate run:** R5 repeated on the fresh test entities. A PASS releases the build ticket. A FAIL starts a method search on dev (owner rule: one check never decides a required feature); the bar is never lowered.
 

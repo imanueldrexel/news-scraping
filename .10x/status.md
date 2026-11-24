@@ -3,6 +3,12 @@
 - [x] Owner: one moment per real-world occurrence; `TIMELINE_DAILY_COST_LIMIT_USD` 0.50 + $10 one-off history.
 - [x] Design: `.10x/decisions/architect/entity-timeline.md`, ADR-036 (proposed), `.10x/decisions/cto/entity-timeline.md`. Measured: extraction $1.45/day of 1.50; 7,142 entities >= 20 mentions; Prabowo 243/day.
 - [x] Owner: ADR-036 amended. Moments are formed hierarchically: the tree proposes each parent merge, the judge approves it; parents = moments, atoms = angles. The top-k + medoid method becomes R4's comparison arm.
+- [x] External review (`adr_036_architecture_review_r4_evaluation_protocol.md`). Adopted (owner):
+  - branch card, sliding 72 h gap with a 7-day span cap;
+  - card-vs-lead arm (replaces the LLM event line), flip-rate rule (< 3% drops the reverse pass);
+  - veto recall loss, per-entity 15% cap, a $0 budget replay at $0.25/$0.50/$1.00, the burst-day slice.
+
+  Deferred: the 65/35 two-bucket pool. The gates are unchanged (Wilson).
 - [ ] Owner: align on the amended design (ADR-036 proposed).
 - [ ] Next: file the research ticket (R0-R5, ~$3-5 eval spend) with /write-ticket; dev runs it offline. Build tickets after SYS-133 PASS + the gate run on fresh entities.
 

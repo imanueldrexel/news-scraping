@@ -23,7 +23,10 @@
 3. **The LLM only merges: the tree proposes, the judge approves** (amended 2026-11-24, owner).
    - Moments are the parents of a hierarchy whose leaves are the atoms. The atoms are a moment's **angles**, shown inside it (the owner's "one moment per occurrence").
    - Candidate merges come nearest-first from agglomerative clustering over atom centroids within the window.
-   - Every parent merge is approved by a cached pairwise judge (argument by argument; unsure = different; both orders), comparing the two sides' medoids.
+   - Every parent merge is approved by a cached pairwise judge (argument by argument; unsure = different). Only a "same" is re-asked in the reverse order, so "different" and "unsure" cost one call. R4 may drop the reverse pass if order flips are < 3%.
+   - **The judge compares branch cards, not single medoids** (review 2026-11-24): the medoid's headline and lead plus the union of stated dates, key numbers and core entities across the branch's atoms, built by code at $0.
+   - **Window:** an atom joins a branch within 72 h of the branch's latest atom (a sliding gap). A branch spans at most 7 days.
+   - **Fair share:** no single entity spends more than ~15% of the night's cap while other entities have work queued.
    - A "different" or "unsure" verdict becomes a **cannot-link**, and the next-nearest merge is tried. A veto never blocks a true sibling higher in the tree.
    - Never transitive closure.
    - The judge spends `TIMELINE_DAILY_COST_LIMIT_USD` (0.50, `timeline:<model>`) most-salient first.
@@ -41,7 +44,12 @@
 - One verdict serves every entity the two articles share. The cost is linear in articles, not in entities.
 - Report 1's four-signal score with average linkage at 0.55, and its "LLM only on a 0.45-0.65 band", are superseded.
 - Adds `datasketch` (and probably a 2.2 GB encoder), one migration (4 tables) and one nightly step.
-- **Open (measured in R4):** whether an LLM event line per article (an extraction-prompt change) pays for itself; whether $0.50/day fully merges a Prabowo-class entity.
+- **Open (measured in R4/R5):**
+  - whether the code-built branch card is as good as the raw lead, at about 55% fewer tokens (an LLM event line is tried only if both miss);
+  - the order-flip rate;
+  - veto recall loss;
+  - whether $0.50/day fully merges a Prabowo-class entity: the budget replay at $0.25/$0.50/$1.00.
+- **Review:** `adr_036_architecture_review_r4_evaluation_protocol.md` (2026-11-24; an external model). Items adopted: branch card, sliding gap, card arm, flip rule, veto loss, per-entity cap, budget replay, burst slice. Deferred: the 65/35 two-bucket pool. Not adopted as gates: mixing < 1.5% and fragmentation ≤ 1.4× (point estimates without reference labels; reported instead, per ADR-035).
 
 ## Alternatives rejected
 - **Per-entity moments:** labels × entities, and inconsistent splits across pages.
