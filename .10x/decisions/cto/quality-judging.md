@@ -82,3 +82,13 @@ SumoPod, OPS-54 #512.
 - If calibration fails: keep batch 1 (it passed AC5 at 0.954) and undo the 3 merges known wrong (Jamdatun, Kejaksaan RI -> Kejaksaan, Kepolisian -> Polri) by per-merge undo. The owner decides SYS-225 AC4.
 - Alternatives: the whole-batch undo (loses 261 groups and the completeness gain); do nothing (3% wrong merges stay on the entity pages).
 
+
+## 2026-11-24: D6 -- SYS-225 AC4 after gate 1 failed (PROPOSED, awaiting owner)
+Context: the panel's `merge` task did not calibrate (agreement 0.889, kappa 0.418, recall 9/13; EXPERIMENTS 2026-11-24).
+It is too strict and too blind at once: on the batch it would undo ~10% of the correct merges (~75) and still miss ~1/3 of the wrong ones.
+- **Recommendation: A now, C before batch 2.**
+  - **A (now): the D3 fallback, plus a scripted AC4.** After a verified backup, undo the 3 merges rated wrong (merged ids 428722 Jamdatun, 33652 Kejaksaan RI, 4146 Kepolisian). The owner rewrites AC4 so a script can check it: each merge is undone on its own (the group's other merges stay), its names no longer alias the survivor, no merge joins Prabowo Subianto with Listyo Sigit Prabowo, and AC5 still holds. Dev needs a small `merge_entities.py --undo-merges BATCH ID,...` (run lock, outside 21:00) on top of `undo_merges`.
+  - **C (a new ticket, before batch 2 is released): give the merge judge anchors it can be graded against.** Build constructed wrong merges from rules that are true by construction (unit ~ parent: "X (Jam*)", "Direktorat ... X"; generic noun ~ institution; two people with the same surname), add them to the 13 delegate negatives, and recalibrate under D5. If it calibrates, run `--prune` on batch 1 and gate batch 2 with it. If it does not, batch 2 runs on the rules alone with the residual stated.
+- Why: batch 1 is live and passed AC5 (0.954). The estimated residual is ~20 wrong merges of 756 (3/100 sample, Wilson upper 7.3%, so <= ~52). Kepolisian -> Polri alone moves 907 mentions, some of them about foreign police, and resolve-on-write (SYS-227) would keep routing through those aliases. No instrument today can check "every merge correct" honestly; tuning the guide on the 180 anchors would grade its own answer key.
+- Alternatives: B, use the panel as triage (flag ~75, Claude rates them, undo the ones rated wrong): that is a delegate hand check under another name, and delegate drift is documented as lenient. D, undo the whole batch: loses 261 groups and the completeness gain. E, prune anyway: about 3 wrong undos for every right one.
+- Trade-offs accepted: ~20 wrong merges stay on the entity pages until C lands. Every one can be undone on its own later.
