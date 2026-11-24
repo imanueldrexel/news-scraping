@@ -3,6 +3,7 @@
 
     venv\\Scripts\\python.exe scripts/judge_panel.py --task rail --calibrate
     venv\\Scripts\\python.exe scripts/judge_panel.py --task merge --calibrate
+    venv\\Scripts\\python.exe scripts/judge_panel.py --task merge --calibrate --constructed --seed 20261124
     venv\\Scripts\\python.exe scripts/judge_panel.py --task merge --batch <batch_id> --prune [--dry-run]
 
 --calibrate judges the task's anchor rows and prints the panel's agreement with them, Cohen's kappa and the spend
@@ -11,6 +12,9 @@ GLM (GLM_JUDGE), both through SumoPod on OPENAI_API_KEY and both priced (OPS-54)
 item and judge in
 reports/judge_panel/<task>_cache.jsonl (local: it holds headlines), so an item is judged once and a run stopped by
 a quota resumes. The database is written only by the usage log.
+
+OPS-58 (#523): `--constructed` adds wrong-merge anchors built by key (core.merge_anchors: different tickers, different
+accepted QIDs, two different multi-word person names), drawn by `--seed`, and prints recall per delegate / rule.
 
 SYS-225 (#497) AC4: `--prune` calibrates the merge task on its anchors (the delegate's 180 merge ratings, so
 `delegate-anchored`), then judges every open merge of the batch and undoes each one judged `wrong` (a disagreement,
@@ -33,6 +37,7 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(os.path.join(ROOT, ".env"))
 
 from newscrawler.core import judge_panel as jp  # noqa: E402
+from newscrawler.core.merge_anchors import construct_wrong_merges  # noqa: E402
 from newscrawler.core.constants import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL  # noqa: E402
 from newscrawler.core.extraction_provider import OpenAICompatProvider, ProviderQuotaExhausted  # noqa: E402
 
@@ -113,6 +118,20 @@ def merge_anchors(session, paths=ANCHORS["merge"]):
         items[key] = merge_item(session, entity_type, a_id, a, b_id, b)
         anchors.append(jp.Anchor(key, "correct" if correct else "wrong", "delegate"))
     return items, anchors
+
+
+def constructed_anchors(session, items, seed: int):
+    """The constructed wrong merges (OPS-58) as (items, anchors), less any pair already among `items`."""
+    me = _merge_entities()
+    entities = me.load_entities(session)
+    extra, anchors = {}, []
+    for c in construct_wrong_merges(entities, me.load_qids(entities), seed):
+        if c.anchor.item_id in items or f"{c.b.entity_id}<-{c.a.entity_id}" in items:
+            continue
+        extra[c.anchor.item_id] = merge_item(session, c.a.entity_type, c.a.entity_id, c.a.name, c.b.entity_id,
+                                             c.b.name)
+        anchors.append(c.anchor)
+    return extra, anchors
 
 
 def batch_merges(session, batch_id: str):
@@ -227,7 +246,12 @@ def main() -> int:
     parser.add_argument("--batch", help="--task merge --prune: the merge_entities.py batch to prune")
     parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
+    parser.add_argument("--constructed", action="store_true",
+                        help="--task merge --calibrate: add the wrong-by-key anchors (OPS-58)")
+    parser.add_argument("--seed", type=int, default=20261124, help="--constructed: the draw's seed")
     args = parser.parse_args()
+    if args.constructed and (args.task != "merge" or not args.calibrate):
+        parser.error("--constructed needs --task merge --calibrate")
     if args.prune and (args.task != "merge" or not args.batch):
         parser.error("--prune needs --task merge and --batch")
     if args.dry_run and not args.prune:
@@ -263,23 +287,32 @@ def main() -> int:
     if task is jp.MERGE:
         with client.get_session() as session:
             items, anchors = merge_anchors(session)
+            if args.constructed:
+                extra, more = constructed_anchors(session, items, args.seed)
+                items.update(extra)
+                anchors += more
+                print(f"constructed anchors: {len(more)} (" + ", ".join(
+                    f"{r} {sum(a.rule == r for a in more)}" for r in sorted({a.rule for a in more})) + ")")
     else:
         items, anchors = rail_anchors(ANCHORS[task.name])
     verdicts, unjudged, stopped = judge_all(panel, items, CALIBRATE_MAX_USD)
 
-    labels = {a.item_id: a.label for a in anchors}
+    by_id = {a.item_id: a for a in anchors}
     for item_id, verdict in verdicts.items():
-        mark = "  " if verdict.label == labels[item_id] else "!="
-        print(f"{mark} {item_id:<45} {anchors[0].labeller} {labels[item_id]:<6} panel {verdict.label:<6} "
+        a = by_id[item_id]
+        mark = "  " if verdict.label == a.label else "!="
+        print(f"{mark} {item_id:<45} {(a.labeller + ' ' + a.rule).strip():<18} {a.label:<6} panel {verdict.label:<6} "
               f"{verdict.reason}")
     cal = jp.calibrate(task, verdicts, anchors)
     tag = f" {jp.DELEGATE_TAG}" if cal.delegate_only else ""
     names = ", ".join(j.name for j in panel.judges)
     print(f"{task.name}: panel ({names}) agreement {cal.agreement:.3f} on {cal.n} of {len(anchors)} "
-          f"{'delegate' if cal.delegate_only else 'owner'} rows, Cohen's kappa {jp.kappa_text(cal.kappa)}, "
+          f"{' + '.join(sorted({a.labeller for a in anchors})) if cal.delegate_only else 'owner'} rows, Cohen's kappa {jp.kappa_text(cal.kappa)}, "
           f"{task.failing} found {cal.failing_found} of {cal.failing_n}, recall {cal.recall:.3f}, "
           f"{'calibrated' if jp.calibrated(cal) else 'uncalibrated (' + jp.GATE_TEXT + ')'}; "
           f"spend ${panel.spent:.4f} (eval:<model>) + {panel.unpriced_calls} unpriced calls{tag}")
+    if args.constructed:
+        jp.report_calibration(task, verdicts, anchors)
     if stopped or unjudged:
         print(f"incomplete: {len(verdicts)} of {len(items)} rows judged ({len(unjudged)} without an answer"
               f"{', stopped: ' + stopped if stopped else ''}); a rerun resumes from {cache_path}")

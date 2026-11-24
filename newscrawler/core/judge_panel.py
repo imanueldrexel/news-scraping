@@ -55,7 +55,8 @@ class Verdict:
 class Anchor:
     item_id: str
     label: str
-    labeller: str               # "owner" | "delegate"
+    labeller: str               # "owner" | "delegate" | "constructed" (wrong by a key, OPS-58)
+    rule: str = ""              # a constructed row's rule (core.merge_anchors.RULES)
 
 
 @dataclass(frozen=True)
@@ -205,6 +206,25 @@ def calibration_text(task: Task, calibration: Calibration) -> str:
     return (f"agreement {calibration.agreement:.3f} on {calibration.n} anchor rows, kappa "
             f"{kappa_text(calibration.kappa)}, {task.failing} found {calibration.failing_found} of "
             f"{calibration.failing_n}, recall {calibration.recall:.3f}")
+
+
+def report_calibration(task: Task, verdicts: Dict[str, Verdict], anchors: Sequence[Anchor],
+                       out: Callable[[str], None] = print) -> Calibration:
+    """Print the gate on the combined anchor rows, then the failing-label recall of each source: the delegate's
+    rows and each constructed rule (OPS-58), so one rule a judge cannot see is not hidden by the others."""
+    calibration = calibrate(task, verdicts, anchors)
+    tag = f" {DELEGATE_TAG}" if calibration.delegate_only else ""
+    ok = calibrated(calibration)
+    out(f"{task.name}: panel {calibration_text(task, calibration)}: "
+        f"{'calibrated' if ok else 'uncalibrated (' + GATE_TEXT + ')'}{tag}")
+    owner = [a for a in anchors if a.labeller == "owner"]
+    groups: Dict[str, list] = {}
+    for a in owner or anchors:
+        if a.label == task.failing and a.item_id in verdicts:
+            groups.setdefault(f"{a.labeller} {a.rule}".strip(), []).append(verdicts[a.item_id].label == task.failing)
+    for name, found in groups.items():
+        out(f"  {name} {task.failing} found {sum(found)} of {len(found)}, recall {sum(found) / len(found):.3f}")
+    return calibration
 
 
 def scored_run(task: Task, verdicts: Sequence[Verdict], max_failure: float, calibration: Calibration,
