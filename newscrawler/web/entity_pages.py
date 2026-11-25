@@ -9,6 +9,7 @@ from typing import Dict, List, NamedTuple, Optional, Sequence
 
 from sqlalchemy import text
 
+from newscrawler.core import comentions
 from newscrawler.core import web_copy as copy
 from newscrawler.core.comentions import WINDOW_DAYS
 from newscrawler.core.constants import ENTITY_RAIL
@@ -85,9 +86,11 @@ def page(store, entity_id: int, today: date) -> Optional[Page]:
     if entity is None or entity.entity_type not in PAGE_TYPES:
         return None
     since = today - timedelta(days=WINDOW_DAYS)
-    pairs, stories = ([], _same_story(store, entity_id, since)) if ENTITY_RAIL == "same_story" \
-        else (_pairs(store, entity_id, since), [])
-    return Page(entity, _weeks(store, entity_id, today), _headlines(store, entity_id), ENTITY_RAIL, pairs, stories,
+    if ENTITY_RAIL == "same_story":
+        rail_mode, pairs, stories = "same_story", [], _same_story(store, entity_id, since)
+    else:
+        rail_mode, pairs, stories = _rail(store, entity, since)
+    return Page(entity, _weeks(store, entity_id, today), _headlines(store, entity_id), rail_mode, pairs, stories,
                 _listed(store, entity) if entity.entity_type == "ORGANIZATION" else None)
 
 
@@ -120,11 +123,21 @@ def _headlines(store, entity_id: int) -> List[dict]:
     return [_article(a) for a in named[:HEADLINES]]
 
 
-def _pairs(store, entity_id: int, since: date) -> List[dict]:
-    pairs = store.comention_pairs(entity_id, RAIL_SIZE)
-    shared = store.shared_articles(entity_id, [p.entity_id for p in pairs], since) if pairs else {}
-    return [{"entity_id": p.entity_id, "name": p.name, "linked": p.entity_type in PAGE_TYPES, "n": p.n_articles,
-             "articles": [_article(a) for a in shared.get(p.entity_id, [])[:RAIL_LINKS]]} for p in pairs]
+def _rail(store, entity: EntityRow, since: date) -> tuple:
+    if hasattr(store, "comention_rail"):
+        result = store.comention_rail(entity, RAIL_SIZE)
+        if result.reason is not None:
+            return "same_story", [], _same_story(store, entity.entity_id, since)
+        pairs = result.entries
+    else:
+        if entity.entity_id in comentions.load_credited_source_ids():
+            return "same_story", [], _same_story(store, entity.entity_id, since)
+        pairs = store.comention_pairs(entity.entity_id, RAIL_SIZE)
+    shared = store.shared_articles(entity.entity_id, [p.entity_id for p in pairs], since) if pairs else {}
+    return "comention", [
+        {"entity_id": p.entity_id, "name": p.name, "linked": p.entity_type in PAGE_TYPES, "n": p.n_articles,
+         "articles": [_article(a) for a in shared.get(p.entity_id, [])[:RAIL_LINKS]]} for p in pairs
+    ], []
 
 
 def _same_story(store, entity_id: int, since: date) -> List[dict]:
@@ -215,14 +228,14 @@ class EntityStore:
             id=entity_id, limit=limit)
         return [_row(r, r.posted_at, r.l1_text) for r in rows]
 
+    def comention_rail(self, entity: EntityRow, limit: int) -> comentions.RailResult:
+        with self.client.get_session() as session:
+            return comentions.read_rail(session, entity.entity_id, limit=limit, anchor_name=entity.name)
+
     def comention_pairs(self, entity_id: int, limit: int) -> List[PairRow]:
-        rows = self._all(
-            "SELECT e.entity_id, e.name, e.entity_type, p.n_articles FROM ("
-            "  SELECT entity_b AS other, n_articles, npmi FROM entity_comentions WHERE entity_a = :id"
-            "  UNION ALL SELECT entity_a, n_articles, npmi FROM entity_comentions WHERE entity_b = :id) p "
-            "JOIN entities e ON e.entity_id = p.other ORDER BY p.npmi DESC, e.entity_id LIMIT :limit",
-            id=entity_id, limit=limit)
-        return [PairRow(*r) for r in rows]
+        with self.client.get_session() as session:
+            result = comentions.read_rail(session, entity_id, limit=limit)
+        return [PairRow(e.entity_id, e.name, e.entity_type, e.n_articles) for e in result.entries]
 
     def shared_articles(self, entity_id: int, others: Sequence[int], since: date,
                         per_pair: int = RAIL_LINKS) -> Dict[int, List[ArticleRow]]:

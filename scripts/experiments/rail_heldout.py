@@ -27,6 +27,7 @@ load_dotenv(os.path.join(ROOT, ".env"))
 
 from sqlalchemy import text  # noqa: E402
 
+from newscrawler.core import comentions  # noqa: E402
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient  # noqa: E402
 import rail_judge  # noqa: E402
 import rail_variants  # noqa: E402
@@ -133,11 +134,41 @@ def score():
     return 0
 
 
+def check_production():
+    """SYS-234 AC5: compare the production rail against the frozen method on the 122 scored held-out anchors."""
+    with open(METHOD, encoding="utf-8") as f:
+        method = parse_method(json.load(f)["method"])
+    with open(rail_variants.DRAWS, encoding="utf-8") as f:
+        draws = json.load(f)["sets"]
+    identical, total = 0, 0
+    with SQLAlchemyClient().get_session() as s:
+        s.execute(text("SET TRANSACTION READ ONLY"))
+        win = rail_variants.Window(s)
+        for name in SETS:
+            for a in draws[name]["anchors"]:
+                eid = rail_judge.survivor(s, a["entity_id"])
+                if eid in rail_variants.CREDITED:
+                    continue
+                total += 1
+                frozen = [e["other"] for e in rail_variants.rail(win, eid, win.anchor_articles(eid), method)]
+                prod = [e.entity_id for e in comentions.read_rail(s, eid).entries]
+                if prod == frozen:
+                    identical += 1
+                else:
+                    print("differs: %s %s (%d)\n  frozen %s\n  prod   %s"
+                          % (name, win.name.get(eid, a["name"]), eid, frozen, prod))
+    print("%d of %d rails identical" % (identical, total))
+    return 0 if identical >= 120 else 1
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--build", action="store_true")
     p.add_argument("--score", action="store_true")
+    p.add_argument("--check-production", action="store_true")
     args = p.parse_args()
+    if args.check_production:
+        return check_production()
     return build() if args.build else score() if args.score else 2
 
 

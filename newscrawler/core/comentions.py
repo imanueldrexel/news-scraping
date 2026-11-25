@@ -1,18 +1,27 @@
-"""SYS-228 (#500, ADR-034 §8): the co-mention pairs the /entitas rail reads, rebuilt nightly after extraction.
+"""SYS-228 (#500, ADR-034 §8) and SYS-234 (#507, amendment 2026-11-23): the co-mention pairs and rail v2.
 
 Over the articles with a mention in the last WINDOW_DAYS days, a pair of entities is kept when it shares at least
-MIN_ARTICLES articles from at least MIN_OUTLETS outlets, and is ranked by NPMI over those articles. A LOCATION in
-at least HUB_SHARE of them (Jakarta, Indonesia) is in no pair; a person or an organisation is never excluded for
-being frequent (Prabowo is signal). The bar and the floors were fixed before any result (ADR-034 §9).
+MIN_ARTICLES articles from at least MIN_OUTLETS outlets, excluding market-wrap / data event_types and ORG-list
+articles (>= 6 ORGs making up >= 60% of the article's entities). Marginals are unweighted over the whole window.
+A LOCATION in at least HUB_SHARE of them (Jakarta, Indonesia) is in no pair; a person or an organisation is never
+excluded for being frequent (Prabowo is signal).
 
 `build_pairs` is pure and reads its articles twice: document frequencies first, then the pairs of the entities that
 can still reach the floors. A pair's count and outlets share one int (count above an outlet bitmask), because the
-90-day window holds ~1.8M distinct pairs. `rebuild` replaces the table in one transaction."""
+90-day window holds ~1.8M distinct pairs. `rebuild` replaces the table in one transaction.
+
+`select_rail` / `read_rail` rank an anchor's rail by NPMI * ln(1 + shared articles), drop contained names, shared
+acronyms/aliases, venue names and credited sources, and return the named reason `credited_source` when the anchor is
+itself in `data/rail_eval/credited_sources.json`."""
+import json
 import logging
 import math
+import re
 from collections import Counter
 from datetime import date, timedelta
-from typing import Dict, Iterable, List, NamedTuple, Optional, Sequence
+from functools import lru_cache
+from pathlib import Path
+from typing import AbstractSet, Dict, FrozenSet, Iterable, List, NamedTuple, Optional, Sequence
 
 from sqlalchemy import text
 
@@ -24,11 +33,23 @@ MIN_ARTICLES = 3
 MIN_OUTLETS = 2
 HUB_SHARE = 0.05
 
+# SYS-234 (ADR-034 amendment 2026-11-23): frozen rail v2 rules (data/rail_eval/final_method.json)
+EXCLUDED_EVENT_TYPES = frozenset({"market_movement", "commodity_price", "economic_data"})
+ORG_LIST_MIN_ORGS = 6
+ORG_LIST_MIN_SHARE = 0.6
+DEFAULT_RAIL_LIMIT = 10
+RAIL_CANDIDATE_FETCH = 100
+CREDITED_SOURCES_PATH = Path(__file__).resolve().parents[2] / "data" / "rail_eval" / "credited_sources.json"
+VENUE_RE = re.compile(r"^(gedung|kantor|kompleks|istana|balai|wisma|hotel|aula|ruang|graha|pendopo)\b", re.I)
+LEGAL_RE = re.compile(r"\b(pt|tbk|persero|ri|republik indonesia|the)\b")
+REASON_CREDITED_SOURCE = "credited_source"
+
 
 class Article(NamedTuple):
     sitemap_id: int
     source: str
     entity_ids: Sequence[int]
+    event_type: Optional[str] = None
 
 
 class Pair(NamedTuple):
@@ -39,12 +60,143 @@ class Pair(NamedTuple):
     npmi: float
 
 
+class RailCandidate(NamedTuple):
+    entity_id: int
+    name: str
+    entity_type: str
+    n_articles: int
+    npmi: float
+    aliases: Sequence[str] = ()
+
+
+class RailEntry(NamedTuple):
+    entity_id: int
+    name: str
+    entity_type: str
+    n_articles: int
+    score: float
+
+
+class RailResult(NamedTuple):
+    entries: List[RailEntry]
+    reason: Optional[str] = None
+
+
 def npmi(n_xy: int, n_x: int, n_y: int, n: int) -> float:
     """Normalised PMI of two entities over n articles; 1.0 when they share every article."""
     p_xy = n_xy / n
     if p_xy >= 1.0:
         return 1.0
     return math.log(p_xy / ((n_x / n) * (n_y / n))) / -math.log(p_xy)
+
+
+def rail_score(pair_npmi: float, n_articles: int) -> float:
+    """Rail v2 score: NPMI * ln(1 + shared articles)."""
+    return pair_npmi * math.log1p(n_articles)
+
+
+def is_excluded_article(article: Article, entity_types: Dict[int, str]) -> bool:
+    """True when the article is a market-wrap/data release or an ORG-heavy list (SYS-234 evorg2)."""
+    if article.event_type in EXCLUDED_EVENT_TYPES:
+        return True
+    uniq = set(article.entity_ids)
+    n_org = sum(entity_types.get(e) == "ORGANIZATION" for e in uniq)
+    return n_org >= ORG_LIST_MIN_ORGS and n_org >= ORG_LIST_MIN_SHARE * len(uniq)
+
+
+def norm_name(name: str) -> str:
+    return " ".join(LEGAL_RE.sub(" ", re.sub(r"[^\w ]", " ", name.lower())).split())
+
+
+def acronyms(name: str) -> set:
+    out = {a.lower() for a in re.findall(r"\(([A-Za-z]{2,10})\)", name)}
+    if re.fullmatch(r"[A-Z]{2,10}", name.strip()):
+        out.add(name.strip().lower())
+    return out
+
+
+@lru_cache(maxsize=4)
+def load_credited_source_ids(path: str = str(CREDITED_SOURCES_PATH)) -> FrozenSet[int]:
+    with open(path, encoding="utf-8") as f:
+        return frozenset(s["entity_id"] for s in json.load(f)["sources"])
+
+
+def _contained(na: str, acrs_a: AbstractSet[str], nb: str, acrs_b: AbstractSet[str]) -> bool:
+    if not na or not nb:
+        return False
+    if na in nb or nb in na:
+        return True
+    wa, wb = set(na.split()), set(nb.split())
+    return (wa <= wb and bool(wa & acrs_b)) or (wb <= wa and bool(wb & acrs_a))
+
+
+def select_rail(anchor_id: int, anchor_name: str, candidates: Iterable[RailCandidate],
+                limit: int = DEFAULT_RAIL_LIMIT,
+                credited_ids: Optional[AbstractSet[int]] = None) -> RailResult:
+    """Rank and deduplicate an anchor's co-mention rail (SYS-234: npmi_log + names2 + credited sources)."""
+    credited = load_credited_source_ids() if credited_ids is None else credited_ids
+    if anchor_id in credited:
+        return RailResult([], reason=REASON_CREDITED_SOURCE)
+    scored = sorted(((rail_score(c.npmi, c.n_articles), c) for c in candidates),
+                    key=lambda t: (-t[0], t[1].entity_id))
+    anchor_norm, anchor_acrs = norm_name(anchor_name), acronyms(anchor_name)
+    seen = [(anchor_norm, anchor_acrs)]
+    seen_acr = set(anchor_acrs)
+    out: List[RailEntry] = []
+    for score, c in scored:
+        if c.entity_id in credited or VENUE_RE.match(c.name):
+            continue
+        nb, c_acrs = norm_name(c.name), acronyms(c.name)
+        ab = c_acrs | {norm_name(a) for a in c.aliases} - {""}
+        if any(_contained(nb, c_acrs, x, x_acrs) for x, x_acrs in seen) or (ab & seen_acr) or (nb and nb in seen_acr):
+            continue
+        seen.append((nb, c_acrs))
+        seen_acr |= ab | ({nb} if nb else set())
+        out.append(RailEntry(c.entity_id, c.name, c.entity_type, c.n_articles, score))
+        if len(out) == limit:
+            break
+    return RailResult(out, reason=None)
+
+
+def _fetch_rail_candidates(session, entity_id: int, fetch_limit: Optional[int]) -> List[RailCandidate]:
+    limit_sql = " LIMIT :lim" if fetch_limit is not None else ""
+    params = {"id": entity_id} if fetch_limit is None else {"id": entity_id, "lim": fetch_limit}
+    rows = session.execute(text(
+        "SELECT e.entity_id, e.name, e.entity_type, p.n_articles, p.npmi FROM ("
+        "  SELECT entity_b AS other, n_articles, npmi FROM entity_comentions WHERE entity_a = :id"
+        "  UNION ALL SELECT entity_a, n_articles, npmi FROM entity_comentions WHERE entity_b = :id) p "
+        "JOIN entities e ON e.entity_id = p.other "
+        f"ORDER BY p.npmi * ln(1 + p.n_articles) DESC, e.entity_id{limit_sql}"), params).fetchall()
+    if not rows:
+        return []
+    aliases: Dict[int, List[str]] = {}
+    for eid, alias in session.execute(text(
+            "SELECT entity_id, alias_name FROM entity_aliases WHERE entity_id = ANY(:ids)"),
+            {"ids": [r.entity_id for r in rows]}).fetchall():
+        aliases.setdefault(eid, []).append(alias)
+    return [RailCandidate(r.entity_id, r.name, r.entity_type, r.n_articles, r.npmi,
+                          tuple(aliases.get(r.entity_id, ()))) for r in rows]
+
+
+def read_rail(session, entity_id: int, limit: int = DEFAULT_RAIL_LIMIT,
+              anchor_name: Optional[str] = None,
+              credited_ids: Optional[AbstractSet[int]] = None) -> RailResult:
+    """Read an anchor's rail v2 from Postgres (`entity_comentions` + `entities` + `entity_aliases`)."""
+    credited = load_credited_source_ids() if credited_ids is None else credited_ids
+    if entity_id in credited:
+        return RailResult([], reason=REASON_CREDITED_SOURCE)
+    if anchor_name is None:
+        row = session.execute(text("SELECT name FROM entities WHERE entity_id = :id"), {"id": entity_id}).fetchone()
+        if row is None:
+            return RailResult([], reason=None)
+        anchor_name = row[0]
+    fetch_limit = max(limit * 10, RAIL_CANDIDATE_FETCH)
+    candidates = _fetch_rail_candidates(session, entity_id, fetch_limit)
+    result = select_rail(entity_id, anchor_name, candidates, limit=limit, credited_ids=credited)
+    if len(result.entries) < limit and len(candidates) == fetch_limit:
+        candidates = _fetch_rail_candidates(session, entity_id, None)
+        result = select_rail(entity_id, anchor_name, candidates, limit=limit, credited_ids=credited)
+    return result
 
 
 def build_pairs(articles: Iterable[Article], entity_types: Dict[int, str]) -> List[Pair]:
@@ -62,6 +214,8 @@ def build_pairs(articles: Iterable[Article], entity_types: Dict[int, str]) -> Li
     one, mask = 1 << width, (1 << width) - 1
     counts: Dict[int, int] = {}
     for article in articles:
+        if is_excluded_article(article, entity_types):
+            continue
         bit = 1 << outlets[article.source]
         ids = sorted({e for e in article.entity_ids if e in keep})
         for i, x in enumerate(ids):
@@ -85,11 +239,12 @@ class _WindowArticles:
 
     def __iter__(self):
         rows = self.session.execute(text(
-            "SELECT sitemap_id, min(source) AS source, array_agg(DISTINCT entity_id) AS ids FROM entity_mentions "
+            "SELECT sitemap_id, min(source) AS source, array_agg(DISTINCT entity_id) AS ids, "
+            "min(event_type) AS event_type FROM entity_mentions "
             "WHERE posted_at >= :since GROUP BY sitemap_id").execution_options(stream_results=True),
             {"since": self.since})
         for r in rows:
-            yield Article(r.sitemap_id, r.source or "", r.ids)
+            yield Article(r.sitemap_id, r.source or "", r.ids, r.event_type)
 
 
 def _insert(session, pairs: List[Pair]) -> None:
