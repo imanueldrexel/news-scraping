@@ -42,7 +42,9 @@ RAIL_CANDIDATE_FETCH = 100
 CREDITED_SOURCES_PATH = Path(__file__).resolve().parents[2] / "data" / "rail_eval" / "credited_sources.json"
 VENUE_RE = re.compile(r"^(gedung|kantor|kompleks|istana|balai|wisma|hotel|aula|ruang|graha|pendopo)\b", re.I)
 LEGAL_RE = re.compile(r"\b(pt|tbk|persero|ri|republik indonesia|the)\b")
+INITIALS_ONLY_RE = re.compile(r"^[A-Z](?:[\s.]*[A-Z]){0,2}\.?$")  # SYS-235: S, MF, A.B.
 REASON_CREDITED_SOURCE = "credited_source"
+REASON_INITIALS_ONLY = "initials_only"
 
 
 class Article(NamedTuple):
@@ -104,6 +106,11 @@ def is_excluded_article(article: Article, entity_types: Dict[int, str]) -> bool:
     return n_org >= ORG_LIST_MIN_ORGS and n_org >= ORG_LIST_MIN_SHARE * len(uniq)
 
 
+def is_initials_only(name: str) -> bool:
+    """True when a person name is only 1-3 uppercase initials such as 'S', 'MF' or 'A.B.' (SYS-235)."""
+    return bool(name and INITIALS_ONLY_RE.match(name.strip()))
+
+
 def norm_name(name: str) -> str:
     return " ".join(LEGAL_RE.sub(" ", re.sub(r"[^\w ]", " ", name.lower())).split())
 
@@ -132,11 +139,14 @@ def _contained(na: str, acrs_a: AbstractSet[str], nb: str, acrs_b: AbstractSet[s
 
 def select_rail(anchor_id: int, anchor_name: str, candidates: Iterable[RailCandidate],
                 limit: int = DEFAULT_RAIL_LIMIT,
-                credited_ids: Optional[AbstractSet[int]] = None) -> RailResult:
-    """Rank and deduplicate an anchor's co-mention rail (SYS-234: npmi_log + names2 + credited sources)."""
+                credited_ids: Optional[AbstractSet[int]] = None,
+                anchor_type: Optional[str] = None) -> RailResult:
+    """Rank and deduplicate an anchor's co-mention rail (SYS-234/SYS-235: npmi_log + names2 + credited + initials)."""
     credited = load_credited_source_ids() if credited_ids is None else credited_ids
     if anchor_id in credited:
         return RailResult([], reason=REASON_CREDITED_SOURCE)
+    if anchor_type == "PERSON" and is_initials_only(anchor_name):
+        return RailResult([], reason=REASON_INITIALS_ONLY)
     scored = sorted(((rail_score(c.npmi, c.n_articles), c) for c in candidates),
                     key=lambda t: (-t[0], t[1].entity_id))
     anchor_norm, anchor_acrs = norm_name(anchor_name), acronyms(anchor_name)
@@ -144,7 +154,8 @@ def select_rail(anchor_id: int, anchor_name: str, candidates: Iterable[RailCandi
     seen_acr = set(anchor_acrs)
     out: List[RailEntry] = []
     for score, c in scored:
-        if c.entity_id in credited or VENUE_RE.match(c.name):
+        if (c.entity_id in credited or VENUE_RE.match(c.name)
+                or (c.entity_type == "PERSON" and is_initials_only(c.name))):
             continue
         nb, c_acrs = norm_name(c.name), acronyms(c.name)
         ab = c_acrs | {norm_name(a) for a in c.aliases} - {""}
@@ -180,22 +191,28 @@ def _fetch_rail_candidates(session, entity_id: int, fetch_limit: Optional[int]) 
 
 def read_rail(session, entity_id: int, limit: int = DEFAULT_RAIL_LIMIT,
               anchor_name: Optional[str] = None,
-              credited_ids: Optional[AbstractSet[int]] = None) -> RailResult:
+              credited_ids: Optional[AbstractSet[int]] = None,
+              anchor_type: Optional[str] = None) -> RailResult:
     """Read an anchor's rail v2 from Postgres (`entity_comentions` + `entities` + `entity_aliases`)."""
     credited = load_credited_source_ids() if credited_ids is None else credited_ids
     if entity_id in credited:
         return RailResult([], reason=REASON_CREDITED_SOURCE)
-    if anchor_name is None:
-        row = session.execute(text("SELECT name FROM entities WHERE entity_id = :id"), {"id": entity_id}).fetchone()
+    if anchor_name is None or anchor_type is None:
+        row = session.execute(text("SELECT name, entity_type FROM entities WHERE entity_id = :id"),
+                              {"id": entity_id}).fetchone()
         if row is None:
             return RailResult([], reason=None)
-        anchor_name = row[0]
+        anchor_name, anchor_type = row[0], row[1]
+    if anchor_type == "PERSON" and is_initials_only(anchor_name):
+        return RailResult([], reason=REASON_INITIALS_ONLY)
     fetch_limit = max(limit * 10, RAIL_CANDIDATE_FETCH)
     candidates = _fetch_rail_candidates(session, entity_id, fetch_limit)
-    result = select_rail(entity_id, anchor_name, candidates, limit=limit, credited_ids=credited)
+    result = select_rail(entity_id, anchor_name, candidates, limit=limit, credited_ids=credited,
+                         anchor_type=anchor_type)
     if len(result.entries) < limit and len(candidates) == fetch_limit:
         candidates = _fetch_rail_candidates(session, entity_id, None)
-        result = select_rail(entity_id, anchor_name, candidates, limit=limit, credited_ids=credited)
+        result = select_rail(entity_id, anchor_name, candidates, limit=limit, credited_ids=credited,
+                             anchor_type=anchor_type)
     return result
 
 

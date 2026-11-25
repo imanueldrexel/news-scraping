@@ -130,7 +130,8 @@ def _rail(store, entity: EntityRow, since: date) -> tuple:
             return "same_story", [], _same_story(store, entity.entity_id, since)
         pairs = result.entries
     else:
-        if entity.entity_id in comentions.load_credited_source_ids():
+        if (entity.entity_id in comentions.load_credited_source_ids()
+                or (entity.entity_type == "PERSON" and comentions.is_initials_only(entity.name))):
             return "same_story", [], _same_story(store, entity.entity_id, since)
         pairs = store.comention_pairs(entity.entity_id, RAIL_SIZE)
     shared = store.shared_articles(entity.entity_id, [p.entity_id for p in pairs], since) if pairs else {}
@@ -230,7 +231,8 @@ class EntityStore:
 
     def comention_rail(self, entity: EntityRow, limit: int) -> comentions.RailResult:
         with self.client.get_session() as session:
-            return comentions.read_rail(session, entity.entity_id, limit=limit, anchor_name=entity.name)
+            return comentions.read_rail(session, entity.entity_id, limit=limit, anchor_name=entity.name,
+                                        anchor_type=entity.entity_type)
 
     def comention_pairs(self, entity_id: int, limit: int) -> List[PairRow]:
         with self.client.get_session() as session:

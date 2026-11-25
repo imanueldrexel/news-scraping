@@ -16,6 +16,7 @@ from newscrawler.core.constants import (
     KNOWLEDGE_MAX_PER_RUN,
     KNOWLEDGE_WORKERS,
 )
+from newscrawler.core.comentions import is_initials_only
 from newscrawler.core.entity_normalizer import EntityNormalizer
 from newscrawler.core.entity_resolution import normalise_org, resolve
 from newscrawler.core.extraction_provider import (
@@ -49,7 +50,8 @@ class ExtractionResult(int):
 
     def __new__(cls, processed: int = 0, attempted: int = 0, transient_failures: int = 0,
                 first_transient_error: Optional[str] = None, input_tokens: int = 0,
-                output_tokens: int = 0, cost_usd: float = 0.0, stopped: Optional[str] = None):
+                output_tokens: int = 0, cost_usd: float = 0.0, stopped: Optional[str] = None,
+                initials_skipped: int = 0):
         obj = super().__new__(cls, processed)
         obj.processed = int(processed)
         obj.attempted = attempted
@@ -59,6 +61,7 @@ class ExtractionResult(int):
         obj.output_tokens = output_tokens
         obj.cost_usd = cost_usd
         obj.stopped = stopped
+        obj.initials_skipped = initials_skipped
         return obj
 
     @property
@@ -70,6 +73,8 @@ class ExtractionResult(int):
         if not self.attempted and not self.stopped:
             return None
         parts = [f"{self.processed}/{self.attempted} extracted"]
+        if self.initials_skipped:
+            parts.append(f"{self.initials_skipped} initials-only skipped")
         if self.input_tokens or self.output_tokens:
             parts.append(f"{self.input_tokens} in / {self.output_tokens} out tokens, ${self.cost_usd:.4f}")
         if self.stopped:
@@ -105,6 +110,7 @@ _PROMPT_TEMPLATE = (
     "organization or person (for example Kompas.com, Kontan, Detik, CNBC Indonesia, Antara, Tribunnews, "
     "Liputan6, Beritasatu, jpnn.com), including in a byline, a dateline or a 'Baca juga' line. List an "
     "outlet only when the story is about that outlet.\n"
+    "- Do not list a person named only by initials (for example 'S', 'MF', 'A.B.').\n"
     '- "event_type" must be exactly one of: ' + ", ".join(EVENT_TYPES) + '. Use "other" when none fits.\n\n'
     "Article:\n{article_text}"
 )
@@ -159,6 +165,7 @@ class _RunState:
     output_tokens: int = 0
     cost: float = 0.0
     stopped: Optional[str] = None
+    initials_skipped: int = 0
     seen: set = field(default_factory=set)
 
 
@@ -255,7 +262,8 @@ class KnowledgeExtractor:
             self._extract_batch(articles, run)
 
         result = ExtractionResult(run.processed, run.attempted, run.transient_failures, run.first_transient_error,
-                                  run.input_tokens, run.output_tokens, round(run.cost, 6), run.stopped)
+                                  run.input_tokens, run.output_tokens, round(run.cost, 6), run.stopped,
+                                  run.initials_skipped)
         logger.info(f"Knowledge extraction complete: {result.note() or 'nothing to do'}.")
         if result.all_calls_failed:
             logger.error(
@@ -353,10 +361,11 @@ class KnowledgeExtractor:
             # article stays knowledge_extracted=0 (which would double-count them via
             # upsert_entity's mention_count += 1 on the next attempt).
             with self.ds.atomic_extraction_session() as session:
-                self._process_extraction(extraction, article_meta, session)
+                skipped = self._process_extraction(extraction, article_meta, session)
                 self.ds.mark_article_extracted(article_id, session=session)
                 session.commit()
             run.processed += 1
+            run.initials_skipped += skipped
             logger.debug(f"Processed article {article_id}")
         except Exception as e:
             # A deterministic, content-specific failure (malformed entity shape, a DB constraint
@@ -376,14 +385,18 @@ class KnowledgeExtractor:
 
     # ── Extraction processing ────────────────────────────────────────────────
 
-    def _process_extraction(self, extraction: dict, article_meta: dict, session) -> None:
+    def _process_extraction(self, extraction: dict, article_meta: dict, session) -> int:
         event_type   = normalize_event_type(extraction.get("event_type"))
         article_text = article_meta["extracted_text"]
 
         names = [p.get("name", "").strip() for p in self._valid_dicts(extraction.get("persons"))]
         full_names = [n for n in names if len(self.normalizer.normalize(n).split()) > 1]
+        initials_skipped = 0
         for name in names:
             if not name:
+                continue
+            if is_initials_only(name):      # SYS-235: never create a global PERSON entity for initials
+                initials_skipped += 1
                 continue
             entity_id = self._resolve_person(name, full_names, session)
             self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
@@ -404,6 +417,7 @@ class KnowledgeExtractor:
                 session=session,
             )
             self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
+        return initials_skipped
 
     @staticmethod
     def _valid_dicts(items) -> list:
