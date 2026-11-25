@@ -1,3 +1,11 @@
+## 2026-11-25 (later): PM status check, lane A -- ship /entitas first (owner)
+- [x] Dev run: OPS-59, SYS-242, OPS-60, SYS-239 ready-for-qa (queue 5 with SYS-135). SYS-240 R1 done (minhash chosen, 84/100 pure); R2 killed for low memory (~470 judge answers cached); R3 not run.
+- [x] Owner: lane A. SYS-234 #507 and SYS-235 #508 released (`status: ready-for-dev`).
+- [ ] QA: OPS-59 #526, SYS-242 #524, OPS-60 #527, SYS-239 #519.
+- [ ] SDE: SYS-234 #507, then SYS-133 round 2 (#510, AC5 cold on the v2 rail), then SYS-235 #508. Stop at 6 ready-for-qa.
+- [ ] SDE (when memory allows): rerun SYS-240 R2 (resumes from the cache) and R3, then SYS-241.
+- [ ] Owner: cleanup of the 1,855 existing initials-only PERSON entities (separate decision); SYS-232/233 before the timeline build lane.
+
 ## 2026-11-25: PM status check, OPS-59 released (owner)
 - [x] QA 11-25: SYS-227, SYS-228, OPS-57, SYS-238, SYS-243 PASS (closed). SYS-135 HELD on AC4 (~2026-12-08). Queue: 1.
 - [x] Owner: OPS-59 #526 released (`status: ready-for-dev`), before SYS-240. SYS-232/233/235 kept unreleased.

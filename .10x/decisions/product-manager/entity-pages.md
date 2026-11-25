@@ -137,3 +137,12 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
   - AC5 must be measured on the v2 rail.
   - This is the order originally planned (SYS-234, then SYS-133).
 - PM principle: a performance bar is measured on the code that ships, so a perf blocker waits for a rewrite of its own hot path that is already planned.
+
+## 2026-11-25: PM status check -- lane A, ship /entitas first (owner)
+- **Decision (owner):** the page ships before the timeline research continues. The Linimasa research (SYS-240/241) measures a section of a page no one can open yet, and its build lane cannot be filed until SYS-133 #310 passes anyway.
+- **Released:** SYS-234 #507 (rail v2) and SYS-235 #508 (initials-only persons refused on write and kept off rails), both `status: ready-for-dev`.
+- **Order:** SYS-234, then SYS-133 round 2 (#510: AC5 cold p95 < 1 s, measured on the v2 rail), then SYS-235 (both touch the rail read).
+- **Success:** `/entitas` live with SYS-133 PASS (cold p95 < 1 s, FAISS not loaded) and SYS-234 AC5 (>= 120 of 122 held-out rails identical to the frozen method).
+- **Risk:** if v2 does not bring the cold p95 under 1 s, SYS-133 #510 becomes a performance ticket on the page's own reads (known after SYS-133 r2, not a research question).
+- **Residual (not in any ticket):** the 1,855 existing initials-only PERSON entities (S, A, MF, ...) keep their own pages; SYS-235 stops new ones and hides them from rails only. Their cleanup is a separate owner decision (SYS-235 Out of scope).
+- **Not changed:** SYS-232 #505 and SYS-233 #506 stay unreleased (needed before the timeline build lane). SYS-240 R2/R3 resume when the machine has memory (R2 was killed for low memory on 11-25, ~470 judge answers cached), then SYS-241.

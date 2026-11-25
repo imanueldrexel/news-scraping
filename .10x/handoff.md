@@ -1,6 +1,14 @@
 # Current Handoff
 
-## From: PM (2026-11-25, OPS-59 released) -> To: SDE; QA when handed off
+## From: PM (2026-11-25 later, lane A: ship /entitas first) -> To: SDE; QA for the 4 handed-off tickets
+**Read first:** the 2026-11-25 section of `.10x/decisions/product-manager/entity-pages.md`.
+- **Released by the owner:** SYS-234 #507 (co-mention rail v2) and SYS-235 #508 (initials-only persons).
+- **SDE order:** SYS-234 -> SYS-133 round 2 (#510; AC5 stays cold, measured on the v2 rail) -> SYS-235. Cap 6 ready-for-qa (5 now).
+- **QA:** OPS-59 #526, SYS-242 #524, OPS-60 #527, SYS-239 #519 (all round 1).
+- **Parked, not dropped:** SYS-240 #520. R1 is done (EXPERIMENTS.md 2026-11-25, uncommitted with the R1-R3 scripts). R2 was killed for low memory; rerun `scripts/experiments/timeline_r2_encoders.py` (resumes from `reports/judge_panel/event_pair_cache.jsonl`, loads two 2.2 GB encoders), then `timeline_r3_atom_cut.py`. SYS-241 after.
+- **Owner open:** the 1,855 existing initials-only entities keep their pages (SYS-235 Out of scope); SYS-232 #505 / SYS-233 #506 still unreleased.
+
+## (History) From: PM (2026-11-25, OPS-59 released) -> To: SDE; QA when handed off
 **Read first:** the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
 - **Released by the owner:** OPS-59 #526 (P2 bug, `core/judge_panel.py`): the OPS-55 recall term counts anchors labelled the failing label (`undecided` for `event_pair`), which no anchor carries. For `event_pair` it must count `different`. Land before SYS-240: its AC3 silver pairs need a calibrated `event_pair` judge.
 - **Also released:** OPS-60 #527 (P3): the R0 script must refuse to overwrite an existing `dev_entities.json` (exit 2, both sha256s) and write elsewhere only with `--out`. Land before SYS-240.
