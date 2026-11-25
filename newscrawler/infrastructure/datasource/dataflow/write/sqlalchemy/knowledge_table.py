@@ -84,6 +84,8 @@ Index("idx_mentions_entity_id",  EntityMentionsTable.entity_id)
 Index("idx_mentions_posted_at",  EntityMentionsTable.posted_at)
 Index("idx_mentions_source",     EntityMentionsTable.source)
 Index("idx_mentions_event_type", EntityMentionsTable.event_type)
+Index("idx_mentions_entity_posted", EntityMentionsTable.entity_id, EntityMentionsTable.posted_at,
+      EntityMentionsTable.sitemap_id)
 
 
 class ApiUsageLogTable(Base):

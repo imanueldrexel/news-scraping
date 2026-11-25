@@ -219,7 +219,7 @@ class EntityStore:
 
     def recent_articles(self, entity_id: int, limit: int) -> List[ArticleRow]:
         rows = self._all(
-            # the latest mentions first, then the joins for those only (Prabowo has ~30k mentions)
+            # SYS-133 (#510): index-only scan backward on idx_mentions_entity_posted (entity_id, posted_at, sitemap_id)
             f"SELECT {_ARTICLE_COLUMNS}, m.posted_at, c.text_content AS l1_text FROM ("
             "  SELECT sitemap_id, posted_at FROM entity_mentions WHERE entity_id = :id "
             "  ORDER BY posted_at DESC, sitemap_id DESC LIMIT :limit) m "
@@ -241,15 +241,22 @@ class EntityStore:
 
     def shared_articles(self, entity_id: int, others: Sequence[int], since: date,
                         per_pair: int = RAIL_LINKS) -> Dict[int, List[ArticleRow]]:
+        if not others:
+            return {}
         rows = self._all(
-            # the pairs' shared articles, at most `per_pair` newest each, before the article joins
-            f"SELECT x.other, {_ARTICLE_COLUMNS}, x.posted_at FROM ("
-            "  SELECT o.entity_id AS other, m.sitemap_id, m.posted_at, row_number() OVER ("
-            "    PARTITION BY o.entity_id ORDER BY m.posted_at DESC, m.sitemap_id DESC) AS k "
-            "  FROM entity_mentions o JOIN entity_mentions m ON m.sitemap_id = o.sitemap_id AND m.entity_id = :id "
-            "  WHERE o.entity_id = ANY(:others) AND o.posted_at >= :since AND m.posted_at >= :since) x "
-            "JOIN articles a ON a.sitemap_id = x.sitemap_id JOIN sitemaps s ON s.sitemap_id = x.sitemap_id "
-            "WHERE x.k <= :per_pair ORDER BY x.posted_at DESC, s.sitemap_id DESC",
+            # SYS-133 (#510): per-pair LATERAL index-only scan on idx_mentions_entity_posted + (entity_id, sitemap_id)
+            f"SELECT x.other, {_ARTICLE_COLUMNS}, x.posted_at "
+            "FROM unnest(CAST(:others AS bigint[])) AS t(other) "
+            "CROSS JOIN LATERAL ("
+            "  SELECT t.other, o.sitemap_id, o.posted_at FROM entity_mentions o "
+            "  WHERE o.entity_id = t.other AND o.posted_at >= :since AND EXISTS ("
+            "    SELECT 1 FROM entity_mentions m "
+            "    WHERE m.entity_id = :id AND m.sitemap_id = o.sitemap_id)"
+            "  ORDER BY o.posted_at DESC, o.sitemap_id DESC LIMIT :per_pair"
+            ") x "
+            "JOIN articles a ON a.sitemap_id = x.sitemap_id "
+            "JOIN sitemaps s ON s.sitemap_id = x.sitemap_id "
+            "ORDER BY x.posted_at DESC, s.sitemap_id DESC",
             id=entity_id, others=list(others), since=since, per_pair=per_pair)
         out: Dict[int, List[ArticleRow]] = {}
         for r in rows:

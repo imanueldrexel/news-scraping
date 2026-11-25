@@ -172,12 +172,17 @@ def select_rail(anchor_id: int, anchor_name: str, candidates: Iterable[RailCandi
 def _fetch_rail_candidates(session, entity_id: int, fetch_limit: Optional[int]) -> List[RailCandidate]:
     limit_sql = " LIMIT :lim" if fetch_limit is not None else ""
     params = {"id": entity_id} if fetch_limit is None else {"id": entity_id, "lim": fetch_limit}
+    # SYS-133 (#510): rank and limit before joining entities so a hub avoids a full entities hash join + temp spill.
     rows = session.execute(text(
         "SELECT e.entity_id, e.name, e.entity_type, p.n_articles, p.npmi FROM ("
-        "  SELECT entity_b AS other, n_articles, npmi FROM entity_comentions WHERE entity_a = :id"
-        "  UNION ALL SELECT entity_a, n_articles, npmi FROM entity_comentions WHERE entity_b = :id) p "
+        "  SELECT other, n_articles, npmi FROM ("
+        "    SELECT entity_b AS other, n_articles, npmi FROM entity_comentions WHERE entity_a = :id"
+        "    UNION ALL SELECT entity_a AS other, n_articles, npmi FROM entity_comentions WHERE entity_b = :id"
+        "  ) raw"
+        f"  ORDER BY raw.npmi * ln(1 + raw.n_articles) DESC, raw.other{limit_sql}"
+        ") p "
         "JOIN entities e ON e.entity_id = p.other "
-        f"ORDER BY p.npmi * ln(1 + p.n_articles) DESC, e.entity_id{limit_sql}"), params).fetchall()
+        "ORDER BY p.npmi * ln(1 + p.n_articles) DESC, e.entity_id"), params).fetchall()
     if not rows:
         return []
     aliases: Dict[int, List[str]] = {}
