@@ -15,6 +15,11 @@ from typing import Optional
 from newscrawler.core import newsletter_copy as nc
 
 # ── Page, hero, search ──────────────────────────────────────────────────────
+BRAND = "NewsAggregator"
+NAV_LABEL = "Navigasi utama"
+THEME_TOGGLE = "Ganti tema terang atau gelap"
+THEME_LIGHT = "Terang"
+THEME_DARK = "Gelap"
 PAGE_TITLE = "Tanya Berita · NewsAggregator"
 TITLE = "Tanya Berita"
 HERO_HEADING = "Tanyakan apa saja tentang berita Indonesia hari ini."
@@ -30,6 +35,9 @@ EXAMPLES = (
     "Bagaimana kinerja IHSG pekan ini?",
     "Apa kata OJK soal kredit perbankan?",
 )
+TRENDING_HEADING = "Ramai dibahas pekan ini"
+TRENDING_BROWSE = "Jelajahi semua entitas →"
+TRENDING_EMPTY = "Belum ada data tokoh atau lembaga untuk ditampilkan."
 QUESTION_TOO_LONG = "Pertanyaan terlalu panjang; maksimal {n} karakter."
 QUESTION_EMPTY = "Tulis pertanyaan Anda dulu."
 
@@ -58,6 +66,9 @@ DISCLOSURE = "Disusun AI dari artikel sumber dan bisa keliru. Cek sumbernya untu
 SOURCES_HEADER = "Berdasarkan {n} artikel"
 READ_AT = nc.READ_AT                              # "Baca di {outlet} →", as in the newsletter
 CITE_LABEL = "Sumber {n}"
+CARD_ENTITIES_LABEL = "Entitas terkait"
+COPY_ANSWER = "Salin jawaban"
+COPIED_ANSWER = "Tersalin"
 FOLLOWUP_LABEL = "Tanya lanjutan tentang topik ini…"
 NEW_QUESTION = "Pertanyaan baru"
 
@@ -106,6 +117,9 @@ ENTITY_SECTOR = "Sektor"
 ENTITY_SECTOR_NONE = "Belum tercatat"
 ENTITY_NOT_FOUND = "Halaman ini tidak ditemukan."
 ENTITY_BACK = "Cari tokoh atau lembaga lain"
+ENTITY_POPULAR_HEADING = "Tokoh dan lembaga yang ramai dibahas"
+ENTITY_ASK_ABOUT = "Tanyakan tentang {name}"
+ENTITY_ASK_QUESTION = "Apa perkembangan terbaru tentang {name}?"
 # IDX-IC sector letters as listed_companies stores them (newscrawler/core/reference/idx_listed_sectors.csv).
 SECTOR_NAMES = {
     "A": "Energi", "B": "Barang Baku", "C": "Perindustrian", "D": "Barang Konsumen Primer",

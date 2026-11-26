@@ -22,6 +22,7 @@ from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlencode
 
 from fastapi import FastAPI, Form, Request
 from fastapi.encoders import jsonable_encoder
@@ -219,7 +220,7 @@ class QueryRequest(BaseModel):
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 @app.get("/", response_class=HTMLResponse)
-async def index(request: Request):
+async def index(request: Request, q: str = ""):
     stats = await run_in_threadpool(lambda: _get_site_stats().get())
     today = date.today()
     return templates.TemplateResponse(request, "index.html", {
@@ -227,25 +228,39 @@ async def index(request: Request):
         "hero_line": web_copy.hero_line(stats.articles, stats.portals, stats.updated_wib, today),
         "topics": [(t, web_copy.topic_name(t)) for t in web_filters.TOPIC_CHOICES],
         "portals": stats.portal_options,
+        "trending": getattr(stats, "trending_entities", ()),
+        "prefill_q": q.strip()[:RAG_QUESTION_MAX_CHARS],
+        "active_nav": "home",
     })
 
 
 @app.get("/entitas", response_class=HTMLResponse)
 async def entitas_search(request: Request, q: str = ""):
-    """SYS-133: persons and organisations by name or alias, most-mentioned first."""
-    results = await run_in_threadpool(lambda: entity_pages.search(_get_entity_store(), q))
-    return templates.TemplateResponse(request, "entitas_cari.html", {"q": q.strip(), "results": results,
-                                                                       "notice": None})
+    """SYS-133 / SYS-244: persons and organisations by name or alias; default popular directory and htmx live search."""
+    query = q.strip()
+    if query:
+        results = await run_in_threadpool(lambda: entity_pages.search(_get_entity_store(), query))
+        popular = []
+    else:
+        results = []
+        popular = await run_in_threadpool(lambda: entity_pages.trending(_get_entity_store(), date.today()))
+    ctx = {"q": query, "results": results, "popular": popular, "notice": None, "active_nav": "entitas"}
+    if request.headers.get("HX-Request"):
+        return templates.TemplateResponse(request, "_entitas_results.html", ctx)
+    return templates.TemplateResponse(request, "entitas_cari.html", ctx)
 
 
 @app.get("/entitas/{entity_id}", response_class=HTMLResponse)
 async def entitas_page(request: Request, entity_id: int):
-    """SYS-133 (ADR-034): one person's or organisation's page across every portal; 404 for a location."""
+    """SYS-133 (ADR-034) / SYS-244: one person's or organisation's page across every portal; 404 for a location."""
     view = await run_in_threadpool(lambda: entity_pages.page(_get_entity_store(), entity_id, date.today()))
     if view is None:
         return templates.TemplateResponse(request, "entitas_cari.html", {
-            "q": "", "results": [], "notice": web_copy.ENTITY_NOT_FOUND}, status_code=404)
-    return templates.TemplateResponse(request, "entitas.html", {"page": view})
+            "q": "", "results": [], "popular": [], "notice": web_copy.ENTITY_NOT_FOUND,
+            "active_nav": "entitas"}, status_code=404)
+    ask_href = "/?" + urlencode({"q": web_copy.ENTITY_ASK_QUESTION.format(name=view.entity.name)})
+    return templates.TemplateResponse(request, "entitas.html", {
+        "page": view, "ask_href": ask_href, "active_nav": "entitas"})
 
 
 @app.post("/api/query/form", response_class=HTMLResponse)

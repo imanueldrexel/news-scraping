@@ -134,6 +134,7 @@ def card(n: int, hit: dict) -> dict:
         "topic": hit.get("topic"),
         "topic_name": copy.topic_name(hit.get("topic")),
         "snippet": snippet(hit),
+        "entities": list(hit.get("entities") or ())[:4],
     }
 
 
@@ -185,6 +186,7 @@ class QueryProcessor:
         start = time.monotonic()
         ranked, counts = self.candidates(question, filters, today, history)
         relevant = [h for h in ranked if passes_floor(h)][:RAG_TOP_K]
+        self._attach_entities(relevant)
         for n, hit in enumerate(relevant, 1):
             hit["n"] = n
         logger.info(f"rag retrieve ms={int((time.monotonic() - start) * 1000)} semantic={counts['semantic']} "
@@ -498,6 +500,21 @@ class QueryProcessor:
                      l1_text=row.l1_text or "")
             out.append(h)
         return out
+
+    def _attach_entities(self, hits: List[dict]) -> None:
+        """SYS-244: attach up to 4 eligible person/org links to each kept source card."""
+        ids = [h["sitemap_id"] for h in hits if h.get("sitemap_id") is not None and "entities" not in h]
+        if not ids:
+            return
+        try:
+            from newscrawler.web import entity_pages
+            by_sid = entity_pages.article_entities(entity_pages.EntityStore(self.client), ids)
+        except Exception as e:  # noqa: BLE001 -- cards still render without entity chips
+            logger.warning(f"Source card entities unavailable: {type(e).__name__}: {e}")
+            return
+        for h in hits:
+            if "entities" not in h:
+                h["entities"] = by_sid.get(h.get("sitemap_id"), [])
 
     @staticmethod
     def _apply_filters(hits: List[dict], filters: Filters, today: date) -> List[dict]:

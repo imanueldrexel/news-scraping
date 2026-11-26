@@ -1,0 +1,34 @@
+{#- SYS-244: htmx live search results and default popular entity directory fragment for /entitas. -#}
+{% if q %}
+<section class="entity-results" aria-labelledby="results-heading">
+  <h2 id="results-heading">{{ copy.ENTITY_RESULTS.format(q=q) }}</h2>
+  {% if results %}
+  <ol class="entity-list">
+    {% for r in results %}
+    <li>
+      <a class="entity-row-link" href="/entitas/{{ r.entity_id }}">
+        <span class="entity-row-name">{{ r.name }}</span>
+        <span class="entity-meta">{{ copy.ENTITY_KINDS[r.entity_type] }} · {{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty" role="status">{{ copy.ENTITY_NO_RESULTS.format(q=q) }}</p>
+  {% endif %}
+</section>
+{% elif popular %}
+<section class="entity-results" aria-labelledby="popular-heading">
+  <h2 id="popular-heading">{{ copy.ENTITY_POPULAR_HEADING }}</h2>
+  <ol class="entity-directory">
+    {% for r in popular %}
+    <li>
+      <a class="entity-dir-card" href="/entitas/{{ r.entity_id }}">
+        <span class="entity-dir-name">{{ r.name }}</span>
+        <span class="entity-meta">{{ copy.ENTITY_KINDS[r.entity_type] }} · {{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}

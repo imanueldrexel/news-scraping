@@ -10,8 +10,14 @@
       {% if result %}
       {% include "_answer.html" %}
       {% else %}
-      <div hx-post="/api/answer/{{ turn_id }}" hx-trigger="load" hx-target="#answer-{{ turn_id }}" hx-swap="innerHTML">
+      <div class="answer-pending" aria-busy="true" hx-post="/api/answer/{{ turn_id }}" hx-trigger="load" hx-target="#answer-{{ turn_id }}" hx-swap="innerHTML">
         <p class="pending" role="status">{{ copy.LOADING_ANSWER.format(n=cards | length) }}</p>
+        <div class="skeleton" aria-hidden="true">
+          <span class="skeleton-line skeleton-line-lg"></span>
+          <span class="skeleton-line"></span>
+          <span class="skeleton-line skeleton-line-md"></span>
+          <span class="skeleton-line skeleton-line-sm"></span>
+        </div>
       </div>
       {% endif %}
     </div>
@@ -21,14 +27,23 @@
         {% for c in cards %}
         <li class="card" id="src-{{ turn_id }}-{{ c.n }}">
           <span class="card-n">[{{ c.n }}]</span>
-          <div class="card-meta">
-            <span class="outlet">{{ c.outlet }}</span>
-            {% if c.date %}<span>{{ c.date }}</span>{% endif %}
-            {% if c.topic_name %}<span class="topic">{{ c.topic_name }}</span>{% endif %}
+          <div class="card-content">
+            <div class="card-meta">
+              <span class="outlet">{{ c.outlet }}</span>
+              {% if c.date %}<span>{{ c.date }}</span>{% endif %}
+              {% if c.topic_name %}<span class="topic">{{ c.topic_name }}</span>{% endif %}
+            </div>
+            <p class="card-title">{{ c.title }}</p>
+            {% if c.snippet %}<p class="card-snippet">{{ c.snippet }}</p>{% endif %}
+            {% if c.entities %}
+            <ul class="card-entities" aria-label="{{ copy.CARD_ENTITIES_LABEL }}">
+              {% for ent in c.entities %}
+              <li><a class="entity-chip" href="/entitas/{{ ent.entity_id }}">{{ ent.name }}</a></li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+            {% if c.link %}<a class="card-link" href="{{ c.link }}" target="_blank" rel="noopener noreferrer">{{ copy.READ_AT.format(outlet=c.outlet) }}</a>{% endif %}
           </div>
-          <p class="card-title">{{ c.title }}</p>
-          {% if c.snippet %}<p class="card-snippet">{{ c.snippet }}</p>{% endif %}
-          {% if c.link %}<a class="card-link" href="{{ c.link }}" target="_blank" rel="noopener noreferrer">{{ copy.READ_AT.format(outlet=c.outlet) }}</a>{% endif %}
         </li>
         {% endfor %}
       </ol>
@@ -54,11 +69,12 @@
   <input type="hidden" name="session_id" value="{{ session_id }}">
   <div class="search-row">
     <input type="text" id="followup-input" name="query" maxlength="{{ max_chars }}" required autocomplete="off">
-    <button type="submit" class="btn" id="followup-button">{{ copy.ASK }}</button>
+    <button type="submit" class="btn btn-primary" id="followup-button">{{ copy.ASK }}</button>
   </div>
 </form>
 {% endif %}
-<ul class="active-filters" id="active-filters" hx-swap-oob="true" aria-label="{{ copy.ACTIVE_FILTERS_LABEL }}">
+<ul class="active-filters" id="active-filters" hx-swap-oob="true" aria-label="{{ copy.ACTIVE_FILTERS_LABEL }}"
+    data-remove-template="{{ copy.REMOVE_FILTER }}">
   {%- for field, label in filters.chips() %}
   <li><button type="button" data-remove-filter="{{ field }}" aria-label="{{ copy.REMOVE_FILTER.format(label=label) }}">{{ label }} <span aria-hidden="true">×</span></button></li>
   {%- endfor %}

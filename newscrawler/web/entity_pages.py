@@ -22,6 +22,9 @@ from newscrawler.web.query_processor import safe_link
 PAGE_TYPES = ("PERSON", "ORGANIZATION")     # a location has no page (ADR-034 §1)
 RAIL_MODES = ("comention", "same_story")
 SEARCH_LIMIT = 50
+TRENDING_DAYS = 7
+TRENDING_LIMIT = 10
+CARD_ENTITY_LIMIT = 4
 WEEKS = 26
 HEADLINES = 20
 HEADLINE_SCAN = 300     # the latest articles of the entity searched for its name in the title or L1 chunk
@@ -78,6 +81,53 @@ def search(store, q: str) -> List[EntityRow]:
         return []
     rows = [r for r in store.search(q.strip()) if r.entity_type in PAGE_TYPES]
     return sorted(rows, key=lambda r: (-r.mention_count, r.name))[:SEARCH_LIMIT]
+
+
+def _eligible(row: EntityRow, credited) -> bool:
+    """SYS-244: canonical person/org eligible for discovery strips and source-card chips."""
+    return (row.entity_type in PAGE_TYPES
+            and row.entity_id not in credited
+            and not (row.entity_type == "PERSON" and comentions.is_initials_only(row.name)))
+
+
+def trending(store, today: date, days: int = TRENDING_DAYS, limit: int = TRENDING_LIMIT) -> List[EntityRow]:
+    """SYS-244: top eligible persons/organisations over the last `days` days, falling back to all-time mentions."""
+    credited = comentions.load_credited_source_ids()
+    fetch = max(limit * 4, 20)
+    rows: List[EntityRow] = []
+    if hasattr(store, "recent_top_entities"):
+        rows = [r for r in store.recent_top_entities(today - timedelta(days=days), fetch) if _eligible(r, credited)]
+    if not rows and hasattr(store, "top_entities"):
+        rows = [r for r in store.top_entities(fetch) if _eligible(r, credited)]
+    seen = set()
+    unique: List[EntityRow] = []
+    for r in sorted(rows, key=lambda item: (-item.mention_count, item.name)):
+        if r.entity_id not in seen:
+            seen.add(r.entity_id)
+            unique.append(r)
+    return unique[:limit]
+
+
+def article_entities(store, sitemap_ids: Sequence[int],
+                     limit_per_article: int = CARD_ENTITY_LIMIT) -> Dict[int, List[dict]]:
+    """SYS-244: eligible person/organisation chips per article, capped at `limit_per_article`."""
+    if not sitemap_ids or not hasattr(store, "entities_for_articles"):
+        return {}
+    credited = comentions.load_credited_source_ids()
+    raw = store.entities_for_articles(list(sitemap_ids))
+    out: Dict[int, List[dict]] = {}
+    for sid, rows in raw.items():
+        seen = set()
+        picked = []
+        for r in sorted((r for r in rows if _eligible(r, credited)), key=lambda item: (-item.mention_count, item.name)):
+            if r.entity_id not in seen:
+                seen.add(r.entity_id)
+                picked.append({"entity_id": r.entity_id, "name": r.name, "entity_type": r.entity_type})
+            if len(picked) >= limit_per_article:
+                break
+        if picked:
+            out[sid] = picked
+    return out
 
 
 def page(store, entity_id: int, today: date) -> Optional[Page]:
@@ -201,6 +251,41 @@ class EntityStore:
             "ORDER BY mention_count DESC, name LIMIT :limit",
             types=list(PAGE_TYPES), like=like, limit=SEARCH_LIMIT)
         return [EntityRow(*r) for r in rows]
+
+    def recent_top_entities(self, since: date, limit: int) -> List[EntityRow]:
+        """SYS-244: most-mentioned persons/organisations since `since`, using idx_mentions_posted_at."""
+        rows = self._all(
+            "SELECT e.entity_id, e.name, e.entity_type, COUNT(DISTINCT m.sitemap_id)::int AS mention_count, e.ticker "
+            "FROM entity_mentions m JOIN entities e ON e.entity_id = m.entity_id "
+            "WHERE m.posted_at >= :since AND e.entity_type = ANY(:types) "
+            "GROUP BY e.entity_id, e.name, e.entity_type, e.ticker "
+            "ORDER BY mention_count DESC, e.name LIMIT :limit",
+            since=since, types=list(PAGE_TYPES), limit=limit)
+        return [EntityRow(*r) for r in rows]
+
+    def top_entities(self, limit: int) -> List[EntityRow]:
+        """SYS-244: fallback popular entities by all-time mention_count."""
+        rows = self._all(
+            "SELECT entity_id, name, entity_type, mention_count, ticker FROM entities "
+            "WHERE entity_type = ANY(:types) AND mention_count > 0 "
+            "ORDER BY mention_count DESC, name LIMIT :limit",
+            types=list(PAGE_TYPES), limit=limit)
+        return [EntityRow(*r) for r in rows]
+
+    def entities_for_articles(self, sitemap_ids: Sequence[int]) -> Dict[int, List[EntityRow]]:
+        """SYS-244: entities mentioned in `sitemap_ids`, using idx_mentions_sitemap_id."""
+        if not sitemap_ids:
+            return {}
+        rows = self._all(
+            "SELECT m.sitemap_id, e.entity_id, e.name, e.entity_type, e.mention_count, e.ticker "
+            "FROM entity_mentions m JOIN entities e ON e.entity_id = m.entity_id "
+            "WHERE m.sitemap_id = ANY(:ids) AND e.entity_type = ANY(:types) "
+            "ORDER BY e.mention_count DESC, e.name",
+            ids=list(sitemap_ids), types=list(PAGE_TYPES))
+        out: Dict[int, List[EntityRow]] = {}
+        for r in rows:
+            out.setdefault(r.sitemap_id, []).append(EntityRow(r.entity_id, r.name, r.entity_type, r.mention_count, r.ticker))
+        return out
 
     def entity(self, entity_id: int) -> Optional[EntityRow]:
         rows = self._all("SELECT entity_id, name, entity_type, mention_count, ticker FROM entities "
