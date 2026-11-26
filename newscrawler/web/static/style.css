@@ -527,7 +527,6 @@ a { color: var(--link); }
 }
 @media (min-width: 960px) {
   .turn-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.25rem; }
-  .sources { position: sticky; top: 12rem; max-height: calc(100vh - 13rem); overflow-y: auto; padding-right: .25rem; }
 }
 
 .answer { min-width: 0; }
