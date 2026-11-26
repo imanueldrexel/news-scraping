@@ -61,6 +61,8 @@
 | `RAG_MIN_KEYWORD_COVERAGE` | `0.6` | SYS-103 (#273, ADR-006): a keyword hit below `RAG_MIN_SEMANTIC_SCORE` is still a source when it covers this share of the question's IDF-weighted words (0..1). Every candidate is scored on both signals (ADR-007); the log's `keyword_only=` counts the sources only the keyword half found. The words' document frequencies come from `pg_stats` (common words) and exact counts (rare words), cached per process for 24 h |
 | `RAG_QUESTION_MAX_CHARS` | `500` | Longest question the page accepts |
 | `RAG_WARM_AT_STARTUP` | `1` | SYS-102: load MiniLM and both FAISS indexes when the web app starts (a background thread; the log says `RAG warm-up done in Ns`). `0` = load on the first question |
+| `WEB_DB_WAIT_TIMEOUT_S` | `120` | OPS-61: seconds `scripts/run_web_server.py` waits for Postgres (`SELECT 1`) on cold boot before logging an error and exiting `1` |
+| `WEB_LOG_DIR` | `logs/` | OPS-61: directory where `scripts/run_web_server.py` writes rotating logs (`web_server.log`, 5 MB × 5 backups) |
 | `SITEMAP_RECRAWL_COOLDOWN_DAYS` | `7` | Days before a sitemap with no `articles` row is offered to the article crawl again |
 | `SITEMAP_MAX_FETCH_FAILURES` | `3` | SYS-09: runs that produced no article for a sitemap before `load_all_sitemaps` stops offering it; undo with `scripts/reset_fetch_failures.py` |
 | `SITEMAP_SOURCE_FAILURE_RATIO` | `1.0` | OPS-15: the fraction of a run's attempted sitemaps that must fail before the run is considered source-wide (`1.0` = only when every one failed). Both this **and** `SITEMAP_SOURCE_FAILURE_MIN` must be met |
@@ -170,6 +172,48 @@ uvicorn newscrawler.web.app:app --port 8000
 
 The UI loads NEWS_L1/NEWS_L2 at start-up (`RAG_WARM_AT_STARTUP`). The crawler (another process) saves them after every source. Before a query, at most every `FAISS_RELOAD_CHECK_S` seconds (default 30), the UI compares the files' generation with the one it loaded and reloads a level that changed, so no restart is needed after a crawl (DBT-16, #51). `/api/health` shows both sides: `faiss_docs` is on disk, and `faiss_in_memory` (`loaded_at`, `docs`) is what this process searches. They differ only until the next query after a save.
 
+#### Auto-start & Remote Access over Tailscale (OPS-61)
+
+`scripts/run_web_server.py` is the unattended launcher for the web UI:
+- Polls Postgres (`SELECT 1` on `POSTGRES_DB_HOST`:`POSTGRES_DB_PORT`) up to `WEB_DB_WAIT_TIMEOUT_S` (default `120` s) so cold boots do not race Docker Desktop; if Postgres stays unreachable past the timeout, it logs the error and exits `1` without launching `uvicorn`.
+- Writes rotating logs (`5 MB`, `5` backups) to `<WEB_LOG_DIR>/web_server.log` (default `logs/web_server.log`), capturing launcher and `uvicorn` output.
+- Launches single-worker `uvicorn` (`newscrawler.web.app:app`) bound to `127.0.0.1:8000` with `RAG_WARM_AT_STARTUP=1` and returns `uvicorn`'s exit code.
+
+**Windows Task Scheduler (on-login auto-start):** register **"NewsAggregator Web Server"** to start at logon with `MultipleInstances=IgnoreNew` (so a re-login never spawns a second server), automatic restart on failure (`-RestartCount 3`, `-RestartInterval` 1 minute), battery flags (`-AllowStartIfOnBatteries`, `-DontStopIfGoingOnBatteries`), and no execution time limit:
+
+```powershell
+$repo = "<repo>"
+$action = New-ScheduledTaskAction `
+    -Execute "$repo\venv\Scripts\python.exe" `
+    -Argument "$repo\scripts\run_web_server.py" `
+    -WorkingDirectory $repo
+$trigger = New-ScheduledTaskTrigger -AtLogOn
+$settings = New-ScheduledTaskSettingsSet `
+    -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+    -MultipleInstances IgnoreNew `
+    -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) `
+    -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
+Register-ScheduledTask -TaskName "NewsAggregator Web Server" `
+    -Action $action -Trigger $trigger -Settings $settings
+```
+
+Inspect or stop it with:
+
+```powershell
+Get-ScheduledTask -TaskName "NewsAggregator Web Server" | Get-ScheduledTaskInfo
+Stop-ScheduledTask -TaskName "NewsAggregator Web Server"
+Disable-ScheduledTask -TaskName "NewsAggregator Web Server"
+```
+
+**Private remote access over Tailscale (`tailscale serve`):** keep `uvicorn` bound strictly to `127.0.0.1:8000` (never `0.0.0.0`) and publish it only to your private tailnet over HTTPS:
+
+```powershell
+tailscale serve --bg 8000
+tailscale serve status
+```
+
+`tailscale serve --bg 8000` persists across reboots and proxies `https://<machine>.<tailnet>.ts.net` to `http://127.0.0.1:8000` for devices signed into your tailnet (verify with `/api/health`). To disable remote proxying, run `tailscale serve reset`. Never expose this app publicly with `tailscale funnel`.
+
 ### Knowledge Base CLI query (Phase 2)
 ```bash
 python -m newscrawler.tools.kb_query --ticker BBCA --days 30
@@ -221,6 +265,7 @@ Last run 2026-09-25 on `newsaggregator_20260925T140752Z.dump`: `pg_restore` rc 0
 
 | Time (WIB) | Task | Command |
 |---|---|---|
+| At logon | Web UI server (OPS-61) | `scripts/run_web_server.py` — registered as **"NewsAggregator Web Server"**; waits for Postgres, logs to `logs/web_server.log`, runs single-worker uvicorn on `127.0.0.1:8000`; see "Auto-start & Remote Access over Tailscale (OPS-61)" |
 | 05:00 | Database backup (OPS-23) | `scripts/backup_db.py` — registered as **"NewsAggregator DB Backup"**, see "Database: container, backup, restore" |
 | 05:30 | Crawler health check (OPS-01) | `scripts/run_scheduled_health_check.py` — registered, see below |
 | every 15 min | DB liveness (OPS-36) | `scripts/db_liveness.py` — registered 2026-10-04 as **"NewsAggregator DB Liveness"**; see "DB liveness (OPS-36)" |
