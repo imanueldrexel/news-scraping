@@ -8,6 +8,7 @@ Writes nothing to production tables (`articles`, `entities`, `entity_mentions`);
 under `eval:glm-5.3-flash`, capped at `MAX_USD` ($1.00; $0.05 for `--limit <= 50` smoke draws).
 """
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -43,6 +44,20 @@ MAX_USD = 1.00
 SMOKE_MAX_USD = 0.05
 OUT_DIR = os.path.join(ROOT, "reports", "glm_extraction_eval")
 ENTITY_TYPES = ("PERSON", "ORGANIZATION", "LOCATION")
+SYS246_PROMPT_HASH = "0d7217b8"
+
+
+def prompt_hash() -> str:
+    """Short hash of production _PROMPT_TEMPLATE so prompt changes never overwrite SYS-246's cache."""
+    from newscrawler.core.knowledge_extractor import _PROMPT_TEMPLATE
+    return hashlib.sha256(_PROMPT_TEMPLATE.encode("utf-8")).hexdigest()[:8]
+
+
+def cache_path_for(target_date: str, ph: Optional[str] = None) -> str:
+    ph = ph or prompt_hash()
+    if ph == SYS246_PROMPT_HASH:
+        return os.path.join(OUT_DIR, f"{target_date}_cache.jsonl")
+    return os.path.join(OUT_DIR, f"{target_date}_{ph}_cache.jsonl")
 
 PRICE_IN_PER_M, PRICE_OUT_PER_M = JUDGE_PRICE_PER_M[MODEL]
 
@@ -698,14 +713,16 @@ def main(argv=None) -> int:
 
     provider = build_glm_provider()
     log_usage = None if args.no_log_usage else SQLAlchemyKnowledgeDataSource(db).increment_api_call_count
-    cache_path = os.path.join(OUT_DIR, f"{args.date}_cache.jsonl")
+    ph = prompt_hash()
+    cache_path = cache_path_for(args.date, ph)
     run_meta = run_eval(articles, provider, cache_path=cache_path, max_usd=cap,
                         log_usage=log_usage, workers=args.workers)
     report = score_run(articles, run_meta["records"], resolver)
     print_summary(args.date, args.limit, run_meta, report)
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    fname = f"{args.date}_smoke_{args.limit}_summary.json" if args.limit else f"{args.date}_summary.json"
+    prefix = args.date if ph == SYS246_PROMPT_HASH else f"{args.date}_{ph}"
+    fname = f"{prefix}_smoke_{args.limit}_summary.json" if args.limit else f"{prefix}_summary.json"
     out_path = os.path.join(OUT_DIR, fname)
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"date": args.date, "limit": args.limit, "model": MODEL, "reasoning_effort": REASONING_EFFORT,

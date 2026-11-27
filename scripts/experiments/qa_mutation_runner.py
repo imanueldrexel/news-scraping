@@ -640,7 +640,7 @@ M = [
  ('evt_not_normalised_in_mentions', 'newscrawler/core/knowledge_extractor.py',
   'event_type   = normalize_event_type(extraction.get("event_type"))', 'event_type   = extraction.get("event_type") or None'),
  ('outlet_rule_dropped', 'newscrawler/core/knowledge_extractor.py',
-  '"- Do not list the news outlet that published the article, or its reporters and editors, as an "', '"- List the news outlet that published the article, or its reporters and editors, as an "'),
+  '"- Do not list the news outlet that published the article, wire/news agencies, or its reporters and editors, "', '"- List the news outlet that published the article, wire/news agencies, or its reporters and editors, "'),
  ('cap_warning_wrong_reason', 'newscrawler/core/extraction_provider.py',
   '== "length":', '== "stop":'),
  ('cap_ignores_constant', 'newscrawler/core/extraction_provider.py',

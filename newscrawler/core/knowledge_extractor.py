@@ -103,14 +103,15 @@ _PROMPT_TEMPLATE = (
     '{{"persons": [{{"name": "string", "role": "string"}}],\n'
     ' "organizations": [{{"name": "string", "type": "string", "ticker": "string or null"}}],\n'
     ' "locations": [{{"name": "string", "type": "string"}}],\n'
-    ' "event_type": "string",\n'
-    ' "key_metrics": [{{"metric": "string", "value": "string"}}]}}\n'
+    ' "event_type": "string"}}\n'
     "Rules:\n"
-    "- Do not list the news outlet that published the article, or its reporters and editors, as an "
-    "organization or person (for example Kompas.com, Kontan, Detik, CNBC Indonesia, Antara, Tribunnews, "
-    "Liputan6, Beritasatu, jpnn.com), including in a byline, a dateline or a 'Baca juga' line. List an "
+    "- Do not list the news outlet that published the article, wire/news agencies, or its reporters and editors, "
+    "as an organization or person (for example Kompas.com, Kontan, Detik, detikcom, CNBC Indonesia, CNN Indonesia, "
+    "Antara, Tribunnews, Liputan6, Beritasatu, jpnn.com, Kumparan, IDN Times, Tempo, Reuters, AFP, AP, Bloomberg), "
+    "including in a byline, a dateline, a 'Baca juga' line, or a 'dilansir dari / mengutip' attribution. List an "
     "outlet only when the story is about that outlet.\n"
     "- Do not list a person named only by initials (for example 'S', 'MF', 'A.B.').\n"
+    "- Keep location names as written in the article (do not strip prefixes such as 'Stasiun' or 'Kabupaten' when present in the text).\n"
     '- "event_type" must be exactly one of: ' + ", ".join(EVENT_TYPES) + '. Use "other" when none fits.\n\n'
     "Article:\n{article_text}"
 )

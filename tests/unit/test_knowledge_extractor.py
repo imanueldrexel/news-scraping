@@ -382,8 +382,9 @@ class TestEventTypeAndOutletRules:
     def test_the_schema_keys_are_unchanged(self):
         from newscrawler.core.knowledge_extractor import build_prompt
         prompt = build_prompt("isi")
-        for key in ('"persons"', '"organizations"', '"locations"', '"event_type"', '"key_metrics"'):
+        for key in ('"persons"', '"organizations"', '"locations"', '"event_type"'):
             assert key in prompt
+        assert '"key_metrics"' not in prompt
 
     @pytest.mark.parametrize("given,stored", [
         ("policy_announcement", "policy_announcement"),
