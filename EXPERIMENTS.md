@@ -198,6 +198,22 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-27 — SYS-208 (#472): opening-aboutness reranker (NEWS_L1 + headline) vs alternatives on production
+- **Question / hypothesis:** Passing mentions in single L2 windows (`CNBC` IHSG intraday reports naming BI's rate decision in one line; `DETIK`/`PIKIRANRAKYA` Prabowo speeches naming Menkeu once) outrank articles *about* the subject. Does two-tier opening aboutness (`max(L1_sim, title_sim) >= 0.55` or `title_kw >= 0.60` over the top 20 floor-passing hits, after `_re_rank` and before `_names_first`) fix AC2/AC3 with zero regressions?
+- **Method:** Offline sweep over a 23-question production dump (`probe_rag_rank_breakdown.py` replay + `probe_recency_tuning.QUESTIONS` + `FOLLOWUPS` + `zxqvw blorfnik quuxplok`), followed by live before/after `venv\Scripts\python.exe scripts/experiments/probe_rag_rank_breakdown.py --replay --followups --detail 5 "Apa keputusan BI terbaru soal suku bunga?" "zxqvw blorfnik quuxplok"` (read-only, prod, $0).
+- **Result, offline sweep (14 `probe_recency_tuning.QUESTIONS`):**
+  - `L1-only >= 0.55 | tKw >= 0.60`: `Apa isi RUU Ketenagakerjaan` regresses `3->2` (narrative leads score `0.38-0.44` while headlines carry `0.56-0.63`).
+  - `title-only >= 0.55 | tKw >= 0.60`: BI `suku bunga terbaru` drops `1->0/3` (headlines say "BI Rate" while L1 spells out "Bank Indonesia ... suku bunga" and scores `0.66-0.71`).
+  - `L2[1]` / `mean(L2[:2])` at `0.55-0.70`: BI `suku bunga terbaru` stays `1/3` (CNBC IHSG has a 2-window overlapping BI-rate bullet, `l2[1]=0.644`) and causes `2-3` regressions.
+  - Additive blend (`0.3*sem + 0.3*l1 + 0.3*kw + fresh`): `2` regressions (`RUU Perampasan Aset` enters top 3) and fails AC1 when a passing mention has `kw=1.0` + today's recency.
+  - **Opening (`max(L1, title) >= 0.55 | title_kw >= 0.60`, pool=15/20/25/30):** `0` regressions across all 14 questions, `+4` top-3 gains.
+- **Result, live before vs after (`probe_rag_rank_breakdown.py --replay --followups --detail 5`):**
+  - `"Apa keputusan Bank Indonesia soal suku bunga terbaru?"`: `0/3` (CNBC IHSG intraday x2 + Oxford Economics) -> `3/3` (`KOMPAS Kenaikan BI Rate...`, `EMITENNEWS Merespon Pelemahan Rupiah Soal Suku Bunga Gubernur Bi...`, `SUARA Pelemahan Rupiah di luar Kendali Alasan BI Naikkan Suku Bunga`).
+  - `"Siapa Menteri Keuangan sekarang?"`: `0/3` (`DETIK` Prabowo + `PIKIRANRAKYA` Prabowo + `TRIBUN` Hanura) -> `3/3` (`CNBC Suahasil Resmi Jadi Menkeu...`, `VIVA Qodari: Suahasil...`, `TIRTO Dua Wamenkeu Baru Dilantik Prabowo...`).
+  - `"Apa itu Danantara?"`: `5/5`; `"Berapa harga emas Antam hari ini?"`: `20261127` rank 1 (`5/5` today); `fragment_cards`: `0/145`; `"zxqvw blorfnik quuxplok"` (`df=0` in `chunks` for all 3 words): `0` cards; all other `probe_recency_tuning.QUESTIONS`: `0` top-3 losses (`Banjir/Longsor` `1->3/3`, `Apa keputusan BI terbaru soal suku bunga?` `1->2/3`).
+- **Conclusion / do not repeat:** Use opening aboutness (`max(L1_sim, title_sim) >= RAG_MIN_SEMANTIC_SCORE` or `title_kw >= RAG_MIN_KEYWORD_COVERAGE`) as a stable two-tier partition before `_names_first`, not L1-only, title-only, L2-multi-window, or an additive blend.
+- **Links:** #472 (SYS-208), ADR-007 addendum, `newscrawler/web/query_processor.py`, `newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py`.
+
 ### 2026-11-27 — SYS-247 (#532): held-out 2026-11-22 evaluation (200-article draw + full-day 1,880 articles) and production switch to glm-5.3-flash
 - **Question / hypothesis:** On a fresh held-out day (`2026-11-22`, never tuned on in `SYS-246`/`SYS-248`) using the `SYS-248` prompt (`753f6192`) and seeded prod aliases, does `glm-5.3-flash` (`reasoning_effort="low"`) meet the AC3 quality, compliance, and unit-cost bars so production `extract_knowledge` can switch while newsletter, RAG, links, and tie-break stay on `deepseek-v4-flash`?
 - **Method:** Read-only `venv\Scripts\python.exe scripts/experiments/eval_glm_extraction_day.py --date 2026-11-22 --limit 200` (`SET TRANSACTION READ ONLY`, `$0.0143`), followed after owner-approved AC3 alignment (`SYS-248` bars on the full day) by `venv\Scripts\python.exe scripts/experiments/eval_glm_extraction_day.py --date 2026-11-22` (all 1,880 extracted articles; 200 cached + 1,680 new calls, `$0.1299` new / `$0.1442` total, `313.55s`).

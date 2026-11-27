@@ -659,3 +659,113 @@ class TestSessionMemories:
         sm.record_question("s", "q1")
         sm.update("s", "q1", "a1")
         assert sm.get_questions("s") == [] and sm.get_history("s") == []
+
+
+class TestOpeningAboutnessRerank:
+    """SYS-208 (#472): opening-aboutness rerank preserves recency among equally-about articles,
+    keeps below-floor hits out, fails soft on errors, and respects SYS-195's _names_first order."""
+
+    @staticmethod
+    def _dated(sid, days_old, sem, kw=1.0, title=None, l1_text="Lead.", l1_embedding_id=None):
+        d = TODAY - timedelta(days=days_old)
+        return _hit(
+            sid,
+            semantic=sem,
+            keyword=kw,
+            posted_at=d.strftime("%Y%m%d"),
+            posted_date=d,
+            title=title or f"Judul {sid}",
+            l1_text=l1_text,
+            l1_embedding_id=l1_embedding_id,
+        )
+
+    def test_equal_aboutness_preserves_recency_order(self):
+        qp = _qp(semantic=[self._dated(1, 5, 0.72), self._dated(2, 0, 0.70)])
+        qp.faiss_ds.opening_similarity.return_value = [0.75, 0.75]
+        hits = qp.retrieve("Berapa harga emas Antam hari ini?", Filters(), TODAY)
+        assert [h["sitemap_id"] for h in hits] == [2, 1]
+
+    def test_below_floor_hits_never_become_cards(self):
+        qp = _qp(semantic=[self._dated(1, 0, 0.20), self._dated(2, 0, 0.30)])
+        qp.faiss_ds.opening_similarity.return_value = [0.90, 0.90]
+        assert qp.retrieve("zxqvw blorfnik", Filters(), TODAY) == []
+
+    def test_failing_opening_similarity_keeps_rerank_order(self, caplog):
+        qp = _qp(semantic=[self._dated(1, 0, 0.80), self._dated(2, 10, 0.70)])
+        qp.faiss_ds.opening_similarity.side_effect = RuntimeError("l1 broken")
+        with caplog.at_level(logging.WARNING, logger="newscrawler.web.query_processor"):
+            hits = qp.retrieve("Apa keputusan Bank Indonesia?", Filters(), TODAY)
+        assert [h["sitemap_id"] for h in hits] == [1, 2]
+        assert "Opening similarity of candidates failed" in caplog.text
+
+    def test_failing_title_coverage_still_reranks_by_opening_similarity(self, caplog):
+        from newscrawler.web.keywords import KeywordQuery
+        qp = _qp(semantic=[self._dated(1, 0, 0.80), self._dated(2, 10, 0.70)])
+        qp._keyword_query.return_value = KeywordQuery(
+            words=["bank"], weights={"bank": 1.0}, anchors=["bank"], names=[], need=1
+        )
+        qp._title_coverage = MagicMock(side_effect=RuntimeError("db down"))
+        qp.faiss_ds.opening_similarity.return_value = [0.30, 0.75]
+        with caplog.at_level(logging.WARNING, logger="newscrawler.web.query_processor"):
+            hits = qp.retrieve("bank", Filters(), TODAY)
+        assert [h["sitemap_id"] for h in hits] == [2, 1]
+        assert "Title coverage of candidates failed" in caplog.text
+
+    def test_names_first_still_wins_over_opening_aboutness(self):
+        """SYS-195 invariant: a name-less article whose opening scores high still trails name-holders."""
+        nameless = _tagged(self._dated(1, 0, 0.80, title="Kepemimpinan Nasional"))
+        named = _tagged(self._dated(2, 5, 0.70, title="Danantara Resmi Dibentuk"))
+        qp = _qp(semantic=[nameless, named], subject=_off_subject(1))
+        qp._keyword_query.return_value = SimpleNamespace(names=["danantara"], subject=["danantara"])
+        qp.faiss_ds.opening_similarity.return_value = [0.80, 0.75]
+        hits = qp.retrieve("Apa itu Danantara?", Filters(), TODAY)
+        assert [h["sitemap_id"] for h in hits] == [2, 1]
+
+    def test_chunk_faiss_opening_similarity_reconstructs_l1_and_embeds_titles(self):
+        from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import (
+            ChunkFAISSDatasource,
+        )
+
+        class _FakeIndex:
+            def __init__(self, vecs):
+                self.vecs = vecs
+                self.reconstructed = []
+
+            def reconstruct(self, pos):
+                self.reconstructed.append(pos)
+                return self.vecs[pos]
+
+        ds = ChunkFAISSDatasource.__new__(ChunkFAISSDatasource)
+        ds.vs_l1 = SimpleNamespace(
+            index=_FakeIndex({0: [1.0, 0.0]}),
+            index_to_docstore_id={0: "l1-stored"},
+        )
+        embedded_docs = []
+
+        def embed_query(q):
+            return [1.0, 0.0] if "Bank Indonesia" in q else [0.0, 1.0]
+
+        def embed_documents(texts):
+            embedded_docs.extend(texts)
+            return [[0.2, 0.9] if "Judul B" in t else [0.1, 0.1] for t in texts]
+
+        ds.embedding_model = SimpleNamespace(embed_query=embed_query, embed_documents=embed_documents)
+        scores = ds.opening_similarity(
+            ["keputusan BI", "keputusan BI Bank Indonesia"],
+            ["Judul A", "Judul B"],
+            ["Lead A stored", "Lead B missing"],
+            ["l1-stored", None],
+        )
+        assert ds.vs_l1.index.reconstructed == [0]
+        assert embedded_docs == ["Judul A", "Judul B", "Lead B missing"]
+        assert scores[0] == pytest.approx(1.0)
+        assert scores[1] == pytest.approx(0.9)
+
+        # Reloading vs_l1 invalidates _l1_positions cache cleanly
+        ds.vs_l1 = SimpleNamespace(
+            index=_FakeIndex({0: [0.0, 1.0]}),
+            index_to_docstore_id={0: "l1-reloaded"},
+        )
+        scores2 = ds.opening_similarity(["keputusan BI"], ["Judul A"], ["Lead"], ["l1-reloaded"])
+        assert ds.vs_l1.index.reconstructed == [0]
+        assert scores2[0] == pytest.approx(1.0)

@@ -53,6 +53,7 @@ SEARCH_K = 20               # paragraphs of the keyword half
 # SYS-107 (#277): FAISS paragraphs without a filter. A daily story (gold, rupiah) has hundreds of
 # near-identical paragraphs, and the 20 most similar were an arbitrary, often week-old, slice.
 SEMANTIC_K = 100
+RERANK_POOL_K = 20          # SYS-208: opening-aboutness rerank over the top floor-passing articles
 # SYS-105 (#275): a matched paragraph shorter than this is a sign-off, a caption or a credit line,
 # never an answer; and a vector of a few words lies near every question (a "hub").
 MIN_PARAGRAPH_WORDS = 15
@@ -262,7 +263,58 @@ class QueryProcessor:
         if filters.active:
             merged = self._apply_filters(merged, filters, today)
         self._complete_scores(text_, kq, merged)
-        return self._names_first(kq, self._re_rank(merged, today, cue)), {"semantic": len(semantic_hits), "fts": len(fts_hits)}
+        ranked = self._re_rank(merged, today, cue)
+        ranked = self._about_first(text_, kq, ranked)
+        return self._names_first(kq, ranked), {"semantic": len(semantic_hits), "fts": len(fts_hits)}
+
+    @staticmethod
+    def _is_score_list(seq, n: int) -> bool:
+        return (
+            isinstance(seq, (list, tuple))
+            and len(seq) == n
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in seq)
+        )
+
+    def _about_first(self, text_: str, kq: Optional["keywords.KeywordQuery"], ranked: List[dict]) -> List[dict]:
+        """SYS-208 (ADR-007 addendum): demote passing mentions behind articles whose opening
+        (headline or NEWS_L1 lead) is about the question, within the top RERANK_POOL_K
+        floor-passing candidates. Fails soft to `ranked` on error."""
+        pool_idx = [i for i, h in enumerate(ranked) if passes_floor(h)][:RERANK_POOL_K]
+        if len(pool_idx) < 2:
+            return ranked
+        pool = [ranked[i] for i in pool_idx]
+        expanded = abbreviations.expand(text_)
+        queries = (text_, expanded) if expanded != text_ else (text_,)
+        titles = [h.get("title") or "" for h in pool]
+        l1_texts = [h.get("l1_text") or "" for h in pool]
+        l1_ids = [h.get("l1_embedding_id") for h in pool]
+        try:
+            sem_scores = self.faiss_ds.opening_similarity(queries, titles, l1_texts, l1_ids)
+        except Exception as e:  # noqa: BLE001 -- keep the weighted-sum ranking on failure
+            logger.warning(f"Opening similarity of candidates failed: {type(e).__name__}: {e}")
+            return ranked
+        if not self._is_score_list(sem_scores, len(pool)):
+            return ranked
+        kw_scores = [0.0] * len(pool)
+        if kq is not None and getattr(kq, "words", None):
+            try:
+                got = self._title_coverage(kq, titles)
+                if self._is_score_list(got, len(pool)):
+                    kw_scores = got
+            except Exception as e:  # noqa: BLE001 -- semantic opening check still applies
+                logger.warning(f"Title coverage of candidates failed: {type(e).__name__}: {e}")
+        about, mention = [], []
+        for h, s, k in zip(pool, sem_scores, kw_scores):
+            if s >= RAG_MIN_SEMANTIC_SCORE or k >= RAG_MIN_KEYWORD_COVERAGE:
+                about.append(h)
+            else:
+                mention.append(h)
+        if not about or not mention:
+            return ranked
+        out = list(ranked)
+        for idx, h in zip(pool_idx, about + mention):
+            out[idx] = h
+        return out
 
     def _names_first(self, kq: Optional["keywords.KeywordQuery"], ranked: List[dict]) -> List[dict]:
         """SYS-195 (ADR-013 for the cards): for a question with names, a paragraph holding none of
@@ -399,6 +451,11 @@ class QueryProcessor:
         score, _, params = self._word_tests(kq, "x.v")
         return [float(v) for v in self._per_text(score, params, texts)]
 
+    def _title_coverage(self, kq: "keywords.KeywordQuery", titles: List[str]) -> List[float]:
+        """SYS-208: headline IDF-weighted coverage of the question, computed via `_per_text`."""
+        score, _, params = self._word_tests(kq, "x.v")
+        return [float(v) for v in self._per_text(score, params, titles)]
+
     def _holds_subject(self, kq: "keywords.KeywordQuery", texts: List[str]) -> List[bool]:
         """Whether each text holds one of the question's subject words (ADR-013), by the same
         tokenization as `_coverage`. One round trip."""
@@ -475,7 +532,7 @@ class QueryProcessor:
             return hits
         sql = text("""
             SELECT s.sitemap_id, s.headline, s.link, s.sources, s.posted_at, a.topic,
-                   l1.text_content AS l1_text
+                   l1.text_content AS l1_text, l1.embedding_id AS l1_embedding_id
             FROM sitemaps s
             JOIN articles a ON a.sitemap_id = s.sitemap_id
             LEFT JOIN chunks l1 ON l1.sitemap_id = s.sitemap_id AND l1.chunk_level = 1
@@ -497,7 +554,7 @@ class QueryProcessor:
                 continue
             h.update(title=row.headline or "", link=row.link or "", source=row.sources or "",
                      posted_at=row.posted_at, posted_date=posted_date(row.posted_at), topic=row.topic,
-                     l1_text=row.l1_text or "")
+                     l1_text=row.l1_text or "", l1_embedding_id=getattr(row, "l1_embedding_id", None))
             out.append(h)
         return out
 

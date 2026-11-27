@@ -5,7 +5,7 @@ import shutil
 from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
@@ -426,6 +426,58 @@ class ChunkFAISSDatasource:
             for i, v in zip(missing, self.embedding_model.embed_documents([texts[i] for i in missing])):
                 vectors[i] = np.asarray(v, dtype="float32")
         return [max(0.0, float(np.dot(v, query))) for v in vectors]
+
+    def opening_similarity(
+        self,
+        queries: Sequence[str],
+        titles: List[str],
+        l1_texts: List[str],
+        l1_embedding_ids: Optional[List[Optional[str]]] = None,
+    ) -> List[float]:
+        """SYS-208: max cosine similarity between any query form in `queries` and each candidate's
+        opening (stored NEWS_L1 lead vector, or embedded headline / L1 text when missing)."""
+        if not titles or not queries:
+            return [0.0] * len(titles)
+        import numpy as np
+        vs = self.vs_l1
+        qvecs = [np.asarray(self.embedding_model.embed_query(q), dtype="float32") for q in queries]
+        positions = self._l1_positions(vs)
+        n = len(titles)
+        l1_vecs: List = [None] * n
+        title_vecs: List = [None] * n
+        for i, eid in enumerate(l1_embedding_ids or []):
+            pos = positions.get(eid) if eid else None
+            if pos is not None:
+                l1_vecs[i] = vs.index.reconstruct(int(pos))
+        to_embed: List[str] = []
+        slots: List[Tuple[str, int]] = []
+        for i in range(n):
+            if titles[i]:
+                to_embed.append(titles[i])
+                slots.append(("title", i))
+            if l1_vecs[i] is None and i < len(l1_texts) and l1_texts[i]:
+                to_embed.append(l1_texts[i])
+                slots.append(("l1", i))
+        if to_embed:
+            for (kind, i), v in zip(slots, self.embedding_model.embed_documents(to_embed)):
+                arr = np.asarray(v, dtype="float32")
+                if kind == "title":
+                    title_vecs[i] = arr
+                else:
+                    l1_vecs[i] = arr
+        scores = []
+        for i in range(n):
+            vecs = [v for v in (l1_vecs[i], title_vecs[i]) if v is not None]
+            scores.append(max(0.0, max(float(np.dot(v, qv)) for qv in qvecs for v in vecs)) if vecs else 0.0)
+        return scores
+
+    def _l1_positions(self, vs: FAISS) -> Dict[str, int]:
+        """docstore id -> position in `vs` (the caller's NEWS_L1), built once per loaded index."""
+        entry = self.__dict__.get("_l1_positions_cache")
+        if entry is None or entry[0] is not vs:
+            entry = (vs, {doc_id: pos for pos, doc_id in vs.index_to_docstore_id.items()})
+            self._l1_positions_cache = entry
+        return entry[1]
 
     def _l2_positions(self, vs: FAISS) -> Dict[str, int]:
         """docstore id -> position in `vs` (the caller's NEWS_L2), built once per loaded index (a
