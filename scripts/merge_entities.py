@@ -185,11 +185,15 @@ def _merge(session, batch_id: str, survivor_id: int, merged: Row) -> None:
         "UPDATE entity_relations SET subject_id = :s WHERE subject_id = :m RETURNING relation_id"), ids)]
     relations += [{"relation_id": r[0], "side": "object"} for r in session.execute(text(
         "UPDATE entity_relations SET object_id = :s WHERE object_id = :m RETURNING relation_id"), ids)]
+    deleted_ticker_removals = [r[0] for r in session.execute(text(
+        "DELETE FROM entity_ticker_removals r WHERE r.entity_id = :m RETURNING to_jsonb(r)"),
+        {"m": merged.entity_id})]
     session.execute(text("DELETE FROM entities WHERE entity_id = :m"), {"m": merged.entity_id})
     _recount(session, survivor_id)
     entity["_repointed_aliases"] = moved_aliases       # the ledger has no column for them
     entity["_repointed_relations"] = relations
     entity["_deleted_relations"] = dropped
+    entity["_deleted_ticker_removals"] = deleted_ticker_removals
     session.execute(text(
         "INSERT INTO entity_merges (batch_id, survivor_id, merged_entity, repointed_mentions, deleted_mentions, "
         "aliases_added, survivor_before) VALUES (:b, :s, CAST(:me AS jsonb), :rm, CAST(:dm AS jsonb), :aa, "
@@ -406,6 +410,9 @@ def _undo_merge(session, m) -> None:
     merged = m.merged_entity
     session.execute(text("INSERT INTO entities SELECT * FROM jsonb_populate_record(NULL::entities, "
                          "CAST(:j AS jsonb))"), {"j": _jsonb(merged)})
+    session.execute(text("INSERT INTO entity_ticker_removals SELECT * FROM jsonb_populate_recordset("
+                         "NULL::entity_ticker_removals, CAST(:j AS jsonb))"),
+                    {"j": _jsonb(merged.get("_deleted_ticker_removals", []))})
     session.execute(text("UPDATE entity_mentions SET entity_id = :m WHERE mention_id = ANY(CAST(:ids AS bigint[]))"),
                     {"m": merged["entity_id"], "ids": m.repointed_mentions})
     for side in ("subject", "object"):
