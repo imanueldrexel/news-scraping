@@ -47,11 +47,11 @@ def main(argv=None) -> int:
         articles = generator.ds.get_articles_for_date(int(day.strftime("%Y%m%d")))
         vectors = generator._encode([a["l1_text"] for a in articles])
         clusters = [c for s in generator.build_sections(articles, vectors) for c in s["clusters"]]
-        hit = [c for c in clusters if any(_bare(a["link"]) == leads[day] for a in c["articles"])]
+        hit = [c for c in clusters if any(_bare(a["link"]) == leads[day] for a in c.articles)]
         if not hit:
             print(f"{day}: lead link in no shown cluster")
             continue
-        cluster = hit[0]["articles"]
+        cluster = hit[0].articles
         shown = story_summary.pick_articles(cluster)
         rows = {id(a): k for k, a in enumerate(articles)}
         v = np.asarray(vectors, dtype=float)[[rows[id(a)] for a in shown]].mean(axis=0)

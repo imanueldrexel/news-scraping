@@ -4,6 +4,7 @@ import re
 from datetime import date
 
 import newscrawler.core.newsletter_edition as ne
+from newscrawler.core.newsletter_generator import Story
 from newscrawler.core.story_summary import StorySummary
 
 D1, D2 = date(2026, 10, 3), date(2026, 10, 4)
@@ -43,9 +44,9 @@ POOL = {
 def _cluster(item, portals):
     judul, inti, sekilas = item
     story = StorySummary(judul, inti, [], "", sekilas, [0], [])
-    return {"story": story, "sources": [f"S{k}" for k in range(portals)], "headline": judul,
-            "links": [{"source": "KONTAN", "link": f"http://x/{len(judul)}{portals}", "headline": judul}],
-            "source_text": f"{judul} {inti} {sekilas}", "articles": []}
+    return Story(summary=story, outlets=[f"S{k}" for k in range(portals)], headline=judul,
+                 links=[{"source": "KONTAN", "link": f"http://x/{len(judul)}{portals}", "headline": judul}],
+                 source_text=f"{judul} {inti} {sekilas}", articles=[])
 
 
 def _day(layout):

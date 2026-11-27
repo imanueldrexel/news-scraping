@@ -104,7 +104,7 @@ def test_ac1_a_cluster_without_a_timeline_article_leaves_the_prompt_unchanged(mo
 
 def test_ac1_the_stories_of_the_row_carry_their_whole_cluster(monkeypatch):
     gen, plan = _gen(monkeypatch, FakeNewsroom(), past=[])
-    clusters = [[a["sitemap_id"] for a in c["articles"]] for section in plan.sections for c in section["clusters"]]
+    clusters = [[a["sitemap_id"] for a in c.articles] for section in plan.sections for c in section["clusters"]]
     stories = gen.build_edition(plan, arcs=True).stats()["stories"]
     assert stories
     for story in stories:

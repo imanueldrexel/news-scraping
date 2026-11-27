@@ -103,6 +103,38 @@ class SummaryStats:
 
 
 @dataclass
+class Story:
+    """DBT-76 (#348): one clustered story of a day's plan, from clustering through summary to the edition.
+    `apply` narrows headline, outlets, links, source_text and related to the summary's `terkait` articles
+    (SYS-80)."""
+    articles: List[dict] = field(default_factory=list)
+    headline: str = ""
+    outlets: List[str] = field(default_factory=list)
+    links: List[dict] = field(default_factory=list)
+    summary: Optional[story_summary.StorySummary] = None
+    related: List[dict] = field(default_factory=list)
+    source_text: str = ""
+    fallback: Optional[str] = None
+    vector_indices: List[int] = field(default_factory=list)
+
+    def apply(self, summary: story_summary.StorySummary, shown: Optional[list] = None) -> None:
+        """SYS-80 (#236): the story is what the model summarized, so its headline
+        and links come only from the articles it marked `terkait`, and an
+        article it marked `tidak_terkait` no longer counts as a portal that
+        carried the story. Articles it did not see stay as clustered. The
+        edition's number guard reads the same `terkait` text the summary's did."""
+        shown = story_summary.pick_articles(self.articles) if shown is None else shown
+        unrelated = {id(shown[i]) for i in summary.tidak_terkait}
+        related = [shown[i] for i in summary.terkait]
+        self.summary = summary
+        self.source_text = story_summary.source_text(related)
+        self.headline = NewsletterGenerator._pick_cluster_headline(related)
+        self.outlets = NewsletterGenerator._unique_sources([a for a in self.articles if id(a) not in unrelated])
+        self.links = NewsletterGenerator._top_links(related)
+        self.related = related           # SYS-149: the story arc's centroid is of these
+
+
+@dataclass
 class DayPlan:
     """DBT-75 (#347): a day's newsletter before anything is written -- the articles,
     their L1 vectors, the sections (clusters with their summaries) and the
@@ -365,16 +397,16 @@ class NewsletterGenerator:
         entries = self._merge_across_sections(entries, vectors)
         sections = []
         for topic in SECTION_ORDER:
-            clusters = [self._describe_cluster([articles[i] for i in e["idx"]])
+            clusters = [self._describe_cluster([articles[i] for i in e["idx"]], e["idx"])
                         for e in entries if e["topic"] == topic]
             loose = unclustered.get(topic, [])
             if not clusters and not loose:
                 continue
-            clusters.sort(key=lambda c: (len(c["articles"]) * len(c["sources"]), len(c["articles"])), reverse=True)
+            clusters.sort(key=lambda c: (len(c.articles) * len(c.outlets), len(c.articles)), reverse=True)
             shown = clusters[:NEWSLETTER_MAX_CLUSTERS_PER_TOPIC]
             sections.append({
                 "topic": topic,
-                "article_count": len(loose) + sum(len(c["articles"]) for c in clusters),
+                "article_count": len(loose) + sum(len(c.articles) for c in clusters),
                 "cluster_count": len(clusters),
                 "clusters": shown,
                 "ranked": clusters,                       # SYS-67: every cluster, best first
@@ -416,13 +448,14 @@ class NewsletterGenerator:
             live.remove(drop)
         return [entries[k] for k in live]
 
-    def _describe_cluster(self, cluster_articles: list) -> dict:
-        return {
-            "headline": self._pick_cluster_headline(cluster_articles),
-            "sources":  self._unique_sources(cluster_articles),
-            "links":    self._top_links(cluster_articles),
-            "articles": cluster_articles,
-        }
+    def _describe_cluster(self, cluster_articles: list, vector_indices: Optional[List[int]] = None) -> Story:
+        return Story(
+            articles=cluster_articles,
+            headline=self._pick_cluster_headline(cluster_articles),
+            outlets=self._unique_sources(cluster_articles),
+            links=self._top_links(cluster_articles),
+            vector_indices=list(vector_indices) if vector_indices is not None else [],
+        )
 
     # ── Cluster summarization ────────────────────────────────────────────────
 
@@ -438,33 +471,18 @@ class NewsletterGenerator:
         """What a cluster shows when no real summary was produced."""
         return "\n".join(f"- {a['headline']}" for a in self._top_articles(articles))
 
-    def summarize_cluster(self, cluster: dict, rejections: list,
+    def summarize_cluster(self, cluster: Story, rejections: list,
                           trace: Optional[list] = None) -> Optional[story_summary.StorySummary]:
         """SYS-82 (#239): the cluster's structured summary, or None when the
         model's answer was refused twice (each refusal's reason is appended to
         `rejections`). An accepted summary is applied to the cluster (SYS-80).
         Raises QuotaExhausted or SummarizerError; the caller decides what a
         failure costs."""
-        shown = story_summary.pick_articles(cluster["articles"])
+        shown = story_summary.pick_articles(cluster.articles)
         story = story_summary.summarize_story(self._summarizer, shown, rejections, trace)
         if story is not None:
-            self._apply_story(cluster, shown, story)
+            cluster.apply(story, shown)
         return story
-
-    def _apply_story(self, cluster: dict, shown: list, story: story_summary.StorySummary) -> None:
-        """SYS-80 (#236): the story is what the model summarized, so its headline
-        and links come only from the articles it marked `terkait`, and an
-        article it marked `tidak_terkait` no longer counts as a portal that
-        carried the story. Articles it did not see stay as clustered. The
-        edition's number guard reads the same `terkait` text the summary's did."""
-        unrelated = {id(shown[i]) for i in story.tidak_terkait}
-        related = [shown[i] for i in story.terkait]
-        cluster["story"] = story
-        cluster["source_text"] = story_summary.source_text(related)
-        cluster["headline"] = self._pick_cluster_headline(related)
-        cluster["sources"] = self._unique_sources([a for a in cluster["articles"] if id(a) not in unrelated])
-        cluster["links"] = self._top_links(related)
-        cluster["related"] = related           # SYS-149: the story arc's centroid is of these
 
     def _summarize_sections(self, sections: list, trace: Optional[list] = None) -> SummaryStats:
         """SYS-68 (#216): summarize every shown cluster, counting the real
@@ -506,9 +524,9 @@ class NewsletterGenerator:
                 continue
             if len(rejections) == 2:
                 logger.warning(f"Summary refused twice ({', '.join(rejections)}); showing the headlines of "
-                               f"{cluster['headline']!r}.")
-            cluster["story"] = None
-            cluster["fallback"] = self.headline_summary(cluster["articles"])
+                               f"{cluster.headline!r}.")
+            cluster.summary = None
+            cluster.fallback = self.headline_summary(cluster.articles)
         return stats
 
     def _diversify(self, sections: list, stats: SummaryStats) -> None:
@@ -639,11 +657,11 @@ class NewsletterGenerator:
         outlet = copy.outlet(link["source"])
         return f"{outlet}: {headline}" if headline else outlet
 
-    def _render_cluster(self, cluster: dict) -> List[str]:
+    def _render_cluster(self, cluster: Story) -> List[str]:
         """SYS-82: `### judul`, the `inti` sentence, the `poin` bullets and
         'Mengapa penting' when the story has a summary; the portal headline and
         its headline list when it fell back. Then who reported it and the links."""
-        story = cluster.get("story")
+        story = cluster.summary
         if story is not None:
             lines = [f"### {story.judul}", "", story.inti, ""] + [f"- {p}" for p in story.poin]
             if story.poin:
@@ -651,11 +669,11 @@ class NewsletterGenerator:
             if story.mengapa_penting:
                 lines.append(f"**{copy.WHY_IT_MATTERS}** {story.mengapa_penting}")
         else:
-            lines = [f"### {cluster['headline']}", "",
-                     cluster.get("fallback") or self.headline_summary(cluster["articles"]), ""]
-        outlets = [copy.outlet(s) for s in cluster["sources"]]
+            lines = [f"### {cluster.headline}", "",
+                     cluster.fallback or self.headline_summary(cluster.articles), ""]
+        outlets = [copy.outlet(s) for s in cluster.outlets]
         lines.append(f"**{copy.REPORTED_BY.format(n=len(outlets))}:** {' · '.join(outlets)}")
-        link_parts = [f"[{self._link_label(l)}]({l['link']})" for l in cluster["links"]]
+        link_parts = [f"[{self._link_label(l)}]({l['link']})" for l in cluster.links]
         if link_parts:
             lines.append(f"**{copy.RELATED}** {' · '.join(link_parts)}")
         return lines + [""]

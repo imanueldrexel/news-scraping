@@ -79,7 +79,7 @@ def test_a_replayed_edition_writes_rows_and_is_byte_identical_without_nli(ds, mo
             return {"built": True}
 
     def edition():
-        cand = SimpleNamespace(id=7, cluster={"articles": [article]})
+        cand = SimpleNamespace(id=7, cluster=g.Story(articles=[article]))
         return Edition(markdown="# Rangkuman\n\nHarga beras naik karena pasokan seret.\n",
                        trace={"candidates": [cand], "arcs": [{"id": 7, "arc": arc, "timeline": []}]})
 

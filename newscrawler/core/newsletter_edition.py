@@ -22,7 +22,10 @@ import os
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Callable, Dict, FrozenSet, Hashable, List, NamedTuple, Optional, Sequence, Set, Tuple
+from typing import TYPE_CHECKING, Callable, Dict, FrozenSet, Hashable, List, NamedTuple, Optional, Sequence, Set, Tuple
+
+if TYPE_CHECKING:
+    from newscrawler.core.newsletter_generator import Story
 
 from newscrawler.core import newsletter_copy as copy
 from newscrawler.core import story_words
@@ -118,12 +121,12 @@ class Candidate:
     `guaranteed`: one of the day's GUARANTEED_TOP largest stories."""
     id: int
     topic: str
-    cluster: dict
+    cluster: "Story"
     guaranteed: bool = False
 
     @property
     def story(self):
-        return self.cluster.get("story")
+        return self.cluster.summary
 
     @property
     def summarized(self) -> bool:
@@ -131,7 +134,7 @@ class Candidate:
 
     @property
     def portals(self) -> int:
-        return len(self.cluster["sources"])
+        return len(self.cluster.outlets)
 
     @property
     def finance(self) -> bool:
@@ -203,7 +206,7 @@ class GroupNews(NamedTuple):
 def group_members(cand: Candidate, news: GroupNews) -> List[str]:
     """The tickers of the other listed members of the groups the story's `terkait` articles name, that are
     in this week's news: at most GROUP_TERKAIT_MAX, most mentioned this week first. None on a market wrap."""
-    related = cand.cluster.get("related") or cand.cluster["articles"]
+    related = cand.cluster.related or cand.cluster.articles
     named = set().union(*(news.named.get(a["sitemap_id"], ()) for a in related))
     if len(named & news.tickers.keys()) > GROUP_TERKAIT_WRAP:
         return []
@@ -231,7 +234,7 @@ def candidates(sections: Sequence[dict]) -> List[Candidate]:
     order) that rank lower in a crowded section -- 2026-09-28's IHSG close, 14
     portals, was 4th in Pasar behind three 18-19-portal stories."""
     shown = [c for section in sections for c in section["clusters"]]
-    top = {id(c) for c in sorted(shown, key=lambda c: -len(c["sources"]))[:GUARANTEED_TOP]}
+    top = {id(c) for c in sorted(shown, key=lambda c: -len(c.outlets))[:GUARANTEED_TOP]}
     out = []
     for section in sections:
         for rank, cluster in enumerate(section["clusters"]):
@@ -378,7 +381,7 @@ def parse_editor(answer: Optional[str], cands: Sequence[Candidate], policy: Edit
     for cid, sentence in sixty:
         if words(sentence) > policy.sixty_words:
             raise Rejected("length", f"kalimat untuk id {cid} {words(sentence)} kata, maks {policy.sixty_words}")
-        bad = unsupported_number(sentence, by_id[cid].cluster.get("source_text", ""))
+        bad = unsupported_number(sentence, by_id[cid].cluster.source_text)
         if bad:
             raise Rejected("number", f'angka "{bad}" di kalimat untuk id {cid} tidak ada di artikelnya')
     return Choice(utama, sixty, groups, trimmed)
@@ -411,7 +414,7 @@ def reader_words(markdown: str) -> int:
 
 
 def _story(cand: Candidate, news: Optional[GroupNews] = None) -> List[str]:
-    story, links = cand.story, cand.cluster.get("links") or []
+    story, links = cand.story, cand.cluster.links
     lead = links[0] if links else None
     lines = [f"### [{_md(story.judul)}]({lead['link']})" if lead else f"### {story.judul}", "", story.inti, ""]
     lines += [f"- {p}" for p in story.poin]
@@ -430,7 +433,7 @@ def _prose_story(cand: Candidate, arc: Optional[StoryArc], news: Optional[GroupN
     """SYS-149 (owner 2026-10-13: pure prose, no labels): the arc's judul and
     its paragraphs (today, then the back-story closed by the agenda); a story
     whose arc failed is its summary as prose (inti and poin, then why it matters)."""
-    story, links = cand.story, cand.cluster.get("links") or []
+    story, links = cand.story, cand.cluster.links
     lead = links[0] if links else None
     judul = arc.judul if arc else story.judul
     if arc:
@@ -487,9 +490,9 @@ def write_arcs(summarizer, cands: Sequence[Candidate], choice: "Choice", digest_
     for cid in choice.utama:
         cand = by_id[cid]
         cluster = cand.cluster
-        related = cluster.get("related") or cluster["articles"]
-        shown = pick_articles(cluster["articles"])
-        timeline = find_thread(inputs.centroid(related), digest_date, [a["sitemap_id"] for a in cluster["articles"]],
+        related = cluster.related or cluster.articles
+        shown = pick_articles(cluster.articles)
+        timeline = find_thread(inputs.centroid(related), digest_date, [a["sitemap_id"] for a in cluster.articles],
                                inputs.search, inputs.lookup)
         rejections: list = []
         arc = None
@@ -535,10 +538,10 @@ def _stories(cands: Sequence[Candidate], choice: "Choice", arcs: Dict[int, Story
     out = []
     for cid in choice.utama:
         cand, arc = by_id[cid], arcs.get(cid)
-        related = cand.cluster.get("related") or cand.cluster["articles"]
+        related = cand.cluster.related or cand.cluster.articles
         out.append({"judul": arc.judul if arc else cand.story.judul,
                     "terkait_ids": [a["sitemap_id"] for a in related],
-                    "cluster_ids": [a["sitemap_id"] for a in cand.cluster["articles"]],
+                    "cluster_ids": [a["sitemap_id"] for a in cand.cluster.articles],
                     "alur_ids": [t.sitemap_id for t in arc.alur_items] if arc else [],
                     "latar": arc.latar if arc else "",
                     "arc": arc is not None,

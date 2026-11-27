@@ -46,7 +46,7 @@ def _sections(gen, arts):
 
 
 def _ids(section):
-    return [sorted(a["sitemap_id"] for a in c["articles"]) for c in section["clusters"]]
+    return [sorted(a["sitemap_id"] for a in c.articles) for c in section["clusters"]]
 
 
 def _by_topic(sections):
@@ -78,8 +78,8 @@ class TestOneStoryTwoTopics:
                 _art(4, "politics_government", 1, 0, "KONTAN"), _art(5, "politics_government", 4, 0, "BISNIS")]
         (section,) = _sections(gen, arts)
         cluster = section["clusters"][0]
-        assert set(cluster["sources"]) == {"DETIK", "KONTAN", "BISNIS"}
-        assert cluster["headline"] == "h5", "the most authoritative source's headline, from the merged articles"
+        assert set(cluster.outlets) == {"DETIK", "KONTAN", "BISNIS"}
+        assert cluster.headline == "h5", "the most authoritative source's headline, from the merged articles"
         assert section["ranked"][0] is cluster
 
 
@@ -140,7 +140,7 @@ class TestCounts:
                 _art(3, "law_crime", 1, 0), _art(4, "law_crime", 2, 0), _art(5, "law_crime", 200, None),
                 _art(6, "markets", 90, 0), _art(7, "markets", 91, 0)]
         sections = _sections(gen, arts)
-        in_clusters = [a["sitemap_id"] for s in sections for c in s["ranked"] for a in c["articles"]]
+        in_clusters = [a["sitemap_id"] for s in sections for c in s["ranked"] for a in c.articles]
         assert len(in_clusters) == len(set(in_clusters)) == 6
         assert sum(s["unclustered"] for s in sections) == 1
         assert sum(s["article_count"] for s in sections) == 7

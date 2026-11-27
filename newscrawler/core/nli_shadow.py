@@ -61,7 +61,7 @@ def build_rows(edition, digest_date: date, scorer: Scorer, budget_s: float,
         arc, cand = entry.get("arc"), by_id.get(entry["id"])
         if arc is None or cand is None:
             continue
-        shown = pick_articles(cand.cluster["articles"])
+        shown = pick_articles(cand.cluster.articles)
         quotes = premises(arc, shown)
         texts, ids = [t for _, t in quotes], [i for i, _ in quotes]
         for name, sentence in arc_sentences(arc):

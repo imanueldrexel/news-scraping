@@ -21,6 +21,7 @@ sys.path.insert(0, ROOT)
 
 from newscrawler.core import newsletter_edition as ne  # noqa: E402
 from newscrawler.core import story_words  # noqa: E402
+from newscrawler.core.newsletter_generator import Story  # noqa: E402
 from newscrawler.core.story_summary import StorySummary  # noqa: E402
 
 
@@ -62,7 +63,7 @@ def load(path):
         s = c["story"]
         story = StorySummary(s["judul"], s["inti"], s["poin"], s["mengapa_penting"], s["sekilas"], s["terkait"],
                              s["tidak_terkait"]) if s else None
-        cands.append(ne.Candidate(c["id"], c["topic"], {"story": story, "sources": ["x"] * c["portals"]},
+        cands.append(ne.Candidate(c["id"], c["topic"], Story(summary=story, outlets=["x"] * c["portals"]),
                                   c["guaranteed"]))
     choice = ne.Choice(data["choice"]["utama"], [], [set(g) for g in data["choice"]["groups"]])
     return cands, choice

@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from newscrawler.core import nli_check, nli_shadow
+from newscrawler.core.newsletter_generator import Story
 from newscrawler.core.story_arc import StoryArc
 from newscrawler.core.thread_finder import TimelineItem
 
@@ -33,7 +34,7 @@ def article(i, headline, opening):
 
 
 def edition(arc, articles, cid=1):
-    cand = SimpleNamespace(id=cid, cluster={"articles": articles})
+    cand = SimpleNamespace(id=cid, cluster=Story(articles=articles))
     return SimpleNamespace(trace={"candidates": [cand], "arcs": [{"id": cid, "arc": arc, "timeline": []}]},
                            markdown="# edisi\n")
 

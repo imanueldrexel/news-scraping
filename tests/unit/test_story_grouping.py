@@ -30,7 +30,7 @@ REAL_ANSWER = '{"grup": [[0,1,4,6,7],[2],[3],[5]]}'
 
 
 def _clusters(headline_groups=SECTION):
-    return [{"headline": g[0], "sources": ["A", "B"], "articles": [{"headline": h, "source": "A"} for h in g]}
+    return [ng.Story(headline=g[0], outlets=["A", "B"], articles=[{"headline": h, "source": "A"} for h in g])
             for g in headline_groups]
 
 

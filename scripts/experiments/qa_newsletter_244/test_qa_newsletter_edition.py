@@ -267,8 +267,8 @@ class TestSYS82Guards:
 
 def _cand(cid, topic, judul, inti, sekilas, portals=5, guaranteed=False):
     st = StorySummary(judul, inti, [], "", sekilas, [0], [])
-    return ne.Candidate(cid, topic, {"story": st, "sources": [f"S{i}" for i in range(portals)], "links": [],
-                                     "source_text": inti}, guaranteed)
+    return ne.Candidate(cid, topic, ng.Story(summary=st, outlets=[f"S{i}" for i in range(portals)], links=[],
+                                             source_text=inti), guaranteed)
 
 
 # (top story, a Sekilas candidate about a DIFFERENT event) -- judul/inti of the tops are verbatim from the

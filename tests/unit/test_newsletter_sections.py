@@ -59,7 +59,7 @@ class TestSections:
                 _art(4, "markets", "KOMPAS", 1), _art(5, "markets", "DETIK", 1)]
         (sec,) = _sections(gen, monkeypatch, arts)
         # cluster 0: 3 articles x 1 source = 3; cluster 1: 2 x 2 = 4
-        assert {a["sitemap_id"] for a in sec["clusters"][0]["articles"]} == {4, 5}
+        assert {a["sitemap_id"] for a in sec["clusters"][0].articles} == {4, 5}
 
     def test_an_article_without_a_known_topic_goes_to_other_news(self, monkeypatch):
         gen, _ = _gen(monkeypatch)

@@ -39,7 +39,7 @@ from sqlalchemy import text  # noqa: E402
 from newscrawler.core import newsletter_copy as copy  # noqa: E402
 from newscrawler.core import newsletter_edition as ne  # noqa: E402
 from newscrawler.core.link_graph import Edge, is_group_edge  # noqa: E402
-from newscrawler.core.newsletter_generator import NewsletterGenerator  # noqa: E402
+from newscrawler.core.newsletter_generator import NewsletterGenerator, Story  # noqa: E402
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_newsletter_data_source import (  # noqa: E402,E501
     SQLAlchemyNewsletterDataSource,
 )
@@ -155,7 +155,7 @@ def _collect(client, gen, ctx, folder, label, log_dir, check):
                 links = LINK.findall(terkait) or LINK.findall(block)
                 ids = [r[0] for r in _read(client, "SELECT sitemap_id FROM sitemaps WHERE link = ANY(:l)",
                                            {"l": links})]
-            cand = ne.Candidate(1, "markets", {"articles": [{"sitemap_id": i} for i in ids]})
+            cand = ne.Candidate(1, "markets", Story(articles=[{"sitemap_id": i} for i in ids]))
             line = ne.group_members(cand, news)
             if line:
                 lines_by_day.setdefault(day, []).append(line)

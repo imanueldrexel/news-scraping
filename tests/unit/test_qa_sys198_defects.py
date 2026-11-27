@@ -11,6 +11,7 @@ from datetime import date
 from types import SimpleNamespace
 
 from newscrawler.core import nli_check, nli_shadow
+from newscrawler.core.newsletter_generator import Story
 from newscrawler.core.story_arc import StoryArc
 from newscrawler.core.thread_finder import TimelineItem
 
@@ -65,7 +66,7 @@ def test_a_sentence_supported_by_an_alur_item_is_scored_against_it():
                         "Gudang Bulog di Karawang terbakar pada 20 Oktober.", 0.8, 3)
     arc = StoryArc(judul="Bulog", hari_ini="", latar="Gudang Bulog di Karawang terbakar pada 20 Oktober.", agenda="",
                    sekilas="", terkait=list(range(6)), tidak_terkait=[], alur=[6], alur_items=[item])
-    cand = SimpleNamespace(id=7, cluster={"articles": shown})
+    cand = SimpleNamespace(id=7, cluster=Story(articles=shown))
     edition = SimpleNamespace(trace={"candidates": [cand], "arcs": [{"id": 7, "arc": arc, "timeline": []}]})
     rows = nli_shadow.build_rows(edition, date(2026, 11, 3), Exact(), budget_s=60)
     latar = next(r for r in rows if r["field"] == "latar")
@@ -84,7 +85,7 @@ def test_a_missing_model_is_one_warning_and_one_load_attempt(monkeypatch, caplog
     arc = StoryArc(judul="Satu", hari_ini="Satu dua tiga. Empat lima enam. Tujuh delapan sembilan.", latar="",
                    agenda="", sekilas="", terkait=[0], tidak_terkait=[], alur=[], alur_items=[])
     art = {"sitemap_id": 1, "source": "A", "headline": "Satu", "l1_text": "Satu dua tiga.", "link": "http://x/1"}
-    cand = SimpleNamespace(id=7, cluster={"articles": [art]})
+    cand = SimpleNamespace(id=7, cluster=Story(articles=[art]))
     edition = SimpleNamespace(trace={"candidates": [cand], "arcs": [{"id": 7, "arc": arc, "timeline": []}]})
     caplog.set_level(logging.WARNING)
     rows = nli_shadow.build_rows(edition, date(2026, 11, 3), nli_check.HfScorer("nope/missing"), budget_s=60)

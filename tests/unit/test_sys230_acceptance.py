@@ -4,6 +4,7 @@ from datetime import date
 
 import newscrawler.core.newsletter_copy as copy
 import newscrawler.core.newsletter_edition as ne
+from newscrawler.core.newsletter_generator import Story
 from newscrawler.core.story_summary import StorySummary
 
 D = date(2026, 11, 20)
@@ -16,9 +17,9 @@ WEEK = {"adro": 30, "aadi": 4, "mdka": 9, "bbca": 50, "c1": 3, "c2": 3, "c3": 3,
 def _cluster(name, portals, ids):
     story = StorySummary(f"Judul {name}", f"Inti {name}.", [f"Poin {name}."], "", f"Sekilas {name}.", [0], [])
     articles = [{"sitemap_id": i, "source": "KONTAN"} for i in ids]
-    return {"story": story, "sources": [f"S{k}" for k in range(portals)], "headline": f"Portal {name}",
-            "links": [{"source": "KONTAN", "link": f"http://x/{name}", "headline": name}],
-            "source_text": name, "articles": articles, "related": articles}
+    return Story(summary=story, outlets=[f"S{k}" for k in range(portals)], headline=f"Portal {name}",
+                 links=[{"source": "KONTAN", "link": f"http://x/{name}", "headline": name}],
+                 source_text=name, articles=articles, related=articles)
 
 
 def _sections():

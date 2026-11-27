@@ -5,7 +5,7 @@ from datetime import date, timedelta
 
 import newscrawler.core.newsletter_copy as copy
 import newscrawler.core.newsletter_edition as ne
-from newscrawler.core.newsletter_generator import NewsletterGenerator
+from newscrawler.core.newsletter_generator import NewsletterGenerator, Story
 from newscrawler.core.story_summary import StorySummary
 
 D = date(2026, 11, 20)
@@ -39,9 +39,9 @@ class FakeDs:
 def _cluster(name, portals, ids):
     story = StorySummary(f"Judul {name}", f"Inti {name}.", [f"Poin {name}."], "", f"Sekilas {name}.", [0], [])
     articles = [{"sitemap_id": i, "source": "KONTAN"} for i in ids]
-    return {"story": story, "sources": [f"S{k}" for k in range(portals)], "headline": f"Portal {name}",
-            "links": [{"source": "KONTAN", "link": f"http://x/{name}", "headline": name}],
-            "source_text": name, "articles": articles, "related": articles}
+    return Story(summary=story, outlets=[f"S{k}" for k in range(portals)], headline=f"Portal {name}",
+                 links=[{"source": "KONTAN", "link": f"http://x/{name}", "headline": name}],
+                 source_text=name, articles=articles, related=articles)
 
 
 def _sections():

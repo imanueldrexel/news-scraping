@@ -22,9 +22,9 @@ D = date(2026, 10, 4)
 def _cluster(name, portals, summarized=True):
     story = StorySummary(f"Judul {name}", f"Inti {name} senilai Rp2.574.000.", [f"Poin {name}."], "",
                          f"Sekilas {name}.", [0], []) if summarized else None
-    return {"story": story, "sources": [f"S{k}" for k in range(portals)], "headline": f"Portal {name}",
-            "links": [{"source": "KONTAN", "link": f"http://x/{name}", "headline": name}],
-            "source_text": f"{name} Rp 2.574.000 pada 2026", "articles": []}
+    return ng.Story(summary=story, outlets=[f"S{k}" for k in range(portals)], headline=f"Portal {name}",
+                    links=[{"source": "KONTAN", "link": f"http://x/{name}", "headline": name}],
+                    source_text=f"{name} Rp 2.574.000 pada 2026", articles=[])
 
 
 def _sections(spec):
@@ -57,9 +57,9 @@ def _editor(utama=(1, 4, 7, 2, 9, 6), sixty=None, duplikat=()):
 
 class TestCandidates:
     def test_at_most_three_per_section_numbered_in_order(self, cands):
-        assert [(c.id, c.cluster["headline"]) for c in cands][:4] == \
+        assert [(c.id, c.cluster.headline) for c in cands][:4] == \
             [(1, "Portal m1"), (2, "Portal m2"), (3, "Portal m3"), (4, "Portal p1")]
-        assert len(cands) == 11 and "Portal m4" not in [c.cluster["headline"] for c in cands]
+        assert len(cands) == 11 and "Portal m4" not in [c.cluster.headline for c in cands]
 
     def test_a_small_third_story_is_a_candidate_and_a_fourth_is_not(self):
         """DBT-57 (#252): in DAY the 3rd Pasar story is also one of the day's 6 largest, so it would stay a
@@ -67,12 +67,12 @@ class TestCandidates:
         cands = ne.candidates(_sections([("markets", [("a", 20), ("b", 19), ("c", 2), ("d", 1)]),
                                          ("macro_policy", [("e", 18), ("f", 17)]),
                                          ("corporate", [("g", 16), ("h", 15)])]))
-        names = [c.cluster["headline"] for c in cands]
+        names = [c.cluster.headline for c in cands]
         assert names == ["Portal a", "Portal b", "Portal c", "Portal e", "Portal f", "Portal g", "Portal h"]
         assert not cands[2].guaranteed
 
     def test_the_prompt_lists_summarized_candidates_with_section_portals_and_inti(self, cands):
-        cands[0].cluster["story"] = None
+        cands[0].cluster.summary = None
         prompt = ne.build_prompt(cands, D)
         assert "10 kandidat berita Minggu, 4 Oktober 2026" in prompt
         assert "4 | Kebijakan & Makroekonomi | 8 | Judul p1 | Inti p1 senilai Rp2.574.000." in prompt
@@ -265,7 +265,7 @@ class TestRenderAndBudget:
     def test_a_judul_with_square_brackets_keeps_its_title_a_link(self):
         """DBT-57 (#252): "[" or "]" in a judul would end the markdown link label early."""
         sections = _sections([("markets", [("m1", 5)])])
-        sections[0]["clusters"][0]["story"] = StorySummary("Saham [PACK] naik 133,88%", "Inti.", [], "", "S.", [0], [])
+        sections[0]["clusters"][0].summary = StorySummary("Saham [PACK] naik 133,88%", "Inti.", [], "", "S.", [0], [])
         md = ne.render(ne.candidates(sections), ne.Choice([1], [(1, "Satu.")]), D, 10, 3, 1)[0]
         assert "### [Saham (PACK) naik 133,88%](http://x/m1)" in md
 
@@ -281,14 +281,14 @@ class TestTheDaysLargestStories:
 
     def test_a_large_story_ranked_low_in_its_section_is_a_candidate(self):
         cands = ne.candidates(_sections(self.CROWDED))
-        names = [(c.cluster["headline"], c.guaranteed) for c in cands]
+        names = [(c.cluster.headline, c.guaranteed) for c in cands]
         assert ("Portal ihsg", True) in names                       # 4th in Pasar, 14 portals: one of the 6 largest
         assert not [n for n, _ in names if n in ("Portal goto", "Portal wamenkeu")]   # 5th / 4th, not in the 6
         assert sum(c.guaranteed for c in cands) == 6
 
     def test_it_gets_a_sekilas_line_past_the_per_section_cap(self):
         cands = ne.candidates(_sections(self.CROWDED))
-        ids = {c.cluster["headline"]: c.id for c in cands}
+        ids = {c.cluster.headline: c.id for c in cands}
         choice = ne.Choice([ids["Portal bi"], ids["Portal kpk"]], [(ids["Portal bi"], "a.")])
         lines = [s.line for s in ne.render(cands, choice, D, 10, 3, 12)[2]]
         assert [l for l in lines if l.startswith("- **Pasar")] == [
@@ -297,7 +297,7 @@ class TestTheDaysLargestStories:
 
     def test_the_budget_trims_other_lines_first(self, monkeypatch):
         cands = ne.candidates(_sections(self.CROWDED))
-        ids = {c.cluster["headline"]: c.id for c in cands}
+        ids = {c.cluster.headline: c.id for c in cands}
         choice = ne.Choice([ids["Portal bi"], ids["Portal kpk"]], [(ids["Portal bi"], "a.")])
         full = ne.render(cands, choice, D, 10, 3, 12)
         monkeypatch.setattr(ne, "WORD_BUDGET", full[1] - 4)
@@ -308,7 +308,7 @@ class TestTheDaysLargestStories:
 
 def _story_cand(cid, topic, judul, text, portals=5):
     cluster = _cluster(str(cid), portals)
-    cluster["story"] = StorySummary(judul, text, [], "", text, [0], [])
+    cluster.summary = StorySummary(judul, text, [], "", text, [0], [])
     return ne.Candidate(cid, topic, cluster)
 
 

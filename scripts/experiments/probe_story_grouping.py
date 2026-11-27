@@ -44,7 +44,7 @@ def cmd_save(args):
     section = next(s for s in sections if s["topic"] == args.topic)
     pool = section["ranked"][: 2 * ng.NEWSLETTER_MAX_CLUSTERS_PER_TOPIC]
     out = {"date": args.date, "topic": args.topic, "expect": {"together": [], "apart": []},
-           "clusters": [{"headlines": [a["headline"] for a in c["articles"][:6]], "portals": len(c["sources"])}
+           "clusters": [{"headlines": [a["headline"] for a in c.articles[:6]], "portals": len(c.outlets)}
                         for c in pool]}
     path = os.path.join(FIXTURE_DIR, f"story_grouping_{args.date}_{args.topic}.json")
     with open(path, "w", encoding="utf-8") as f:
@@ -63,7 +63,7 @@ def cmd_check(args):
     if args.prompt_file:                       # try a prompt without editing the code
         import newscrawler.core.story_grouping as story_grouping
         story_grouping._PROMPT = open(args.prompt_file, encoding="utf-8").read()
-    clusters = [{"articles": [{"headline": h} for h in c["headlines"]]} for c in fixture["clusters"]]
+    clusters = [ng.Story(articles=[{"headline": h} for h in c["headlines"]]) for c in fixture["clusters"]]
     summarizer = build_summarizer()
     if summarizer is None:
         print("no summarizer configured (OPENAI_API_KEY / GEMINI_API_KEY)", file=sys.stderr)
