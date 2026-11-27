@@ -26,7 +26,7 @@ from newscrawler.core.extraction_provider import (
     ProviderTransientError,
     build_provider,
 )
-from newscrawler.core.peak_hours import cost_usd, is_peak, next_off_peak
+from newscrawler.core.peak_hours import cost_usd, has_peak_pricing, is_peak, next_off_peak
 from newscrawler.infrastructure.datasource.dataflow.model.entity_model import (
     EntityMentionModel,
     EntityModel,
@@ -215,7 +215,7 @@ class KnowledgeExtractor:
     def _stop_reason(self) -> Optional[str]:
         """Why the run must not make another call, or None. Checked before every
         article: the peak window opens and the day's budget runs out mid-run."""
-        if not self.allow_peak and is_peak(self._now()):
+        if not self.allow_peak and has_peak_pricing(self.model_name) and is_peak(self._now()):
             return (f"peak hours (UTC weekdays 01-04, 06-10; next off-peak "
                     f"{next_off_peak(self._now()):%Y-%m-%d %H:%M} UTC)")
         if self._provider.priced:
@@ -335,7 +335,7 @@ class KnowledgeExtractor:
 
         # Increment regardless of parse success (the API call was made and got a response --
         # this is the boundary ProviderTransientError sits outside of).
-        call_cost = (cost_usd(completion.input_tokens, completion.output_tokens, peak)
+        call_cost = (cost_usd(completion.input_tokens, completion.output_tokens, peak, model=self.model_name)
                      if self._provider.priced else 0.0)
         run.input_tokens += completion.input_tokens
         run.output_tokens += completion.output_tokens

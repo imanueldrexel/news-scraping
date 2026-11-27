@@ -198,6 +198,22 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-27 — SYS-247 (#532): held-out 2026-11-22 evaluation (200-article draw + full-day 1,880 articles) and production switch to glm-5.3-flash
+- **Question / hypothesis:** On a fresh held-out day (`2026-11-22`, never tuned on in `SYS-246`/`SYS-248`) using the `SYS-248` prompt (`753f6192`) and seeded prod aliases, does `glm-5.3-flash` (`reasoning_effort="low"`) meet the AC3 quality, compliance, and unit-cost bars so production `extract_knowledge` can switch while newsletter, RAG, links, and tie-break stay on `deepseek-v4-flash`?
+- **Method:** Read-only `venv\Scripts\python.exe scripts/experiments/eval_glm_extraction_day.py --date 2026-11-22 --limit 200` (`SET TRANSACTION READ ONLY`, `$0.0143`), followed after owner-approved AC3 alignment (`SYS-248` bars on the full day) by `venv\Scripts\python.exe scripts/experiments/eval_glm_extraction_day.py --date 2026-11-22` (all 1,880 extracted articles; 200 cached + 1,680 new calls, `$0.1299` new / `$0.1442` total, `313.55s`).
+- **Result, 200-article draw (`2026-11-22_753f6192_smoke_200_summary.json`, 200/200 answered, `$0.0143`):** `0.00%` parse fail, `0.00%` cut, `1.00%` outlet leak (`2/200`), `100.00%` closed `event_type`, ticker F1 `1.0000` (`29/29`), `$0.0715 / 1,000` (avg `1,126 in / 219 out`), pooled F1 `0.8003`, finance pooled F1 `0.8199` (`560 TP / 137 FP / 109 FN`). Diagnostic re-score: canonicalising old DB mentions via `entity_aliases` + stripping DB `Reuters`/initials gave `0.8141` pooled / `0.8291` finance; excluding a single `consumer` toll-road listicle (`article_id=262871`, 40 FP / 12 FN from city-splitting) raised `finance_pooled_f1` to `0.8503` (`551 TP / 97 FP / 97 FN`).
+- **Result, full-day 1,880 articles (`2026-11-22_753f6192_summary.json`, 1,880/1,880 answered, `$0.1442` total, p50 `1.36s` / p95 `4.62s`):** **7/7 `SYS-247` AC3 bars PASS**:
+  - `parse_failure_rate`: `0.00%` (`0/1,880`, bar `<= 1.0%`) **PASS**
+  - `cut_rate`: `0.00%` (`0/1,880`, bar `<= 0.5%`) **PASS**
+  - `outlet_leakage_rate`: `0.43%` (`8/1,880`, bar `<= 1.0%`) **PASS**
+  - `finance_pooled_f1`: **`0.8574`** (`4,571 TP / 776 FP / 744 FN`, `P=0.855 / R=0.860`, bar `>= 0.85`) **PASS** (`PERSON 0.981`, `ORG 0.853`, `LOC 0.812`)
+  - `ticker_f1`: **`0.9840`** (`339 TP / 5 FP / 6 FN`, `P=0.986 / R=0.983`, bar `>= 0.90`) **PASS**
+  - `closed_event_type_rate`: **`100.00%`** (`1,880/1,880`, bar `>= 99%`) **PASS** (`event_type` agreement `78.09%`)
+  - `cost_per_1k_usd`: **`$0.0767`** (avg `1,109 in / 240 out`, bar `<= $0.16`) **PASS**
+  - Non-gate diagnostic: overall `pooled_f1` `0.8109` (`PERSON 0.9062`, `ORG 0.7863`, `LOC 0.7724`).
+- **Conclusion / do not repeat:** On full held-out `2026-11-22`, `glm-5.3-flash` (`reasoning_effort="low"`) clears all 7 AC3 bars at `$0.0767 / 1,000` (`-76.5%` vs DeepSeek off-peak `$0.327`), with `finance_pooled_f1 = 0.8574` and `ticker_f1 = 0.9840`. A 200-article draw is vulnerable to a single dense listicle (`262871`) swinging finance F1 by 3 points; evaluate held-out days at full-day scale when checking `0.85`. `.env` switched (`KNOWLEDGE_LLM_MODEL=glm-5.3-flash`, `KNOWLEDGE_REASONING_EFFORT=low`) while `OPENAI_MODEL=deepseek-v4-flash` stays unchanged for newsletter, RAG, links, and tie-break.
+- **Links:** #532 (SYS-247), #533 (SYS-248), #531 (SYS-246), `reports/glm_extraction_eval/2026-11-22_753f6192_smoke_200_summary.json`, `reports/glm_extraction_eval/2026-11-22_753f6192_summary.json`, `reports/glm_extraction_eval/2026-11-22_753f6192_cache.jsonl`.
+
 ### 2026-11-27 — SYS-248 (#533): pre-switch prompt (wire-agency outlet rule, drop key_metrics) + bilingual location aliases on 200-article draw of 2026-11-23
 - **Question / hypothesis:** After dropping unused `key_metrics` and adding the wire-agency / portal / `'dilansir dari / mengutip'` outlet rule in `_PROMPT_TEMPLATE` (plus 44 bilingual `LOCATION` aliases in `alias_seed_data.py`), does `glm-5.3-flash` (`reasoning_effort="low"`) on 200 stratified articles of `2026-11-23` cut output tokens `>= 20%` (`<= 253`) and unit cost (`<= $0.08 / 1,000`), keep outlet leakage `<= 1.0%`, and preserve `finance_pooled_f1 >= 0.85` and `ticker_f1 >= 0.90`?
 - **Method:** Read-only `venv\Scripts\python.exe scripts/experiments/eval_glm_extraction_day.py --date 2026-11-23 --limit 200` (`SET TRANSACTION READ ONLY`, prompt-hashed cache files preserving `SYS-246`'s `2026-11-23_cache.jsonl` intact). Two prompt builds tested:

@@ -31,6 +31,7 @@ load_dotenv(os.path.join(ROOT, ".env"))
 
 from sqlalchemy import text  # noqa: E402
 
+from newscrawler.core.constants import OPENAI_MODEL  # noqa: E402
 from newscrawler.core.entity_normalizer import EntityNormalizer  # noqa: E402
 from newscrawler.core.entity_tiebreak import HEADLINES, Pair, PairEntity, TieBreaker  # noqa: E402
 from newscrawler.core.extraction_provider import build_provider  # noqa: E402
@@ -111,7 +112,7 @@ def main(argv=None) -> int:
     parser.add_argument("--out", default=OUT_DIR, help="Directory for candidates / review / handcheck")
     args = parser.parse_args(argv)
 
-    provider = build_provider()
+    provider = build_provider(model=OPENAI_MODEL, reasoning_effort="none")
     if provider is None:
         print("no extraction provider configured (KNOWLEDGE_LLM_PROVIDER and its key)")
         return 1

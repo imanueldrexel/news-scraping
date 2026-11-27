@@ -14,6 +14,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 
 from newscrawler.core.constants import (
+    GLM_PRICE_INPUT,
+    GLM_PRICE_OUTPUT,
     KNOWLEDGE_PRICE_INPUT_OFFPEAK,
     KNOWLEDGE_PRICE_INPUT_PEAK,
     KNOWLEDGE_PRICE_OUTPUT_OFFPEAK,
@@ -44,8 +46,15 @@ def next_off_peak(now: Optional[datetime] = None) -> datetime:
     return t
 
 
-def cost_usd(input_tokens: int, output_tokens: int, peak: bool) -> float:
-    """Dollars for one call at the window's price."""
+def has_peak_pricing(model: Optional[str] = None) -> bool:
+    """True unless `model` is a flat-rate GLM model (SYS-247 #532)."""
+    return not (model or "").strip().lower().startswith("glm-")
+
+
+def cost_usd(input_tokens: int, output_tokens: int, peak: bool = False, model: Optional[str] = None) -> float:
+    """Dollars for one call at the window's price (or flat rate for GLM)."""
+    if not has_peak_pricing(model):
+        return (input_tokens * GLM_PRICE_INPUT + output_tokens * GLM_PRICE_OUTPUT) / 1_000_000
     price_in = KNOWLEDGE_PRICE_INPUT_PEAK if peak else KNOWLEDGE_PRICE_INPUT_OFFPEAK
     price_out = KNOWLEDGE_PRICE_OUTPUT_PEAK if peak else KNOWLEDGE_PRICE_OUTPUT_OFFPEAK
     return (input_tokens * price_in + output_tokens * price_out) / 1_000_000

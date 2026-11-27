@@ -29,6 +29,7 @@ from newscrawler.core.constants import (
     KNOWLEDGE_EXTRACT_MAX_ATTEMPTS,
     KNOWLEDGE_MAX_CONSECUTIVE_ERRORS,
     LINKS_DAILY_COST_LIMIT_USD,
+    OPENAI_MODEL,
 )
 from newscrawler.core.extraction_provider import ProviderQuotaExhausted, ProviderTransientError, build_provider
 from newscrawler.core.knowledge_extractor import ARTICLE_CHARS, parse_extraction
@@ -191,7 +192,7 @@ class LinkExtractor:
         """provider: an ExtractionProvider; left out, the configured one (KNOWLEDGE_LLM_PROVIDER).
         None disables the job. `now` is the clock (UTC)."""
         self.ds = knowledge_datasource
-        self._provider = build_provider() if provider is _FROM_CONFIG else provider
+        self._provider = build_provider(model=OPENAI_MODEL, reasoning_effort="none") if provider is _FROM_CONFIG else provider
         self.api_name = f"links:{self._provider.name}" if self._provider else None
         self.allow_peak = KNOWLEDGE_ALLOW_PEAK if allow_peak is None else allow_peak
         self.batch_size = batch_size or KNOWLEDGE_BATCH_SIZE

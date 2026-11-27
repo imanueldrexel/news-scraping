@@ -533,8 +533,9 @@ M = [
   '    if note:\n        parts.insert(0, "DEGRADED")', '    if False:\n        parts.insert(0, "DEGRADED")'),
  ('ops38_script_hides_missing_row', 'scripts/run_scheduled_newsletter.py',
   'if row is None:\n        return', 'if False:\n        return'),
+ # SYS-247 (#532): retargeted -- flat-rate GLM models have no peak window.
  ('sys39_peak_guard_off', 'newscrawler/core/knowledge_extractor.py',
-  'if not self.allow_peak and is_peak(self._now()):', 'if False:'),
+  'if not self.allow_peak and has_peak_pricing(self.model_name) and is_peak(self._now()):', 'if False:'),
  ('sys39_peak_on_weekends', 'newscrawler/core/peak_hours.py',
   'return t.weekday() < 5 and any(', 'return any('),
  ('sys39_peak_block_shortened', 'newscrawler/core/peak_hours.py',

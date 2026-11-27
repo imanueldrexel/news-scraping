@@ -150,13 +150,20 @@ def main(argv=None) -> int:
 
 def _dry_run() -> int:
     from newscrawler.core.constants import (
-        KNOWLEDGE_DAILY_COST_LIMIT_USD, KNOWLEDGE_LLM_PROVIDER, KNOWLEDGE_MAX_PER_RUN, KNOWLEDGE_WORKERS)
-    from newscrawler.core.peak_hours import is_peak, next_off_peak
+        GEMINI_MODEL, KNOWLEDGE_DAILY_COST_LIMIT_USD, KNOWLEDGE_LLM_MODEL, KNOWLEDGE_LLM_PROVIDER,
+        KNOWLEDGE_MAX_PER_RUN, KNOWLEDGE_REASONING_EFFORT, KNOWLEDGE_WORKERS, OPENAI_MODEL)
+    from newscrawler.core.peak_hours import has_peak_pricing, is_peak, next_off_peak
     now = datetime.now(timezone.utc)
-    logger.info("[dry-run] provider=%s workers=%d max_per_run=%d daily_cost_limit=$%.2f",
-                KNOWLEDGE_LLM_PROVIDER or "gemini", KNOWLEDGE_WORKERS, KNOWLEDGE_MAX_PER_RUN, KNOWLEDGE_DAILY_COST_LIMIT_USD)
-    logger.info("[dry-run] peak window now: %s%s", is_peak(now),
-                "" if not is_peak(now) else " (off-peak from %s UTC)" % next_off_peak(now).strftime("%Y-%m-%d %H:%M"))
+    provider = KNOWLEDGE_LLM_PROVIDER or "gemini"
+    model = (KNOWLEDGE_LLM_MODEL or OPENAI_MODEL) if provider == "openai" else GEMINI_MODEL
+    logger.info("[dry-run] provider=%s model=%s reasoning_effort=%s workers=%d max_per_run=%d daily_cost_limit=$%.2f",
+                provider, model, KNOWLEDGE_REASONING_EFFORT if provider == "openai" else "default",
+                KNOWLEDGE_WORKERS, KNOWLEDGE_MAX_PER_RUN, KNOWLEDGE_DAILY_COST_LIMIT_USD)
+    if provider == "openai" and not has_peak_pricing(model):
+        logger.info("[dry-run] peak window: none (%s flat rate)", model)
+    else:
+        logger.info("[dry-run] peak window now: %s%s", is_peak(now),
+                    "" if not is_peak(now) else " (off-peak from %s UTC)" % next_off_peak(now).strftime("%Y-%m-%d %H:%M"))
     return 0
 
 

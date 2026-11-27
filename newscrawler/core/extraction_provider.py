@@ -18,8 +18,10 @@ from typing import Optional, Protocol
 from newscrawler.core.constants import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
+    KNOWLEDGE_LLM_MODEL,
     KNOWLEDGE_LLM_PROVIDER,
     KNOWLEDGE_MAX_OUTPUT_TOKENS,
+    KNOWLEDGE_REASONING_EFFORT,
     KNOWLEDGE_REQUEST_TIMEOUT_S,
     OPENAI_API_KEY,
     OPENAI_BASE_URL,
@@ -155,7 +157,8 @@ class GeminiProvider:
                           + _tokens(getattr(usage, "thoughts_token_count", 0)))
 
 
-def build_provider(provider: Optional[str] = None) -> Optional[ExtractionProvider]:
+def build_provider(provider: Optional[str] = None, model: Optional[str] = None,
+                   reasoning_effort: Optional[str] = None) -> Optional[ExtractionProvider]:
     """The configured provider, or None when its credentials are missing
     (extraction is then disabled, as before). `provider` is
     KNOWLEDGE_LLM_PROVIDER: "openai" or "gemini"; empty means gemini, the
@@ -168,5 +171,8 @@ def build_provider(provider: Optional[str] = None) -> Optional[ExtractionProvide
         if not OPENAI_API_KEY:
             logger.warning("KNOWLEDGE_LLM_PROVIDER=openai but OPENAI_API_KEY is not set.")
             return None
-        return OpenAICompatProvider(OPENAI_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL)
+        chosen_model = model if model is not None else (KNOWLEDGE_LLM_MODEL or OPENAI_MODEL)
+        chosen_effort = reasoning_effort if reasoning_effort is not None else KNOWLEDGE_REASONING_EFFORT
+        return OpenAICompatProvider(chosen_model, OPENAI_API_KEY, OPENAI_BASE_URL,
+                                    reasoning_effort=chosen_effort)
     return GeminiProvider(GEMINI_MODEL, GEMINI_API_KEY) if GEMINI_API_KEY else None

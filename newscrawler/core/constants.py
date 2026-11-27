@@ -134,6 +134,10 @@ OPENAI_MODEL          = os.getenv("OPENAI_MODEL", "deepseek-v4-flash")
 # Empty means gemini, today's behaviour: the switch spends money, so it is made on
 # purpose, after the SYS-39 bake-off and the owner's confirmation on #136.
 KNOWLEDGE_LLM_PROVIDER = os.getenv("KNOWLEDGE_LLM_PROVIDER", "").strip().lower()
+# SYS-247 (#532): per-workload model/effort for knowledge extraction so it can run on
+# glm-5.3-flash while newsletter, RAG, links, and tie-break stay on OPENAI_MODEL.
+KNOWLEDGE_LLM_MODEL = os.getenv("KNOWLEDGE_LLM_MODEL", "").strip()
+KNOWLEDGE_REASONING_EFFORT = os.getenv("KNOWLEDGE_REASONING_EFFORT", "none").strip() or "none"
 KNOWLEDGE_REQUEST_TIMEOUT_S = float(os.getenv("KNOWLEDGE_REQUEST_TIMEOUT_S", 60))
 # The reply cap. The bake-off's average reply is ~310 tokens but a long article lists dozens of
 # entities; at 1,200 one in ~100 was cut mid-JSON (SYS-78). Only tokens used are billed.
@@ -162,6 +166,9 @@ KNOWLEDGE_PRICE_INPUT_OFFPEAK  = float(os.getenv("KNOWLEDGE_PRICE_INPUT_OFFPEAK"
 KNOWLEDGE_PRICE_INPUT_PEAK     = float(os.getenv("KNOWLEDGE_PRICE_INPUT_PEAK", 0.30))
 KNOWLEDGE_PRICE_OUTPUT_OFFPEAK = float(os.getenv("KNOWLEDGE_PRICE_OUTPUT_OFFPEAK", 0.60))
 KNOWLEDGE_PRICE_OUTPUT_PEAK    = float(os.getenv("KNOWLEDGE_PRICE_OUTPUT_PEAK", 1.20))
+# SYS-247 (#532): flat GLM pricing (USD per 1M tokens, no peak multiplier; OPS-54).
+GLM_PRICE_INPUT  = float(os.getenv("GLM_PRICE_INPUT", 0.015))
+GLM_PRICE_OUTPUT = float(os.getenv("GLM_PRICE_OUTPUT", 0.25))
 # SYS-19: a poison article (unparseable Gemini response, or a response whose shape
 # crashes _process_extraction) burns one Gemini call per run forever without this --
 # it's re-selected as part of the newest-first pending query every single time.
