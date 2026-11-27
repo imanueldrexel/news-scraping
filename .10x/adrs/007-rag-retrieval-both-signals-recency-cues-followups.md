@@ -82,3 +82,28 @@ While fixing these, two further facts surfaced (both ticketed):
 - `chunks.embedding_id` points at the NEWS_L2 docstore id (SYS-17 / DBT-10).
 - One encoder revision for index and query (SYS-61).
 - ADR-005 (two-step turns, sessions in one worker) and ADR-006 (keyword half).
+
+## Addendum (SYS-208, 2026-11-27): opening-aboutness reranker demotes passing mentions
+
+### Context
+Single-window L2 retrieval lets an article that names the subject once in one body window (CNBC IHSG intraday reports naming BI's rate decision in one line; Prabowo speeches naming Menteri Keuangan once) outrank articles *about* the subject via high single-window coverage and recency.
+
+### Decision
+In `QueryProcessor._ranked`, after `_re_rank` and before `_names_first` (SYS-195), run `_about_first` over the first `RERANK_POOL_K = 20` floor-passing hits. An article is "about" the question when:
+- its opening (`NEWS_L1` lead vector reconstructed from the store, or its headline embedded in a single batch) reaches `RAG_MIN_SEMANTIC_SCORE` (`0.55`) against `text_` or `abbreviations.expand(text_)`, **or**
+- its headline's IDF-weighted keyword coverage (`_title_coverage`) reaches `RAG_MIN_KEYWORD_COVERAGE` (`0.60`), covering unknown names (e.g. Danantara) that MiniLM cannot score semantically.
+
+Articles passing this check precede passing mentions, preserving `_re_rank` order within each tier. Passing mentions are demoted, never dropped; below-floor hits never pass the floor; and `_about_first` fails soft to unchanged order on error.
+
+### Alternatives considered & measured (2026-11-27 production dump, 14 recency-tuning questions)
+| Alternative | Outcome | Why not |
+|---|---|---|
+| L1-only (`l1_sim >= 0.55 \| tKw >= 0.60`) | `Apa isi RUU Ketenagakerjaan` 3->2 | Narrative leads score 0.38-0.44 while headlines carry the subject (0.56-0.63) |
+| Title-only (`title_sim >= 0.55 \| tKw >= 0.60`) | BI `suku bunga terbaru` 0/3 | Headlines say "BI Rate" while question says "Bank Indonesia ... suku bunga"; L1 spells it out (0.66-0.71) |
+| Multi-window L2 alone (`l2[1]` or `mean(l2[:2])` at 0.55-0.70) | BI 1/3, 2-3 regressions | CNBC IHSG intraday carries a 2-window overlapping BI-rate bullet (`l2[1]=0.644`); hurts short/pivoting articles |
+| Additive blend (`0.3*sem + 0.3*l1 + 0.3*kw + fresh`) | 2 regressions, AC1 risk | A passing mention with `kw=1.0` + today's recency still beats an older lower-coverage on-subject article; `RUU Perampasan Aset` enters top 3 |
+| LLM reranker (`RAG_LLM_PROVIDER`) | Not measured | Adds 1-3 s latency before cards render (breaks ADR-005), per-query cost, non-determinism (SYS-194), and fails without a key or over cap |
+
+### Consequences & risks
+- **Positive:** ~30 ms overhead (stored `NEWS_L1` reconstruction + one <=20-headline batch + one tiny Postgres `unnest` coverage query), \$0 LLM cost, zero new models or thresholds.
+- **Risk:** An on-subject article whose headline and L1 lead both omit the subject semantically and lexically is demoted behind opening-matched articles (still not dropped).
