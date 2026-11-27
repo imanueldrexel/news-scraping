@@ -480,20 +480,35 @@ class SQLAlchemyKnowledgeDataSource:
 
     # ── Seed helpers ─────────────────────────────────────────────────────────
 
+    def find_entity_id_by_ticker(self, ticker: str) -> Optional[int]:
+        """Return the entity_id already holding `ticker`, or None."""
+        sql = text("SELECT entity_id FROM entities WHERE ticker = :ticker LIMIT 1")
+        with self.client.get_session() as session:
+            row = session.execute(sql, {"ticker": ticker}).fetchone()
+        return row.entity_id if row else None
+
     def seed_aliases(self, seed_data: list) -> None:
-        """Upserts canonical entities and their aliases from seed data."""
+        """Upserts canonical entities and their aliases from seed data.
+
+        SYS-248: `entities_ticker_uq` enforces one entity per non-null ticker.
+        When a ticker already exists under another name, reuse that entity_id
+        instead of calling `upsert_entity` (which keys on normalized_name/type).
+        """
         from newscrawler.core.entity_normalizer import EntityNormalizer
         normalizer = EntityNormalizer()
 
         for entry in seed_data:
-            model = EntityModel(
-                name=entry["canonical_name"],
-                normalized_name=normalizer.normalize(entry["canonical_name"]),
-                entity_type=entry["entity_type"],
-                subtype=entry.get("subtype"),
-                ticker=entry.get("ticker"),
-            )
-            entity_id = self.upsert_entity(model)
+            ticker = entry.get("ticker")
+            entity_id = self.find_entity_id_by_ticker(ticker) if ticker else None
+            if entity_id is None:
+                model = EntityModel(
+                    name=entry["canonical_name"],
+                    normalized_name=normalizer.normalize(entry["canonical_name"]),
+                    entity_type=entry["entity_type"],
+                    subtype=entry.get("subtype"),
+                    ticker=ticker,
+                )
+                entity_id = self.upsert_entity(model)
 
             for alias in entry.get("aliases", []):
                 norm_alias = normalizer.normalize(alias)
