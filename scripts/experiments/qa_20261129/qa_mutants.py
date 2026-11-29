@@ -14,6 +14,8 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 
 NG = "newscrawler/core/newsletter_generator.py"
+TE250 = "scripts/experiments/timeline_eval.py"
+U250 = "tests/unit/test_sys250_acceptance.py"
 NE = "newscrawler/core/newsletter_edition.py"
 U76 = "tests/unit/test_dbt76_acceptance.py"
 NL = ["tests/unit/test_newsletter_edition.py", "tests/unit/test_newsletter_sections.py",
@@ -55,6 +57,28 @@ MUTANTS = {
         ("AC1/AC2 regex allows only 1 initial", "newscrawler/core/comentions.py",
          r'INITIALS_ONLY_RE = re.compile(r"^[A-Z](?:[\s.]*[A-Z]){0,2}\.?$")',
          r'INITIALS_ONLY_RE = re.compile(r"^[A-Z]\.?$")', ["tests/unit/test_sys235_acceptance.py"]),
+    ],
+    "SYS-250": [
+        ("AC1 title only (lead ignored)", TE250,
+         'rows = [r for r in rows if pattern.search((r.headline or "").casefold())\n'
+         '                or pattern.search(lead_of(r.extracted_text).casefold())]',
+         'rows = [r for r in rows if pattern.search((r.headline or "").casefold())]', [U250]),
+        ("AC1 whole body instead of lead", TE250,
+         'or pattern.search(lead_of(r.extracted_text).casefold())]',
+         'or pattern.search((r.extracted_text or "").casefold())]', [U250]),
+        ("AC1 lead not case-folded", TE250,
+         'or pattern.search(lead_of(r.extracted_text).casefold())]',
+         'or pattern.search(lead_of(r.extracted_text))]', [U250]),
+        ("AC2 no names -> unfiltered rows", TE250,
+         '            raise ValueError(f"entity {entity_id} has no name or alias to tell a central article by")',
+         '            pattern = type("P", (), {"search": staticmethod(lambda s: True)})()', [U250]),
+        ("AC2 error omits the id", TE250,
+         'raise ValueError(f"entity {entity_id} has no name', 'raise ValueError(f"entity has no name', [U250]),
+        ("AC3 order not sorted", TE250,
+         "return sorted(out, key=lambda r: (r.published_at, r.sitemap_id))", "return out", [U250]),
+        ("AC3 write in names query", TE250,
+         '"SELECT name FROM entities WHERE entity_id = :e "',
+         '"SELECT name FROM entities WHERE entity_id = :e /* DELETE */ "', [U250]),
     ],
 }
 
