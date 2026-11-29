@@ -203,8 +203,8 @@ def _inputs(tmp_path):
     rows_by_id = {r.sitemap_id: r for r in rows}
     event_types = {1: "corporate_action", 2: "corporate_action", 3: "market_movement",
                    4: "corporate_action", 5: "corporate_action"}
-    vecs = {1: [1.0, 0.0, 0.0], 2: [0.995, 0.1, 0.0], 3: [0.99, 0.14, 0.0], 4: [0.0, 1.0, 0.0],
-            5: [0.05, 0.998, 0.0]}
+    # 23 degrees apart = cosine distance 0.0795: above the 0.07 atom cut, within the 0.095 proposal ceiling
+    vecs = {1: _deg(0.0), 2: _deg(23.0), 3: _deg(46.0), 4: _deg(90.0), 5: _deg(113.0)}
     sentinels = {}
     for fname in FROZEN_FILES:
         content = f"FROZEN_SENTINEL::{fname}\n"
