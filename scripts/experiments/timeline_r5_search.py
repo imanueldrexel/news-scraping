@@ -393,6 +393,9 @@ def _evaluate_arm(arm: dict, rows_by_entity: dict, rows_by_id: dict, event_types
     all_moments = []
     non_singleton = []
     multi_jobs = []
+    merge_stopped = 0
+    merge_unjudged = 0
+    merge_stop_reasons = Counter()
 
     def _record_moment(eid: int, e: dict, m):
         arts = sorted({art.sitemap_id: rows_by_id[art.sitemap_id] for atom in m for art in atom.articles}.values(),
@@ -458,16 +461,21 @@ def _evaluate_arm(arm: dict, rows_by_entity: dict, rows_by_id: dict, event_types
             return verdict
 
         run = r4.form_moments_topk(comp, _tier_judge, eid, k=r4.TOPK, max_dist=r4.PROPOSAL_MAX_DIST)
-        return eid, e, run.moments
+        return eid, e, run
 
     if multi_jobs:
         with ThreadPoolExecutor(max_workers=20) as pool:
             futs = [pool.submit(_run_component, eid, e, comp) for eid, e, comp in multi_jobs]
             done = 0
             for fut in as_completed(futs):
-                eid, e, moments = fut.result()
-                for m in moments:
+                eid, e, run = fut.result()
+                for m in run.moments:
                     _record_moment(eid, e, m)
+                # a stopped component left its atoms unmerged: count it so the arm is not scored as complete (SYS-253)
+                if run.stopped:
+                    merge_stopped += 1
+                    merge_unjudged += run.proposals_left
+                    merge_stop_reasons[run.stopped.split(":")[0]] += 1
                 done += 1
                 if done % 200 == 0 or done == len(multi_jobs):
                     print(
@@ -518,6 +526,9 @@ def _evaluate_arm(arm: dict, rows_by_entity: dict, rows_by_id: dict, event_types
         "purity_n": n_pur,
         "purity_unjudged": len(pur_unjudged),
         "purity_stopped": pur_stopped,
+        "merge_stopped_components": merge_stopped,
+        "merge_unjudged_proposals": merge_unjudged,
+        "merge_stop_reasons": dict(merge_stop_reasons),
         "purity_wilson_lower": pur_lb,
         "plain_mixing_rate": plain_mix,
         "judge_calls_60d": sum(tier_calls.values()),
@@ -577,7 +588,8 @@ def run_search(rows_by_entity: dict, rows_by_id: dict, event_types: dict, vecs: 
     winner = max(
         arm_summaries,
         key=lambda s: (
-            # an arm whose purity sample was not fully judged has no comparable LB (SYS-249)
+            # an arm whose merges or purity sample were not fully judged has no comparable LB (SYS-249, SYS-253)
+            s["merge_stopped_components"] == 0,
             s["purity_unjudged"] == 0 and s["purity_stopped"] is None,
             s["date_total"] > 0 and s["date_valid"] == s["date_total"],
             s["purity_wilson_lower"],
@@ -628,6 +640,10 @@ def run_search(rows_by_entity: dict, rows_by_id: dict, event_types: dict, vecs: 
 
     # A gate measured on a partly judged sample is not a verdict: name the stage instead (SYS-249)
     incomplete = []
+    for s in arm_summaries:
+        if s["merge_stopped_components"]:
+            incomplete.append(f"pair merges, arm {s['name']}: {s['merge_stopped_components']} components stopped, "
+                              f"{s['merge_unjudged_proposals']} proposals unjudged {s['merge_stop_reasons']}")
     if winner["purity_unjudged"] or winner["purity_stopped"]:
         incomplete.append(f"purity: {winner['purity_unjudged']} unjudged, stopped={winner['purity_stopped']}")
     if len(cal_verdicts) < len(anchor_items):
