@@ -136,3 +136,17 @@ Suggested dev order: OPS-57, SYS-236, SYS-237, SYS-239 (in any order), then SYS-
 - Filed SYS-251 #536 (bug P3): the label pre-check refuses ordinary label-initial/Title Case words. Fixing it alone cannot pass the label gate (best case 110/118, LB 0.884); it must land before build step 3 (no bug carryover).
 - Filed SYS-252 #537: round 2 = central-only x merge rule {single pass, shared anchor} x cut {0.00, 0.07}, <= $3 eval, same draw and bars. Needs SYS-250 and SYS-251. A panel model is not used as a merge judge (it would grade its own merges).
 - Build lane stays unfiled until a dev arm passes and then the held-out gate run passes.
+
+2026-11-29 (later; PM + CTO on SYS-252 #537 AC4, proposed, awaiting owner):
+- **Recommended AC4 verdict: iterate (round 3); do not file the held-out gate run.** The winner `central_anchor_c000` has purity 87/100 (LB 0.805). The gate needs about 96/100 on fresh entities. A held-out run now would almost surely fail, and it would use up the fresh draw.
+- **What round 2 settled:** label_support passes (117/118), so labels are done. Central-only membership is the gain. The shared-anchor rule and the atom cut are not levers. All 13 mixed moments are judge-approved merges of a *related but different* occurrence of one central story (a follow-up, another party's reaction, a changed decision, a conflicting count, a roundup). 0 of the 13 are peripheral.
+- **Root cause found (reading the code, $0):** the merge judge is asked a looser question than the one purity is graded on.
+  - `timeline_r4_judge.card_pair_prompt` asks "same occurrence, possibly from different angles on the same days" and gives no rule for what counts as different.
+  - The panel grades with `moment_guide.md`, whose `mixed` list names "the same topic, but a different decision, statement, number or date".
+  - Both panel judges said mixed on 4 of the 13 cases. On the other 9 they split, and in 7 of those 9 it is the same model as the merge judge (deepseek-v4-flash) that says mixed. The merge prompt does not include `event_pair_guide.md`, which already has the strict rules.
+- **Round 3 proposal (SYS-254, <= $3 eval, same R0 draw, same 5 bars, central-only, 72 h atoms, evorg2, cut 0.07 for cost):**
+  - arm A, rubric parity: the merge prompt carries `event_pair_guide.md`'s rules verbatim;
+  - arm B, parity plus an edge check: a merge also needs `same` against the target moment's most distant member (by time, then by cosine), not only its medoid card. 8 of the 13 failures are moments of 5 or more atoms, where the medoid card hides the drifted member;
+  - also reported: the R4 silver recall of the strict prompt (the over-split cost) and the duplicate-moment rate. Both are reported, not gated.
+- **Why strict, not a redefinition:** the guide's "reactions are angles" and "a different statement is mixed" overlap. A strict merge judge stays out of that overlap. Its failure is over-splitting, which the owner tolerates. Rewording the frozen guide after seeing failures would move the bar.
+- **If round 3 also fails:** the CTO review point applies, and the owner reconsiders the moment unit before round 4. The options are a "story" unit with a new frozen guide, re-calibration and a fresh draw, or Linimasa v0 with no LLM merges (syndication groups + salience).

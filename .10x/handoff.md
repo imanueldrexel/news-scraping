@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM + CTO (2026-11-29, entity timeline round 2) -> To: QA (SYS-249), then SDE
+## From: PM + CTO (2026-11-29 later, SYS-252 AC4) -> To: Owner, then PM (/write-ticket), then SDE
+**Read first:** the "2026-11-29 (later)" notes at the end of `.10x/decisions/product-manager/entity-timeline.md` and `.10x/decisions/cto/entity-timeline.md`; EXPERIMENTS.md 2026-11-29 "SYS-252".
+- **Owner:** SYS-252 AC4. Recommended: iterate (round 3), no held-out run.
+- **On iterate:** PM files SYS-254: arm A = merge prompt with `event_pair_guide.md` rules; arm B = A + a `same` against the target moment's most distant member; cut 0.07; same R0 draw and 5 bars; <= $3 eval; R4 silver recall + duplicate rate reported.
+- **QA:** SYS-252 round 1 can run (AC1-AC3); AC4 is HELD until the owner answers.
+
+## (History) From: PM + CTO (2026-11-29, entity timeline round 2) -> To: QA (SYS-249), then SDE
 **Read first:** the 2026-11-29 notes at the end of `.10x/decisions/product-manager/entity-timeline.md` and `.10x/decisions/cto/entity-timeline.md`; EXPERIMENTS.md 2026-11-28 "SYS-249".
 - **QA:** SYS-249 #534 round 1. AC4 answered by the owner on the issue (iterate). The 2 `test_repo_hygiene.py` failures are the uncommitted HANDOFF_*.md deletions, not the ticket.
 - **SDE order:** SYS-250 #535 and SYS-251 #536 (any order), then SYS-252 #537. The live run takes ~2.5 h (the medoid step is slow) and needs a stable SumoPod connection; an unjudged stage exits 1.

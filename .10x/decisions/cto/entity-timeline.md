@@ -41,3 +41,9 @@ After R5's gate run on fresh entities. Then again 4 weeks after go-live, under t
 - **Round 2 (SYS-252 #537), not a pause.** The owner's 11-23 rule (a required feature goes on, bars stay) applies. Levers are spec compliance (central-only, SYS-250 #535) and a deterministic shared-anchor merge rule. Using a panel model as a merge judge was rejected: the same models grade purity.
 - **Spend:** SYS-249 used $2.58 of its $3.00; SYS-252 gets its own <= $3.00 `eval:` cap. Production cap unchanged ($0.50/day; projected $0.30/day at SYS-249's winner).
 - **Review point:** SYS-252's AC4. If round 2 also fails with central-only membership, reconsider the moment definition with the owner before a round 3.
+
+## 2026-11-29 (later): SYS-252 AC4 recommendation (proposed, awaiting owner)
+- **Verdict: iterate, no held-out run.** LB 0.805 vs 0.90. A held-out run at ~87/100 spends the fresh entities on a known fail.
+- **Lever: rubric parity, not a definition change.** The merge prompt (`card_pair_prompt`) lacks the strict `different` rules that the panel grades purity with (`moment_guide.md`, also in `event_pair_guide.md`). This is a prompt-and-protocol fix with no new model and no new dependency. The production cost stays within the cap: arm B at most doubles the merge calls, so the projection is ~$0.12-0.32/day against $0.50.
+- **Independence caveat:** the merge judge and one panel judge are the same model (frozen since R4). Parity with the owner's definition is legitimate, but the independent evidence is glm-5.3-flash's verdict and the held-out gate on fresh entities. A dev pass with the glm-only splits still open is a reason for caution before the held-out run.
+- **Review point unchanged:** if round 3 fails, the moment unit goes back to the owner before any round 4.

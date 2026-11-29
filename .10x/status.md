@@ -1,3 +1,9 @@
+## 2026-11-29 (later): PM + CTO, SYS-252 AC4
+- [x] SYS-252 #537 dev r1 done: purity 87/100 FAIL (LB 0.805), label_support 117/118 PASS, calibration/date PASS.
+- [x] PM+CTO: root cause = merge prompt looser than the panel's purity rubric; AC4 recommendation = iterate (round 3), no held-out run.
+- [ ] Owner: decide SYS-252 AC4 (iterate vs held-out).
+- [ ] PM: on "iterate", file SYS-254 (rubric parity x far-member edge check, <= $3 eval) via /write-ticket.
+
 ## 2026-11-29: PM + CTO, entity timeline after SYS-249
 - [x] SYS-249 #534 ready-for-qa (dev FAIL, valid measurement); owner AC4: iterate round 2 (comment on #534).
 - [x] PM: filed SYS-250 #535 (central-only, bug P2), SYS-251 #536 (label pre-check, bug P3), SYS-252 #537 (round 2, needs both).
