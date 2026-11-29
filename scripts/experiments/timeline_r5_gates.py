@@ -78,15 +78,36 @@ def label_precheck(label: str, member_texts: Sequence[str]) -> Optional[str]:
     if bad_num is not None:
         return f"unsupported_number:{bad_num}"
     vocab = story_words.vocabulary(source)
+    source_roots = {r for w in vocab for r in _roots(w)}
+    # A label capitalises its verbs too ("Sita 50.400 Liter"), so a capital may be backed by its root
     for name in sorted(story_words.names(label)):
-        if name not in vocab:
+        if name not in vocab and not _root_backed(name, source_roots):
             return f"unsupported_name:{name}"
     # Labels often start with the subject name ("Kejagung ..."); check the opening capitalised content word too
-    source_roots = {story_words.root(w) for w in vocab}
     for word in sorted(story_words.names("x " + label) - story_words.names(label)):
-        if word not in vocab and not story_words.meets(story_words.root(word), source_roots):
+        if word not in vocab and not _root_backed(word, source_roots):
             return f"unsupported_name:{word}"
     return None
+
+
+def _roots(word: str) -> set:
+    """`story_words.root` of `word`, again of that (di-per-), without -kan, and with the s a meny-/peny- prefix eats
+    ("diperdebatkan" -> debat, "menyita" -> sita), so a label's noun or verb meets the members' affixed form."""
+    from newscrawler.core import story_words
+    w = word.lower()
+    bases = {w, w[:-3]} if w.endswith("kan") and len(w) >= 8 else {w}     # before root reads -kan as per-...-an
+    out = {story_words.root(story_words.root(b)) for b in bases} | {story_words.root(b) for b in bases}
+    if w.startswith(("meny", "peny")) and len(w) >= 7:
+        out.add("s" + w[4:])
+    return out
+
+
+def _root_backed(word: str, source_roots: set) -> bool:
+    """A root of `word` is a member's root, or one letter off it (a nasal eats a letter: "tetap"/"menetapkan");
+    not `story_words.meets`, whose any-length suffix lets "kejagung" meet "agung" (SYS-251)."""
+    return any(r == s or (min(len(r), len(s)) >= 4 and abs(len(r) - len(s)) == 1
+                          and (r.endswith(s) or s.endswith(r)))
+               for r in _roots(word) for s in source_roots)
 
 
 def compute_event_date(dates_iso: Sequence[str]) -> str:
