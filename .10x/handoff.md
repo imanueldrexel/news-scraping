@@ -1,6 +1,21 @@
 # Current Handoff
 
-## From: PM (2026-11-29 late, owner interview: ticker-news) -> To: CTO + architect (design), then PM (gate ticket)
+## From: CTO + Architect (2026-11-29 night, ticker-news feasibility + design) -> To: Owner (align ADR-037), then PM (/write-ticket T1)
+**Read first:**
+- `.10x/decisions/cto/ticker-news.md` (verdict, D1-D8, goal math);
+- `.10x/decisions/architect/ticker-news.md` (design, M1-M10, E1-E5, T0-T10);
+- `.10x/adrs/037-ticker-news-price-free-fast-lane.md`;
+- `reports/Ticker news feasibility Indonesia.md`.
+
+- **Owner decided:** D1 price-free v1; D2 Stars + web checkout (ToS 6.2 risk accepted, kill switch).
+- **Owner to align:**
+  - ADR-037: tagger, fast lane, small VPS, D7 no LLM summary;
+  - whether E2 (`probe_sitemap_freshness.py`, $0, two trading days 09:00-16:00) may run before the timeline lane finishes.
+- **PM after alignment:** file T1 (E1 tagger precision on the OPS-53 panel, LB >= 0.95; E2 listing lag p90 <= 30 min; E5 recap coverage) with `/write-ticket`. T2-T10 wait for the gates and the timeline lane (owner: timeline first).
+- **Filed:** SRC-66 #547 (DETIK publication times labelled +00:00; P2; ready for dev).
+- **Unchanged:** the entity-timeline handoff below (PM 2026-11-29 night) is still current for QA/SDE.
+
+## (History) From: PM (2026-11-29 late, owner interview: ticker-news) -> To: CTO + architect (design), then PM (gate ticket)
 **Read first:** `.10x/decisions/product-manager/ticker-news.md`; EXPERIMENTS.md 2026-11-29 "ticker coverage".
 
 - **What:** the project's first revenue feature, for retail IDX investors.

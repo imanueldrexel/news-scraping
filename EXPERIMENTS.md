@@ -21,6 +21,8 @@ Reusable diagnostics live in `scripts/experiments/`. Throwaway repro code is inl
 
 One line each; read this before starting on a scraper or pipeline problem.
 
+- **Never publish anything from the price lake, and never alert on LLM ticker links (2026-11-29, ticker-news):** the lake is Yahoo data for personal use only, and showing IDX prices publicly is licensed "Display". Of the LLM (article, ticker) pairs, 54% have a code anchor; the rest are mentions (NATO the alliance, toll traffic on JSMR). See ADR-037.
+- **`sitemaps.last_crawl_attempt` is naive UTC; DETIK `published_at` is ~+7 h off (2026-11-29):** compare with `published_at at time zone 'UTC'`, and leave DETIK out of latency numbers until SRC-66 (#547) lands.
 - **No `git stash` / `stash pop` over uncommitted source edits (2026-10-16 late night):** `core.autocrlf=true` writes them back with CRLF, and every mutant anchored on `\n` then reports NOT FOUND. Compare against HEAD from an archive copy instead.
 - **Never write regex code through a Bash heredoc or `python -c` (2026-10-16, twice):** this harness turns `\b` into a backspace byte, silently. Use the Edit/Write tools; after any shell-written Python, count `chr(8)` in the file.
 - **Dropping today from a time guard's backing still leaves every date the day's articles state (QA 2026-10-16 late, SYS-177):** 13% of articles inside a month part state a past date in it, so about one arc in four backs an invented schedule anyway. Measure the whole backing set on real articles, and test the span's last day.
@@ -204,6 +206,47 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **SYS-248 (#533) pre-switch prep clears 7/7 AC3 bars (`$0.0704/1k`, `-32%` output tokens, `0.50%` outlet leak, `0.861` finance F1, `0.941` ticker F1):** dropping unused `key_metrics`, adding wire agencies + Indonesian portal exclusions + `'dilansir dari / mengutip'`, and preserving location prefixes (`Stasiun`, `Kabupaten`) clears all 7 `SYS-248` AC3 bars on the 200-article draw of `2026-11-23`; adding the 44 bilingual Indonesian `LOCATION` aliases to prod via `scripts/seed_entity_aliases.py` and unblocking `SYS-247` remain an owner decision (AC4). -> 2026-11-27 SYS-248 entry
 
 ## Log
+
+### 2026-11-29 — ticker-news feasibility (1/4): LLM ticker links are mentions; a headline-anchored tagger yields 68-103 alertable articles a day
+- **Question / hypothesis:** can alerts use the extraction's ticker links (entity_mentions -> entities.ticker), and how much does a deterministic tagger find?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_ticker_tagging.py --start 2026-11-20 --end 2026-11-28` (24,125 articles), plus an inline headline-tier count over 2026-11-16..27 that reuses `probe_mover_coverage.py`'s matchers (the code in the headline with saham/emiten/tbk/perseroan context, or a multi-word legal/short alias from `listed_company_aliases`).
+- **Result:**
+  - 8.4% of articles carry an LLM ticker; 4.4% carry a code anchor ("(BBCA)", "kode saham", "emiten/saham XXXX", "$XXXX").
+  - Of the 3,981 LLM (article, ticker) pairs, only 54.4% have a code anchor. Unanchored examples are clear false links: NATO (the alliance), JSMR (toll-road traffic), ANTM (illegal gold miners), SMRA (a KPK case), BUMI/KOTA/AREA in IHSG recaps.
+  - Regex-only false hits: KONI (sports committee), CSIS, KBRI, GOOD, and index-list articles naming 100+ tickers.
+  - Headline tier: 68/81/94/96/103 articles on weekdays (42-66 distinct tickers), 23-32 on weekends, 253 tickers in 12 days; only 5 headlines named > 3 tickers.
+  - By source: KONTAN 265, IDXCHANNEL 181, KOMPAS 95, CNBC 85, WARTAEKONOMI 84 = 80% of 968.
+- **Conclusion / do not repeat:** do not alert on LLM ticker links: they mark a mention, not aboutness. Use evidence tiers (ADR-037 §3.1) with finance context and a corpus-built acronym-collision list, and gate tier A on the judge panel (E1). A fast lane needs ~8 sources, not the fleet.
+- **Links:** ADR-037; `.10x/decisions/architect/ticker-news.md` M4-M6
+
+### 2026-11-29 — ticker-news feasibility (2/4): half of the top IDX movers have no article at all; outlets publish their own top-gainer recaps
+- **Question / hypothesis:** would a daily "why it moved" post (top movers + the news behind each) mostly find news?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_mover_coverage.py` (2026-11-03..27, 19 trading days, price lake `adj_c` close-to-close; top 10 up + top 10 down at traded value >= Rp 1 bn; window = previous close 16:00 to 17:30 WIB; DETIK published_at shifted -7 h). Variants: `--min-value 2e10 --top 5`, and `--window-end-hours 36` (to next day 12:00). Recaps: SQL on `sitemaps.headline ~* 'top gainer|top loser'`.
+- **Result:**
+  - All movers, same day: headline-anchored 15.5%, focused body article 3.9%, only named in market-list articles 31.3%, **none 49.2%** (61 of the 152 moves >= 10% had no article).
+  - Liquid (>= Rp 20 bn, top 5): 32.6 / 8.9 / 28.9 / 29.5%.
+  - Next-day window: all 17.9 / 5.0 / 35.3 / 41.8%; liquid 38.4 / 8.9 / 35.8 / 16.8%.
+  - Recaps: IDXCHANNEL "10 Saham Top Gainer Perdagangan <day>" (16:30-17:50 WIB) and KONTAN "... Top Gainers/Losers LQ45" (~16:10) on most trading days from 11-16. None stored for 11-03..07 and 11-09..11.
+- **Conclusion / do not repeat:** a price-led "why it moved" post would read "no news" for 50-80% of rows even with a licence, so the hook is coverage, not price (owner D1, price-free v1). Outlet recaps can be linked, never re-typed.
+- **Links:** ADR-037; reports/Ticker news feasibility Indonesia.md
+
+### 2026-11-29 — ticker-news feasibility (3/4): publication to ticker link takes ~20 h today; DETIK's published_at is ~7 h late
+- **Question / hypothesis:** how far is today's pipeline from a < 1 h alert?
+- **Method:** SQL on the live DB. `sitemaps.last_crawl_attempt` is naive UTC (its hours cluster at 00-03 and 12-13 = the 07:00/19:00 WIB runs). Lag = `last_crawl_attempt - published_at at time zone 'UTC'` for saved articles published 2026-11-20..27. Extraction lag = `knowledge_extracted_at - last_crawl_attempt`. Crawl timing from `crawl_log` (7 days).
+- **Result:**
+  - Publish to fetch, median / p90 hours: KOMPAS 7.5/15.4, CNBC 7.8/12.0, KONTAN 4.4/11.7, IDXCHANNEL 6.5/11.3, WARTAEKONOMI 17.6/35.1, KUMPARAN 10.4/17.7.
+  - Fetch to extraction: median 13.3 h, p90 50.2 h.
+  - A source's run averages `sitemap` 20 s and `full_text` 143 s (p90 264 s), plus a ~2 min worker model load. The fleet run takes ~3-3.5 h.
+  - **DETIK:** 49.7% of rows have fetch < published, median lag 0.0 h, and its publication hours peak at 21:00-05:00 WIB. Its published_at is about +7 h off.
+- **Conclusion / do not repeat:** an hourly run of the existing crawl cannot reach a < 1 h alert (model loads alone take ~2 min per source). Use a model-free fast lane that never writes the corpus (ADR-037). Do not use DETIK published_at for latency until SRC-66 (#547) lands. The cause is at the source: DETIK labels WIB wall-clock as +00:00, so 1,124 of 12,740 November rows also carry the next day's posted_at.
+- **Links:** ADR-037; SRC-66 (#547)
+
+### 2026-11-29 — ticker-news feasibility (4/4): a sitemap listing pass costs 10-25 s per business portal (smoke test; the lag itself is unmeasured)
+- **Question / hypothesis:** what does one listing pass cost, and how long after publication does a portal list an article (the latency floor)?
+- **Method:** `PYTHONPATH=. venv\Scripts\python.exe scripts/experiments/probe_sitemap_freshness.py --websites CNBC,KONTAN,IDXCHANNEL --interval 240 --duration 300` at 23:00 WIB on a Sunday. Read-only: `get_news_in_bulk()` only, no DB write.
+- **Result:** CNBC 1,000 links in 9.7-10.8 s, KONTAN 1,678 in 23.5-27.0 s, IDXCHANNEL 1,028 in 9.4-10.1 s. 0 new links in 4 min (night). KONTAN's `pressrelease` branch logs "did not load: LocationParseError '.kontan.co.id'" (SRC-58's known malformed branch).
+- **Conclusion / do not repeat:** polling 8 sources every 5 min is cheap. The listing lag must be measured in market hours on two trading days (E2, ADR-037 §5); a night run says nothing.
+- **Links:** ADR-037 §5 E2
 
 ### 2026-11-29 — ticker coverage: how many IDX tickers the entity links reach in a month (PM, ticker-news sizing)
 - **Question / hypothesis:** is the article -> ticker link wide enough to carry a per-ticker product (why it moved + watchlist)?

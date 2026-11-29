@@ -80,3 +80,16 @@ B2B or sales; analysis, sentiment or recommendations; intraday prices; alerts fa
 - Price point (Rp 49k vs 99k) and the free-ticker limit.
 - Payment provider / legal entity.
 - Product name.
+
+## 2026-11-29 (later): scope amended after the CTO/architect feasibility round (ADR-037, proposed)
+- **D1 (owner): price-free v1.** The daily post is "Saham paling ramai diberitakan hari ini": a coverage spike, with outlet top-gainer recaps linked. It shows no price or %.
+  - The paid promise stays the watchlist.
+  - The IDX EOD licence is reviewed when MRR > ~Rp 4M.
+  - Measured: 49% of top movers had no article that day, so the movers post would have mostly said "no news".
+- **D2 (owner): both payment paths:** Stars in the bot, Mayar web checkout outside it. The ToS 6.2 risk on the web path is accepted, with a kill switch.
+- **D7 (CTO proposal, owner may veto): no LLM summary in v1 alerts and posts.** Headline + outlet + time + link only (Pasal 93 exposure).
+- **Goal math (CTO):** 51 payers for Rp 2M (28 for ~Rp 1.1M costs) at a 50/50 Stars/web mix.
+  - That needs ~1,000-2,400 free watchlist users at 2.1-5% conversion.
+  - 200 stays the paid-launch trigger, not the goal.
+  - Distribution is the binding risk.
+- **Gates before the build:** E1 tier-A precision LB >= 0.95; E2 listing lag p90 <= 30 min.

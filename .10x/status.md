@@ -1,3 +1,17 @@
+## 2026-11-29 (night): CTO + architect, ticker-news feasibility and design
+- [x] Deep research: `reports/Ticker news feasibility Indonesia.md` (regulation, data rights, payments, competitors/market, channels/hosting).
+- [x] Measurements (EXPERIMENTS.md 2026-11-29, 1/4-4/4):
+  - LLM ticker links are mentions;
+  - 68-103 headline-anchored articles/day;
+  - 49% of movers have no news;
+  - ~20 h lag today;
+  - a listing pass costs 10-25 s.
+- [x] Owner: D1 price-free v1; D2 Stars + web checkout.
+- [x] Filed SRC-66 #547 (DETIK labels WIB as +00:00; P2).
+- [x] Wrote `cto/ticker-news.md`, `architect/ticker-news.md`, ADR-037 (proposed).
+- [ ] Owner: align on ADR-037 (D3-D8, incl. D7 no LLM summary), and on whether E2 (a $0 market-hours probe) may run before the timeline lane finishes.
+- [ ] PM: file T1 (research E1/E2/E5) with /write-ticket after alignment; the build tickets T2-T10 wait for the gates and the timeline lane.
+
 ## 2026-11-29 (late): PM, owner interview on a revenue feature
 - [x] PM: interviewed the owner (11 questions); aligned on `ticker-news` scope B (`.10x/decisions/product-manager/ticker-news.md`).
 - [x] PM: measured November ticker coverage (733 tickers with >= 1 linked article, ~325/day); logged in EXPERIMENTS.md.

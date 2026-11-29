@@ -1,0 +1,244 @@
+# ticker-news — architecture (CTO + principal architect, 2026-11-29)
+
+**Status:** proposed, awaiting owner alignment. ADR-037. Product scope: `../product-manager/ticker-news.md`. Strategy, costs, gates: `../cto/ticker-news.md`. External research: `reports/Ticker news feasibility Indonesia.md`. Measurements: EXPERIMENTS.md 2026-11-29 "ticker-news feasibility" entries.
+
+**Owner decisions in this round:**
+- **D1, price-free v1 (2026-11-29).** No IDX price or % change is shown anywhere. Movers appear only as the outlets' own top-gainer articles, linked and attributed. An IDX EOD licence comes later, once MRR > ~Rp 4M.
+- **D2, both payment paths (2026-11-29).** Telegram Stars in the bot, plus a web checkout. The section 6.2 risk on the web path is accepted.
+
+---
+
+## 1. What the measurements say (the design follows from these)
+
+| # | Question | Result (live DB / lake, 2026-11-29) | Design consequence |
+|---|---|---|---|
+| M1 | How late do articles reach us today? | Publish to fetch: median ~7.5 h, p90 ~12 h (KOMPAS 7.5/15.4, CNBC 7.8/12.0, KONTAN 4.4/11.7). Fetch to extraction (21:00): median 13.3 h, p90 50 h. **End to end ~20 h.** | An alert can never ride the 07:00/19:00 crawl and the 21:00 LLM extraction. It needs its own **fast lane**. |
+| M2 | Can the crawl just run hourly? | One source = ~2 min worker model load + ~20 s sitemap + ~140 s full text. The fleet run takes 3-3.5 h. | No. The fast lane must not load e5-large, MiniLM or FAISS. It only lists, fetches, extracts text and tags. |
+| M3 | Cost of one listing pass (smoke test, 23:00) | CNBC 10 s / 1,000 links; KONTAN 25 s / 1,678; IDXCHANNEL 10 s / 1,028. | Polling 8 business portals every 5 min is ~2 min of work per cycle: cheap. |
+| M4 | Are the LLM's ticker links "about the company"? | 8.4% of articles carry an LLM ticker; only **54.4%** of LLM (article, ticker) pairs have a code anchor. Clear false links: NATO (the alliance), JSMR (toll-road traffic), ANTM (illegal gold miners), SMRA (a KPK case), BUMI in market recaps. | LLM links are **mentions**, not aboutness. Alerts use a deterministic, evidence-tiered tagger. The LLM link is at most a recall/silver signal. |
+| M5 | Does a code-in-text regex work alone? | 4.4% of articles; it also catches acronyms (KONI, CSIS, KBRI, GOOD) and index-list articles ("109 saham keluar"). | Code anchors need finance context, an acronym-collision list built from the corpus (like ADR-032), and list-article detection. |
+| M6 | How many alertable articles (headline-anchored) per day? | Weekdays 68-103 articles over 42-66 tickers; weekends 23-32; 253 tickers in 12 days. Only 5 headlines named > 3 tickers. **80% come from KONTAN 265, IDXCHANNEL 181, KOMPAS 95, CNBC 85, WARTAEKONOMI 84** (of 968). | The fast lane needs ~8 sources, not 27. A user with 10 tickers gets a few alerts a day: no flood. |
+| M7 | Do top movers have news? (Nov 3-27, 19 days) | Top 10 up + 10 down, value >= Rp 1 bn, same-day window to 17:30: headline-anchored 15.5%, focused body 3.9%, only in market-list articles 31.3%, **none 49.2%**. Liquid (>= Rp 20 bn, top 5): 32.6 / 8.9 / 28.9 / 29.5%. Window to next day 12:00: liquid headline-anchored 38.4%, none 16.8%. | "Why it moved" mostly can't say why on the same day. Even with a price licence, a movers post would read "no news found" for 50-80% of rows. This confirms D1: the hook is **coverage**, not price. |
+| M8 | Can movers be named without a price feed? | IDXCHANNEL "10 Saham Top Gainer Perdagangan <day>" at 16:30-17:50 and KONTAN "... Top Gainers/Losers LQ45" at ~16:10 on most trading days since 11-16. Some days have none. | The daily post may link the outlets' own recap ("Rekap top gainer menurut IDX Channel: [judul](link)") and attach our per-ticker stories for the tickers named in that headline. It never re-types the outlet's table. |
+| M9 | Price lake | Yahoo-sourced, written ~17:33 WIB by Springboard; 934 tickers. | Personal-use data: **never read by any ticker-news code path** (D1). |
+| M10 | Data bug found | DETIK `sitemaps.published_at` is ~+7 h off: 49.7% of DETIK rows look fetched before they were published. | SRC-66 #547 filed (the source labels WIB as +00:00; 1,124 of 12,740 November rows also carry the next day's posted_at). The fast lane records its own `first_seen_at`; latency metrics use it, never DETIK's published_at, until the fix lands. |
+
+## 2. Shape: two lanes that never share a write path
+
+```
+                    EXISTING (unchanged)                                  NEW: ticker-news
+ 07:00/19:00  run_scheduled_crawl -> sitemaps/articles/chunks/FAISS     fastlane worker (always on, light)
+ 21:00        extraction (LLM)    -> entities/mentions                    every 5 min (08:00-17:30 WIB weekdays),
+ 12:00        newsletter                                                  30 min otherwise:
+                                                                           list sitemaps (8 sources)
+                                                                           -> new links -> fetch + extract text
+                                                                           -> ticker_tagger (pure, $0)
+                                                                           -> ticker_items / tags / stories
+                                                                           -> dispatcher -> Telegram (paid: now,
+                                                                              free: 17:30 digest)
+                                                                         bot (long polling): /start /tambah ...
+                                                                         17:30 daily post -> channel + /saham pages
+```
+
+- **The fast lane never writes `sitemaps`, `articles`, `chunks` or FAISS,** and imports nothing that loads them. So it needs no run lock (OPS-26). It stays off DBT-43's writer list, which detects writers by usage; the AC below pins that. It can't stale the indexes (SYS-53) and can't race the scheduled crawl. The corpus pipeline picks up the same links later, as it does today.
+- **Why not have the fast lane insert `sitemaps` rows?** Because then two writers share the dedup key (SYS-29), and in phase 2 the fast lane runs on another machine. Its own `ticker_items.link` (unique) is the key. Re-fetching ~100 links/day twice costs nothing measurable.
+- **It reuses the crawler classes as libraries:**
+  - `Crawler.get_news_in_bulk()` lists;
+  - `Crawler._fetch_news_details(SitemapDTO)` fetches and extracts (site selector, then trafilatura, then newspaper);
+  - `RequestsPageLoader` does retries, host gates and UA.
+  - It does not call `batch_crawling_details` or anything in `CrawlerServiceImpl`.
+- **Phase 1 (free) runs on the PC** against the same Postgres, in new tables.
+- **Phase 2 (paid) moves the fast lane, bot, dispatcher, webhook and `/saham` pages to a small VPS** with its own Postgres holding only the ticker-news tables. It needs no models and no corpus, ~1 GB RAM: a 2-4 GB VPS, about Rp 200-450k/month, not the 16 GB one (Rp 1.35-1.75M). The private RAG UI and the corpus pipeline stay on the PC. E3 (datacenter-IP crawl check) must pass first.
+
+## 3. Components
+
+### 3.1 `newscrawler/core/ticker_tagger.py` (pure, no I/O)
+`tag(headline, body, source, category, universe) -> List[TickerTag(ticker, tier, evidence)]`
+- **Universe:** `listed_companies` (no `delisting_date`) and `listed_company_aliases`. It is loaded once by the caller and passed in.
+- **Evidence kinds:**
+  - `code_head`: a 4-letter uppercase code in the headline. Needs finance context in the head or body: `saham|emiten|tbk|perseroan|bursa|IHSG`.
+  - `alias_head`: a multi-word legal/short alias (normalised, >= 6 chars, contains a space) as a whole phrase in the headline.
+  - `code_anchor`: `Tbk (XXXX)`, `(XXXX)` right after an alias, `kode saham/emiten XXXX`, `emiten XXXX`, `saham XXXX`, `$XXXX`.
+  - `alias_body`: an alias in the body.
+  - `lead`: any of the above in the first two paragraphs.
+- **Tiers:**
+  - `A` (alertable): `code_head` or `alias_head`; or `code_anchor` in the lead plus >= 2 body occurrences.
+  - `M` (mention): body evidence only. Shown on `/saham/<T>` history, never alerted.
+  - `L` (list article): the headline names >= 4 tickers or the body has code anchors for >= 8. Every tag becomes `L`; never alerted. Used only to say "named in a market recap".
+- **Collision list** (`core/reference/ticker_collisions.txt`, built by a script, ADR-032 style): codes that appear in uppercase in >= N non-finance-topic articles per month without finance context (KONI, CSIS, KBRI, NATO, GOOD, BANK ...). For those codes `code_head` needs `code_anchor` too. The list is regenerated from the corpus, never hand-grown (ADR-031/032 lesson).
+- **Deliberately not used:** the LLM's `entity_mentions` (M4), embeddings, sector words.
+- **Gate G-T1 (E1)** measures tier A's precision before any alert ships.
+
+### 3.2 `newscrawler/fastlane/` (new package; process entry `scripts/run_fastlane.py`)
+- `sources.py`: `FASTLANE_SOURCES` (default `KONTAN,IDXCHANNEL,KOMPAS,CNBC,WARTAEKONOMI,EMITENNEWS,INVESTORID,BERITASATU`).
+  - Each source has an optional branch allowlist: `FASTLANE_BRANCHES_<SRC>` limits DETIK and KOMPAS to their money/business branches, so a pass stays at ~10-25 s.
+  - DETIK is added only after its published_at fix and E2.
+  - KUMPARAN is excluded (1 req/s gate).
+- `poller.py`: one cycle = for each source, `get_news_in_bulk()`, then drop known links (`ticker_items.link`, plus an in-memory LRU of links already rejected as too old).
+  - Freshness filter: listing `published_at` within `FASTLANE_MAX_AGE_H` (default 36). A missing published_at means first-seen within this process's run.
+  - Then `_fetch_news_details`, then `tag`, then write in one transaction.
+  - Per-source failures go to the cycle record; a source failing 3 cycles in a row produces an ops alert.
+- **Cadence:**
+  - `FASTLANE_INTERVAL_S` = 300 in market hours (08:00-17:30 WIB, IDX trading days from Springboard's `config/idx_holidays.yaml` logic, re-implemented as a plain date list `core/reference/idx_holidays.txt` because ticker-news must not read the Springboard repo);
+  - 1800 otherwise;
+  - weekends 3600.
+- **Page-loader coexistence:** host gates are per process. During the 07:00 crawl (07:00-~10:30 WIB, overlapping market open) both processes hit KONTAN/CNBC.
+  - The fast lane's request volume is ~1 listing + ~2-5 article fetches per source per 5 min, under 1% of the crawl's.
+  - E2 records 403/429 per host; if any appear, `FASTLANE_HOST_MIN_INTERVAL_S` doubles that host's interval.
+- **Process model:** a Windows Task Scheduler task "NewsAggregator Fast Lane" at logon, `MultipleInstances=IgnoreNew` and restart on failure (the same pattern as the web server task). Phase 2: a systemd unit.
+  - Heartbeat: a row in `fastlane_cycles` every cycle.
+  - The 07:00/19:00 crawl summary reports "fast lane last cycle N min ago" (dead-man from outside, Springboard #22 lesson).
+
+### 3.3 Story grouping (one alert per story, not per outlet)
+- `ticker_stories`: an item joins an open story of the same ticker when it was published within 24 h of the story's first item **and** either
+  - its body MinHash Jaccard >= the syndication threshold (`core/syndication.py`, SYS-240's minhash rule), or
+  - title word-Jaccard >= 0.35 after stopwords.
+- Otherwise it opens a new story.
+- **Cost of a mistake:**
+  - A wrong merge hides one alert. That is the worse failure, so the threshold favours splitting.
+  - A wrong split sends two alerts.
+  - E4 measures the merge precision on dev data; the bar is >= 0.95 LB.
+- Paid alert UX: the first item sends a message; later items **edit** it ("+2 portal: Kontan, CNBC") inside a 6 h edit window (Telegram `editMessageText`), so the edit adds no new notification. After 6 h a new item sends a fresh message.
+
+### 3.4 Dispatcher (`newscrawler/fastlane/dispatch.py`)
+- **Input:** tier-A tags committed since the last dispatch. **Output:** `deliveries` rows.
+- **Who gets it:** watchers of the ticker. Entitlement active, so paid: immediately. Free: queued for the 17:30 digest (one message, up to 10 stories, grouped by ticker).
+- **Rate limiter:** <= 25 msg/s global and <= 1 msg/s per chat (Telegram: 30/s and 1/s). It honours `retry_after` on 429.
+  - Worst case measured: a ticker with 1,000 watchers takes ~40 s.
+  - Paid broadcast (1,000/s) is out of reach (needs 100k Stars and 100k MAU) and unnecessary.
+- **Idempotency:** `unique (tg_user_id, story_id, kind)`. A crash between send and insert re-sends at most one message (send first, then insert with the returned `message_id`, never the reverse).
+- **Failure handling:**
+  - 403 "bot was blocked by the user": mark the user `blocked_at`, stop sending.
+  - 400 with entity errors: the dead-letter row raises an ops alert (Springboard #28 lesson: a rejected message must never block the queue).
+- **Alert text** (all copy in `core/ticker_copy.py`, the web_copy/newsletter_copy rule):
+  ```
+  BBCA · Bank Central Asia
+  <headline>  — Kontan, 10:42 WIB
+  <link>
+  (+2 portal: CNBC Indonesia, IDX Channel)
+  Info, bukan rekomendasi.
+  ```
+  - **No LLM summary in v1.** This is a CTO change from the PM's "1-2 line own summary". The research's main Pasal 93 exposure is an LLM summary that gets a material fact wrong. Headline + outlet + time + link is copyright-safe under 43(c) and costs $0. Summaries return only with a faithfulness check, as a separate ticket.
+
+### 3.5 Bot (`newscrawler/fastlane/bot.py`, long polling `getUpdates`, same process as the dispatcher)
+- **Commands (Indonesian):**
+  - `/start`: the privacy notice (the 7 PDP elements), an 18+ statement and consent stamp, then a short how-to.
+  - `/tambah BBCA BMRI`, `/hapus BBCA`, `/daftar`.
+  - `/pro`: plan, price, and a Stars invoice.
+  - `/status`.
+  - `/hapusdata`: deletes the user, watchlist, deliveries and entitlement references (keeps only payment refs a law requires, nulling user ids).
+  - `/kode <code>`: links a web purchase.
+  - `/bantuan`.
+- **Validation:** a ticker must be in the universe. Free limit `FREE_TICKER_LIMIT` = 3. Paid is unlimited (soft cap 100).
+- **Implementation:** plain HTTPS calls through a `TelegramClient` with timeouts and retries (the `scripts/notify_telegram.py` style). No new framework dependency: python-telegram-bot is not needed for ~10 commands, and the venv is Python 3.9.
+- **Stars (D2):**
+  - `createInvoiceLink(currency="XTR", prices=[{"amount": STARS_PRICE}], subscription_period=2592000)`.
+  - `pre_checkout_query` → `answerPreCheckoutQuery(ok=True)`.
+  - `successful_payment` → `entitlements` row (`source='stars'`, `external_ref=telegram_payment_charge_id`, `paid_until = now + 30 d`). A renewal arrives as a new `successful_payment` with `is_recurring`.
+  - `refundStarPayment` stays available to the operator via a script.
+  - `STARS_PRICE` is the owner's call, e.g. 199 Stars ≈ Rp 49k to the buyer.
+
+### 3.6 Web checkout (D2, phase 2, on the VPS)
+- A Mayar membership product. Webhook `POST /hooks/mayar`, HMAC/secret-checked and idempotent on Mayar's transaction id, creates `entitlements(source='mayar', paid_until)` and a one-time `link_code` shown on the thank-you page and emailed by Mayar. The user sends `/kode XXXX` to the bot.
+- Midtrans is the fallback if Mayar refuses an individual account (M2 in the CTO file).
+- **Risk accepted by the owner (D2):** Telegram ToS 6.2 targets exactly this. The bot never shows a price or a web link for the paid tier; `/pro` offers Stars only. The web path is advertised on the website. If Telegram issues a notice, the response is to switch the web path off (one flag `WEB_CHECKOUT=0`) and honour existing web entitlements until they expire.
+
+### 3.7 Daily post and `/saham` pages
+- **17:30 WIB on trading days:** "Saham paling ramai diberitakan hari ini".
+  - Rank tickers by today's distinct outlets with tier-A stories, minus their 20-trading-day median: a coverage **spike**, our own data.
+  - Top 10, each with up to 2 story headlines + outlet count + links.
+  - Then the line "Rekap top gainer hari ini menurut <outlet>: <headline> (link)" when M8's recap exists; tickers named in that headline get their story line if they have one.
+  - Footer: "Berdasarkan N portal yang kami pantau · Info, bukan rekomendasi."
+  - Posted by the bot as admin of the public channel. **No price, no % change, no "naik/turun karena".**
+- **`/saham/<TICKER>`** (FastAPI + Jinja, the existing web-app rules: no `| safe`, copy in a copy module): the last 30 days of stories (tier A, plus tier M collapsed under "disebut juga"), headline/outlet/time/link only.
+  - Phase 1 serves it from the PC's web app, privately.
+  - It goes public only with phase 2 on the VPS. SEO needs a public host, and the RAG UI stays private.
+- **Threads/X (P1/P2):** the same daily text.
+  - X without a URL: $0.015/post, "Automated" label, linked to the owner's account.
+  - Threads: one post per day with a link (text-only, so the link card shows; 250/24 h cap irrelevant).
+
+### 3.8 Store (one migration `scripts/migrate_ticker_news.sql`, registered in `scripts/migrate.py`; DBT-22 applies)
+```
+ticker_items(item_id bigserial pk, link text unique not null, source text not null, headline text not null,
+             published_at timestamptz, first_seen_at timestamptz not null, fetched_at timestamptz,
+             fetch_error text, extractor text, body_minhash bytea, created_at timestamptz default now())
+ticker_item_tags(item_id fk, ticker text not null, tier char(1) check (tier in ('A','M','L')),
+             evidence text[] not null, primary key(item_id, ticker))
+ticker_stories(story_id bigserial pk, ticker text not null, first_item_id fk, opened_at timestamptz,
+             last_item_at timestamptz, outlets int not null default 1)
+ticker_story_items(story_id fk, item_id fk, primary key(story_id, item_id))
+tg_users(tg_user_id bigint pk, chat_id bigint not null, consent_at timestamptz not null, adult_confirmed bool,
+             created_at timestamptz default now(), blocked_at timestamptz, deleted_at timestamptz)
+watchlists(tg_user_id fk, ticker text not null, added_at timestamptz default now(), primary key(tg_user_id, ticker))
+entitlements(entitlement_id bigserial pk, tg_user_id bigint, source text check (source in ('stars','mayar','grant')),
+             external_ref text not null, paid_from timestamptz, paid_until timestamptz not null, link_code text unique,
+             raw jsonb, created_at timestamptz default now(), unique(source, external_ref))
+deliveries(tg_user_id bigint, story_id bigint, kind text check (kind in ('instant','digest','edit')),
+             message_id bigint, sent_at timestamptz, status text, primary key(tg_user_id, story_id, kind))
+fastlane_cycles(cycle_id bigserial pk, started_at, finished_at, per_source jsonb, new_items int, alerts int)
+channel_posts(post_date date, channel text, message_id bigint, payload jsonb, primary key(post_date, channel))
+```
+- **Data minimisation (PDP):** no username, no name, no phone. `chat_id` equals `tg_user_id` for private chats and is kept for clarity.
+- **Indexes:** `ticker_item_tags(ticker, tier)`, `ticker_items(first_seen_at)`, `watchlists(ticker)`, `entitlements(tg_user_id, paid_until)`.
+- The SQLAlchemy models are not needed; this lane reads and writes with `text()` SQL like most of the repo. If a model is added, the table.py drift rule applies.
+
+### 3.9 Observability and SLOs
+- **SLO-1 latency (the paid promise):** `sent_at - published_at`, using `first_seen_at` when published_at is missing or the source is DETIK. Target p90 <= 60 min in market hours. Reported daily in the operator's Telegram line, `fastlane p50/p90`.
+- **SLO-2 freshness:** in market hours, every fast-lane source has >= 1 new item per 60 min, otherwise an ops alert ("CNBC: 0 new links for 75 min").
+- **SLO-3 delivery:** a dead-letter count above 0 raises an alert. Send success >= 99%.
+- **Cost line:** $0 LLM by construction. Any LLM use is a new ticket with a cap.
+
+## 4. Failure modes
+
+| Failure | Detection | Behaviour |
+|---|---|---|
+| A source changes its sitemap | SLO-2 alert; `check_crawlers.py` | Other sources continue. The source's poll is logged failing; nothing silent. |
+| Fast lane process dies | Heartbeat age reported by the scheduled crawl + the 17:30 post job | Task Scheduler restart; missed links are picked up next cycle (36 h age window). |
+| Telegram 429 / outage | Retry-After; outbox | Queue, re-send in order; digests are re-sent idempotently. |
+| Wrong tag (false alert) | E1 before launch; `/lapor` button later (P2) | Tier rules + collision list; the precision gate re-runs on any tagger change. |
+| Story mis-merge hides news | E4 | Thresholds favour splitting. |
+| PC off (phase 1) | Heartbeat | Free product only; documented. |
+| VPS IP blocked by a portal (phase 2) | E3 before the move; SLO-2 | Keep that source on the PC lane, or drop it. |
+| Telegram 6.2 notice on the web path | Owner email/notice | `WEB_CHECKOUT=0`; honour existing entitlements. |
+| User data request / deletion | `/hapusdata` | Hard delete; audit row without the user id. |
+
+## 5. Research lane before the build (ADR-035: bars measured before the build ticket)
+- **E1, tagger precision** (G-T1). The OPS-53 judge panel on a frozen dev draw of tier-A tags, stratified by evidence kind and source; ~400 tags.
+  - Question: "Is this article materially about <company> (<ticker>), or about its business, not merely naming it?"
+  - **Bar:** tier-A precision Wilson LB >= 0.95.
+  - Recall is reported against the union silver (tier A ∪ LLM tickers judged "about" on a 150-tag sample); no bar.
+  - Cost: ~400 × 2 judges × ~$0.0001 ≈ $0.10.
+- **E2, latency floor** (G-T2). `scripts/experiments/probe_sitemap_freshness.py` on 2 trading days, 09:00-16:00 WIB, 300 s interval, the 8 sources.
+  - **Bar:** for the sources holding >= 80% of tier-A volume (M6), listing lag p90 <= 30 min, so an alert lands at p90 <= 60 min with a 5-min poll and a ~1-min fetch and tag.
+  - Also report 403/429 per host. $0.
+- **E3, datacenter IP** (before phase 2). `check_crawlers.py --website <fast-lane sources> --sample-size 3` from an hourly-billed VM in Singapore (~$0.05). **Bar:** every fast-lane source is HEALTHY.
+- **E4, story merge precision.** Judge panel, ~200 merged pairs. **Bar:** LB >= 0.95; ~$0.05.
+- **E5, recap coverage.** $0 SQL: share of trading days with an outlet top-gainer recap headline by 17:30 (M8). No bar; it decides whether the recap line is a fixed post element or an optional one.
+
+## 6. Build tickets (drafts; filed with /write-ticket after the owner's alignment and the timeline lane, owner's order)
+
+| Draft | What | Needs |
+|---|---|---|
+| T0 | SRC-66 #547: DETIK labels WIB as +00:00 (published_at +7 h; evening rows get the next day's posted_at) | — |
+| T1 | E1 + E2 + E5 research | — |
+| T2 | `ticker_tagger` + collision list builder + unit tests on M4/M5 cases (NATO, KONI, JSMR toll, BUMI list) | E1 pass |
+| T3 | migration + fastlane poller + `fastlane_cycles` + Task Scheduler + heartbeat in the crawl summary | E2 pass |
+| T4 | story grouping | E4 pass |
+| T5 | bot (free tier: /start consent, watchlist, 17:30 digest, /hapusdata) + dispatcher | T2, T3 |
+| T6 | daily channel post + `/saham` pages (private) | T2, T3 |
+| T7 | phase 2: VPS split + public `/saham` + NIB/PSE registration + privacy notice | E3, owner |
+| T8 | Stars subscription + entitlement + instant alerts and edits | T5, T7 |
+| T9 | Mayar web checkout + `/kode` linking + `WEB_CHECKOUT` flag | T8, Mayar account |
+| T10 | Threads/X daily post | T6 |
+
+## 7. Explicitly not in this design
+- Price data of any kind (D1).
+- LLM summaries in alerts.
+- The LLM link graph.
+- Intraday anything.
+- Email/WhatsApp delivery.
+- A mobile app.
+- Sentiment.
+- The "who's behind it" group view (scope C).
+- Paid broadcast.
+- IDX disclosures: idx.co.id forbids scraping and commercial reuse and sits behind Cloudflare 403. No bot-protection circumvention (CTO 2026-10-04). The licensed "IDX Data Reference" (Rp 4.5-18M/month) is a later decision.
