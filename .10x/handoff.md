@@ -1,6 +1,18 @@
 # Current Handoff
 
-## From: PM (2026-11-29 later, owner chose option A) -> To: SDE (SYS-254), QA (SYS-252)
+## From: PM + CTO + Architect (2026-11-29 night, owner chose frame unit + E1/E2) -> To: SDE (SYS-255, OPS-63), QA (SYS-254)
+**Read first:**
+- `reports/Entity timeline moment purity rethink.md`;
+- the "2026-11-29 (night)" notes in `.10x/decisions/{product-manager,cto,architect}/entity-timeline.md`;
+- EXPERIMENTS.md 2026-11-29 "SYS-254".
+
+- **SDE:**
+  - `/implement-issue SYS-255` (E1: frames on SYS-254's 100 sampled moments, KEEP/KILL) and `/implement-issue OPS-63` (E2: the panel's false-fail rate on 200 quote-anchored pure anchors), in either order.
+  - SYS-255 re-forms SYS-254's winner from the r7 caches. That run peaks at ~9.5 GB, so close other memory-heavy programs first.
+- **QA:** SYS-254 round 1. AC5 is answered on #541.
+- **Unchanged:** the build lane stays unfiled until a frame-keyed dev arm passes and a fresh-draw gate run passes.
+
+## (History) From: PM (2026-11-29 later, owner chose option A) -> To: SDE (SYS-254), QA (SYS-252)
 **Read first:** SYS-254 #541; the "2026-11-29 (later)" notes at the end of `.10x/decisions/product-manager/entity-timeline.md`; EXPERIMENTS.md 2026-11-29 "SYS-252".
 - **SDE:** `/implement-issue SYS-254`. A new script `scripts/experiments/timeline_r7_search.py`, built on r6's (SYS-252's retry on dropped connections and its `incomplete` handling). Add a new strict prompt and leave `card_pair_prompt` untouched: the frozen caches depend on it. The live run needs a stable SumoPod connection.
 - **QA:** SYS-252 round 1. AC4 answered on #537 (iterate, option A).

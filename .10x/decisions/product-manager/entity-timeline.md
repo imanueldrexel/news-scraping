@@ -151,3 +151,37 @@ Suggested dev order: OPS-57, SYS-236, SYS-237, SYS-239 (in any order), then SYS-
 - **Why strict, not a redefinition:** the guide's "reactions are angles" and "a different statement is mixed" overlap. A strict merge judge stays out of that overlap. Its failure is over-splitting, which the owner tolerates. Rewording the frozen guide after seeing failures would move the bar.
 - **If round 3 also fails:** the CTO review point applies, and the owner reconsiders the moment unit before round 4. The options are a "story" unit with a new frozen guide, re-calibration and a fresh draw, or Linimasa v0 with no LLM merges (syndication groups + salience).
 - **Owner, 2026-11-29: option A chosen** (answer posted on #537). Filed **SYS-254 #541** (`status: ready-for-dev`): strict merge prompt x worst-pair edge check (the pair with the largest cosine distance, one atom from each branch, is judged too), cut 0.07, `timeline_r7_search.py`, <= $3 eval. AC5 (owner): pass, then the held-out gate run; fail, then the moment unit is reconsidered before any round 4.
+
+2026-11-29 (night; PM + CTO + architect after SYS-254, deep research; owner aligned):
+- **SYS-254 #541 FAILS** (ready-for-qa):
+  - strict prompt 83/100; strict + worst-pair edge check 87/100 (LB 0.805);
+  - labels 115/118, now a FAIL; calibration and date sanity PASS;
+  - 4 of the 13 failures are single e5 atoms no judge saw;
+  - in 11 of 13, the judges' own reasons name a conflicting date, number, actor/branch or decision.
+- **First-principles finding** (`reports/Entity timeline moment purity rethink.md`):
+  - **The unit is the problem, not the tuning.** A moment is built by similarity plus a judge, but graded on "one act".
+  - **The bar is beyond published results:** no published system reaches ~95% cluster purity under a definition this strict (best CDEC B3 precision 75-88; human pairwise ~87%).
+  - **The precedent near the bar narrows the unit:** Story Forest (0.96) keeps events narrow and puts follow-ups in linked nodes.
+  - **The gate keeps its meaning.** The cut is 95/100 (z 1.645); "96" in earlier notes was wrong.
+  - **But the gate has blind spots:**
+    - the panel's false-fail rate on real multi-angle pure moments is unmeasured (judge kappa on real moments 0.44-0.74, against 0.95-1.0 on anchors);
+    - the rubric has a grey zone: same-day reactions are "pure", but "a different statement" is "mixed";
+    - the builder and the grader share a model (deepseek merges and grades).
+- **Owner decision (SYS-254 AC5, 2026-11-29): option "Frame unit + E1/E2".**
+  - **A core moment = one actor's one act on one stated date.** This amends the 2026-11-24 granularity decision ("angles of one scandal on the same days = one moment") into "core act + linked angles".
+  - **Event frames:** the LLM reads each article once into a frame (actor with office/branch, action type, resolved event date + kind, key numbers bound to their measure, roundup flag).
+  - **Code refuses any member pair with a conflicting stated slot,** inside atoms and across merges. A missing slot keeps the article single.
+  - **Linked rows:** reactions and follow-ups become linked rows ("Tanggapan" / "Lanjutan") that the core does not count. Purity is claimed for the core only.
+  - **Frozen:** bars and guides.
+- **Filed (`status: ready-for-dev`):**
+  - **SYS-255 #542 (E1):** frames on SYS-254's 100 sampled moments. KEEP if >= 9/13 mixed and <= 15/87 pure are frame-split. <= $1.
+  - **OPS-63 #543 (E2):** the panel's false-fail rate on 200 script-verified pure multi-outlet anchors (shared >= 12-token quote, same day, MinHash < 0.8). <= $1.
+    - AC5: an AND upper bound <= 0.02 keeps n=100.
+    - Otherwise the owner picks a pre-registered n (e.g. 400, pass at 370) or split adjudication.
+  - The two are independent; either order.
+- **Next if E1 = KEEP:** a dev re-formation arm (frame cannot-links + linked rows), then a fresh-draw confirmation. Any pass on the tuned R0 draw is confirmed on fresh entities first.
+- **If E1 = KILL:** floor v0, a headline timeline with syndication-only grouping (thin: 2.1% of articles group).
+- **Build-lane impact (when filed):**
+  - frame fields on the per-article extraction call, as its own ticket and cost line (~+$0.05-0.10/day, estimate);
+  - TIMELINE judge spend falls;
+  - the page gains linked rows.

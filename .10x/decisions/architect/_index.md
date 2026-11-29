@@ -17,3 +17,4 @@
 - [nli-faithfulness](nli-faithfulness.md) -- ADR-024; arm B training outside the app, ADR-028
 - [entity-links](entity-links.md) -- ADR-009 (Proposed): modules, DDL for A1/A2/A3, resolution tiers, gate computation
 - [entity-timeline](entity-timeline.md) -- 2026-11-24: ADR-036 (Proposed): corpus-level events; pure complete-linkage atoms + vetoes; hierarchical merges proposed by the tree, each approved by a cached pair judge (parents = moments, atoms = angles; default split, $0.50/day); stable IDs; EVENT_VEC day files (not FAISS); research R0-R5 before build
+- 2026-11-29 (night): entity-timeline: ADR-036 amendment proposed: frame-keyed atoms/moments (frame_conflict cannot-links on every member pair) and event_links for reactions/follow-ups; SYS-255 E1 decides (entity-timeline.md).

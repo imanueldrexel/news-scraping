@@ -44,3 +44,4 @@
 - 2026-11-25 (PM check, owner): **lane A, ship /entitas first**: SYS-234 #507 and SYS-235 #508 released; dev order SYS-234 -> SYS-133 r2 (#510) -> SYS-235; SYS-240 R2/R3 resume when memory allows; the 1,855 existing initials-only entities need a separate owner decision (entity-pages.md).
 - 2026-11-29 (later): SYS-252 AC4 -> recommend iterate (round 3, SYS-254 proposed: merge-judge rubric parity + far-member edge check, <= $3); held-out run not filed (purity 87/100, LB 0.805); label_support PASS; awaiting owner (entity-timeline.md).
 - 2026-11-29 (later): owner chose option A on SYS-252 AC4; SYS-254 #541 filed + released (rubric parity x worst-pair edge check, cut 0.07, <= $3) (entity-timeline.md).
+- 2026-11-29 (night): SYS-254 FAIL (87/100). Deep research: the moment unit is the problem. Owner chose frame unit + E1/E2; filed + released SYS-255 #542 (frame kill test) and OPS-63 #543 (panel false-fail on real pure anchors) (entity-timeline.md).

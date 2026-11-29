@@ -48,3 +48,20 @@ After R5's gate run on fresh entities. Then again 4 weeks after go-live, under t
 - **Independence caveat:** the merge judge and one panel judge are the same model (frozen since R4). Parity with the owner's definition is legitimate, but the independent evidence is glm-5.3-flash's verdict and the held-out gate on fresh entities. A dev pass with the glm-only splits still open is a reason for caution before the held-out run.
 - **Review point unchanged:** if round 3 fails, the moment unit goes back to the owner before any round 4.
 - **Owner chose option A (2026-11-29).** SYS-254 #541 filed and released. The independence caveat above goes into its AC5 reading.
+
+## 2026-11-29 (night): after SYS-254, the moment unit changes (owner: frame unit + E1/E2)
+- **Verdict:** stop iterating merge rules and prompts (three rounds, 79 -> 87). Change what a moment is.
+- **The new unit:**
+  - the core moment is one actor's one act on one stated date;
+  - code decides it over per-article LLM event frames, and the judge only adds recall inside a frame-compatible group;
+  - this is the literature's pattern: Min et al. 2024 cut same-type false merges by 31-90% with argument elaboration, and Story Forest gets 0.96 by narrowing the unit.
+- **Reversibility:** a two-way door; research-only until E1/E2 report.
+- **Spend:**
+  - E1 and E2 are capped at $1 each (`eval:`);
+  - production frames would ride the extraction call as a separate cost line, decided in the build lane;
+  - TIMELINE's $0.50 cap is unchanged.
+- **Measurement integrity:**
+  - E2 measures the panel's real false-fail rate before any new gate run;
+  - any pass is confirmed on a fresh draw, because the R0 draw has been tuned against for four rounds;
+  - builder/grader overlap stays a caveat (the frame extractor and deepseek are panel models); a third-family shadow judge gets its own ticket once priced.
+- **Review point:** E1's KEEP/KILL. KILL sends the unit to the owner again; the fallback is floor v0 (headline timeline, syndication-only).

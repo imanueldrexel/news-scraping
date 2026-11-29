@@ -15,3 +15,4 @@
 - [quality-judging](quality-judging.md) -- 2026-11-23: no owner hand checks (owner aligned): factual bars are scripts, semantic bars go to the OPS-53 #509 two-family judge panel calibrated on the owner's existing labels, pass at the Wilson bound; research before any build (ADR-035)
 - 2026-11-23 (night): quality-judging D1/D5/D3 proposed (all lines + 5 printed; kappa >= 0.60 and 3/4 recall on >= 10 failing anchors; prune pre-approved behind 6 gates); D2 decided: glm-5.3-flash (OPS-54 #512).
 - [entity-timeline](entity-timeline.md) -- 2026-11-24: build in-stack (no vendor fits); owner: one moment per occurrence, TIMELINE cap $0.50/day + $10 history; research R0-R5 (~$3-5) before build, build after SYS-133; ADR-036 proposed
+- 2026-11-29 (night): entity-timeline: stop merge-rule iteration; core moment = one actor's one act on one stated date, via per-article event frames (code cannot-links); linked reaction/follow-up rows; E1/E2 capped at $1 each (entity-timeline.md).

@@ -221,3 +221,35 @@ All of it runs offline under `scripts/experiments/timeline_*.py`, with an EXPERI
 5. QA gates (`live:` panel runs).
 
 Nothing touches NEWS_L1/L2, extraction or the newsletter.
+
+## 2026-11-29 (night): ADR-036 amendment proposed: frame-keyed core moments (owner chose "frame unit + E1/E2")
+
+**Assumptions overturned.** Three dev rounds overturn two assumptions of this design:
+- "Complete-linkage atoms are pure by construction" is false: 4 of SYS-254's 13 failures are single e5 atoms (17 vs 27 Nov; 60% vs 80%; Sulbar vs Sultra chapter).
+- "The judge decides merges" plateaus at 83-87/100. A stricter rubric and a worst-pair edge check do not move it.
+
+**Amended pipeline (research first; SYS-255 E1 is the kill test):**
+1. **Frames.** Per article, the LLM writes `{actor (+office/branch), action (closed list), event_date (ISO, relative resolved vs publication time), date_kind, key_numbers [value, unit, measure], is_roundup}`. In production these are extra fields on the extraction call.
+2. **Frame conflict.** `frame_conflict(a, b)` returns one of:
+   - `conflicting_event_date` (same date_kind);
+   - `conflicting_number` (same measure);
+   - `different_actor`;
+   - `different_action`.
+
+   A missing slot never conflicts, but it cannot satisfy agreement either.
+3. **Atoms.** e5 complete linkage plus a frame cannot-link on every member pair, enforced in code; there is no LLM merge inside an atom.
+4. **Moments.** Merges happen only inside an actor+action-compatible bucket, with the pair judge for recall. Every member pair stays frame-compatible: the star check runs against all members, not the medoid.
+5. **Linked rows.**
+   - Reactions: a different actor, the same story, within 72 h.
+   - Follow-ups: the same actor, a later event_date, the same story.
+
+   Each becomes its own row linked to the core (`event_links`: core_event_id, linked_event_id, kind reaction / follow_up). Linked rows are not counted in the core's N/M and not covered by its label.
+6. **Labels.** Written from the shared frame, then the existing name/number pre-check.
+
+**What frames replace.** `event_card.veto`'s current limits are what frames replace:
+- absolute dates only;
+- numbers bound only to a unit word;
+- actors compared only as disjoint entity sets;
+- branch consensus only.
+
+**Data-model delta for the build lane:** `article_frames` (or columns on articles) and `event_links`. The ADR text is updated when E1 reports.

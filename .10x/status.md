@@ -1,3 +1,12 @@
+## 2026-11-29 (night): PM + CTO + architect, entity timeline after SYS-254
+- [x] SDE: SYS-254 #541 ready-for-qa (bb1dbee): purity 87/100 FAIL, labels 115/118 FAIL, calibration/date PASS.
+- [x] Deep research: `reports/Entity timeline moment purity rethink.md` (the moment unit is the problem; the gate cut is 95/100; the panel's false-fail rate on real moments is unmeasured).
+- [x] Owner: SYS-254 AC5 = frame unit + E1/E2 (comment on #541).
+- [x] PM: filed SYS-255 #542 (E1) and OPS-63 #543 (E2), `status: ready-for-dev`.
+- [ ] QA: SYS-254 round 1.
+- [ ] SDE: SYS-255 and OPS-63 (either order; each <= $1 eval).
+- [ ] Architect: update the ADR-036 text when E1 reports.
+
 ## 2026-11-29 (later): PM + CTO, SYS-252 AC4
 - [x] SYS-252 #537 dev r1 done: purity 87/100 FAIL (LB 0.805), label_support 117/118 PASS, calibration/date PASS.
 - [x] PM+CTO: root cause = merge prompt looser than the panel's purity rubric; AC4 recommendation = iterate (round 3), no held-out run.
