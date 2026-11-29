@@ -16,6 +16,8 @@ spec.loader.exec_module(base)
 NG = "newscrawler/core/newsletter_generator.py"
 TE250 = "scripts/experiments/timeline_eval.py"
 U250 = "tests/unit/test_sys250_acceptance.py"
+G251 = "scripts/experiments/timeline_r5_gates.py"
+U251 = "tests/unit/test_sys251_acceptance.py"
 NE = "newscrawler/core/newsletter_edition.py"
 U76 = "tests/unit/test_dbt76_acceptance.py"
 NL = ["tests/unit/test_newsletter_edition.py", "tests/unit/test_newsletter_sections.py",
@@ -79,6 +81,24 @@ MUTANTS = {
         ("AC3 write in names query", TE250,
          '"SELECT name FROM entities WHERE entity_id = :e "',
          '"SELECT name FROM entities WHERE entity_id = :e /* DELETE */ "', [U250]),
+    ],
+    "SYS-251": [
+        ("AC1 middle capital needs exact word again", G251,
+         "if name not in vocab and not _root_backed(name, source_roots):", "if name not in vocab:", [U251]),
+        ("AC1 meny-/peny- s not restored", G251, '        out.add("s" + w[4:])\n', "        pass\n", [U251]),
+        ("AC1 -kan not stripped", G251,
+         'bases = {w, w[:-3]} if w.endswith("kan") and len(w) >= 8 else {w}', "bases = {w}", [U251]),
+        ("AC1 no one-letter nasal allowance", G251,
+         "return any(r == s or (min(len(r), len(s)) >= 4 and abs(len(r) - len(s)) == 1",
+         "return any(r == s or (False and abs(len(r) - len(s)) == 1", [U251]),
+        ("AC2 opening word back on story_words.meets", G251,
+         "        if word not in vocab and not _root_backed(word, source_roots):",
+         "        if word not in vocab and not story_words.meets(story_words.root(word), source_roots):", [U251]),
+        ("AC2 any length difference allowed", G251,
+         "abs(len(r) - len(s)) == 1", "abs(len(r) - len(s)) >= 1", [U251]),
+        ("AC3 number check skipped", G251,
+         "    if bad_num is not None:\n        return f\"unsupported_number:{bad_num}\"",
+         "    if False:\n        return f\"unsupported_number:{bad_num}\"", [U251]),
     ],
 }
 
