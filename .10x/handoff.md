@@ -1,6 +1,15 @@
 # Current Handoff
 
-## From: PM + CTO + Architect (2026-11-29 late night, SYS-255 = KILL, owner chose B) -> To: SDE (SYS-257, SYS-256, OPS-63, then SYS-258), QA (SYS-254, SYS-255)
+## From: PM (2026-11-29 night, after QA: owner answered OPS-63 AC5 and SYS-256 AC4) -> To: QA (OPS-63, SYS-256), SDE (SYS-258)
+**Read first:** the "2026-11-29 (night, after QA)" section at the end of `.10x/decisions/product-manager/entity-timeline.md`; EXPERIMENTS.md 2026-11-29 "OPS-63" and "SYS-256".
+
+- **QA:** `/qa-issue OPS-63` and `/qa-issue SYS-256`. Their owner ACs are answered by the owner's comment on #543 and #544 (recorded in the PM file); nothing else changed since your round 1, so they close on that reply.
+- **SDE:** `/implement-issue SYS-258` (#546, E1b) is unblocked: SYS-257 passed QA and `reports/timeline_eval/dev_b_entities.json` exists (sha256 e4779fda...). Keep that file; the same seed on another day draws another set.
+- **PM:** the floor build ticket (draft 0) is filed after SYS-133 passes QA, not before.
+- **Pre-registered for the next gate run (not a ticket yet):** n=400, pass >= 370, stop at the 31st failure; the draw must hold >= 400 non-singleton moments.
+- **Unchanged:** bars and guides frozen; the held-out gate draw stays unspent.
+
+## (History) From: PM + CTO + Architect (2026-11-29 late night, SYS-255 = KILL, owner chose B) -> To: SDE (SYS-257, SYS-256, OPS-63, then SYS-258), QA (SYS-254, SYS-255)
 **Read first:**
 - the "2026-11-29 (late night)" notes in `.10x/decisions/{product-manager,cto,architect}/entity-timeline.md`;
 - EXPERIMENTS.md 2026-11-29 "SYS-255" (including the $0 recount);

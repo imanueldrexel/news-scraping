@@ -879,3 +879,8 @@ Design approved by the owner. Order:
 ## 2026-11-15 (evening): PM, arcs-live decision
 - [x] Owner: arcs go live soon; ADR-031 stays; SYS-196 (#426) held behind a 2-week live watch.
 - [ ] Dev: SYS-89 (#250), then SYS-151 (#341). [ ] QA: SYS-207 (#471) residual ruling.
+
+## 2026-11-29 (night, after QA): PM, owner answers on OPS-63 and SYS-256
+- [x] QA: SYS-253, SYS-254, SYS-257 PASS (closed). OPS-63 and SYS-256 held on their owner ACs.
+- [x] Owner: SYS-256 AC4 = release the floor build ticket; OPS-63 AC5 = next gate run is n=400, pass at 370, curtailed at the 31st failure.
+- [ ] QA: re-run OPS-63 and SYS-256 (AC5/AC4 answered on #543/#544). [ ] PM: file the floor build ticket after SYS-133 passes QA. [ ] SDE: SYS-258 (needs dev B file from SYS-257, now present).

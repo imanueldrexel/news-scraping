@@ -221,3 +221,18 @@ Suggested dev order: OPS-57, SYS-236, SYS-237, SYS-239 (in any order), then SYS-
 Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 
 **Build lane (drafted, not filed).** New draft 0: the floor v0 section (events store without the judge steps, `scripts/build_timeline.py`, a "Linimasa" block on `/entitas`); filed after SYS-256's EXPERIMENTS entry exists and SYS-133 passes QA (write-ticket rule 8). The frame-keyed arm waits for E1b and a held-out gate run.
+
+## 2026-11-29 (night, after QA): owner answered OPS-63 AC5 and SYS-256 AC4
+**QA state:** SYS-253, SYS-254, SYS-257 PASS and closed; OPS-63 #543 held on AC5, SYS-256 #544 held on AC4 (both owner ACs, everything else passes).
+
+**Owner decision (2026-11-29): both recommendations confirmed.**
+1. **SYS-256 AC4: release the floor build ticket.** The floor's grouped rows are pure (93/94, Wilson LB 0.954 >= 0.90). Accepted with the caveat that the floor is a headline list: 97.7% of central articles are single-article rows, only 2.3% sit in a multi-article row. The build ticket is filed after SYS-133 passes QA (write-ticket rule 8), so "released" means unblocked, not filed.
+2. **OPS-63 AC5: the n=100 gate does not stay.** The AND upper bound is 0.125 (point 0.093) against 0.02. Pre-registered for the next gate run, before any data is seen:
+   - **n = 400 moments, pass at >= 370** (Wilson 95% LB ~0.90, so the bar keeps its meaning);
+   - **curtailed grading:** grade in batches of 100 and stop with FAIL at the 31st failure (370 can no longer be reached). There is no early pass. The outcome equals the full n=400 test, only cheaper for failing methods;
+   - the gate draw must supply >= 400 non-singleton moments, else more entities, not fewer graded moments. Not yet checked against the held-out draw (kept unspent);
+   - the grading spend is ~$0.05 for 400 moments (OPS-63: $0.04 for 300 anchors); formation, not grading, is the cost that scales.
+3. **Caveat recorded with the rule:** the 4.2% split false-fail is the optimistic reading (16 of the 28 failures are both-judges-fail on anchors that were probably not one occurrence). If the true rate is nearer 9%, n=400 fails good methods. If the next gate run misses by a hair, re-measure the false-fail rate on a cleaner anchor set (OPS-53 panel, no hand labelling) before blaming the method.
+
+**Not changed:** the 5 frozen bars, the guides, the panel's models and strict AND. The n/cut for the label gate (n 118) is untouched.
+

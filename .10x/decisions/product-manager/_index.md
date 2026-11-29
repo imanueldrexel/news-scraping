@@ -46,3 +46,4 @@
 - 2026-11-29 (later): owner chose option A on SYS-252 AC4; SYS-254 #541 filed + released (rubric parity x worst-pair edge check, cut 0.07, <= $3) (entity-timeline.md).
 - 2026-11-29 (night): SYS-254 FAIL (87/100). Deep research: the moment unit is the problem. Owner chose frame unit + E1/E2; filed + released SYS-255 #542 (frame kill test) and OPS-63 #543 (panel false-fail on real pure anchors) (entity-timeline.md).
 - [entity-timeline](entity-timeline.md) -- 2026-11-29 late night: SYS-255 E1 = KILL for the v1 frame rule; owner chose B (floor interim + E3 SYS-256 #544, dev draw B SYS-257 #545, E1b SYS-258 #546, E2 OPS-63 #543), all `status: ready-for-dev`
+- 2026-11-29 (night, after QA): owner confirmed OPS-63 AC5 (next gate run: n=400, pass at 370, stop at the 31st failure; n=100 does not stay) and SYS-256 AC4 (release the floor build ticket; filed after SYS-133 passes QA) (entity-timeline.md).
