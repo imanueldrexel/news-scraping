@@ -1,0 +1,82 @@
+# ticker-news — "why it moved" + watchlist for retail IDX investors
+
+**Status:** owner aligned 2026-11-29 (scope B). **Starts after the entity-timeline research lane** (owner: "Timeline first"). P1.
+First revenue feature of the project (monetization was deferred in `../cto/llm-budget.md`, 2026-10-12).
+
+## How we got here (owner interview, 2026-11-29)
+| Question | Owner answer |
+|---|---|
+| Where does money come from? | Not sure, explored |
+| What work will you do? | Build + grow an audience; **no sales** (B2B ruled out) |
+| Reader | **Retail IDX investor** |
+| Sharpest pain | All four: why it moved / missing news / who's behind it / hype vs real -> one product on one ticker feed |
+| Lead hook | **"Why it moved" to confirm + watchlist** |
+| Revenue model | **Freemium subscription** |
+| Alert freshness | **Within ~1 hour** (hourly crawl in market hours) |
+| Goal | **Cover costs first** |
+| Channels | Telegram, web (SEO), X, Threads/IG: all, phased |
+| Hosting | **PC for MVP, VPS before the first charge** |
+| Content line | **Facts + links only** |
+| Priority vs timeline lane | **Timeline first** |
+
+## Problem statement
+Retail IDX investors find out late, or never, which news is behind a stock move or touches their holdings, because coverage is split across ~30 portals; today they piece it together from Stockbit streams, Telegram groups and reading portals by hand.
+
+## Evidence the data supports it (live DB, 2026-11-29)
+- 944 listed companies with tickers; in 2026-11-01..28, **733 tickers** had >= 1 linked article, 434 >= 5, 179 >= 20, 45 >= 100; ~325 ticker-linked articles/day (`entity_mentions` x `entities.ticker`). EXPERIMENTS.md 2026-11-29 "ticker coverage".
+- Top: ANTM 1,155, BBRI 999, BBCA 763, BMRI 689, TLKM 534 ... **BUMI 236 (also the common noun "bumi"): precision is unmeasured.**
+- Daily price bars per ticker in the price lake (`PRICE_LAKE_DIR`, SYS-120); IHSG gaps are fixed at source (springboard#45).
+
+## Scope B (recommended, aligned), in order
+1. **Gate (P0):** ticker-link precision >= 0.95 at the Wilson lower bound on the alert feed, measured by the OPS-53 judge panel on a dev draw (ADR-035), *before* any build ticket ships. A failure starts a method search (owner 11-23), not a fallback.
+2. **Free MVP (P0):**
+   - Hourly crawl 08:00-16:00 WIB on the business-heavy portals + extraction of new articles (the same daily volume extracted earlier, so the LLM cost barely moves).
+   - Daily after-close "why it moved" post: top movers (from price bars) + each one's linked articles in the window before the move, or **"no news found"**. Published to a Telegram channel and public `/saham/<TICKER>` pages on the web UI.
+   - Watchlist bot on Telegram: free = ~3 tickers, digest after the close.
+3. **Paid tier (P1)** switched on at ~200 watchlist users: Rp 49-99k/month (price is the owner's call), unlimited tickers, alerts within an hour, history. Move to a VPS before the first charge.
+4. **Channels (P1/P2):** Telegram + web first (free, owned); Threads/IG and X next. X is pay-per-use: about $0.015 per plain post vs ~$0.20 per post with a URL (third-party figures, check developer.x.com), so X posts carry no links.
+
+## User stories
+- P0: As a retail investor, after the close I want today's biggest movers with the news behind each (or "no news found"), so I know which moves were real.
+- P0: As a retail investor, I want to add my tickers to a Telegram bot and hear within an hour when any portal reports on them, so I stop checking five sites.
+- P1: As a paying user, I want unlimited tickers and history, so it covers my whole portfolio.
+- P2: As a retail investor, I want "why it moved" on Threads/X, so I see it where I already read about stocks.
+
+## Success criteria
+- **Goal:** MRR >= Rp 2M (covers LLM + VPS) within 6 months of the paid launch.
+- **Gate:** ticker-link precision LB >= 0.95 (above).
+- **Leading:**
+  - Telegram channel: 1,000 subscribers in 3 months of the free launch.
+  - 200 watchlist users (this is the paid-tier trigger).
+  - Free-to-paid conversion >= 5%.
+  - Alert latency p90 <= 60 min, 08:00-16:00 WIB.
+  - LLM + hosting <= revenue from paid month 1.
+- Each becomes a `live:` AC in the bounded tickets; nothing rests on an owner hand check.
+
+## Content guardrails (owner: facts + links only)
+- Price move, headline, outlet, time, link, and a 1-2 line summary in our own words.
+- "No news found" when there is none.
+- Never buy/sell/target/sentiment, never full article text, a disclaimer on every post (OJK: advice is a licensed activity).
+
+## Not building
+B2B or sales; analysis, sentiment or recommendations; intraday prices; alerts faster than 15 min; a mobile app; email. Hype-vs-real check and "who's behind it" (group/holder) are scope C, decided after paid numbers exist (the entity-links relations stopped at G2).
+
+## Prioritization
+- P0: gate, hourly crawl, why-it-moved post + `/saham` pages, free watchlist.
+- P1: paid tier + payments, VPS, Threads/X.
+- P2: IG cards.
+- P3 (scope C): hype check, who's-behind-it.
+
+## Risks (and the early signal)
+1. Ticker precision (BUMI = "earth"): the gate.
+2. Many moves have no news: show it honestly; track the share of top movers with >= 1 linked article.
+3. Price lake freshness after the close and its gaps: the post's run time depends on the lake update.
+4. PC uptime: free users only until the VPS move.
+5. Payments: Midtrans/Xendit may need a business entity; owner decision before paid.
+6. Stockbit already shows per-ticker news: our edge is 30 portals merged per story, the "no news" signal, Telegram-native alerts. The conversion metric shows early if that isn't enough.
+7. Portal load from hourly crawling: per-host gates (SYS-66/70) stay; tighten per host from measurements.
+
+## Open owner decisions (before the paid launch, not before design)
+- Price point (Rp 49k vs 99k) and the free-ticker limit.
+- Payment provider / legal entity.
+- Product name.

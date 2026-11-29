@@ -1,3 +1,11 @@
+## 2026-11-29 (late): PM, owner interview on a revenue feature
+- [x] PM: interviewed the owner (11 questions); aligned on `ticker-news` scope B (`.10x/decisions/product-manager/ticker-news.md`).
+- [x] PM: measured November ticker coverage (733 tickers with >= 1 linked article, ~325/day); logged in EXPERIMENTS.md.
+- [ ] CTO + architect: design the ticker-news lane (precision gate experiment first, then hourly crawl, why-it-moved post, watchlist bot).
+- [ ] PM: file the gate experiment ticket after the design; build tickets only after the gate passes.
+- [ ] Owner: price point, payment provider/entity, product name (before the paid launch).
+- Sequencing (owner): the entity-timeline lane goes first; ticker-news dev starts after it.
+
 ## 2026-11-29 (late night): PM + CTO + architect, entity timeline after SYS-255
 - [x] SDE: SYS-255 #542 ready-for-qa (b539ce5): E1 = KILL for the v1 rule (12/13 mixed, 74/87 pure frame-split), $0.08.
 - [x] PM: $0 recount on the cached frames (pair-level conflict 68% in pure moments); logged in EXPERIMENTS.md.

@@ -1,5 +1,23 @@
 # Current Handoff
 
+## From: PM (2026-11-29 late, owner interview: ticker-news) -> To: CTO + architect (design), then PM (gate ticket)
+**Read first:** `.10x/decisions/product-manager/ticker-news.md`; EXPERIMENTS.md 2026-11-29 "ticker coverage".
+
+- **What:** the project's first revenue feature, for retail IDX investors.
+  - Free: a daily after-close "why it moved" post (top movers + their linked articles, or "no news found") on a Telegram channel and `/saham/<TICKER>` pages, plus a free Telegram watchlist bot.
+  - Paid at ~200 watchlist users: unlimited tickers, alerts within an hour.
+  - Goal: MRR >= Rp 2M within 6 months of the paid launch.
+- **First deliverable is a measurement, not a build:** ticker-link precision on the alert feed, LB >= 0.95, OPS-53 judge panel, dev draw (ADR-035). BUMI (236 Nov articles) is the obvious false-link suspect.
+- **CTO/architect to decide:**
+  - hourly crawl in 08:00-16:00 WIB (which portals; run lock vs the 07:00/19:00 crawl; FAISS writers);
+  - incremental extraction cadence and its cost;
+  - how a move is joined to articles (window, price lake update time);
+  - the bot's state store;
+  - the VPS sizing for later.
+- **Guardrails:** facts + links only (no buy/sell/sentiment, no full text, disclaimer).
+- **Sequencing (owner):** after the entity-timeline lane; design can proceed now, dev waits.
+- **Unchanged:** the entity-timeline handoff right below (PM 2026-11-29 night) is still current for QA/SDE; both are open.
+
 ## From: PM (2026-11-29 night, after QA: owner answered OPS-63 AC5 and SYS-256 AC4) -> To: QA (OPS-63, SYS-256), SDE (SYS-258)
 **Read first:** the "2026-11-29 (night, after QA)" section at the end of `.10x/decisions/product-manager/entity-timeline.md`; EXPERIMENTS.md 2026-11-29 "OPS-63" and "SYS-256".
 

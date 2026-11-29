@@ -205,6 +205,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-29 — ticker coverage: how many IDX tickers the entity links reach in a month (PM, ticker-news sizing)
+- **Question / hypothesis:** is the article -> ticker link wide enough to carry a per-ticker product (why it moved + watchlist)?
+- **Method:** live `newsaggregator`, `entity_mentions em join entities e on e.entity_id = em.entity_id where e.ticker is not null and em.posted_at between '2026-11-01' and '2026-11-28'`; count distinct tickers, distinct `sitemap_id`, and tickers by article count (`em.posted_at` is a `date`, not the int `yyyymmdd` of `sitemaps.posted_at`).
+- **Result:** 944 tickers listed; 733 with >= 1 article, 434 >= 5, 179 >= 20, 45 >= 100; 9,097 distinct articles (~325/day). Top: ANTM 1,155, BBRI 999, BBCA 763, BMRI 689, TLKM 534, BBNI 515, BRPT 421, BRIS 404, ASII 337, BRMS 335, BBTN 295, GOTO 283, JSMR 260, BUMI 236, AMMN 197.
+- **Conclusion / do not repeat:** coverage is wide enough; **precision is not measured**. BUMI is also the common noun "bumi" (earth), so its count is suspect. A precision gate (judge panel, ADR-035) comes before any ticker-news build.
+- **Links:** `.10x/decisions/product-manager/ticker-news.md`
+
 ### 2026-11-29 — SYS-255 (#542): per-article event frames split 12/13 mixed moments but also 74/87 pure ones; E1 is KILL
 - **Question / hypothesis:** In 11 of SYS-254's 13 mixed moments the judges name a conflicting date, number, actor/branch or decision. Would a code-compared per-article event frame (actor, action, event_date + date_kind, key_numbers, is_roundup) split those moments without splitting the pure ones? Frozen bar: KEEP if ≥ 9 of 13 mixed and ≤ 15 of 87 pure moments are frame-split.
 - **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r8_frames.py --dev` (tests: `tests/unit/test_sys255_acceptance.py`).
