@@ -35,3 +35,9 @@ Research:
 
 ## Review point
 After R5's gate run on fresh entities. Then again 4 weeks after go-live, under the kill rule.
+
+## 2026-11-29: after SYS-249 (owner chose round 2)
+- **QA SYS-249 now.** It is research: its ACs ask for a valid measurement, which the complete run gives. QA re-runs on caches at ~$0 new spend.
+- **Round 2 (SYS-252 #537), not a pause.** The owner's 11-23 rule (a required feature goes on, bars stay) applies. Levers are spec compliance (central-only, SYS-250 #535) and a deterministic shared-anchor merge rule. Using a panel model as a merge judge was rejected: the same models grade purity.
+- **Spend:** SYS-249 used $2.58 of its $3.00; SYS-252 gets its own <= $3.00 `eval:` cap. Production cap unchanged ($0.50/day; projected $0.30/day at SYS-249's winner).
+- **Review point:** SYS-252's AC4. If round 2 also fails with central-only membership, reconsider the moment definition with the owner before a round 3.

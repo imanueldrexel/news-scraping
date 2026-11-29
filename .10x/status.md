@@ -1,3 +1,9 @@
+## 2026-11-29: PM + CTO, entity timeline after SYS-249
+- [x] SYS-249 #534 ready-for-qa (dev FAIL, valid measurement); owner AC4: iterate round 2 (comment on #534).
+- [x] PM: filed SYS-250 #535 (central-only, bug P2), SYS-251 #536 (label pre-check, bug P3), SYS-252 #537 (round 2, needs both).
+- [ ] QA: SYS-249 round 1.
+- [ ] SDE: SYS-250 and SYS-251 (any order), then SYS-252. Cap 6 ready-for-qa.
+
 ## 2026-11-25 (later): PM status check, lane A -- ship /entitas first (owner)
 - [x] Dev run: OPS-59, SYS-242, OPS-60, SYS-239 ready-for-qa (queue 5 with SYS-135). SYS-240 R1 done (minhash chosen, 84/100 pure); R2 killed for low memory (~470 judge answers cached); R3 not run.
 - [x] Owner: lane A. SYS-234 #507 and SYS-235 #508 released (`status: ready-for-dev`).

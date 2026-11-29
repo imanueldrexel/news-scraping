@@ -129,3 +129,10 @@ Suggested dev order: OPS-57, SYS-236, SYS-237, SYS-239 (in any order), then SYS-
    - date sanity 100%.
 
 - 2026-11-24 (owner): research lane confirmed released; dev order stays: the current entity-pages lane first (OPS-55, rail rerun, SYS-135, SYS-225, SYS-234, SYS-133 r2), then the timeline tickets.
+
+2026-11-29 (PM + CTO, owner chose round 2 on SYS-249 AC4):
+- SYS-249 #534 FAILS on dev but is a valid measurement; it goes to QA as is. Winner (72 h atoms, `evorg2`, cut 0.00): purity 79/100 (LB 0.716), label_support 106/118 (LB 0.843); calibration and date sanity pass. All 21 mixed moments come from judge merges; the atom cut is not the lever.
+- Found: the research never applied decision 5 (central articles only). `timeline_eval.load_rows` takes every mention; 9 of 21 impure moments are peripheral. Filed SYS-250 #535 (bug P2).
+- Filed SYS-251 #536 (bug P3): the label pre-check refuses ordinary label-initial/Title Case words. Fixing it alone cannot pass the label gate (best case 110/118, LB 0.884); it must land before build step 3 (no bug carryover).
+- Filed SYS-252 #537: round 2 = central-only x merge rule {single pass, shared anchor} x cut {0.00, 0.07}, <= $3 eval, same draw and bars. Needs SYS-250 and SYS-251. A panel model is not used as a merge judge (it would grade its own merges).
+- Build lane stays unfiled until a dev arm passes and then the held-out gate run passes.

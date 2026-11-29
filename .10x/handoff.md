@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM (2026-11-25 later, lane A: ship /entitas first) -> To: SDE; QA for the 4 handed-off tickets
+## From: PM + CTO (2026-11-29, entity timeline round 2) -> To: QA (SYS-249), then SDE
+**Read first:** the 2026-11-29 notes at the end of `.10x/decisions/product-manager/entity-timeline.md` and `.10x/decisions/cto/entity-timeline.md`; EXPERIMENTS.md 2026-11-28 "SYS-249".
+- **QA:** SYS-249 #534 round 1. AC4 answered by the owner on the issue (iterate). The 2 `test_repo_hygiene.py` failures are the uncommitted HANDOFF_*.md deletions, not the ticket.
+- **SDE order:** SYS-250 #535 and SYS-251 #536 (any order), then SYS-252 #537. The live run takes ~2.5 h (the medoid step is slow) and needs a stable SumoPod connection; an unjudged stage exits 1.
+- **Unchanged:** build lane unfiled until a dev arm passes and the held-out gate run passes.
+
+## (History) From: PM (2026-11-25 later, lane A: ship /entitas first) -> To: SDE; QA for the 4 handed-off tickets
 **Read first:** the 2026-11-25 section of `.10x/decisions/product-manager/entity-pages.md`.
 - **Released by the owner:** SYS-234 #507 (co-mention rail v2) and SYS-235 #508 (initials-only persons).
 - **SDE order:** SYS-234 -> SYS-133 round 2 (#510; AC5 stays cold, measured on the v2 rail) -> SYS-235. Cap 6 ready-for-qa (5 now).
