@@ -76,4 +76,5 @@ def test_ac2_an_existing_different_draw_at_out_is_still_refused(r0, monkeypatch,
     assert target.read_bytes() == r0.expected
     out = capsys.readouterr()
     assert _sha(r0.expected) in out.out + out.err
-    assert len([w for w in (out.out + out.err).split() if len(w) == 64]) >= 2
+    new = r0.to_json(OTHER_SEED, r0.draw(_entities(), _daily(), OTHER_SEED, set())).encode()
+    assert _sha(new) in out.out + out.err, "the refusal must print the refused draw's sha256 too"
