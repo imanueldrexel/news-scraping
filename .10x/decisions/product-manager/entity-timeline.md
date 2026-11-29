@@ -251,3 +251,24 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 
 **Risks.** A same-story bar is easier to pass than an occurrence bar, so it can pass by being vague (a parent of "BCA" news is not a timeline); the experiment must also report rows per entity-month and mean span. The SYS-254/258 cold judge has a same-key race that shifted the dev B sample between runs (SYS-258 EXPERIMENTS note); harmless to this verdict, to fix before the next cold run.
 
+## 2026-11-30 (later): owner chose floor v0 now + a bounded story-unit experiment (SYS-258 AC5)
+**Owner decision:** "let's try the second" = floor alone is not enough: ship the floor, and run one research experiment on the story unit (parent story, dated developments under it). The frame unit is closed.
+
+**$0 recount done** (EXPERIMENTS.md 2026-11-30, `timeline_r10_recount.py`): the actor slot touches 85/110 split pure moments but explains only 30/110 alone, and the same slots conflict on the mixed moments. So frames give no grouping rule for a story unit; the experiment must judge "one story" directly, with the panel.
+
+**Correction to my earlier note:** I suggested reusing the arcs thread finder. Its own docstring (`core/thread_finder.py`, EXPERIMENTS 2026-10-13) says no cosine floor separates "the same thread" from "a similar topic", and `story_grouping.py` says neither vectors nor headline words recognise one story across angles, an LLM reading headlines did. So membership is a judge decision, not a vector cut; the finder is at most a candidate source.
+
+**Experiment E4 (PM scope; design is the architect's and CTO's, not filed yet).**
+- **Question:** can a parent-story row with dated developments under it reach panel purity of "these articles tell one story" at LB >= 0.90, while grouping many more central articles than the floor's 2.3%?
+- **Success criteria (proposal; the owner may veto):**
+  1. same-story panel purity of the groups, one-sided Wilson 95% LB >= 0.90 on >= 200 groups of a fresh draw (dev A and B are used; the held-out draw stays unspent);
+  2. share of central articles in a multi-article group reported against the floor's 2.3%, plus rows per entity-month and median span in days, so a vague parent ("BCA news") cannot pass by being vague (a group must also keep its dated developments distinct: no two developments of one date and one actor);
+  3. spend <= $2 `eval:`; production cap unchanged.
+- **Needs a new panel task.** The frozen panel has `moment` (pure/mixed, one occurrence) and `event_pair`, not "same story". A `story` task needs its guide and a calibration without hand checks (ADR-035, OPS-54's kappa floor and negatives), so the first ticket may be the task and its calibration, before any grouping method.
+- **Not building:** frame fields on extraction, `article_frames`, `event_links`, any change to the production extraction call, or the held-out gate run before a dev pass.
+- **Priority:** floor v0 build P1 (after SYS-133 passes QA, rule 8); E4 P2 research. Review point: E4's pass/fail goes to the owner; a fail ends the story unit and the floor stays the page.
+
+**User stories.**
+- As the owner, I want a person's page to show a story with its dated developments, so a long-serving figure's history reads as stories, not as 20 headlines.
+- As the owner, I want a group shown only when its articles are one story by a calibrated judge, so I never read a mixed-up row.
+

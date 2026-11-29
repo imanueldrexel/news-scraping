@@ -208,6 +208,20 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-30 — SYS-258 follow-up ($0 recount): no single frame slot separates the split pure moments from the mixed ones
+- **Question / hypothesis:** PM asked, before designing the story-unit experiment, whether the pure moments the v2 frames split conflict only on actor or date (one story told from several angles, which a story unit would absorb).
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r10_recount.py` (no model call, read-only DB for publication dates). For every moment, the set of slots in conflict across all its pairs, on the cached v2 frames of dev B and dev A.
+- **Result (dev B, 175 pure / 25 mixed; slots counted per moment):**
+  - Pure moments split by any pair: 110. Actor only 30, actor + action 25, action only 16, actor + action + date 14, actor + date 13, date only 5, other combinations with a number 7.
+  - Touching the actor slot: 85/110 (77%). Only actor or date: 48/110 (44%). Still split after ignoring actor and date: 62/110 (they involve action or number).
+  - Mixed moments split: 24/25; only actor 5; only actor or date 9; 19 involve action, date or number.
+  - Dev A, pure: 57/87 split; only actor 22; only actor or date 34; 35 involve action, number or both.
+- **Conclusion / do not repeat:**
+  - **The actor slot is the largest single source of false splits, but it explains 27% (30/110) alone, not most of them.** Relaxing actor and date together still leaves 56% of the split pure moments.
+  - **The same slots conflict on the mixed moments, so no relaxed frame rule discriminates.** Do not tune slots again; frames give no grouping rule for a story unit.
+  - A story unit therefore has to be judged by the panel directly (is this group one story?), not derived from frames. Whether the actor-only splits are "one story, several angles" is a hypothesis; this recount does not read examples.
+- **Links:** SYS-258 #546; `scripts/experiments/timeline_r10_recount.py`, `reports/timeline_eval/r10_frames_v2_dev_b.json`.
+
 ### 2026-11-30 — SYS-258 (#546): frame rule v2 on a fresh dev B draw splits 24/25 mixed moments but 110/175 pure ones (any pair) and 106/175 (consensus); E1b is KILL for both arms
 - **Question / hypothesis:** SYS-255's v1 frame rule failed on pair-level noise (68% of pairs inside pure moments conflicted). Does v2, which makes the slots comparable (actor as an entity id from the article's own candidates plus a branch; occurred dates conflict at a gap >= 2 days, other kinds at any gap, a date outside [pub - 60 d, pub + 120 d] is missing; actions compared by class statement/act/figures), clear the pre-registered bars on a fresh draw? Per arm, any-pair and consensus (one member in conflict with more than half of the others): mixed frame-split one-sided Wilson 95% LB >= 0.50 and pure frame-split UB <= 0.20.
 - **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r10_frames_v2.py --dev-b` (tests: `tests/unit/test_sys258_acceptance.py`).

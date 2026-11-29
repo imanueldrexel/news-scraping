@@ -918,3 +918,7 @@ Design approved by the owner. Order:
 ## 2026-11-30: PM, SYS-258 dev result
 - [x] SDE: SYS-258 built and run (3 runs, $1.24): E1b KILL for both arms; ready-for-qa (red 0b34809, work 887f01f).
 - [ ] QA: SYS-258 (re-run reproduces from caches; AC5 is the owner's). [ ] Owner: AC5, floor alone or story unit (PM recommends floor v0 + a bounded story-unit experiment). [ ] PM: $0 recount on cached v2 frames, then ticket the story-unit experiment if the owner agrees.
+
+## 2026-11-30 (later): PM, owner chose option 2 on SYS-258 AC5
+- [x] PM: $0 recount (frames give no story-grouping rule). [ ] Architect + CTO: design E4 (story unit, new `story` panel task + calibration, fresh draw, <= $2). [ ] PM: file E4 tickets after the design. [ ] PM: file the floor v0 build ticket after SYS-133 passes QA. [ ] QA: SYS-258.
+

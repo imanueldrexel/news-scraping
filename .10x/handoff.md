@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM (2026-11-30, SYS-258 dev result: E1b = KILL) -> To: Owner (AC5), QA (SYS-258), then PM (story-unit experiment ticket)
+## From: PM (2026-11-30 later, owner chose floor v0 + story-unit experiment E4) -> To: Architect + CTO (design E4), then PM (tickets)
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section 2026-11-30 later), EXPERIMENTS.md 2026-11-30 (SYS-258 and its recount).
+- **Decided (owner):** floor v0 ships as the interim page; one bounded research experiment on the story unit; the frame unit is closed.
+- **Design needed:** how groups are formed (candidate source plus a judge; no cosine floor separates a story, `thread_finder.py`/`story_grouping.py`), a `story` panel task with a guide and a hand-free calibration (ADR-035, OPS-54), a fresh draw, <= $2 `eval:`, the PM criteria (LB >= 0.90 on >= 200 groups, coverage vs the floor, anti-vagueness report). Draft the tickets as research first, build later.
+- **Not now:** floor build ticket (after SYS-133 passes QA).
+
+## (History) From: PM (2026-11-30, SYS-258 dev result: E1b = KILL) -> To: Owner (AC5), QA (SYS-258), then PM (story-unit experiment ticket)
 **Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section 2026-11-30), EXPERIMENTS.md 2026-11-30 SYS-258.
 - **Result:** both E1b arms fail the pure bar on dev B (UB 0.686 any-pair, 0.664 consensus vs 0.20; mixed LB 0.839 / 0.785 pass). Dev A repeats it. Stop rule applies: the frame unit ends, no round 2.
 - **Owner AC5:** floor alone, or story unit. PM recommends floor v0 now (unblocked after SYS-133 QA) plus one bounded story-unit experiment, bar pre-registered on the panel, fresh draw; a $0 recount on the cached frames first.
