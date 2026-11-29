@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: CTO + Architect (2026-11-29 night, ticker-news feasibility + design) -> To: Owner (align ADR-037), then PM (/write-ticket T1)
+## From: PM (2026-11-30, SYS-258 dev result: E1b = KILL) -> To: Owner (AC5), QA (SYS-258), then PM (story-unit experiment ticket)
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section 2026-11-30), EXPERIMENTS.md 2026-11-30 SYS-258.
+- **Result:** both E1b arms fail the pure bar on dev B (UB 0.686 any-pair, 0.664 consensus vs 0.20; mixed LB 0.839 / 0.785 pass). Dev A repeats it. Stop rule applies: the frame unit ends, no round 2.
+- **Owner AC5:** floor alone, or story unit. PM recommends floor v0 now (unblocked after SYS-133 QA) plus one bounded story-unit experiment, bar pre-registered on the panel, fresh draw; a $0 recount on the cached frames first.
+- **QA:** SYS-258 AC4 re-run from caches should reproduce the 25 mixed / 175 pure sample; run 1's differed (cold pair judge answers one key twice).
+- **Not built:** frame-keyed arm, `article_frames`, `event_links`, frame fields on extraction.
+
+## (History) From: CTO + Architect (2026-11-29 night, ticker-news feasibility + design) -> To: Owner (align ADR-037), then PM (/write-ticket T1)
 **Read first:**
 - `.10x/decisions/cto/ticker-news.md` (verdict, D1-D8, goal math);
 - `.10x/decisions/architect/ticker-news.md` (design, M1-M10, E1-E5, T0-T10);

@@ -236,3 +236,18 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 
 **Not changed:** the 5 frozen bars, the guides, the panel's models and strict AND. The n/cut for the label gate (n 118) is untouched.
 
+## 2026-11-30: SYS-258 E1b = KILL (dev result; QA and the owner's AC5 still to come)
+**Result (dev run 3, `reports/timeline_eval/r10_frames_v2_dev_b.json`, EXPERIMENTS.md 2026-11-30):** on dev B's 200 moments (25 mixed, 175 pure) both arms fail the pre-registered pure bar. any-pair: mixed 24/25 (LB 0.839), pure 110/175 (UB 0.686). consensus: mixed 23/25 (LB 0.785), pure 106/175 (UB 0.664). Bar: pure UB <= 0.20. Dev A (report only) repeats it: 57/87 and 56/87 pure split.
+
+**PM verdict: the frame unit ends, as pre-registered.** Two draws and two rule families give one pattern: frames see the mixed moments and split the pure ones at the same strength. That is the stop the owner set, so there is no round 2 of E1b and no frame-keyed build lane (`article_frames`, `event_links`, extra extraction fields stay unfiled, saving the ~$0.05-0.10/day estimate). Not changed: the bars, the panel, the floor.
+
+**What the owner now chooses (SYS-258 AC5): floor alone, or the story unit.** PM recommendation: **floor v0 now, story unit as one bounded research experiment, in that order.**
+- **Floor v0** is already unblocked (SYS-256 AC4: grouped rows pure 93/94, LB 0.954). It is honest but thin: 97.7% of central articles are single-article rows. It is the interim page, filed after SYS-133 passes QA.
+- **Story unit (option C)** is a different claim than "one occurrence": a parent story with dated developments under it. The occurrence-level purity that every round failed (and the frames split on actor, action and date) is the thing a story row does not assert; the owner's own 2026-11-24 granularity ("angles of one scandal on the same days = one moment") was already story-shaped. Untested: whether the panel agrees articles under a parent are the same story. So it needs a pre-registered bar, measured on the OPS-53 panel on a fresh draw (dev A and dev B are both used) before any build ticket (ADR-035: no hand checks).
+- **Before designing it, a $0 recount** on the cached v2 frames (as PM did after E1): how many of the 110 split pure moments conflict only on actor or date, i.e. are "one story, several angles/dates"? That says whether the story unit would absorb the false splits, and it is not examined yet.
+- **Not recommended:** a third frame variant (fits the same data a third time), loosening the bars, or dropping the feature (the owner's rule 11-23: a required feature goes on; the floor ships either way).
+
+**Success criteria for the story-unit experiment (proposal, owner may veto):** the panel's same-story purity of the rows' parent groups, one-sided Wilson 95% LB >= 0.90 on >= 200 groups of a fresh draw, plus the share of central articles that land in a multi-article row (the floor's 2.3% is the number to beat). Product bar unchanged: opened weekly, kill rule at 4 weeks of non-use.
+
+**Risks.** A same-story bar is easier to pass than an occurrence bar, so it can pass by being vague (a parent of "BCA" news is not a timeline); the experiment must also report rows per entity-month and mean span. The SYS-254/258 cold judge has a same-key race that shifted the dev B sample between runs (SYS-258 EXPERIMENTS note); harmless to this verdict, to fix before the next cold run.
+

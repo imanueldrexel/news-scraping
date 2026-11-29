@@ -51,3 +51,4 @@
 - 2026-11-29 (later): ticker-news scope amended by the CTO/architect round: price-free v1 (D1), Stars + web (D2), no LLM summary (D7, vetoable), goal math 51 payers ~ 1-2.4k free users; gates E1/E2 before the build (ticker-news.md)
 - 2026-11-30 ticker-news: ADR-037 accepted; conversion target 5% -> 2%; badges, tier F, quiet hours, web membership added to scope (ticker-news.md)
 - 2026-11-30 (later) ticker-news: ADR-037 revision 2 verdicts: INSIDER badge out of v1; analyst pieces digest-only; recap articles never alert (ticker-news.md)
+- 2026-11-30: SYS-258 E1b = KILL (pure frame-split UB 0.66-0.69 vs 0.20 on dev B); frame unit ends; PM recommends floor v0 now + one story-unit experiment after a $0 recount; owner decides AC5 (entity-timeline.md).

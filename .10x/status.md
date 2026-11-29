@@ -913,3 +913,7 @@ Design approved by the owner. Order:
 - [x] QA: SYS-253, SYS-254, SYS-257 PASS (closed). OPS-63 and SYS-256 held on their owner ACs.
 - [x] Owner: SYS-256 AC4 = release the floor build ticket; OPS-63 AC5 = next gate run is n=400, pass at 370, curtailed at the 31st failure.
 - [ ] QA: re-run OPS-63 and SYS-256 (AC5/AC4 answered on #543/#544). [ ] PM: file the floor build ticket after SYS-133 passes QA. [ ] SDE: SYS-258 (needs dev B file from SYS-257, now present).
+
+## 2026-11-30: PM, SYS-258 dev result
+- [x] SDE: SYS-258 built and run (3 runs, $1.24): E1b KILL for both arms; ready-for-qa (red 0b34809, work 887f01f).
+- [ ] QA: SYS-258 (re-run reproduces from caches; AC5 is the owner's). [ ] Owner: AC5, floor alone or story unit (PM recommends floor v0 + a bounded story-unit experiment). [ ] PM: $0 recount on cached v2 frames, then ticket the story-unit experiment if the owner agrees.
