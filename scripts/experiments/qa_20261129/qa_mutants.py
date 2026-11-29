@@ -49,6 +49,13 @@ MUTANTS = {
          "self.headline = NewsletterGenerator._pick_cluster_headline(related)",
          "self.headline = NewsletterGenerator._pick_cluster_headline(self.articles)", [U76]),
     ],
+    "SYS-235": [
+        ("AC1 skip guard removed (HEAD after SYS-247/248)", "newscrawler/core/knowledge_extractor.py",
+         "if is_initials_only(name):", "if False and is_initials_only(name):", ["tests/unit/test_sys235_acceptance.py"]),
+        ("AC1/AC2 regex allows only 1 initial", "newscrawler/core/comentions.py",
+         r'INITIALS_ONLY_RE = re.compile(r"^[A-Z](?:[\s.]*[A-Z]){0,2}\.?$")',
+         r'INITIALS_ONLY_RE = re.compile(r"^[A-Z]\.?$")', ["tests/unit/test_sys235_acceptance.py"]),
+    ],
 }
 
 base.MUTANTS = MUTANTS
