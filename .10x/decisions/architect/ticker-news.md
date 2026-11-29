@@ -1,10 +1,53 @@
 # ticker-news — architecture (CTO + principal architect, 2026-11-29)
 
-**Status:** proposed, awaiting owner alignment. ADR-037. Product scope: `../product-manager/ticker-news.md`. Strategy, costs, gates: `../cto/ticker-news.md`. External research: `reports/Ticker news feasibility Indonesia.md`. Measurements: EXPERIMENTS.md 2026-11-29 "ticker-news feasibility" entries.
+**Status:** ADR-037 accepted 2026-11-30 in the owner's revised form. **The amendments below override the sections they name.** Product scope: `../product-manager/ticker-news.md`. Strategy, costs, gates: `../cto/ticker-news.md`. External research: `reports/Ticker news feasibility Indonesia.md`. Measurements: EXPERIMENTS.md 2026-11-29 "ticker-news feasibility" entries.
 
 **Owner decisions in this round:**
 - **D1, price-free v1 (2026-11-29).** No IDX price or % change is shown anywhere. Movers appear only as the outlets' own top-gainer articles, linked and attributed. An IDX EOD licence comes later, once MRR > ~Rp 4M.
 - **D2, both payment paths (2026-11-29).** Telegram Stars in the bot, plus a web checkout. The section 6.2 risk on the web path is accepted.
+
+
+## Amendments 2026-11-30 (the owner's ADR-037 revision; these win over sections 3-6 where they differ)
+
+**3.1 tagger:**
+- **Tier F** (fluff/analyst opinion: `rekomendasi`, `saham pilihan`, `target harga`, `layak dikoleksi`, `prospek saham` in the headline) goes to the digest and history only.
+- **Tier L** = >= 3 distinct tickers in the lead + first 2 paragraphs, replacing the headline >= 4 / body >= 8 rule. Recall bar R3.
+- **Event badges** (`[DIVIDEN]`, `[LABA/LK]`, `[RIGHTS ISSUE/PP]`, `[SUSPENSI/UMA]`, `[M&A]`, `[INSIDER]`, `[Paywall]`) come from deterministic rules in `core/ticker_badges.py`, one pure function. Each badge needs precision LB >= 0.95 in E1 or it is dropped from v1.
+
+**3.2 fast lane:**
+- The window is 06:30-20:00 WIB: a 5-min cadence from 07:00 to 17:30, 15 min otherwise inside the window, idle outside it.
+- Prefer a source's RSS/Atom feed where one exists. Each source's feed is verified before it replaces sitemap listing.
+- Python 3.9 (A1; DBT-87 #548 for the repo).
+- No corpus reuse (A2).
+
+**3.3 story grouping:** title Jaccard >= 0.45 after stripping Indonesian stopwords, ticker codes, company aliases and currency/period boilerplate (or body MinHash). The final threshold comes from E4.
+
+**3.4 dispatcher:**
+- Per-user quiet hours (default 21:00-06:30 WIB, held and sent at 06:30) and a daily cap (default 20 instant alerts; the rest roll into the digest).
+- Alert text: `[BADGE] headline - outlet [Paywall] / HH:MM WIB / link`.
+
+**3.5/3.6 payments:**
+- The web side sells a **web membership** with Telegram as a linked notification channel: `/connect <token>` replaces `/kode`.
+- The bot renders no Mayar link or external checkout pitch.
+- `/pro` inside the bot offers Stars only.
+
+**3.7 daily post:**
+- score = outlets_today / (median_20d + 1), with a floor of >= 2 distinct tier-A outlets.
+- The free 17:30 digest carries a teaser ("N alert untuk watchlist Anda terbit lebih awal hari ini").
+
+**3.9 metrics (in addition):**
+- end-to-end sent - published p50/p95;
+- median alerts/user/day (target 1-5);
+- 403 bot-block rate;
+- 24 h activation (% of /start users with >= 3 tickers);
+- digest link CTR;
+- upgrade-teaser CTR.
+
+Link CTR needs a redirect endpoint on the VPS (phase 2): `/r/<delivery_id>` logs the click and 302s to the outlet. In phase 1 CTR is not measured.
+
+**5 research:**
+- E1 adds tier-A recall >= 0.75 on material single-ticker articles (judge-panel labels on a draw of all fast-lane-source articles) and badge precision.
+- **E2 is scheduled:** Task Scheduler "NewsAggregator E2 sitemap freshness 2026-11-30" and "... 2026-12-01", 06:30, 13.5 h, `logs/e2_sitemap_freshness.cmd`, output `reports/sitemap_freshness_<date>.json`, split by pre-market/market/post-close.
 
 ---
 

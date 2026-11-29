@@ -9,8 +9,10 @@
 - [x] Owner: D1 price-free v1; D2 Stars + web checkout.
 - [x] Filed SRC-66 #547 (DETIK labels WIB as +00:00; P2).
 - [x] Wrote `cto/ticker-news.md`, `architect/ticker-news.md`, ADR-037 (proposed).
-- [ ] Owner: align on ADR-037 (D3-D8, incl. D7 no LLM summary), and on whether E2 (a $0 market-hours probe) may run before the timeline lane finishes.
-- [ ] PM: file T1 (research E1/E2/E5) with /write-ticket after alignment; the build tickets T2-T10 wait for the gates and the timeline lane.
+- [x] Owner 2026-11-30: ADR-037 accepted in a revised form; A1 Python 3.9 (filed DBT-87 #548); A2 no crawl reuse; E2 approved to run now.
+- [x] E2 scheduled: Task Scheduler, 2026-11-30 and 2026-12-01, 06:30-20:00 WIB.
+- [ ] After E2: log the result in EXPERIMENTS.md and compare it with the gate (listing lag p90 <= 30 min).
+- [ ] PM: file T1 (research E1 incl. recall + badges, E5) with /write-ticket; T2-T10 wait for the gates and the timeline lane.
 
 ## 2026-11-29 (late): PM, owner interview on a revenue feature
 - [x] PM: interviewed the owner (11 questions); aligned on `ticker-news` scope B (`.10x/decisions/product-manager/ticker-news.md`).

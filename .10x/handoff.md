@@ -8,10 +8,13 @@
 - `reports/Ticker news feasibility Indonesia.md`.
 
 - **Owner decided:** D1 price-free v1; D2 Stars + web checkout (ToS 6.2 risk accepted, kill switch).
-- **Owner to align:**
-  - ADR-037: tagger, fast lane, small VPS, D7 no LLM summary;
-  - whether E2 (`probe_sitemap_freshness.py`, $0, two trading days 09:00-16:00) may run before the timeline lane finishes.
-- **PM after alignment:** file T1 (E1 tagger precision on the OPS-53 panel, LB >= 0.95; E2 listing lag p90 <= 30 min; E5 recap coverage) with `/write-ticket`. T2-T10 wait for the gates and the timeline lane (owner: timeline first).
+- **Owner aligned (2026-11-30):**
+  - ADR-037 accepted in the owner's revised form (`.10x/adrs/037-ticker-news-price-free-fast-lane.md`);
+  - A1: Python 3.9 for now (DBT-87 #548);
+  - A2: no crawl reuse;
+  - E2 runs now.
+- **E2:** Task Scheduler runs 2026-11-30 and 2026-12-01 from 06:30 for 13.5 h. Read `reports/sitemap_freshness_<date>.json`, then log it in EXPERIMENTS.md against the gate (listing lag p90 <= 30 min, sources with >= 80% of tier-A volume).
+- **PM next:** file T1 with `/write-ticket`: E1 (tier-A precision LB >= 0.95, recall >= 0.75, each badge's precision LB >= 0.95) and E5 (recap coverage). T2-T10 wait for the gates and the timeline lane (owner: timeline first).
 - **Filed:** SRC-66 #547 (DETIK publication times labelled +00:00; P2; ready for dev).
 - **Unchanged:** the entity-timeline handoff below (PM 2026-11-29 night) is still current for QA/SDE.
 

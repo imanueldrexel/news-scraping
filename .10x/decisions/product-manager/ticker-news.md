@@ -93,3 +93,21 @@ B2B or sales; analysis, sentiment or recommendations; intraday prices; alerts fa
   - 200 stays the paid-launch trigger, not the goal.
   - Distribution is the binding risk.
 - **Gates before the build:** E1 tier-A precision LB >= 0.95; E2 listing lag p90 <= 30 min.
+
+## 2026-11-30: ADR-037 accepted in the owner's revised form
+- **Scope added:**
+  - event badges (deterministic);
+  - tier F (opinion/SEO pieces go to the digest only);
+  - quiet hours and a daily cap;
+  - the digest teaser;
+  - a web membership with `/connect`;
+  - a 06:30-20:00 window.
+- **Success criteria changed:**
+  - free-to-paid conversion target 5% -> **2%** (the owner's 0.5-2% band; research median 2.1%);
+  - the free watchlist users needed for 51 payers is ~2,500-10,000.
+- **New leading indicators:**
+  - median 1-5 alerts/user/day;
+  - 403 block rate;
+  - 24 h activation (>= 3 tickers);
+  - digest CTR and teaser CTR (phase 2).
+- **Gates:** E1 now also needs recall >= 0.75 and badge precision LB >= 0.95.

@@ -1,6 +1,6 @@
 # ticker-news — CTO decision (2026-11-29)
 
-**Status:** proposed; D1 and D2 decided by the owner 2026-11-29; the rest awaits alignment.
+**Status:** accepted 2026-11-30. The owner revised ADR-037 (badges, tier F, a 06:30-20:00 window, web membership + `/connect`, a recall bar, a conservative 0.5-2% conversion), plus A1 (Python 3.9, DBT-87 #548) and A2 (no crawl reuse).
 Design: `../architect/ticker-news.md` (ADR-037). Product: `../product-manager/ticker-news.md`.
 Research: `reports/Ticker news feasibility Indonesia.md` (5 research threads + synthesis, 2026-11-29). Measurements: EXPERIMENTS.md 2026-11-29.
 
@@ -107,3 +107,9 @@ Research: `reports/Ticker news feasibility Indonesia.md` (5 research threads + s
 - Research lane T1: ~2-3 days, ~$0.15.
 - Phase 1, T2-T6: ~2-3 weeks.
 - Phase 2, T7-T10: ~2 weeks plus the owner's NIB/Mayar/Stars setup.
+
+## 2026-11-30 update (owner's ADR revision)
+- **Goal math with the owner's 0.5-2.0% conversion band:** 51 payers needs **~2,500-10,000 free watchlist users**; 28 payers (costs only) needs ~1,400-5,600. Distribution stays the binding risk, and it is larger than first estimated.
+- **The E2 gate is kept as a pre-build gate (R2).** E2 runs 2026-11-30 and 2026-12-01 (Task Scheduler, read-only, $0).
+- **Badge precision joins E1 (R3):** a wrong `[M&A]` or `[SUSPENSI/UMA]` badge is a misleading statement.
+- **Competitor names in the revision are unverified (R1).**
