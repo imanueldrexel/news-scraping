@@ -185,3 +185,39 @@ Suggested dev order: OPS-57, SYS-236, SYS-237, SYS-239 (in any order), then SYS-
   - frame fields on the per-article extraction call, as its own ticket and cost line (~+$0.05-0.10/day, estimate);
   - TIMELINE judge spend falls;
   - the page gains linked rows.
+
+## 2026-11-29 (late night): SYS-255 E1 = KILL for the v1 rule; owner chose option B
+**Problem (unchanged):** a person's or organisation's `/entitas` page shows the latest 20 headlines, so a long-serving figure looks as if they have no history. The owner wants key moments with no mixed-up events.
+
+**What E1 showed.** The v1 frame rule splits 12/13 mixed and 74/87 pure moments (bar: >= 9/13 and <= 15/87). A $0 recount: 68% of pairs inside pure moments conflict (74% for pure 2-article moments), no slot alone clears both bars, any-pair splitting grows with moment size, and the numeric veto never fires on mixed pairs (EXPERIMENTS.md, SYS-255). The frame idea sees the failures but the rule is brittle, so frames are not yet a usable veto.
+
+**Owner decision (SYS-255 AC5, 2026-11-29): option B** (rule killed, feature continues, bars unchanged):
+1. a floor timeline as the interim page (central, salience-ranked headline rows; syndication groups as the only multi-article rows), priced first by **E3**;
+2. **E2** (OPS-63) as planned;
+3. one bounded redesign, **E1b**, on a fresh draw, with a stop: KILL ends the frame unit and the owner chooses the floor alone or the story unit (option C: parent story, dated developments).
+
+**Success criteria (pre-registered; design in `../architect/entity-timeline.md`, "2026-11-29 (late night)").**
+- E3: the frozen `moment` panel's purity of the floor's multi-article rows, one-sided Wilson 95% LB >= 0.90 (UNDERPOWERED below 58 rows), plus the share of central articles that land in a multi-article row.
+- E1b, per arm {any-pair, consensus} on 200 non-singleton moments of a fresh draw: mixed frame-split LB >= 0.50 **and** pure frame-split UB <= 0.20. These two are PM proposals that mirror E1's 9/13 and 15/87 at the conservative end of an interval. The owner may veto them before SYS-258 starts.
+- Product (floor v0, once built): unchanged: opened at least once a week; kill rule at 4 weeks of non-use.
+
+**User stories.**
+- As the owner, I want a person's page to show dated rows back to the archive's start, so a long-serving figure no longer looks new.
+- As the owner, I want a grouped row only where every article reports one occurrence, so I never read a mixed-up row.
+
+**Not building.** A fourth merge-prompt round; frames as judge input; any loosened bar or re-scored dev A; backfill; per-moment summaries; the frame-keyed build lane before E1b and a held-out gate run pass.
+
+**Risks.** The floor may be nearly a headline list (2.1% of articles are syndicated); dev B's cold formation is ~2.5 h and ~9.5 GB; with ~26 expected mixed moments the mixed bound is wide; two arms on one sample carry about 10% family-wise false-pass risk (the held-out gate run decides).
+
+**Tickets (filed and released, `status: ready-for-dev`).**
+
+| Ticket | What | Needs | Cap |
+|---|---|---|---|
+| SYS-256 #544 | E3: price the floor (script `timeline_r9_floor.py`) | none | $0.25 |
+| SYS-257 #545 | Dev draw B: `--seed`, `--exclude-draw` on `timeline_r0_draws.py` | none | $0 |
+| SYS-258 #546 | E1b: frame rule v2 on dev B (script `timeline_r10_frames_v2.py`) | SYS-257 | $1.50 |
+| OPS-63 #543 | E2: the panel's false-fail rate (already filed) | none | $1.00 |
+
+Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
+
+**Build lane (drafted, not filed).** New draft 0: the floor v0 section (events store without the judge steps, `scripts/build_timeline.py`, a "Linimasa" block on `/entitas`); filed after SYS-256's EXPERIMENTS entry exists and SYS-133 passes QA (write-ticket rule 8). The frame-keyed arm waits for E1b and a held-out gate run.

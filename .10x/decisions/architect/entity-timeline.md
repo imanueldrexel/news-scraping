@@ -253,3 +253,38 @@ Nothing touches NEWS_L1/L2, extraction or the newsletter.
 - branch consensus only.
 
 **Data-model delta for the build lane:** `article_frames` (or columns on articles) and `event_links`. The ADR text is updated when E1 reports.
+
+## 2026-11-29 (late night): after SYS-255, E1 = KILL for the v1 rule; owner chose option B (proposed design, bars are proposals)
+
+**What E1 settled.** The v1 frame rule (exact slot equality, any conflicting pair splits the moment) flags 12/13 mixed and 74/87 pure moments. A $0 recount on the cached frames (EXPERIMENTS.md, SYS-255) shows the cause is pair-level inconsistency, not a few outliers: 617/903 pairs inside pure moments conflict (28/38 for 2-article pure moments), no slot alone clears both bars, and `conflicting_number` fired 4 times on pure pairs and never on mixed. Any-pair splitting also compounds with moment size.
+
+**B = three research tickets and a drafted floor build, one round, a stop.**
+
+### E3: the floor's price (SYS-256, script `timeline_r9_floor.py`)
+- Rows: central articles after `evorg2`, syndication-collapsed (MinHash >= 0.8, +-24 h, earliest canonical). Multi-article rows are the only grouped rows.
+- Measured: share of central articles in a multi-article row; the frozen `moment` panel's purity of those rows (<= 100, seed 20261124); rows per entity-month by tier.
+- PASS = Wilson 95% LB >= 0.90 (the same bar), UNDERPOWERED below 58 rows. A FAIL sends the rows to the frame check or to single-article rows.
+
+### E1b: frame rule v2 on a fresh draw (SYS-257 draw, SYS-258 test, script `timeline_r10_frames_v2.py`)
+- **Frame v2 slots.**
+  - `actor_id`: chosen from the article's own candidate list (its `entity_mentions` ids and names) or null; a name the model writes is never compared.
+  - `actor_branch`: the region/branch as stated, or null.
+  - `action`: v1's 15-item list; its class in code: statement {announce, state, respond, warn, propose}, act {decide, meet, visit, arrest, charge, rule, appoint, launch}, figures {report_figures}; `other` is missing.
+  - `event_date`, `date_kind`, `key_numbers`, `is_roundup`: as v1.
+- **Rule v2.**
+  - Date: `occurred` conflicts at a gap of >= 2 days; scheduled/deadline/target at any gap; a date outside [publication - 60 d, publication + 120 d] is missing (year typos).
+  - Actor: two non-null ids that differ; or one id and two non-null branches sharing no token.
+  - Action: two different classes, neither `other`.
+  - Number: v1's.
+- **Moment rule, two pre-registered arms** (so a pass has a family-wise risk of about 10%, which the held-out gate run still decides):
+  - `any`: the moment is frame-split when any pair conflicts;
+  - `consensus`: it is frame-split when one member conflicts with more than half of the others (a 2-member moment: its pair).
+- **Fresh draw.** Dev B: seed 20261201, disjoint from R0's entities (SYS-257). SYS-254's winner arm is formed cold on it (`~$0.45`, ~2.5 h, ~9.5 GB: close memory-heavy programs). 200 non-singleton moments are sampled and labelled by the frozen `moment` panel; frames are extracted for their articles (`~$0.30`); cap $1.50.
+- **Bars (proposal for the owner to veto).** They keep E1's strictness at the conservative end of an interval: per arm, mixed frame-split one-sided Wilson 95% LB >= 0.50 (E1's 9/13 is 0.69) and pure frame-split UB <= 0.20 (E1's 15/87 is 0.17). About 26 mixed moments are expected, so the mixed bound is wide; a pass needs a point estimate near 0.69.
+- **Reported, not gated:** the same rules on dev A's 100 moments with v2 frames (drift between draws), per-slot ablation, refusal rate.
+- **Stop.** KILL ends the frame unit. The owner then chooses the floor alone or the story unit (parent story, dated developments under it). No round 2 of E1b without a new owner decision.
+- **Not tried here, on purpose:** frames as judge input (SYS-254 showed the judge plateaus), loosening any bar, re-scoring dev A.
+
+### Build lane delta
+- Draft 0 (new): **floor v0** `Linimasa` rows: central, salience-ranked headline rows with syndication groups as the multi-article rows. Filed only after SYS-256 has an EXPERIMENTS entry and SYS-133 passes QA (write-ticket rule 8). It reuses the planned `events` store and `scripts/build_timeline.py` skeleton without the judge steps, so the frame arm can later replace its grouping.
+- The frame-keyed arm (frames in extraction, `article_frames`, `event_links`) stays unfiled until E1b passes and a held-out gate run passes.

@@ -1,3 +1,13 @@
+## 2026-11-29 (late night): PM + CTO + architect, entity timeline after SYS-255
+- [x] SDE: SYS-255 #542 ready-for-qa (b539ce5): E1 = KILL for the v1 rule (12/13 mixed, 74/87 pure frame-split), $0.08.
+- [x] PM: $0 recount on the cached frames (pair-level conflict 68% in pure moments); logged in EXPERIMENTS.md.
+- [x] Owner: SYS-255 AC5 = option B (comment on #542).
+- [x] PM: filed SYS-256 #544 (E3 floor price), SYS-257 #545 (dev draw B), SYS-258 #546 (E1b), `status: ready-for-dev`; design in `architect/entity-timeline.md`.
+- [ ] QA: SYS-254 and SYS-255 round 1 (SYS-255 AC5 answered).
+- [ ] SDE: SYS-257, SYS-256, OPS-63 (any order), then SYS-258. Cap 6 ready-for-qa.
+- [ ] Owner: may veto SYS-258's proposed bars (mixed LB >= 0.50, pure UB <= 0.20) before it starts.
+- [ ] PM: draft 0 (floor v0 build) filed after SYS-256's EXPERIMENTS entry and SYS-133 QA pass.
+
 ## 2026-11-29 (night): PM + CTO + architect, entity timeline after SYS-254
 - [x] SDE: SYS-254 #541 ready-for-qa (bb1dbee): purity 87/100 FAIL, labels 115/118 FAIL, calibration/date PASS.
 - [x] Deep research: `reports/Entity timeline moment purity rethink.md` (the moment unit is the problem; the gate cut is 95/100; the panel's false-fail rate on real moments is unmeasured).

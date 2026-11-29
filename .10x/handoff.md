@@ -1,6 +1,19 @@
 # Current Handoff
 
-## From: PM + CTO + Architect (2026-11-29 night, owner chose frame unit + E1/E2) -> To: SDE (SYS-255, OPS-63), QA (SYS-254)
+## From: PM + CTO + Architect (2026-11-29 late night, SYS-255 = KILL, owner chose B) -> To: SDE (SYS-257, SYS-256, OPS-63, then SYS-258), QA (SYS-254, SYS-255)
+**Read first:**
+- the "2026-11-29 (late night)" notes in `.10x/decisions/{product-manager,cto,architect}/entity-timeline.md`;
+- EXPERIMENTS.md 2026-11-29 "SYS-255" (including the $0 recount);
+- `reports/Entity timeline moment purity rethink.md`.
+
+- **SDE (any order):** `/implement-issue SYS-257` (#545, dev draw B), `/implement-issue SYS-256` (#544, E3 floor price), `/implement-issue OPS-63` (#543, E2). Then `/implement-issue SYS-258` (#546, E1b), which needs SYS-257's file `reports/timeline_eval/dev_b_entities.json`.
+  - SYS-258's live run forms SYS-254's winner arm cold on dev B: ~2.5 h, ~9.5 GB, so close memory-heavy programs; it needs a stable SumoPod connection (an unjudged stage exits 1).
+  - Never write to `dev_entities.json`, SYS-254's or SYS-255's reports and caches.
+- **QA:** SYS-254 round 1 and SYS-255 round 1. SYS-255 AC5 is answered on #542 (option B). Its `reports/timeline_eval/r8_frames_*` files are untracked, like the earlier rounds'.
+- **Owner:** SYS-258's bars (mixed frame-split LB >= 0.50, pure UB <= 0.20) are PM proposals; veto before it starts.
+- **Unchanged:** the build lane stays unfiled. Draft 0 (floor v0) waits for SYS-256's EXPERIMENTS entry and SYS-133's QA pass; the frame-keyed arm waits for E1b and a held-out gate run.
+
+## (History) From: PM + CTO + Architect (2026-11-29 night, owner chose frame unit + E1/E2) -> To: SDE (SYS-255, OPS-63), QA (SYS-254)
 **Read first:**
 - `reports/Entity timeline moment purity rethink.md`;
 - the "2026-11-29 (night)" notes in `.10x/decisions/{product-manager,cto,architect}/entity-timeline.md`;

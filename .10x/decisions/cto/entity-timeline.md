@@ -65,3 +65,10 @@ After R5's gate run on fresh entities. Then again 4 weeks after go-live, under t
   - any pass is confirmed on a fresh draw, because the R0 draw has been tuned against for four rounds;
   - builder/grader overlap stays a caveat (the frame extractor and deepseek are panel models); a third-family shadow judge gets its own ticket once priced.
 - **Review point:** E1's KEEP/KILL. KILL sends the unit to the owner again; the fallback is floor v0 (headline timeline, syndication-only).
+
+## 2026-11-29 (late night): after SYS-255, option B (owner)
+- **Verdict:** E1 killed the v1 frame rule, not the frame idea. Do not tune on the 100 dev-A moments; they have been scored against five times.
+- **B in one line:** floor first, one bounded redesign on a fresh draw, then stop. A two-way door; no schema, no production change.
+- **Spend:** SYS-256 <= $0.25, SYS-258 <= $1.50, OPS-63 <= $1.00, SYS-257 $0. Total <= $2.75 of `eval:` money; TIMELINE's $0.50/day production cap is untouched.
+- **Honesty about the design:** SYS-258's bars are proposals. Two arms on one sample carry about 10% family-wise false-pass risk; a pass only unlocks the arm-build ticket, and the held-out gate run still decides.
+- **Review points:** SYS-256's PASS/FAIL (does the floor ship as the interim page?), then SYS-258's KEEP/KILL. KILL goes to the owner with two choices: floor alone, or the story unit.

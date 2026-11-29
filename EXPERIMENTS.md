@@ -222,6 +222,11 @@ One line each; read this before starting on a scraper or pipeline problem.
     - Actor: the same person under two titles ("Anggota DEN Luthfi Ridho" vs "Tenaga Ahli Utama DEN Luthfi Ridho"), a company vs a minister who announced its deal, a "Wakil Ketua Tim Verifikasi" vs the team.
     - Action: neighbouring verbs for one event (`propose`/`state`, `visit`/`meet`, `warn`/`report_figures`).
     - Date: a one-day offset between two outlets (`10-15`/`10-16`), a stated date vs the article date, and a year typo (`2025-11-09` vs `2026-11-09`).
+  - **Recount on the same cached frames, $0, a diagnostic and not a result (PM review, same day):**
+    - Pairs inside pure moments: 617/903 (68%) conflict on some slot (date 289, actor 264, action 54, number 4). The cleanest case, a pure 2-article moment (one pair): 28/38 (74%) split.
+    - By slot alone (any pair): date 36 pure / 10 mixed; actor 47 / 9; action 27 / 6. With a ±1-day date tolerance: date 17 / 6. No single slot clears both bars.
+    - `conflicting_number` fired on 4 pure pairs and 0 mixed pairs, so the numeric veto carries no signal as extracted.
+    - Pure moments split at 28/38 (2 articles), 13/14 (3), 15/17 (4), 9/9 (5), 9/9 (6+): the larger the moment, the more pairs, the surer a split.
 - **Conclusion / do not repeat:**
   - **The frame carries the signal and the noise at the same strength.** It catches 12 of 13 failures, but 85% of the pure moments are collateral. Whatever a looser rule recovers (actor by entity id, actions by class, dates ±1 day) is a new rule fitted on these same 100 moments, so it is a new experiment on a fresh draw, not a tweak here.
   - **`conflicting_number` never fires.** The model's `key_numbers` rarely share a measure and unit across two articles, so the slot cannot be compared by exact text.

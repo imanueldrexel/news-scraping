@@ -45,3 +45,4 @@
 - 2026-11-29 (later): SYS-252 AC4 -> recommend iterate (round 3, SYS-254 proposed: merge-judge rubric parity + far-member edge check, <= $3); held-out run not filed (purity 87/100, LB 0.805); label_support PASS; awaiting owner (entity-timeline.md).
 - 2026-11-29 (later): owner chose option A on SYS-252 AC4; SYS-254 #541 filed + released (rubric parity x worst-pair edge check, cut 0.07, <= $3) (entity-timeline.md).
 - 2026-11-29 (night): SYS-254 FAIL (87/100). Deep research: the moment unit is the problem. Owner chose frame unit + E1/E2; filed + released SYS-255 #542 (frame kill test) and OPS-63 #543 (panel false-fail on real pure anchors) (entity-timeline.md).
+- [entity-timeline](entity-timeline.md) -- 2026-11-29 late night: SYS-255 E1 = KILL for the v1 frame rule; owner chose B (floor interim + E3 SYS-256 #544, dev draw B SYS-257 #545, E1b SYS-258 #546, E2 OPS-63 #543), all `status: ready-for-dev`
