@@ -120,3 +120,18 @@ B2B or sales; analysis, sentiment or recommendations; intraday prices; alerts fa
   - Invezgo Telegram alerts from Rp 79.9k;
   - KabarBursa Investor Pro Rp 57k/month (insight articles, kabarbursa.com/langganan, search 2026-11-30).
   - Both support the Rp 49-99k band.
+
+## 2026-11-30: owner confirmed V2, noted V5 and E2
+- **V2 confirmed (owner):** a governance headline that contains both an opinion word and a corporate-action word is unlikely, so Tier F wins over badges. A story alerts through any factual member.
+- **V5 and E2:** noted by the owner, no change.
+
+### User stories these rules serve (P0)
+- **V2:** As a paying watchlist user, I want an instant alert only when something happened to my company (a dividend, results, a rights issue, a suspension), not when an analyst publishes an opinion or a price target, so that alerts stay worth reading and the product stays on the information side of OJK's advice line.
+  - **Acceptance:** an analyst piece (Tier F) reaches the 17:30 digest, never an instant alert, even when it carries a badge.
+  - **Acceptance:** the same event still alerts through another outlet's factual article in the story.
+- **V5:** As a user, I want to trust an event badge such as `[SUSPENSI/UMA]` or `[M&A]` enough to act on it, so that a mislabelled alert never misleads me about a listed company (Pasal 93).
+  - **Acceptance:** a badge ships only at precision Wilson LB >= 0.95 on 150 positives (<= 2 errors); otherwise it is dropped, never loosened.
+  - `[INSIDER]` is out of v1.
+- **E2:** As a paying user, I want news on my stocks within an hour of publication, so that I hear it before the market has reacted.
+  - **Acceptance (pre-build gate):** for the portals holding >= 80% of company headlines, p90 sitemap listing lag <= 30 min, measured 2026-11-30 and 2026-12-01.
+  - A portal that fails gets a 2-hour promise or digest-only, or a faster index.
