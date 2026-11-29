@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM + CTO (2026-11-29 later, SYS-252 AC4) -> To: Owner, then PM (/write-ticket), then SDE
+## From: PM (2026-11-29 later, owner chose option A) -> To: SDE (SYS-254), QA (SYS-252)
+**Read first:** SYS-254 #541; the "2026-11-29 (later)" notes at the end of `.10x/decisions/product-manager/entity-timeline.md`; EXPERIMENTS.md 2026-11-29 "SYS-252".
+- **SDE:** `/implement-issue SYS-254`. A new script `scripts/experiments/timeline_r7_search.py`, built on r6's (SYS-252's retry on dropped connections and its `incomplete` handling). Add a new strict prompt and leave `card_pair_prompt` untouched: the frozen caches depend on it. The live run needs a stable SumoPod connection.
+- **QA:** SYS-252 round 1. AC4 answered on #537 (iterate, option A).
+- **Unchanged:** the build lane stays unfiled until a dev arm passes and then the held-out gate run passes.
+
+## (History) From: PM + CTO (2026-11-29 later, SYS-252 AC4) -> To: Owner, then PM (/write-ticket), then SDE
 **Read first:** the "2026-11-29 (later)" notes at the end of `.10x/decisions/product-manager/entity-timeline.md` and `.10x/decisions/cto/entity-timeline.md`; EXPERIMENTS.md 2026-11-29 "SYS-252".
 - **Owner:** SYS-252 AC4. Recommended: iterate (round 3), no held-out run.
 - **On iterate:** PM files SYS-254: arm A = merge prompt with `event_pair_guide.md` rules; arm B = A + a `same` against the target moment's most distant member; cut 0.07; same R0 draw and 5 bars; <= $3 eval; R4 silver recall + duplicate rate reported.

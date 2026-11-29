@@ -43,3 +43,4 @@
 - 2026-11-25 (later): dev draw frozen; OPS-60 #527 guard (refuse overwrite, `--out`) released before SYS-240; "A" stays in the draw (entity-timeline.md).
 - 2026-11-25 (PM check, owner): **lane A, ship /entitas first**: SYS-234 #507 and SYS-235 #508 released; dev order SYS-234 -> SYS-133 r2 (#510) -> SYS-235; SYS-240 R2/R3 resume when memory allows; the 1,855 existing initials-only entities need a separate owner decision (entity-pages.md).
 - 2026-11-29 (later): SYS-252 AC4 -> recommend iterate (round 3, SYS-254 proposed: merge-judge rubric parity + far-member edge check, <= $3); held-out run not filed (purity 87/100, LB 0.805); label_support PASS; awaiting owner (entity-timeline.md).
+- 2026-11-29 (later): owner chose option A on SYS-252 AC4; SYS-254 #541 filed + released (rubric parity x worst-pair edge check, cut 0.07, <= $3) (entity-timeline.md).
