@@ -157,14 +157,24 @@ def client():
 
 
 def load_rows(session, entity_id: int) -> List[Row]:
-    """The entity's articles of the window, earliest first, each with every entity it mentions."""
+    """The entity's central articles of the window -- named in the headline or the lead, /entitas's rule (owner
+    decision 5, SYS-250) -- earliest first, each with every entity it mentions."""
     from sqlalchemy import text
+    from newscrawler.web.entity_pages import _names_pattern
     rows = session.execute(text(
         "SELECT DISTINCT s.sitemap_id, s.sources, COALESCE(s.published_at, to_timestamp(CAST(s.posted_at AS text) "
         "|| ' +07', 'YYYYMMDD TZH')) AS published_at, s.headline, a.extracted_text FROM entity_mentions m "
         "JOIN sitemaps s ON s.sitemap_id = m.sitemap_id JOIN articles a ON a.sitemap_id = s.sitemap_id "
         "WHERE m.entity_id = :e AND s.posted_at >= CAST(to_char(now() - make_interval(days => :d), 'YYYYMMDD') "
         "AS integer)"), {"e": entity_id, "d": WINDOW_DAYS}).fetchall()
+    if rows:        # an empty window has nothing unfiltered to leak
+        pattern = _names_pattern([r[0] for r in session.execute(text(
+            "SELECT name FROM entities WHERE entity_id = :e "
+            "UNION SELECT alias_name FROM entity_aliases WHERE entity_id = :e"), {"e": entity_id})])
+        if pattern is None:
+            raise ValueError(f"entity {entity_id} has no name or alias to tell a central article by")
+        rows = [r for r in rows if pattern.search((r.headline or "").casefold())
+                or pattern.search(lead_of(r.extracted_text).casefold())]
     ids = [r.sitemap_id for r in rows]
     entities: Dict[int, Dict[int, str]] = {}
     if ids:

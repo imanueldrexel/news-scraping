@@ -199,6 +199,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-29 — SYS-250 (#535): the central-article rule keeps 48.5% of the dev draw's articles (median entity 42%)
+- **Question / hypothesis:** how much of the R0 dev draw does `load_rows` keep once it admits only central articles (entity named in the headline or the first two paragraphs, `entity_pages._names_pattern` over the entity's names and aliases, owner decision 5)?
+- **Method:** inline, read-only (`SET TRANSACTION READ ONLY`) on prod, 2026-11-29: for each of the 30 entities in `reports/timeline_eval/dev_entities.json`, count the 60-day `entity_mentions` articles vs `len(te.load_rows(session, entity_id))`.
+- **Result:** `9,113 / 18,775` kept (`0.485`); median entity `0.42`. Highest: Ferdinand Hutahaean `45/47`, Aneka Tambang `1,878/2,388`, Roy Suryo `687/905`. Lowest: PT Satria Mega Kencana Tbk `0/21`, Israeli military `0/26`, Doo Financial Futures `3/243`. Two entities keep nothing. Israeli military is an English canonical name with no Indonesian alias (`militer Israel`), so the rule cannot see it.
+- **Conclusion / do not repeat:** half of every timeline's input was peripheral mentions. SYS-252's search runs on this filtered set. An entity whose names are all in another language loses its whole timeline, so check alias coverage before reading a zero-row entity as having no central news.
+- **Links:** SYS-250 #535, SYS-249 #534, ADR-036; `scripts/experiments/timeline_eval.py` `load_rows`.
+
 ### 2026-11-28 — SYS-249 (#534): timeline dev method search (72 h atoms, evorg2 filter, atom-cut sweep) still FAILS purity and label_support
 - **Question / hypothesis:** SYS-241 blamed R5's purity FAIL (`60/100`) on atoms clustered over 60 days with no time limit at `cut=0.07`. Do atoms capped at 72 h, the `evorg2` template filter (`market_movement`, `commodity_price`, `economic_data` excluded), and a tighter cut (`0.05`, `0.03`, `0.00` = singleton atoms) clear the frozen R5 bars on the R0 dev draw?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r5_search.py --dev` (R0 draw, 30 entities, 60 days, `e5_large` vectors from `vec_e5_large.npz`, MinHash syndication, `topk` formation, `max_dist=0.095`, `deepseek-v4-flash` pair judge, labels by `glm-5.3-flash` + the SYS-241 fact pre-check, frozen `deepseek-v4-flash` + `glm-5.3-flash` panel; read-only on prod, `eval:` usage only, 2026-11-28 21:50–00:20 WIB). Same purity sample seed per arm (`20261124`, n 100).
