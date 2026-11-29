@@ -195,10 +195,68 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **SYS-241 R4–R5 timeline gates FAIL on dev (2026-11-27, ADR-036):** the pair judge itself is sharp (`0.000` hard-neg mixing, `0.993–1.000` recall, `0.003` flip rate -> single pass; `0/50` branch false rejects; busy dev week costs `$0.18` total), and `moment_calibration` passes (`40/40` splices, `0/40` pure false-flagged, kappa `1.000`), **but** end-to-end dev gates **FAIL** on `purity` (`60/100`, LB `0.518` vs `0.90`, mixing `0.400`), `date_sanity` (`5,599/6,222`), and `label_support` (`108/118`, LB `0.863` vs `0.95`). Root cause: `event_atoms.build_atoms` clusters over the full 60-day window without a time-span cap and at `cut=0.07`, pre-mixing recurring daily templates and multi-week topics inside single atoms before the judge runs; and `event_moments.form_moments` needs a cosine ceiling (`<= 0.095` on `e5_large`) or 92.8% of calls waste budget on distant `"different"` pairs. Do **not** file the build lane yet; start a dev method search on atom windowing + tighter cut + template filtering. -> 2026-11-27 SYS-241 R4 & R5 entries
 - **The timeline's atom cut is not the purity lever (2026-11-28, SYS-249):** with 72 h atoms and the `evorg2` filter, singleton atoms (`cut 0.00`, `79/100`) are as impure as `0.07` (`78/100`); all 21 mixed moments come from the pair judge's merges. Do not sweep the cut again; work on the merge decision and entity centrality. -> 2026-11-28 SYS-249 entry
 - **Central-only membership is the timeline's gain; a lexical shared-anchor merge rule is not (2026-11-29, SYS-252):** central articles lift purity to `84–87/100` and label_support to `117/118` (PASS), with no peripheral failures left. The shared-anchor rule refused 3 of ~4,460 merges, because central cards almost always share a word. Purity (LB `0.805`) still fails, on pair-judge merges of follow-ups and reactions to one central story. -> 2026-11-29 SYS-252 entry
+- **The timeline's merge judge is not the purity lever either (2026-11-29, SYS-254):**
+  - giving the pair judge the panel's own rubric (`event_pair_guide.md`) scores 83/100, against 84/100 for the old prompt;
+  - a worst-pair edge check refuses 40% of merges, but purity only reaches 87/100 (LB `0.805`), and 4 of the 13 failures are single atoms no judge touched;
+  - do not iterate prompt or merge rules again; the moment unit itself needs rethinking. -> 2026-11-29 SYS-254 entry
 - **glm-5.3-flash extraction is 3.5x cheaper than DeepSeek but misses two frozen bars on a full day (2026-11-27, SYS-246):** 0 parse failures, 0 cut, finance F1 0.874, ticker F1 0.940, $0.0947 per 1,000 (DeepSeek $0.327); pooled F1 0.824 (bar 0.85) and outlet leakage 1.12% (bar 1.0%) fail. DeepSeek's own leakage on the same day is 1.09%, and most of the F1 gap is ORGANIZATION-vs-LOCATION typing of the same string (Bareskrim Polri, Mabes Polri, Kompleks Parlemen), not missing entities. **Follow-up (`eval_glm_prompt_v2.py` + auto-translation check):** full-day type-agnostic F1 is `0.8336` strict / `0.8624` loose; a wire-agency + attribution prompt rule cuts all 43 v1 outlet leaks to `6/43` (`1.67% -> 0.67%` on Set A, n=300), while telling the model to drop parenthetical acronyms hurts strict ORG F1 vs DB (`0.786 -> 0.746`). Do **not** auto-translate GLM output from Indonesian to English: it drops pooled F1 (`0.8243 -> 0.8093`, finance `0.8739 -> 0.8481`) because Indonesian locations outnumber English ones 3x–4x in live `entities`; unify bilingual locations in `entity_aliases` (`bilingual_canonical` `0.8320`, matching the impossible oracle at $0 runtime cost). -> 2026-11-27 SYS-246 & follow-up entries
 - **SYS-248 (#533) pre-switch prep clears 7/7 AC3 bars (`$0.0704/1k`, `-32%` output tokens, `0.50%` outlet leak, `0.861` finance F1, `0.941` ticker F1):** dropping unused `key_metrics`, adding wire agencies + Indonesian portal exclusions + `'dilansir dari / mengutip'`, and preserving location prefixes (`Stasiun`, `Kabupaten`) clears all 7 `SYS-248` AC3 bars on the 200-article draw of `2026-11-23`; adding the 44 bilingual Indonesian `LOCATION` aliases to prod via `scripts/seed_entity_aliases.py` and unblocking `SYS-247` remain an owner decision (AC4). -> 2026-11-27 SYS-248 entry
 
 ## Log
+
+### 2026-11-29 — SYS-254 (#541): the strict merge prompt changes nothing and the worst-pair edge check refuses 40% of merges for +4 purity; purity still FAILS at 87/100, label_support slips to 115/118
+- **Question / hypothesis:** SYS-252's 13 mixed moments were pair-judge merges of related but different occurrences of one central story. Two changes might clear the 5 frozen R5 bars on the same R0 dev draw: (1) a strict merge prompt carrying `event_pair_guide.md`'s rules verbatim, the rubric the panel grades with; (2) a worst-pair edge check, where a `same` on the medoid cards is followed by a judgment of the most distant atom pair across the two branches, and anything but `same` refuses the merge as a cannot-link.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r7_search.py --dev`. Setup:
+  - R0 draw, 30 entities, 60 days; central articles only, 72 h atoms, `evorg2` on, cut `0.07`, `e5_large`, MinHash; `topk` formation, `max_dist=0.095`.
+  - Pair judge: `deepseek-v4-flash` with the strict prompt, starting from a cold cache (`r7_search_judge_cache.jsonl`). `card_pair_prompt` is unchanged, so SYS-241/249/252's caches stay valid.
+  - Labels: `glm-5.3-flash` plus SYS-251's pre-check, seeded read-only from SYS-249/252's label caches.
+  - Panel: the frozen `deepseek-v4-flash` + `glm-5.3-flash` panel; purity seed `20261124`, n 100 per arm.
+  - Read-only on prod, `eval:` usage only, 2026-11-29.
+  - Sweep: merge rule {strict, strict + edge check}.
+- **The first run was killed** by Claude Code's memory reaper at arm 2, component 200/213, with the python process at about 9.5 GB. Everything it had judged was cached ($0.4625). The re-run answered those calls from the cache, counted them toward the cap, and was complete (`incomplete: []`, exit 0).
+- **Result:**
+  - **Strict prompt on R4's silver pairs:** recall `0.987` (148/150 positives `same`), hard-negative mixing `0.007` (1/150). The pair judge was already this sharp in R4 (`0.993–1.000` recall, `0.000` mixing).
+  - **Sweep (date_sanity `100%` on both arms):**
+
+    | arm | merge rule | moments (≥2 articles) | edge checked / refused | judge calls (60 d) | purity | Wilson LB | mixing | duplicate-moment rate | projected judge $/day |
+    |---|---|---|---|---|---|---|---|---|---|
+    | `central_strict_c007` | strict prompt | 1,911 (763) | — | 2,089 | 83/100 | 0.760 | 0.17 | 0.629 | 0.086 |
+    | **`central_strict_edge_c007`** | strict + edge check | 2,051 (845) | 656 / 263 | 3,205 | **87/100** | **0.805** | 0.13 | 0.650 | 0.130 |
+
+    For comparison, SYS-252's single-pass `card_pair_prompt` arm at cut 0.07 gave 1,755 moments (707) and purity 84/100.
+  - **Gates for the winner, `central_strict_edge_c007`:**
+    - `moment_calibration` PASS: splices `40/40`, pure flagged `0/40`, kappa `1.000`.
+    - `purity` FAIL: `87/100`, LB `0.805` vs `0.90`.
+    - `label_support` FAIL: `115/118`, LB `0.938` vs `0.95`; the pre-check refused `3/118`.
+    - `date_sanity` PASS: `2,051/2,051`.
+    - `plain_mixing_rate` FAIL: `0.130` vs `0.015`.
+    - Projected daily judge spend: `$0.130` (`$0.000137` per call).
+  - **Purity failures (13):**
+    - **By origin:** 9 `multi_atom_merge`, **4 `single_atom`**. In the single-atom cases the cut-0.07 atom itself already holds two occurrences, and no merge ran:
+      - Kemnaker registration opens 17 Nov vs 27 Nov;
+      - DEN's TKDN target is 60% next year vs 80% in 2029;
+      - Gerindra's Sulbar chapter makes a proposal and its Sultra chapter separately supports it;
+      - a Gerindra governor and a Gerindra regent make statements on different days.
+    - **By agreement:** both judges say mixed on 8, they split on 5. One case is peripheral (ANTAM in 33% of leads).
+    - **What the merges joined:**
+      - a later step (Interpol coordination two days after a police statement);
+      - a reaction (Jokowi's response to Gerindra; OJK's response to the Haji Isam–BCA rumour);
+      - a changed decision (Astra's dividend going from interim to final);
+      - a conflicting count or date (a different date and different suspect initials in one crime story; ANTAM's payout ratio of 50% vs over 80%);
+      - a different speaker on the same theme (Golkar's Idrus Marham inside Gerindra's Gibran-replacement moment).
+    - By tier: top 9, mid 4.
+  - **Label failures (3):**
+    - both judges: "Hasyim Asy'ari klarifikasi syarat pendidikan Gibran" (the articles say he did *not* clarify);
+    - judge splits: ANTAM mangrove, Sohibul Iman MPR.
+    - SYS-252 passed this bar at 117/118 on a different set of moments. Label generation is out of scope here.
+  - **Spend:** this run `$0.1357`; cumulative SYS-254 `$0.5982` of `≤ $3.00`.
+- **Conclusion / do not repeat:**
+  - **The prompt is not the lever.** Rubric parity scores 83/100, against 84/100 for the old prompt at the same cut, and the silver numbers match R4's.
+  - **The edge check acts but barely moves purity.** It refuses 263 of 656 medoid-`same` merges (40%), yet purity only goes from 83 to 87. That is the same LB `0.805` as SYS-252's best and within n 100 noise. It also costs +50% judge calls and raises the duplicate rate.
+  - **A third of the remaining failures happen before any judge runs.** Single-atom failures are back, 4 of 13: at cut 0.07 one atom joins articles that differ only in a date, a target number or a regional chapter, and the encoder cannot see that difference.
+  - **The occurrence unit is the limit.** Neither card-level judging nor atom-level cosine separates "the same story, a different decision, number, date or speaker", which is exactly what the panel's rubric calls `different`.
+  - **AC5 is the owner's.** No arm passes purity, so per AC5 the next step is to reconsider the moment unit before any round 4. Do not iterate the merge judge again.
+- **Links:** SYS-254 #541, SYS-252 #537, SYS-251 #536, SYS-249 #534, ADR-036; `scripts/experiments/timeline_r7_search.py`, `reports/timeline_eval/r7_search_dev.json`, `reports/timeline_eval/r7_search_run2.txt`.
 
 ### 2026-11-29 — SYS-252 (#537): central-only membership lifts purity to 87/100 and label_support PASSES; the shared-anchor rule refuses almost nothing; purity still FAILS
 - **Question / hypothesis:** SYS-249's winner failed purity (`79/100`) and label_support (`106/118`). Do central-only membership (SYS-250) and a merge that needs a shared anchor (a non-target entity or a headline content word in common, checked before the judge is asked; the target's own name is no anchor) clear the 5 frozen R5 bars on the same R0 dev draw?

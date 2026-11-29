@@ -191,9 +191,11 @@ def form_moments_gated(atoms, judge: Callable, target_id: int, max_dist: float =
     return em.Run(em._moments(branches), judgments, cannot, 0, None)
 
 
-def form_moments_topk(atoms, judge: Callable, target_id: int, k: int = TOPK, max_dist: float = 2.0):
+def form_moments_topk(atoms, judge: Callable, target_id: int, k: int = TOPK, max_dist: float = 2.0,
+                      edge_judge: Optional[Callable] = None):
     """Alternative arm (b): each atom proposes up to k nearest offered neighbors (within `max_dist`); edges are
-    judged nearest-first via medoid branch cards with cannot-links (no unjudged transitive closure)."""
+    judged nearest-first via medoid branch cards with cannot-links (no unjudged transitive closure). With
+    `edge_judge`, a medoid `same` must also pass `edge_judge(x, y)` (SYS-254's worst-pair edge check)."""
     from newscrawler.core import event_card, event_moments as em
 
     ordered = em._order(atoms)
@@ -236,6 +238,8 @@ def form_moments_topk(atoms, judge: Callable, target_id: int, k: int = TOPK, max
         if reason is None:
             try:
                 verdict = judge(card_x, card_y)
+                if verdict == "same" and edge_judge is not None:
+                    verdict = edge_judge(x, y)
                 if verdict not in em.VERDICTS:
                     raise ValueError(f"bad verdict {verdict!r}")
             except em.BudgetSpent as e:
