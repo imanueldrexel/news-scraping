@@ -113,3 +113,19 @@ Research: `reports/Ticker news feasibility Indonesia.md` (5 research threads + s
 - **The E2 gate is kept as a pre-build gate (R2).** E2 runs 2026-11-30 and 2026-12-01 (Task Scheduler, read-only, $0).
 - **Badge precision joins E1 (R3):** a wrong `[M&A]` or `[SUSPENSI/UMA]` badge is a misleading statement.
 - **Competitor names in the revision are unverified (R1).**
+
+## 2026-11-30 (later): owner's ADR-037 revision 2 checked before acceptance (owner: "don't believe 100%, research first")
+- **Accepted:**
+  - the owner's Tier L multi-company refinement (+ a recap rule);
+  - RSS where verified;
+  - E2/E1 table structure;
+  - live p95 < 60 min;
+  - A2 restated;
+  - the 2% target;
+  - the competitor context, corrected.
+- **Declined:** badge-over-F precedence. The motivating case is absent from 3 months of headlines, and the rule would promote 22 analyst projections to instant alerts.
+- **Corrected:**
+  - "75 positives avoids small-n failures": 75 allows 0 errors, so n = 150; INSIDER is dropped.
+  - E3 "acceptable rate" is now an observable bar.
+  - R1 "verified" is now "partly verified".
+- **Evidence:** EXPERIMENTS.md 2026-11-30 "ADR-037 revision 2 check"; ADR-037 V1-V7.

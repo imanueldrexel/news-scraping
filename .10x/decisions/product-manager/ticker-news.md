@@ -111,3 +111,12 @@ B2B or sales; analysis, sentiment or recommendations; intraday prices; alerts fa
   - 24 h activation (>= 3 tickers);
   - digest CTR and teaser CTR (phase 2).
 - **Gates:** E1 now also needs recall >= 0.75 and badge precision LB >= 0.95.
+
+## 2026-11-30 (later): ADR-037 revision 2 (verdicts V1-V7)
+- **Scope change:** `[INSIDER]` badge out of v1 (cannot be measured to the bar).
+- **Analyst pieces never reach instant alerts:** Tier F wins. The same event still alerts through any factual item in its story.
+- **Market-recap articles (top gainer/loser) never alert.** Suspension/UMA lists still do.
+- **Pricing anchors refreshed:**
+  - Invezgo Telegram alerts from Rp 79.9k;
+  - KabarBursa Investor Pro Rp 57k/month (insight articles, kabarbursa.com/langganan, search 2026-11-30).
+  - Both support the Rp 49-99k band.

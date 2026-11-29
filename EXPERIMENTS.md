@@ -207,6 +207,40 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-30 — ADR-037 revision 2 check: badge-over-F precedence promotes analyst pieces; Tier L needs a recap rule; 75 badge positives allow 0 errors; only IDX Channel has a feed
+- **Question / hypothesis:** do the owner's revision-2 rules (badges override Tier F; Tier L = absent from the headline and >= 3 tickers, or >= 5; E1b >= 75 positives per badge; "fastest pollable index incl. RSS/category listing") hold on the corpus?
+- **Method:**
+  - `venv\Scripts\python.exe scripts/experiments/probe_tier_rules.py --start 2026-09-01 --end 2026-11-29`, windowed on `sitemaps.posted_at`: published_at exists only since SYS-114, so a published_at window gave just 2 weeks.
+  - Scope: the 8 fast-lane sources, 92,118 articles, 5,354 headline-anchored.
+  - Wilson LB at z = 1.96 for n = 40..200.
+  - All-history SQL badge counts.
+  - `PYTHONPATH=. venv\Scripts\python.exe scripts/experiments/probe_rss_feeds.py`, 06:03 WIB.
+  - Web searches for the named competitor bots.
+- **Result:**
+  - **Tier F:** 193 headlines (3.6%; rekomendasi 126, target harga 35, prospek saham 28, saham pilihan 4).
+    - 22 also match a badge. They are analyst projections ("Prospek Laba DEWA Masih Menarik, tapi Target Harga Saham Dipangkas", "CGS Sekuritas Proyeksi Laba GOTO Rp 1,4 Triliun di 2026").
+    - Only 1 headline has rekomendasi + RUPS/dividen: "Mayoritas Sahamnya Memerah Saat RUPS, Ini Rekomendasi AMMN, VIVA, MDIA, dan SMAR", an analyst list.
+  - **Tier L** over 6,420 (article, headline ticker) pairs:
+    - v1 (>= 3 in the opening) demotes 17.7%, including material multi-company news ("Ini 3 Emiten yang Disuspensi BEI", "OJK Bongkar Manipulasi Saham HOMI, SAMF, dan SMDM").
+    - v2 (owner) demotes 0.9%, but lets "10 Saham Top Gainer ... Ada OASA dan TOBA" alert.
+    - v2 + top gainer/loser and "N saham/emiten" headlines demotes 6.1%. "N saham" misfires: "Kini Kuasai 261 Saham" means shares; "FILM Kembali Masuk Daftar HSC, Total Kini Ada 81 Emiten" is material.
+  - **Badges** (3 months, 8 sources): DIVIDEN 287, LABA/LK 484, RIGHTS ISSUE/PP 163, SUSPENSI/UMA 40, M&A 205, INSIDER 12. All history, all sources: SUSPENSI/UMA 89, INSIDER 35.
+  - **Wilson:** n = 75 allows 0 errors (LB 0.951), n = 100 allows 0, n = 120 allows 1, n = 150 allows 2. A perfect 35 gives LB 0.90.
+  - **Feeds:** only IDX Channel advertises one (`sindikasi.idxchannel.com/rss`, 10 items, newest 3 min old). KONTAN, KOMPAS, CNBC, WARTAEKONOMI, EMITENNEWS, INVESTORID and BERITASATU advertise none.
+  - **Web:**
+    - Invezgo Telegram alerts start at Basic Rp 79.9k (Starter Rp 39.9k has none).
+    - DataSahamBot links from the app menu, with an in-app Premium.
+    - BandarAlert (bandaralert.com) sends Telegram alerts on free sign-up.
+    - No source found for the handles `@invezgo_bot` / `@bandaralert_ops_bot` or for `/connect`.
+- **Conclusion / do not repeat:**
+  - Tier F wins over badges, and a story alerts if any member is non-F tier A.
+  - Tier L = the owner's rule + top gainer/loser headlines (never "N saham"), exempt when a SUSPENSI/UMA or RIGHTS badge matches.
+  - E1b needs 150 positives per badge; INSIDER is dropped from v1.
+  - RSS only where a feed is verified; no category-listing scrapers in v1.
+  - Do not window corpus probes on published_at before 2026-11-16.
+  - Never write regex through a heredoc: `\b` became a backspace again (fixed with a chr(8) replace).
+- **Links:** ADR-037 V1-V7
+
 ### 2026-11-29 — ticker-news feasibility (1/4): LLM ticker links are mentions; a headline-anchored tagger yields 68-103 alertable articles a day
 - **Question / hypothesis:** can alerts use the extraction's ticker links (entity_mentions -> entities.ticker), and how much does a deterministic tagger find?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/probe_ticker_tagging.py --start 2026-11-20 --end 2026-11-28` (24,125 articles), plus an inline headline-tier count over 2026-11-16..27 that reuses `probe_mover_coverage.py`'s matchers (the code in the headline with saham/emiten/tbk/perseroan context, or a multi-word legal/short alias from `listed_company_aliases`).

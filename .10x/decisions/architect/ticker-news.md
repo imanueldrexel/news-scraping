@@ -285,3 +285,13 @@ channel_posts(post_date date, channel text, message_id bigint, payload jsonb, pr
 - The "who's behind it" group view (scope C).
 - Paid broadcast.
 - IDX disclosures: idx.co.id forbids scraping and commercial reuse and sits behind Cloudflare 403. No bot-protection circumvention (CTO 2026-10-04). The licensed "IDX Data Reference" (Rp 4.5-18M/month) is a later decision.
+
+## Amendments 2026-11-30 (later): ADR-037 revision 2 with CTO verdicts V1-V7 (these win over the earlier amendments)
+- **3.1 Tier F:** Tier F wins over badges. A story alerts if any member item is non-F tier A (V2).
+- **3.1 Tier L:** demote when the ticker is absent from the headline and >= 3 tickers appear in the opening; or when >= 5 appear; or when the headline is a top gainer/loser recap. Exempt when a SUSPENSI/UMA or RIGHTS ISSUE/PP badge matches (V3).
+- **3.1 badges:** `[INSIDER]` is dropped from v1: 35 headlines ever, so it cannot reach LB 0.95. E1b draws 150 positives per badge (<= 2 errors allowed). SUSPENSI/UMA has only 89 ever, so it passes only with 0 errors (V5).
+- **3.2 sources:**
+  - IDX Channel via its RSS (`sindikasi.idxchannel.com/rss`) once E2 compares it with the sitemap.
+  - The other 7 via news sitemaps.
+  - No category-listing scrapers unless a sitemap fails E2 (V4).
+- **5 E3:** every fast-lane source HEALTHY from the VM + 0 HTTP 403/429 over a 2 h, 5-min poll (V6).
