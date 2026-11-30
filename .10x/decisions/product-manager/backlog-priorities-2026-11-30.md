@@ -15,3 +15,21 @@ Context: QA closed SYS-264 #554, SRC-66 #547, OPS-62 #538 and SRC-67 #555 (all P
 ## Success
 - SRC-68: a re-run of the script prints 0 documents for both indexes; the chunk row count and each index's vector count are unchanged.
 - SYS-260 reaches ready-for-qa while the queue stays under 6.
+
+## 2026-12-01 (early): SYS-260 in dev; tracker cleanup; what to close next
+- **SYS-260 #550 is in dev** (owner): red commit d7db27b, implementation ccc1c85; ledger `tickets/SYS-260.md`. The issue stays `status: ready-for-dev` until dev hands it to QA (there is no in-dev label). The Stop hook was armed before the red commit existed, so its first three blocks were "test file not found", not a code failure.
+- **SRC-68 #556**: QA round 1 PASS, closed (56320cc).
+- **Trackers closed (owner, 2026-11-30):** #25, #56, #244, #272, every linked issue closed. Open: #336 (SYS-150 #340, DBT-74 #346) and #315 (SYS-135 #312).
+- **Ready-for-qa queue: 4** (SYS-235 #508, SYS-255 #542, SYS-259 #549, SYS-135 #312). SYS-260 makes 5; adding OPS-38 would make 6, the dev cap.
+
+### Next to close (QA work; only QA closes)
+1. **SYS-255 #542**: only AC5 was open and the owner answered it 2026-11-29 (option B, E1 = KILL). One QA round.
+2. **#539** (QA blocker on SYS-235): fixed in aa7dd72, QA probe 18/18 in check 3; close it. SYS-235 #508 AC3 is readable after 2026-12-01 19:33 UTC (02:33 WIB 12-02).
+3. **SYS-259 #549**: AC4 after three `completed` timeline nights, earliest 2026-12-03.
+4. **SYS-135 #312**: AC4 held to about 2026-12-08.
+5. **OPS-38 #212** (stale): the 12:00 newsletter has run daily since 2026-10-05 (`digests/*-ringkas.md` through 11-29). Needs a dev evidence line + `ready-for-qa`, then QA closes. Low value, do it when the queue has room.
+
+### Owner decisions waiting
+- SRC-40 #134 (BATAMPOS re-evaluate, untouched since 09-20): close as not planned?
+- SRC-34 #124 / SRC-39 #133: eight crawlers still on finance leaves (09-29 check); not scheduled.
+- SRC-56 #205 (TEMPO): retire or keep waiting.

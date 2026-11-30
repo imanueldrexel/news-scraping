@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: PM (2026-11-30 night, next tickets after the QA round) -> To: Dev, QA
+## From: PM (2026-12-01 early, SYS-260 in dev) -> To: Dev, QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-30.md` (section 2026-12-01), `tickets/SYS-260.md`.
+- **Dev:** SYS-260 #550 is in progress (red d7db27b, impl ccc1c85). Finish, post one evidence line per AC, set `status: ready-for-qa`. Queue becomes 5 of 6.
+- **QA, in order:** SYS-255 #542 round 1 (owner answered AC5); close #539 (fix verified in check 3); SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 2026-12-03); SYS-135 AC4 (~12-08).
+- **Done since the last handoff:** SRC-68 PASS/closed; trackers #25, #56, #244, #272 closed.
+- **Not for dev:** SYS-261..263 (strict order, after SYS-260 is QA-passed), DBT-87 #548.
+
+## (History) From: PM (2026-11-30 night, next tickets after the QA round) -> To: Dev, QA
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-30.md`, issue #556, `tickets/SRC-68.md`.
 - **Owner:** SRC-68 tonight, then SYS-260 #550 (the evening skip is lifted).
 - **Dev, in order:** (1) SRC-68 #556: no code; `venv\Scripts\python.exe scripts/repair_faiss_posted_at.py --all-mismatches` (dry run: NEWS_L1 3,576 / NEWS_L2 24,603, DETIK only), then `--apply` (it backs up both indexes and refuses under the run lock); record `chunks` count and both index sizes before and after (AC3). Finish before the 07:00 crawl. (2) SYS-260 #550.

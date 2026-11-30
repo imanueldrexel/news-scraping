@@ -1,3 +1,11 @@
+## 2026-12-01 (early): PM, SYS-260 in dev
+- [x] Owner: SYS-260 #550 is in dev (red d7db27b, impl ccc1c85).
+- [x] QA: SRC-68 #556 PASS/closed (56320cc).
+- [x] PM: closed finished trackers #25, #56, #244, #272 (owner request); #336 and #315 stay open.
+- [ ] SDE: finish SYS-260, evidence per AC, `status: ready-for-qa`.
+- [ ] QA: SYS-255 #542 round 1; close #539; SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 2026-12-03); SYS-135 AC4 (~12-08).
+- [ ] Later: OPS-38 #212 evidence + ready-for-qa when the queue has room.
+
 ## 2026-11-30 (night): PM, next tickets after the QA round
 - [x] QA: SYS-264, SRC-66, OPS-62, SRC-67 PASS/closed; SRC-66 apply done (crawl_log 8675); DETIK mention mismatch 0.
 - [x] Owner: SRC-68 tonight, then SYS-260 (skip lifted).
