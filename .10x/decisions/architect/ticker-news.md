@@ -295,3 +295,16 @@ channel_posts(post_date date, channel text, message_id bigint, payload jsonb, pr
   - The other 7 via news sitemaps.
   - No category-listing scrapers unless a sitemap fails E2 (V4).
 - **5 E3:** every fast-lane source HEALTHY from the VM + 0 HTTP 403/429 over a 2 h, 5-min poll (V6).
+
+## Amendments 2026-11-30 (revision 3, verdicts V8-V12; these win over earlier amendments)
+- **3.3 story schema:** `ticker_stories.primary_item_id` (fk `ticker_items`, nullable) = the first non-F tier-A member; null means digest-only. `deliveries` keeps the per-user state.
+  - **Send:** the first non-F tier-A member triggers `sendMessage` to each eligible watcher.
+  - **Hold:** inside the user's quiet hours the row is `status='held'` and is rewritten in place until it is sent at 06:30.
+  - **Edit:** later members `editMessageText` inside 6 h.
+  - **After 6 h:** a new non-F member sends a new message.
+- **Edit rendering (V12):** the primary headline, then the top 5 outlets by first-seen time, then "+N sumber lainnya". It must stay under 4,096 characters; a unit test pins this with 40 outlets.
+- **E4 bars (owner, V8):** merge precision Wilson LB >= 0.90 and duplicate-collapse recall >= 0.70 on OPS-53 same-story pairs. At 0.90, ~2-5 merges/day may hide a new event as a silent edit. The trade-off is accepted by the owner and recorded.
+- **`[SUSPENSI/UMA]` (owner, V9):**
+  - covers a suspension, a lifting (`cabut suspensi`, `suspensi dicabut`) and an UMA notice;
+  - requires a tier-A ticker with finance context;
+  - E1b counts tier-A positives across all sources and history first, and drops the badge below 73.

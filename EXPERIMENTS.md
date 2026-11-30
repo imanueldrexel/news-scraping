@@ -208,6 +208,19 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-30 — ADR-037 revision 3 check: competitor linking flows verified; SUSPENSI/UMA headlines split 64/13/12 with non-stock hits
+- **Question / hypothesis:** are revision 3's competitor facts right, and what does the SUSPENSI/UMA badge actually match?
+- **Method:**
+  - A web-fetch of docs.invezgo.com/en/integrations/telegram-notification, /getting-started/subscription, bandaralert.com/pricing and /docs/getting-started.
+  - SQL on all-history headlines matching the badge regex with a 4-capital token, split into lifting / UMA / suspension.
+- **Result:**
+  - **Invezgo:** `@invezgo_bot`; `/connect` returns a code that is pasted in Integration Settings; Live Alert from Basic Rp 79,900.
+  - **BandarAlert:** `@bandaralert_ops_bot`; the web issues a 10-min code and the user sends `/connect KODE`; Pro Rp 199,000 / 3 months + PPN 11%; QRIS with a receipt upload and manual check; `/upgrade` inside the bot.
+  - **SUSPENSI/UMA:** 89 headlines = 64 suspensions, 13 UMA, 12 lifting. Non-stock and false hits: "BGN Cabut Suspend SPPG di Gowa", "Saham Masih Disuspensi, NICK Buka-bukaan" (counted as lifting by the word "buka").
+  - **Arithmetic:** a zero-error pass at LB 0.95 needs n >= 73.
+- **Conclusion / do not repeat:** the revision-3 competitor facts hold; the 2026-11-29 research simply had not reached these pages. Before judging, the SUSPENSI/UMA badge needs tier-A + finance context and a lifting pattern that is not just "buka". If tier-A supply is below 73, it is dropped from v1.
+- **Links:** ADR-037 V8-V12
+
 ### 2026-11-30 — SYS-258 follow-up ($0 recount): no single frame slot separates the split pure moments from the mixed ones
 - **Question / hypothesis:** PM asked, before designing the story-unit experiment, whether the pure moments the v2 frames split conflict only on actor or date (one story told from several angles, which a story unit would absorb).
 - **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r10_recount.py` (no model call, read-only DB for publication dates). For every moment, the set of slots in conflict across all its pairs, on the cached v2 frames of dev B and dev A.

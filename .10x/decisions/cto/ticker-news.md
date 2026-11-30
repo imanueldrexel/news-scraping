@@ -129,3 +129,13 @@ Research: `reports/Ticker news feasibility Indonesia.md` (5 research threads + s
   - E3 "acceptable rate" is now an observable bar.
   - R1 "verified" is now "partly verified".
 - **Evidence:** EXPERIMENTS.md 2026-11-30 "ADR-037 revision 2 check"; ADR-037 V1-V7.
+
+## 2026-11-30 (later): owner's revision 3 compared with the accepted ADR-037 (CTO + architect)
+- **Accepted:**
+  - the competitor facts, now verified on the vendors' docs (V11). They show the `/connect` linking pattern; BandarAlert also sells by QRIS inside its bot. That is market practice, not ToS clearance.
+  - the alert state machine, restated per user (V10);
+  - the edit guardrail (V12);
+  - SUSPENSI/UMA covering all status changes, with supply measured first (V9).
+- **Owner decision against the CTO recommendation (V8):** E4 merge precision LB >= 0.90 (CTO proposed 0.95) + recall >= 0.70.
+  - Accepted risk: a false merge is a silent edit, ~2-5 hidden events/day at the bar.
+  - Review if users report missed events after launch.

@@ -27,6 +27,7 @@
 - `reports/Ticker news feasibility Indonesia.md`.
 
 - **Owner decided:** D1 price-free v1; D2 Stars + web checkout (ToS 6.2 risk accepted, kill switch).
+- **2026-11-30 (later, rev 3):** ADR-037 is now the owner's revision 3 + V8-V12: E4 0.90/0.70 (owner), per-user alert state, edit cap, SUSPENSI/UMA supply first. E1/E1b/E4 tickets must use these bars.
 - **2026-11-30 (later):** the owner's ADR-037 revision 2 is applied with CTO verdicts V1-V7 (ADR-037, end of file): Tier F wins + story-level alert, Tier L recap rule, INSIDER dropped, E1b n=150, IDX Channel RSS, observable E3. The owner may contest V2/V5.
 - **Owner aligned (2026-11-30):**
   - ADR-037 accepted in the owner's revised form (`.10x/adrs/037-ticker-news-price-free-fast-lane.md`);

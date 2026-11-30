@@ -2,6 +2,7 @@
 - [x] Checked the owner's revision 2 against the corpus (probe_tier_rules.py), Wilson math, an RSS probe and the web; verdicts V1-V7 in ADR-037; EXPERIMENTS.md 2026-11-30.
 - [x] Accepted: Tier L refinement (+ recap rule), RSS where verified, p95 SLO, 2% target. Declined: badge-over-F precedence. Corrected: E1b n=150 (INSIDER dropped), E3 bar, R1 competitor facts.
 - [x] Owner confirmed V2; V5 and E2 noted (2026-11-30).
+- [x] Owner's revision 3 compared with the accepted ADR-037 (CTO + architect): V8-V12 recorded; E4 0.90/0.70 by owner decision; SUSPENSI/UMA scope set.
 - [ ] E2 runs today and tomorrow from 06:30 (Task Scheduler).
 
 ## 2026-11-29 (night): CTO + architect, ticker-news feasibility and design

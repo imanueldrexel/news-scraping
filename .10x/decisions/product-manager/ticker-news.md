@@ -135,3 +135,8 @@ B2B or sales; analysis, sentiment or recommendations; intraday prices; alerts fa
 - **E2:** As a paying user, I want news on my stocks within an hour of publication, so that I hear it before the market has reacted.
   - **Acceptance (pre-build gate):** for the portals holding >= 80% of company headlines, p90 sitemap listing lag <= 30 min, measured 2026-11-30 and 2026-12-01.
   - A portal that fails gets a 2-hour promise or digest-only, or a faster index.
+
+## 2026-11-30 (later): revision 3 decisions
+- **E4 (owner):** fewer duplicate alerts preferred. Merge precision >= 0.90 + recall >= 0.70. Accepted cost: an occasional new event shown only as an edited alert (silent).
+- **`[SUSPENSI/UMA]` (owner):** covers suspension, lifting and UMA. It ships only if >= 73 tier-A positives exist to measure; otherwise suspension news still alerts as plain tier A.
+- **Market note:** BandarAlert charges Rp 199k / 3 months + PPN 11% (~Rp 73.6k/mo incl. VAT); Invezgo alerts from Rp 79.9k. Our Rp 49-99k band sits inside the market.

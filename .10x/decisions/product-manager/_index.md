@@ -55,3 +55,4 @@
 - 2026-11-30 ticker-news: owner confirmed V2 (Tier F wins over badges); V5/E2 noted; user stories for V2/V5/E2 recorded (ticker-news.md)
 - 2026-11-30 (later): owner chose floor v0 now + one bounded story-unit experiment (E4); $0 recount: no frame slot separates split-pure from mixed; E4 needs a `story` panel task first; design to architect/CTO (entity-timeline.md).
 - 2026-11-30 (evening): SYS-258 PASS/closed, SYS-133 closed: floor v0 gate cleared; tickets wait on the architect's floor design (salience cut, storage, page, live purity check) and the E4 design (entity-timeline.md).
+- 2026-11-30 (later) ticker-news: revision 3: E4 0.90 + recall 0.70 (owner), SUSPENSI/UMA covers lifting + UMA if supply >= 73
