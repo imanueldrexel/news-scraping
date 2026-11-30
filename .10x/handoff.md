@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM (2026-11-30 later, owner chose floor v0 + story-unit experiment E4) -> To: Architect + CTO (design E4), then PM (tickets)
+## From: PM (2026-11-30 evening, SYS-258 passed QA) -> To: Architect (floor v0 design first, then E4 with CTO), then PM (tickets)
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (sections 2026-11-30 later and evening).
+- **Gate cleared:** SYS-258 and SYS-133 are closed; the floor v0 build ticket is no longer blocked by rule 8.
+- **Floor v0 design questions (PM wrote the requirements and four open points):** salience cut, storage and request path (<1 s), page placement and row cap, the production purity check as a `live:` panel script. Small; PM files it P1 right after.
+- **E4:** unchanged, see the previous handoff below.
+
+## (History) From: PM (2026-11-30 later, owner chose floor v0 + story-unit experiment E4) -> To: Architect + CTO (design E4), then PM (tickets)
 **Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section 2026-11-30 later), EXPERIMENTS.md 2026-11-30 (SYS-258 and its recount).
 - **Decided (owner):** floor v0 ships as the interim page; one bounded research experiment on the story unit; the frame unit is closed.
 - **Design needed:** how groups are formed (candidate source plus a judge; no cosine floor separates a story, `thread_finder.py`/`story_grouping.py`), a `story` panel task with a guide and a hand-free calibration (ADR-035, OPS-54), a fresh draw, <= $2 `eval:`, the PM criteria (LB >= 0.90 on >= 200 groups, coverage vs the floor, anti-vagueness report). Draft the tickets as research first, build later.

@@ -272,3 +272,23 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 - As the owner, I want a person's page to show a story with its dated developments, so a long-serving figure's history reads as stories, not as 20 headlines.
 - As the owner, I want a group shown only when its articles are one story by a calibrated judge, so I never read a mixed-up row.
 
+## 2026-11-30 (evening): SYS-258 passed QA; the floor v0 gate is cleared, tickets wait for two designs
+**QA state:** SYS-258 #546 PASS and closed (`6dcaed4`); SYS-133 #310 closed, so write-ticket rule 8 no longer blocks the floor build ticket. SYS-256 has its EXPERIMENTS entry.
+
+**What blocks filing now is design, not the gate.** The architect's draft 0 is one line ("floor v0 `Linimasa` rows ... reuses the planned `events` store"). A ticket needs numbered ACs QA can check, so these are open, and each belongs to the architect:
+1. **Salience and cut.** A top entity has ~210 floor rows a month, a tail entity ~9. "Newest 20" is today's problem, so the page must rank and filter. No `moment_salience.py` exists; `reports/Entity timeline event salience.md` has the formula. Which part ships in v0 (outlet count and log of copies only, or the full burst term)?
+2. **Storage and the request path.** `/entitas` cold p95 < 1 s (#510) allows no clustering or LLM at request time. A nightly build into a thin table (the `entity_comentions` pattern) or the full `events` store the later arms would reuse?
+3. **The page.** Where the Linimasa block sits next to the headline list, how many rows by default, how a copy group shows its N articles and M portals.
+4. **The live purity check.** SYS-256 measured the floor on the dev window (93/94 multi-article rows pure, LB 0.954). The build ticket needs a `live:` check on the production rows with the panel (UNDERPOWERED below 58 multi rows), not an `owner` AC.
+
+**PM requirements for floor v0 (proposal, goes into the ticket's ACs once designed):**
+- Entities with >= ~20 central articles get a Linimasa: dated rows newest first, back to the archive's start, each the canonical headline with N articles and M portals; a long-serving figure no longer looks new.
+- A multi-article row is a syndication copy group only (earliest canonical, MinHash >= 0.8 within +-24 h, after `evorg2`); no judge, no label, no LLM call anywhere in v0, so the nightly cost is $0.
+- Cold p95 < 1 s on /entitas, measured by a script.
+- Multi-article row purity on production: Wilson LB >= 0.90 by the frozen `moment` panel, same bar as SYS-256.
+- Product measure unchanged: opened at least once a week; kill rule at 4 weeks of non-use.
+- Out of scope: frames, judges, labels, story groups, per-moment summaries, backfill beyond what the nightly build reads.
+- **Honest limit to tell the owner on delivery:** 97.7% of central articles are single-article rows, so v0 is a ranked headline history with copy groups, not a moments page. It is shipped because it is pure and free, not because it solves the "key moments" ask; E4 is the attempt at that.
+
+**Order:** (1) architect designs floor v0 (small) and PM files it P1; (2) architect + CTO design E4 (the `story` panel task and its calibration first) and PM files it P2; the two are independent.
+

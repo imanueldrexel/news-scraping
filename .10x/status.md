@@ -922,3 +922,6 @@ Design approved by the owner. Order:
 ## 2026-11-30 (later): PM, owner chose option 2 on SYS-258 AC5
 - [x] PM: $0 recount (frames give no story-grouping rule). [ ] Architect + CTO: design E4 (story unit, new `story` panel task + calibration, fresh draw, <= $2). [ ] PM: file E4 tickets after the design. [ ] PM: file the floor v0 build ticket after SYS-133 passes QA. [ ] QA: SYS-258.
 
+## 2026-11-30 (evening): PM, SYS-258 passed QA
+- [x] QA: SYS-258 PASS (closed). [x] SYS-133 closed, floor v0 gate cleared. [ ] Architect: floor v0 design (salience cut, storage, page, live purity check) -> PM files it P1. [ ] Architect + CTO: E4 design -> PM files P2.
+
