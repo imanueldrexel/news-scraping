@@ -12,6 +12,7 @@ an error here: `Completion.text` is None or garbage and the extractor counts it
 against the article (SYS-19).
 """
 import logging
+import re
 from dataclasses import dataclass
 from typing import Optional, Protocol
 
@@ -53,6 +54,19 @@ class ProviderQuotaExhausted(ProviderTransientError):
     def __init__(self, message: str, quota: Optional[str] = None):
         super().__init__(message)
         self.quota = quota
+
+
+class ProviderContentRejected(Exception):
+    """The provider's content filter refused this article's text (an HTTP 400, SYS-264). The same text is
+    refused on every retry, so it counts against `knowledge_extract_attempts`, never toward the outage stop."""
+
+
+_CONTENT_FILTER = re.compile(r"unsafe or sensitive content|content[_ ]filter", re.IGNORECASE)
+
+
+def is_content_rejection(error: Optional[BaseException]) -> bool:
+    """True for a 400 whose message says a content filter refused the input (SumoPod/litellm, run 8530)."""
+    return getattr(error, "status_code", None) == 400 and bool(_CONTENT_FILTER.search(str(error)))
 
 
 @dataclass(frozen=True)
@@ -115,6 +129,8 @@ class OpenAICompatProvider:
         except QuotaExhausted as e:
             raise ProviderQuotaExhausted(str(e), e.quota) from e
         except SummarizerError as e:
+            if is_content_rejection(e.__cause__):
+                raise ProviderContentRejected(str(e)) from e
             raise ProviderTransientError(str(e)) from e
         usage = getattr(response, "usage", None)
         choices = getattr(response, "choices", None) or []

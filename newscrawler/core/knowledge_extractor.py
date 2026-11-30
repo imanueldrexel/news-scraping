@@ -22,6 +22,7 @@ from newscrawler.core.entity_resolution import normalise_org, resolve
 from newscrawler.core.extraction_provider import (
     Completion,
     GeminiProvider,
+    ProviderContentRejected,
     ProviderQuotaExhausted,
     ProviderTransientError,
     build_provider,
@@ -313,6 +314,12 @@ class KnowledgeExtractor:
             run.stopped = f"provider quota exhausted ({e.quota or 'unnamed quota'})"
             logger.warning(f"Stopping knowledge extraction after {run.processed} extractions this run: "
                            f"{run.stopped}; every further call today will fail the same way.")
+            return
+        except ProviderContentRejected as e:
+            # SYS-264: the provider answered and refused this article's text, as it will on every retry:
+            # an attempt against the article (SYS-19), not a sign of an outage.
+            logger.warning(f"Article {article_id}: refused by the provider's content filter: {e}")
+            self.ds.record_extraction_failure(article_id, f"content filter: {e}")
             return
         except ProviderTransientError as e:
             # OPS-09 (#63): we never got a response to evaluate, so this has nothing to do with
