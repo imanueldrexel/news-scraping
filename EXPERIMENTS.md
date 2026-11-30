@@ -208,6 +208,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-30 — OPS-62 (#538): recomputing SYS-135 Terkait lines as of the edition's build time
+- **Question / hypothesis:** if the `--check` recompute counts only mention pairs created by `newsletter_digests.generated_at`, does the 11-27 line match what was printed, and what happens to the other stored lines?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/sys135_terkait_lines.py --dir digests --label stored --out %TEMP%\ops62.jsonl --check all --min-printed 5`, before (HEAD 5d515ce's script) and after, production read-only.
+- **Result:** before: 12 of 13 hold, 11-27 `(c) printed BCAP, BABP, IPTV` vs recomputed `BCAP, IPTV, BABP`. As-built for **every** stored edition: 10 lines, since 11-09, 10-23 and 10-11 lose their line and the 10-06 order changes. Their week's mentions were extracted after those editions were built, which predate SYS-135, so they never printed a line. As-built only from LANDED (2026-11-24): 13 of 13 hold, 11-27 `(c) ok`, every other line unchanged. `--min-printed 5` still fails (3 lines printed by the code).
+- **Conclusion / do not repeat:** recompute as-built only where the code printed the line (stored editions from LANDED). Applied to the older editions, the as-built filter shrinks SYS-135 AC4's sample for no gain.
+- **Links:** OPS-62 #538, SYS-135 #312, `scripts/experiments/sys135_terkait_lines.py`.
+
 ### 2026-11-30 — SRC-66 (#547): DETIK still labels WIB +00:00 today; dry run of the published_at repair
 - **Question / hypothesis:** is DETIK's `+00:00` still WIB wall-clock time, and what does a -7 h shift of the stored rows change?
 - **Method:** `curl -s -A "Mozilla/5.0" https://news.detik.com/berita/sitemap_news.xml | grep -o "<news:publication_date>[^<]*" | head -5` at 14:38 UTC; `venv\Scripts\python.exe scripts/repair_detik_published_at.py` (dry run, production read-only); a count of `entity_mentions` whose date follows the stale `sitemaps.posted_at`.

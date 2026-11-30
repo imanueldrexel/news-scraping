@@ -89,6 +89,37 @@ def _stored_ids(client, day):
     return {s["judul"]: s["terkait_ids"] for s in (found[0][0] or [])} if found and found[0][0] else {}
 
 
+class _AsBuilt:
+    """The newsletter store as an edition built at `built_at` read it (OPS-62): a (sitemap, company) mention pair
+    counts only when its first row was created by then, so a later extraction cannot change a stored line."""
+
+    def __init__(self, ds, client, built_at):
+        self._ds, self._client, self._built_at = ds, client, built_at
+
+    def __getattr__(self, name):
+        return getattr(self._ds, name)
+
+    def get_group_news_rows(self, since, until):
+        rows = self._ds.get_group_news_rows(since, until)
+        first = _read(self._client, """
+            SELECT sitemap_id, entity_id, min(created_at) FROM entity_mentions
+            WHERE entity_id = ANY(:ids) AND posted_at BETWEEN :since AND :until
+            GROUP BY sitemap_id, entity_id""", {"ids": sorted(rows["tickers"]), "since": since, "until": until})
+        return {**rows, "mentions": [(s, e) for s, e, created in first if created <= self._built_at]}
+
+
+def _group_news(gen, client, day, label):
+    """The rule's inputs for `day`. A stored edition the code printed (from LANDED) reads them as of its
+    newsletter_digests.generated_at (OPS-62); an older one never printed a line, so it keeps today's."""
+    built = [] if label == "replay" or day < LANDED else _read(
+        client, "SELECT generated_at FROM newsletter_digests WHERE digest_date = :d", {"d": day})
+    if not built or built[0][0] is None:
+        return gen._group_news(day)
+    as_built = NewsletterGenerator.__new__(NewsletterGenerator)
+    as_built.ds = _AsBuilt(gen.ds, client, built[0][0])
+    return as_built._group_news(day)
+
+
 def _path(adjacency, start, goal, group):
     """The shortest node path from `start` to `goal` inside `group` over group edges."""
     seen, queue = {start: None}, deque([start])
@@ -133,7 +164,7 @@ def _collect(client, gen, ctx, folder, label, log_dir, check):
         if not os.path.exists(full):
             continue
         blocks = open(full, encoding="utf-8").read().split("\n### ")
-        news = gen._group_news(day)
+        news = _group_news(gen, client, day, label)
         if news is None:
             continue
         if check:
