@@ -1,3 +1,8 @@
+## 2026-11-30 (afternoon): CTO, SYS-259 smoke run on production
+- [x] Owner aligned: run `build_timeline.py` once now instead of waiting for the night.
+- [x] Run: exit 0, 45 s, 3,150 articles / 3,098 groups / 1,995 atoms, 0 `timeline:` usage (crawl_log 8618, not an AC4 night).
+- [ ] Tonight 21:00: first AC4 night; first production-scale encode (peak memory unmeasured).
+
 ## 2026-11-30 (PM status check): SYS-260 released early (owner)
 - [x] QA: SYS-259 #549 round 1 HELD (AC4: 3 nights); AC1-AC3 pass.
 - [x] Owner: option A: migrate production tonight + release SYS-260 now (start-only waiver).

@@ -94,3 +94,13 @@ The independent judge is as lenient as the shared one (3 more pure on dev A, 2 f
 
 **Reversibility:** two-way door. Nothing here touches extraction, the newsletter or the FAISS stores; the `TIMELINE_ENABLED` switch and the weekly monitor are the rollback.
 
+## 2026-11-30 (afternoon): run the SYS-259 timeline build once before its first night? Yes (owner aligned)
+
+**Decision:** one manual production run of `scripts/build_timeline.py` at 13:37 WIB, right after the owner-approved backup + migration.
+**Why:** SYS-259 AC4 needs 3 *consecutive* nights. A failure tonight would cost a day of the lane and wait for the owner, who is away from the laptop. A daytime run costs $0 (no model) and about a minute, had headroom (12.4 GB free, no crawl until 19:00), and is idempotent (tonight's run updates the same rows).
+**Alternatives:** wait for 21:00 (no early signal), or a test-DB rehearsal (already done by the integration suite; it says nothing about production scale).
+**Result:** exit 0 in 45 s; 3,150 articles -> 3,098 groups -> 1,995 atoms/events; 0 `timeline:` usage rows (EXPERIMENTS.md 2026-11-30 smoke run).
+**Trade-offs accepted:** production now holds timeline rows before the first night; one daytime `crawl_log` row (8618) that QA must not count (noted in `tickets/SYS-259.md`).
+**Residual risk for tonight:** 0 articles were embedded (the day files already existed), so tonight is the first production-scale *encode*; peak memory was not measured. It runs after extraction (74-350 min recently), well inside the task's 8 h limit.
+**Review point:** the first `task='timeline'` row after 21:00 tonight; if it fails, its `error_msg` decides the fix before SYS-260 builds further.
+

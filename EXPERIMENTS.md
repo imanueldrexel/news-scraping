@@ -208,6 +208,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-30 — SYS-259 (#549): first production timeline build (daytime smoke run, before the first night) completes in 45 s, no model call
+- **Question / hypothesis:** after `migrate_entity_timeline.sql` was applied to `newsaggregator` (backup `newsaggregator_20261130T054516Z.dump` first), does `scripts/build_timeline.py` run end to end on production (encoder load, window SQL, MinHash, atoms, persist), so tonight's 21:00 night is not its first test?
+- **Method:** `venv\Scripts\python.exe scripts/build_timeline.py` at 13:37 WIB (CTO call, owner approved), under a psutil wrapper for wall time and RSS.
+- **Result:** exit 0; `crawl_log` log_id 8618 `completed`, `articles=3150 groups=3098 atoms=1995 runtime_s=44.6`; `events` 1,995 rows (637 with > 1 article, largest 12), `event_members` 3,150; `api_usage_log` `timeline:` rows 0. **0 embedded:** every vector came from the `EVENT_VEC/` day files for 2026-11-28..30 that the stray unit-test spawn wrote at 11:04-11:11 (same encoder revision `3d7cfbd`), so the encode path at production scale is not yet exercised; tonight embeds the day's new articles. The RSS reading (5 MB) is the venv launcher stub, not the interpreter: peak memory is **not measured**.
+- **Conclusion / do not repeat:** the job is sound on production, and its window is smaller than estimated (3,150 vs ~5,970: the window ends today, partly crawled). To measure memory on Windows, wrap the base interpreter or sum the process tree, not `venv\Scripts\python.exe`. This daytime row is **not** one of SYS-259 AC4's 3 nights.
+- **Links:** SYS-259 #549, `newscrawler/core/timeline_build.py`, `.10x/decisions/cto/entity-timeline.md` (2026-11-30 smoke run).
+
 ### 2026-11-30 — SYS-259 (#549): the shared central rule matches the research loader on 30/30 dev A entities; a 3-day corpus window is ~6k articles and MinHash collapse takes ~54 s
 - **Question / hypothesis:** does `core.entity_central` (the rule moved out of `web/entity_pages` and `timeline_eval.load_rows`) list exactly the research loader's central articles, and is one night's window (3 days, central to >= 1 mentioned entity, `evorg2` out) small enough for an in-process MinHash collapse?
 - **Method:** `venv\Scripts\python.exe scripts/check_entity_central_parity.py` (dev A, 60-day window, production read-only); `timeline_build._load_window(session, date(2026, 11, 29))` then `syndication.collapse` over its rows, timed in a scratch script.

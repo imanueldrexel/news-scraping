@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM (2026-11-30, status check after SYS-259 QA r1) -> To: Owner (migrate prod), Dev (SYS-260), QA
+## From: CTO (2026-11-30 afternoon, SYS-259 smoke run) -> To: QA, Dev (SYS-260)
+**Read first:** `.10x/decisions/cto/entity-timeline.md` (2026-11-30 afternoon), EXPERIMENTS.md 2026-11-30 smoke run.
+- **Done:** backup + prod migration; manual `build_timeline.py` passed (45 s, 1,995 atoms, $0). Production now has real `events`/`event_members` for SYS-260 dev to read.
+- **QA:** crawl_log row 8618 is a daytime smoke run, **not** one of AC4's nights; count from tonight's 21:00 run.
+- **Watch tonight:** first production-scale encode (0 were embedded today); if the night fails, read its `error_msg` first and fix before SYS-260 goes further.
+
+## (History) From: PM (2026-11-30, status check after SYS-259 QA r1) -> To: Owner (migrate prod), Dev (SYS-260), QA
 **Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "SYS-260 released early"), `tickets/SYS-259.md`.
 - **Owner (tonight):** `venv\Scripts\python.exe scripts/backup_db.py`, then `venv\Scripts\python.exe scripts/migrate.py` (prod dry-run: 1 pending, `migrate_entity_timeline.sql`). Until then the nightly runner reports "timeline FAILED".
 - **Dev:** `/implement-issue SYS-260` (#550, released by the owner before SYS-259's QA pass, start-only waiver). If a SYS-259 night fails, fix that first.
