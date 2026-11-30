@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: PM (2026-11-30 evening, dev queue while SYS-259 is HELD) -> To: Dev, QA
+## From: PM (2026-11-30 night, next tickets after the QA round) -> To: Dev, QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-30.md`, issue #556, `tickets/SRC-68.md`.
+- **Owner:** SRC-68 tonight, then SYS-260 #550 (the evening skip is lifted).
+- **Dev, in order:** (1) SRC-68 #556: no code; `venv\Scripts\python.exe scripts/repair_faiss_posted_at.py --all-mismatches` (dry run: NEWS_L1 3,576 / NEWS_L2 24,603, DETIK only), then `--apply` (it backs up both indexes and refuses under the run lock); record `chunks` count and both index sizes before and after (AC3). Finish before the 07:00 crawl. (2) SYS-260 #550.
+- **Not for dev:** SYS-261..263 (strict order), DBT-87 #548.
+- **QA:** SYS-259 AC4 (earliest 2026-12-03); SYS-255 #542 round 1; SYS-235 AC3 after 2026-12-01 19:33 UTC.
+
+## (History) From: PM (2026-11-30 evening, dev queue while SYS-259 is HELD) -> To: Dev, QA
 **Read first:** `tickets/SYS-235.md` and issue #539; the issues #554, #547, #538.
 - **Owner:** skips SYS-260 #550 for now (it stays `status: ready-for-dev`; do not start it unless the owner says so). The rest of the list is approved.
 - **Dev, in order:** (1) SYS-235 #508, defect #539: title-case names ("Ar", "Hu") still write mentions to initials-named PERSON entities, `is_initials_only` matches uppercase only; (2) SYS-264 #554 content-filter 400 counts as the article's fault (P2); (3) SRC-66 #547 DETIK +00:00 label (P2); (4) OPS-62 #538 `--check` recompute as of build time (P3). Ledgers `tickets/SYS-264.md`, `SRC-66.md`, `OPS-62.md` exist; the three issues are `ready-for-dev`.

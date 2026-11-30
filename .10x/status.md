@@ -1,3 +1,10 @@
+## 2026-11-30 (night): PM, next tickets after the QA round
+- [x] QA: SYS-264, SRC-66, OPS-62, SRC-67 PASS/closed; SRC-66 apply done (crawl_log 8675); DETIK mention mismatch 0.
+- [x] Owner: SRC-68 tonight, then SYS-260 (skip lifted).
+- [x] PM: SRC-68 #556 `status: ready-for-dev`, `tickets/SRC-68.md` created.
+- [ ] SDE: `/implement-issue SRC-68` tonight (before the 07:00 crawl), then `/implement-issue SYS-260`.
+- [ ] QA: SYS-259 AC4 (earliest 2026-12-03); SYS-255 #542 round 1; SYS-235 AC3 after 2026-12-01 19:33 UTC.
+
 ## 2026-11-30 (evening): PM, dev queue while SYS-259 AC4 is HELD
 - [x] PM: dev queue answered: ready-for-qa is 3 of the 6 cap; owner **skips SYS-260 #550** for now (stays `ready-for-dev`, not started), accepts the rest.
 - [x] PM: labelled `status: ready-for-dev` and ran `ticket.py init`: SYS-264 #554, SRC-66 #547, OPS-62 #538.
