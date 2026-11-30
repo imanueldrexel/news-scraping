@@ -288,3 +288,37 @@ Nothing touches NEWS_L1/L2, extraction or the newsletter.
 ### Build lane delta
 - Draft 0 (new): **floor v0** `Linimasa` rows: central, salience-ranked headline rows with syndication groups as the multi-article rows. Filed only after SYS-256 has an EXPERIMENTS entry and SYS-133 passes QA (write-ticket rule 8). It reuses the planned `events` store and `scripts/build_timeline.py` skeleton without the judge steps, so the frame arm can later replace its grouping.
 - The frame-keyed arm (frames in extraction, `article_frames`, `event_links`) stays unfiled until E1b passes and a held-out gate run passes.
+
+## 2026-11-30 (evening): after SYS-258 (frame unit closed): floor v0 design (ADR-038) and the story-unit experiment E4
+
+### Floor v0
+Designed at `.10x/adrs/038-entity-timeline-floor-v0.md` (proposed). In one paragraph: a nightly thin table `entity_timeline_rows` of syndication copy groups of central, `evorg2`-filtered articles for the 8,301 persons/organisations with >= 20 mentions; salience v0 = the report's `ln(1+V) * F_div * F_burst` (no retrospective term, no coverage gate); display = key days (one row a day, week top 3 plus the entity's top decile, <= 12 a month); one shared central rule; a keyset-paginated SELECT at request time. Two tickets (build, page).
+
+### E4: can a story unit (parent story, dated developments) pass a calibrated panel?
+**What changes against ADR-036.** The unit is looser: a story is one affair (a case, a policy, a deal) over days; developments, reactions and different actors inside it are fine; two affairs that only share the entity and a topic are not (two KPK cases). The frame work showed that per-article slots cannot tell these apart, so the **judge decides membership** and the code only proposes and bounds.
+
+**Method (reuses SYS-254's machinery, new parameters).**
+- Leaves are floor rows (copy groups), not atoms; the candidate tree is the nearest-first agglomeration of `event_moments` over e5 centroids, window 30 days, branch span <= 30 days (SYS-254 used 72 h and 7 days).
+- Every parent merge is approved by the cached pair judge with a **story** guide; unsure = different; a merge re-asked in reverse order. This is the one change of rule: the guide, not the code.
+- Evidence floor for a candidate pair: at least one shared above-median-IDF co-entity or title keyword (report 1), since cosine alone cannot separate thread from topic (SYS-147).
+
+**The panel task is the first deliverable (E4a).** `jp.STORY = Task("story", ("one_story", "mixed"), "mixed", "data/timeline_eval/story_guide.md", ...)` over a group of <= 8 articles (headline, date, lead). Guide, in short: same affair and principal participants = `one_story` regardless of date, actor role or action; same entity and topic but different affairs = `mixed`. **Calibration without hand labels (ADR-035, OPS-54):**
+- positives: groups built from script-verified anchors (shared >= 12-token quote across <= 7 days; SYS-256's pure multi-article rows);
+- negatives: same-entity, same-month pairs with disjoint non-target entity sets and different `event_type` (R2's silver negatives are the starting set);
+- the panel's recall on positives and specificity on negatives, and Cohen's kappa against the constructed labels, must clear the OPS-54 floor before E4b may use it. A panel that cannot pass its calibration ends E4 as INVALID, not as a result.
+
+**E4b: measurement on a fresh draw C.** `timeline_r0_draws.py --seed <new> --exclude-draw dev A and dev B` (SYS-257 supports it), cold formation, the story panel on >= 200 groups. KEEP when the one-sided Wilson 95% LB of `one_story` >= 0.90; also reported, never gating: share of central articles in a multi-article group (the floor's 2.3% is the bar to beat), groups per entity-month, median span in days, share of groups with >= 2 distinct dates, and the largest group's size (anti-vagueness: a catch-all parent shows up as a long span and a huge group).
+
+**Budget.** Pair judge: SYS-258's cold run on dev B (30 entities) had spent $0.26 after 200 of its 247 components, so a draw of 30 entities is about $0.3-0.5 with the 72 h rule; a 30-day window proposes more pairs, so the cap, not this estimate, is the guard; story panel on 200 groups with two judges is about $0.05; cap E4a $0.50, E4b $2.00, all `eval:`. Production cost is unmeasured; if E4 passes, the nightly judge spend must fit the `TIMELINE_DAILY_COST_LIMIT_USD = 0.50` the owner granted, to be priced in the build ticket, not assumed.
+
+**Risks and what E4 does not answer.**
+- A looser definition passes more easily; the report-only metrics are what stop a vague parent from passing as a result.
+- The pair judge (deepseek) and one panel judge are the same model, as in SYS-254; report the glm-only verdict next to the strict AND, and read a deepseek-heavy pass with caution (CTO to rule).
+- Merge-judge races: SYS-254's script and SYS-258's cold judge can answer one key twice and shift a sample (EXPERIMENTS 2026-11-30). Fix the per-key lock before E4b's cold run.
+- Not answered: whether readers want stories over key days; the page wording; the production cost.
+
+**Stop.** E4b KILL ends the story unit; the floor stays the page and the owner decides whether to keep investing in the timeline. E4a INVALID ends E4 without a result.
+
+### Data and ticket delta
+E4 needs no schema. If it passes, the build adds a nullable `story_id` and `stories` (label via ADR-036's label path), as its own tickets after a held-out gate run.
+

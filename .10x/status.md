@@ -926,3 +926,7 @@ Design approved by the owner. Order:
 ## 2026-11-30 (evening): PM, SYS-258 passed QA
 - [x] QA: SYS-258 PASS (closed). [x] SYS-133 closed, floor v0 gate cleared. [ ] Architect: floor v0 design (salience cut, storage, page, live purity check) -> PM files it P1. [ ] Architect + CTO: E4 design -> PM files P2.
 
+## 2026-11-30 (evening): architect, floor v0 and E4 designed
+- [x] Architect: ADR-038 floor v0 (proposed) and E4 design in `.10x/decisions/architect/entity-timeline.md`.
+- [ ] Owner + CTO: accept ADR-038 (key-day display, 8,301-entity build, salience constants are proposals); CTO rules on the pair-judge/panel independence for E4. [ ] PM: file floor tickets A (build) and B (page) P1, then E4a (STORY panel task + calibration) and E4b (cold run, fresh draw C) P2.
+

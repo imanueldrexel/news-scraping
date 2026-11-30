@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: PM (2026-11-30 evening, SYS-258 passed QA) -> To: Architect (floor v0 design first, then E4 with CTO), then PM (tickets)
+## From: Architect (2026-11-30 evening, floor v0 + E4 designed) -> To: Owner + CTO (accept ADR-038, rule on E4 judge independence), then PM (file the tickets), then SDE
+**Read first:** `.10x/adrs/038-entity-timeline-floor-v0.md` (the design and the ticket outline) and `.10x/decisions/architect/entity-timeline.md` (section 2026-11-30 evening: E4).
+- **Floor v0:** nightly thin table `entity_timeline_rows` for the 8,301 persons/organisations with >= 20 mentions; rows = syndication copy groups of central, `evorg2` articles; salience v0 from the report minus the retrospective term and coverage gates; display = key days (<= 1 row a day, week top 3 plus top decile, <= 12 a month); no LLM, $0; one shared central rule (`core/entity_central.py`) pinned to the research lane; request path = one SELECT on a partial index. Two tickets: A build, B page.
+- **Open for the owner:** the display is key days, so among a day's singleton rows the pick is a tie-break, not importance; the page must not claim otherwise. The salience constants are unmeasured proposals.
+- **E4:** first deliverable is the `story` panel task and its hand-free calibration (E4a, cap $0.50); only then the cold run on a fresh draw (E4b, cap $2.00, LB >= 0.90 on >= 200 groups, anti-vagueness metrics reported). Per-key lock for the pair judge first.
+- **Unmeasured:** history-run time and row count (estimate ~1.2M rows), nightly time, production nightly cost of a story judge.
+
+## (History) From: PM (2026-11-30 evening, SYS-258 passed QA) -> To: Architect (floor v0 design first, then E4 with CTO), then PM (tickets)
 **Read first:** `.10x/decisions/product-manager/entity-timeline.md` (sections 2026-11-30 later and evening).
 - **Gate cleared:** SYS-258 and SYS-133 are closed; the floor v0 build ticket is no longer blocked by rule 8.
 - **Floor v0 design questions (PM wrote the requirements and four open points):** salience cut, storage and request path (<1 s), page placement and row cap, the production purity check as a `live:` panel script. Small; PM files it P1 right after.

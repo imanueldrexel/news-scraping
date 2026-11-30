@@ -22,3 +22,5 @@
 - 2026-11-30 ticker-news: ADR-037 accepted (owner revision): tier F, lead-based tier L, event badges, 06:30-20:00 window, quiet hours/caps, `/connect`, recall + badge bars; amendments section at the top of ticker-news.md
 - 2026-11-30 (later) ticker-news: ADR-037 V1-V7 applied (Tier F wins + story-level alert; Tier L recap rule; INSIDER dropped; E1b n=150; IDX Channel RSS; E3 bar)
 - 2026-11-30 (later) ticker-news: revision 3: `primary_item_id` + per-user deliveries (held/edit/new after 6 h), top-5 outlet edit cap, E4 bars 0.90/0.70 (owner)
+- 2026-11-30 (evening): [entity-timeline](entity-timeline.md) -- floor v0 designed (ADR-038: nightly `entity_timeline_rows`, key-day selection, no LLM, two tickets) and the story-unit experiment E4 (STORY panel task + calibration first, then a cold run on a fresh draw).
+
