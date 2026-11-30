@@ -942,3 +942,7 @@ Design approved by the owner. Order:
 - [x] CTO: pair judge vs panel independence: no third-family judge now (measured: glm 91/100 and 178/200 pure against deepseek 88 and 180; agreement 95-96%). Monitor reports each judge beside the strict AND; trigger: gap > 0.05 two weeks running or calibration lost.
 - [ ] Owner: read the SumoPod balance before T5's history run (condition). [ ] PM: file T1-T5 (T5 AC2 gains the balance condition).
 
+## 2026-11-30 (night, later still): PM, build lane filed
+- [x] PM: SYS-259..263 (#549-#553) filed in order; SYS-259 `status: ready-for-dev`. No unrun ADR-036 tickets existed before.
+- [ ] Dev: `/implement-issue SYS-259`. [ ] Architect: two open items (SYS-262 live check vs history order; dev B reuse for SYS-260 AC4). [ ] QA/owner: #542 (SYS-255) still `ready-for-qa`. [ ] Owner: SumoPod balance before SYS-263 AC2.
+

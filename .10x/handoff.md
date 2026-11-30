@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: CTO (2026-11-30 night, judge independence ruled) -> To: PM (file T1-T5), Architect
+## From: PM (2026-11-30 night, build lane filed) -> To: Dev (SYS-259), Architect
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "build lane filed") and the issues #549-#553.
+- **Filed:** SYS-259 #549 (ready-for-dev) -> SYS-260 #550 -> SYS-261 #551 -> SYS-262 #552 -> SYS-263 #553. Each later ticket starts only after the one before is QA-passed.
+- **Dev:** start with `/implement-issue SYS-259` (no LLM, no spend). `core/timeline_budget.py` already exists for SYS-260.
+- **Architect:** decide whether SYS-262's live p95 check waits for SYS-263's history run (ticket currently allows QA to HOLD it), and whether SYS-260 AC4 needs a draw other than dev B.
+- **Owner:** read the SumoPod balance before SYS-263's history run; #542 (SYS-255) is still `ready-for-qa` and needs a QA round or a close.
+
+## (History) From: CTO (2026-11-30 night, judge independence ruled) -> To: PM (file T1-T5), Architect
 **Read first:** `.10x/decisions/cto/entity-timeline.md` (section 2026-11-30 night).
 - **Ruling:** no third-family judge now. On dev A and dev B the judge that did not merge (glm) grades as leniently as deepseek (91/100 and 178/200 pure against 88 and 180) and agrees with it on 95-96% of moments.
 - **Into the tickets:** T5's monitor prints each judge's pure rate beside the strict AND (report line, not a gate, no new knob); revisit if the rates differ by more than 0.05 two weeks running or the panel calibration is lost. T5's history-run AC states the condition: the owner reads the SumoPod balance first and it covers the run plus a month of extraction.

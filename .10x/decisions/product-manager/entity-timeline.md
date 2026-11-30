@@ -292,3 +292,24 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 
 **Order:** (1) architect designs floor v0 (small) and PM files it P1; (2) architect + CTO design E4 (the `story` panel task and its calibration first) and PM files it P2; the two are independent.
 
+## 2026-11-30 (night): build lane filed (SYS-259..263)
+
+**Asked:** "do we still have the ADR-036 tickets that haven't run yet?" **Answer:** no unrun build tickets existed. The research lane (OPS-57, SYS-236..241, SYS-249..258) is all QA-passed except one loose end (below); the build lane had only been outlined (architect, 2026-11-30 night), never filed. Nothing had to be closed or reused; the five tickets are new.
+
+**Filed, in order (each needs the one before QA-passed; only T1 is `status: ready-for-dev`):**
+| Ticket | Issue | Scope | ACs |
+|---|---|---|---|
+| SYS-259 | #549 | nightly vectors, `entity_central` parity, four tables, syndication, atoms (no LLM) | unit, live parity 30/30, integration, run: 3 |
+| SYS-260 | #550 | pair judge with per-key lock, moment tree, stable ids; ship bar: strict-AND LB >= 0.80 on 200 fresh moments, <= $1 | unit x2, integration, live |
+| SYS-261 | #551 | labels with by-value pre-check, salience, `entity_events`; label LB >= 0.95, `date_sanity` 100% | unit, live, integration |
+| SYS-262 | #552 | `/entitas` section behind `TIMELINE_ENABLED`, `timeline_off.flag`; cold p95 < 1 s | unit x2, live |
+| SYS-263 | #553 | $10 history run, weekly monitor, off switch at LB < 0.75; owner reads the SumoPod balance first | unit, live x2, owner, run: 2 |
+
+**Corrections to the architect's outline, found while filing:** `core/timeline_budget.py` (SYS-239's fair-share scheduler) already exists, so SYS-260 reuses it instead of building one. The off switch needed a concrete observable: a file `timeline_off.flag` that the monitor writes and the page reads (SYS-262/263); the architect may relocate it by an ADR note.
+
+**Open items for the architect, not blocking SYS-259:**
+1. SYS-262 AC3 (cold p95 on 10 top, 10 mid, 10 tail entities that have moments) cannot pass before the history run fills them. The ticket lets QA hold that AC (HELD is an allowed verdict), but the cleaner order may be history run before the page's live check.
+2. SYS-260 AC4 measures SYS-252's arm on dev B, which SYS-258 already used for SYS-254's arm; the moment sample uses a new seed (20261202). If the architect wants a third, untouched draw, that is a new `timeline_r0_draws.py` run.
+
+**Loose end:** #542 (SYS-255) is still labelled `status: ready-for-qa`, ledger `in-qa` round 0, although its AC5 was settled by the owner (option B) and SYS-258 passed QA. It needs a QA round or an owner close; it is not a build blocker.
+

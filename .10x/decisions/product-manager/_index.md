@@ -56,3 +56,4 @@
 - 2026-11-30 (later): owner chose floor v0 now + one bounded story-unit experiment (E4); $0 recount: no frame slot separates split-pure from mixed; E4 needs a `story` panel task first; design to architect/CTO (entity-timeline.md).
 - 2026-11-30 (evening): SYS-258 PASS/closed, SYS-133 closed: floor v0 gate cleared; tickets wait on the architect's floor design (salience cut, storage, page, live purity check) and the E4 design (entity-timeline.md).
 - 2026-11-30 (later) ticker-news: revision 3: E4 0.90 + recall 0.70 (owner), SUSPENSI/UMA covers lifting + UMA if supply >= 73
+- 2026-11-30 (night): ADR-036 build lane filed as SYS-259..263 (#549-#553), P1, in order; only SYS-259 is ready-for-dev; SYS-263 waits on the owner reading the SumoPod balance ([entity-timeline](entity-timeline.md)).

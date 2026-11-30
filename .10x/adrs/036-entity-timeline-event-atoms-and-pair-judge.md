@@ -1,6 +1,6 @@
 # ADR-036: Entity timeline as corpus-level event atoms merged by a cached pair judge
 
-**Status:** accepted (owner, 2026-11-24; numeric defaults set by the R0-R5 research) · **Deciders:** owner, CTO, architect, PM · **Tickets:** research lane OPS-57 #515, SYS-236 #516, SYS-237 #517, SYS-238 #518, SYS-239 #519, SYS-240 #520, SYS-241 #521; build lane after SYS-241
+**Status:** accepted (owner, 2026-11-24; numeric defaults set by the R0-R5 research) · **Deciders:** owner, CTO, architect, PM · **Tickets:** research lane OPS-57 #515, SYS-236 #516, SYS-237 #517, SYS-238 #518, SYS-239 #519, SYS-240 #520, SYS-241 #521; build lane SYS-259 #549, SYS-260 #550, SYS-261 #551, SYS-262 #552, SYS-263 #553 (filed 2026-11-30)
 
 **Status update (2026-11-30, night):** the owner confirmed the replacement acceptance: strict-panel purity LB >= 0.80 on 200 moments of a fresh draw (instead of 0.90 on 100); label faithfulness >= 0.95, `date_sanity` 100%, the cost cap and `/entitas` cold p95 < 1 s unchanged; a weekly live panel sample of 100 production moments with an off switch below LB 0.75. The build lane (tickets in `.10x/decisions/architect/entity-timeline.md`, section 2026-11-30 night, confirmed) goes to the PM.
 
