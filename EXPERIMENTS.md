@@ -208,6 +208,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-30 — SRC-66 (#547): DETIK still labels WIB +00:00 today; dry run of the published_at repair
+- **Question / hypothesis:** is DETIK's `+00:00` still WIB wall-clock time, and what does a -7 h shift of the stored rows change?
+- **Method:** `curl -s -A "Mozilla/5.0" https://news.detik.com/berita/sitemap_news.xml | grep -o "<news:publication_date>[^<]*" | head -5` at 14:38 UTC; `venv\Scripts\python.exe scripts/repair_detik_published_at.py` (dry run, production read-only); a count of `entity_mentions` whose date follows the stale `sitemaps.posted_at`.
+- **Result:** newest entry `2026-11-30T21:35:00+00:00` at 21:38 WIB, so the label is WIB. Dry run (cutoff sitemap_id 516772): 20,565 `published_at`, 5,548 `posted_at`, 3,576 `articles.meta_data.posted_at` to change; e.g. sitemap 514234 17:00 UTC -> 10:00 UTC, posted_at 20261201 -> 20261130. Projected share of fetched DETIK rows published after their fetch: 0.0%. 35,275 `entity_mentions.posted_at` carry the stale day and are not in SRC-66's repair.
+- **Conclusion / do not repeat:** the DETIK crawler reads `+00:00` as WIB (an explicit offset is kept). A shifted `published_at` looks like any other, so the repair records its apply in `crawl_log` (task `repair_published_at`) and a re-run reads that.
+- **Links:** SRC-66 #547, `scripts/repair_detik_published_at.py`, `newscrawler/infrastructure/datasource/scrapers/detik/detik_crawler.py`.
+
 ### 2026-11-30 — SYS-235 (#508) B1 #539: how many mentions does a lone title-case 1-3 letter person name ("Ar", "Ari") carry?
 - **Question / hypothesis:** QA's AC3 blocker came from title-case initials ("Ar", "Hu", "May") resolving to old uppercase entities. Refusing every lone 1-3 letter PERSON name in any case (unless a full name in the same article holds it) also drops real short names ("Ari", "Eko"): how many mentions is that?
 - **Method:** read-only on `newsaggregator`: `SELECT count(*), count(DISTINCT e.entity_id) FROM entity_mentions m JOIN entities e USING (entity_id) WHERE e.entity_type='PERSON' AND e.name ~ '^[A-Za-z]{1,3}$' AND e.name !~ '^[A-Z]{1,3}$' AND m.created_at > now() - interval '30 days'`, plus the top 15 names and the 30-day PERSON total.
