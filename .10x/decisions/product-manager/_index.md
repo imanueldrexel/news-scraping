@@ -58,3 +58,4 @@
 - 2026-11-30 (later) ticker-news: revision 3: E4 0.90 + recall 0.70 (owner), SUSPENSI/UMA covers lifting + UMA if supply >= 73
 - 2026-11-30 (night): ADR-036 build lane filed as SYS-259..263 (#549-#553), P1, in order; only SYS-259 is ready-for-dev; SYS-263 waits on the owner reading the SumoPod balance ([entity-timeline](entity-timeline.md)).
 - 2026-11-30 (PM check after SYS-259 QA r1 HELD AC4): owner chose to migrate prod tonight and release SYS-260 #550 now (start-only waiver of the QA-passed rule); SYS-261..263 stay strict ([entity-timeline](entity-timeline.md)).
+- 2026-11-30 (evening): dev queue while SYS-259 AC4 is HELD: owner skips SYS-260 #550; dev order SYS-235 #539, SYS-264 #554, SRC-66 #547, OPS-62 #538 (all `ready-for-dev`); DBT-87 and SYS-261..263 not for dev ([entity-timeline](entity-timeline.md)).

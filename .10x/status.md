@@ -1,3 +1,10 @@
+## 2026-11-30 (evening): PM, dev queue while SYS-259 AC4 is HELD
+- [x] PM: dev queue answered: ready-for-qa is 3 of the 6 cap; owner **skips SYS-260 #550** for now (stays `ready-for-dev`, not started), accepts the rest.
+- [x] PM: labelled `status: ready-for-dev` and ran `ticket.py init`: SYS-264 #554, SRC-66 #547, OPS-62 #538.
+- [ ] SDE order: SYS-235 defect #539 (qa-failed, blocker; title-case initials) -> SYS-264 #554 (P2) -> SRC-66 #547 (P2) -> OPS-62 #538 (P3).
+- [ ] Not for dev: SYS-261..263 (strict order), DBT-87 #548 (venv upgrade, quiet window).
+- [ ] QA: SYS-259 AC4 after 3 nights (earliest 2026-12-03); SYS-255 #542, SYS-247 #532.
+
 ## 2026-11-30 (afternoon): CTO, SYS-259 smoke run on production
 - [x] Owner aligned: run `build_timeline.py` once now instead of waiting for the night.
 - [x] Run: exit 0, 45 s, 3,150 articles / 3,098 groups / 1,995 atoms, 0 `timeline:` usage (crawl_log 8618, not an AC4 night).

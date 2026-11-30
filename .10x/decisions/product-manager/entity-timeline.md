@@ -330,3 +330,12 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 **Risks to watch:** e5-large (2.2 GB) loads in a nightly subprocess after extraction (memory). The 3-day window is ~5,970 central articles, 54 s MinHash. If night 1 fails, read `crawl_log task='timeline'` `error_msg` first.
 
 **Success for this step:** by 2026-12-03, 3 consecutive `completed` timeline rows with `articles= groups= atoms= runtime_s=` and 0 `timeline:` usage rows, giving SYS-259 PASS; SYS-260 ready-for-qa with AC4 (strict-AND LB >= 0.80 on 200 dev-B moments, <= $1).
+
+
+## 2026-11-30 (evening): dev queue while SYS-259 AC4 is HELD
+
+**Asked:** are there tickets for dev while SYS-259 waits for 3 nights? **Answer:** yes; ready-for-qa is 3 of 6.
+**Owner:** skips SYS-260 #550 (stays `ready-for-dev`, unstarted), approves the rest.
+**Dev order:** SYS-235 defect #539 (blocker) -> SYS-264 #554 -> SRC-66 #547 -> OPS-62 #538. SRC-66 matters later for ticker-news timestamps.
+**Left alone:** SYS-261..263 (strict order), DBT-87 (venv upgrade mid-lane), the arc/NLI research tickets.
+**Consequence:** the timeline lane idles until SYS-259 passes (earliest 2026-12-03) unless the owner releases SYS-260 later.

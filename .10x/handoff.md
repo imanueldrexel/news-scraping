@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: CTO (2026-11-30 afternoon, SYS-259 smoke run) -> To: QA, Dev (SYS-260)
+## From: PM (2026-11-30 evening, dev queue while SYS-259 is HELD) -> To: Dev, QA
+**Read first:** `tickets/SYS-235.md` and issue #539; the issues #554, #547, #538.
+- **Owner:** skips SYS-260 #550 for now (it stays `status: ready-for-dev`; do not start it unless the owner says so). The rest of the list is approved.
+- **Dev, in order:** (1) SYS-235 #508, defect #539: title-case names ("Ar", "Hu") still write mentions to initials-named PERSON entities, `is_initials_only` matches uppercase only; (2) SYS-264 #554 content-filter 400 counts as the article's fault (P2); (3) SRC-66 #547 DETIK +00:00 label (P2); (4) OPS-62 #538 `--check` recompute as of build time (P3). Ledgers `tickets/SYS-264.md`, `SRC-66.md`, `OPS-62.md` exist; the three issues are `ready-for-dev`.
+- **Not for dev:** SYS-261..263 (strict order), DBT-87 #548.
+- **QA:** SYS-259 AC4 (3 nights, earliest 2026-12-03); SYS-255 #542 and SYS-247 #532 round 1. Tonight's 21:00 timeline run is night 1; if it fails, read `crawl_log task='timeline'` `error_msg` first.
+
+## (History) From: CTO (2026-11-30 afternoon, SYS-259 smoke run) -> To: QA, Dev (SYS-260)
 **Read first:** `.10x/decisions/cto/entity-timeline.md` (2026-11-30 afternoon), EXPERIMENTS.md 2026-11-30 smoke run.
 - **Done:** backup + prod migration; manual `build_timeline.py` passed (45 s, 1,995 atoms, $0). Production now has real `events`/`event_members` for SYS-260 dev to read.
 - **QA:** crawl_log row 8618 is a daytime smoke run, **not** one of AC4's nights; count from tonight's 21:00 run.
