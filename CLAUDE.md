@@ -131,6 +131,7 @@ psql -U postgres -d newsaggregator -f scripts/migrate_entities_ticker_uq.sql   #
 psql -U postgres -d newsaggregator -f scripts/migrate_entity_links_a2.sql   # SYS-221: articles.links_extracted / links_extract_attempts / last_link_error, the link job's per-article state (entity links A2)
 psql -U postgres -d newsaggregator -f scripts/migrate_entity_comentions.sql   # SYS-228: entity_comentions, the nightly co-mention pairs the /entitas rail reads (ADR-034 §8)
 psql -U postgres -d newsaggregator -f scripts/migrate_entity_mentions_entity_posted.sql   # SYS-133 (#510): entity_mentions(entity_id, posted_at, sitemap_id) for index-only weekly/recent /entitas reads
+psql -U postgres -d newsaggregator -f scripts/migrate_entity_timeline.sql   # SYS-259 (#549): events, event_members, event_pair_verdicts, entity_events (ADR-036; atoms are written by scripts/build_timeline.py)
 ```
 
 **A ticket that adds a `scripts/migrate_*.sql` file is not done until `scripts/migrate.py` has been run against both `newsaggregator` and `newsaggregator_test` and the closing comment quotes the result of `tests/integration`, not only `tests/unit` (DBT-22).** The integration suite's session fixture applies pending migrations to `newsaggregator_test` itself (`apply_pending` in `scripts/migrate.py`), so a new file registered in `MIGRATIONS` reaches the test DB on the next run; the production DB is never touched by it and needs the owner-approved step (backup first).

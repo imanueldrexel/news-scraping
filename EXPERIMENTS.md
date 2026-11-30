@@ -208,6 +208,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-30 — SYS-259 (#549): the shared central rule matches the research loader on 30/30 dev A entities; a 3-day corpus window is ~6k articles and MinHash collapse takes ~54 s
+- **Question / hypothesis:** does `core.entity_central` (the rule moved out of `web/entity_pages` and `timeline_eval.load_rows`) list exactly the research loader's central articles, and is one night's window (3 days, central to >= 1 mentioned entity, `evorg2` out) small enough for an in-process MinHash collapse?
+- **Method:** `venv\Scripts\python.exe scripts/check_entity_central_parity.py` (dev A, 60-day window, production read-only); `timeline_build._load_window(session, date(2026, 11, 29))` then `syndication.collapse` over its rows, timed in a scratch script.
+- **Result:** parity 30/30 identical (e.g. Aneka Tambang 1,855 = 1,855; two entities with 0). Window 2026-11-27..29: 5,969 central articles, loaded in 8.7 s; 5,845 copy groups (124 copies, 2.1%), collapse 54.0 s. No atoms/vectors run on production (the migration is not applied there).
+- **Conclusion / do not repeat:** the corpus-level window costs about a minute of CPU before the encoder; no index or blocking is needed at this size. The collapse is O(n^2) in window size, so a history run over a longer window must go by day, not by one big collapse.
+- **Links:** SYS-259 #549, `scripts/check_entity_central_parity.py`, `newscrawler/core/timeline_build.py`.
+
 ### 2026-11-30 — ADR-037 revision 3 check: competitor linking flows verified; SUSPENSI/UMA headlines split 64/13/12 with non-stock hits
 - **Question / hypothesis:** are revision 3's competitor facts right, and what does the SUSPENSI/UMA badge actually match?
 - **Method:**

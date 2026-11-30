@@ -13,6 +13,8 @@ from newscrawler.core import comentions
 from newscrawler.core import web_copy as copy
 from newscrawler.core.comentions import WINDOW_DAYS
 from newscrawler.core.constants import ENTITY_RAIL
+from newscrawler.core.entity_central import is_central
+from newscrawler.core.entity_central import names_pattern as _names_pattern  # SYS-259: the rule lives in core
 from newscrawler.core.entity_normalizer import EntityNormalizer
 from newscrawler.core.link_graph import Edge, build_groups
 from newscrawler.core.newsletter_copy import outlet
@@ -157,19 +159,12 @@ def _weeks(store, entity_id: int, today: date) -> List[dict]:
     return [{"start": start, "count": n, "height": round(100 * n / top)} for start, n in weeks]
 
 
-def _names_pattern(names: Sequence[str]) -> Optional["re.Pattern"]:
-    names = sorted({n.casefold().strip() for n in names if n and n.strip()}, key=len, reverse=True)
-    if not names:
-        return None
-    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n) for n in names) + r")(?!\w)")
-
-
 def _headlines(store, entity_id: int) -> List[dict]:
     pattern = _names_pattern(store.names(entity_id))
     if pattern is None:
         return []
     named = [a for a in store.recent_articles(entity_id, HEADLINE_SCAN)
-             if pattern.search(a.headline.casefold()) or pattern.search((a.l1_text or "").casefold())]
+             if is_central(pattern, a.headline, a.l1_text)]
     return [_article(a) for a in named[:HEADLINES]]
 
 

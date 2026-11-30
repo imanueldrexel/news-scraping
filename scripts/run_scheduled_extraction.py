@@ -185,9 +185,11 @@ def _run(log_path) -> int:
     line = summary_line(result, before, after)
     built = build_comentions()
     line += " · co-mentions %s" % ("rebuilt" if built else "FAILED (crawl_log task=comentions)")
+    timeline = build_timeline()
+    line += " · timeline %s" % ("built" if timeline else "FAILED (crawl_log task=timeline)")
     logger.info("SUMMARY: %s", line)
     _notify(line + (" · log %s" % log_path if log_path else ""))
-    return 1 if is_failure(result) or not built else 0
+    return 1 if is_failure(result) or not built or not timeline else 0
 
 
 def build_comentions() -> bool:
@@ -198,6 +200,17 @@ def build_comentions() -> bool:
     for out in (done.stdout, done.stderr):
         for line in out.splitlines():
             logger.info("[comentions] %s", line)
+    return done.returncode == 0
+
+
+def build_timeline() -> bool:
+    """SYS-259: the timeline's vectors, copy groups and atoms (no model call), in its own process: it loads the encoder."""
+    import subprocess
+    done = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "scripts", "build_timeline.py")],
+                          cwd=REPO_ROOT, capture_output=True, text=True)
+    for out in (done.stdout, done.stderr):
+        for line in out.splitlines():
+            logger.info("[timeline] %s", line)
     return done.returncode == 0
 
 

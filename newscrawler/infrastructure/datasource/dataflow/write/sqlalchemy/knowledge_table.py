@@ -1,6 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import Column, BigInteger, Integer, String, Date, TIMESTAMP, ForeignKey, Index, Numeric, Float
+from sqlalchemy import (Column, BigInteger, Boolean, Integer, String, Date, DateTime, TIMESTAMP, ForeignKey, Index,
+                        Numeric, Float, CheckConstraint)
 
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.table import Base
 from newscrawler.infrastructure.datasource.dataflow.model.entity_model import (
@@ -113,3 +114,66 @@ class EntityComentionsTable(Base):
 
 
 Index("idx_entity_comentions_b", EntityComentionsTable.entity_b)
+
+
+class EventsTable(Base):
+    """SYS-259 (migrate_entity_timeline.sql): corpus-level events (ADR-036), written by core/timeline_build.py."""
+    __tablename__ = "events"
+    __table_args__ = (CheckConstraint("status IN ('active', 'frozen', 'retired')", name="events_status_check"),)
+
+    event_id          = Column(BigInteger, primary_key=True, autoincrement=True)
+    status            = Column(String, nullable=False, default="active")
+    successor_id      = Column(BigInteger, ForeignKey("events.event_id"), nullable=True)
+    first_date        = Column(Date, nullable=True)
+    last_date         = Column(Date, nullable=True)
+    event_date        = Column(Date, nullable=True)
+    label             = Column(String, nullable=True)
+    label_member_hash = Column(String, nullable=True)
+    label_model       = Column(String, nullable=True)
+    label_refused     = Column(Boolean, nullable=False, default=False)
+    n_articles        = Column(Integer, nullable=False, default=0)
+    n_canonical       = Column(Integer, nullable=False, default=0)
+    n_outlets         = Column(Integer, nullable=False, default=0)
+    updated_at        = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+
+Index("idx_events_last_date", EventsTable.last_date)
+
+
+class EventMembersTable(Base):
+    __tablename__ = "event_members"
+
+    event_id             = Column(BigInteger, ForeignKey("events.event_id"), nullable=False)
+    sitemap_id           = Column(BigInteger, ForeignKey("sitemaps.sitemap_id", ondelete="CASCADE"), primary_key=True)
+    canonical_sitemap_id = Column(BigInteger, nullable=False)
+    atom_key             = Column(String, nullable=False)
+
+
+Index("idx_event_members_event", EventMembersTable.event_id)
+
+
+class EventPairVerdictsTable(Base):
+    """The pair judge's cache (SYS-260 writes it); rejections are kept, so no FK to sitemaps."""
+    __tablename__ = "event_pair_verdicts"
+
+    a_sitemap_id   = Column(BigInteger, primary_key=True)
+    b_sitemap_id   = Column(BigInteger, primary_key=True)
+    prompt_version = Column(String, primary_key=True)
+    verdict        = Column(String, nullable=False)
+    orders_agree   = Column(Boolean, nullable=True)
+    model          = Column(String, nullable=False)
+    created_at     = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+
+class EntityEventsTable(Base):
+    """The per-entity view /entitas reads (SYS-261 rebuilds it nightly)."""
+    __tablename__ = "entity_events"
+
+    entity_id     = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    event_id      = Column(BigInteger, ForeignKey("events.event_id", ondelete="CASCADE"), primary_key=True)
+    central_count = Column(Integer, nullable=False)
+    salience      = Column(Float, nullable=False)
+    shown         = Column(Boolean, nullable=False, default=False)
+
+
+Index("idx_entity_events_event", EntityEventsTable.event_id)
