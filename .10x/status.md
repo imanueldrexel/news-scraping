@@ -1,3 +1,11 @@
+## 2026-11-30 (PM status check): SYS-260 released early (owner)
+- [x] QA: SYS-259 #549 round 1 HELD (AC4: 3 nights); AC1-AC3 pass.
+- [x] Owner: option A: migrate production tonight + release SYS-260 now (start-only waiver).
+- [x] PM: SYS-260 #550 `status: ready-for-dev`, waiver comment on the issue; `migrate.py --dry-run` on prod: 1 pending (`migrate_entity_timeline.sql`).
+- [ ] Owner: `scripts/backup_db.py`, then `scripts/migrate.py` on `newsaggregator` (tonight).
+- [ ] SDE: `/implement-issue SYS-260`.
+- [ ] QA: SYS-259 AC4 after 3 consecutive nights (earliest 2026-12-03); SYS-255 #542, SYS-247 #532 round 1.
+
 ## 2026-11-30 (later): CTO + architect + PM, ADR-037 revision 2 researched
 - [x] Checked the owner's revision 2 against the corpus (probe_tier_rules.py), Wilson math, an RSS probe and the web; verdicts V1-V7 in ADR-037; EXPERIMENTS.md 2026-11-30.
 - [x] Accepted: Tier L refinement (+ recap rule), RSS where verified, p95 SLO, 2% target. Declined: badge-over-F precedence. Corrected: E1b n=150 (INSIDER dropped), E3 bar, R1 competitor facts.

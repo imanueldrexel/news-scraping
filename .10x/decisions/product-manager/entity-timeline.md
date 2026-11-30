@@ -313,3 +313,20 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 
 **Loose end:** #542 (SYS-255) is still labelled `status: ready-for-qa`, ledger `in-qa` round 0, although its AC5 was settled by the owner (option B) and SYS-258 passed QA. It needs a QA round or an owner close; it is not a build blocker.
 
+
+## 2026-11-30 (PM status check after SYS-259 QA round 1): SYS-260 released early (owner)
+
+**State:** SYS-259 #549 QA round 1 = HELD (AC4): AC1-AC3 pass (Verify 16, unit 4993, integration 277, parity 30/30, 13/13 mutants); AC4 needs 3 nightly `task='timeline'` rows. Production has no `events` table (`migrate.py --dry-run`: 1 pending, `migrate_entity_timeline.sql`), so the nightly runner reports "timeline FAILED" and exits 1 every night until it is applied. Dev queue was empty; QA queue 4 (SYS-259 held, SYS-255, SYS-247, SYS-135 held).
+
+**Options put to the owner:** (A) migrate tonight + release SYS-260 now; (B) migrate + wait strictly ~3 nights on filler (SRC-66, QA of SYS-255/247); (C) unhook the job from the nightly runner, pause the lane; (D) switch to ticker-news T1.
+
+**Owner chose A.**
+- Owner backs up (`scripts/backup_db.py`) and runs `scripts/migrate.py` on `newsaggregator` tonight; the 3 nights count from the first night after that (earliest 2026-12-03).
+- SYS-260 #550 `status: ready-for-dev` now. The "needs SYS-259 QA-passed" rule is waived for **starting** dev only. A SYS-259 night defect is fixed first and SYS-260 rebases on it.
+- SYS-261..263 keep the strict order (each after the one before is QA-passed).
+
+**Why:** SYS-260 depends on SYS-259's tables, atoms and vectors, all of which QA verified with killed mutants. AC4 adds operational evidence (it runs nightly, writes its row, makes no model call), and SYS-260's code does not depend on it. Waiting would idle dev ~3 days on the lane the owner put first.
+
+**Risks to watch:** e5-large (2.2 GB) loads in a nightly subprocess after extraction (memory). The 3-day window is ~5,970 central articles, 54 s MinHash. If night 1 fails, read `crawl_log task='timeline'` `error_msg` first.
+
+**Success for this step:** by 2026-12-03, 3 consecutive `completed` timeline rows with `articles= groups= atoms= runtime_s=` and 0 `timeline:` usage rows, giving SYS-259 PASS; SYS-260 ready-for-qa with AC4 (strict-AND LB >= 0.80 on 200 dev-B moments, <= $1).

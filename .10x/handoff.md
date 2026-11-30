@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: PM (2026-11-30 night, build lane filed) -> To: Dev (SYS-259), Architect
+## From: PM (2026-11-30, status check after SYS-259 QA r1) -> To: Owner (migrate prod), Dev (SYS-260), QA
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "SYS-260 released early"), `tickets/SYS-259.md`.
+- **Owner (tonight):** `venv\Scripts\python.exe scripts/backup_db.py`, then `venv\Scripts\python.exe scripts/migrate.py` (prod dry-run: 1 pending, `migrate_entity_timeline.sql`). Until then the nightly runner reports "timeline FAILED".
+- **Dev:** `/implement-issue SYS-260` (#550, released by the owner before SYS-259's QA pass, start-only waiver). If a SYS-259 night fails, fix that first.
+- **QA:** SYS-259 AC4 once 3 consecutive nights have `completed` timeline rows (earliest 2026-12-03); SYS-255 #542 and SYS-247 #532 need round 1.
+- **Unchanged:** SYS-261..263 strict order; architect's two open points (SYS-262 p95 vs history run, SYS-260 AC4 draw) from the history entry below; ticker-news waits for the timeline lane.
+
+## (History) From: PM (2026-11-30 night, build lane filed) -> To: Dev (SYS-259), Architect
 **Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "build lane filed") and the issues #549-#553.
 - **Filed:** SYS-259 #549 (ready-for-dev) -> SYS-260 #550 -> SYS-261 #551 -> SYS-262 #552 -> SYS-263 #553. Each later ticket starts only after the one before is QA-passed.
 - **Dev:** start with `/implement-issue SYS-259` (no LLM, no spend). `core/timeline_budget.py` already exists for SYS-260.
