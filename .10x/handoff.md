@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: Architect (2026-11-30 night, owner confirmed the acceptance) -> To: PM (file the build lane T1-T5), CTO
+## From: CTO (2026-11-30 night, judge independence ruled) -> To: PM (file T1-T5), Architect
+**Read first:** `.10x/decisions/cto/entity-timeline.md` (section 2026-11-30 night).
+- **Ruling:** no third-family judge now. On dev A and dev B the judge that did not merge (glm) grades as leniently as deepseek (91/100 and 178/200 pure against 88 and 180) and agrees with it on 95-96% of moments.
+- **Into the tickets:** T5's monitor prints each judge's pure rate beside the strict AND (report line, not a gate, no new knob); revisit if the rates differ by more than 0.05 two weeks running or the panel calibration is lost. T5's history-run AC states the condition: the owner reads the SumoPod balance first and it covers the run plus a month of extraction.
+- **Unchanged:** the build order T1 -> T5, the acceptance the owner confirmed, the $0.50/day cap.
+
+## (History) From: Architect (2026-11-30 night, owner confirmed the acceptance) -> To: PM (file the build lane T1-T5), CTO
 **Read first:** `.10x/decisions/architect/entity-timeline.md` (section 2026-11-30 night, later: five ticket outlines with ACs) and ADR-036 (status updates).
 - **Confirmed by the owner:** purity LB >= 0.80 on 200 moments of a fresh draw replaces 0.90 on 100; labels >= 0.95, `date_sanity` 100%, cost cap, p95 < 1 s unchanged; weekly live panel sample of 100 moments with an off switch below LB 0.75.
 - **PM:** file T1 (nightly atoms, no LLM), T2 (judge, moments, ids; AC4 is the ship bar on dev B), T3 (labels, salience, `entity_events`), T4 (`/entitas` section), T5 (history run, monitor) in that order, each <= 5 ACs, each later one after the earlier is QA-passed. The core modules for syndication, atoms, cards and moments already exist.

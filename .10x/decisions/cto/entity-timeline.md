@@ -72,3 +72,25 @@ After R5's gate run on fresh entities. Then again 4 weeks after go-live, under t
 - **Spend:** SYS-256 <= $0.25, SYS-258 <= $1.50, OPS-63 <= $1.00, SYS-257 $0. Total <= $2.75 of `eval:` money; TIMELINE's $0.50/day production cap is untouched.
 - **Honesty about the design:** SYS-258's bars are proposals. Two arms on one sample carry about 10% family-wise false-pass risk; a pass only unlocks the arm-build ticket, and the held-out gate run still decides.
 - **Review points:** SYS-256's PASS/FAIL (does the floor ship as the interim page?), then SYS-258's KEEP/KILL. KILL goes to the owner with two choices: floor alone, or the story unit.
+
+## 2026-11-30 (night): ruling on judge independence for the ADR-036 build (cc PM)
+**Question:** the merge judge (`deepseek-v4-flash`) is also one of the two panel judges that grade purity, so can the 87% be inflated by the same model grading its own merges?
+
+**Measured, not argued** (the panel's cached per-judge replies, `reports/judge_panel/moment_cache.jsonl`, the same moments the gates used):
+| Draw (SYS-254 arm) | deepseek pure | glm pure (the judge that did not merge) | strict AND | both mixed / split / agree |
+|---|---|---|---|---|
+| dev A, 100 moments | 88 (LB 0.816) | 91 (LB 0.852) | 87 (LB 0.805) | 8 / 5 / 95 |
+| dev B, 200 moments (fresh draw) | 180 (LB 0.860) | 178 (LB 0.848) | 175 (LB 0.831) | 17 / 8 / 192 |
+
+The independent judge is as lenient as the shared one (3 more pure on dev A, 2 fewer on dev B) and agrees with it on 95-96% of moments. If the shared model were flattering its own merges, glm would grade lower. It does not.
+
+**Ruling: no third-family judge now; the build proceeds.**
+- The strict AND is the conservative reading: it counts a split verdict as mixed, which is why the strict LB sits 0.02-0.03 below either judge alone.
+- Keep the merge judge on deepseek: its measured recall (0.993-1.000) and hard-negative mixing (0.000) came from this model, and a swap would reopen R4 for no measured gain.
+- T5's monitor reports, every week, each judge's pure rate beside the strict AND. If the two rates differ by more than 0.05 on two consecutive weekly samples, or the panel's anchor calibration (OPS-54's kappa floor) is lost, buy a third-family shadow judge as its own priced ticket. Until then it is a line in the report, not a gate and not a new knob.
+- Residual risk, said plainly: deepseek and glm are different vendors' models but both are general instruction models behind one gateway, so a blind spot they share (calling a follow-up "the same occurrence") would pass both. The 13% is mostly that kind of case; the page shows the angles for that reason.
+
+**Spend check before T5.** The history run (up to $10) plus about $0.16/day of judge spend (about $5 a month) plus labels are inside the owner's separate `TIMELINE_DAILY_COST_LIMIT_USD = 0.50` and the one-off $10, but all of it draws on the one SumoPod balance that extraction (about $36 a month) also uses, and that balance ran dry once (OPS-45). **Condition:** T5's history run starts only after the balance is read and shown to cover the run plus a month of extraction. I have not seen today's balance; the owner holds it.
+
+**Reversibility:** two-way door. Nothing here touches extraction, the newsletter or the FAISS stores; the `TIMELINE_ENABLED` switch and the weekly monitor are the rollback.
+

@@ -938,3 +938,7 @@ Design approved by the owner. Order:
 - [x] Owner: acceptance confirmed (LB >= 0.80 on 200 fresh moments; labels 0.95; weekly monitor, off switch at 0.75). [x] Architect: five build tickets T1-T5 outlined (architect/entity-timeline.md).
 - [ ] PM: file T1-T5 in order. [ ] CTO: pair-judge/panel independence (non-blocking; default reports glm-only beside the strict AND).
 
+## 2026-11-30 (night, later): CTO, judge independence ruled
+- [x] CTO: pair judge vs panel independence: no third-family judge now (measured: glm 91/100 and 178/200 pure against deepseek 88 and 180; agreement 95-96%). Monitor reports each judge beside the strict AND; trigger: gap > 0.05 two weeks running or calibration lost.
+- [ ] Owner: read the SumoPod balance before T5's history run (condition). [ ] PM: file T1-T5 (T5 AC2 gains the balance condition).
+
