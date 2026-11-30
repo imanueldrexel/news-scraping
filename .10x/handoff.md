@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: Architect (2026-11-30 evening, floor v0 + E4 designed) -> To: Owner + CTO (accept ADR-038, rule on E4 judge independence), then PM (file the tickets), then SDE
+## From: Architect (2026-11-30 night, owner chose ADR-036) -> To: Owner (confirm the acceptance), CTO, then PM (file the build lane)
+**Read first:** `.10x/decisions/architect/entity-timeline.md` (section 2026-11-30 night) and ADR-036 (status update).
+- **Decided (owner):** ADR-036's moments are good enough. ADR-038 is withdrawn, E4 is not needed, the frame unit stays closed.
+- **Build lane:** (a) vectors, syndication, atoms, plus `core/entity_central.py` (parity with the research lane) and the SYS-252 arm measured once on dev B; (b) judge, moments, ids, plus the pair-judge per-key lock; (c) labels, salience, `entity_events`; (d) the `/entitas` section; then the $10 history run and QA's `live:` panel runs.
+- **Acceptance to confirm:** purity LB >= 0.80 on 200 moments of a fresh draw; labels >= 0.95, `date_sanity` 100%, cost cap, p95 < 1 s unchanged; a weekly live panel sample of 100 production moments (about $0.02), off switch below LB 0.75.
+- **Honest cost of the decision:** about 1 moment in 8 holds a related but different occurrence on the strict panel (follow-ups, reactions, changed decisions); the page shows angles so it is visible.
+
+## (History) From: Architect (2026-11-30 evening, floor v0 + E4 designed) -> To: Owner + CTO (accept ADR-038, rule on E4 judge independence), then PM (file the tickets), then SDE
 **Read first:** `.10x/adrs/038-entity-timeline-floor-v0.md` (the design and the ticket outline) and `.10x/decisions/architect/entity-timeline.md` (section 2026-11-30 evening: E4).
 - **Floor v0:** nightly thin table `entity_timeline_rows` for the 8,301 persons/organisations with >= 20 mentions; rows = syndication copy groups of central, `evorg2` articles; salience v0 from the report minus the retrospective term and coverage gates; display = key days (<= 1 row a day, week top 3 plus top decile, <= 12 a month); no LLM, $0; one shared central rule (`core/entity_central.py`) pinned to the research lane; request path = one SELECT on a partial index. Two tickets: A build, B page.
 - **Open for the owner:** the display is key days, so among a day's singleton rows the pick is a tie-break, not importance; the page must not claim otherwise. The salience constants are unmeasured proposals.

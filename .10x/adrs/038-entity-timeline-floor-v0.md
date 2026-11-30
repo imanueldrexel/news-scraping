@@ -2,6 +2,8 @@
 
 **Status:** proposed (architect, 2026-11-30; awaits owner and CTO) · **Deciders:** owner, CTO, architect, PM · **Tickets:** to be filed by PM (outline at the end) · **Supersedes nothing:** ADR-036's atoms, judge and `events` store stay planned but unbuilt; the frame arm is closed (SYS-255, SYS-258).
 
+**Status update (2026-11-30, later):** withdrawn on the owner's direction ("I like ADR-036 more, and it is already good enough"). The floor is the degenerate case of ADR-036 (a zero-budget night leaves over-split atoms, which are copy groups plus vetoes), so building both would build the same rows twice. Its reusable parts move into ADR-036's build tickets: the shared central rule (`core/entity_central.py`, parity with `timeline_eval.load_rows`) and the salience module. No floor ticket is filed.
+
 ## Context
 - The owner wants a person's or organisation's page to show history back to the archive's start, never a mixed-up row. The frame unit failed twice (EXPERIMENTS 2026-11-29 SYS-255, 2026-11-30 SYS-258), so the interim page is the **floor** (owner, 2026-11-30): rows are syndication copy groups of the entity's central articles after `evorg2`. Measured on the dev window (SYS-256): 93/94 multi-article rows pure (Wilson LB 0.954), 2.3% of central articles in a multi-article row, ~210 rows per month for a top entity and ~9 for a tail one.
 - Measured on production today: `entity_mentions` holds 2,497,325 rows over 273,086 articles from 2014-08-28 to 2026-11-30; 8,301 persons/organisations have >= 20 mentions, 696 have >= 200; the top one (Prabowo Subianto) has 29,105. Daily corpus volume is 1,500-4,000 articles.

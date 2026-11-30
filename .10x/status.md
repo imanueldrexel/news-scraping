@@ -930,3 +930,7 @@ Design approved by the owner. Order:
 - [x] Architect: ADR-038 floor v0 (proposed) and E4 design in `.10x/decisions/architect/entity-timeline.md`.
 - [ ] Owner + CTO: accept ADR-038 (key-day display, 8,301-entity build, salience constants are proposals); CTO rules on the pair-judge/panel independence for E4. [ ] PM: file floor tickets A (build) and B (page) P1, then E4a (STORY panel task + calibration) and E4b (cold run, fresh draw C) P2.
 
+## 2026-11-30 (night): architect, owner chose ADR-036
+- [x] Architect: ADR-038 withdrawn, E4 dropped, ADR-036 status updated, acceptance proposed (architect/entity-timeline.md, section 2026-11-30 night).
+- [ ] Owner: confirm the acceptance numbers (LB >= 0.80 on a fresh draw, labels 0.95, weekly live monitor with a 0.75 off switch). [ ] CTO: judge independence for the pair judge; history budget. [ ] PM: file the build lane (a)-(d) after confirmation, with the SYS-252 arm measured on dev B in (a).
+

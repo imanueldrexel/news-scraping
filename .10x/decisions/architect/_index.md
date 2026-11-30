@@ -23,4 +23,4 @@
 - 2026-11-30 (later) ticker-news: ADR-037 V1-V7 applied (Tier F wins + story-level alert; Tier L recap rule; INSIDER dropped; E1b n=150; IDX Channel RSS; E3 bar)
 - 2026-11-30 (later) ticker-news: revision 3: `primary_item_id` + per-user deliveries (held/edit/new after 6 h), top-5 outlet edit cap, E4 bars 0.90/0.70 (owner)
 - 2026-11-30 (evening): [entity-timeline](entity-timeline.md) -- floor v0 designed (ADR-038: nightly `entity_timeline_rows`, key-day selection, no LLM, two tickets) and the story-unit experiment E4 (STORY panel task + calibration first, then a cold run on a fresh draw).
-
+- 2026-11-30 (night): owner prefers ADR-036 and calls it good enough: ADR-038 withdrawn, E4 dropped, build lane (a)-(d) next on the SYS-252 arm; replacement acceptance (LB >= 0.80 on a fresh draw, labels unchanged, weekly live panel monitor) awaits the owner's confirmation ([entity-timeline](entity-timeline.md)).

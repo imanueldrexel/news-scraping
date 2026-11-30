@@ -322,3 +322,36 @@ Designed at `.10x/adrs/038-entity-timeline-floor-v0.md` (proposed). In one parag
 ### Data and ticket delta
 E4 needs no schema. If it passes, the build adds a nullable `story_id` and `stories` (label via ADR-036's label path), as its own tickets after a held-out gate run.
 
+## 2026-11-30 (night): owner prefers ADR-036 and calls it good enough; the build lane goes ahead
+
+**Owner direction:** "I like ADR-036 more, and I think it's already good enough now." That is the owner changing their own frozen purity bar (0.90), which is the owner's call. This section records what the decision rests on, what it costs, and what replaces the bar, so QA can check against a written contract, not a mood.
+
+**Consequences for the plan.**
+- ADR-038 (floor v0) is withdrawn: its rows are ADR-036's atoms at zero budget, so a separate table would build the same rows twice. Floor tickets A and B are not filed.
+- E4 (story unit) is not needed. It was the route to higher purity; with the bar accepted it is dropped. Nothing was filed for it.
+- The frame unit stays closed (SYS-255, SYS-258).
+- The build lane in this file's "Migration path" is next: (a) vectors, syndication, atoms; (b) judge, moments, ids; (c) labels, salience, `entity_events`; (d) the `/entitas` section; then the history run ($10) and QA's `live:` panel runs. Two pieces from ADR-038 fold in: the shared central rule `core/entity_central.py` (parity with `timeline_eval.load_rows` on dev A's 30 entities) goes into (a); the salience module (the report's formula) into (c).
+
+**Which arm.** Build on SYS-252's `central_anchor_c000`, not SYS-254's. Both reach 87/100 on dev A, but SYS-252's arm passes label support (117/118, LB 0.963) and SYS-254's fails it (115/118, LB 0.938 against 0.95); SYS-254's edge check refuses 263 of 656 merges for no purity gain over SYS-252's. SYS-252's arm projects `$0.160` a day of judge spend, inside the owner's `$0.50`. It has not been run on dev B, so the first build ticket measures it there once (about $0.5 cold, `eval:`).
+
+**What "good enough" rests on (all measured).**
+| Evidence | Number |
+|---|---|
+| Dev A, strict panel purity | 87/100, Wilson LB 0.805 (13 mixed) |
+| Dev B, a fresh untuned draw, SYS-254's arm (SYS-258's cold run) | 175/200 pure, LB 0.831 |
+| Pooled | 262/300, LB 0.838, mixed rate at most 0.162 |
+| Panel strictness | the panel is a strict AND of two judges; in SYS-252's 13 failures both said mixed on 4 and the judges split on 9 |
+| Panel false-fail on script-verified pure anchors (OPS-63) | 9.3% on the strict AND (upper bound 12.5%), 4.2% if split verdicts are adjudicated: part of the 13% is the panel being wrong |
+| Dates | `date_sanity` 2,051/2,051 and 1,781/1,781 |
+| Labels (SYS-252 arm) | 117/118 supported |
+
+**What it costs, said plainly.** On the strict panel about 1 moment in 8 holds a related but different occurrence. The failures read in SYS-252 were follow-ups days later, reactions to a statement, a changed decision (interim to final dividend) and conflicting figures, not two unrelated stories. The page shows a moment's angles, so a reader can see "60% next year" beside "80% in 2029". It is above the owner's original 1.5% reference mixing rate, so the contract below keeps a live measure.
+
+**Proposed acceptance that replaces the 0.90 gate (the owner confirms the numbers before tickets are filed).**
+1. **Ship bar:** the chosen arm's strict-panel purity, one-sided Wilson 95% LB >= 0.80 on 200 sampled moments of a fresh draw (dev B for the first measurement). The SYS-254 arm already shows 0.805 and 0.831; the SYS-252 arm has the first number only.
+2. **Unchanged:** label faithfulness >= 0.95 (a label is never a false fact), `date_sanity` 100%, spend under `TIMELINE_DAILY_COST_LIMIT_USD`, `/entitas` cold p95 < 1 s.
+3. **Live monitor:** a weekly sample of 100 moments from the production table, graded by the frozen `moment` panel (about $0.02), written to `crawl_log` and the Telegram line. An LB below 0.75 puts the block behind its off switch until the owner decides. This replaces the 0.90 gate with a measure that keeps running, which is also what ADR-035 asks of a quality bar.
+4. **Not a hand check:** every item is a script or the panel.
+
+**Risks.** The panel's own error means the true purity is uncertain in both directions; the monitor, not these dev numbers, is the evidence after launch. Prabowo-class entities are the hardest case (SYS-241 R5 measured the budget at a busy week's `$0.18`); the per-entity fair share in the Budget section governs them. The SYS-254/258 pair-judge same-key race should get its per-key lock in ticket (b).
+
