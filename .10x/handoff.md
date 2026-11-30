@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: Architect (2026-11-30 night, owner chose ADR-036) -> To: Owner (confirm the acceptance), CTO, then PM (file the build lane)
+## From: Architect (2026-11-30 night, owner confirmed the acceptance) -> To: PM (file the build lane T1-T5), CTO
+**Read first:** `.10x/decisions/architect/entity-timeline.md` (section 2026-11-30 night, later: five ticket outlines with ACs) and ADR-036 (status updates).
+- **Confirmed by the owner:** purity LB >= 0.80 on 200 moments of a fresh draw replaces 0.90 on 100; labels >= 0.95, `date_sanity` 100%, cost cap, p95 < 1 s unchanged; weekly live panel sample of 100 moments with an off switch below LB 0.75.
+- **PM:** file T1 (nightly atoms, no LLM), T2 (judge, moments, ids; AC4 is the ship bar on dev B), T3 (labels, salience, `entity_events`), T4 (`/entitas` section), T5 (history run, monitor) in that order, each <= 5 ACs, each later one after the earlier is QA-passed. The core modules for syndication, atoms, cards and moments already exist.
+- **CTO (non-blocking):** pair judge and a panel judge are the same model; default is to report the glm-only verdict beside the strict AND.
+
+## (History) From: Architect (2026-11-30 night, owner chose ADR-036) -> To: Owner (confirm the acceptance), CTO, then PM (file the build lane)
 **Read first:** `.10x/decisions/architect/entity-timeline.md` (section 2026-11-30 night) and ADR-036 (status update).
 - **Decided (owner):** ADR-036's moments are good enough. ADR-038 is withdrawn, E4 is not needed, the frame unit stays closed.
 - **Build lane:** (a) vectors, syndication, atoms, plus `core/entity_central.py` (parity with the research lane) and the SYS-252 arm measured once on dev B; (b) judge, moments, ids, plus the pair-judge per-key lock; (c) labels, salience, `entity_events`; (d) the `/entitas` section; then the $10 history run and QA's `live:` panel runs.

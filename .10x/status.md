@@ -934,3 +934,7 @@ Design approved by the owner. Order:
 - [x] Architect: ADR-038 withdrawn, E4 dropped, ADR-036 status updated, acceptance proposed (architect/entity-timeline.md, section 2026-11-30 night).
 - [ ] Owner: confirm the acceptance numbers (LB >= 0.80 on a fresh draw, labels 0.95, weekly live monitor with a 0.75 off switch). [ ] CTO: judge independence for the pair judge; history budget. [ ] PM: file the build lane (a)-(d) after confirmation, with the SYS-252 arm measured on dev B in (a).
 
+## 2026-11-30 (night, later): architect, owner confirmed the acceptance
+- [x] Owner: acceptance confirmed (LB >= 0.80 on 200 fresh moments; labels 0.95; weekly monitor, off switch at 0.75). [x] Architect: five build tickets T1-T5 outlined (architect/entity-timeline.md).
+- [ ] PM: file T1-T5 in order. [ ] CTO: pair-judge/panel independence (non-blocking; default reports glm-only beside the strict AND).
+

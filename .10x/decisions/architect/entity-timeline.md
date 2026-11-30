@@ -355,3 +355,43 @@ E4 needs no schema. If it passes, the build adds a nullable `story_id` and `stor
 
 **Risks.** The panel's own error means the true purity is uncertain in both directions; the monitor, not these dev numbers, is the evidence after launch. Prabowo-class entities are the hardest case (SYS-241 R5 measured the budget at a busy week's `$0.18`); the per-entity fair share in the Budget section governs them. The SYS-254/258 pair-judge same-key race should get its per-key lock in ticket (b).
 
+## 2026-11-30 (night, later): owner confirmed the acceptance; build lane outlined for the PM
+
+**Confirmed (owner, 2026-11-30):** the acceptance above stands as written (ship bar LB >= 0.80 on 200 moments of a fresh draw; labels >= 0.95, `date_sanity` 100%, cost cap, p95 < 1 s unchanged; weekly live panel sample of 100 moments, off switch below LB 0.75). It replaces the 0.90-on-100 gate for this build only; the panel, the guides and the label bar are untouched.
+
+**What already exists** (built in the research lane, SYS-236..240): `core/syndication.py`, `core/event_atoms.py`, `core/event_card.py`, `core/event_moments.py`, `core/moment_anchors.py`, and the constants `TIMELINE_DAILY_COST_LIMIT_USD` (0.50) and `TIMELINE_ENTITY_SHARE` (0.15). **Still to build:** `core/event_vectors.py`, `core/entity_central.py`, `core/event_judge.py` (the production pair judge; research used scripts), `core/moment_label.py`, `core/moment_salience.py`, `scripts/migrate_entity_timeline.sql`, `scripts/build_timeline.py`, the `/entitas` section and the monitor.
+
+**CTO point still open, not blocking:** the pair judge and one panel judge are the same model. Default until the CTO rules otherwise: the weekly monitor reports the glm-only verdict next to the strict AND, and a deepseek-heavy drop is read with that caution.
+
+**Five tickets, each within 5 ACs (the PM files them in this order; each later one needs the earlier one QA-passed).**
+
+**T1, nightly atoms, no LLM (P1).** `event_vectors.py` (day files `EVENT_VEC/<yyyymmdd>.npz` with `encoder.json`, refuses to mix revisions), `entity_central.py` (the shared rule, `/entitas` imports it), `migrate_entity_timeline.sql` (the four tables of ADR-036: `events`, `event_members`, `event_pair_verdicts`, `entity_events`), `build_timeline.py` steps 1-3 (vectors, syndication, atoms) as its own `crawl_log` row `task='timeline'`.
+- AC1 unit: encoder-revision mixing raises; day files are written by temp file plus rename.
+- AC2 live: `entity_central` agrees with `timeline_eval.load_rows` on dev A's 30 entities (100%), and `entity_pages` imports it.
+- AC3 integration: the migration applies (DBT-22) and the atoms step is idempotent; a late copy joins its group.
+- AC4 run: 3 nightly runs complete with row counts and runtime recorded.
+
+**T2, pair judge, moments, ids (P1).** `event_judge.py` (the strict `event_pair_guide.md` prompt over branch cards, unsure = different, a "same" re-asked reversed, cached in `event_pair_verdicts`, a per-key lock so one key is one call), the round-based fair-share scheduler (ADR-036 Budget section), ID carry-forward and freeze in `event_moments`. The SYS-252 arm's rules (`central_anchor_c000`).
+- AC1 unit: cache hit costs $0; one key asked by two threads makes one call; the cap stops the night and leaves the rest split.
+- AC2 unit: stable ids across nights (Hungarian on member Jaccard), freeze after 3 quiet days.
+- AC3 integration: a night is idempotent on cached verdicts; `timeline:` usage is logged and never crosses `TIMELINE_DAILY_COST_LIMIT_USD`.
+- AC4 live: the ship bar. SYS-252's arm formed cold on dev B, 200 sampled moments, the frozen `moment` panel, strict AND: Wilson LB >= 0.80, spend <= $1.00, `eval:` only.
+
+**T3, labels, salience, `entity_events` (P1).** `moment_label.py` (one call per changed non-singleton moment; pre-check: every name and number by value occurs in a member, else the medoid headline), `moment_salience.py` (the report's formula), the nightly `entity_events` rebuild with the display rules (<= 1 moment per day, week top 3, p90, <= 12 a month).
+- AC1 unit: the pre-check refuses an invented name or number; salience and selection are deterministic.
+- AC2 live: label faithfulness, the frozen `moment_label` panel on 118 labels, LB >= 0.95; `date_sanity` 100%.
+- AC3 integration: a changed moment relabels once; an unchanged one costs $0.
+
+**T4, the `/entitas` section (P1).** `EntityStore.timeline` (one SELECT on `entity_events` joined to `events`), a block in the page, copy in `core/web_copy.py`, the `TIMELINE_ENABLED` switch, angles shown inside a moment, no `| safe`.
+- AC1 unit: empty or unbuilt tables hide the block; the switch off hides it; keyset pagination.
+- AC2 live: cold p95 < 1 s over 50 requests for a top, a mid and a tail entity, no model call.
+- AC3 unit: the block makes no importance claim and lists a moment's angles.
+
+**T5, history run and the live monitor (P1).** `build_timeline.py --history --budget 10` (top 460 entities first, newest first, resumable) and `scripts/monitor_timeline.py` (weekly: 100 production moments graded by the frozen `moment` panel, glm-only verdict reported beside the strict AND, written to `crawl_log` and the Telegram line, sets the switch off at LB < 0.75).
+- AC1 unit: the monitor's sampling is seeded and read-only; below 0.75 it turns the switch off and says so.
+- AC2 live: the history run stays inside $10, is resumable after a kill, and records row counts and runtime.
+- AC3 live: one monitor run on the built table grades 100 moments for <= $0.05.
+- AC4 owner: whether the history run starts (a decision, not a check).
+
+**Order and cost.** T1 -> T2 -> T3 -> T4 -> T5; only T2's AC4 and T5 spend model money (about $0.5-1.0 and up to $10). Production nightly judge spend is projected at $0.16 on SYS-252's arm against the $0.50 cap.
+
