@@ -2,6 +2,8 @@
 
 **Status:** accepted (owner, 2026-11-24; numeric defaults set by the R0-R5 research) · **Deciders:** owner, CTO, architect, PM · **Tickets:** research lane OPS-57 #515, SYS-236 #516, SYS-237 #517, SYS-238 #518, SYS-239 #519, SYS-240 #520, SYS-241 #521; build lane after SYS-241
 
+**Status update (2026-11-30):** the build lane was never started. The dev purity gate failed in three rounds (SYS-241 LB 0.518, SYS-249 and SYS-252 87/100 at LB 0.805 against 0.90, SYS-254 87/100) and the frame amendment of 2026-11-29 was closed by SYS-255 and SYS-258 (pure moments frame-split 63-85% on two draws). Decisions 3-8 (atoms plus pair judge, branch cards, stable ids, labels) stay unbuilt and on hold pending E4 (story unit, `.10x/decisions/architect/entity-timeline.md`). The interim page is ADR-038 (floor v0), which uses only this ADR's syndication collapse, `evorg2` filter and salience formula.
+
 ## Context
 - The owner wants a timeline of key moments per person or organisation on `/entitas`, with one moment per real-world occurrence (`.10x/decisions/product-manager/entity-timeline.md`). Mixed moments are the worst failure.
 - In-house:
