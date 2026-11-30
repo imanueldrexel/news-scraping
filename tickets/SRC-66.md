@@ -37,3 +37,7 @@ Contract frozen: 2026-11-30
 - Scope evidence on prod: DETIK's UTC hour-of-day of `published_at` is 23-49% in 17-23 in every month from 2024-11 to 2026-11 (KOMPAS/CNBC/BISNIS 5.3%), so the mislabel spans the whole history the script shifts; max DETIK `sitemap_id` is the cutoff 516772 (0 rows after it) and no sitemap crawl is running on old code.
 - AC4 (LIVE): the SQL reads **32.7** now; it needs the repaired DB. The dry run projects 0.0%.
 - Out of scope respected (diff: `detik_crawler.py`, the new script, EXPERIMENTS, ledger); the stale `entity_mentions.posted_at` is already SRC-67 (#555).
+
+## QA check 2 (2026-11-30 22:07 WIB, HEAD 2786fa8, impl 8231386, red 38935d8) -- HELD (AC3, AC4), round not consumed (rule 12)
+- Nothing to re-check but the live state: the SRC-66 files (`detik_crawler.py`, the repair script, the acceptance test) are unchanged since check 1; Verify 3 passed.
+- AC3/AC4: no `repair_published_at` row in `crawl_log`, AC4's first query still reads **32.7**; 0 DETIK rows past the cutoff 516772. The owner's `backup_db.py` + `--apply` has not run. After it: re-run the script (expect `0 DETIK rows to shift`), AC4's two queries, one mutant on the apply path.
