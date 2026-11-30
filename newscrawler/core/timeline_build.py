@@ -8,28 +8,34 @@ One night over the active window (the `day` and the WINDOW_DAYS - 1 days before 
   3. copy groups (`core/syndication`, MinHash) and, over the groups' canonical articles, atoms (`core/event_atoms`,
      complete linkage at ATOM_CUT with the hard vetoes). The corpus has no target entity, so the vetoes read with
      target 0 and every mentioned entity counts as a co-entity.
-Until the pair judge exists (SYS-260) every atom is its own moment: one `events` row, its articles and their copies
-in `event_members`. An atom takes the id of an event its articles are already in (the lowest not taken by another
-atom), so a second run of a day changes nothing and a late copy joins its canonical's event instead of making one.
-A merged or emptied event is retired with its successor; ids are never reused. Idempotent. No model and no
-usage row: the encoder is local.
+Without a judge (`build(..., judge=None)`) every atom is its own moment: one `events` row, its articles and their
+copies in `event_members`. With one (SYS-260, scripts/build_timeline.py), the atoms are cut at SYS-252's arm's
+MOMENT_ATOM_CUT and `event_moments.form_moments_topk` joins them into moments, its components judged in parallel;
+the articles of a frozen event are left out, so a frozen moment is never judged again, and after the write every
+event with no new member for FREEZE_DAYS is frozen. A unit (an atom, or a moment) takes the id of the event its
+articles are already in that it overlaps most (`event_moments.carry_ids`, Hungarian on member Jaccard), so a second
+run of a day changes nothing and a late copy joins its canonical's event instead of making one. A merged or emptied
+event is retired with its successor; ids are never reused. Idempotent: a second night asks only uncached pairs.
 """
 import logging
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set
 
 import numpy as np
 from sqlalchemy import text
 
-from newscrawler.core import entity_central, event_atoms, event_card, event_vectors, syndication
+from newscrawler.core import entity_central, event_atoms, event_card, event_moments, event_vectors, syndication
 
 logger = logging.getLogger(__name__)
 
 TASK = "timeline"
 WINDOW_DAYS = 3                 # ADR-036: atoms form within 72 h
 ATOM_CUT = 0.07                 # ADR-036 R3: the loosest cut below every dev hard negative (SYS-240)
+MOMENT_ATOM_CUT = 0.00          # SYS-260: SYS-252's arm `central_anchor_c000`, the arm the judge was measured on
+JUDGE_WORKERS = 8               # components judged at once (each component's merges stay in order)
 SYNDICATION_RULE = "minhash"    # ADR-036 R1
 CORPUS_TARGET = 0               # no entity id is 0: at corpus level every co-entity counts (event_card.veto)
 WIB = timezone(timedelta(hours=7))
@@ -41,6 +47,10 @@ class Counts(NamedTuple):
     articles: int       # central, non-template articles of the window
     groups: int         # copy groups among them
     atoms: int
+    moments: int = 0    # SYS-260, with a judge: the moments the atoms formed
+    judge_calls: int = 0
+    spend_usd: float = 0.0
+    stopped: Optional[str] = None   # why the judge stopped early (the cap, a provider error); the rest stays split
 
 
 class _Row(NamedTuple):
@@ -105,33 +115,57 @@ def _vectors(rows: Sequence[_Row], encoder: Dict, embed: Callable, vec_dir: str)
     return vectors, embedded
 
 
-def _persist(session, atoms: Sequence[event_card.Atom], members_of: Dict[int, List[int]]) -> None:
-    """Write each atom as one event: its canonical articles and their copies. `members_of` maps a canonical
-    sitemap_id to every article of its copy group."""
-    claimed, touched, successor = set(), set(), {}
-    for atom in atoms:
-        members = [m for a in atom.articles for m in members_of[a.sitemap_id]]
-        existing = sorted({r[0] for r in session.execute(text(
-            "SELECT event_id FROM event_members WHERE sitemap_id = ANY(:ids)"), {"ids": members})})
-        keep = next((e for e in existing if e not in claimed), None)
+def _judgeable(rows: Sequence[_Row], frozen_members: Set[int]) -> List[_Row]:
+    """The rows a judged night may re-form: an article of a frozen event stays where it is, never judged again."""
+    return [r for r in rows if r.sitemap_id not in frozen_members]
+
+
+def _judged_moments(atoms: Sequence[event_card.Atom], judge: Callable) -> event_moments.Run:
+    """`event_moments.form_moments_topk` over each component of the window's edge graph, JUDGE_WORKERS at a time."""
+    comps = event_moments.components(atoms)
+    multi = [c for c in comps if len(c) > 1]
+    with ThreadPoolExecutor(max_workers=JUDGE_WORKERS) as pool:
+        runs = list(pool.map(lambda c: event_moments.form_moments_topk(c, judge, CORPUS_TARGET), multi))
+    moments = [tuple(c) for c in comps if len(c) == 1] + [m for r in runs for m in r.moments]
+    return event_moments.Run(event_moments._moments(moments), [j for r in runs for j in r.judgments], set(),
+                             sum(r.proposals_left for r in runs), next((r.stopped for r in runs if r.stopped), None))
+
+
+def _persist(session, units: Sequence[Sequence[event_card.Atom]], members_of: Dict[int, List[int]]) -> None:
+    """Write each unit (an atom, or a judged moment of atoms) as one event: its canonical articles and their copies.
+    `members_of` maps a canonical sitemap_id to every article of its copy group."""
+    unit_members = [[m for atom in unit for a in atom.articles for m in members_of[a.sitemap_id]] for unit in units]
+    previous: Dict[int, Set[int]] = {}
+    for event_id, sid in session.execute(text(
+            "SELECT event_id, sitemap_id FROM event_members WHERE event_id IN "
+            "(SELECT event_id FROM event_members WHERE sitemap_id = ANY(:ids))"),
+            {"ids": [m for members in unit_members for m in members]}):
+        previous.setdefault(event_id, set()).add(sid)
+    kept = event_moments.carry_ids({e: frozenset(s) for e, s in previous.items()},
+                                   [frozenset(m) for m in unit_members])
+    claimed, touched, successor = set(), set(previous), {}
+    for unit, members, keep in zip(units, unit_members, kept):
         if keep is None:
             keep = session.execute(text("INSERT INTO events (status) VALUES ('active') RETURNING event_id")).scalar()
         claimed.add(keep)
         touched.add(keep)
-        for a in atom.articles:
-            for sid in members_of[a.sitemap_id]:
-                session.execute(text(
-                    "INSERT INTO event_members (event_id, sitemap_id, canonical_sitemap_id, atom_key) "
-                    "VALUES (:e, :s, :c, :k) ON CONFLICT (sitemap_id) DO UPDATE SET event_id = EXCLUDED.event_id, "
-                    "canonical_sitemap_id = EXCLUDED.canonical_sitemap_id, atom_key = EXCLUDED.atom_key "
-                    "WHERE (event_members.event_id, event_members.canonical_sitemap_id, event_members.atom_key) "
-                    "IS DISTINCT FROM (EXCLUDED.event_id, EXCLUDED.canonical_sitemap_id, EXCLUDED.atom_key)"),
-                    {"e": keep, "s": sid, "c": a.sitemap_id, "k": atom.atom_id})
-        for other in existing:
-            if other != keep:
-                touched.add(other)
-                successor.setdefault(other, keep)
-    # an event no atom kept and whose members all moved is retired, pointing at where the first of them went
+        for atom in unit:
+            for a in atom.articles:
+                for sid in members_of[a.sitemap_id]:
+                    session.execute(text(
+                        "INSERT INTO event_members (event_id, sitemap_id, canonical_sitemap_id, atom_key) "
+                        "VALUES (:e, :s, :c, :k) ON CONFLICT (sitemap_id) DO UPDATE SET event_id = EXCLUDED.event_id, "
+                        "canonical_sitemap_id = EXCLUDED.canonical_sitemap_id, atom_key = EXCLUDED.atom_key "
+                        "WHERE (event_members.event_id, event_members.canonical_sitemap_id, event_members.atom_key) "
+                        "IS DISTINCT FROM (EXCLUDED.event_id, EXCLUDED.canonical_sitemap_id, EXCLUDED.atom_key)"),
+                        {"e": keep, "s": sid, "c": a.sitemap_id, "k": atom.atom_id})
+        for other, old in previous.items():
+            if other != keep and old & set(members):
+                best = successor.get(other)
+                if best is None or len(old & set(members)) > best[1]:
+                    successor[other] = (keep, len(old & set(members)))
+    successor = {other: keep for other, (keep, _) in successor.items()}
+    # an event no unit kept and whose members all moved is retired, pointing at where most of them went
     for other in sorted(touched - claimed):
         session.execute(text("UPDATE events SET status = 'retired', successor_id = :k, updated_at = NOW() "
                              "WHERE event_id = :o AND status <> 'retired' AND NOT EXISTS "
@@ -160,10 +194,29 @@ def _refresh(session, event_ids: Sequence[int]) -> None:
         {"ids": list(event_ids)})
 
 
-def build(client, day: date, *, encoder: Dict, embed: Callable, vec_dir: str) -> Counts:
-    """One night's vectors, copy groups and atoms for `day`'s window; the database part commits together."""
+def _frozen_members(session, sitemap_ids: Sequence[int]) -> Set[int]:
+    return {r[0] for r in session.execute(text(
+        "SELECT m.sitemap_id FROM event_members m JOIN events e ON e.event_id = m.event_id "
+        "WHERE e.status = 'frozen' AND m.sitemap_id = ANY(:ids)"), {"ids": list(sitemap_ids)})}
+
+
+def _freeze(session, day: date) -> int:
+    """Freeze every active event with no new member for FREEZE_DAYS (`event_moments.frozen`)."""
+    last = {r[0]: r[1] for r in session.execute(text("SELECT event_id, last_date FROM events WHERE status = 'active'"))}
+    ids = sorted(event_moments.frozen(last, day))
+    if ids:
+        session.execute(text("UPDATE events SET status = 'frozen', updated_at = NOW() WHERE event_id = ANY(:ids)"),
+                        {"ids": ids})
+    return len(ids)
+
+
+def build(client, day: date, *, encoder: Dict, embed: Callable, vec_dir: str, judge: Optional[Callable] = None) -> Counts:
+    """One night's vectors, copy groups and atoms for `day`'s window, joined into moments by `judge` when one is
+    given (`event_judge.PairJudge`); the database part commits together."""
     with client.get_session() as session:
         rows = _load_window(session, day)
+        if judge is not None:
+            rows = _judgeable(rows, _frozen_members(session, [r.sitemap_id for r in rows]))
     vectors, embedded = _vectors(rows, encoder, embed, vec_dir)
     groups = syndication.collapse([syndication.Article(r.sitemap_id, r.source, r.published_at, r.headline, r.body)
                                    for r in rows], rule=SYNDICATION_RULE)
@@ -171,18 +224,29 @@ def build(client, day: date, *, encoder: Dict, embed: Callable, vec_dir: str) ->
     canon = [by_id[g.canonical.sitemap_id] for g in groups]
     atoms = event_atoms.build_atoms(
         [event_card.Article(r.sitemap_id, r.published_at, r.headline, r.lead, r.entities) for r in canon],
-        [vectors[r.sitemap_id] for r in canon], ATOM_CUT, CORPUS_TARGET)
+        [vectors[r.sitemap_id] for r in canon], ATOM_CUT if judge is None else MOMENT_ATOM_CUT, CORPUS_TARGET)
     members_of = {g.canonical.sitemap_id: [a.sitemap_id for a in g.members] for g in groups}
+    if judge is None:
+        units, counts = [(a,) for a in atoms], Counts(len(rows), len(groups), len(atoms))
+    else:
+        calls, spent = judge.calls, judge.spent
+        formed = _judged_moments(atoms, judge)
+        units = formed.moments
+        counts = Counts(len(rows), len(groups), len(atoms), len(units), judge.calls - calls,
+                        round(judge.spent - spent, 6), formed.stopped)
     with client.get_session() as session:
-        _persist(session, atoms, members_of)
+        _persist(session, units, members_of)
+        frozen = _freeze(session, day) if judge is not None else 0
         session.commit()
     logger.info(f"timeline {day}: {len(rows)} articles, {len(groups)} groups, {len(atoms)} atoms, "
-                f"{embedded} embedded")
-    return Counts(len(rows), len(groups), len(atoms))
+                f"{counts.moments} moments, {embedded} embedded, {counts.judge_calls} judge calls "
+                f"(${counts.spend_usd:.4f}), {frozen} frozen" + (f"; judge stopped: {counts.stopped}"
+                                                                 if counts.stopped else ""))
+    return counts
 
 
 def run(client, day: Optional[date] = None, *, encoder: Optional[Dict] = None, embed: Optional[Callable] = None,
-        vec_dir: Optional[str] = None) -> Counts:
+        vec_dir: Optional[str] = None, judge: Optional[Callable] = None) -> Counts:
     """`build` bracketed by its crawl_log row (task 'timeline'); a failure is recorded and re-raised."""
     day = day or datetime.now(WIB).date()
     started = time.monotonic()
@@ -193,12 +257,15 @@ def run(client, day: Optional[date] = None, *, encoder: Optional[Dict] = None, e
     try:
         if encoder is None or embed is None:
             encoder, embed = event_vectors.load_encoder()
-        counts = build(client, day, encoder=encoder, embed=embed, vec_dir=vec_dir or EVENT_VEC_DIR)
+        counts = build(client, day, encoder=encoder, embed=embed, vec_dir=vec_dir or EVENT_VEC_DIR, judge=judge)
     except Exception as e:
         _finish(client, log_id, "failed", None, f"{type(e).__name__}: {e}"[:500])
         raise
-    note = (f"articles={counts.articles} groups={counts.groups} atoms={counts.atoms} "
-            f"runtime_s={time.monotonic() - started:.1f}")
+    note = f"articles={counts.articles} groups={counts.groups} atoms={counts.atoms} "
+    if judge is not None:
+        note += (f"moments={counts.moments} judge_calls={counts.judge_calls} spend_usd={counts.spend_usd:.4f} "
+                 + (f"stopped={counts.stopped[:200]} " if counts.stopped else ""))
+    note += f"runtime_s={time.monotonic() - started:.1f}"
     _finish(client, log_id, "completed", counts.articles, note)
     return counts
 
