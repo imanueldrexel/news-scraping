@@ -33,3 +33,8 @@ Context: QA closed SYS-264 #554, SRC-66 #547, OPS-62 #538 and SRC-67 #555 (all P
 - SRC-40 #134 (BATAMPOS re-evaluate, untouched since 09-20): close as not planned?
 - SRC-34 #124 / SRC-39 #133: eight crawlers still on finance leaves (09-29 check); not scheduled.
 - SRC-56 #205 (TEMPO): retire or keep waiting.
+
+## 2026-12-01: owner released OPS-38 and #539 to dev
+- **OPS-38 #212** `status: ready-for-dev`; ledger `tickets/OPS-38.md` (legacy: one criterion derived from the Done-when, no Verify yet; dev adds one before the red commit). Expected work is evidence, not code: the 12:00 job has run daily since 2026-10-05.
+- **#539** (SYS-235 B1) `status: ready-for-dev`. No own ledger (`ticket.py init` refuses a QA defect without AC/Done-when); it is tracked as B1 in `tickets/SYS-235.md`. Note: the fix is already in (aa7dd72) and QA check 3 verified it (probe 18/18), so dev has nothing left to build unless QA reopens it; the close is QA's.
+- SRC-68 #556 confirmed closed (QA PASS 56320cc).

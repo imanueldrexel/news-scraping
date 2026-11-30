@@ -1,6 +1,12 @@
 # Current Handoff
 
-## From: PM (2026-12-01 early, SYS-260 in dev) -> To: Dev, QA
+## From: PM (2026-12-01, owner released OPS-38 and #539) -> To: Dev, QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-30.md` (section "owner released OPS-38 and #539"), `tickets/OPS-38.md`, `tickets/SYS-235.md` (B1).
+- **Dev, in order:** (1) finish SYS-260 #550; (2) OPS-38 #212: add a Verify, post the evidence (daily 12:00 job since 2026-10-05, `newsletter_digests` + `crawl_log` rows, summary line, call counts), set `ready-for-qa`; (3) #539: already fixed in aa7dd72 and verified by QA check 3; only act if QA reopens it.
+- **QA:** close #539; SYS-255 #542 round 1; SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 2026-12-03); SYS-135 AC4 (~12-08).
+- **Cap:** ready-for-qa is 4; SYS-260 + OPS-38 make 6.
+
+## (History) From: PM (2026-12-01 early, SYS-260 in dev) -> To: Dev, QA
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-30.md` (section 2026-12-01), `tickets/SYS-260.md`.
 - **Dev:** SYS-260 #550 is in progress (red d7db27b, impl ccc1c85). Finish, post one evidence line per AC, set `status: ready-for-qa`. Queue becomes 5 of 6.
 - **QA, in order:** SYS-255 #542 round 1 (owner answered AC5); close #539 (fix verified in check 3); SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 2026-12-03); SYS-135 AC4 (~12-08).
