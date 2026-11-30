@@ -2,7 +2,7 @@
 - [x] QA: SYS-259 #549 round 1 HELD (AC4: 3 nights); AC1-AC3 pass.
 - [x] Owner: option A: migrate production tonight + release SYS-260 now (start-only waiver).
 - [x] PM: SYS-260 #550 `status: ready-for-dev`, waiver comment on the issue; `migrate.py --dry-run` on prod: 1 pending (`migrate_entity_timeline.sql`).
-- [ ] Owner: `scripts/backup_db.py`, then `scripts/migrate.py` on `newsaggregator` (tonight).
+- [x] Backup `newsaggregator_20261130T054516Z.dump` (1,076.6 MB, --check OK) + `migrate.py` applied `migrate_entity_timeline.sql` on `newsaggregator` (2026-11-30 12:47 WIB, at the owner's request); four tables present, empty; 26/26 recorded. First timeline night: 21:00 tonight.
 - [ ] SDE: `/implement-issue SYS-260`.
 - [ ] QA: SYS-259 AC4 after 3 consecutive nights (earliest 2026-12-03); SYS-255 #542, SYS-247 #532 round 1.
 
