@@ -208,6 +208,13 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-11-30 — SYS-235 (#508) B1 #539: how many mentions does a lone title-case 1-3 letter person name ("Ar", "Ari") carry?
+- **Question / hypothesis:** QA's AC3 blocker came from title-case initials ("Ar", "Hu", "May") resolving to old uppercase entities. Refusing every lone 1-3 letter PERSON name in any case (unless a full name in the same article holds it) also drops real short names ("Ari", "Eko"): how many mentions is that?
+- **Method:** read-only on `newsaggregator`: `SELECT count(*), count(DISTINCT e.entity_id) FROM entity_mentions m JOIN entities e USING (entity_id) WHERE e.entity_type='PERSON' AND e.name ~ '^[A-Za-z]{1,3}$' AND e.name !~ '^[A-Z]{1,3}$' AND m.created_at > now() - interval '30 days'`, plus the top 15 names and the 30-day PERSON total.
+- **Result:** 514 mentions on 140 entities, of 246,866 PERSON mentions (0.21%). Top: Dwi 25, Ari 24, Eva 20, Edi 19, Nur 18, Ade 18, Adi 16, Ayu 15, Aan 14, Egi 13, Ali 12, Ria 12, Ri 11, Fh 10, Eko 10. These are global entities that merge unrelated witnesses and victims across the country, the same failure as uppercase initials, so dropping them costs no linkable person.
+- **Conclusion / do not repeat:** a lone 1-3 letter person name is refused in any case unless one full name in the article contains it ("Eko" still goes to "Eko Patrio" there). Don't try to tell "Ar" (initials) from "Ari" (a name) by case or by length.
+- **Links:** SYS-235 #508, #539, `newscrawler/core/knowledge_extractor.py` `_resolve_person`.
+
 ### 2026-11-30 — SYS-259 (#549): first production timeline build (daytime smoke run, before the first night) completes in 45 s, no model call
 - **Question / hypothesis:** after `migrate_entity_timeline.sql` was applied to `newsaggregator` (backup `newsaggregator_20261130T054516Z.dump` first), does `scripts/build_timeline.py` run end to end on production (encoder load, window SQL, MinHash, atoms, persist), so tonight's 21:00 night is not its first test?
 - **Method:** `venv\Scripts\python.exe scripts/build_timeline.py` at 13:37 WIB (CTO call, owner approved), under a psutil wrapper for wall time and RSS.

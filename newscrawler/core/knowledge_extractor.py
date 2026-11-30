@@ -400,6 +400,9 @@ class KnowledgeExtractor:
                 initials_skipped += 1
                 continue
             entity_id = self._resolve_person(name, full_names, session)
+            if entity_id is None:
+                initials_skipped += 1
+                continue
             self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
 
         for org in self._valid_dicts(extraction.get("organizations")):
@@ -454,15 +457,18 @@ class KnowledgeExtractor:
         self.alias_map[normalized] = entity_id
         return entity_id
 
-    def _resolve_person(self, name: str, full_names: list, session) -> int:
+    def _resolve_person(self, name: str, full_names: list, session) -> Optional[int]:
         """A person's entity id (ADR-034 §6). A single-word name takes the full-name entity of its article that
-        contains it when there is exactly one: "Prabowo" is also Listyo Sigit Prabowo's. Otherwise its own."""
+        contains it when there is exactly one: "Prabowo" is also Listyo Sigit Prabowo's. Otherwise its own, or
+        None for a 1-3 letter name in any case ("Ar", "Hu"), which is initials (SYS-235)."""
         word = self.normalizer.normalize(name)
         if len(word.split()) == 1:
             holders = {self._resolve_or_upsert(full, "PERSON", subtype=None, ticker=None, session=session)
                        for full in full_names if word in self.normalizer.normalize(full).split()}
             if len(holders) == 1:
                 return holders.pop()
+        if is_initials_only(name.upper()):  # SYS-235: a lone "Ar"/"May" no full name holds is initials in title case
+            return None
         return self._resolve_or_upsert(name, "PERSON", subtype=None, ticker=None, session=session)
 
     def _resolve_org(self, name: str, org: dict, session) -> int:

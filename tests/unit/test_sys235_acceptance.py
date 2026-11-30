@@ -111,3 +111,38 @@ def test_ac2_initials_only_persons_are_excluded_from_every_rail_and_own_rail_has
                                      anchor_type="ORGANIZATION")
     assert org_own.reason is None
     assert [e.entity_id for e in org_own.entries] == [13]
+
+
+# ── QA round 1, B1 #539 (AC3) ────────────────────────────────────────────────
+# Run 8390 wrote 15 mentions to old initials-named entities (HU, AR, MAY, ...): the model returned them in title
+# case ("berinisial Ar", "bermarga Hu"), which passed the uppercase guard and resolved by normalized name.
+
+_HU, _AR = 318024, 82225          # prod entity ids of "HU" and "AR"
+
+
+def _run_b1(persons):
+    ds = MagicMock()
+    ds.get_today_api_call_count.return_value = 0
+    ds.load_alias_map.return_value = {"hu": _HU, "ar": _AR}   # the existing initials-named entities
+    ds.load_listed_anchors.return_value = []
+    ds.load_ticker_entities.return_value = []
+    ds.load_organization_names.return_value = []
+    ds.get_l1_chunk_id_for_article.return_value = None
+    article = {"article_id": 10, "sitemap_id": 20, "posted_at": 20261128, "source": "KOMPAS",
+               "extracted_text": "Terduga pelaku berinisial Ar diperiksa. Seorang pria bermarga Hu ditahan. "
+                                 "Ahmad Luthfi hadir."}
+    ds.get_articles_pending_extraction.side_effect = [[article], []]
+    ds.upsert_entity.side_effect = lambda model, session=None: 500
+    kx = _make_extractor(ds, {"persons": persons, "organizations": [], "locations": [], "event_type": "crime"})
+    kx.extract_all()
+    return [c.args[0].entity_id for c in ds.insert_entity_mention.call_args_list]
+
+
+def test_b1_title_case_initials_get_no_mention_on_an_initials_named_entity():
+    ids = _run_b1([{"name": "Ar", "role": "terduga"}, {"name": "Hu", "role": "pelaku"},
+                   {"name": "Ahmad Luthfi", "role": "gubernur"}])
+    assert _HU not in ids and _AR not in ids, f"mentions written to initials-named entities: {ids}"
+
+
+def test_b1_control_full_name_still_gets_its_mention():
+    assert _run_b1([{"name": "Ahmad Luthfi", "role": "gubernur"}]) == [500]
