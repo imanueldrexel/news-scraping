@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import psycopg2
 import importlib.util
-spec = importlib.util.spec_from_file_location("repair", os.path.join(ROOT, "scripts", "repair_detik_published_at.py"))
+spec = importlib.util.spec_from_file_location("repair", sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "scripts", "repair_detik_published_at.py"))
 repair = importlib.util.module_from_spec(spec); spec.loader.exec_module(repair)
 
 IDS = (500001, 500002, 500003, 500004, 516773)
@@ -47,6 +47,14 @@ try:
     cur.execute("select count(*) from crawl_log where task='repair_published_at'"); assert cur.fetchone()[0] == 0
     rc, out = run(["--apply"]); print("APPLY rc", rc); print(out)
     s, a = snap(); print("AFTER sitemaps:", s); print("AFTER articles:", a)
+    from datetime import datetime, timezone
+    U = lambda *x: datetime(*x, tzinfo=timezone.utc)
+    want_s = [(500001, U(2026, 11, 29, 15, 4), 20261129), (500002, U(2026, 11, 29, 22, 4), 20261130), (500003, None, 20261129),
+              (500004, U(2026, 11, 28, 22, 0), 20261129), (516473 + 300, U(2026, 11, 29, 15, 4), 20261129)]
+    want_a = [(500001, 20261129), (500004, 20261129), (516773, 20261129)]
+    assert s == want_s, f"sitemaps differ from expected: {s}"
+    assert a == want_a, f"articles differ from expected: {a}"
+    print("EXPECTED STATE OK")
     rc, out = run([]); print("RERUN rc", rc, "->", out.strip())
     rc, out = run(["--apply"]); print("RERUN --apply rc", rc, "->", out.strip())
     assert snap() == (s, a), "re-run changed rows"
