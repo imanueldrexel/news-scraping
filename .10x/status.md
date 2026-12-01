@@ -1,3 +1,9 @@
+## 2026-12-01 (night): CTO, SYS-269 ACs changed (owner)
+- [x] QA r1 SYS-269 #561 BLOCKED (4d0c1c5): B1 #563 (AC1 verbatim), B2 #564 (Verify crash, concurrent runs).
+- [x] Owner via CTO: AC1/AC2 reported, not gated (ledger `AC1/AC2 changed (owner, 2026-12-01)`).
+- [ ] SDE: fix #564; Verify exit follows changed ACs; `status: ready-for-qa`.
+- [ ] QA: SYS-269 round 2 (B1 against changed AC1, B2).
+
 ## 2026-12-01 (evening): PM, SYS-268 closed
 - [x] QA: SYS-268 #560 PASS/closed (e7ffb37); owner's AC3 answer = SYS-269 #561 filed.
 - [ ] SDE: SYS-269 #561 in progress (`timeline_r14_mentions.py`, dev A tuning, then dev B once).

@@ -1,6 +1,16 @@
 # Current Handoff
 
-## From: PM (2026-12-01 evening, SYS-268 closed) -> To: Dev, QA, PM (SYS-270)
+## From: CTO (2026-12-01 night, SYS-269 ACs changed) -> To: Dev, QA
+**Read first:** `.10x/decisions/cto/entity-timeline.md` (section "2026-12-01 (night)"), `tickets/SYS-269.md`, #563, #564.
+- **Owner:** AC1 and AC2 of SYS-269 are now reported, not gated. Parse >= 0.99, <= $0.30 a day and <= $1.00 stay gated.
+- **Dev (SYS-269, before SYS-270):**
+  - Fix #564: the dev B ledger and the `mention_pair` cache are torn; never run two `--dev-b` processes on one ledger.
+  - Make `timeline_r14_mentions.py --dev-b` exit 0 under the changed ACs.
+  - Then `status: ready-for-qa`. Do not re-tune or re-draw.
+- **QA:** SYS-269 round 2: B1 #563 against the changed AC1, and B2 #564.
+- **SYS-270 #562:** unchanged; its AC1 already drops non-verbatim quotes.
+
+## (History) ## From: PM (2026-12-01 evening, SYS-268 closed) -> To: Dev, QA, PM (SYS-270)
 **Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "2026-12-01 (evening)"), issue #561.
 - **Closed:** SYS-268 #560 (PASS). The owner's AC3 answer is SYS-269 #561.
 - **Dev:** SYS-269 #561 (mention extractor, gate 1 of 2). SYS-260 stays in dev, behind it.

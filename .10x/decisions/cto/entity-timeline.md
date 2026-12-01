@@ -104,3 +104,15 @@ The independent judge is as lenient as the shared one (3 more pure on dev A, 2 f
 **Residual risk for tonight:** 0 articles were embedded (the day files already existed), so tonight is the first production-scale *encode*; peak memory was not measured. It runs after extraction (74-350 min recently), well inside the task's 8 h limit.
 **Review point:** the first `task='timeline'` row after 21:00 tonight; if it fails, its `error_msg` decides the fix before SYS-260 builds further.
 
+
+## 2026-12-01 (night): SYS-269 AC1/AC2 become reported, not gated (owner aligned, option B)
+
+**Context:** QA round 1 BLOCKED SYS-269 #561 on two findings. B1 #563 (AC1): 621 of 636 quotes verbatim (0.976) on the dev's run and 621 of 634 (0.979) on QA's re-run, against a bar of 0.98, which is 1 to 3 quotes. B2 #564: Verify crashes, because two concurrent `--dev-b` runs tore the cache and ledger files. AC2 sits on its bar: 183/200 (LB 0.877) on one extraction and 187/200 (LB 0.9001) on the other. The owner had already said go on AC4.
+**Decision:** AC1 and AC2 are changed (owner, 2026-12-01) so that the verbatim share and the `real` LB are printed and reported, not gated. Parse >= 0.99, <= $0.30 a day and <= $1.00 total spend stay gated. Quote protection moves to SYS-270 #562, whose AC1 already drops a mention whose quote is not verbatim (100% by construction, ~2.4% of mentions lost). Mention truthfulness is tested end to end by SYS-270's pooled moment purity line and its owner AC5.
+**Why:** SYS-269 is a research gate whose output is the owner's go, which is already given. At n ~ 635 the 95% interval on verbatim is about ±1.2 points, so 0.976-0.979 cannot be told from 0.98, and the misses are a corrected typo, a "..." join or a headline used as the quote, not invented quotes. AC2 flips with the extraction. A re-measure would spend money to confirm a decision already made.
+**Alternatives rejected:**
+- A. Lower AC1 to 0.97 only: AC2 still fails in the committed report, and the bar would be fitted to the result.
+- C. Keep the bars, add the drop and re-measure on a fresh draw: ~$0.12 plus a new draw and ticket, and AC2 stays a coin flip.
+**Trade-offs accepted:** no standalone proof that mentions are truthful at LB >= 0.90. If SYS-270's purity line comes back NOT SUPPORTED, extractor truthfulness is the first suspect; re-measure it then on a fresh draw (not dev A or dev B).
+**Still required for PASS:** dev fixes #564 so that Verify runs, and makes Verify's exit follow the changed ACs (no gate on verbatim or LB). QA's round 2 judges B1 against the changed AC1.
+**Reversibility:** two-way door. Research only, no production code.
