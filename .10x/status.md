@@ -1,3 +1,8 @@
+## 2026-12-02 (later): PM, three scraper tickets filed from the health report
+- [x] PM: SRC-69 #567 (LIPUTAN6), SRC-70 #568 (MERDEKA), SRC-71 #569 (TIRTO) filed, not released (`.10x/decisions/product-manager/scraper-health-2026-12-02.md`).
+- [ ] Owner: release order (dev is on SYS-271); whether to file PIKIRANRAKYAT's new 403.
+- [x] QA: SYS-267 #559 PASS/closed (a8cd483).
+
 ## 2026-12-02: PM, SYS-267 released
 - [x] PM: SYS-267 #559 `status: ready-for-dev`, ledger `tickets/SYS-267.md`, ADR-039 accepted.
 - [ ] SDE: `/implement-issue SYS-267` (P2, web lane; after SYS-269 round 2 if dev is single-threaded).

@@ -64,3 +64,4 @@
 - 2026-12-01 (PM): SYS-260 AC4 FAIL (161/200, LB 0.755); owner chose a hard moment-size cap of 4, measured first by SYS-266 #558 (dev B, bar LB >= 0.80); SYS-260 stays in dev, SYS-261..263 behind it; SYS-265 passed, its build ticket waits ([entity-timeline](entity-timeline.md)).
 - 2026-12-01 (PM): SYS-267 #559 filed (rising list replaces the raw-count 'ramai dibahas' on home + /entitas; ADR-039; P2, unreleased) ([entity-pages](entity-pages.md)).
 - 2026-12-02 (PM): SYS-267 #559 released (`status: ready-for-dev`, owner); ADR-039 accepted; AC3/AC4 now say dev adds `--shipped`/`--lists` ([entity-pages](entity-pages.md)).
+- 2026-12-02: [scraper-health-2026-12-02](scraper-health-2026-12-02.md) -- SRC-69 #567 LIPUTAN6, SRC-70 #568 MERDEKA (P2), SRC-71 #569 TIRTO (P3) filed, not released; PIKIRANRAKYAT 403 unticketed.
