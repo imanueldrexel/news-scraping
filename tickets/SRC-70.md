@@ -1,5 +1,5 @@
 # SRC-70 (#568) -- MERDEKA: sitemap index no longer lists /uang/sitemap.xml (one mixed /sitemap-news.xml plus section archives); 0 branches parsed, BROKEN since 2026-11-11
-Status: in-qa
+Status: ready-for-qa (HELD AC4)
 Round: 1 / 3
 Red commit: 7eaeb18
 Contract frozen: 2026-12-02
@@ -23,6 +23,19 @@ Contract frozen: 2026-12-02
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+
+## QA log
+### QA check 1 (2026-12-02, HEAD 6717a7a, red 7eaeb18) -- HELD (AC4), round not consumed (rule 12)
+- Verify: 3 passed. `tests/unit`: 5030 passed, 6 skipped. No DB code or migration changed, so `tests/integration` not run.
+- Tampering: `git diff 7eaeb18..HEAD -- tests/unit/test_src70_acceptance.py` is empty.
+- AC1: `/sitemap-news.xml` is the one branch; no `sitemap-archive.xml`. Mutant (regex `.*sitemap-\w+.xml$`) -> AC1 red.
+- AC2: rows carry their section (`uang`, `peristiwa`), `gaya` not stored. Mutant (per-URL drop disabled) -> AC2 red; mutant (`gaya` removed from `SOURCE_SOFT_LEAVES["MERDEKA"]`) -> both AC2 tests red.
+- AC3: `check_crawlers.py --website MERDEKA --sample-size 2` -> OK, branch `news` listed 1/0 soft, 194 links, detail 2/2 (2870 ch).
+- Per-URL drop checked on the live section set: sport, foto, gaya, artis dropped; peristiwa, uang, politik, trending, cek-fakta, sehat, teknologi, dunia kept.
+- Out of scope: diff touches the MERDEKA crawler, one `SOURCE_SOFT_LEAVES` entry, the legacy fixture test, EXPERIMENTS.md and the ledger. No archive crawling.
+- NIT: `/oto/` (hobby-automotive, SRC-39 soft) is not in the drop set; 1 of 208 URLs, no AC names it, the probe decides it. Needs a 3-title sample before any entry.
+- AC4 (run: 1) waits on the next scheduled crawl after the fix; ticket stays `status: ready-for-qa`.
+
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-02 r1: one `news` branch = /sitemap-news.xml; MERDEKA.out_of_scope_reason drops soft sections; SOURCE_SOFT_LEAVES[MERDEKA]={gaya,artis} (3-title sample, EXPERIMENTS.md). trending left to the probe. AC4 waits on the next scheduled crawl.

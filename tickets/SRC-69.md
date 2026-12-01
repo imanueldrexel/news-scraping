@@ -1,5 +1,5 @@
 # SRC-69 (#567) -- LIPUTAN6: sitemap index now lists <section>/sitemap-news.xml; the branch pattern matches only the old sitemap.xml, so 0 branches parsed and the source is BROKEN since 2026-11-03
-Status: in-qa
+Status: ready-for-qa (HELD AC4)
 Round: 1 / 3
 Red commit: 9a68769
 Contract frozen: 2026-12-02
@@ -23,6 +23,18 @@ Contract frozen: 2026-12-02
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+
+## QA log
+### QA check 1 (2026-12-02, HEAD 6717a7a, red 9a68769) -- HELD (AC4), round not consumed (rule 12)
+- Verify: 2 passed. `tests/unit`: 5030 passed, 6 skipped. No DB code or migration changed, so `tests/integration` not run.
+- Tampering: `git diff 9a68769..HEAD -- tests/unit/test_src69_acceptance.py` is empty.
+- AC1: requires only `bisnis/sitemap-news.xml` out of a mixed index. Ran it: returns exactly `{{"bisnis": ".../bisnis/sitemap-news.xml"}}`. Mutant (old `sitemap.xml$` pattern) -> AC1 red; mutant (any `sitemap-\w+.xml`) -> AC1 and AC2 red.
+- AC2: archive-only index returns `{{}}` (mutant above turns it red).
+- AC3: `check_crawlers.py --website LIPUTAN6 --sample-size 2` -> OK, bisnis listed 1/0 soft, 173 links, detail 2/2 (3896 ch).
+- Out of scope: diff touches only the branch regex, the legacy fixture test (old 404 URL shape, not a red test) and the ledger.
+- NIT: dev log does not mention `test_liputan6_crawler.py` fixture move in the ledger (it does in the issue comment).
+- AC4 (run: 1) waits on the next scheduled crawl after the fix; ticket stays `status: ready-for-qa`.
+
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-02 r1: branch pattern now `<section>/sitemap-news.xml`; legacy test_liputan6_crawler fixture moved to the live shape. AC2 passed pre-fix (guards over-matching archive). AC4 waits on the next scheduled crawl.
