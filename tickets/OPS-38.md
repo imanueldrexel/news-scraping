@@ -1,6 +1,6 @@
 # OPS-38 (#212) -- The daily newsletter is never produced: task=newsletter has no scheduled job (digests/ has 2 files, both hand-run), and one digest needs up to 96 Gemini calls against a 20/day quota
-Status: in-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: n/a (AC1 is live: no unit/integration AC, so no red tests)
 Contract frozen: 2026-12-01
 
@@ -18,6 +18,11 @@ Contract frozen: 2026-12-01
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | - | `SEND_FAILURES` in check_newsletter_days.py lacks `Failed to send Telegram message/document` (notify_telegram.py:248,292), so a failed reader message/PDF would not fail the check; the 3 logs show `Reader message sent` and `PDF sent`. Not filed. | noted |
+| N2 | 1 | NIT | - | OPERATIONS.md still says "Done-when evidence still to come". Not filed. | noted |
+
+## QA log
+- 2026-12-01 round 1: PASS. Verify exit 0 (days 11-28..30: digest rows, completed crawl_log #8475/#8617/#8761, SUMMARY lines + `Reader message sent` + `PDF sent`, 89/90, 90/90, 96/96 summarized, stopped=None, deepseek has no cap). Mutants: wrong task name -> job FAIL; empty LOG_DIR -> no summary log found; `--days 30` -> FAILs on 11-01/02/06/07/08/10/14/21 (real past gaps). tests/unit 5010 passed, 6 skipped. c434d2b adds one read-only script, no DB code or migration, so integration not run. No red commit (live AC).
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-01: contract derived (AC1 live, run: 3); added scripts/check_newsletter_days.py (read-only) as Verify; PASS on 11-27..11-29. Code itself shipped 2026-10-04, job registered 12:00. Unit 5010 passed, 6 skipped.
