@@ -9,10 +9,11 @@ A mention is a span of an article about one occurrence: `quote` (copied from the
 only one that fits $0.30 a day for 2,000 articles, see EXPERIMENTS 2026-12-01). `--dev-b` reads 200 dev B central
 articles (seed 20261205) and checks, exiting 0 only when all hold:
 
-- AC1: >= 99% of replies parse, >= 98% of mentions carry a `quote` found verbatim in the article text (whitespace
-  collapsed), the cost of 2,000 articles a day <= $0.30, total spend over every run <= $1.00.
-- AC2: 200 sampled mentions graded by the new `mention` panel task (strict AND of the two judges): one-sided Wilson
-  95% lower bound of the `real` share >= 0.90.
+- AC1: >= 99% of replies parse, the cost of 2,000 articles a day <= $0.30, total spend over every run <= $1.00. The
+  share of mentions whose `quote` is found verbatim in the article text (whitespace collapsed) is printed, not gated
+  (owner, 2026-12-01: SYS-270 drops a mention whose quote is not in the text).
+- AC2: 200 sampled mentions graded by the new `mention` panel task (strict AND of the two judges): the `real` count and
+  its one-sided Wilson 95% lower bound are printed, not gated (owner, 2026-12-01); the panel must be calibrated.
 - AC3: up to 200 pairs of mentions of one article graded by the `mention_pair` panel task: one-sided Wilson 95% upper
   bound of the `same` share <= 0.10.
 
@@ -24,7 +25,8 @@ mention; `different` = headline-mentions of one entity's articles >= 21 days apa
 entities (other_entity). An uncalibrated task fails the run.
 
 Read-only on prod tables; usage `eval:` only; every call's dollars are kept in r14_spend.jsonl so the $1.00 holds
-across reruns, and replies are cached so a rerun resumes. Writes reports/timeline_eval/r14_mentions_dev_{a,b}.json.
+across reruns, and replies are cached so a rerun resumes. A second process on one draw is refused (exit 2), and a
+torn jsonl line is skipped with a warning (SYS-269 B2). Writes reports/timeline_eval/r14_mentions_dev_{a,b}.json.
 """
 import argparse
 import hashlib
@@ -47,8 +49,8 @@ import timeline_eval as te  # noqa: E402
 SEED = 20261205
 N_ARTICLES = 200
 N_MENTIONS, N_PAIRS, MIN_PAIRS = 200, 200, 100
-MIN_PARSE, MIN_VERBATIM, MAX_DAILY_USD, DAILY_ARTICLES = 0.99, 0.98, 0.30, 2000
-MIN_REAL_LB, MAX_SAME_UB = 0.90, 0.10
+MIN_PARSE, MAX_DAILY_USD, DAILY_ARTICLES = 0.99, 0.30, 2000
+MAX_SAME_UB = 0.10
 MAX_USD = 1.00
 TEXT_CHARS = 4000               # what the extractor and the judges read of an article
 MAX_MENTIONS, QUOTE_WORDS = 6, 12
@@ -138,6 +140,11 @@ def verbatim(quote: str, body: str) -> bool:
     return fold(quote) in fold(body)
 
 
+def ac1_gate(stats: dict, spend: float) -> bool:
+    """AC1 as changed by the owner: parse rate, daily cost and total spend gate; the verbatim share does not."""
+    return stats["parse_rate"] >= MIN_PARSE and stats["usd_per_day"] <= MAX_DAILY_USD and spend <= MAX_USD
+
+
 def percentile(values: Sequence[float], q: float) -> float:
     return float(np.percentile(values, q)) if len(values) else 0.0
 
@@ -151,8 +158,8 @@ class Ledger:
         self.path, self.lock = path, threading.Lock()
         self.rows: List[dict] = []
         if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                self.rows = [json.loads(line) for line in f if line.strip()]
+            self.rows, torn = te.read_jsonl(path)
+            te.warn_torn(path, torn)
 
     def add(self, kind: str, usd: float) -> None:
         with self.lock:
@@ -171,11 +178,10 @@ class ReplyCache:
     def __init__(self, path: str):
         self.path, self.lock, self.rows = path, threading.Lock(), {}
         if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                for line in f:
-                    if line.strip():
-                        row = json.loads(line)
-                        self.rows[(row["prompt"], row["sid"])] = row
+            rows, torn = te.read_jsonl(path)
+            te.warn_torn(path, torn)
+            for row in rows:
+                self.rows[(row["prompt"], row["sid"])] = row
 
     def get(self, sid: int) -> Optional[dict]:
         return self.rows.get((PROMPT_ID, sid))
@@ -441,6 +447,11 @@ def main() -> int:
     args = parser.parse_args()
     if args.dev_a == args.dev_b:
         raise SystemExit("pass exactly one of --dev-a, --dev-b")
+    with te.exclusive_run(f"r14_{'dev_b' if args.dev_b else 'dev_a'}"):
+        return run(args)
+
+
+def run(args) -> int:
     bar = args.dev_b
     draw = "dev_b" if bar else "dev_a"
 
@@ -486,8 +497,8 @@ def main() -> int:
     stats = extraction_stats(rows_by_id, result["by_sid"])
     incomplete: List[str] = list(result["failures"])
     print(f"AC1: {stats['parsed']}/{stats['articles']} replies parse ({stats['parse_rate']:.3f}, bar >= {MIN_PARSE}); "
-          f"{stats['verbatim']}/{stats['mentions']} quotes verbatim ({stats['verbatim_rate']:.3f}, bar >= "
-          f"{MIN_VERBATIM}); mentions per article p50 {stats['mentions_p50']:.1f}, p95 {stats['mentions_p95']:.1f}",
+          f"{stats['verbatim']}/{stats['mentions']} quotes verbatim ({stats['verbatim_rate']:.3f}, reported, not "
+          f"gated); mentions per article p50 {stats['mentions_p50']:.1f}, p95 {stats['mentions_p95']:.1f}",
           flush=True)
     print(f"     cost ${stats['usd_per_article']:.6f} per article ({stats['tokens_in_mean']:.0f} in, "
           f"{stats['tokens_out_mean']:.0f} out tokens) = ${stats['usd_per_day']:.4f} for {DAILY_ARTICLES} articles a day "
@@ -523,7 +534,7 @@ def main() -> int:
     report = {"draw": draw, "seed": SEED, "prompt": PROMPT_ID, "extractor": provider.name,
               "extraction": {k: v for k, v in stats.items()}, "mention_samples": [], "pair_samples": []}
 
-    ok_ac2 = ok_ac3 = False
+    ok_ac3 = False
     for task, items, extra_items, anchors in ((jp.MENTION, m_items, cal_items, cal_anchors),
                                               (jp.MENTION_PAIR, p_items, cal_pair_items, cal_pair_anchors)):
         panel, verdicts, why = grade(db, task, {**items, **extra_items}, ledger, MAX_USD)
@@ -539,8 +550,7 @@ def main() -> int:
         if task is jp.MENTION:
             k = sum(v.label == "real" for v in got)
             lb = 1 - jp.wilson_upper(n - k, n)
-            ok_ac2 = calibrated and lb >= MIN_REAL_LB
-            print(f"AC2: {k}/{n} real ({k / n:.3f}), one-sided 95% Wilson lower bound {lb:.3f}, bar >= {MIN_REAL_LB}"
+            print(f"AC2: {k}/{n} real ({k / n:.3f}), one-sided 95% Wilson lower bound {lb:.3f} (reported, not gated)"
                   f"{'' if calibrated or not bar else ' (UNCALIBRATED)'}", flush=True)
             report["calibration_mention"] = jp.calibration_text(task, cal)
             report["ac2"] = {"real": k, "n": n, "lower": lb, "labels": {l: sum(v.label == l for v in got)
@@ -562,9 +572,8 @@ def main() -> int:
                                        **items[key]} for key in items]
 
     spend = ledger.total()
-    ac1 = (stats["parse_rate"] >= MIN_PARSE and stats["verbatim_rate"] >= MIN_VERBATIM
-           and stats["usd_per_day"] <= MAX_DAILY_USD and spend <= MAX_USD)
-    passed = bar and ac1 and ok_ac2 and ok_ac3 and not incomplete
+    ac1 = ac1_gate(stats, spend)
+    passed = bar and ac1 and ok_ac3 and not incomplete
     report.update({"spend_usd": round(spend, 6), "incomplete": incomplete, "ac1": ac1, "passed": passed})
     path = te.write_report(f"r14_mentions_{draw}.json", report)
     print(f"spend ${spend:.4f} over every run (<= ${MAX_USD:.2f}); usage eval: only; wrote {path}", flush=True)

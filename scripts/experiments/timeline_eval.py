@@ -6,12 +6,14 @@ The window is the last WINDOW_DAYS days by `posted_at`. `published_at` exists on
 backfill), so an older row is placed at the WIB midnight of its posted_at date, as OPS-57's anchors do; a 48 h pair
 window on such rows is a 2-3 calendar-day window. Read-only on the database except the panel's `eval:` usage rows.
 """
+import contextlib
 import importlib.util
 import json
 import os
 import random
 import re
 import sys
+import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, NamedTuple, Sequence, Tuple
@@ -214,6 +216,54 @@ def l1_vectors() -> Dict[int, np.ndarray]:
     return out
 
 
+def read_jsonl(path: str) -> Tuple[List[dict], List[int]]:
+    """(rows, numbers of the lines that are not whole JSON). Two processes appending to one file tear a line
+    (SYS-269 B2); the caller names the skipped lines, never drops them silently."""
+    rows, torn = [], []
+    with open(path, encoding="utf-8") as f:
+        for number, line in enumerate(f, 1):
+            if line.strip():
+                try:
+                    rows.append(json.loads(line))
+                except ValueError:
+                    torn.append(number)
+    return rows, torn
+
+
+def warn_torn(path: str, torn: Sequence[int]) -> None:
+    if torn:
+        print(f"WARNING {path}: skipped {len(torn)} torn lines {list(torn)[:10]}", file=sys.stderr, flush=True)
+
+
+@contextlib.contextmanager
+def exclusive_run(name: str, directory: str = ""):
+    """Exit 2 while another process holds `name`: two --dev-b runs appended to one ledger and cache (SYS-269 B2)."""
+    handle = open(os.path.join(directory or tempfile.gettempdir(), f"newsagg_{name}.lock"), "a+")
+    try:
+        handle.seek(0)
+        if sys.platform == "win32":
+            import msvcrt
+            lock = lambda: msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)  # noqa: E731
+            unlock = lambda: msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)  # noqa: E731
+        else:
+            import fcntl
+            lock = lambda: fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)  # noqa: E731
+            unlock = lambda: fcntl.flock(handle, fcntl.LOCK_UN)  # noqa: E731
+        try:
+            lock()
+        except OSError:
+            print(f"{name} is already running in another process; two runs would tear its ledger and caches",
+                  file=sys.stderr, flush=True)
+            raise SystemExit(2)
+        try:
+            yield
+        finally:
+            handle.seek(0)
+            unlock()
+    finally:
+        handle.close()
+
+
 def panel_script():
     """scripts/judge_panel.py as a module: its judges (DeepSeek + GLM through SumoPod) and judge_all."""
     spec = importlib.util.spec_from_file_location("judge_panel_script", os.path.join(ROOT, "scripts", "judge_panel.py"))
@@ -233,10 +283,10 @@ def panel(task, db_client):
     cache_path = os.path.join(ROOT, "reports", "judge_panel", f"{task.name}_cache.jsonl")
     cache = {}
     if os.path.exists(cache_path):
-        with open(cache_path, encoding="utf-8") as f:
-            for line in f:
-                row = json.loads(line)
-                cache[(row["judge"], row["key"])] = row["reply"]
+        rows, torn = read_jsonl(cache_path)
+        warn_torn(cache_path, torn)
+        for row in rows:
+            cache[(row["judge"], row["key"])] = row["reply"]
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     cache_lock = threading.Lock()
