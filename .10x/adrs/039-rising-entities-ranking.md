@@ -1,6 +1,6 @@
 # ADR-039: /entitas "ramai dibahas" ranks by burst against the prior 28 days, floor 20, one name per story
 
-**Status:** proposed (dev, 2026-12-01; the build ticket is filed after SYS-265 passes QA) · **Deciders:** owner · **Ticket:** SYS-265 (#557)
+**Status:** accepted (SYS-265 QA PASS 2026-12-01; build ticket SYS-267 #559 released 2026-12-02) · **Deciders:** owner · **Ticket:** SYS-265 (#557)
 
 ## Context
 - `entity_pages.trending` ranks by 7-day distinct-article count, so standing names (Prabowo 2,992, Polri, MPR, DPR) fill the list. The owner wants it replaced by a *rising* list, not a second strip.

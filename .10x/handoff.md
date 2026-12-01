@@ -1,3 +1,11 @@
+# Handoff
+
+## From: PM (2026-12-02, SYS-267 released) -> To: Dev
+**Read first:** `.10x/decisions/product-manager/entity-pages.md` (section "2026-12-02 (PM)"), `.10x/adrs/039-rising-entities-ranking.md`, issue #559, `tickets/SYS-267.md`, EXPERIMENTS 2026-12-01 (SYS-265).
+- **Dev:** `/implement-issue SYS-267`. Build `entity_pages.rising` / `rising_score` / `EntityStore.rising_entities` exactly per ADR-039 (JIT off, `idx_mentions_entity_posted`, no new migration); replace the "Ramai dibahas" strings on the home deck and `/entitas`. Add `--shipped` to `probe_rising_entities.py` and `--lists` to `time_entity_pages.py` (AC3/AC4 need them).
+- **Not in scope:** score/floor/window changes, a second strip, per-topic lists, the timeline lane.
+- **Priority:** P2; does not displace SYS-269 round 2 or the SYS-266/SYS-260 chain.
+
 # Current Handoff
 
 ## From: CTO (2026-12-01 night, SYS-269 ACs changed) -> To: Dev, QA

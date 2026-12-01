@@ -156,3 +156,10 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
 **Heading:** "Naik daun pekan ini" is a default in one `web_copy` constant; the owner may reword it.
 **Out of scope:** score/floor/window changes, second strip, per-topic lists, growth labels, extraction/merging/rail/layout.
 **Risk:** the shared-article dedupe can chain unrelated names (QA N2 on SYS-265: it hides names, never adds one); a thin week returns an empty list and the section hides.
+
+## 2026-12-02 (PM): SYS-267 (#559) released, `status: ready-for-dev`
+**Owner:** released it ("release the SYS-267"). Problem, evidence and scope unchanged from the 2026-12-01 section; ADR-039 set to accepted (SYS-265 QA PASS).
+**Readiness check:** `rising`, `rising_score`, `EntityStore.rising_entities` and `--shipped`/`--lists` did not exist; AC3 and AC4 named the two flags without saying dev adds them. Added one sentence to each AC on #559 (no criterion changed). Reusable pieces: `probe_rising_entities.py` (`rising_sql`, `burst`, `cluster`), `entity_pages._eligible`, `comentions._contained`.
+**Priority:** P2, independent web lane; behind SYS-269 round 2 and SYS-266/SYS-260 only if dev is single-threaded. Queue at 4 ready-for-qa (< 6), so dev may start.
+**Success:** AC3 (<= 2 names shared with raw top 10 on 4 snapshots; <= 2 per cluster; p95 < 500 ms) and AC4 (page p95 < 1000 ms, no FAISS).
+**Risk:** a thin week returns `[]` and the section hides (accepted); chained dedupe hides names, never adds one.

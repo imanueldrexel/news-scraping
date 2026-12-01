@@ -1,3 +1,7 @@
+## 2026-12-02: PM, SYS-267 released
+- [x] PM: SYS-267 #559 `status: ready-for-dev`, ledger `tickets/SYS-267.md`, ADR-039 accepted.
+- [ ] SDE: `/implement-issue SYS-267` (P2, web lane; after SYS-269 round 2 if dev is single-threaded).
+
 ## 2026-12-01 (night): CTO, SYS-269 ACs changed (owner)
 - [x] QA r1 SYS-269 #561 BLOCKED (4d0c1c5): B1 #563 (AC1 verbatim), B2 #564 (Verify crash, concurrent runs).
 - [x] Owner via CTO: AC1/AC2 reported, not gated (ledger `AC1/AC2 changed (owner, 2026-12-01)`).
