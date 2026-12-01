@@ -235,6 +235,10 @@ SOURCE_SOFT_LEAVES = {
     # --all-kept); these 11 were soft on all 3 titles. Kept as mixed or hard:
     # money, properti, global, edu, tren, cekfakta, lampung, riau,
     # sumatera-utara, sumatera-barat, sulawesi-selatan.
+    # SRC-70 (#568): MERDEKA's one mixed /sitemap-news.xml, sampled 2026-12-02
+    # (3 titles each): gaya = recipes and WhatsApp-etiquette tips, artis = Korean
+    # drama, music and film promos. `trending` (home tips) stays the probe's.
+    "MERDEKA": frozenset({"gaya", "artis"}),
     "KOMPAS": frozenset({
         # sport named by the sport: "Hasil Bulu Tangkis Asian Games 2026"
         "badminton", "motogp",
