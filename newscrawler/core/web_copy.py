@@ -35,7 +35,7 @@ EXAMPLES = (
     "Bagaimana kinerja IHSG pekan ini?",
     "Apa kata OJK soal kredit perbankan?",
 )
-TRENDING_HEADING = "Ramai dibahas pekan ini"
+RISING_HEADING = "Naik daun pekan ini"     # SYS-267: home deck and the /entitas default list
 TRENDING_BROWSE = "Jelajahi semua entitas →"
 TRENDING_EMPTY = "Belum ada data tokoh atau lembaga untuk ditampilkan."
 QUESTION_TOO_LONG = "Pertanyaan terlalu panjang; maksimal {n} karakter."
@@ -117,7 +117,6 @@ ENTITY_SECTOR = "Sektor"
 ENTITY_SECTOR_NONE = "Belum tercatat"
 ENTITY_NOT_FOUND = "Halaman ini tidak ditemukan."
 ENTITY_BACK = "Cari tokoh atau lembaga lain"
-ENTITY_POPULAR_HEADING = "Tokoh dan lembaga yang ramai dibahas"
 ENTITY_ASK_ABOUT = "Tanyakan tentang {name}"
 ENTITY_ASK_QUESTION = "Apa perkembangan terbaru tentang {name}?"
 # IDX-IC sector letters as listed_companies stores them (newscrawler/core/reference/idx_listed_sectors.csv).

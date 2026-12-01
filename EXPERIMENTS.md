@@ -209,6 +209,16 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-02 — SYS-267 (#559): the shipped `entity_pages.rising` holds the SYS-265 bars on prod (0-1 shared with raw, max cluster 2, p95 450 ms; lists p95 529 ms, no FAISS)
+- **Question / hypothesis:** does the code behind the page (store read + story merge in Python), not the research SQL, still meet the SYS-265 bars?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_rising_entities.py --snapshots 4 --check --shipped` and `venv\Scripts\python.exe scripts/experiments/time_entity_pages.py --top 10 --lists` (both read-only through PGOPTIONS, prod, 2026-12-02).
+- **Result:**
+  - Shared with the raw top 10 on today, -7, -14, -21 days: 0, 0, 1, 0. Max shown cluster 2, 2, 1, 1. 6, 5, 7, 8 merged clusters. CHECK passed.
+  - `rising` (candidates + the merge's article-set read, fresh session and never-repeated as_of, 20 runs): p50 404 ms, **p95 450 ms** (bar 500), max 505 ms. This is 70 ms above the research SQL alone (381 ms): the second read is the cost of the merge.
+  - Home deck (cold `SiteStatsCache`, portal counts included) 493-529 ms, `/entitas` default list 320-345 ms; p95 529 ms (bar 1,000), FAISS not loaded.
+- **Conclusion / do not repeat:** nothing to re-tune; the headroom to the 500 ms bar is 50 ms, so a larger base window or a second per-entity read belongs on a new research ticket.
+- **Links:** SYS-267 #559, ADR-039, `scripts/experiments/probe_rising_entities.py --shipped`, `scripts/experiments/time_entity_pages.py --lists`.
+
 ### 2026-12-01 — SYS-269 (#561) round 2: the dev B bar re-read from the reloaded caches under the changed ACs (parse 1.000, $0.185/day, spend $0.29, PASS); two concurrent --dev-b runs had torn the ledger and panel cache
 - **Question / hypothesis:** QA round 1 (B2 #564) found Verify crashing on torn jsonl lines; does the bar run to a verdict once torn lines are skipped and a second run is refused, and what does it read under AC1/AC2 as the owner changed them (verbatim share and the `mention` LB reported, not gated)?
 - **Method:** `venv\Scripts\python.exe scripts/ticket.py verify SYS-269` after `timeline_eval.read_jsonl` (skips and names torn lines), `exclusive_run` (a second process on one draw exits 2) and `ac1_gate`. The two live files were backed up, then only their unparseable lines dropped (`r14_spend_dev_b.jsonl` lines 1464 and 1740, `mention_pair_cache.jsonl` line 2100). Run `reports/timeline_eval/r14_verify_r2.txt`.

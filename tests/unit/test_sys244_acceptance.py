@@ -15,6 +15,7 @@ from newscrawler.core import comentions
 from newscrawler.core import web_copy as copy
 from newscrawler.web import answer as answer_text
 from newscrawler.web import entity_pages
+from newscrawler.web.entity_pages import RisingRow
 from newscrawler.web.query_processor import OK, AnswerResult
 from newscrawler.web.session_manager import SessionManager
 from newscrawler.web.turn_store import TurnStore
@@ -25,19 +26,18 @@ TODAY = date.today()
 
 
 class RichFakeStore(FakeStore):
-    """Extends SYS-133's FakeStore with trending and per-article entity reads."""
+    """Extends SYS-133's FakeStore with the rising list (SYS-267) and per-article entity reads."""
 
-    def __init__(self, world: World, recent_rows=None, top_rows=None, by_article=None):
+    def __init__(self, world: World, recent_rows=None, by_article=None):
         super().__init__(world)
-        self._recent_rows = list(recent_rows or [])
-        self._top_rows = list(top_rows or [])
+        self._recent_rows = list(recent_rows or [])     # RisingRow candidates, best first
         self._by_article = dict(by_article or {})
 
-    def recent_top_entities(self, since: date, limit: int):
-        return list(self._recent_rows)[:limit]
+    def rising_entities(self, as_of: date):
+        return list(self._recent_rows)
 
-    def top_entities(self, limit: int):
-        return list(self._top_rows)[:limit]
+    def recent_article_ids(self, entity_ids, as_of: date):
+        return {i: set() for i in entity_ids}
 
     def entities_for_articles(self, sitemap_ids):
         return {sid: list(self._by_article.get(sid, [])) for sid in sitemap_ids}
@@ -68,11 +68,11 @@ def env(monkeypatch):
     w.article(101, "BI Tahan Suku Bunga Acuan", TODAY - timedelta(days=1), "Bank Indonesia memutuskan menahan bunga.")
     w.mention(10, 101)
 
-    trending_rows = [
-        EntityRow(10, "Bank Indonesia", "ORGANIZATION", 420, None),
-        EntityRow(11, "Sri Mulyani Indrawati", "PERSON", 310, None),
+    rising_rows = [
+        RisingRow(10, "Bank Indonesia", "ORGANIZATION", None, 420, 5),
+        RisingRow(11, "Sri Mulyani Indrawati", "PERSON", None, 310, 5),
     ]
-    store = RichFakeStore(w, recent_rows=trending_rows, top_rows=trending_rows)
+    store = RichFakeStore(w, recent_rows=rising_rows)
 
     hits = [
         {
@@ -100,7 +100,7 @@ def env(monkeypatch):
         portals=29,
         updated_wib=datetime(2026, 10, 7, 20, 16),
         portal_options=(("CNBC", "CNBC Indonesia"), ("KONTAN", "Kontan")),
-        trending_entities=tuple(trending_rows),
+        rising_entities=tuple(EntityRow(r.entity_id, r.name, r.entity_type, r.r7, r.ticker) for r in rising_rows),
     )
 
     monkeypatch.setattr(app_mod, "_get_processor", lambda: fake_proc)
@@ -148,16 +148,16 @@ def test_ac1_shared_header_theme_toggle_and_wcag_tokens(env):
 # ── AC2 ──────────────────────────────────────────────────────────────────────
 
 
-def test_ac2_trending_entities_strip_directory_and_htmx_live_search(env):
+def test_ac2_rising_entities_strip_directory_and_htmx_live_search(env):
     client, _, _, _ = env
 
-    # Main page `/` shows trending entity chips + browse link to /entitas
+    # Main page `/` shows rising entity chips + browse link to /entitas
     home_html = client.get("/").text
     assert 'href="/entitas/10"' in home_html and "Bank Indonesia" in home_html
     assert 'href="/entitas/11"' in home_html and "Sri Mulyani Indrawati" in home_html
     assert 'href="/entitas"' in home_html
 
-    # `/entitas` with empty q shows the popular entities directory
+    # `/entitas` with empty q shows the rising entities list
     dir_html = client.get("/entitas").text
     assert 'href="/entitas/10"' in dir_html and 'href="/entitas/11"' in dir_html
 
@@ -243,8 +243,8 @@ def test_ac4_unified_command_box_skeleton_copy_button_and_template_invariants(en
 # ── AC5 ──────────────────────────────────────────────────────────────────────
 
 
-def test_ac5_trending_and_article_entity_filtering_and_no_faiss_on_entitas(monkeypatch):
-    assert hasattr(entity_pages, "trending"), "entity_pages.trending must exist"
+def test_ac5_rising_and_article_entity_filtering_and_no_faiss_on_entitas(monkeypatch):
+    assert hasattr(entity_pages, "rising"), "entity_pages.rising must exist"
     assert hasattr(entity_pages, "article_entities"), "entity_pages.article_entities must exist"
 
     credited_id = next(iter(comentions.load_credited_source_ids()), 9999)
@@ -252,16 +252,11 @@ def test_ac5_trending_and_article_entity_filtering_and_no_faiss_on_entitas(monke
 
     w = World()
     mixed_recent = [
-        EntityRow(credited_id, "Antara", "ORGANIZATION", 900, None),
-        EntityRow(201, "Jakarta", "LOCATION", 800, None),
-        EntityRow(202, "MF", "PERSON", 700, None),
-        EntityRow(203, "Bank Indonesia", "ORGANIZATION", 500, None),
-        EntityRow(204, "Sri Mulyani", "PERSON", 400, None),
-    ]
-    fallback_top = [
-        EntityRow(credited_id, "Antara", "ORGANIZATION", 9000, None),
-        EntityRow(205, "OJK", "ORGANIZATION", 600, None),
-        EntityRow(206, "S.", "PERSON", 550, None),
+        RisingRow(credited_id, "Antara", "ORGANIZATION", None, 900, 0),
+        RisingRow(201, "Jakarta", "LOCATION", None, 800, 0),
+        RisingRow(202, "MF", "PERSON", None, 700, 0),
+        RisingRow(203, "Bank Indonesia", "ORGANIZATION", None, 500, 10),
+        RisingRow(204, "Sri Mulyani", "PERSON", None, 400, 10),
     ]
     by_article = {
         500: [
@@ -276,15 +271,10 @@ def test_ac5_trending_and_article_entity_filtering_and_no_faiss_on_entitas(monke
         ]
     }
 
-    # Recent trending excludes credited sources, locations, and initials-only persons
-    store_recent = RichFakeStore(w, recent_rows=mixed_recent, top_rows=fallback_top, by_article=by_article)
-    got_recent = entity_pages.trending(store_recent, TODAY, limit=10)
+    # The rising list excludes credited sources, locations, and initials-only persons
+    store_recent = RichFakeStore(w, recent_rows=mixed_recent, by_article=by_article)
+    got_recent = entity_pages.rising(store_recent, TODAY, limit=10)
     assert [r.entity_id for r in got_recent] == [203, 204]
-
-    # Empty recent mentions falls back to top_entities (still filtered)
-    store_empty_recent = RichFakeStore(w, recent_rows=[], top_rows=fallback_top, by_article=by_article)
-    got_fallback = entity_pages.trending(store_empty_recent, TODAY, limit=10)
-    assert [r.entity_id for r in got_fallback] == [205]
 
     # Per-article entity mapping filters and caps at limit_per_article
     got_by_article = entity_pages.article_entities(store_recent, [500], limit_per_article=4)

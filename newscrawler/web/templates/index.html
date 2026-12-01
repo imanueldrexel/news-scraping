@@ -93,14 +93,14 @@
       {% endfor %}
     </ul>
 
-    {% if trending %}
-    <section class="trending-deck" aria-labelledby="trending-heading">
+    {% if rising %}
+    <section class="trending-deck" aria-labelledby="rising-heading">
       <div class="deck-header">
-        <h2 id="trending-heading">{{ copy.TRENDING_HEADING }}</h2>
+        <h2 id="rising-heading">{{ copy.RISING_HEADING }}</h2>
         <a class="deck-link" href="/entitas">{{ copy.TRENDING_BROWSE }}</a>
       </div>
       <ul class="entity-pills">
-        {% for ent in trending %}
+        {% for ent in rising %}
         <li>
           <a class="entity-pill" href="/entitas/{{ ent.entity_id }}">
             <span class="entity-pill-name">{{ ent.name }}</span>

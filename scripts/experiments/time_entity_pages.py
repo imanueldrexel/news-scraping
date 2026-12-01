@@ -6,6 +6,9 @@ prints every time, the p95 and whether the app loaded FAISS, and exits 0 only wh
 was not loaded.
 
     venv\\Scripts\\python.exe scripts/experiments/time_entity_pages.py --top 10
+
+--lists (SYS-267 AC4): instead of the entity pages, time the two places the rising list is built -- the home deck
+(a fresh SiteStatsCache load, which includes `entity_pages.rising`) and the /entitas default list -- the same way.
 """
 import argparse
 import math
@@ -32,15 +35,47 @@ def p95(values):
     return ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)]
 
 
+def time_lists(client, store, args) -> int:
+    from newscrawler.web.site_stats import SiteStatsCache
+    start = time.perf_counter()
+    client.get("/entitas", params={"q": "zzzz"})
+    print(f"warm-up (DB pool, search template): {(time.perf_counter() - start) * 1000:.1f} ms")
+    times = []
+    for k in range(args.repeats):
+        start = time.perf_counter()
+        deck = SiteStatsCache(store.client).get().rising_entities       # what / renders, cache cold
+        ms = (time.perf_counter() - start) * 1000
+        times.append(ms)
+        print(f"home deck run {k + 1}: {ms:7.1f} ms, {len(deck)} names")
+        start = time.perf_counter()
+        response = client.get("/entitas")
+        ms = (time.perf_counter() - start) * 1000
+        if response.status_code != 200:
+            print(f"FAIL /entitas: HTTP {response.status_code}")
+            return 1
+        times.append(ms)
+        print(f"/entitas list run {k + 1}: {ms:7.1f} ms")
+    faiss_loaded = app_mod._faiss_ds is not None or app_mod._processor is not None
+    result = p95(times)
+    print(f"lists: {len(times)}, p95 {result:.1f} ms (budget {args.budget_ms:.0f}), max {max(times):.1f} ms; "
+          f"FAISS loaded: {faiss_loaded}")
+    ok = result < args.budget_ms and not faiss_loaded and bool(deck)
+    print("PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--top", type=int, default=10)
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--lists", action="store_true", help="time the home deck and the /entitas default list")
     parser.add_argument("--budget-ms", type=float, default=1000)
     args = parser.parse_args()
 
     client = TestClient(app_mod.app)
     store = app_mod._get_entity_store()
+    if args.lists:
+        return time_lists(client, store, args)
     with store.client.get_session() as session:
         top = session.execute(text(
             "SELECT entity_id, name, entity_type FROM entities WHERE entity_type IN ('PERSON', 'ORGANIZATION') "

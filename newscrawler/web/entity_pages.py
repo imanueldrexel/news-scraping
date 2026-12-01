@@ -3,6 +3,7 @@
 `EntityStore` reads Postgres only, never FAISS. `search` and `page` turn its rows into what the templates show:
 the mentions of the last WEEKS weeks, the latest HEADLINES articles that name the entity in the title or the first
 two paragraphs (the L1 chunk), the rail, and for a listed company its KSEI holders, owner group and sector."""
+import math
 import re
 from datetime import date, timedelta
 from typing import Dict, List, NamedTuple, Optional, Sequence
@@ -24,8 +25,13 @@ from newscrawler.web.query_processor import safe_link
 PAGE_TYPES = ("PERSON", "ORGANIZATION")     # a location has no page (ADR-034 §1)
 RAIL_MODES = ("comention", "same_story")
 SEARCH_LIMIT = 50
-TRENDING_DAYS = 7
-TRENDING_LIMIT = 10
+RISING_LIMIT = 10
+RISING_RECENT_DAYS = 7      # ADR-039 / SYS-265: burst of the last week against the 28 days before it
+RISING_BASE_DAYS = 28
+RISING_FLOOR = 20           # articles this week an entity needs to be a candidate
+RISING_CANDIDATES = 80      # rows the store returns, best score first, before eligibility and the one-name-per-story merge
+RISING_POOL = 40            # eligible candidates the merge looks at
+RISING_SHARE = 0.7          # this share of the smaller one's last-7-day articles makes two names one story
 CARD_ENTITY_LIMIT = 4
 WEEKS = 26
 HEADLINES = 20
@@ -52,6 +58,15 @@ class EntityRow(NamedTuple):
     entity_type: str
     mention_count: int
     ticker: Optional[str]
+
+
+class RisingRow(NamedTuple):
+    entity_id: int
+    name: str
+    entity_type: str
+    ticker: Optional[str]
+    r7: int                 # articles naming it in the last RISING_RECENT_DAYS days
+    base: int               # ... in the RISING_BASE_DAYS days before that
 
 
 class PairRow(NamedTuple):
@@ -92,22 +107,36 @@ def _eligible(row: EntityRow, credited) -> bool:
             and not (row.entity_type == "PERSON" and comentions.is_initials_only(row.name)))
 
 
-def trending(store, today: date, days: int = TRENDING_DAYS, limit: int = TRENDING_LIMIT) -> List[EntityRow]:
-    """SYS-244: top eligible persons/organisations over the last `days` days, falling back to all-time mentions."""
+def rising_score(r7: int, base: int) -> float:
+    """SYS-267 (ADR-039): log of this week's daily rate over the base daily rate, weighted by ln(1 + r7)."""
+    return (math.log(((r7 + 1) / RISING_RECENT_DAYS) / ((base + 1) / RISING_BASE_DAYS)) * math.log(1 + r7))
+
+
+def _one_story(a: RisingRow, b: RisingRow, articles: Dict[int, set]) -> bool:
+    """Names that contain one another, or that share RISING_SHARE of the smaller one's last-week articles."""
+    if comentions._contained(comentions.norm_name(a.name), comentions.acronyms(a.name),
+                             comentions.norm_name(b.name), comentions.acronyms(b.name)):
+        return True
+    sa, sb = articles.get(a.entity_id, set()), articles.get(b.entity_id, set())
+    return bool(sa and sb) and len(sa & sb) / min(len(sa), len(sb)) >= RISING_SHARE
+
+
+def rising(store, today: date, limit: int = RISING_LIMIT) -> List[EntityRow]:
+    """SYS-267: persons/organisations whose last week is a burst against the 28 days before it, one name per story.
+
+    Empty when nothing reaches RISING_FLOOR; there is no all-time fallback (a standing name is not rising)."""
     credited = comentions.load_credited_source_ids()
-    fetch = max(limit * 4, 20)
-    rows: List[EntityRow] = []
-    if hasattr(store, "recent_top_entities"):
-        rows = [r for r in store.recent_top_entities(today - timedelta(days=days), fetch) if _eligible(r, credited)]
-    if not rows and hasattr(store, "top_entities"):
-        rows = [r for r in store.top_entities(fetch) if _eligible(r, credited)]
-    seen = set()
-    unique: List[EntityRow] = []
-    for r in sorted(rows, key=lambda item: (-item.mention_count, item.name)):
-        if r.entity_id not in seen:
-            seen.add(r.entity_id)
-            unique.append(r)
-    return unique[:limit]
+    pool = [r for r in store.rising_entities(today)
+            if r.r7 >= RISING_FLOOR and _eligible(EntityRow(r.entity_id, r.name, r.entity_type, r.r7, r.ticker), credited)]
+    pool = sorted(pool, key=lambda r: (-rising_score(r.r7, r.base), r.entity_id))[:RISING_POOL]
+    if not pool:
+        return []
+    articles = store.recent_article_ids([r.entity_id for r in pool], today)
+    stories: List[RisingRow] = []       # the best scored name of each story, in score order
+    for r in pool:
+        if not any(_one_story(r, kept, articles) for kept in stories):
+            stories.append(r)
+    return [EntityRow(r.entity_id, r.name, r.entity_type, r.r7, r.ticker) for r in stories[:limit]]
 
 
 def article_entities(store, sitemap_ids: Sequence[int],
@@ -247,25 +276,44 @@ class EntityStore:
             types=list(PAGE_TYPES), like=like, limit=SEARCH_LIMIT)
         return [EntityRow(*r) for r in rows]
 
-    def recent_top_entities(self, since: date, limit: int) -> List[EntityRow]:
-        """SYS-244: most-mentioned persons/organisations since `since`, using idx_mentions_posted_at."""
-        rows = self._all(
-            "SELECT e.entity_id, e.name, e.entity_type, COUNT(DISTINCT m.sitemap_id)::int AS mention_count, e.ticker "
-            "FROM entity_mentions m JOIN entities e ON e.entity_id = m.entity_id "
-            "WHERE m.posted_at >= :since AND e.entity_type = ANY(:types) "
-            "GROUP BY e.entity_id, e.name, e.entity_type, e.ticker "
-            "ORDER BY mention_count DESC, e.name LIMIT :limit",
-            since=since, types=list(PAGE_TYPES), limit=limit)
-        return [EntityRow(*r) for r in rows]
+    def rising_entities(self, as_of: date) -> List[RisingRow]:
+        """SYS-267 (ADR-039): candidates with >= RISING_FLOOR articles in [as_of-7, as_of), best burst first.
 
-    def top_entities(self, limit: int) -> List[EntityRow]:
-        """SYS-244: fallback popular entities by all-time mention_count."""
+        One pass over the last week, then the base window only for those that clear the floor, index-only on
+        idx_mentions_entity_posted (SYS-133); UNIQUE (entity_id, sitemap_id) makes count(*) a distinct count."""
+        params = {"as_of": as_of, "s7": as_of - timedelta(days=RISING_RECENT_DAYS),
+                  "s_base": as_of - timedelta(days=RISING_RECENT_DAYS + RISING_BASE_DAYS), "floor": RISING_FLOOR,
+                  "limit": RISING_CANDIDATES, "recent_days": RISING_RECENT_DAYS, "base_days": RISING_BASE_DAYS,
+                  "types": list(PAGE_TYPES), "credited": sorted(comentions.load_credited_source_ids())}
+        with self.client.get_session() as session:
+            session.execute(text("SET LOCAL jit = off"))    # JIT compile was ~800 of the query's 1,380 ms
+            rows = session.execute(text(
+                "WITH recent AS MATERIALIZED ("
+                " SELECT m.entity_id, count(*) AS r7 FROM entity_mentions m"
+                " WHERE m.posted_at >= :s7 AND m.posted_at < :as_of"
+                " GROUP BY m.entity_id HAVING count(*) >= :floor"
+                "), cand AS ("
+                " SELECT e.entity_id, e.name, e.entity_type, e.ticker, r.r7 FROM recent r"
+                " JOIN entities e ON e.entity_id = r.entity_id"
+                " WHERE e.entity_type = ANY(:types) AND e.entity_id <> ALL(:credited)"
+                ") "
+                "SELECT c.entity_id, c.name, c.entity_type, c.ticker, c.r7, b.base FROM cand c "
+                "CROSS JOIN LATERAL (SELECT count(*) AS base FROM entity_mentions b"
+                " WHERE b.entity_id = c.entity_id AND b.posted_at >= :s_base AND b.posted_at < :s7) b "
+                "ORDER BY ln(((c.r7 + 1)::float / :recent_days) / ((b.base + 1)::float / :base_days))"
+                " * ln(1 + c.r7) DESC, c.entity_id LIMIT :limit"), params).fetchall()
+        return [RisingRow(r.entity_id, r.name, r.entity_type, r.ticker, int(r.r7), int(r.base)) for r in rows]
+
+    def recent_article_ids(self, entity_ids: Sequence[int], as_of: date) -> Dict[int, set]:
+        """SYS-267: the articles of the last RISING_RECENT_DAYS days that name each entity (a story's cast)."""
         rows = self._all(
-            "SELECT entity_id, name, entity_type, mention_count, ticker FROM entities "
-            "WHERE entity_type = ANY(:types) AND mention_count > 0 "
-            "ORDER BY mention_count DESC, name LIMIT :limit",
-            types=list(PAGE_TYPES), limit=limit)
-        return [EntityRow(*r) for r in rows]
+            "SELECT entity_id, sitemap_id FROM entity_mentions WHERE entity_id = ANY(:ids) "
+            "AND posted_at >= :s7 AND posted_at < :as_of",
+            ids=list(entity_ids), s7=as_of - timedelta(days=RISING_RECENT_DAYS), as_of=as_of)
+        out: Dict[int, set] = {i: set() for i in entity_ids}
+        for entity_id, sitemap_id in rows:
+            out[entity_id].add(sitemap_id)
+        return out
 
     def entities_for_articles(self, sitemap_ids: Sequence[int]) -> Dict[int, List[EntityRow]]:
         """SYS-244: entities mentioned in `sitemap_ids`, using idx_mentions_sitemap_id."""

@@ -4,6 +4,7 @@ replacing /entitas's "ramai dibahas" list (ADR-039).
     venv\\Scripts\\python.exe scripts/experiments/probe_rising_entities.py --snapshots 4           # AC1: write the report
     venv\\Scripts\\python.exe scripts/experiments/probe_rising_entities.py --snapshots 4 --check   # AC2-AC4 as exit code
     venv\\Scripts\\python.exe scripts/experiments/probe_rising_entities.py --sweep                 # floors, for choosing
+    venv\\Scripts\\python.exe scripts/experiments/probe_rising_entities.py --snapshots 4 --check --shipped   # SYS-267 AC3
 
 Per snapshot (as_of = today, -7, -14, -21 days; `posted_at < as_of`), the window is last7 = [as_of-7, as_of) and
 the base window = the 28 days before it, [as_of-35, as_of-7). Three arms over the same eligible set (`entity_pages._eligible`: credited sources and
@@ -15,7 +16,9 @@ Story dedupe: two candidates are one story when their names contain one another 
 of one entity share no article, each article uses one form, so containment cannot also demand shared articles) or when they
 share >= SHARE of the smaller one's last-7-day articles (a story's cast); the best scored of a cluster is shown. AC3's check re-clusters the shown ten with a looser relation, so it does not just
 re-assert the rule. AC4 times the chosen SQL (`rising_sql`) 20 times, a fresh session and a never-repeated as_of each.
-Read-only on the database (PGOPTIONS). Writes reports/rising_eval/dev.json.
+--shipped (SYS-267): the burst arm and the timing call the shipped `entity_pages.rising` instead of the research SQL,
+and the AC3 bars are checked on what the page shows. Read-only on the database (PGOPTIONS). Writes
+reports/rising_eval/dev.json (shipped.json with --shipped).
 """
 import argparse
 import json
@@ -32,6 +35,7 @@ sys.path.insert(0, ROOT)
 os.environ["PGOPTIONS"] = "-c default_transaction_read_only=on"
 
 REPORT = os.path.join(ROOT, "reports", "rising_eval", "dev.json")
+SHIPPED_REPORT = os.path.join(ROOT, "reports", "rising_eval", "shipped.json")
 SNAPSHOT_STEP_DAYS = 7
 RECENT_DAYS = 7
 BASE_DAYS = 28                  # 83 days measured 1,240 ms p95 (AC4 fail), 56 days 595 ms, 28 days 381 ms
@@ -174,7 +178,16 @@ def _slim(r: dict, key: str) -> dict:
     return {"entity_id": r["entity_id"], "name": r["name"], "r7": r["r7"], "base": r["base"], key: round(r[key], 3)}
 
 
-def snapshot(session, as_of: date, floor: int) -> dict:
+def shipped_rows(store, as_of: date) -> List[dict]:
+    """What the page shows for `as_of`: `entity_pages.rising`, with r7 and base from the store's own read."""
+    from newscrawler.web import entity_pages
+    base_of = {r.entity_id: r.base for r in store.rising_entities(as_of)}
+    return [{"entity_id": r.entity_id, "name": r.name, "r7": r.mention_count, "base": base_of[r.entity_id],
+             "score": entity_pages.rising_score(r.mention_count, base_of[r.entity_id])}
+            for r in entity_pages.rising(store, as_of)]
+
+
+def snapshot(session, as_of: date, floor: int, store=None) -> dict:
     research = _eligible_rows(research_rows(session, as_of))
     raw = sorted(research, key=lambda r: (-r["r7"], r["name"]))[:TOP]
     tfidf = sorted(research, key=lambda r: (-r["tfidf"], r["name"]))[:TOP]
@@ -184,6 +197,9 @@ def snapshot(session, as_of: date, floor: int) -> dict:
     best = sorted((max(g, key=lambda r: (r["score"], -r["entity_id"])) for g in groups),
                   key=lambda r: (-r["score"], r["entity_id"]))[:TOP]
     merged = [[r["name"] for r in sorted(g, key=lambda r: -r["score"])] for g in groups if len(g) > 1]
+    if store is not None:
+        best = shipped_rows(store, as_of)
+        arts.update(articles_of(session, [r["entity_id"] for r in best], as_of))
     shown_arts = {r["entity_id"]: arts[r["entity_id"]] for r in best}
     loose = cluster(best, shown_arts, LOOSE_SHARE)
     raw_ids = {r["entity_id"] for r in raw}
@@ -202,14 +218,18 @@ def snapshot(session, as_of: date, floor: int) -> dict:
     }
 
 
-def time_sql(client, as_of: date, runs: int = TIMING_RUNS) -> dict:
+def time_sql(client, as_of: date, runs: int = TIMING_RUNS, store=None) -> dict:
     """A fresh session and a never-repeated as_of per run: no result or plan reuse. Shared buffers stay warm (they
     cannot be flushed without a server restart), so this is the cost of an unseen window, not of a cold disk."""
     ms = []
     for k in range(runs):
         t0 = time.perf_counter()
-        with client.get_session() as session:
-            rising_sql(session, as_of - timedelta(days=k), FLOOR, CANDIDATES)
+        if store is not None:       # the whole shipped read: candidates, then the story merge's article sets
+            from newscrawler.web import entity_pages
+            entity_pages.rising(store, as_of - timedelta(days=k))
+        else:
+            with client.get_session() as session:
+                rising_sql(session, as_of - timedelta(days=k), FLOOR, CANDIDATES)
         ms.append((time.perf_counter() - t0) * 1000)
     ordered = sorted(ms)
     return {"runs": runs, "p50_ms": round(statistics.median(ms), 1), "p95_ms": round(ordered[math.ceil(0.95 * runs) - 1], 1),
@@ -222,6 +242,7 @@ def main() -> int:
     parser.add_argument("--snapshots", type=int, default=4)
     parser.add_argument("--floor", type=int, default=FLOOR)
     parser.add_argument("--check", action="store_true", help="exit 1 unless AC2-AC4 hold")
+    parser.add_argument("--shipped", action="store_true", help="SYS-267: measure entity_pages.rising, not the research SQL")
     parser.add_argument("--sweep", action="store_true", help="print AC2/AC3 numbers for each candidate floor")
     parser.add_argument("--today", help="YYYY-MM-DD, as_of of the first snapshot (default: today)")
     args = parser.parse_args()
@@ -238,21 +259,26 @@ def main() -> int:
                   f"after {[s['max_cluster_shown'] for s in snaps]} merged {[len(s['merged_clusters']) for s in snaps]}")
         return 0
 
+    store = None
+    if args.shipped:
+        from newscrawler.web.entity_pages import EntityStore
+        store = EntityStore(client)
     with client.get_session() as session:
-        snaps = [snapshot(session, d, args.floor) for d in as_ofs]
-    timing = time_sql(client, today)
-    report = {"ticket": "SYS-265", "floor": args.floor,
+        snaps = [snapshot(session, d, args.floor, store) for d in as_ofs]
+    timing = time_sql(client, today, store=store)
+    report = {"ticket": "SYS-267" if args.shipped else "SYS-265", "floor": args.floor,
               "score": "ln(((r7+1)/7)/((base+1)/28)) * ln(1+r7), r7 >= floor",
               "dedupe": {"edge": "contained names OR shared-article share >= share", "share": SHARE, "check_share": LOOSE_SHARE},
               "snapshots": snaps, "timing": timing}
-    os.makedirs(os.path.dirname(REPORT), exist_ok=True)
-    with open(REPORT, "w", encoding="utf-8") as f:
+    report_path = SHIPPED_REPORT if args.shipped else REPORT
+    os.makedirs(os.path.dirname(report_path), exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     for s in snaps:
         print(f"{s['as_of']}: shared_with_raw={s['shared_with_raw']} (tfidf {s['tfidf_shared_with_raw']}) "
               f"max_cluster={s['max_cluster_shown']} (before dedupe {s['max_cluster_before_dedupe']}) "
               f"merged={len(s['merged_clusters'])}")
-    print(f"sql p50={timing['p50_ms']} ms p95={timing['p95_ms']} ms max={timing['max_ms']} ms; report {REPORT}")
+    print(f"sql p50={timing['p50_ms']} ms p95={timing['p95_ms']} ms max={timing['max_ms']} ms; report {report_path}")
     if not args.check:
         return 0
     failures = []

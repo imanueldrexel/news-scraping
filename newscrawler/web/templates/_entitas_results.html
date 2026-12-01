@@ -1,4 +1,4 @@
-{#- SYS-244: htmx live search results and default popular entity directory fragment for /entitas. -#}
+{#- SYS-244: htmx live search results and default rising list fragment (SYS-267) for /entitas. -#}
 {% if q %}
 <section class="entity-results" aria-labelledby="results-heading">
   <h2 id="results-heading">{{ copy.ENTITY_RESULTS.format(q=q) }}</h2>
@@ -17,11 +17,11 @@
   <p class="empty" role="status">{{ copy.ENTITY_NO_RESULTS.format(q=q) }}</p>
   {% endif %}
 </section>
-{% elif popular %}
-<section class="entity-results" aria-labelledby="popular-heading">
-  <h2 id="popular-heading">{{ copy.ENTITY_POPULAR_HEADING }}</h2>
+{% elif rising %}
+<section class="entity-results" aria-labelledby="rising-heading">
+  <h2 id="rising-heading">{{ copy.RISING_HEADING }}</h2>
   <ol class="entity-directory">
-    {% for r in popular %}
+    {% for r in rising %}
     <li>
       <a class="entity-dir-card" href="/entitas/{{ r.entity_id }}">
         <span class="entity-dir-name">{{ r.name }}</span>

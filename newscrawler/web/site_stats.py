@@ -29,7 +29,7 @@ class SiteStats:
     portals: Optional[int] = None
     updated_wib: Optional[datetime] = None
     portal_options: Tuple[Tuple[str, str], ...] = ()     # (source value, outlet name), sorted by name
-    trending_entities: Tuple = ()                        # SYS-244: cached 7-day trending EntityRow list
+    rising_entities: Tuple = ()                          # SYS-267: cached rising EntityRow list
 
 
 class SiteStatsCache:
@@ -70,12 +70,12 @@ class SiteStatsCache:
             return SiteStats(), FAILURE_CACHE_S
         counts: List[Tuple[str, int]] = [(r.source, r.n) for r in rows if r.source]
         options = tuple(sorted(((s, outlet(s)) for s, _ in counts), key=lambda o: o[1].lower()))
-        trending_rows: Tuple = ()
+        rising_rows: Tuple = ()
         try:
             from newscrawler.web import entity_pages
-            trending_rows = tuple(entity_pages.trending(entity_pages.EntityStore(self.client), date.today()))
-        except Exception as e:  # noqa: BLE001 -- corpus stats still render without trending strip
-            logger.warning(f"Trending entities unavailable: {type(e).__name__}: {e}")
+            rising_rows = tuple(entity_pages.rising(entity_pages.EntityStore(self.client), date.today()))
+        except Exception as e:  # noqa: BLE001 -- corpus stats still render without the rising strip
+            logger.warning(f"Rising entities unavailable: {type(e).__name__}: {e}")
         return SiteStats(articles=sum(n for _, n in counts), portals=len(counts),
                          updated_wib=updated + WIB if updated else None, portal_options=options,
-                         trending_entities=trending_rows), CACHE_S
+                         rising_entities=rising_rows), CACHE_S

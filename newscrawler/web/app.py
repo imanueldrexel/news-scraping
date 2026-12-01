@@ -228,7 +228,7 @@ async def index(request: Request, q: str = ""):
         "hero_line": web_copy.hero_line(stats.articles, stats.portals, stats.updated_wib, today),
         "topics": [(t, web_copy.topic_name(t)) for t in web_filters.TOPIC_CHOICES],
         "portals": stats.portal_options,
-        "trending": getattr(stats, "trending_entities", ()),
+        "rising": getattr(stats, "rising_entities", ()),
         "prefill_q": q.strip()[:RAG_QUESTION_MAX_CHARS],
         "active_nav": "home",
     })
@@ -236,15 +236,15 @@ async def index(request: Request, q: str = ""):
 
 @app.get("/entitas", response_class=HTMLResponse)
 async def entitas_search(request: Request, q: str = ""):
-    """SYS-133 / SYS-244: persons and organisations by name or alias; default popular directory and htmx live search."""
+    """SYS-133 / SYS-244 / SYS-267: persons and organisations by name or alias; default rising list and htmx live search."""
     query = q.strip()
     if query:
         results = await run_in_threadpool(lambda: entity_pages.search(_get_entity_store(), query))
-        popular = []
+        rising = []
     else:
         results = []
-        popular = await run_in_threadpool(lambda: entity_pages.trending(_get_entity_store(), date.today()))
-    ctx = {"q": query, "results": results, "popular": popular, "notice": None, "active_nav": "entitas"}
+        rising = await run_in_threadpool(lambda: entity_pages.rising(_get_entity_store(), date.today()))
+    ctx = {"q": query, "results": results, "rising": rising, "notice": None, "active_nav": "entitas"}
     if request.headers.get("HX-Request"):
         return templates.TemplateResponse(request, "_entitas_results.html", ctx)
     return templates.TemplateResponse(request, "entitas_cari.html", ctx)
@@ -256,7 +256,7 @@ async def entitas_page(request: Request, entity_id: int):
     view = await run_in_threadpool(lambda: entity_pages.page(_get_entity_store(), entity_id, date.today()))
     if view is None:
         return templates.TemplateResponse(request, "entitas_cari.html", {
-            "q": "", "results": [], "popular": [], "notice": web_copy.ENTITY_NOT_FOUND,
+            "q": "", "results": [], "rising": [], "notice": web_copy.ENTITY_NOT_FOUND,
             "active_nav": "entitas"}, status_code=404)
     ask_href = "/?" + urlencode({"q": web_copy.ENTITY_ASK_QUESTION.format(name=view.entity.name)})
     return templates.TemplateResponse(request, "entitas.html", {
