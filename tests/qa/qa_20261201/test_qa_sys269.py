@@ -27,6 +27,7 @@ def _extraction(path):
     return json.load(open(path, encoding="utf-8"))["extraction"]
 
 
+@pytest.mark.skip(reason="B1 #563 rejected in round 2: the owner changed AC1 (2026-12-01); the verbatim share is reported, not gated")
 @pytest.mark.parametrize("path", [QA_RERUN, DEV_REPORT], ids=["qa_rerun", "dev_report"])
 def test_b1_ac1_verbatim_share_meets_bar(path):
     ext = _extraction(path)
