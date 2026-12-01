@@ -1,0 +1,4540 @@
+{
+  "seed_moments": 20261204,
+  "seed_groups": 20261205,
+  "prompt": "3acf1d6e09",
+  "extractor": "glm-5.3-flash",
+  "pair_judge": "deepseek-v4-flash",
+  "articles": {
+    "221381": {
+      "n_mentions": 3,
+      "dropped": 1,
+      "usd": 8.941e-05
+    },
+    "223263": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.00010903
+    },
+    "232974": {
+      "n_mentions": 6,
+      "dropped": 0,
+      "usd": 0.00015974
+    },
+    "236178": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 5.9235e-05
+    },
+    "237534": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 6.047499999999999e-05
+    },
+    "239301": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 9.3915e-05
+    },
+    "244564": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 4.4840000000000004e-05
+    },
+    "246518": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 6.243999999999999e-05
+    },
+    "252420": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 3.9795e-05
+    },
+    "252616": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 4.5715000000000005e-05
+    },
+    "259844": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.00011423000000000001
+    },
+    "259856": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.000112175
+    },
+    "262287": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.214e-05
+    },
+    "262511": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.000110145
+    },
+    "262729": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.00012155
+    },
+    "262749": {
+      "n_mentions": 6,
+      "dropped": 0,
+      "usd": 0.000163875
+    },
+    "263516": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 9.995e-05
+    },
+    "263772": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 7.934000000000001e-05
+    },
+    "263957": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 9.9145e-05
+    },
+    "264610": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.000120405
+    },
+    "264914": {
+      "n_mentions": 3,
+      "dropped": 1,
+      "usd": 7.7155e-05
+    },
+    "265021": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.00018165
+    },
+    "265898": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.000138
+    },
+    "266978": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 5.773999999999999e-05
+    },
+    "267624": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.00012253
+    },
+    "267832": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 7.0065e-05
+    },
+    "269502": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 4.875e-05
+    },
+    "269581": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.00012878
+    },
+    "270159": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.000110715
+    },
+    "270183": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 4.3155e-05
+    },
+    "271630": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 7.8405e-05
+    },
+    "273247": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 4.1534999999999995e-05
+    },
+    "275190": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 5.661e-05
+    },
+    "278644": {
+      "n_mentions": 6,
+      "dropped": 0,
+      "usd": 0.00018217500000000002
+    },
+    "279361": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.43e-05
+    },
+    "280420": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 6.753e-05
+    },
+    "280431": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.00013186
+    },
+    "280506": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.375e-05
+    },
+    "284748": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 4.871e-05
+    },
+    "291839": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.414e-05
+    },
+    "303726": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 9.0015e-05
+    },
+    "305500": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 7.5535e-05
+    },
+    "305501": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.3595e-05
+    },
+    "324742": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.5735e-05
+    },
+    "328261": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 7.751999999999999e-05
+    },
+    "337101": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.0001059
+    },
+    "346594": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 6.406e-05
+    },
+    "346680": {
+      "n_mentions": 6,
+      "dropped": 0,
+      "usd": 0.00017536
+    },
+    "347199": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 5.432e-05
+    },
+    "348441": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 5.4239999999999996e-05
+    },
+    "349951": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.753e-05
+    },
+    "352745": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.00011093500000000001
+    },
+    "355568": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.0001262
+    },
+    "410843": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.00011350499999999999
+    },
+    "411136": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.000107495
+    },
+    "411280": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 5.1855e-05
+    },
+    "412912": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 5.626e-05
+    },
+    "413189": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 5.392e-05
+    },
+    "413790": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.000117545
+    },
+    "420931": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 5.693e-05
+    },
+    "421473": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 6.123000000000001e-05
+    },
+    "423344": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 6.992000000000001e-05
+    },
+    "425031": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.441e-05
+    },
+    "430729": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.000122295
+    },
+    "467118": {
+      "n_mentions": 6,
+      "dropped": 0,
+      "usd": 0.0001357
+    },
+    "468854": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 7.528999999999999e-05
+    },
+    "470149": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 4.3515e-05
+    },
+    "475959": {
+      "n_mentions": 4,
+      "dropped": 0,
+      "usd": 0.00012202500000000001
+    },
+    "484805": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.175499999999999e-05
+    },
+    "485219": {
+      "n_mentions": 4,
+      "dropped": 1,
+      "usd": 0.000130035
+    },
+    "485676": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.902e-05
+    },
+    "485835": {
+      "n_mentions": 3,
+      "dropped": 1,
+      "usd": 7.93e-05
+    },
+    "485895": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.00013580500000000002
+    },
+    "486440": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 8.0835e-05
+    },
+    "488116": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 7.575e-05
+    },
+    "489209": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 9.426999999999999e-05
+    },
+    "489231": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 6.9855e-05
+    },
+    "490129": {
+      "n_mentions": 1,
+      "dropped": 0,
+      "usd": 4.231e-05
+    },
+    "491412": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 6.115e-05
+    },
+    "491496": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 7.7925e-05
+    },
+    "493037": {
+      "n_mentions": 2,
+      "dropped": 0,
+      "usd": 6.12e-05
+    },
+    "493510": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.00013100499999999998
+    },
+    "494625": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 9.213500000000001e-05
+    },
+    "496132": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.00012904
+    },
+    "497230": {
+      "n_mentions": 3,
+      "dropped": 0,
+      "usd": 9.521e-05
+    },
+    "497600": {
+      "n_mentions": 5,
+      "dropped": 0,
+      "usd": 0.000139575
+    },
+    "498545": {
+      "n_mentions": 5,
+      "dropped": 1,
+      "usd": 0.000128475
+    },
+    "506542": {
+      "n_mentions": 6,
+      "dropped": 0,
+      "usd": 0.00016178999999999998
+    }
+  },
+  "extraction": {
+    "articles": 88,
+    "parsed": 88,
+    "parsed_by_r14": 86,
+    "role_refused_by_r14": [
+      413790,
+      425031
+    ],
+    "mentions": 285,
+    "dropped": 5,
+    "reused_replies": 2
+  },
+  "moments": [
+    {
+      "group": "mixed",
+      "key": "sys260|4bfdaa1dc6179784",
+      "sids": [
+        420931,
+        421473,
+        423344,
+        425031
+      ],
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "judged": 18,
+      "status": "split",
+      "n_mentions": 9,
+      "groups": [
+        [
+          {
+            "sitemap_id": 420931,
+            "source": "IDXCHANNEL",
+            "quote": "Kini Pemprov DKI Jakarta mengusulkan adanya penambahan 150 sekolah swasta gratis",
+            "who": "Pemprov DKI Jakarta",
+            "what": "mengusulkan penambahan 150 sekolah swasta gratis di Jakarta",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "420931.0"
+          },
+          {
+            "sitemap_id": 423344,
+            "source": "SINDONEWS",
+            "quote": "Pemprov DKI Jakarta mengusulkan adanya penambahan 150 sekolah swasta gratis",
+            "who": "Pemprov DKI Jakarta",
+            "what": "mengusulkan penambahan 150 sekolah swasta gratis",
+            "when": "2026-11-11",
+            "role": "primary",
+            "day": "2026-11-11",
+            "atom_id": "423344.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 420931,
+            "source": "IDXCHANNEL",
+            "quote": "Dalam putusannya MK memerintahkan pemerintah pusat dan daerah untuk menggratiskan pendidikan",
+            "who": "Mahkamah Konstitusi (MK)",
+            "what": "memerintahkan pemerintah pusat dan daerah menggratiskan pendidikan SD, SMP, dan madrasah",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-11",
+            "atom_id": "420931.1"
+          },
+          {
+            "sitemap_id": 421473,
+            "source": "KOMPAS",
+            "quote": "Pemprov DKI Jakarta mulai menjalankan program sekolah gratis sebagai tindak lanjut atas putusan Mahkamah Konstitusi (MK) mengenai pendidikan dasar gratis.",
+            "who": "Pemprov DKI Jakarta",
+            "what": "mulai menjalankan program sekolah gratis setelah putusan MK",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-11",
+            "atom_id": "421473.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 421473,
+            "source": "KOMPAS",
+            "quote": "Pemprov DKI Jakarta menambah kuota program sekolah swasta gratis sebanyak 100 sekolah pada tahun ajaran baru Juli 2027.",
+            "who": "Pemprov DKI Jakarta",
+            "what": "menambah 100 sekolah swasta ke program sekolah gratis",
+            "when": "2027-07-01",
+            "role": "primary",
+            "day": "2027-07-01",
+            "atom_id": "421473.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 423344,
+            "source": "SINDONEWS",
+            "quote": "Pada tahap awal dulu 103 sekolah swasta gratis",
+            "who": "Pemprov DKI Jakarta",
+            "what": "menetapkan 103 sekolah swasta gratis pada tahap pertama",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-11",
+            "atom_id": "423344.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 425031,
+            "source": "DETIK",
+            "quote": "Pemerintah Provinsi (Pemprov) DKI Jakarta akan menambah sebanyak 100 sekolah swasta gratis (SSG)",
+            "who": "Pemprov DKI Jakarta",
+            "what": "akan menambah 100 sekolah swasta gratis menjadi total 253",
+            "when": "2026-11-11",
+            "role": "primary",
+            "day": "2026-11-11",
+            "atom_id": "425031.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 425031,
+            "source": "DETIK",
+            "quote": "Pramono saat menghadiri peringatan Hari Santri di Balai Kota Jakarta, Rabu (11/11/2026)",
+            "who": "Pramono Anung",
+            "what": "menghadiri peringatan Hari Santri di Balai Kota Jakarta",
+            "when": "2026-11-11",
+            "role": "background",
+            "day": "2026-11-11",
+            "atom_id": "425031.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 425031,
+            "source": "DETIK",
+            "quote": "Pemprov DKI Jakarta juga mengadakan beasiswa LPDP Jakarta. Beasiswa ini akan mulai dibuka pada tahun 2027",
+            "who": "Pemprov DKI Jakarta",
+            "what": "mengadakan beasiswa LPDP Jakarta mulai 2027",
+            "when": "unstated",
+            "role": "secondary",
+            "day": "2026-11-12",
+            "atom_id": "425031.2"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "mixed",
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|99b4ee3e72f6fc7c",
+      "sids": [
+        259856,
+        263772,
+        264610,
+        265898
+      ],
+      "entity": "Houthi",
+      "judged": 42,
+      "status": "split",
+      "n_mentions": 17,
+      "groups": [
+        [
+          {
+            "sitemap_id": 259856,
+            "source": "DETIK",
+            "quote": "Serangan di bandara tersebut hari Sabtu menewaskan 12 orang dan melukai 309",
+            "who": "Houthi",
+            "what": "serangan rudal/drone menewaskan 12 orang di Bandara Raja Khalid",
+            "when": "2026-10-10",
+            "role": "primary",
+            "day": "2026-10-10",
+            "atom_id": "259856.0"
+          },
+          {
+            "sitemap_id": 263772,
+            "source": "KONTAN",
+            "quote": "melancarkan serangan terhadap Bandara Internasional King Khalid di Riyadh, Arab Saudi, pada Sabtu (10/10/2026)",
+            "who": "Kelompok bersenjata Houthi",
+            "what": "menyerang Bandara Internasional King Khalid di Riyadh",
+            "when": "2026-10-10",
+            "role": "primary",
+            "day": "2026-10-10",
+            "atom_id": "263772.0"
+          },
+          {
+            "sitemap_id": 264610,
+            "source": "BERITASATU",
+            "quote": "rudal menghantam terminal yang sama pada Sabtu (10/10/2026), menewaskan 12 orang dan melukai lebih dari 300 lainnya",
+            "who": "Houthi",
+            "what": "menembakkan rudal ke terminal bandara, menewaskan 12 orang",
+            "when": "2026-10-10",
+            "role": "primary",
+            "day": "2026-10-10",
+            "atom_id": "264610.1"
+          },
+          {
+            "sitemap_id": 265898,
+            "source": "KOMPAS",
+            "quote": "Serangan pada Sabtu (10/10/2026) menewaskan 13 orang dan melukai ratusan lainnya.",
+            "who": "Houthi",
+            "what": "Serangan rudal terhadap Bandara Internasional King Khalid menewaskan 13 orang",
+            "when": "2026-10-10",
+            "role": "primary",
+            "day": "2026-10-10",
+            "atom_id": "265898.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 259856,
+            "source": "DETIK",
+            "quote": "Otoritas penerbangan Arab Saudi mengalihkan semua penerbangan",
+            "who": "Otoritas penerbangan Arab Saudi",
+            "what": "mengalihkan semua penerbangan",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "259856.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 259856,
+            "source": "DETIK",
+            "quote": "merebut kendali atas Sanaa dari pemerintah pada September 2014",
+            "who": "Houthi",
+            "what": "merebut kendali Sanaa dari pemerintah",
+            "when": "2014-09",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "259856.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 259856,
+            "source": "DETIK",
+            "quote": "Pesawat tempur Saudi menggempur berbagai posisi Houthi di seluruh Yaman sepekan terakhir",
+            "who": "Pesawat tempur Saudi",
+            "what": "menggempur posisi Houthi di Yaman",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "259856.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 259856,
+            "source": "DETIK",
+            "quote": "merebut pesisir Laut Merah dalam serangan kilat bulan lalu",
+            "who": "Houthi",
+            "what": "merebut pesisir Laut Merah dalam serangan kilat",
+            "when": "2026-09",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "259856.4"
+          },
+          {
+            "sitemap_id": 265898,
+            "source": "KOMPAS",
+            "quote": "Pada September 2026, Houthi berhasil merebut sejumlah wilayah strategis dan memperoleh kendali secara efektif atas Selat Bab el-Mandeb.",
+            "who": "Houthi",
+            "what": "Merebut wilayah strategis dan menguasai Selat Bab el-Mandeb",
+            "when": "2026-09-01",
+            "role": "background",
+            "day": "2026-09-01",
+            "atom_id": "265898.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 263772,
+            "source": "KONTAN",
+            "quote": "koalisi pimpinan Arab Saudi mulai melakukan intervensi militer dalam perang Yaman",
+            "who": "Koalisi pimpinan Arab Saudi",
+            "what": "memulai intervensi militer dalam perang Yaman",
+            "when": "2015",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "263772.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 263772,
+            "source": "KONTAN",
+            "quote": "merekrut hingga 350.000 personel pada 2024",
+            "who": "Houthi",
+            "what": "merekrut hingga 350.000 personel",
+            "when": "2024",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "263772.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 264610,
+            "source": "BERITASATU",
+            "quote": "Bandara Internasional King Khalid di Riyadh, Arab Saudi, menjadi sasaran serangan untuk kedua kalinya dalam dua hari pada Minggu (11/10/2026)",
+            "who": "Houthi",
+            "what": "menyerang Bandara Internasional King Khalid di Riyadh",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "264610.0"
+          },
+          {
+            "sitemap_id": 265898,
+            "source": "KOMPAS",
+            "quote": "Sehari kemudian, serangan lanjutan menyebabkan satu orang meninggal dunia dan hampir selusin lainnya terluka.",
+            "who": "Houthi",
+            "what": "Serangan lanjutan menewaskan satu orang dan melukai hampir selusin",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "265898.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 264610,
+            "source": "BERITASATU",
+            "quote": "Kelompok Houthi mengklaim bertanggung jawab atas kedua serangan tersebut",
+            "who": "Houthi",
+            "what": "mengklaim bertanggung jawab atas kedua serangan bandara",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-13",
+            "atom_id": "264610.2"
+          },
+          {
+            "sitemap_id": 265898,
+            "source": "KOMPAS",
+            "quote": "Arab Saudi mendukung operasi tersebut dan ikut menjalankan serangan udara terhadap posisi-posisi Houthi.",
+            "who": "Arab Saudi",
+            "what": "Menjalankan serangan udara terhadap posisi-posisi Houthi",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-13",
+            "atom_id": "265898.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 264610,
+            "source": "BERITASATU",
+            "quote": "pasukan pemerintah Yaman menuduh Korps Garda Revolusi Islam Iran (IRGC) membantu Houthi mengembangkan kemampuan tersebut",
+            "who": "pasukan pemerintah Yaman",
+            "what": "menuduh IRGC membantu Houthi mengembangkan rudal jelajah",
+            "when": "2026-09",
+            "role": "background",
+            "day": "2026-10-13",
+            "atom_id": "264610.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 265898,
+            "source": "KOMPAS",
+            "quote": "Pada awal Oktober 2026, pasukan pemerintah Yaman bersama sekutu lokalnya melancarkan operasi militer untuk merebut kembali wilayah yang dikuasai Houthi",
+            "who": "pasukan pemerintah Yaman",
+            "what": "Melancarkan operasi militer merebut kembali wilayah yang dikuasai Houthi",
+            "when": "2026-10-01",
+            "role": "background",
+            "day": "2026-10-01",
+            "atom_id": "265898.2"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "mixed",
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": "pure",
+        "5": null,
+        "6": null,
+        "7": "mixed",
+        "8": "mixed",
+        "9": null,
+        "10": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|a41e2c13cdcbd6eb",
+      "sids": [
+        259844,
+        262729,
+        265021,
+        267624
+      ],
+      "entity": "Houthi",
+      "judged": 31,
+      "status": "split",
+      "n_mentions": 19,
+      "groups": [
+        [
+          {
+            "sitemap_id": 259844,
+            "source": "DETIK",
+            "quote": "Koalisi mencegat dan menghancurkan rudal balistik yang diluncurkan oleh milisi teroris Houthi ke arah Khamis Mushait",
+            "who": "Koalisi militer pimpinan Saudi (Mayor Jenderal Turki al-Malki)",
+            "what": "Mencegat dan menghancurkan rudal balistik Houthi ke arah Khamis Mushait",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "259844.0"
+          },
+          {
+            "sitemap_id": 262729,
+            "source": "VIVA",
+            "quote": "mencegat dan menghancurkan sebuah rudal balistik yang diluncurkan Houthi",
+            "who": "Koalisi pimpinan Arab Saudi",
+            "what": "mencegat dan menghancurkan rudal balistik Houthi menuju Khamis Mushait",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "262729.0"
+          },
+          {
+            "sitemap_id": 265021,
+            "source": "DETIK",
+            "quote": "telah mencegat dan menghancurkan tiga rudal balistik yang diluncurkan oleh kelompok Houthi",
+            "who": "Koalisi pimpinan Arab Saudi",
+            "what": "Mencegat dan menghancurkan tiga rudal balistik Houthi",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "265021.0"
+          },
+          {
+            "sitemap_id": 267624,
+            "source": "TRIBUN",
+            "quote": "mencegat dan menghancurkan tiga rudal balistik yang diluncurkan kelompok Houthi",
+            "who": "Arab Saudi",
+            "what": "Mencegat dan menghancurkan tiga rudal balistik Houthi",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "267624.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 259844,
+            "source": "DETIK",
+            "quote": "kelompok Houthi meluncurkan serangan ke Bandara Internasional King Khalid, Riyadh, yang menewaskan satu orang",
+            "who": "Milisi Houthi",
+            "what": "Meluncurkan serangan ke Bandara Internasional King Khalid, satu tewas",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "259844.1"
+          },
+          {
+            "sitemap_id": 262729,
+            "source": "VIVA",
+            "quote": "sebuah serangan terhadap Bandara Internasional King Khalid di Riyadh menewaskan seorang warga Pakistan",
+            "who": "Houthi (diduga koalisi menuding Houthi)",
+            "what": "menyerang Bandara Internasional King Khalid, menewaskan satu warga Pakistan dan melukai 11 orang",
+            "when": "2026-10-11",
+            "role": "background",
+            "day": "2026-10-11",
+            "atom_id": "262729.2"
+          },
+          {
+            "sitemap_id": 265021,
+            "source": "DETIK",
+            "quote": "serangan rudal Houthi menghantam Bandara Internasional King Khalid di Riyadh selama dua hari berturut-turut",
+            "who": "Houthi",
+            "what": "Menyerang Bandara Internasional King Khalid di Riyadh",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-13",
+            "atom_id": "265021.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 259844,
+            "source": "DETIK",
+            "quote": "sebuah proyektil tak dikenal menghantam Terminal 4 bandara tersebut pada Minggu (11/10) sore waktu setempat, yang memicu kebakaran",
+            "who": "Koalisi pimpinan Arab Saudi di Yaman",
+            "what": "Menyatakan proyektil tak dikenal menghantam Terminal 4 bandara, memicu kebakaran",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "259844.2"
+          },
+          {
+            "sitemap_id": 262729,
+            "source": "VIVA",
+            "quote": "Koalisi pimpinan Arab Saudi menuding kelompok Houthi bertanggung jawab atas serangan sebelumnya",
+            "who": "Koalisi pimpinan Arab Saudi",
+            "what": "menuding Houthi bertanggung jawab dan berjanji respons tegas",
+            "when": "2026-10-12",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "262729.4"
+          },
+          {
+            "sitemap_id": 265021,
+            "source": "DETIK",
+            "quote": "juru bicara militer Houthi, Yahya Saree, mengklaim pasukannya telah menyerang bandara di Riyadh dengan rudal",
+            "who": "Yahya Saree",
+            "what": "Mengklaim menyerang bandara Riyadh dan pangkalan Khamis Mushait",
+            "when": "2026-10-12",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "265021.4"
+          },
+          {
+            "sitemap_id": 267624,
+            "source": "TRIBUN",
+            "quote": "al-Maliki kemudian mengumumkan pencegatan dua rudal balistik tambahan",
+            "who": "Mayor Jenderal Turki al-Maliki",
+            "what": "Mengumumkan pencegatan dua rudal balistik menuju Khamis Mushait",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "267624.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 259844,
+            "source": "DETIK",
+            "quote": "serangan lain di bandara yang sama menewaskan 12 orang dan melukai lebih dari 300 orang lainnya",
+            "who": "Milisi Houthi",
+            "what": "Serangan di bandara yang sama menewaskan 12 orang, melukai 300 lebih",
+            "when": "2026-10-10",
+            "role": "background",
+            "day": "2026-10-10",
+            "atom_id": "259844.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 262729,
+            "source": "VIVA",
+            "quote": "otoritas Pertahanan Sipil Arab Saudi mengeluarkan peringatan di Kota Abha",
+            "who": "Otoritas Pertahanan Sipil Arab Saudi",
+            "what": "mengeluarkan peringatan di Kota Abha lalu menyatakan ancaman berlalu",
+            "when": "2026-10-12",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "262729.1"
+          },
+          {
+            "sitemap_id": 267624,
+            "source": "TRIBUN",
+            "quote": "meminta masyarakat mengikuti instruksi keselamatan, sebelum kemudian mengumumkan bahwa ancaman",
+            "who": "Otoritas Pertahanan Sipil Arab Saudi",
+            "what": "Menerbitkan peringatan darurat bagi warga di kedua kota",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "267624.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 262729,
+            "source": "VIVA",
+            "quote": "serangan lain menghantam bandara yang sama, menewaskan 13 orang",
+            "who": "Houthi (diduga)",
+            "what": "menyerang bandara yang sama, menewaskan 13 orang dan melukai lebih dari 300",
+            "when": "2026-10-10",
+            "role": "background",
+            "day": "2026-10-10",
+            "atom_id": "262729.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 265021,
+            "source": "DETIK",
+            "quote": "Total sedikitnya 14 orang tewas dan ratusan orang lainnya mengalami luka-luka",
+            "who": "Tidak disebutkan",
+            "what": "14 orang tewas dan ratusan luka-luka dalam serangan",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-13",
+            "atom_id": "265021.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 265021,
+            "source": "DETIK",
+            "quote": "Serangan juga menghantam Bandara Internasional King Fahd di Dammam, namun tidak ada laporan korban jiwa",
+            "who": "Houthi",
+            "what": "Menyerang Bandara Internasional King Fahd di Dammam",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-13",
+            "atom_id": "265021.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 267624,
+            "source": "TRIBUN",
+            "quote": "pemerintah Yaman kembali melancarkan operasi militer terhadap Houthi",
+            "who": "pemerintah Yaman",
+            "what": "Melancarkan operasi militer terhadap Houthi",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-13",
+            "atom_id": "267624.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 267624,
+            "source": "TRIBUN",
+            "quote": "koalisi pimpinan Arab Saudi melakukan intervensi militer pada 2015",
+            "who": "koalisi pimpinan Arab Saudi",
+            "what": "Melakukan intervensi militer di Yaman",
+            "when": "2015-01-01",
+            "role": "background",
+            "day": "2015-01-01",
+            "atom_id": "267624.4"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "mixed",
+        "1": "mixed",
+        "2": "mixed",
+        "3": null,
+        "4": "mixed",
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|54e517ce4770cc37",
+      "sids": [
+        410843,
+        412912,
+        413189
+      ],
+      "entity": "Megawati Soekarnoputri",
+      "judged": 7,
+      "status": "split",
+      "n_mentions": 7,
+      "groups": [
+        [
+          {
+            "sitemap_id": 410843,
+            "source": "VIVA",
+            "quote": "saat membuka Pekan Peduli Sampah Nasional (PPSN) 2026 bertema Merawat Pertiwi",
+            "who": "Megawati Soekarnoputri",
+            "what": "membuka Pekan Peduli Sampah Nasional 2026 dan menyampaikan pidato",
+            "when": "2026-11-09",
+            "role": "primary",
+            "day": "2026-11-09",
+            "atom_id": "410843.0"
+          },
+          {
+            "sitemap_id": 413189,
+            "source": "KUMPARAN",
+            "quote": "menyampaikan pidato politik dalam acara Pekan Peduli Sampah Nasional (PPSN) di Sekolah Partai PDIP",
+            "who": "Megawati Soekarnoputri",
+            "what": "menyampaikan pidato politik di Sekolah Partai PDIP",
+            "when": "2026-11-09",
+            "role": "primary",
+            "day": "2026-11-09",
+            "atom_id": "413189.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 410843,
+            "source": "VIVA",
+            "quote": "luas area yang terbakar dalam periode tersebut mencapai 4,4 juta hektare",
+            "who": "Megawati Soekarnoputri",
+            "what": "menyebut karhutla 2019-2025 mencapai 4,4 juta hektare",
+            "when": "2026-11-09",
+            "role": "primary",
+            "day": "2026-11-09",
+            "atom_id": "410843.1"
+          },
+          {
+            "sitemap_id": 412912,
+            "source": "KOMPAS",
+            "quote": "ujar Megawati, saat berpidato di Sekolah Partai PDI-P, Lenteng Agung, Jakarta, Senin (9/11/2025)",
+            "who": "Megawati Soekarnoputri",
+            "what": "berpidato tentang kebakaran hutan dan pembunuhan ekologis",
+            "when": "2025-11-09",
+            "role": "primary",
+            "day": "2025-11-09",
+            "atom_id": "412912.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 410843,
+            "source": "VIVA",
+            "quote": "mengenang pembentukan Badan Koordinasi Nasional Penanggulangan Bencana dan Penanganan Pengungsi",
+            "who": "Megawati Soekarnoputri",
+            "what": "mengenang pembentukan Bakornas PB pada masa pemerintahannya",
+            "when": "2001-10-12",
+            "role": "background",
+            "day": "2001-10-12",
+            "atom_id": "410843.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 410843,
+            "source": "VIVA",
+            "quote": "pendirian Badan Meteorologi dan Geofisika (BMKG) pada 1 Juli 2002",
+            "who": "Megawati Soekarnoputri",
+            "what": "mengenang pendirian BMKG pada masa pemerintahannya",
+            "when": "2002-07-01",
+            "role": "background",
+            "day": "2002-07-01",
+            "atom_id": "410843.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 412912,
+            "source": "KOMPAS",
+            "quote": "saya telah meletakkan kebijakan moratorium hutan",
+            "who": "Megawati Soekarnoputri",
+            "what": "menerapkan moratorium hutan saat menjabat presiden",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-09",
+            "atom_id": "412912.1"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "mixed",
+        "2": null,
+        "3": null,
+        "4": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|1a05dd764b739c24",
+      "sids": [
+        221381,
+        223263,
+        232974
+      ],
+      "entity": "Houthi",
+      "judged": 41,
+      "status": "split",
+      "n_mentions": 13,
+      "groups": [
+        [
+          {
+            "sitemap_id": 221381,
+            "source": "MEDIAINDONESIA",
+            "quote": "Pangeran Khalid bin Salman, dilaporkan telah menghubungi Menteri Pertahanan AS, Pete Hegseth",
+            "who": "Pangeran Khalid bin Salman",
+            "what": "menghubungi Pete Hegseth untuk meminta dukungan serangan udara",
+            "when": "2026-10-01",
+            "role": "primary",
+            "day": "2026-10-01",
+            "atom_id": "221381.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 221381,
+            "source": "MEDIAINDONESIA",
+            "quote": "Trump hampir memerintahkan serangan terhadap Houthi setelah ada permintaan dari MBS, tetapi akhirnya memutuskan untuk menunda langkah tersebut",
+            "who": "Donald Trump",
+            "what": "menunda serangan terhadap Houthi yang hampir diperintahkan",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-04",
+            "atom_id": "221381.1"
+          },
+          {
+            "sitemap_id": 223263,
+            "source": "PIKIRANRAKYAT",
+            "quote": "Arab Saudi dilaporkan tengah mempertimbangkan operasi militer terhadap kelompok Houthi di Yaman",
+            "who": "Arab Saudi",
+            "what": "mempertimbangkan operasi militer terhadap Houthi di Yaman",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-04",
+            "atom_id": "223263.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 223263,
+            "source": "PIKIRANRAKYAT",
+            "quote": "Amerika Serikat disebut memberikan dukungan intelijen kepada Arab Saudi untuk menghadapi Houthi",
+            "who": "Amerika Serikat",
+            "what": "memberikan dukungan intelijen kepada Arab Saudi",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-04",
+            "atom_id": "223263.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 223263,
+            "source": "PIKIRANRAKYAT",
+            "quote": "Turki dilaporkan memberikan bantuan peralatan serta logistik militer",
+            "who": "Turki",
+            "what": "memberikan bantuan peralatan dan logistik militer",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-04",
+            "atom_id": "223263.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 223263,
+            "source": "PIKIRANRAKYAT",
+            "quote": "Prancis disebut menyiapkan sistem pertahanan udara dan personel",
+            "who": "Prancis",
+            "what": "menyiapkan sistem pertahanan udara dan personel",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-04",
+            "atom_id": "223263.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 223263,
+            "source": "PIKIRANRAKYAT",
+            "quote": "Pakistan juga memberikan dukungan terhadap keamanan Arab Saudi",
+            "who": "Pakistan",
+            "what": "memberikan dukungan keamanan termasuk penguatan pertahanan perbatasan",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-04",
+            "atom_id": "223263.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 232974,
+            "source": "OKEZONE",
+            "quote": "menyatakan telah \"mengamankan\" Selat Bab al-Mandab setelah merebut kembali beberapa titik strategis",
+            "who": "Pasukan pro-pemerintah Yaman",
+            "what": "Mengamankan Selat Bab al-Mandab setelah merebut titik strategis dari Houthi",
+            "when": "2026-10-06",
+            "role": "primary",
+            "day": "2026-10-06",
+            "atom_id": "232974.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 232974,
+            "source": "OKEZONE",
+            "quote": "mengonfirmasi bahwa Brigade Giants dan pasukan Perisai Nasional tengah mengepung para petempur Houthi",
+            "who": "Juru bicara militer Yaman",
+            "what": "Mengonfirmasi pengepungan petempur Houthi di Dhubab",
+            "when": "2026-10-06",
+            "role": "primary",
+            "day": "2026-10-06",
+            "atom_id": "232974.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 232974,
+            "source": "OKEZONE",
+            "quote": "menyatakan bahwa jet-jet tempur mereka telah menghancurkan lebih dari 300 target \"bernilai strategis tinggi\"",
+            "who": "Koalisi militer pimpinan Arab Saudi",
+            "what": "Menghancurkan lebih dari 300 target strategis untuk mendukung ofensif",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-06",
+            "atom_id": "232974.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 232974,
+            "source": "OKEZONE",
+            "quote": "mengumumkan dimulainya serangkaian ofensif untuk merebut kembali seluruh wilayah yang dikuasai Houthi",
+            "who": "Rashad al-Alimi",
+            "what": "Mengumumkan dimulainya ofensif merebut kembali wilayah Houthi",
+            "when": "2026-10-04",
+            "role": "primary",
+            "day": "2026-10-04",
+            "atom_id": "232974.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 232974,
+            "source": "OKEZONE",
+            "quote": "kelompok Houthi mengklaim telah meluncurkan rudal balistik dan pesawat nirawak (drone) ke fasilitas minyak milik Saudi Aramco",
+            "who": "Houthi",
+            "what": "Meluncurkan rudal dan drone ke fasilitas minyak Saudi Aramco",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-06",
+            "atom_id": "232974.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 232974,
+            "source": "OKEZONE",
+            "quote": "Houthi melancarkan serangan mendadak di sepanjang pesisir barat daya Yaman yang menghadap Laut Merah",
+            "who": "Houthi",
+            "what": "Melancarkan serangan mendadak di pesisir barat daya Yaman",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-06",
+            "atom_id": "232974.5"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": null,
+        "1": "mixed",
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null,
+        "10": null,
+        "11": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|d0ad571176af2a4b",
+      "sids": [
+        485676,
+        485835,
+        486440,
+        488116
+      ],
+      "entity": "Andi Amran Sulaiman",
+      "judged": 8,
+      "status": "split",
+      "n_mentions": 10,
+      "groups": [
+        [
+          {
+            "sitemap_id": 485676,
+            "source": "OKEZONE",
+            "quote": "Presiden Prabowo Subianto mengumumkan nama Amran sebagai salah satu usulan calon wakil presiden",
+            "who": "Presiden Prabowo Subianto",
+            "what": "mengumumkan nama Amran sebagai usulan calon wakil presiden",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "485676.0"
+          },
+          {
+            "sitemap_id": 485835,
+            "source": "SINDONEWS",
+            "quote": "namanya disebut masuk dalam bursa calon wakil presiden (cawapres) yang disiapkan Presiden Prabowo Subianto",
+            "who": "Andi Amran Sulaiman",
+            "what": "namanya masuk bursa cawapres Prabowo",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "485835.0"
+          },
+          {
+            "sitemap_id": 486440,
+            "source": "BERITASATU",
+            "quote": "mengusulkan Menteri Koordinator Bidang Pembangunan Manusia dan Kebudayaan (Menko PMK) Sugiono serta Menteri Pertanian Andi Amran Sulaiman sebagai kandidat calon wakil presiden",
+            "who": "Prabowo Subianto",
+            "what": "mengusulkan Sugiono dan Amran Sulaiman sebagai kandidat cawapres",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "486440.0"
+          },
+          {
+            "sitemap_id": 488116,
+            "source": "INVESTORID",
+            "quote": "disampaikan langsung oleh Presiden Prabowo saat menyambangi Gedung MPR RI pada Senin (23/11/2026)",
+            "who": "Presiden Prabowo Subianto",
+            "what": "mengusulkan Sugiono dan Andi Amran Sulaiman sebagai kandidat cawapres",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "488116.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 485676,
+            "source": "OKEZONE",
+            "quote": "Prabowo mengusulkan nama Amran bersama Menteri Koordinator Bidang Pembangunan Manusia dan Kebudayaan (Menko PMK) Sugiono sebagai dua kandidat cawapres kepada Ketua MPR Ahmad Muzani",
+            "who": "Prabowo Subianto",
+            "what": "mengusulkan Amran dan Sugiono sebagai kandidat cawapres kepada Ketua MPR Ahmad Muzani",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "485676.1"
+          },
+          {
+            "sitemap_id": 486440,
+            "source": "BERITASATU",
+            "quote": "suasana kediaman Sugiono di Jalan Widya Chandra III Nomor 11, Jakarta Selatan, terpantau masih sepi",
+            "who": "Sugiono",
+            "what": "kediamannya sepi seusai diusulkan jadi cawapres",
+            "when": "2026-11-24",
+            "role": "primary",
+            "day": "2026-11-24",
+            "atom_id": "486440.1"
+          },
+          {
+            "sitemap_id": 488116,
+            "source": "INVESTORID",
+            "quote": "suasana di sekitar kediaman dinas Sugiono di kawasan Jalan Widya Chandra III Nomor 11, Jakarta Selatan, terpantau masih berjalan normal",
+            "who": "Sugiono",
+            "what": "kediamannya terpantau sepi dan penjagaan ketat setelah pengusulan namanya",
+            "when": "2026-11-24",
+            "role": "primary",
+            "day": "2026-11-24",
+            "atom_id": "488116.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 485676,
+            "source": "OKEZONE",
+            "quote": "mobil yang ditumpangi Amran bergerak keluar dari halaman rumah",
+            "who": "Amran Sulaiman",
+            "what": "meninggalkan kediamannya dengan mobil dan melambaikan tangan ke wartawan",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "485676.2"
+          },
+          {
+            "sitemap_id": 485835,
+            "source": "SINDONEWS",
+            "quote": "petugas keamanan membuka gerbang kediaman dan Amran terlihat berdiri di anak tangga depan pintu rumah",
+            "who": "Andi Amran Sulaiman",
+            "what": "terlihat berdiri di depan pintu rumah",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "485835.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 486440,
+            "source": "BERITASATU",
+            "quote": "Gibran Rakabuming yang resmi mengundurkan diri",
+            "who": "Gibran Rakabuming",
+            "what": "mengundurkan diri sebagai wakil presiden",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-24",
+            "atom_id": "486440.2"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "pure",
+        "2": "pure",
+        "3": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|aafcaa80cbe1b00f",
+      "sids": [
+        484805,
+        491496,
+        493037,
+        493510
+      ],
+      "entity": "Houthi",
+      "judged": 18,
+      "status": "split",
+      "n_mentions": 13,
+      "groups": [
+        [
+          {
+            "sitemap_id": 484805,
+            "source": "DETIK",
+            "quote": "serangan udara Saudi terhadap fasilitas telekomunikasi telah menewaskan 17 pekerja",
+            "who": "Koalisi Arab Saudi",
+            "what": "Serangan udara menewaskan 17 pekerja fasilitas telekomunikasi di Hodeida",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "484805.0"
+          },
+          {
+            "sitemap_id": 491496,
+            "source": "SINDONEWS",
+            "quote": "koalisi pimpinan Arab Saudi telah melancarkan serangan terhadap pelabuhan Hodeidah",
+            "who": "Koalisi pimpinan Arab Saudi",
+            "what": "Melancarkan serangan terhadap pelabuhan Hodeidah di Yaman",
+            "when": "2026-11-25",
+            "role": "primary",
+            "day": "2026-11-25",
+            "atom_id": "491496.0"
+          },
+          {
+            "sitemap_id": 493037,
+            "source": "IDXCHANNEL",
+            "quote": "Juru bicara Houthi, Yahya Saree, mendesak para pekerja dan penduduk di sekitar pelabuhan-pelabuhan tersebut untuk segera mengevakuasi diri",
+            "who": "Yahya Saree",
+            "what": "Mendesak pekerja dan penduduk di sekitar pelabuhan untuk mengevakuasi diri",
+            "when": "2026-11-25",
+            "role": "primary",
+            "day": "2026-11-25",
+            "atom_id": "493037.1"
+          },
+          {
+            "sitemap_id": 493510,
+            "source": "MEDIAINDONESIA",
+            "quote": "dilaporkan melancarkan serangan terhadap Kota Pelabuhan Hodeida pada Rabu (25/11) pagi",
+            "who": "pasukan koalisi pimpinan Arab Saudi",
+            "what": "melancarkan serangan terhadap Pelabuhan Hodeida",
+            "when": "2026-11-25",
+            "role": "primary",
+            "day": "2026-11-25",
+            "atom_id": "493510.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 484805,
+            "source": "DETIK",
+            "quote": "koalisi Saudi menyatakan telah mencegat sebuah rudal balistik yang diluncurkan ke arah pesisir Laut Merah",
+            "who": "Koalisi Arab Saudi",
+            "what": "Mencegat rudal balistik yang diluncurkan ke pesisir Laut Merah",
+            "when": "2026-11-22",
+            "role": "background",
+            "day": "2026-11-22",
+            "atom_id": "484805.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 484805,
+            "source": "DETIK",
+            "quote": "media kelompok Houthi juga merilis sebuah video yang memperlihatkan gudang senjata",
+            "who": "Kelompok Houthi",
+            "what": "Merilis video gudang senjata yang disita sebulan lalu dekat Mocha",
+            "when": "2026-11-22",
+            "role": "background",
+            "day": "2026-11-22",
+            "atom_id": "484805.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 491496,
+            "source": "SINDONEWS",
+            "quote": "koalisi pimpinan Arab Saudi telah mengeluarkan perintah evakuasi untuk pelabuhan Hodeidah di Yaman",
+            "who": "Koalisi pimpinan Arab Saudi",
+            "what": "Mengeluarkan perintah evakuasi untuk pelabuhan Hodeidah",
+            "when": "2026-11-25",
+            "role": "primary",
+            "day": "2026-11-25",
+            "atom_id": "491496.1"
+          },
+          {
+            "sitemap_id": 493510,
+            "source": "MEDIAINDONESIA",
+            "quote": "koalisi pimpinan Arab Saudi yang memerangi Houthi mengeluarkan instruksi kepada warga sipil di Hodeida untuk segera meninggalkan",
+            "who": "koalisi pimpinan Arab Saudi",
+            "what": "mengeluarkan imbauan evakuasi bagi warga sipil di Hodeida",
+            "when": "2026-11-25",
+            "role": "primary",
+            "day": "2026-11-25",
+            "atom_id": "493510.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 491496,
+            "source": "SINDONEWS",
+            "quote": "Pasukan Houthi di Yaman telah mengancam akan menyasar seluruh pelabuhan Arab Saudi di pesisir Laut Merah",
+            "who": "Pasukan Houthi",
+            "what": "Mengancam akan menyasar seluruh pelabuhan Arab Saudi di pesisir Laut Merah",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-25",
+            "atom_id": "491496.2"
+          },
+          {
+            "sitemap_id": 493037,
+            "source": "IDXCHANNEL",
+            "quote": "Kelompok Houthi asal Yaman mengancam akan menyerang seluruh pelabuhan Arab Saudi",
+            "who": "Houthi",
+            "what": "Mengancam menyerang seluruh pelabuhan Arab Saudi di pesisir Laut Merah",
+            "when": "2026-11-25",
+            "role": "primary",
+            "day": "2026-11-25",
+            "atom_id": "493037.0"
+          },
+          {
+            "sitemap_id": 493510,
+            "source": "MEDIAINDONESIA",
+            "quote": "Ancaman pembalasan disampaikan juru bicara militer Houthi, Yahya Saree",
+            "who": "Yahya Saree",
+            "what": "mengancam akan menyerang pelabuhan-pelabuhan Arab Saudi termasuk Jeddah",
+            "when": "2026-11-25",
+            "role": "primary",
+            "day": "2026-11-25",
+            "atom_id": "493510.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 493510,
+            "source": "MEDIAINDONESIA",
+            "quote": "gedung pencakar langit tertinggi di ibu kota Arab Saudi, Riyadh, kembali diserang untuk kedua kalinya",
+            "who": "kelompok Houthi",
+            "what": "menyerang gedung tertinggi di Riyadh, melukai 11 orang",
+            "when": "2026-11-24",
+            "role": "background",
+            "day": "2026-11-24",
+            "atom_id": "493510.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 493510,
+            "source": "MEDIAINDONESIA",
+            "quote": "Gedung tersebut sebelumnya juga menjadi sasaran serangan pada Kamis pekan lalu",
+            "who": "kelompok Houthi",
+            "what": "menyerang gedung pencakar langit di Riyadh untuk pertama kalinya",
+            "when": "2026-11-19",
+            "role": "background",
+            "day": "2026-11-19",
+            "atom_id": "493510.4"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "mixed",
+        "1": null,
+        "2": null,
+        "3": "pure",
+        "4": "pure",
+        "5": null,
+        "6": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|a981b6358010127e",
+      "sids": [
+        275190,
+        280420,
+        280431,
+        284748
+      ],
+      "entity": "Andi Amran Sulaiman",
+      "judged": 13,
+      "status": "split",
+      "n_mentions": 9,
+      "groups": [
+        [
+          {
+            "sitemap_id": 275190,
+            "source": "ANTARANEWS",
+            "quote": "Menteri Pertanian Andi Amran Sulaiman mengunjungi Pusat Inovasi Agroteknologi (PIAT) UGM Yogyakarta",
+            "who": "Menteri Pertanian Andi Amran Sulaiman",
+            "what": "mengunjungi PIAT UGM Yogyakarta",
+            "when": "2026-10-15",
+            "role": "primary",
+            "day": "2026-10-15",
+            "atom_id": "275190.0"
+          },
+          {
+            "sitemap_id": 280431,
+            "source": "VIVA",
+            "quote": "melakukan kunjungan ke Pusat Inovasi Agroteknologi ( PIAT ) Universitas Gadjah Mada ( UGM )",
+            "who": "Menteri Pertanian Dr Ir H Andi Amran Sulaiman",
+            "what": "visited PIAT UGM and appreciated its seed research",
+            "when": "2026-10-15",
+            "role": "primary",
+            "day": "2026-10-15",
+            "atom_id": "280431.0"
+          },
+          {
+            "sitemap_id": 284748,
+            "source": "INVESTORID",
+            "quote": "saat memberikan kuliah umum bertema Prioritas Pembangunan Pertanian dan Strategi Pencapaian Swasembada Pangan Berkelanjutan",
+            "who": "Mentan Andi Amran Sulaiman",
+            "what": "memberikan kuliah umum di Fakultas Pertanian UGM",
+            "when": "2026-10-15",
+            "role": "primary",
+            "day": "2026-10-15",
+            "atom_id": "284748.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 275190,
+            "source": "ANTARANEWS",
+            "quote": "Menteri Amran menyerahkan dana Rp7,7 miliar untuk pengembangan Padi Gamaora 7 dan Saekedelai",
+            "who": "Menteri Amran",
+            "what": "menyerahkan dana Rp7,7 miliar untuk pengembangan padi dan kedelai",
+            "when": "2026-10-15",
+            "role": "primary",
+            "day": "2026-10-15",
+            "atom_id": "275190.1"
+          },
+          {
+            "sitemap_id": 280431,
+            "source": "VIVA",
+            "quote": "memaparkan program Saekedelai sebagai platform untuk meningkatkan produktivitas petani lokal",
+            "who": "Dr. Atris Suyantohadi",
+            "what": "presented the Saekedelai program for local soybean farmers",
+            "when": "2026-10-15",
+            "role": "background",
+            "day": "2026-10-15",
+            "atom_id": "280431.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 280420,
+            "source": "VIVA",
+            "quote": "disampaikan dalam kuliah umum di Fakultas Pertanian Universitas Gadjah Mada (UGM)",
+            "who": "Menteri Pertanian Andi Amran Sulaiman",
+            "what": "menyampaikan kuliah umum tentang prioritas pembangunan pertanian di UGM",
+            "when": "2026-10-15",
+            "role": "primary",
+            "day": "2026-10-15",
+            "atom_id": "280420.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 280420,
+            "source": "VIVA",
+            "quote": "pertemuan Amran dengan UGM pada Juni 2026 di kediaman pribadinya",
+            "who": "Amran Sulaiman dan UGM",
+            "what": "membahas pengembangan padi Gamagora dan riset bersama",
+            "when": "2026-06",
+            "role": "background",
+            "day": "2026-10-15",
+            "atom_id": "280420.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 280431,
+            "source": "VIVA",
+            "quote": "Dekan Fakultas Pertanian UGM, Prof Subejo, menjelaskan bahwa distribusi benih padi Gamagora 7 telah menjangkau berbagai daerah",
+            "who": "Prof Subejo",
+            "what": "explained distribution and productivity of Gamagora 7 seeds",
+            "when": "2026-10-15",
+            "role": "background",
+            "day": "2026-10-15",
+            "atom_id": "280431.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 280431,
+            "source": "VIVA",
+            "quote": "UGM bersama PT Pagilaran dan Kementerian Pertanian juga menyiapkan penyediaan bibit kakao unggul yang akan disalurkan pada akhir 2026",
+            "who": "UGM, PT Pagilaran dan Kementerian Pertanian",
+            "what": "prepared superior cocoa seedlings for distribution",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-15",
+            "atom_id": "280431.2"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "mixed",
+        "1": "pure",
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|34321a827971db86",
+      "sids": [
+        337101,
+        347199,
+        348441,
+        349951
+      ],
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "judged": 14,
+      "status": "split",
+      "n_mentions": 10,
+      "groups": [
+        [
+          {
+            "sitemap_id": 337101,
+            "source": "KONTAN",
+            "quote": "pencairan KJMU Tahap II Tahun 2026 akan dilaksanakan mulai 6 November 2026",
+            "who": "Pemprov DKI Jakarta (Chico Hakim)",
+            "what": "announced KJMU Tahap II disbursement will start 6 November 2026",
+            "when": "2026-11-01",
+            "role": "primary",
+            "day": "2026-11-01",
+            "atom_id": "337101.0"
+          },
+          {
+            "sitemap_id": 347199,
+            "source": "DETIK",
+            "quote": "Pemerintah Provinsi DKI Jakarta resmi menyalurkan bantuan Kartu Jakarta Mahasiswa Unggul (KJMU) secara bertahap",
+            "who": "Pemerintah Provinsi DKI Jakarta",
+            "what": "menyalurkan bantuan KJMU secara bertahap",
+            "when": "2026-11-03",
+            "role": "primary",
+            "day": "2026-11-03",
+            "atom_id": "347199.0"
+          },
+          {
+            "sitemap_id": 348441,
+            "source": "KOMPAS",
+            "quote": "Pemerintah Provinsi DKI Jakarta (Pemprov) DKI Jakarta mengungkap alasan mengapa penyaluran dana Kartu Jakarta Mahasiswa Unggul (KJMU) mengalami keterlambatan",
+            "who": "Pemprov DKI Jakarta (Gubernur Pramono Anung)",
+            "what": "menjelaskan alasan keterlambatan penyaluran dana KJMU Tahap II",
+            "when": "2026-11-03",
+            "role": "primary",
+            "day": "2026-11-03",
+            "atom_id": "348441.0"
+          },
+          {
+            "sitemap_id": 349951,
+            "source": "VIVA",
+            "quote": "Pemerintah Provinsi DKI Jakarta mulai menyalurkan bantuan pendidikan secara bertahap kepada 36.295 penerima",
+            "who": "Pemprov DKI Jakarta",
+            "what": "mulai menyalurkan bantuan pendidikan KJMU dan KJP Plus secara bertahap",
+            "when": "2026-11-03",
+            "role": "primary",
+            "day": "2026-11-03",
+            "atom_id": "349951.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 337101,
+            "source": "KONTAN",
+            "quote": "pencairan KJMU Tahap II Tahun 2026 dijadwalkan berlangsung pada 30 Oktober 2026",
+            "who": "Pemprov DKI Jakarta",
+            "what": "originally scheduled KJMU Tahap II disbursement for 30 October 2026",
+            "when": "2026-10-30",
+            "role": "background",
+            "day": "2026-10-30",
+            "atom_id": "337101.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 337101,
+            "source": "KONTAN",
+            "quote": "proses penetapan penerima bantuan melalui Keputusan Gubernur yang berlangsung pada 23-29 Oktober 2026",
+            "who": "Pemprov DKI Jakarta",
+            "what": "determined aid recipients via Governor's Decision",
+            "when": "2026-10-23",
+            "role": "background",
+            "day": "2026-10-23",
+            "atom_id": "337101.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 337101,
+            "source": "KONTAN",
+            "quote": "menyampaikan permohonan maaf kepada masyarakat, khususnya para penerima manfaat Kartu Jakarta Mahasiswa Unggul (KJMU)",
+            "who": "Dinas Pendidikan Provinsi DKI Jakarta",
+            "what": "apologized for the change in disbursement schedule",
+            "when": "2026-11-01",
+            "role": "background",
+            "day": "2026-11-01",
+            "atom_id": "337101.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 347199,
+            "source": "DETIK",
+            "quote": "Chico Hakim menyampaikan seleksi penerima lebih ketat",
+            "who": "Chico Hakim",
+            "what": "menyampaikan bahwa seleksi penerima KJMU lebih ketat",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "347199.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 349951,
+            "source": "VIVA",
+            "quote": "Staf Khusus Gubernur DKI Jakarta, Chico Hakim kepada awak media, pada Rabu (4/11/2026)",
+            "who": "Chico Hakim",
+            "what": "mengungkapkan penyaluran bantuan pendidikan kepada awak media",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "349951.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 349951,
+            "source": "VIVA",
+            "quote": "Pendataan dilakukan pada 30 September-11 Oktober 2026 melalui pendaftaran mandiri di laman resmi KJMU",
+            "who": "Pemprov DKI Jakarta",
+            "what": "melakukan pendataan penerima KJMU melalui pendaftaran mandiri",
+            "when": "2026-09-30",
+            "role": "background",
+            "day": "2026-09-30",
+            "atom_id": "349951.2"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|11e684cdf0ae937f",
+      "sids": [
+        346594,
+        346680,
+        352745,
+        355568
+      ],
+      "entity": "PT Pertamina Geothermal Energy Tbk",
+      "judged": 40,
+      "status": "split",
+      "n_mentions": 17,
+      "groups": [
+        [
+          {
+            "sitemap_id": 346594,
+            "source": "ANTARANEWS",
+            "quote": "Fransetya Hasudungan Hutabarat dalam Media Briefing Laporan Keuangan Kuartal III-2026",
+            "who": "Fransetya Hasudungan Hutabarat",
+            "what": "Menyampaikan rencana kenaikan free float PGE di media briefing",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "346594.0"
+          },
+          {
+            "sitemap_id": 346680,
+            "source": "BERITASATU",
+            "quote": "menargetkan peningkatan porsi saham beredar di publik atau free float menjadi 12,5% pada Maret 2027 dan 15% pada 2028",
+            "who": "PT Pertamina Geothermal Energy Tbk (PGEO)",
+            "what": "menargetkan free float 12,5% pada 2027 dan 15% pada 2028",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "346680.1"
+          },
+          {
+            "sitemap_id": 355568,
+            "source": "WARTAEKONOMI",
+            "quote": "ujar Frans dalam media briefing di Jakarta, Rabu (4/11/2026)",
+            "who": "Fransetya H. Hutabarat",
+            "what": "membuka peluang dividen rasio di atas 50% di media briefing",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "355568.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 346594,
+            "source": "ANTARANEWS",
+            "quote": "Ketua Dewan Komisioner Otoritas Jasa Keuangan (OJK) Friderica Widyasari Dewi menyatakan, fokus regulator saat ini adalah memastikan reformasi pasar modal",
+            "who": "Friderica Widyasari Dewi",
+            "what": "Menyatakan fokus regulator pada reformasi pasar modal Indonesia",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-04",
+            "atom_id": "346594.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 346680,
+            "source": "BERITASATU",
+            "quote": "membukukan laba bersih US$ 126,62 juta hingga kuartal III 2026, meningkat 21,45% secara tahunan",
+            "who": "PT Pertamina Geothermal Energy Tbk (PGEO)",
+            "what": "membukukan laba bersih US$126,62 juta, naik 21,45% tahunan",
+            "when": "2026-09-30",
+            "role": "primary",
+            "day": "2026-09-30",
+            "atom_id": "346680.0"
+          },
+          {
+            "sitemap_id": 352745,
+            "source": "EMITENNEWS",
+            "quote": "membukukan pertumbuhan laba bersih sebesar 21,45% secara tahunan (year-on-year/YoY) menjadi USD126,62 juta",
+            "who": "PT Pertamina Geothermal Energy Tbk (PGEO)",
+            "what": "Membukukan pertumbuhan laba bersih 21,45% YoY menjadi USD126,62 juta",
+            "when": "2026-09-30",
+            "role": "primary",
+            "day": "2026-09-30",
+            "atom_id": "352745.0"
+          },
+          {
+            "sitemap_id": 355568,
+            "source": "WARTAEKONOMI",
+            "quote": "PGEO membukukan laba bersih sebesar US$126,62 juta, tumbuh 21,45%",
+            "who": "PT Pertamina Geothermal Energy Tbk (PGEO)",
+            "what": "membukukan laba bersih US$126,62 juta, naik 21,45%",
+            "when": "2026-09-30",
+            "role": "primary",
+            "day": "2026-09-30",
+            "atom_id": "355568.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 346680,
+            "source": "BERITASATU",
+            "quote": "“PGE pasti comply dengan regulasi. Kami sudah menyelesaikan kajian, sehingga kita pasti akan memenuhi",
+            "who": "Fransetya H Hutabarat",
+            "what": "menyatakan kajian free float rampung dan menunggu persetujuan internal",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "346680.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 346680,
+            "source": "BERITASATU",
+            "quote": "Fransetya menegaskan, PGEO tidak akan melakukan pembelian kembali saham atau buyback",
+            "who": "Fransetya H Hutabarat",
+            "what": "menegaskan PGEO tidak akan melakukan buyback saham",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "346680.3"
+          },
+          {
+            "sitemap_id": 352745,
+            "source": "EMITENNEWS",
+            "quote": "Direktur Keuangan PGEO Fransetya Hasudungan Hutabarat, dalam keterangan tertulis, Kamis (5/11/2026) mengatakan",
+            "who": "Fransetya Hasudungan Hutabarat",
+            "what": "Memberikan keterangan tertulis tentang kinerja dan strategi perseroan",
+            "when": "2026-11-05",
+            "role": "primary",
+            "day": "2026-11-05",
+            "atom_id": "352745.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 346680,
+            "source": "BERITASATU",
+            "quote": "PGEO membidik peningkatan kapasitas terpasang pembangkit panas bumi dari saat ini sebesar 727 megawatt (MW) menjadi 1 gigawatt (GW) pada 2028",
+            "who": "PT Pertamina Geothermal Energy Tbk (PGEO)",
+            "what": "mem bidik kapasitas panas bumi 1 GW pada 2028 dan hingga 2 GW 2034",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "346680.4"
+          },
+          {
+            "sitemap_id": 355568,
+            "source": "WARTAEKONOMI",
+            "quote": "menjalankan strategi peningkatan kapasitas pembangkit menjadi 1,04 gigawatt (GW) pada 2028",
+            "who": "PGEO",
+            "what": "menjalankan strategi peningkatan kapasitas pembangkit menjadi 1,04 GW",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-04",
+            "atom_id": "355568.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 346680,
+            "source": "BERITASATU",
+            "quote": "PGEO juga mendorong revisi Peraturan Presiden (Perpres) Nomor 112 Tahun 2022 terkait skema tarif energi baru dan terbarukan (EBT)",
+            "who": "PT Pertamina Geothermal Energy Tbk (PGEO)",
+            "what": "mendorong revisi Perpres 112/2022 soal tarif EBT",
+            "when": "2026-11-04",
+            "role": "primary",
+            "day": "2026-11-04",
+            "atom_id": "346680.5"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 352745,
+            "source": "EMITENNEWS",
+            "quote": "PGEO mencatatkan produksi listrik panas bumi sebesar 4.114 gigawatt hour (GWh)",
+            "who": "PGEO",
+            "what": "Mencatatkan produksi listrik panas bumi 4.114 GWh selama sembilan bulan",
+            "when": "2026-09-30",
+            "role": "primary",
+            "day": "2026-09-30",
+            "atom_id": "352745.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 352745,
+            "source": "EMITENNEWS",
+            "quote": "PLTP Hululais telah mengantongi Perjanjian Jual Beli Uap ( Steam Sales Contract /SSC)",
+            "who": "PGEO",
+            "what": "Mengantongi Steam Sales Contract untuk PLTP Hululais",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-05",
+            "atom_id": "352745.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 355568,
+            "source": "WARTAEKONOMI",
+            "quote": "PGEO juga mencatatkan produksi energi sebesar 4.113 gigawatt-hour (GWh) selama Januari–September 2026",
+            "who": "PGEO",
+            "what": "mencatatkan produksi energi 4.113 GWh, naik 9,86%",
+            "when": "2026-09-30",
+            "role": "primary",
+            "day": "2026-09-30",
+            "atom_id": "355568.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 355568,
+            "source": "WARTAEKONOMI",
+            "quote": "PGEO membagikan dividen tunai sebesar US$123,90 juta",
+            "who": "PGEO",
+            "what": "membagikan dividen tunai US$123,90 juta (DPR 89,9%)",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-04",
+            "atom_id": "355568.3"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": null,
+        "2": "pure",
+        "3": null,
+        "4": "pure",
+        "5": "pure",
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null,
+        "10": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|5613346c502d74d2",
+      "sids": [
+        324742,
+        328261,
+        430729
+      ],
+      "entity": "Houthi",
+      "judged": 27,
+      "status": "split",
+      "n_mentions": 11,
+      "groups": [
+        [
+          {
+            "sitemap_id": 324742,
+            "source": "TRIBUN",
+            "quote": "Houthi mengklaim melancarkan tujuh serangan rudal dan drone ke bandara, fasilitas minyak",
+            "who": "Houthi",
+            "what": "melancarkan tujuh serangan rudal dan drone ke fasilitas di Saudi",
+            "when": "2026-10-24",
+            "role": "primary",
+            "day": "2026-10-24",
+            "atom_id": "324742.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 324742,
+            "source": "TRIBUN",
+            "quote": "Koalisi membalas dengan serangan udara ke wilayah yang dikuasai Houthi",
+            "who": "Koalisi pimpinan Arab Saudi",
+            "what": "membalas dengan serangan udara ke wilayah yang dikuasai Houthi",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-26",
+            "atom_id": "324742.1"
+          },
+          {
+            "sitemap_id": 328261,
+            "source": "VIVA",
+            "quote": "rudal balistik Houthi yang mengarah ke Riyadh telah berhasil dicegat",
+            "who": "Turki Al-Maliki",
+            "what": "mengatakan rudal balistik Houthi menuju Riyadh berhasil dicegat",
+            "when": "2026-10-26",
+            "role": "primary",
+            "day": "2026-10-26",
+            "atom_id": "328261.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 324742,
+            "source": "TRIBUN",
+            "quote": "ujarnya dalam wawancara KompasTV , Minggu (25/10/2026)",
+            "who": "Aisha Kusumasomantri",
+            "what": "menganalisis strategi perang asimetris Houthi dalam wawancara",
+            "when": "2026-10-25",
+            "role": "background",
+            "day": "2026-10-25",
+            "atom_id": "324742.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 328261,
+            "source": "VIVA",
+            "quote": "mengklaim telah menargetkan Bandara Internasional King Khalid di Riyadh",
+            "who": "Houthi",
+            "what": "mengklaim menargetkan Bandara Internasional King Khalid dengan rudal balistik",
+            "when": "2026-10-26",
+            "role": "primary",
+            "day": "2026-10-26",
+            "atom_id": "328261.0"
+          },
+          {
+            "sitemap_id": 430729,
+            "source": "DETIK",
+            "quote": "mengumumkan bahwa pertahanan udaranya telah menembak jatuh sejumlah rudal di atas Riyadh",
+            "who": "Otoritas Saudi",
+            "what": "menembak jatuh sejumlah rudal di atas Riyadh dan Provinsi Timur",
+            "when": "2026-10-27",
+            "role": "background",
+            "day": "2026-10-27",
+            "atom_id": "430729.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 328261,
+            "source": "VIVA",
+            "quote": "mengklaim melancarkan serangan terhadap sejumlah stasiun pompa di sepanjang jalur pipa minyak mentah East-West",
+            "who": "Houthi",
+            "what": "mengklaim menyerang stasiun pompa di jalur pipa East-West dengan drone",
+            "when": "2026-10-26",
+            "role": "primary",
+            "day": "2026-10-26",
+            "atom_id": "328261.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 430729,
+            "source": "DETIK",
+            "quote": "mengklaim telah menembakkan sejumlah rudal ke kilang minyak terbesar di Arab Saudi",
+            "who": "Houthi",
+            "what": "menembakkan rudal ke kilang minyak terbesar Arab Saudi",
+            "when": "2026-10-27",
+            "role": "primary",
+            "day": "2026-10-27",
+            "atom_id": "430729.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 430729,
+            "source": "DETIK",
+            "quote": "mengklaim telah menyerang gedung Kementerian Pertahanan Saudi dalam serangan terbarunya",
+            "who": "Houthi",
+            "what": "menyerang gedung Kementerian Pertahanan Saudi di Riyadh",
+            "when": "2026-10-27",
+            "role": "primary",
+            "day": "2026-10-27",
+            "atom_id": "430729.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 430729,
+            "source": "DETIK",
+            "quote": "kebakaran sempat dilaporkan di kompleks Ras Tanura pada Selasa (27/10) dini hari",
+            "who": "Badan keamanan maritim Vanguard",
+            "what": "melaporkan kebakaran di kompleks Ras Tanura yang kemudian dikendalikan",
+            "when": "2026-10-27",
+            "role": "background",
+            "day": "2026-10-27",
+            "atom_id": "430729.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 430729,
+            "source": "DETIK",
+            "quote": "serangan drone pada Maret lalu yang memicu penghentian operasional sebagian kilang minyak",
+            "who": "pelaku yang dituduhkan kepada Iran",
+            "what": "serangan drone yang menghentikan sebagian operasional kilang Ras Tanura",
+            "when": "2026-03-28",
+            "role": "background",
+            "day": "2026-03-28",
+            "atom_id": "430729.4"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": null,
+        "1": "mixed",
+        "2": null,
+        "3": "mixed",
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null
+      }
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|5388afac880e4241",
+      "sids": [
+        489209,
+        489231,
+        490129,
+        497230
+      ],
+      "entity": "Andi Amran Sulaiman",
+      "judged": 11,
+      "status": "split",
+      "n_mentions": 9,
+      "groups": [
+        [
+          {
+            "sitemap_id": 489209,
+            "source": "MEDIAINDONESIA",
+            "quote": "TIM Verifikasi Calon Wakil Presiden (Cawapres) Majelis Permusyawaratan Rakyat (MPR) RI dijadwalkan mendatangi tiga pengadilan",
+            "who": "Tim Verifikasi MPR RI",
+            "what": "akan mendatangi tiga pengadilan untuk verifikasi faktual dua cawapres",
+            "when": "2026-11-25",
+            "role": "primary",
+            "day": "2026-11-25",
+            "atom_id": "489209.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 489209,
+            "source": "MEDIAINDONESIA",
+            "quote": "Johan seusai rapat Tim Verifikasi MPR RI di Gedung Nusantara V, Kompleks Parlemen, Senayan, Jakarta, Selasa (24/11)",
+            "who": "Johan Rosihan",
+            "what": "menjelaskan rencana verifikasi faktual cawapres seusai rapat Tim Verifikasi MPR",
+            "when": "2026-11-24",
+            "role": "primary",
+            "day": "2026-11-24",
+            "atom_id": "489209.1"
+          },
+          {
+            "sitemap_id": 489231,
+            "source": "MEDIAINDONESIA",
+            "quote": "pembagian tugas ini diputuskan dalam rapat hari kerja kedua di Kompleks Parlemen, Senayan, Jakarta, Selasa (24/11/2026)",
+            "who": "Tim Verifikasi Cawapres MPR RI",
+            "what": "membagi 36 anggota verifikasi ke dalam tiga pokja kerja",
+            "when": "2026-11-24",
+            "role": "primary",
+            "day": "2026-11-24",
+            "atom_id": "489231.0"
+          },
+          {
+            "sitemap_id": 490129,
+            "source": "TRIBUN",
+            "quote": "membentuk tiga kelompok kerja (pokja) untuk memverifikasi persyaratan dua bakal calon wakil presiden",
+            "who": "MPR RI",
+            "what": "formed three pokja to verify requirements of two cawapres candidates",
+            "when": "2026-11-24",
+            "role": "primary",
+            "day": "2026-11-24",
+            "atom_id": "490129.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 489209,
+            "source": "MEDIAINDONESIA",
+            "quote": "Pokja II dijadwalkan melanjutkan agenda verifikasi faktual pada Kamis (26/11) ke Kementerian Keuangan",
+            "who": "Pokja II Tim Verifikasi MPR RI",
+            "what": "melanjutkan verifikasi faktual ke Kementerian Keuangan dan koordinasi KPK",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "489209.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 489231,
+            "source": "MEDIAINDONESIA",
+            "quote": "surat usulan Presiden Prabowo Subianto yang diterima pimpinan MPR pada Senin (23/11/2026)",
+            "who": "Presiden Prabowo Subianto",
+            "what": "mengirim surat usulan dua cawapres yang diterima pimpinan MPR",
+            "when": "2026-11-23",
+            "role": "background",
+            "day": "2026-11-23",
+            "atom_id": "489231.1"
+          },
+          {
+            "sitemap_id": 497230,
+            "source": "KOMPAS",
+            "quote": "Presiden Prabowo Subianto sebelumnya mengusulkan nama Sugiono dan Menteri Pertanian Andi Amran Sulaiman sebagai calon wakil presiden kepada pimpinan MPR",
+            "who": "Presiden Prabowo Subianto",
+            "what": "mengusulkan Sugiono dan Amran Sulaiman sebagai calon wakil presiden",
+            "when": "2026-11-23",
+            "role": "background",
+            "day": "2026-11-23",
+            "atom_id": "497230.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 497230,
+            "source": "KOMPAS",
+            "quote": "Tim Verifikasi Pemilihan Wakil Presiden MPR RI akan menggelar rapat pleno pada Senin (30/11/2026)",
+            "who": "Tim Verifikasi Pemilihan Wakil Presiden MPR RI",
+            "what": "akan menggelar rapat pleno memutuskan kelengkapan syarat dua calon wapres",
+            "when": "2026-11-30",
+            "role": "primary",
+            "day": "2026-11-30",
+            "atom_id": "497230.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 497230,
+            "source": "KOMPAS",
+            "quote": "Pokja 3 masih mendampingi Amran dan Sugiono menjalani tes kesehatan di Rumah Sakit Kepresidenan RSPAD Jakarta",
+            "who": "Pokja 3, Amran dan Sugiono",
+            "what": "menjalani tes kesehatan di RSPAD Jakarta",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "497230.1"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": null,
+        "1": "pure",
+        "2": null,
+        "3": "pure",
+        "4": null,
+        "5": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|ce11129c57357362",
+      "sids": [
+        270159,
+        270183,
+        271630,
+        273247
+      ],
+      "entity": "Bahlil Lahadalia",
+      "judged": 7,
+      "status": "split",
+      "n_mentions": 9,
+      "groups": [
+        [
+          {
+            "sitemap_id": 270159,
+            "source": "BERITASATU",
+            "quote": "Komitmen tersebut disampaikan Bahlil melalui peta jalan hilirisasi yang dipaparkan dalam ajang Trade Expo Indonesia (TEI) 2026",
+            "who": "Bahlil Lahadalia",
+            "what": "memaparkan peta jalan hilirisasi di Trade Expo Indonesia 2026",
+            "when": "2026-10-14",
+            "role": "primary",
+            "day": "2026-10-14",
+            "atom_id": "270159.0"
+          },
+          {
+            "sitemap_id": 270183,
+            "source": "BERITASATU",
+            "quote": "saat membuka Trade Expo Indonesia (TEI) 2026 di ICE BSD",
+            "who": "Bahlil Lahadalia",
+            "what": "membuka Trade Expo Indonesia 2026 dan mendorong ekspor bernilai tambah tinggi",
+            "when": "2026-10-14",
+            "role": "primary",
+            "day": "2026-10-14",
+            "atom_id": "270183.0"
+          },
+          {
+            "sitemap_id": 271630,
+            "source": "INVESTORID",
+            "quote": "Komitmen itu disampaikan Bahlil di hadapan para buyer asing dalam ajang Trade Expo Indonesia (TEI) 2026",
+            "who": "Bahlil Lahadalia",
+            "what": "Menegaskan Indonesia tidak lagi mengekspor bahan mentah di TEI 2026",
+            "when": "2026-10-14",
+            "role": "primary",
+            "day": "2026-10-14",
+            "atom_id": "271630.0"
+          },
+          {
+            "sitemap_id": 273247,
+            "source": "MEDIAINDONESIA",
+            "quote": "Bahlil dalam acara Opening Ceremony Trade Expo Indonesia 2026 di ICE BSD, Tangerang Kabupaten, Rabu (14/10)",
+            "who": "Bahlil Lahadalia",
+            "what": "Menyampaikan pandangan tentang hilirisasi pada Opening Ceremony Trade Expo Indonesia 2026",
+            "when": "2026-10-14",
+            "role": "primary",
+            "day": "2026-10-14",
+            "atom_id": "273247.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 270159,
+            "source": "BERITASATU",
+            "quote": "Pemerintah menargetkan nilai ekonomi hilirisasi nasional mencapai US$ 618 miliar pada 2040",
+            "who": "Pemerintah",
+            "what": "menargetkan nilai ekonomi hilirisasi US$ 618 miliar pada 2040",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-14",
+            "atom_id": "270159.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 270159,
+            "source": "BERITASATU",
+            "quote": "Setelah pemerintah menghentikan ekspor bijih nikel dan mendorong pembangunan industri pengolahan, nilai ekspor sektor nikel meningkat menjadi US$ 34 miliar pada 2023",
+            "who": "Pemerintah",
+            "what": "menghentikan ekspor bijih nikel dan mendorong industri pengolahan",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-14",
+            "atom_id": "270159.2"
+          },
+          {
+            "sitemap_id": 271630,
+            "source": "INVESTORID",
+            "quote": "pemerintah menghentikan ekspor bijih nikel dan mendorong pembangunan industri pengolahan",
+            "who": "Pemerintah Indonesia",
+            "what": "Menghentikan ekspor bijih nikel dan mendorong industri pengolahan",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-14",
+            "atom_id": "271630.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 270159,
+            "source": "BERITASATU",
+            "quote": "kebijakan hilirisasi sempat mendapat penolakan dari sejumlah negara, bahkan memicu gugatan di Organisasi Perdagangan Dunia (WTO)",
+            "who": "sejumlah negara",
+            "what": "menolak kebijakan hilirisasi dan menggugat di WTO",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-14",
+            "atom_id": "270159.3"
+          },
+          {
+            "sitemap_id": 271630,
+            "source": "INVESTORID",
+            "quote": "memicu gugatan di Organisasi Perdagangan Dunia (WTO)",
+            "who": "sejumlah negara",
+            "what": "Menggugat kebijakan hilirisasi Indonesia di WTO",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-14",
+            "atom_id": "271630.2"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": null,
+        "2": "pure",
+        "3": "pure"
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|89fdc9e3f1cb8033",
+      "sids": [
+        262287,
+        263957,
+        269581,
+        278644
+      ],
+      "entity": "Houthi",
+      "judged": 34,
+      "status": "split",
+      "n_mentions": 18,
+      "groups": [
+        [
+          {
+            "sitemap_id": 262287,
+            "source": "SINDONEWS",
+            "quote": "serangan rudal hari Sabtu di Bandara Internasional King Khalid, Riyadh, yang menewaskan sedikitnya 13 orang",
+            "who": "Houthi",
+            "what": "menyerang Bandara Internasional King Khalid dengan rudal, menewaskan sedikitnya 13 orang",
+            "when": "2026-10-10",
+            "role": "primary",
+            "day": "2026-10-10",
+            "atom_id": "262287.0"
+          },
+          {
+            "sitemap_id": 263957,
+            "source": "MEDIAINDONESIA",
+            "quote": "serangan rudal ke Bandara Internasional King Khalid di Riyadh yang menewaskan sedikitnya 13 orang",
+            "who": "Houthi",
+            "what": "melancarkan serangan rudal ke Bandara King Khalid yang menewaskan 13 orang",
+            "when": "2026-10-10",
+            "role": "primary",
+            "day": "2026-10-10",
+            "atom_id": "263957.0"
+          },
+          {
+            "sitemap_id": 269581,
+            "source": "TRIBUN",
+            "quote": "serangan pada Sabtu (10/10/2026) menewaskan sedikitnya 13 orang dan melukai lebih dari 300 orang",
+            "who": "Houthi",
+            "what": "menyerang wilayah Saudi, termasuk Riyadh, menewaskan 13 orang",
+            "when": "2026-10-10",
+            "role": "primary",
+            "day": "2026-10-10",
+            "atom_id": "269581.0"
+          },
+          {
+            "sitemap_id": 278644,
+            "source": "VIVA",
+            "quote": "sejumlah serangan menghantam Bandara Internasional King Khalid di ibu kota Riyadh",
+            "who": "Houthi",
+            "what": "menyerang Bandara Internasional King Khalid di Riyadh",
+            "when": "2026-10-10",
+            "role": "primary",
+            "day": "2026-10-10",
+            "atom_id": "278644.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 262287,
+            "source": "SINDONEWS",
+            "quote": "melancarkan serangan besar-besaran pekan lalu untuk mendukung pasukan pemerintah Yaman yang memerangi Houthi",
+            "who": "Arab Saudi",
+            "what": "melancarkan serangan besar-besaran mendukung pasukan pemerintah Yaman",
+            "when": "2026-10-05",
+            "role": "primary",
+            "day": "2026-10-05",
+            "atom_id": "262287.1"
+          },
+          {
+            "sitemap_id": 263957,
+            "source": "MEDIAINDONESIA",
+            "quote": "Riyadh meluncurkan ofensif besar-besaran untuk mendukung pasukan pemerintah Yaman",
+            "who": "Arab Saudi",
+            "what": "meluncurkan ofensif besar untuk mendukung pasukan pemerintah Yaman",
+            "when": "2026-10-05",
+            "role": "background",
+            "day": "2026-10-05",
+            "atom_id": "263957.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 262287,
+            "source": "SINDONEWS",
+            "quote": "\"Ancaman ini harus dituntaskan sekali dan untuk selamanya,\" ujar Ali Shihabi",
+            "who": "Ali Shihabi",
+            "what": "bernyatakan ancaman Houthi harus dituntaskan sekali dan untuk selamanya",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "262287.2"
+          },
+          {
+            "sitemap_id": 263957,
+            "source": "MEDIAINDONESIA",
+            "quote": "\"Ancaman ini harus ditangani sekali dan untuk selamanya,\" ujar Ali Shihabi",
+            "who": "Ali Shihabi",
+            "what": "menyatakan ancaman Houthi harus ditangani sekali untuk selamanya",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "263957.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 263957,
+            "source": "MEDIAINDONESIA",
+            "quote": "\"Serangan itu adalah hal yang mengerikan,\" ujar Trump kepada wartawan",
+            "who": "Donald Trump",
+            "what": "mengecam serangan bandara Riyadh dan menyatakan AS mungkin bergabung",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "263957.3"
+          },
+          {
+            "sitemap_id": 269581,
+            "source": "TRIBUN",
+            "quote": "serangan pada Minggu (11/10/2026) memakan satu orang dan melukai 11 orang",
+            "who": "Houthi",
+            "what": "menyerang wilayah Saudi, satu tewas dan 11 terluka",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "269581.1"
+          },
+          {
+            "sitemap_id": 278644,
+            "source": "VIVA",
+            "quote": "Serangan tersebut menewaskan 13 orang dan melukai lebih dari 300",
+            "who": "Houthi",
+            "what": "serangan menewaskan 13 orang dan melukai lebih dari 300",
+            "when": "2026-10-10",
+            "role": "primary",
+            "day": "2026-10-10",
+            "atom_id": "278644.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 269581,
+            "source": "TRIBUN",
+            "quote": "Etihad Airways, maskapai nasional Uni Emirat Arab, mengumumkan pembatalan seluruh penerbangan ke dan dari Riyadh hingga pekan berikutnya",
+            "who": "Etihad Airways",
+            "what": "membatalkan seluruh penerbangan ke dan dari Riyadh",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-13",
+            "atom_id": "269581.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 269581,
+            "source": "TRIBUN",
+            "quote": "Gulf Air, maskapai nasional Bahrain, menyatakan membatalkan seluruh penerbangan ke Riyadh hingga Sabtu",
+            "who": "Gulf Air",
+            "what": "membatalkan seluruh penerbangan ke Riyadh",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-13",
+            "atom_id": "269581.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 269581,
+            "source": "TRIBUN",
+            "quote": "\"Jamaah kemungkinan tetap merasakan kekhawatiran akibat perkembangan keamanan di Arab Saudi",
+            "who": "H. Ahmad Barakhwan",
+            "what": "menyatakan keberangkatan jamaah bergantung pada kondisi keamanan",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-13",
+            "atom_id": "269581.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 278644,
+            "source": "VIVA",
+            "quote": "kelompok Houthi mengeluarkan peringatan potensi serangan terburuk masih akan terjadi",
+            "who": "Houthi",
+            "what": "mengeluarkan peringatan potensi serangan terburuk masih akan terjadi",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-15",
+            "atom_id": "278644.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 278644,
+            "source": "VIVA",
+            "quote": "Houthi juga mengumumkan blokade maritim terhadap Arab Saudi di Laut Merah",
+            "who": "Houthi",
+            "what": "mengumumkan blokade maritim terhadap Arab Saudi di Laut Merah",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-15",
+            "atom_id": "278644.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 278644,
+            "source": "VIVA",
+            "quote": "Arab Saudi melancarkan serangan udara ke bandara internasional Yaman di Sanaa",
+            "who": "Arab Saudi",
+            "what": "melancarkan serangan udara ke bandara internasional Sanaa",
+            "when": "2026-07-01",
+            "role": "background",
+            "day": "2026-07-01",
+            "atom_id": "278644.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 278644,
+            "source": "VIVA",
+            "quote": "Pada 2015, Arab Saudi ikut terlibat dalam perang saudara di Yaman",
+            "who": "Arab Saudi",
+            "what": "ikut terlibat dalam perang saudara di Yaman mendukung pemerintah",
+            "when": "2015-01-01",
+            "role": "background",
+            "day": "2015-01-01",
+            "atom_id": "278644.5"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "pure",
+        "2": "pure",
+        "3": "mixed",
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null,
+        "10": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|00fa82c25a913ada",
+      "sids": [
+        246518,
+        252420,
+        252616
+      ],
+      "entity": "Bahlil Lahadalia",
+      "judged": 2,
+      "status": "split",
+      "n_mentions": 4,
+      "groups": [
+        [
+          {
+            "sitemap_id": 246518,
+            "source": "CNBC",
+            "quote": "terpantau mendatangi kantor Menteri Koordinator Bidang Hilirisasi dan Transisi Energi",
+            "who": "Menteri Ara (Maruarar Sirait)",
+            "what": "mendatangi kantor Bahlil untuk membahas kerja sama perumahan berbasis energi bersih",
+            "when": "2026-10-09",
+            "role": "primary",
+            "day": "2026-10-09",
+            "atom_id": "246518.0"
+          },
+          {
+            "sitemap_id": 252420,
+            "source": "DETIK",
+            "quote": "Bahlil Lahadalia menerima kunjungan Menteri Perumahan dan Kawasan Permukiman (PKP) Maruarar Sirait",
+            "who": "Bahlil Lahadalia",
+            "what": "menerima kunjungan Menteri PKP Maruarar Sirait di Kementerian ESDM",
+            "when": "2026-10-09",
+            "role": "primary",
+            "day": "2026-10-09",
+            "atom_id": "252420.0"
+          },
+          {
+            "sitemap_id": 252616,
+            "source": "IDNTIMES",
+            "quote": "Bahlil Lahadalia mengumumkan hal tersebut usai bertemu Menteri Perumahan dan Kawasan Permukiman (PKP), Maruarar Sirait di kantornya",
+            "who": "Bahlil Lahadalia",
+            "what": "mengumumkan PLTS dan jargas akan digunakan dalam program 3 juta rumah",
+            "when": "2026-10-09",
+            "role": "primary",
+            "day": "2026-10-09",
+            "atom_id": "252616.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 246518,
+            "source": "CNBC",
+            "quote": "hasil peninjauan bersama Presiden Prabowo Subianto ke Maluku Utara",
+            "who": "Maruarar Sirait bersama Presiden Prabowo Subianto",
+            "what": "melakukan peninjauan bersama ke Maluku Utara",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-09",
+            "atom_id": "246518.1"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|5e4de0da181315b3",
+      "sids": [
+        485219,
+        485895,
+        491412,
+        494625
+      ],
+      "entity": "Andi Amran Sulaiman",
+      "judged": 29,
+      "status": "split",
+      "n_mentions": 13,
+      "groups": [
+        [
+          {
+            "sitemap_id": 485219,
+            "source": "KOMPAS",
+            "quote": "Presiden RI Prabowo Subianto menyerahkan langsung dua nama calon pengganti Gibran Rakabuming Raka kepada pimpinan MPR dalam pertemuan di Ruang Pustakaloka",
+            "who": "Prabowo Subianto",
+            "what": "menyerahkan dua nama calon pengganti Gibran kepada pimpinan MPR",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "485219.0"
+          },
+          {
+            "sitemap_id": 485895,
+            "source": "TRIBUN",
+            "quote": "nama Menteri Koordinator Bidang Pembangunan Manusia dan Kebudayaan (Menko PMK) Sugiono dan Menteri Pertanian Amran Sulaiman diusulkan Presiden Prabowo Subianto",
+            "who": "Presiden Prabowo Subianto",
+            "what": "mengusulkan dua nama cawapres pengganti Gibran kepada MPR RI",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "485895.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 485219,
+            "source": "KOMPAS",
+            "quote": "Ketua MPR Ahmad Muzani kemudian membacakan surat usulan Prabowo yang berisi nama Menteri Pertanian Andi Amran Sulaiman dan Menteri Luar Negeri sekaligus Sekretaris Jenderal Partai Gerindra Sugiono",
+            "who": "Ahmad Muzani",
+            "what": "membacakan surat usulan cawapres Prabowo berisi Amran dan Sugiono",
+            "when": "2026-11-23",
+            "role": "primary",
+            "day": "2026-11-23",
+            "atom_id": "485219.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 485219,
+            "source": "KOMPAS",
+            "quote": "Habiburokhman dalam konferensi pers di Kompleks Parlemen, Senayan, Jakarta, Senin (23/11/2026)",
+            "who": "Habiburokhman",
+            "what": "mengumumkan jadwal tes kesehatan cawapres dalam konferensi pers",
+            "when": "2026-11-23",
+            "role": "background",
+            "day": "2026-11-23",
+            "atom_id": "485219.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 485895,
+            "source": "TRIBUN",
+            "quote": "dijadwalkan akan menjalani pemeriksaan atau tes kesehatan pada Kamis (26/11/2026)",
+            "who": "Sugiono dan Andi Amran Sulaiman",
+            "what": "akan menjalani tes kesehatan di RSPAD Gatot Soebroto",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "485895.0"
+          },
+          {
+            "sitemap_id": 491412,
+            "source": "OKEZONE",
+            "quote": "Andi Amran Sulaiman dan Sugiono akan menjalani tes kesehatan di Rumah Sakit Pusat Angkatan Darat",
+            "who": "Andi Amran Sulaiman dan Sugiono",
+            "what": "akan menjalani tes kesehatan di RSPAD Gatot Soebroto",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "491412.0"
+          },
+          {
+            "sitemap_id": 494625,
+            "source": "CNBC",
+            "quote": "Pemeriksaan kesehatan dua calon wakil presiden (cawapres) usulan Presiden Prabowo Subianto, yakni Andi Amran Sulaiman dan Sugiono dijadwalkan berlangsung pada pagi ini",
+            "who": "Andi Amran Sulaiman dan Sugiono",
+            "what": "menjalani tes kesehatan di RSPAD Gatot Soebroto",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "494625.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 485895,
+            "source": "TRIBUN",
+            "quote": "menyerahkan surat pernyataan pemberhentian dirinya dari jabatan wapres kepada MPR RI",
+            "who": "Gibran Rakabuming Raka",
+            "what": "menyerahkan surat pemberhentian dirinya dari jabatan wapres",
+            "when": "2026-11-12",
+            "role": "background",
+            "day": "2026-11-12",
+            "atom_id": "485895.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 485895,
+            "source": "TRIBUN",
+            "quote": "menyampaikan surat serupa kepada Presiden Prabowo Subianto di Istana Merdeka",
+            "who": "Gibran Rakabuming Raka",
+            "what": "menyampaikan surat pemberhentian kepada Presiden Prabowo",
+            "when": "2026-11-12",
+            "role": "background",
+            "day": "2026-11-12",
+            "atom_id": "485895.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 485895,
+            "source": "TRIBUN",
+            "quote": "akhirnya disepakati pemilihan dan pelantikan wakil presiden digelar dalam sidang paripurna MPR pada 11 Desember 2026",
+            "who": "MPR RI",
+            "what": "menyepakati pemilihan dan pelantikan wapres pada 11 Desember 2026",
+            "when": "2026-11-23",
+            "role": "background",
+            "day": "2026-11-23",
+            "atom_id": "485895.4"
+          },
+          {
+            "sitemap_id": 494625,
+            "source": "CNBC",
+            "quote": "Ketua Tim Verifikasi Pemilihan Wapres MPR RI, Habiburokhman, mengatakan hasil pemeriksaan kesehatan akan dijadikan bahan pleno",
+            "who": "Habiburokhman",
+            "what": "mengatakan hasil tes kesehatan akan dibahas di pleno",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "494625.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 491412,
+            "source": "OKEZONE",
+            "quote": "MPR juga resmi membatalkan agenda verifikasi faktual ijazah SMA dua calon wakil presiden",
+            "who": "MPR",
+            "what": "membatalkan agenda verifikasi faktual ijazah langsung ke sekolah",
+            "when": "2026-11-24",
+            "role": "primary",
+            "day": "2026-11-24",
+            "atom_id": "491412.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 494625,
+            "source": "CNBC",
+            "quote": "Tampak Sugiono hadir duluan pada sekitar pukul 06.20 WIB dan disusul oleh Amran pada pukul 06.30 WIB",
+            "who": "Sugiono dan Amran",
+            "what": "tiba di medical center RSPAD untuk pemeriksaan",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "494625.1"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": null,
+        "2": null,
+        "3": "pure",
+        "4": null,
+        "5": null,
+        "6": "mixed",
+        "7": null,
+        "8": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|0ee27c6ebbd53b0d",
+      "sids": [
+        264914,
+        266978,
+        267832,
+        269502
+      ],
+      "entity": "Houthi",
+      "judged": 6,
+      "status": "split",
+      "n_mentions": 8,
+      "groups": [
+        [
+          {
+            "sitemap_id": 264914,
+            "source": "CNN",
+            "quote": "serangan milisi Houthi terhadap Bandara Internasional King Khalid di Riyadh",
+            "who": "milisi Houthi",
+            "what": "menyerang Bandara Internasional King Khalid di Riyadh",
+            "when": "2026-10-10",
+            "role": "background",
+            "day": "2026-10-10",
+            "atom_id": "264914.0"
+          },
+          {
+            "sitemap_id": 266978,
+            "source": "OKEZONE",
+            "quote": "pascaserangan kelompok Houthi di Bandara Internasional King Khalid, Riyadh",
+            "who": "kelompok Houthi",
+            "what": "menyerang Bandara Internasional King Khalid di Riyadh",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "266978.0"
+          },
+          {
+            "sitemap_id": 267832,
+            "source": "VIVA",
+            "quote": "hingga Minggu, 11 Oktober 2026, total ada 37 jemaah yang berangkat dan pulang melalui Bandara Internasional King Khaled",
+            "who": "Kementerian Haji dan Umrah (Ichsan)",
+            "what": "memastikan 37 jemaah umrah Indonesia selamat dari serangan rudal",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "267832.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 264914,
+            "source": "CNN",
+            "quote": "serangan Houthi menewaskan 12 orang dan menyebabkan 309 orang lainnya luka-luka",
+            "who": "otoritas Arab Saudi",
+            "what": "melaporkan 12 orang tewas dan 309 luka-luka akibat serangan",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-13",
+            "atom_id": "264914.1"
+          },
+          {
+            "sitemap_id": 267832,
+            "source": "VIVA",
+            "quote": "serangan rudal balistik yang dilancarkan kelompok Houthi dari Yaman ke bandara tersebut",
+            "who": "kelompok Houthi",
+            "what": "melancarkan serangan rudal balistik ke Bandara Internasional King Khalid di Riyadh",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-13",
+            "atom_id": "267832.0"
+          },
+          {
+            "sitemap_id": 269502,
+            "source": "SINDONEWS",
+            "quote": "serangan kelompok Houthi di Bandara Internasional King Khalid, Riyadh",
+            "who": "kelompok Houthi",
+            "what": "menyerang Bandara Internasional King Khalid di Riyadh",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-10-13",
+            "atom_id": "269502.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 266978,
+            "source": "OKEZONE",
+            "quote": "Ichsan dalam keterangannya, Selasa (13/10/2026)",
+            "who": "Ichsan Marsha",
+            "what": "menyampaikan keterangan bahwa tidak ada jemaah umrah Indonesia menjadi korban",
+            "when": "2026-10-13",
+            "role": "primary",
+            "day": "2026-10-13",
+            "atom_id": "266978.1"
+          },
+          {
+            "sitemap_id": 269502,
+            "source": "SINDONEWS",
+            "quote": "tidak ada jemaah umrah yang menjadi korban dalam serangan tersebut,",
+            "who": "Ichsan Marsha",
+            "what": "menyatakan tidak ada jemaah umrah Indonesia yang jadi korban",
+            "when": "2026-10-13",
+            "role": "primary",
+            "day": "2026-10-13",
+            "atom_id": "269502.1"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "pure",
+        "2": "pure"
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|2eb6d2eb3d74f539",
+      "sids": [
+        411136,
+        411280,
+        413790
+      ],
+      "entity": "Perusahaan Listrik Negara",
+      "judged": 7,
+      "status": "split",
+      "n_mentions": 9,
+      "groups": [
+        [
+          {
+            "sitemap_id": 411136,
+            "source": "CNBC",
+            "quote": "PLN sendiri sudah menyampaikan kebutuhan untuk batu bara untuk pembangkit sekitar 173 juta ton",
+            "who": "PLN",
+            "what": "menyampaikan rencana kebutuhan batu bara PLTU 2027 sebesar 173 juta ton",
+            "when": "2026-11-09",
+            "role": "primary",
+            "day": "2026-11-09",
+            "atom_id": "411136.0"
+          },
+          {
+            "sitemap_id": 411280,
+            "source": "DETIK",
+            "quote": "pembangkit listrik milik PLN dan independent power producer (swasta) membutuhkan sekitar 173 juta ton pada 2027",
+            "who": "Wakil Menteri ESDM Yuliot Tanjung",
+            "what": "menyampaikan kebutuhan batu bara pembangkit listrik 173 juta ton pada 2027",
+            "when": "2026-11-09",
+            "role": "primary",
+            "day": "2026-11-09",
+            "atom_id": "411280.0"
+          },
+          {
+            "sitemap_id": 413790,
+            "source": "VIVA",
+            "quote": "PLN telah menyampaikan rencana kebutuhan batu bara untuk pembangkit listrik sepanjang 2027",
+            "who": "PLN",
+            "what": "Menyampaikan rencana kebutuhan batu bara 173 juta ton untuk 2027",
+            "when": "2026-11-09",
+            "role": "primary",
+            "day": "2026-11-09",
+            "atom_id": "413790.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 411136,
+            "source": "CNBC",
+            "quote": "Yuliot dalam Rapat Kerja dengan Komite II DPD, di Jakarta, Senin (9/11/2026)",
+            "who": "Yuliot Tanjung",
+            "what": "menyampaikan hal tersebut dalam Rapat Kerja dengan Komite II DPD",
+            "when": "2026-11-09",
+            "role": "primary",
+            "day": "2026-11-09",
+            "atom_id": "411136.1"
+          },
+          {
+            "sitemap_id": 413790,
+            "source": "VIVA",
+            "quote": "Kebutuhan PLN bersama pembangkit listrik swasta atau independent power producer (IPP) diperkirakan mencapai sekitar 142 juta ton",
+            "who": "Yuliot Tanjung",
+            "what": "Memaparkan kebutuhan batu bara PLN dan IPP 2026 sekitar 142 juta ton",
+            "when": "2026-11-09",
+            "role": "secondary",
+            "day": "2026-11-09",
+            "atom_id": "413790.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 411136,
+            "source": "CNBC",
+            "quote": "Direktorat Jenderal Mineral dan Batu Bara (Ditjen Minerba) dan PLN telah menggelar rapat",
+            "who": "Ditjen Minerba dan PLN",
+            "what": "menggelar rapat untuk memenuhi kebutuhan pasokan batu bara",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-11-09",
+            "atom_id": "411136.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 411136,
+            "source": "CNBC",
+            "quote": "sepanjang 2026 kebutuhan batu bara PLN dan pembangkit swasta mencapai sekitar 142 juta ton",
+            "who": "PLN dan pembangkit swasta",
+            "what": "membutuhkan batu bara sekitar 142 juta ton sepanjang 2026",
+            "when": "2026-01-01",
+            "role": "background",
+            "day": "2026-01-01",
+            "atom_id": "411136.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 413790,
+            "source": "VIVA",
+            "quote": "Kementerian ESDM telah menugaskan pemenuhan kewajiban pasokan batu bara domestik atau domestic market obligation (DMO) sebesar 215 juta ton",
+            "who": "Kementerian ESDM",
+            "what": "Menugaskan DMO batu bara sebesar 215 juta ton",
+            "when": "unstated",
+            "role": "secondary",
+            "day": "2026-11-09",
+            "atom_id": "413790.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 413790,
+            "source": "VIVA",
+            "quote": "kapasitas terpasang pembangkit listrik Indonesia saat ini mencapai sekitar 79 gigawatt (GW)",
+            "who": "Yuliot Tanjung",
+            "what": "Mengungkapkan kapasitas terpasang pembangkit listrik sekitar 79 GW",
+            "when": "2026-11-09",
+            "role": "secondary",
+            "day": "2026-11-09",
+            "atom_id": "413790.3"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "pure",
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|d9802b09b0dab853",
+      "sids": [
+        496132,
+        497600,
+        498545,
+        506542
+      ],
+      "entity": "Andi Amran Sulaiman",
+      "judged": 67,
+      "status": "split",
+      "n_mentions": 20,
+      "groups": [
+        [
+          {
+            "sitemap_id": 496132,
+            "source": "CNN",
+            "quote": "menjelaskan alasan nama Menteri Pertanian (Mentan) Andi Amran Sulaiman hanya tertulis \"Amran\" dalam ijazah SMA",
+            "who": "Andi Harbin Nur",
+            "what": "Menjelaskan alasan nama Amran tertulis satu nama di ijazah SMA",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "496132.0"
+          },
+          {
+            "sitemap_id": 497600,
+            "source": "KOMPAS",
+            "quote": "Tim Verifikasi Pemilihan Wakil Presiden MPR RI telah memastikan bahwa ijazah SMA Andi Amran Sulaiman sah.",
+            "who": "Tim Verifikasi Pemilihan Wakil Presiden MPR RI",
+            "what": "memastikan ijazah SMA Andi Amran Sulaiman sah",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-26",
+            "atom_id": "497600.3"
+          },
+          {
+            "sitemap_id": 506542,
+            "source": "TRIBUN",
+            "quote": "Kepala SMAN 5 Bone , menjelaskan bahwa pada ijazah SMA Menteri Pertanian Andi Amran Sulaiman tertulis nama “Amran”",
+            "who": "Andi Harbin Nur",
+            "what": "menjelaskan ijazah SMA Amran tertulis nama Amran",
+            "when": "2026-11-28",
+            "role": "primary",
+            "day": "2026-11-28",
+            "atom_id": "506542.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 496132,
+            "source": "CNN",
+            "quote": "keputusan Kepala Kantor Wilayah Departemen Pendidikan dan Kebudayaan Provinsi Sulawesi Selatan tertanggal 31 Desember 1987",
+            "who": "Kepala Kantor Wilayah Departemen Pendidikan dan Kebudayaan Provinsi Sulawesi Selatan",
+            "what": "Menetapkan peserta ujian",
+            "when": "1987-12-31",
+            "role": "background",
+            "day": "1987-12-31",
+            "atom_id": "496132.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 496132,
+            "source": "CNN",
+            "quote": "ijazah Amran diterbitkan pada Mei 1988",
+            "who": "pihak sekolah",
+            "what": "Menerbitkan ijazah Amran",
+            "when": "1988-05-31",
+            "role": "background",
+            "day": "1988-05-31",
+            "atom_id": "496132.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 496132,
+            "source": "CNN",
+            "quote": "Hal itu membuat nomor induk sekolahnya mencatat tahun masuk pada 1986",
+            "who": "Amran",
+            "what": "Masuk sebagai siswa pindahan tercatat tahun 1986",
+            "when": "1986-01-01",
+            "role": "background",
+            "day": "1986-01-01",
+            "atom_id": "496132.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 496132,
+            "source": "CNN",
+            "quote": "Perubahan nomenklatur sekolah tersebut juga telah dijelaskan oleh pihak Kementerian Pendidikan Dasar dan Menengah dalam proses verifikasi dokumen",
+            "who": "Kementerian Pendidikan Dasar dan Menengah",
+            "what": "Menjelaskan perubahan nomenklatur sekolah dalam proses verifikasi",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-26",
+            "atom_id": "496132.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 497600,
+            "source": "KOMPAS",
+            "quote": "Pengadilan kemudian mengeluarkan penetapan pada 1 Juli 2022.",
+            "who": "PN Makassar (hakim tunggal Johny Kol)",
+            "what": "menetapkan perubahan nama Amran Sulaiman menjadi Andi Amran Sulaiman",
+            "when": "2022-07-01",
+            "role": "primary",
+            "day": "2022-07-01",
+            "atom_id": "497600.0"
+          },
+          {
+            "sitemap_id": 498545,
+            "source": "MEDIAINDONESIA",
+            "quote": "terdapat penetapan bernomor 159/Pdt.P/2022/PN Mks yang mengabulkan permohonan perubahan nama",
+            "who": "PN Makassar",
+            "what": "mengabulkan permohonan perubahan nama Amran",
+            "when": "2022-07-01",
+            "role": "background",
+            "day": "2022-07-01",
+            "atom_id": "498545.1"
+          },
+          {
+            "sitemap_id": 506542,
+            "source": "TRIBUN",
+            "quote": "pengesahan nama tersebut melalui Putusan Nomor 159/Pdt.P/2022/PN Mks",
+            "who": "Pengadilan Negeri Makassar",
+            "what": "mengesahkan permohonan pengesahan nama Andi Amran Sulaiman",
+            "when": "2022",
+            "role": "background",
+            "day": "2026-11-28",
+            "atom_id": "506542.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 497600,
+            "source": "KOMPAS",
+            "quote": "permohonan terkait perubahan nama ini diajukan pada Juni 2022 dan teregister dengan nomor perkara 159/PDT.P/2022/PN Makassar.",
+            "who": "Amran Sulaiman melalui kuasa hukum",
+            "what": "mengajukan permohonan perubahan nama ke PN Makassar",
+            "when": "2022-06-01",
+            "role": "background",
+            "day": "2022-06-01",
+            "atom_id": "497600.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 497600,
+            "source": "KOMPAS",
+            "quote": "Presiden Prabowo Subianto mengusulkan nama Sugiono dan Menteri Pertanian Andi Amran Sulaiman sebagai calon wakil presiden kepada pimpinan MPR pada Senin (23/11/2026).",
+            "who": "Presiden Prabowo Subianto",
+            "what": "mengusulkan Andi Amran Sulaiman dan Sugiono sebagai cawapres ke MPR",
+            "when": "2026-11-23",
+            "role": "background",
+            "day": "2026-11-23",
+            "atom_id": "497600.2"
+          },
+          {
+            "sitemap_id": 498545,
+            "source": "MEDIAINDONESIA",
+            "quote": "Presiden Prabowo Subianto telah mengajukan dua nama bakal calon wakil presiden kepada MPR",
+            "who": "Presiden Prabowo Subianto",
+            "what": "mengajukan dua nama bakal calon wakil presiden kepada MPR",
+            "when": "2026-11-23",
+            "role": "background",
+            "day": "2026-11-23",
+            "atom_id": "498545.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 497600,
+            "source": "KOMPAS",
+            "quote": "Humas PN Makassar, Sibali mengatakan",
+            "who": "Sibali, Humas PN Makassar",
+            "what": "menjelaskan kronologi permohonan perubahan nama Andi Amran Sulaiman",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "497600.4"
+          },
+          {
+            "sitemap_id": 506542,
+            "source": "TRIBUN",
+            "quote": "Pagi ini kami sudah mendapatkan konfirmasi dari Sekretariat Jenderal",
+            "who": "Ahmad Basarah",
+            "what": "menyatakan MPR mendapat konfirmasi perubahan nama Amran sah",
+            "when": "2026-11-28",
+            "role": "primary",
+            "day": "2026-11-28",
+            "atom_id": "506542.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 498545,
+            "source": "MEDIAINDONESIA",
+            "quote": "\"Kami belum mendapat konfirmasi kedatangan, Bu,\" ujar Humas PN Makassar Johnicol Richard Frans Sine",
+            "who": "Humas PN Makassar Johnicol Richard Frans Sine",
+            "what": "mengaku belum menerima konfirmasi kedatangan tim verifikator MPR",
+            "when": "2026-11-26",
+            "role": "primary",
+            "day": "2026-11-26",
+            "atom_id": "498545.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 498545,
+            "source": "MEDIAINDONESIA",
+            "quote": "pengunduran diri Gibran Rakabuming Raka dari jabatan wakil presiden pada 12 November 2026",
+            "who": "Gibran Rakabuming Raka",
+            "what": "mengundurkan diri dari jabatan wakil presiden",
+            "when": "2026-11-12",
+            "role": "background",
+            "day": "2026-11-12",
+            "atom_id": "498545.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 506542,
+            "source": "TRIBUN",
+            "quote": "Wakil Ketua MPR RI Eddy Soeparno memastikan ijazah SMA Mentan Amran sah",
+            "who": "Eddy Soeparno",
+            "what": "memastikan ijazah SMA Amran sah",
+            "when": "2026-11-28",
+            "role": "primary",
+            "day": "2026-11-28",
+            "atom_id": "506542.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 506542,
+            "source": "TRIBUN",
+            "quote": "Pada 2018, Andi Kumala Idjo pernah melakukan penelusuran tentang gelar Andi yang dipakai Amran",
+            "who": "Andi Kumala Idjo",
+            "what": "melakukan penelusuran gelar Andi yang dipakai Amran",
+            "when": "2018",
+            "role": "background",
+            "day": "2026-11-28",
+            "atom_id": "506542.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 506542,
+            "source": "TRIBUN",
+            "quote": "menuliskan nama Andi Amran pada SK kenaikan pangkat",
+            "who": "Atasan Amran di PT Perkebunan Nusantara",
+            "what": "menuliskan nama Andi Amran pada SK kenaikan pangkat",
+            "when": "1997",
+            "role": "background",
+            "day": "2026-11-28",
+            "atom_id": "506542.5"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "mixed",
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": "pure",
+        "6": null,
+        "7": "pure",
+        "8": "mixed",
+        "9": null,
+        "10": null,
+        "11": null,
+        "12": null,
+        "13": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|253b9cc79416c39a",
+      "sids": [
+        303726,
+        305500,
+        305501
+      ],
+      "entity": "Bahlil Lahadalia",
+      "judged": 9,
+      "status": "split",
+      "n_mentions": 9,
+      "groups": [
+        [
+          {
+            "sitemap_id": 303726,
+            "source": "EMITENNEWS",
+            "quote": "Sinergi lintas sektor tersebut disampaikan keduanya di sela-sela pembukaan Bali Tech Week 2026",
+            "who": "Meutya Hafid dan Bahlil Lahadalia",
+            "what": "menyatakan sinkronisasi pembangunan AI dan data center dengan pasokan energi",
+            "when": "2026-10-19",
+            "role": "primary",
+            "day": "2026-10-19",
+            "atom_id": "303726.0"
+          },
+          {
+            "sitemap_id": 305500,
+            "source": "PIKIRANRAKYAT",
+            "quote": "Both officials conveyed this during the Bali Tech Week 2026 in Denpasar, Bali, on Monday October 19, 2026.",
+            "who": "Meutya Hafid and Bahlil Lahadalia",
+            "what": "Emphasized synchronizing digital infrastructure planning with national energy readiness",
+            "when": "2026-10-19",
+            "role": "primary",
+            "day": "2026-10-19",
+            "atom_id": "305500.0"
+          },
+          {
+            "sitemap_id": 305501,
+            "source": "PIKIRANRAKYAT",
+            "quote": "Keduanya menyampaikan hal tersebut dalam acara Bali Tech Week 2026 di Denpasar",
+            "who": "Meutya Hafid dan Bahlil Lahadalia",
+            "what": "menegaskan pentingnya sinkronisasi infrastruktur digital dengan kesiapan energi nasional",
+            "when": "2026-10-19",
+            "role": "primary",
+            "day": "2026-10-19",
+            "atom_id": "305501.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 303726,
+            "source": "EMITENNEWS",
+            "quote": "Bahlil memperkirakan kebutuhan tambahan daya untuk mendukung pengembangan pusat data di Indonesia mencapai 20 gigawatt",
+            "who": "Bahlil Lahadalia",
+            "what": "memperkirakan kebutuhan tambahan daya pusat data mencapai 20 gigawatt",
+            "when": "2026-10-19",
+            "role": "primary",
+            "day": "2026-10-19",
+            "atom_id": "303726.1"
+          },
+          {
+            "sitemap_id": 305500,
+            "source": "PIKIRANRAKYAT",
+            "quote": "He estimated that additional electricity capacity required to support data center development in Indonesia could reach 20 gigawatts",
+            "who": "Bahlil Lahadalia",
+            "what": "Estimated data centers need additional electricity capacity of 20 gigawatts",
+            "when": "2026-10-19",
+            "role": "primary",
+            "day": "2026-10-19",
+            "atom_id": "305500.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 303726,
+            "source": "EMITENNEWS",
+            "quote": "Bahlil menegaskan pemerintah akan menyiapkan regulasi yang mewajibkan investor asing untuk berkolaborasi dengan pengusaha nasional",
+            "who": "Bahlil Lahadalia",
+            "what": "menegaskan pemerintah akan menyiapkan regulasi kewajiban kolaborasi investor asing",
+            "when": "2026-10-19",
+            "role": "primary",
+            "day": "2026-10-19",
+            "atom_id": "303726.2"
+          },
+          {
+            "sitemap_id": 305500,
+            "source": "PIKIRANRAKYAT",
+            "quote": "“We will establish win-win regulations. We welcome investors, but they must also respect local interests",
+            "who": "Bahlil Lahadalia",
+            "what": "Said government will establish win-win investment regulations benefiting local businesses",
+            "when": "2026-10-19",
+            "role": "primary",
+            "day": "2026-10-19",
+            "atom_id": "305500.1"
+          },
+          {
+            "sitemap_id": 305501,
+            "source": "PIKIRANRAKYAT",
+            "quote": "Kita akan membuat satu regulasi yang win-win",
+            "who": "Bahlil Lahadalia",
+            "what": "akan membuat regulasi agar investasi pusat data melibatkan pengusaha nasional dan daerah",
+            "when": "2026-10-19",
+            "role": "primary",
+            "day": "2026-10-19",
+            "atom_id": "305501.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 305501,
+            "source": "PIKIRANRAKYAT",
+            "quote": "Saya akan minta data lokasi dari teman-teman yang akan membangun data center",
+            "who": "Bahlil Lahadalia",
+            "what": "meminta data lokasi pusat data agar pasokan energi disiapkan",
+            "when": "2026-10-19",
+            "role": "primary",
+            "day": "2026-10-19",
+            "atom_id": "305501.1"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "pure",
+        "2": "pure",
+        "3": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|131d89d19efe4574",
+      "sids": [
+        279361,
+        280506,
+        291839
+      ],
+      "entity": "Bahlil Lahadalia",
+      "judged": 11,
+      "status": "split",
+      "n_mentions": 9,
+      "groups": [
+        [
+          {
+            "sitemap_id": 279361,
+            "source": "JPNN",
+            "quote": "menolak berspekulasi mengenai rumor penunjukan Direktur Utama PT Pertamina Simon Aloysius Mantiri sebagai Menteri ESDM",
+            "who": "Bahlil Lahadalia",
+            "what": "menolak berspekulasi tentang rumor Simon Mantiri menjadi Menteri ESDM",
+            "when": "2026-10-15",
+            "role": "primary",
+            "day": "2026-10-15",
+            "atom_id": "279361.0"
+          },
+          {
+            "sitemap_id": 280506,
+            "source": "WARTAEKONOMI",
+            "quote": "\"Enggak tahu saya, enggak tahu, enggak tahu, enggak tahu,\" katanya sambil bergegas",
+            "who": "Bahlil Lahadalia",
+            "what": "Mengaku tidak mengetahui isu Simon jadi Menteri ESDM",
+            "when": "2026-10-15",
+            "role": "primary",
+            "day": "2026-10-15",
+            "atom_id": "280506.0"
+          },
+          {
+            "sitemap_id": 291839,
+            "source": "VIVA",
+            "quote": "Bahlil Lahadalia mengaku tidak mengetahui kabar tersebut",
+            "who": "Bahlil Lahadalia",
+            "what": "said he did not know about the rumor Simon Aloysius would become ESDM Minister",
+            "when": "2026-10-18",
+            "role": "primary",
+            "day": "2026-10-18",
+            "atom_id": "291839.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 279361,
+            "source": "JPNN",
+            "quote": "Presiden Prabowo Subianto resmi melantik Bahlil Lahadalia sebagai Menteri Koordinator Bidang Hilirisasi dan Transisi Energi",
+            "who": "Prabowo Subianto",
+            "what": "melantik Bahlil Lahadalia sebagai Menteri Koordinator Hilirisasi dan Transisi Energi",
+            "when": "2026-10-01",
+            "role": "background",
+            "day": "2026-10-01",
+            "atom_id": "279361.1"
+          },
+          {
+            "sitemap_id": 291839,
+            "source": "VIVA",
+            "quote": "Bahlil baru saja dilantik menjadi Menko Hilirisasi dan Transisi Energi pada 1 Oktober 2026 yang lalu",
+            "who": "Bahlil Lahadalia",
+            "what": "was inaugurated as Menko Hilirisasi dan Transisi Energi",
+            "when": "2026-10-01",
+            "role": "background",
+            "day": "2026-10-01",
+            "atom_id": "291839.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 279361,
+            "source": "JPNN",
+            "quote": "ditetapkan pada 30 September 2026 oleh Presiden Prabowo Subianto",
+            "who": "Prabowo Subianto",
+            "what": "menetapkan Keputusan Presiden Nomor 104P Tahun 2026",
+            "when": "2026-09-30",
+            "role": "background",
+            "day": "2026-09-30",
+            "atom_id": "279361.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 280506,
+            "source": "WARTAEKONOMI",
+            "quote": "Darmawan Prasodjo, yang diberhentikan dari jabatan Direktur Utama PT PLN (Persero) pada 14 Oktober 2026",
+            "who": "Darmawan Prasodjo",
+            "what": "Diberhentikan dari jabatan Direktur Utama PT PLN",
+            "when": "2026-10-14",
+            "role": "background",
+            "day": "2026-10-14",
+            "atom_id": "280506.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 280506,
+            "source": "WARTAEKONOMI",
+            "quote": "meresmikan fasilitas LPG Plant Cilamaya milik PT Energi Nusantara Perkasa (ENP) di Karawang",
+            "who": "Bahlil Lahadalia",
+            "what": "Meresmikan fasilitas LPG Plant Cilamaya milik PT ENP",
+            "when": "2026-10-15",
+            "role": "background",
+            "day": "2026-10-15",
+            "atom_id": "280506.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 291839,
+            "source": "VIVA",
+            "quote": "\"Sampai dengan hari ini, saya menjalankan apa yang diperintahkan oleh Bapak Presiden sebaik sebagai Menteri ESDM maupun sebagai Menko Hilirisasi,\"",
+            "who": "Bahlil Lahadalia",
+            "what": "stated he still holds the ESDM minister post in dual role",
+            "when": "2026-10-14",
+            "role": "background",
+            "day": "2026-10-14",
+            "atom_id": "291839.1"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "pure",
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|94d2dfafdc43ac92",
+      "sids": [
+        236178,
+        237534,
+        239301,
+        244564
+      ],
+      "entity": "Bahlil Lahadalia",
+      "judged": 6,
+      "status": "split",
+      "n_mentions": 8,
+      "groups": [
+        [
+          {
+            "sitemap_id": 236178,
+            "source": "CNBC",
+            "quote": "menegaskan bahwa ia hanya menerima gaji untuk satu jabatan meskipun saat ini mengemban dua jabatan",
+            "who": "Bahlil Lahadalia",
+            "what": "stated he receives only one salary despite holding two positions",
+            "when": "2026-10-07",
+            "role": "primary",
+            "day": "2026-10-07",
+            "atom_id": "236178.0"
+          },
+          {
+            "sitemap_id": 237534,
+            "source": "KOMPAS",
+            "quote": "dirinya tetap menerima satu gaji meski kini merangkap jabatan sebagai Menteri Koordinator",
+            "who": "Bahlil Lahadalia",
+            "what": "menyatakan hanya menerima satu gaji meski merangkap jabatan Menko",
+            "when": "2026-10-07",
+            "role": "primary",
+            "day": "2026-10-07",
+            "atom_id": "237534.0"
+          },
+          {
+            "sitemap_id": 239301,
+            "source": "VIVA",
+            "quote": "menegaskan hanya menerima satu gaji meski kini merangkap dua jabatan menteri",
+            "who": "Bahlil Lahadalia",
+            "what": "stated he receives only one salary despite holding two ministerial posts",
+            "when": "2026-10-07",
+            "role": "primary",
+            "day": "2026-10-07",
+            "atom_id": "239301.0"
+          },
+          {
+            "sitemap_id": 244564,
+            "source": "WARTAEKONOMI",
+            "quote": "\"Gaji menterinya juga cuma satu, gaji Menteri ESDM,\" katanya dalam acara Investor Daily Summit 2026 di Raffles Jakarta, Rabu (7/10/2026).",
+            "who": "Bahlil Lahadalia",
+            "what": "membantah pemborosan anggaran akibat rangkap jabatan, hanya menerima satu gaji",
+            "when": "2026-10-07",
+            "role": "primary",
+            "day": "2026-10-07",
+            "atom_id": "244564.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 236178,
+            "source": "CNBC",
+            "quote": "ditemui di sela acara Investor Daily Summit 2026, di Jakarta, Rabu (7/10/2026)",
+            "who": "Bahlil Lahadalia",
+            "what": "spoke to media at Investor Daily Summit 2026",
+            "when": "2026-10-07",
+            "role": "background",
+            "day": "2026-10-07",
+            "atom_id": "236178.1"
+          },
+          {
+            "sitemap_id": 237534,
+            "source": "KOMPAS",
+            "quote": "rangkap jabatan dirinya memang diikuti dengan penerbitan dua Keputusan Presiden (Keppres)",
+            "who": "Bahlil Lahadalia",
+            "what": "melaporkan diterbitkannya dua Keppres untuk rangkap jabatannya",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-07",
+            "atom_id": "237534.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 239301,
+            "source": "VIVA",
+            "quote": "melantik Bahlil Lahadalia sebagai Menteri Koordinator Bidang Hilirisasi dan Transisi Energi yang merangkap Menteri ESDM",
+            "who": "Presiden Prabowo Subianto",
+            "what": "inaugurated Bahlil Lahadalia as Coordinating Minister while also serving as ESDM Minister",
+            "when": "2026-10-01",
+            "role": "background",
+            "day": "2026-10-01",
+            "atom_id": "239301.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 239301,
+            "source": "VIVA",
+            "quote": "Keputusan tersebut ditetapkan Presiden Prabowo Subianto pada 30 September 2026",
+            "who": "Presiden Prabowo Subianto",
+            "what": "issued Keputusan Presiden 104P on ministerial appointments",
+            "when": "2026-09-30",
+            "role": "background",
+            "day": "2026-09-30",
+            "atom_id": "239301.2"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "mixed",
+        "2": null,
+        "3": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|f293d003ed277b89",
+      "sids": [
+        467118,
+        468854,
+        470149,
+        475959
+      ],
+      "entity": "Anthropic",
+      "judged": 24,
+      "status": "split",
+      "n_mentions": 14,
+      "groups": [
+        [
+          {
+            "sitemap_id": 467118,
+            "source": "KONTAN",
+            "quote": "berhasil menghimpun dana sebesar US$ 81,31 miliar dalam IPO yang berlangsung pada Rabu (18/11/2026)",
+            "who": "Anthropic",
+            "what": "menghimpun dana US$81,31 miliar dalam IPO",
+            "when": "2026-11-18",
+            "role": "primary",
+            "day": "2026-11-18",
+            "atom_id": "467118.0"
+          },
+          {
+            "sitemap_id": 468854,
+            "source": "IDXCHANNEL",
+            "quote": "saham Anthropic dibuka pada harga USD111,50 per saham, naik sekitar 34 persen dari harga IPO",
+            "who": "Anthropic",
+            "what": "sahamnya debut di Nasdaq dan ditutup naik 17,1 persen",
+            "when": "2026-11-20",
+            "role": "primary",
+            "day": "2026-11-20",
+            "atom_id": "468854.0"
+          },
+          {
+            "sitemap_id": 475959,
+            "source": "KUMPARAN",
+            "quote": "dalam IPO tersebut masing-masing pendiri menjual sekitar 3,4 juta lembar saham",
+            "who": "tujuh pendiri Anthropic",
+            "what": "menjual sekitar 3,4 juta lembar saham dalam IPO",
+            "when": "2026-11-19",
+            "role": "primary",
+            "day": "2026-11-19",
+            "atom_id": "475959.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 467118,
+            "source": "KONTAN",
+            "quote": "Anthropic meningkatkan jumlah saham yang ditawarkan sekitar 19% menjadi 980 juta saham",
+            "who": "Anthropic",
+            "what": "meningkatkan jumlah saham yang ditawarkan sekitar 19%",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-19",
+            "atom_id": "467118.1"
+          },
+          {
+            "sitemap_id": 468854,
+            "source": "IDXCHANNEL",
+            "quote": "IPO Anthropic menjadi yang terbesar sepanjang sejarah dengan menghimpun dana sebesar USD81,3 miliar",
+            "who": "Anthropic",
+            "what": "menghimpun dana USD81,3 miliar lewat IPO 980 juta saham",
+            "when": "unstated",
+            "role": "primary",
+            "day": "2026-11-20",
+            "atom_id": "468854.1"
+          },
+          {
+            "sitemap_id": 470149,
+            "source": "BERITASATU",
+            "quote": "Anthropic mencatat debut besar di bursa Nasdaq pada Kamis (19/11/2026)",
+            "who": "Anthropic",
+            "what": "melakukan IPO dan perdagangan perdana saham di Nasdaq",
+            "when": "2026-11-19",
+            "role": "primary",
+            "day": "2026-11-19",
+            "atom_id": "470149.0"
+          },
+          {
+            "sitemap_id": 475959,
+            "source": "KUMPARAN",
+            "quote": "Anthropic resmi melantai di bursa saham pada Kamis (19/11) dengan menghimpun dana total 81,3 miliar dolar AS",
+            "who": "Anthropic",
+            "what": "melantai di bursa saham dan menghimpun dana 81,3 miliar dolar AS",
+            "when": "2026-11-19",
+            "role": "primary",
+            "day": "2026-11-19",
+            "atom_id": "475959.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 467118,
+            "source": "KONTAN",
+            "quote": "berencana menghimpun tambahan dana sebesar US$ 26 miliar melalui penempatan saham privat",
+            "who": "Anthropic",
+            "what": "berencana menghimpun US$26 miliar via penempatan saham privat",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-19",
+            "atom_id": "467118.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 467118,
+            "source": "KONTAN",
+            "quote": "Langkah ini menyusul IPO SpaceX pada Juni 2026",
+            "who": "SpaceX",
+            "what": "melakukan IPO pada Juni 2026",
+            "when": "2026-06-01",
+            "role": "background",
+            "day": "2026-06-01",
+            "atom_id": "467118.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 467118,
+            "source": "KONTAN",
+            "quote": "pengunduran diri mendadak Jensen Huang dari jabatan CEO Nvidia",
+            "who": "Jensen Huang",
+            "what": "mengundurkan diri dari jabatan CEO Nvidia",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-11-19",
+            "atom_id": "467118.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 467118,
+            "source": "KONTAN",
+            "quote": "tingkat pendapatan tahunan yang disetahunkan (annualized revenue run rate) Anthropic mencapai US$ 81 miliar per 31 Oktober 2026",
+            "who": "Anthropic",
+            "what": "mencatat pendapatan tahunan disetahunkan US$81 miliar",
+            "when": "2026-10-31",
+            "role": "background",
+            "day": "2026-10-31",
+            "atom_id": "467118.5"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 468854,
+            "source": "IDXCHANNEL",
+            "quote": "Volume perdagangan saham perusahaan tersebut telah melampaui 600 juta saham pada awal debut",
+            "who": "Anthropic",
+            "what": "volume perdagangan awalnya melampaui 600 juta saham",
+            "when": "2026-11-20",
+            "role": "background",
+            "day": "2026-11-20",
+            "atom_id": "468854.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 475959,
+            "source": "KUMPARAN",
+            "quote": "Nvidia dan Google masing-masing membeli saham Kelas N senilai 10 miliar dolar AS",
+            "who": "Nvidia dan Google",
+            "what": "membeli saham Kelas N senilai 10 miliar dolar AS masing-masing",
+            "when": "2026-11-19",
+            "role": "background",
+            "day": "2026-11-19",
+            "atom_id": "475959.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 475959,
+            "source": "KUMPARAN",
+            "quote": "Amazon mengonversi sebagian kecil surat utangnya menjadi kepemilikan saham",
+            "who": "Amazon",
+            "what": "mengonversi sebagian surat utangnya menjadi kepemilikan saham Anthropic",
+            "when": "2026-11-19",
+            "role": "background",
+            "day": "2026-11-19",
+            "atom_id": "475959.3"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "pure",
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null
+      }
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|9e1223bb7c082da8",
+      "sids": [
+        262511,
+        262749,
+        263516
+      ],
+      "entity": "Houthi",
+      "judged": 19,
+      "status": "split",
+      "n_mentions": 15,
+      "groups": [
+        [
+          {
+            "sitemap_id": 262511,
+            "source": "TRIBUN",
+            "quote": "Pada Sabtu (10/10/2026) serangan Houthi menewaskan sedikitnya 12 orang dan melukai 309 orang lainnya.",
+            "who": "Houthi",
+            "what": "Attacked King Khalid International Airport in Riyadh, killing at least 12",
+            "when": "2026-10-10",
+            "role": "background",
+            "day": "2026-10-10",
+            "atom_id": "262511.0"
+          },
+          {
+            "sitemap_id": 262749,
+            "source": "VIVA",
+            "quote": "serangan mematikan di bandara yang menewaskan sedikitnya 12 orang",
+            "who": "kelompok Houthi Yaman",
+            "what": "melancarkan serangan mematikan di Bandara Riyadh menewaskan sedikitnya 12 orang",
+            "when": "2026-10-10",
+            "role": "background",
+            "day": "2026-10-10",
+            "atom_id": "262749.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 262511,
+            "source": "TRIBUN",
+            "quote": "Kemarin, Minggu (11/10/2026), serangan lanjutan menewaskan 1 orang dan 11 terluka.",
+            "who": "Houthi",
+            "what": "Follow-up attack killed 1 person and wounded 11",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "262511.1"
+          },
+          {
+            "sitemap_id": 262749,
+            "source": "VIVA",
+            "quote": "terminal penumpang di Bandara Internasional King Khalid, Riyadh, Arab Saudi, kembali diserang pada Minggu (11/10/2026)",
+            "who": "kelompok Houthi Yaman",
+            "what": "menyerang kembali terminal Bandara Internasional King Khalid di Riyadh",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "262749.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 262511,
+            "source": "TRIBUN",
+            "quote": "Otoritas setempat menyatakan bahwa operasional bandara internasional di ibu kota Arab Saudi tersebut telah dihentikan",
+            "who": "Otoritas setempat",
+            "what": "Halted international airport operations after the latest attack",
+            "when": "2026-10-11",
+            "role": "background",
+            "day": "2026-10-11",
+            "atom_id": "262511.2"
+          },
+          {
+            "sitemap_id": 262749,
+            "source": "VIVA",
+            "quote": "seorang tewas dan 11 orang lainnya terluka dalam serangan terbaru di kompleks terminal 3 dan 4",
+            "who": "Otoritas Arab Saudi",
+            "what": "menyatakan satu tewas dan 11 terluka dalam serangan terbaru",
+            "when": "2026-10-11",
+            "role": "background",
+            "day": "2026-10-11",
+            "atom_id": "262749.2"
+          },
+          {
+            "sitemap_id": 263516,
+            "source": "KOMPAS",
+            "quote": "kemarin sempat meningkat dengan adanya serangan kelompok Houthi di Yaman terhadap Saudi",
+            "who": "Houthi",
+            "what": "attacked Riyadh airport in Saudi Arabia",
+            "when": "2026-10-11",
+            "role": "primary",
+            "day": "2026-10-11",
+            "atom_id": "263516.0"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 262511,
+            "source": "TRIBUN",
+            "quote": "memimpin Rapat Koordinasi Pengendalian Inflasi bersama perwakilan kementerian dan lembaga di Kantor Kemendagri, Jakarta, Senin (12/10/2026)",
+            "who": "Tito Karnavian",
+            "what": "Led inflation control coordination meeting, warning of global oil price surge",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "262511.3"
+          },
+          {
+            "sitemap_id": 262749,
+            "source": "VIVA",
+            "quote": "membuka rapat koordinasi pengendalian inflasi daerah tahun 2026 di Kantor Kemendagri",
+            "who": "Tito Karnavian",
+            "what": "membuka rapat koordinasi pengendalian inflasi daerah 2026",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "262749.0"
+          },
+          {
+            "sitemap_id": 263516,
+            "source": "KOMPAS",
+            "quote": "kata Tito di Kantor Kemendagri, Senin (12/10/2026)",
+            "who": "Muhammad Tito Karnavian",
+            "what": "warned about Houthi attack impact on oil prices",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "263516.1"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 262749,
+            "source": "VIVA",
+            "quote": "serangan tersebut merupakan respons terhadap agresi brutal Arab Saudi terhadap negara dan rakyat kami",
+            "who": "Yahya Saree",
+            "what": "mengklaim serangan bandara sebagai respons terhadap agresi Arab Saudi",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "262749.4"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 262749,
+            "source": "VIVA",
+            "quote": "mengalihkan kegiatan belajar di sekolah-sekolah Riyadh ke sistem daring menyusul ancaman terbaru Houthi",
+            "who": "Arab Saudi",
+            "what": "mengalihkan kegiatan belajar sekolah Riyadh ke sistem daring",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "262749.5"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 263516,
+            "source": "KOMPAS",
+            "quote": "inflasi tahunan atau year on year pada September 2026 mencapai 3,28 persen",
+            "who": "Tito Karnavian",
+            "what": "revealed September 2026 annual inflation reached 3.28 percent",
+            "when": "2026-10-12",
+            "role": "primary",
+            "day": "2026-10-12",
+            "atom_id": "263516.2"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 263516,
+            "source": "KOMPAS",
+            "quote": "di Sumatera Kota Padang banjir, di Aceh juga banjir",
+            "who": "unstated",
+            "what": "floods hit Padang and several Aceh regions",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "263516.3"
+          }
+        ],
+        [
+          {
+            "sitemap_id": 263516,
+            "source": "KOMPAS",
+            "quote": "kebakaran hutan dan lahan dan lain-lain",
+            "who": "unstated",
+            "what": "forest and land fires occurred in Indonesia",
+            "when": "unstated",
+            "role": "background",
+            "day": "2026-10-12",
+            "atom_id": "263516.4"
+          }
+        ]
+      ],
+      "group_labels": {
+        "0": "pure",
+        "1": "mixed",
+        "2": "pure",
+        "3": "pure",
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null
+      }
+    }
+  ],
+  "summary": {
+    "mixed": {
+      "moments": 12,
+      "split": 12,
+      "joined": 0,
+      "no_mentions": 0,
+      "two_big_groups": 10,
+      "one_group_only": 0,
+      "groups_graded": 30,
+      "pure": 16
+    },
+    "pure_control": {
+      "moments": 12,
+      "split": 12,
+      "joined": 0,
+      "no_mentions": 0,
+      "two_big_groups": 11,
+      "one_group_only": 0,
+      "groups_graded": 33,
+      "pure": 27
+    }
+  },
+  "pooled_pure": [
+    43,
+    63
+  ],
+  "ac3_line": "INCONCLUSIVE",
+  "cost": {
+    "extractor_per_article": 9.232255681818183e-05,
+    "pair_per_article": 0.00036484772727272735,
+    "per_day": {
+      "extractor": 0.18464511363636366,
+      "pair": 0.7296954545454547,
+      "total": 0.9143405681818184,
+      "limit": 0.5
+    },
+    "line": "OVER"
+  },
+  "spend_usd": 0.051702,
+  "spend_by_kind": {
+    "extract": 0.007923,
+    "pair": 0.032107,
+    "panel": 0.011673
+  },
+  "incomplete": []
+}
