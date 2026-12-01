@@ -14,6 +14,8 @@
 | SRC-70 | #568 | P2 | MERDEKA branch = `/sitemap-news.xml`, category per URL section, soft sections dropped; unit x2, live, run: 1 |
 | SRC-71 | #569 | P3 | TIRTO probe + honest health note; AC3 owner: re-register via a robots.txt route, retire, or follow SRC-56. No challenge evasion |
 
-**Open:** PIKIRANRAKYAT 403 has no ticket yet (not asked); whether the 07:00 crawl hit the same 403 is unverified (crawl_log not read). Release order and who works them is the owner's call; dev is on SYS-271.
+**Added later (owner asked):** SRC-72 #570 (P2) PIKIRANRAKYAT: 403 with `cf-mitigated: challenge` for bot and browser UA and for robots.txt; `crawl_log` shows it working at 2026-12-01 19:08 WIB (252 listed, 139 fetched), so the block began overnight, before the 07:00 crawl; persistent or flap unknown. AC1 probe, AC2 `run: 2` (no silent completed-0 row), AC3 owner (route / retire / flap). Not released.
+
+**Open:** Release order and who works them is the owner's call; dev is on SYS-271.
 
 **PM correction (same day):** my earlier "SYS-266 then SYS-260 next" was read from a stale handoff; SYS-266 already ran (cap 4 FAIL 163/200, LB 0.7657) and SYS-260 waits on the owner. Ledgers say `in-dev`, GitHub labels still say `ready-for-dev` (#550, #558).

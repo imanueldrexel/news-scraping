@@ -1,6 +1,7 @@
 ## 2026-12-02 (later): PM, three scraper tickets filed from the health report
 - [x] PM: SRC-69 #567 (LIPUTAN6), SRC-70 #568 (MERDEKA), SRC-71 #569 (TIRTO) filed, not released (`.10x/decisions/product-manager/scraper-health-2026-12-02.md`).
-- [ ] Owner: release order (dev is on SYS-271); whether to file PIKIRANRAKYAT's new 403.
+- [x] PM: SRC-72 #570 (PIKIRANRAKYAT 403, P2) filed at the owner's request, not released.
+- [ ] Owner: release order (dev is on SYS-271); SRC-72's AC2 needs the next two crawls (07:00 and 19:00 on 12-02 at the earliest).
 - [x] QA: SYS-267 #559 PASS/closed (a8cd483).
 
 ## 2026-12-02: PM, SYS-267 released
