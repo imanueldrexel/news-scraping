@@ -463,8 +463,9 @@ def main() -> int:
         if not os.path.exists(DEV_B_ENTITIES):
             raise SystemExit(f"no dev B draw at {DEV_B_ENTITIES} (SYS-257)")
         rows_by_id, entity_of, _ = load_pool(db, json.load(open(DEV_B_ENTITIES, encoding="utf-8"))["entities"])
-        if set(rows_by_id) & set(dev_a_rows):
-            raise SystemExit("dev B shares an article with dev A")
+        shared = set(rows_by_id) & set(dev_a_rows)      # central to an entity of each draw: dev A tuned on it
+        rows_by_id = {k: v for k, v in rows_by_id.items() if k not in shared}
+        print(f"left out {len(shared)} dev B articles that are also dev A's", flush=True)
     else:
         rows_by_id, entity_of = dev_a_rows, dev_a_entity_of
     n_articles = N_ARTICLES if bar else args.n
