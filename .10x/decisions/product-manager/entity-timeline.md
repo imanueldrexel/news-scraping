@@ -358,3 +358,8 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 **Risk for SYS-270 (PM):** grouping by the model's primary occurrence would split 6-7/12 pure moments (EXPERIMENTS 2026-12-01, $0 re-score), the SYS-255 failure. SYS-270 needs an AC that pure moments stay whole (outlets per event), not only purity.
 **Open option (not decided):** cap 3 graded at 200 on a fresh seed (~$0.03, formation cached) as the cheapest way past SYS-260's bar, in parallel with SYS-269. Offered to the owner, not filed.
 
+## 2026-12-02: SYS-270 AC5 answered (owner), cost route filed
+**Decision (owner):** pass SYS-270 if SYS-271 brings the daily budget below the threshold ($0.50 a day with the extractor). Condition not yet met; SYS-270 stays HELD (AC5).
+**Why:** SYS-270's mention-level moments came out OVER ($0.91 a day: extractor $0.18 + pair judge $0.73) and INCONCLUSIVE on purity (pooled 43/63 = 0.683, mixed groups 16/30). Cost is the stated blocker.
+**Filed:** SYS-271 #565 (glm-5.3-flash as the pair judge, ~10x cheaper on paper, never measured as a pair judge; AC3 requires DeepSeek-alone purity because GLM would grade its own moments). SYS-272 #566 (local pair classifier in front of the judge, only if 271 leaves it OVER or the history backfill is scheduled).
+**Open for the owner:** the condition names the budget only. If SYS-271 gets WITHIN but its AC3 (purity LB >= 0.80, both views) fails, the build still has the quality gap SYS-270 left (INCONCLUSIVE). PM reads the condition as AC4 WITHIN with AC1-AC3 holding; the owner can correct that.
