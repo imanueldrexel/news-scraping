@@ -1,3 +1,9 @@
+## 2026-12-01 (evening): PM, SYS-268 closed
+- [x] QA: SYS-268 #560 PASS/closed (e7ffb37); owner's AC3 answer = SYS-269 #561 filed.
+- [ ] SDE: SYS-269 #561 in progress (`timeline_r14_mentions.py`, dev A tuning, then dev B once).
+- [ ] PM: when SYS-270 is written, add the "pure moments stay whole" AC (EXPERIMENTS 2026-12-01 re-score).
+- [ ] Owner (optional): cap 3 at 200 on a fresh seed (~$0.03), not filed.
+
 ## 2026-12-01 (later): PM, SYS-260 AC4 fix chosen (owner)
 - [x] SYS-265 #557 QA PASS (568147a): rising-entities probe + ADR-039; build ticket not filed yet.
 - [x] Owner: SYS-260 fix = cap moment size at 4, measured first.

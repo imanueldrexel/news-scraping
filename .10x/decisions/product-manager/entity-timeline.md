@@ -351,3 +351,10 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 **Success:** AC2 passes -> owner amends SYS-260's Out of scope and AC4 (cap in the arm's rules, fresh-seed re-check) -> SYS-260 to QA. AC2 fails -> next lever named by the owner (pairs only is the fallback: LB 0.881, thin).
 **Risks:** (1) the cap is picked from the same dev-B sample it was scored on, so SYS-260's re-check needs a fresh seed; (2) capped formation changes the moments, so 0.826 may not carry over; (3) the page will show a big story as several small rows: a linked-row display is a later decision; (4) live runs peak near 9.5 GB and the memory reaper can kill them.
 **Not done:** the rising-entities build ticket (ADR-039, SYS-265 passed) waits; next free id is SYS-267.
+
+## 2026-12-01 (evening): SYS-268 closed; SYS-269 is the live lever
+**Closed:** SYS-268 #560 QA PASS (e7ffb37). The owner answered AC3 by filing SYS-269 #561: a one-call event-mention extractor per article (gate 1 of 2). SYS-268's own verdict flipped between runs (9/12 vs 5/12, 8/12 vs 6/12, 10/12 vs 7/12): direction only.
+**Chain:** SYS-255 (one frame per article, killed: over-split) -> SYS-260 (whole-article moments, ship bar LB >= 0.80, FAIL 0.755) -> SYS-266 (cap 4, FAIL 0.766; cap 3 87/100 not graded at 200) -> SYS-268 (bridging diagnostic) -> SYS-269 (mention extractor, in dev) -> SYS-270 (mention-level formation + purity, filed only if SYS-269 AC4 says go).
+**Risk for SYS-270 (PM):** grouping by the model's primary occurrence would split 6-7/12 pure moments (EXPERIMENTS 2026-12-01, $0 re-score), the SYS-255 failure. SYS-270 needs an AC that pure moments stay whole (outlets per event), not only purity.
+**Open option (not decided):** cap 3 graded at 200 on a fresh seed (~$0.03, formation cached) as the cheapest way past SYS-260's bar, in parallel with SYS-269. Offered to the owner, not filed.
+

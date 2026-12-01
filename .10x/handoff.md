@@ -1,6 +1,13 @@
 # Current Handoff
 
-## From: PM (2026-12-01 later, SYS-260 AC4 fix chosen) -> To: Dev, QA
+## From: PM (2026-12-01 evening, SYS-268 closed) -> To: Dev, QA, PM (SYS-270)
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "2026-12-01 (evening)"), issue #561.
+- **Closed:** SYS-268 #560 (PASS). The owner's AC3 answer is SYS-269 #561.
+- **Dev:** SYS-269 #561 (mention extractor, gate 1 of 2). SYS-260 stays in dev, behind it.
+- **PM, when SYS-270 is filed:** include an AC that pure moments stay whole (outlets per event). A primary-occurrence grouping would split 6-7/12 pure moments.
+- **QA:** unchanged: SYS-235 AC3, SYS-259 AC4 (earliest 12-03), SYS-135 AC4 (~12-08).
+
+## (History) From: PM (2026-12-01 later, SYS-260 AC4 fix chosen) -> To: Dev, QA
 **Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "2026-12-01 (PM)"), issue #558, `tickets/SYS-266.md`, `tickets/SYS-260.md`, EXPERIMENTS 2026-12-01 (SYS-260 entry).
 - **Owner:** SYS-260's ship bar failed (161/200, LB 0.755). Fix = hard cap of 4 articles per moment, measured first. The bar stays LB >= 0.80.
 - **Dev, in order:** (1) SYS-266 #558: `scripts/experiments/timeline_r12_size_cap.py --dev-b` (caps 4 gating, 3 and 6 sensitivity, seed 20261203, <= $1.00, `eval:` usage, no change to production defaults). A valid FAIL is handed over as a measurement, as SYS-249 was. (2) SYS-260 stays in dev; do not hand it to QA. Its Out of scope and AC4 are amended by the owner only if SYS-266 AC2 passes.
