@@ -29,13 +29,15 @@ class LiputanEnamCrawler(Crawler):
         # (28 entries) to <section>/sitemap.xml; the old "sitemap_news" in link
         # filter matched nothing, so every run parsed 0 branches. Keep bisnis
         # (finance-relevant) -- see DBT-04 for widening to the other 27.
+        # SRC-69 (#567): the index moved again, to <section>/sitemap-news.xml (plus
+        # -archive.xml, which is not a news feed); sitemap.xml is a 404 now.
         branches = {}
         for sitemap in soup.find_all("sitemap"):
             link = sitemap.find("loc")
             if not link:
                 continue
             link = link.get_text(" ").strip()
-            match = re.match(r"https://www\.liputan6\.com/(\w+)/sitemap\.xml$", link)
+            match = re.match(r"https://www\.liputan6\.com/(\w+)/sitemap-news\.xml$", link)
             if match and match.group(1) == "bisnis":
                 branches[match.group(1)] = link
         return branches

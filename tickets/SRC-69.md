@@ -1,0 +1,28 @@
+# SRC-69 (#567) -- LIPUTAN6: sitemap index now lists <section>/sitemap-news.xml; the branch pattern matches only the old sitemap.xml, so 0 branches parsed and the source is BROKEN since 2026-11-03
+Status: in-qa
+Round: 1 / 3
+Red commit: 9a68769
+Contract frozen: 2026-12-02
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given an index with `.../bisnis/sitemap-news.xml`, `.../bisnis/sitemap-archive.xml` and `.../news/sitemap-news.xml`, when `_get_branches` runs, then it returns exactly `{"bisnis": "https://www.liputan6.com/bisnis/sitemap-news.xml"}` (no archive URL, no URL-keyed branch). | | no |
+| AC2 | unit | Given an index that lists only `<section>/sitemap-archive.xml` entries, when `_get_branches` runs, then it returns `{}`. | | no |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website LIPUTAN6 --sample-size 2` | Given prod, when it runs, then exit 0, LIPUTAN6 is OK or FALLBACK, links listed >= 1 and detail ok >= 1. | | no |
+| AC4 | run: 1 | Given the next scheduled crawl after the fix, then its LIPUTAN6 `crawl_log` row is `completed` with `article_count` > 0 and no `SitemapIndexUnavailable`. | | no |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_src69_acceptance.py -q`
+
+## Out of scope
+- Widening to the other hard-news sections (SRC-34 #124, SRC-39 #133); this restores the one section kept today.
+- The body extractor, the article filter, the archive sitemaps and any backfill of the gap since 2026-11-03.
+- The other BROKEN sources (MERDEKA, TIRTO, TEMPO, BISNIS, PIKIRANRAKYAT).
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+
+## Dev log (newest first, 1-3 lines per session)
+- 2026-12-02 r1: branch pattern now `<section>/sitemap-news.xml`; legacy test_liputan6_crawler fixture moved to the live shape. AC2 passed pre-fix (guards over-matching archive). AC4 waits on the next scheduled crawl.
