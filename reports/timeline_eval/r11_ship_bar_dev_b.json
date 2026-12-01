@@ -1,0 +1,3545 @@
+{
+  "draw": "dev_b",
+  "seed": 20261202,
+  "arm": "central_anchor_c000 (production code)",
+  "atoms": 7847,
+  "moments": 2446,
+  "non_singleton": 912,
+  "judge_calls": 6714,
+  "judge_usd": 0.899656,
+  "panel_usd": 0.057237,
+  "spend_usd": 0.956893,
+  "graded": 200,
+  "pure": 161,
+  "wilson_lb": 0.755,
+  "judge_pure_rates": {
+    "deepseek-v4-flash": 0.865,
+    "glm-5.3-flash": 0.88
+  },
+  "bar": 0.8,
+  "incomplete": [
+    "judge stopped: budget_spent: $0.8997 spent of $0.90"
+  ],
+  "passed": false,
+  "moments_graded": [
+    {
+      "key": "sys260|34321a827971db86",
+      "sids": [
+        337101,
+        347199,
+        348441,
+        349951
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|b43f1afa13c80dbf",
+      "sids": [
+        225839,
+        234247
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5eb862f97860b03b",
+      "sids": [
+        324976,
+        325511,
+        325942,
+        327366,
+        327851,
+        328288,
+        344941
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|03a787b54c252980",
+      "sids": [
+        213800,
+        215141,
+        230247
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|d4e5917c3004d796",
+      "sids": [
+        248213,
+        248477,
+        254660
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|fb66b95508a475b5",
+      "sids": [
+        494643,
+        501195
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2b24cc5e0e9ff443",
+      "sids": [
+        336720,
+        338679,
+        405673
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|95fe443df8a60dd6",
+      "sids": [
+        355591,
+        355593
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|474688d854206373",
+      "sids": [
+        246757,
+        253059
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a1052afc7347e355",
+      "sids": [
+        328737,
+        328828,
+        344340
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|471e9f78d496dfb8",
+      "sids": [
+        435893,
+        436834
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|031c231016629533",
+      "sids": [
+        402757,
+        403809,
+        403873,
+        404297,
+        405045,
+        405667,
+        406408,
+        439478
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5aa6a88dcfaa87cd",
+      "sids": [
+        352035,
+        352041,
+        355821,
+        357663,
+        394885,
+        401226
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|8ad06d3dcf939aeb",
+      "sids": [
+        454638,
+        455140,
+        455259,
+        456869,
+        457779,
+        458028,
+        458125,
+        458397,
+        458892,
+        459607,
+        459629,
+        460106,
+        460536,
+        460540,
+        461417,
+        461421,
+        462205,
+        462210,
+        462211,
+        463130,
+        463251,
+        463311,
+        463346,
+        463678,
+        463771
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a41157b9fed111b8",
+      "sids": [
+        231165,
+        236629,
+        243344,
+        251275,
+        253322
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0c720c063b13989a",
+      "sids": [
+        408718,
+        409040,
+        410531,
+        410549,
+        410874
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f718f9eb13692ecb",
+      "sids": [
+        502651,
+        504318
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|64410e230fbc1580",
+      "sids": [
+        467599,
+        470602
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|c046abd7f3e36c96",
+      "sids": [
+        329481,
+        329596,
+        330901,
+        339044,
+        340870,
+        342944
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|2eb6d2eb3d74f539",
+      "sids": [
+        411136,
+        411280,
+        413790
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|30cd70df7f1ed968",
+      "sids": [
+        214083,
+        214444,
+        215994,
+        216767,
+        217289,
+        217638,
+        218133,
+        221335
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1a37916264048e21",
+      "sids": [
+        508026,
+        509873
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a547d2a57d096ea8",
+      "sids": [
+        460197,
+        461260,
+        461465,
+        461469,
+        462063,
+        462097,
+        463026,
+        463085,
+        463904,
+        467346,
+        468375,
+        468376,
+        468402,
+        477005
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|165e5c49de1ffc9c",
+      "sids": [
+        328571,
+        331614,
+        335732
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c9b18b405b5f8ed5",
+      "sids": [
+        281077,
+        281223,
+        282840,
+        288034,
+        288660,
+        289023
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|faec3301a6a02a6d",
+      "sids": [
+        468933,
+        469499,
+        471307,
+        471312,
+        471909
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5e2347913e179335",
+      "sids": [
+        346597,
+        346604,
+        346680,
+        346748,
+        347172,
+        347614,
+        348569,
+        351302,
+        352051,
+        352057,
+        352745,
+        355568
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c2ee5a07822f8049",
+      "sids": [
+        276857,
+        279375,
+        285475
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c569831febd61c9d",
+      "sids": [
+        281209,
+        281307,
+        282226,
+        284074,
+        287069,
+        288178,
+        288342,
+        288508,
+        290230,
+        290547,
+        290557,
+        291413,
+        291715,
+        292282,
+        310177,
+        311483
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|6da82e1ab887a50e",
+      "sids": [
+        334637,
+        338034,
+        338530
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|94479963684422a0",
+      "sids": [
+        261012,
+        270630,
+        272052,
+        272545,
+        280661,
+        287853
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|79b37efb0d52dfab",
+      "sids": [
+        228262,
+        242201,
+        245999
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4422156240fc8729",
+      "sids": [
+        215470,
+        215900,
+        217878
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|82fddc58ec4634a3",
+      "sids": [
+        508724,
+        509792,
+        510055,
+        511777,
+        513702,
+        515199,
+        515431
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c5cbd9a9b665a98f",
+      "sids": [
+        253835,
+        253934,
+        256578
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9c5eb0cdefc1d7b9",
+      "sids": [
+        422833,
+        436002,
+        439132,
+        441374,
+        443902
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|56fda799ce88e326",
+      "sids": [
+        465104,
+        466365
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7e16d28a0f783c9b",
+      "sids": [
+        302816,
+        303872
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2564a093bbb2e02b",
+      "sids": [
+        481904,
+        484142,
+        491208
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|70b5a040be8ffe7a",
+      "sids": [
+        458498,
+        461738
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|fc482b7f4008c0d3",
+      "sids": [
+        268233,
+        268236
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c4f5a25555b9d59c",
+      "sids": [
+        467955,
+        469104,
+        469182,
+        469464,
+        470484,
+        470953,
+        471141,
+        473457,
+        479525
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|bd8986a25ab0e559",
+      "sids": [
+        485472,
+        491915,
+        500307
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|a8a0087cba9b3bfc",
+      "sids": [
+        481385,
+        481903,
+        489416
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f57c56a32a278bc5",
+      "sids": [
+        268944,
+        269040,
+        269160,
+        269372,
+        269728,
+        280191
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|2bc113664970a5ac",
+      "sids": [
+        473270,
+        473288,
+        481601,
+        496829
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|6ef33718f66865b9",
+      "sids": [
+        425218,
+        428383
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|fbc7b5672adde409",
+      "sids": [
+        505090,
+        505093
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|36ed51fd369629e0",
+      "sids": [
+        414255,
+        417373
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|6806862985598aae",
+      "sids": [
+        346085,
+        346157,
+        346200,
+        346953,
+        347918,
+        355503,
+        355505,
+        355508,
+        355526,
+        401179,
+        401188,
+        402504
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3efa356341a5dfbf",
+      "sids": [
+        289165,
+        292504
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5479ebf871f9a5d4",
+      "sids": [
+        334697,
+        335720,
+        337396
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e633c04f6830e05c",
+      "sids": [
+        397257,
+        405224
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|8954a84a9ebb6c4b",
+      "sids": [
+        242210,
+        245494,
+        246317,
+        246362
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|89f2b7b774e19e18",
+      "sids": [
+        321277,
+        322032,
+        322080,
+        322155,
+        322200,
+        322850,
+        322949,
+        323129,
+        323894,
+        323897,
+        324306,
+        324354,
+        324365,
+        325237,
+        325428,
+        325435,
+        326129,
+        326130,
+        327226,
+        328255,
+        328266,
+        328272
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|3f2e9a6b1919d0e5",
+      "sids": [
+        317364,
+        319436,
+        319799,
+        320461,
+        320492,
+        321487
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7eaae98e88ab4a20",
+      "sids": [
+        208675,
+        208676,
+        208677,
+        212249,
+        212312,
+        212522,
+        212664,
+        213706,
+        213793,
+        213796,
+        213946,
+        214077,
+        214147,
+        214152,
+        214174,
+        214443,
+        214490,
+        214625,
+        214646,
+        214669,
+        214949,
+        215013,
+        215117,
+        215208,
+        215219,
+        215543,
+        215609,
+        215760,
+        215792,
+        216032,
+        216490,
+        216610,
+        216702,
+        216822,
+        216829,
+        216840,
+        216842,
+        216900,
+        217055,
+        217245,
+        217246,
+        217247,
+        218158,
+        218986,
+        219152,
+        219201,
+        219262,
+        219513,
+        219664,
+        219666,
+        220136,
+        220312,
+        221013,
+        221648,
+        221831,
+        222385,
+        223444,
+        223562,
+        223571,
+        223612,
+        223615,
+        223619,
+        224019,
+        224366,
+        224702,
+        224830,
+        226583,
+        230579,
+        231112,
+        231590,
+        235475,
+        235631,
+        239028
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|6356ec4a154f676b",
+      "sids": [
+        436203,
+        441699
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|42e69bdd77ac15bf",
+      "sids": [
+        470485,
+        471274,
+        471871,
+        472128,
+        472473,
+        473956,
+        475500,
+        475572,
+        478952,
+        481261,
+        490944
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1b2c3dd24786ef53",
+      "sids": [
+        314068,
+        314228,
+        314240,
+        314372,
+        316077,
+        316498,
+        316574,
+        317019,
+        318655,
+        320466,
+        323005
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|22bde81df8a27165",
+      "sids": [
+        442308,
+        445977,
+        452062
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d037a4e1d4d48866",
+      "sids": [
+        260231,
+        260234,
+        260879,
+        260887,
+        261138,
+        261238,
+        262381,
+        262762,
+        262893,
+        262916,
+        263055,
+        263292,
+        263394,
+        263831,
+        264040,
+        264182,
+        264605,
+        264743,
+        274822
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|53b891745a407ee3",
+      "sids": [
+        284380,
+        285940
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|51b5001346fe40d2",
+      "sids": [
+        507086,
+        507497,
+        508150,
+        509006,
+        509991,
+        510246,
+        512738
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7ebc62de74a2f60e",
+      "sids": [
+        259400,
+        259403,
+        261119,
+        261226,
+        263056,
+        263291,
+        264180,
+        264755,
+        264761,
+        275757,
+        278212,
+        279260,
+        280044,
+        280177,
+        281098,
+        287817
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|69499f1985c4fe76",
+      "sids": [
+        443303,
+        444188
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|709cfe297e87d903",
+      "sids": [
+        232171,
+        234351
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b2aaf5924920b462",
+      "sids": [
+        503631,
+        504008,
+        509007
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e99e34f6c1bd695f",
+      "sids": [
+        458815,
+        459111,
+        459950,
+        461392,
+        461429,
+        462588
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|868f6062d53c89ac",
+      "sids": [
+        455223,
+        455942,
+        459276,
+        459445,
+        460061,
+        462098,
+        464000,
+        470828,
+        479183
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5409310ddab27e34",
+      "sids": [
+        510642,
+        514652
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e2f79db03addb36f",
+      "sids": [
+        396592,
+        396848,
+        397041,
+        401336,
+        401340,
+        401341,
+        401342,
+        401434,
+        401444,
+        401445,
+        401482,
+        401484,
+        401489,
+        401490,
+        401492,
+        401665,
+        401815,
+        401827,
+        401831,
+        401833,
+        401835,
+        401961,
+        401963,
+        401967,
+        401968,
+        401969,
+        402026,
+        402030,
+        402032,
+        402359,
+        402376,
+        402378,
+        402424,
+        402426,
+        402658,
+        402729,
+        402731,
+        402732,
+        402828,
+        402846,
+        402867,
+        402869,
+        403006,
+        403007,
+        403040,
+        403046,
+        403051,
+        403052,
+        403062,
+        403174,
+        403179,
+        403759,
+        403820,
+        404174,
+        404258,
+        404316,
+        404375,
+        404729,
+        405110,
+        406020,
+        406050,
+        406063,
+        406195,
+        406196,
+        406301,
+        406304,
+        406307,
+        406309,
+        406310,
+        406331,
+        407288,
+        407402,
+        407819,
+        407910,
+        407911,
+        408097,
+        408103,
+        408309,
+        410078,
+        410080,
+        410355,
+        410557,
+        410592,
+        413818,
+        413896,
+        414038,
+        417338,
+        418179,
+        418486,
+        418792,
+        418995,
+        418996,
+        418997,
+        422926,
+        423865,
+        423935,
+        424287,
+        424288,
+        439221,
+        439300,
+        439441
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4fff7a47431ef666",
+      "sids": [
+        269348,
+        269430
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|84ed0eef5bbb30da",
+      "sids": [
+        213419,
+        215601,
+        217355,
+        217356
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2ebbf3cf2b02bd4d",
+      "sids": [
+        246835,
+        256024,
+        256058,
+        256655,
+        257371,
+        257404,
+        257418,
+        258165,
+        258334,
+        258389,
+        259004,
+        259056,
+        259070,
+        259650,
+        259657,
+        259761,
+        259840,
+        259843,
+        260967,
+        260978,
+        261010,
+        261470,
+        261579,
+        262287,
+        262398,
+        262422,
+        262431,
+        262850,
+        263017,
+        263070,
+        263957,
+        264263,
+        264620,
+        265007,
+        265015,
+        265018,
+        265901,
+        266239,
+        266622,
+        266953,
+        266974,
+        267212,
+        267620,
+        267635,
+        267655,
+        267913,
+        268304,
+        268339,
+        268766,
+        269568,
+        274783,
+        274928,
+        274942,
+        275272,
+        278644
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|531956558bd764be",
+      "sids": [
+        247566,
+        251711,
+        255017,
+        255707,
+        255709,
+        256363,
+        256517,
+        257618,
+        257702,
+        258390,
+        258410,
+        258414,
+        258704,
+        258766,
+        258823,
+        259584,
+        259845,
+        259848,
+        260124,
+        260355,
+        260611,
+        261150,
+        261498,
+        262303,
+        262304,
+        262421,
+        262753,
+        262984,
+        263067,
+        263510,
+        263515,
+        263680,
+        263694,
+        263695,
+        264261,
+        264937,
+        265310,
+        267007,
+        268305,
+        268943,
+        269578,
+        270244,
+        272561,
+        273373,
+        278246
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|88d0d4d1d331a570",
+      "sids": [
+        292244,
+        296699,
+        296709,
+        297386,
+        299741,
+        302387,
+        302464,
+        302519,
+        307484,
+        308423,
+        315807,
+        317398,
+        324379,
+        324967,
+        327302
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f365e655754fb9c2",
+      "sids": [
+        253486,
+        259897,
+        262890,
+        263087,
+        264208,
+        265326,
+        269998,
+        274187
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|004cccf56b370a30",
+      "sids": [
+        452054,
+        458137
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|74210935c96ac36f",
+      "sids": [
+        312263,
+        313873,
+        314019,
+        314023,
+        314370,
+        314797,
+        315982,
+        316592,
+        317020,
+        318490,
+        318531,
+        318539,
+        318774,
+        323003,
+        323035
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|3dd6bc3896416ef2",
+      "sids": [
+        259543,
+        268252
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|88a301bf6d3ed58e",
+      "sids": [
+        325974,
+        327143,
+        327408,
+        327415,
+        338521
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5dab0c16ec69f18f",
+      "sids": [
+        460693,
+        461581,
+        466695
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|39372497e6b462fa",
+      "sids": [
+        406340,
+        407904,
+        418873
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c9509e9654a5d994",
+      "sids": [
+        503592,
+        511314,
+        515035
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|6f00cabce64d517e",
+      "sids": [
+        254592,
+        254595
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9dcef80c345f0083",
+      "sids": [
+        478449,
+        480603,
+        484620
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|cc6fd1923d710861",
+      "sids": [
+        490490,
+        494283
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|e7e3a28fac3df73a",
+      "sids": [
+        247478,
+        251938
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d667653beff98fd8",
+      "sids": [
+        345318,
+        345349,
+        345356,
+        345366
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2748ddc648510496",
+      "sids": [
+        324901,
+        324975,
+        325164,
+        327113,
+        330971,
+        343192,
+        344932,
+        399734
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2526f0bdaf49715a",
+      "sids": [
+        484679,
+        491763
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f9da3a84af6aff33",
+      "sids": [
+        486893,
+        488790
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a0cfc383add76f7f",
+      "sids": [
+        463492,
+        471375
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|610d47ce7c67948f",
+      "sids": [
+        486864,
+        491499
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|313271dc34d38a47",
+      "sids": [
+        457196,
+        458034
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9f79b42570a0178e",
+      "sids": [
+        419363,
+        419367,
+        419381,
+        419392,
+        419401,
+        419980,
+        425805
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a35187bc993a57d4",
+      "sids": [
+        470633,
+        472010
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|19864598abd1c006",
+      "sids": [
+        323714,
+        323758
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d162e95657ef421c",
+      "sids": [
+        246368,
+        247854
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b9bf70496d88d6e6",
+      "sids": [
+        481600,
+        481656
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|84471a2302ceac56",
+      "sids": [
+        280784,
+        281100,
+        281838,
+        282171,
+        283210,
+        283557,
+        284707,
+        285501,
+        285804
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a83e0246dabd2156",
+      "sids": [
+        340845,
+        348410,
+        350317,
+        350679
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4a32b838584867d2",
+      "sids": [
+        506630,
+        508080,
+        508999
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|45725b440c31d44b",
+      "sids": [
+        437294,
+        441229
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c3ce9fdd9f1b2408",
+      "sids": [
+        297405,
+        297602,
+        297913,
+        303052,
+        305788,
+        306573
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|76830258f0e9216b",
+      "sids": [
+        461479,
+        463608,
+        464680,
+        465800,
+        465904,
+        465965,
+        467927,
+        468144,
+        469907,
+        469984
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|62fb35c378140596",
+      "sids": [
+        259390,
+        261253,
+        270159,
+        270183,
+        270186,
+        270422,
+        271630,
+        271662,
+        273171,
+        273247,
+        276230,
+        277348,
+        277724
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1f445da327949f80",
+      "sids": [
+        404453,
+        413487
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2c62043acc1daf4b",
+      "sids": [
+        463497,
+        466436
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7d940ef5db9a7d20",
+      "sids": [
+        296249,
+        297063,
+        302996
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|bc81757f6c737846",
+      "sids": [
+        325430,
+        340418
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|84d06a6f470722ac",
+      "sids": [
+        515055,
+        515760
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3899ffa5813175f0",
+      "sids": [
+        221073,
+        221074,
+        221180,
+        221181,
+        221324,
+        222221,
+        222419
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9b4f5de8e8e50fee",
+      "sids": [
+        230977,
+        248156
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3dba6a2f2f05c1cd",
+      "sids": [
+        350713,
+        351039,
+        354076
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|f8a0872e371b6d8e",
+      "sids": [
+        420931,
+        421473,
+        423344,
+        425031,
+        436271
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|5f24d4fb3c013197",
+      "sids": [
+        500442,
+        501539
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|155c5749237c078c",
+      "sids": [
+        280828,
+        281040,
+        281387,
+        282831,
+        282876,
+        283657,
+        285004,
+        287075,
+        287125,
+        287719,
+        287788,
+        289627,
+        301852,
+        316144,
+        316594,
+        321375
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|6fda71266d2c8022",
+      "sids": [
+        352022,
+        400547,
+        401043
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b541b8e9698c8ca6",
+      "sids": [
+        489128,
+        489183,
+        490321,
+        490656,
+        491561
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7c220a205e9d892c",
+      "sids": [
+        415727,
+        416233
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c4c707a28f01a0c6",
+      "sids": [
+        294481,
+        295443
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|763417978fbd55d2",
+      "sids": [
+        221834,
+        224007,
+        224358
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|96395d6df3658df2",
+      "sids": [
+        331622,
+        334792,
+        335465,
+        335471,
+        336017,
+        336089,
+        341105
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|fa5e2499b5349a70",
+      "sids": [
+        413825,
+        416078
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|26d886f9fb073714",
+      "sids": [
+        237219,
+        239059
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a98c1048acad34ea",
+      "sids": [
+        329995,
+        331561,
+        331579,
+        334688,
+        335735,
+        336044,
+        336084,
+        341103
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|55b5307fc1e3827f",
+      "sids": [
+        311328,
+        311487,
+        311719,
+        311775,
+        312161,
+        313209,
+        313434,
+        313539,
+        316074,
+        316137,
+        318119
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|50b88f7b796047f1",
+      "sids": [
+        255693,
+        255732
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2ec82b9004e34a7d",
+      "sids": [
+        313243,
+        318697
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3f4958c89c646882",
+      "sids": [
+        303146,
+        312031
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d98e7099176fa77b",
+      "sids": [
+        242277,
+        243269
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e87009fe0e88ef37",
+      "sids": [
+        331043,
+        341716
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7c3d55cac2747e78",
+      "sids": [
+        302747,
+        302751,
+        302761,
+        302776,
+        302780,
+        302796,
+        302918,
+        302971,
+        302972,
+        303003,
+        303010,
+        303155,
+        303160,
+        303848,
+        303862,
+        303868,
+        303959,
+        304134,
+        304140,
+        304154,
+        304155,
+        304693,
+        304696,
+        304838,
+        304849,
+        304864,
+        304944,
+        305058,
+        305070,
+        305748,
+        306209,
+        306214,
+        306224,
+        306677,
+        307475,
+        307986,
+        308130,
+        308698,
+        309512,
+        311947,
+        312033,
+        313711,
+        316215,
+        317213,
+        320516
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|107d24e499106971",
+      "sids": [
+        303508,
+        309050
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|8ebb0df2745882eb",
+      "sids": [
+        215593,
+        220934,
+        231395
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|81f27b449c87dacc",
+      "sids": [
+        465412,
+        467119,
+        470591,
+        475132,
+        475927,
+        479522,
+        480517
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|318c76a1cfefcc3c",
+      "sids": [
+        459120,
+        461729,
+        461730,
+        469887
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|074d90b67f0c075e",
+      "sids": [
+        424590,
+        441162,
+        442125,
+        446646
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|23aa60d450347a92",
+      "sids": [
+        284381,
+        284466,
+        284467,
+        284468,
+        284701,
+        285218,
+        285679,
+        286004,
+        287112,
+        287312,
+        288688,
+        288889,
+        289733
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|45ee2162c2a21953",
+      "sids": [
+        477592,
+        479028
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|89a793acb4623bb5",
+      "sids": [
+        335153,
+        341741
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5f3e7c3c95c7c98d",
+      "sids": [
+        413975,
+        414091,
+        415380,
+        438449,
+        441226,
+        443310,
+        444576,
+        445610
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|783875cd61aefd93",
+      "sids": [
+        306408,
+        306415,
+        312060
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f4b96748484a114e",
+      "sids": [
+        515349,
+        516141
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|fb4abc7bab5640d5",
+      "sids": [
+        491800,
+        495968,
+        500238
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|51fc408abde0cfae",
+      "sids": [
+        451850,
+        452205
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5f01355da3a54ad1",
+      "sids": [
+        485350,
+        489253
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|73f60cf7addacfdf",
+      "sids": [
+        404480,
+        404600,
+        404659,
+        405016,
+        405313,
+        405568,
+        405581,
+        405649,
+        405949,
+        405995,
+        406159,
+        406346,
+        406380,
+        407638,
+        407715,
+        407927,
+        408695,
+        408700,
+        408703,
+        409975,
+        414606,
+        414714,
+        416688,
+        416900,
+        418224,
+        419929,
+        420875,
+        421778,
+        421822,
+        421968,
+        422776,
+        423287
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|973ef30652481c65",
+      "sids": [
+        347658,
+        348854,
+        350157
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|40a24355fedc527b",
+      "sids": [
+        435773,
+        437188,
+        438287,
+        438382,
+        445932,
+        452762,
+        457360
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|02b69f6217afec0b",
+      "sids": [
+        351444,
+        351620
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|aabcc9265d51bcee",
+      "sids": [
+        408368,
+        408384
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|51572749d4c7bb8d",
+      "sids": [
+        219344,
+        221946,
+        222014,
+        222200,
+        224946,
+        228722,
+        228756,
+        230057,
+        234265
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b5677666bce666b1",
+      "sids": [
+        288269,
+        294275,
+        294479
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|bc2c06c1699391f3",
+      "sids": [
+        459275,
+        467708,
+        469627,
+        469837
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d5e27ae2ee623e8f",
+      "sids": [
+        276096,
+        279395
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|68f3250878cb564d",
+      "sids": [
+        220635,
+        221605
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0e81792687c180b3",
+      "sids": [
+        418726,
+        419357
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|ab79fb834d04e584",
+      "sids": [
+        291965,
+        292428,
+        294157,
+        294161,
+        295677,
+        299807
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b7ed8bda0de9348a",
+      "sids": [
+        329558,
+        329568,
+        336644,
+        344323,
+        347544,
+        347697
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5162aedc1679ccf6",
+      "sids": [
+        259556,
+        259831,
+        259834,
+        259835,
+        260349,
+        261004,
+        265588,
+        266787
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0893da8b4f48802a",
+      "sids": [
+        482651,
+        483358
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|58f6ddcaa799a801",
+      "sids": [
+        233074,
+        240620
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d864e2a362fc7a07",
+      "sids": [
+        419187,
+        426872
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|73e317a1eed534fd",
+      "sids": [
+        458667,
+        468177
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e63f12bb0241c566",
+      "sids": [
+        334379,
+        334914,
+        338811,
+        344783
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|bda55d9ef2f1686d",
+      "sids": [
+        261259,
+        261525
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d10b30825b00b2a0",
+      "sids": [
+        301512,
+        307683
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|df375ff48ce2f41e",
+      "sids": [
+        464587,
+        465047,
+        465216,
+        466884
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1b22317fb6706c82",
+      "sids": [
+        436057,
+        437329
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d43d23c072e276a1",
+      "sids": [
+        270502,
+        272452
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|68880edf8a94b125",
+      "sids": [
+        320134,
+        323350,
+        323467
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|cebac27fd6f17ec5",
+      "sids": [
+        235916,
+        235978,
+        236178,
+        236343,
+        236495,
+        237534,
+        237996,
+        238046,
+        238254,
+        238265,
+        238862,
+        239301,
+        239643,
+        242291,
+        242877,
+        244564,
+        244668
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|cd99229cdf0f9951",
+      "sids": [
+        411277,
+        413764,
+        417090,
+        418941,
+        421316
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|65521947c223e3b5",
+      "sids": [
+        244542,
+        244548
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b4cee6ac1c1a3264",
+      "sids": [
+        475581,
+        475786,
+        477583
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a3a5d2ac2cc99d3d",
+      "sids": [
+        471922,
+        480915,
+        481674,
+        481857,
+        491671
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7e315262dcfd4d4b",
+      "sids": [
+        279008,
+        279467
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4569800067c7a4c4",
+      "sids": [
+        403740,
+        403983,
+        408347
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|beda633ab439735a",
+      "sids": [
+        453529,
+        453546
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|8404723f45091316",
+      "sids": [
+        484348,
+        488860
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|025defece34d8366",
+      "sids": [
+        215650,
+        227354,
+        230621
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3400326de05b0bd3",
+      "sids": [
+        289111,
+        290086,
+        290131,
+        290343,
+        291546,
+        291833,
+        293357,
+        313274
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0bbd0be7a633a837",
+      "sids": [
+        280768,
+        280834,
+        280908,
+        280916,
+        280927,
+        280936,
+        281011,
+        281233,
+        281359,
+        281362,
+        281699,
+        281700,
+        281747,
+        281784,
+        281884,
+        282506,
+        282716,
+        282839,
+        282884,
+        283007,
+        283043,
+        283181,
+        283672,
+        283716,
+        283766,
+        284421,
+        284507,
+        284511,
+        284682,
+        284683,
+        284823,
+        284985,
+        285154,
+        285712,
+        285976,
+        286370,
+        287199,
+        287971,
+        288009,
+        288014,
+        292151,
+        292164,
+        292939,
+        292975,
+        293011,
+        294490,
+        294838,
+        295183,
+        296197,
+        297103,
+        297895,
+        299042,
+        299403,
+        300363,
+        301015,
+        301096,
+        301501,
+        302022,
+        302036,
+        306626,
+        306699,
+        306700,
+        306815,
+        306997,
+        307000,
+        307027,
+        307074,
+        307164,
+        307361,
+        307448,
+        307532,
+        308760,
+        308765,
+        308776,
+        309419,
+        310446,
+        311400,
+        313866,
+        317259,
+        317339
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f96da0d9e0acd17e",
+      "sids": [
+        297759,
+        297909
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|65a3a4245c1024f1",
+      "sids": [
+        510388,
+        514021
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|247987a630f64cb8",
+      "sids": [
+        241581,
+        243280
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3f0786294202089e",
+      "sids": [
+        506795,
+        508147,
+        510564,
+        511684,
+        515504
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e513bbac89bb311b",
+      "sids": [
+        319832,
+        326703
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b7dcb745c8603265",
+      "sids": [
+        281016,
+        281022,
+        291941,
+        292296
+      ],
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|e29157224dd40bf1",
+      "sids": [
+        289230,
+        294524
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a431e35d0a95a7ad",
+      "sids": [
+        455666,
+        464280,
+        466129,
+        466847,
+        467118,
+        468664,
+        468854,
+        469150,
+        470396,
+        470655,
+        471043,
+        471151,
+        473818,
+        473875,
+        480245
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|093adea1fb0ee611",
+      "sids": [
+        463540,
+        464306
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|231d63f501989f77",
+      "sids": [
+        273082,
+        276003,
+        277470,
+        277670,
+        279444,
+        280626,
+        280633,
+        280637,
+        285341,
+        291572
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a1969e15fac6f798",
+      "sids": [
+        277239,
+        277250,
+        284471
+      ],
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|992385890ed8c3fa",
+      "sids": [
+        486215,
+        486711
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|31158a6ba72ba7a4",
+      "sids": [
+        294147,
+        296834,
+        296928,
+        297142
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|83be39754e90f920",
+      "sids": [
+        418738,
+        419361,
+        419377
+      ],
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    }
+  ]
+}

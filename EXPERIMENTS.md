@@ -209,6 +209,27 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-01 — SYS-260 (#550) AC4: SYS-252's arm formed cold on dev B with the production code fails the ship bar (161/200, LB 0.755) and does not finish inside $0.90
+- **Question / hypothesis:** does SYS-252's arm `central_anchor_c000` (87/100 pure on dev A), formed corpus-level by the night's code (`timeline_build._judged_moments`, `event_judge.PairJudge`, cold), give 200 non-singleton dev B moments whose strict-AND pure rate has a one-sided Wilson 95% LB >= 0.80, for <= $1.00?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r11_ship_bar.py --dev-b` (seed 20261202, usage `eval:` only), three attempts; $0 diagnostics with a fake all-`different` judge over the same atoms; a read-only `entity_mentions` split of the graded moments by dev B entity.
+- **Result:**
+  - Run 1 (2026-11-30, cap $0.70): stopped by an `APIConnectionError` after 4 retries inside the 3,551-atom component; 480 calls, 187 non-singleton moments, 173/187 pure (LB 0.887, deepseek 0.947, glm 0.957), $0.076. Incomplete: the giant components stayed split, which hides chaining.
+  - Diagnostics: 8,121 atoms, 30,825 proposal edges, 28,414 calls if every answer is `different`; the largest components are 3,551 and 1,196 atoms; 29,947 edges share a dev B entity, so corpus-level formation is not what multiplies calls.
+  - The night of 2026-11-30 on this code (crawl_log 8677): 5,996 articles, 5,875 atoms, 4,882 moments, 1,192 judge calls, $0.1245. It was also stopped by an `APIConnectionError`: the rest stayed split, as designed.
+  - Run 2 (2026-12-01 morning, cap $0.90): killed by Claude Code for low memory after ~2,983 calls ($0.31). No result.
+  - Run 3 (2026-12-01, 11:31-13:00 WIB):
+    - 7,847 atoms (the draw's window had moved a day); 6,714 calls; **stopped by the cap at $0.8997**; 2,446 moments, 912 non-singleton.
+    - **161/200 pure, LB 0.755**; deepseek 0.865, glm 0.880; 12 of the 39 failures were failed by both judges.
+    - Spend $0.957 (panel $0.057). FAIL.
+    - Three judge replies were cut at 200 output tokens and became `unsure`.
+  - **Purity by moment size:** 2 articles 78/83 (0.94); 3-4: 39/50 (0.78); 5-9: 28/40 (0.70); 10+: 16/27 (0.59).
+  - **Purity by entity:** 186 moments have one dev B entity common to all their articles, 152 pure (0.82); 14 have none, 9 pure (0.64).
+- **Conclusion / do not repeat:**
+  - The arm's purity at full formation is ~0.81-0.82, not 0.87. It falls with moment size: the medoid-card tree chains follow-ups and reactions into big moments, the failure SYS-252 already named. Corpus-level formation is not the cause (single-entity moments are 0.82).
+  - Run 1's 0.925 was an artefact of a stopped run: an incomplete formation leaves the big components split and looks purer. A ship-bar run counts only when the judge was not stopped.
+  - A cold dev B formation needs more than 6,714 calls at ~$0.000134 each, so the $0.65 estimate was low. Don't raise the cap to finish it without a purity change: finishing only adds merges.
+- **Links:** SYS-260 #550, SYS-252, `scripts/experiments/timeline_r11_ship_bar.py`, `reports/timeline_eval/r11_ship_bar_dev_b.json`, `reports/timeline_eval/r11_ship_bar_run.txt`, `r11_ship_bar_run1.txt`.
+
 ### 2026-12-01 — SYS-265 (#557): a rising ranking for /entitas "ramai dibahas" (PASS: AC2 0-1 shared, AC3 max 2, AC4 p95 381 ms)
 - **Question / hypothesis:** which score, floor and story dedupe replace the 7-day raw count so the list shows what is *rising*, not standing names, within 500 ms p95 on prod?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/probe_rising_entities.py --snapshots 4 --check` (read-only through PGOPTIONS; as_of today, -7, -14, -21 days, `posted_at < as_of`; arms raw / TF-IDF / burst; `--sweep` for floors). Report `reports/rising_eval/dev.json`. Eligibility is `entity_pages._eligible`. Dedupe: `comentions._contained` names, or >= 0.7 of the smaller entity's last-7-day articles shared; the best scored of a cluster is shown. AC3's check re-clusters the shown ten with a looser cut (0.5). ADR-039.

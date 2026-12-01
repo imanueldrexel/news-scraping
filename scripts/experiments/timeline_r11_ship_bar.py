@@ -38,7 +38,8 @@ SEED = 20261202
 SAMPLE = 200
 SHIP_LB = 0.80
 MAX_USD = 1.00
-JUDGE_CAP_USD = 0.70            # the pair judge's share; the panel's 400 calls need well under the rest
+JUDGE_CAP_USD = 0.90            # the pair judge's share: ~6.3k cold calls at $0.0001 (dev A's 0.78 calls/atom);
+                                # the panel graded 187 moments for $0.027 on the first run (2026-11-30)
 PANEL_WORKERS = 8
 REPORT = "r11_ship_bar_dev_b.json"
 

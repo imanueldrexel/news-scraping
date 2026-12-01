@@ -1,0 +1,17 @@
+loading dev B (central rows with an L1 vector, as SYS-258)...
+C:\Users\bdrex\Documents\Personal\news-scraping 2\scripts\experiments\timeline_eval.py:206: LangChainDeprecationWarning: The class `HuggingFaceEmbeddings` was deprecated in LangChain 0.2.2 and will be removed in 1.0. An updated version of the class exists in the :class:`~langchain-huggingface package and should be used instead. To use it run `pip install -U :class:`~langchain-huggingface` and import as `from :class:`~langchain_huggingface import HuggingFaceEmbeddings``.
+  emb = HuggingFaceEmbeddings(model_name=resolve_model(EMBEDDING_MODEL_HF),
+dev B: 9278 central rows, 8074 after evorg2, 7847 copy groups, 7847 atoms; forming moments (judge cap $0.90)...
+WARNING:newscrawler.core.extraction_provider:deepseek-v4-flash: the reply was cut at max_tokens=200 (KNOWLEDGE_MAX_OUTPUT_TOKENS); the article will fail to parse until the cap is raised
+WARNING:newscrawler.core.extraction_provider:deepseek-v4-flash: the reply was cut at max_tokens=200 (KNOWLEDGE_MAX_OUTPUT_TOKENS); the article will fail to parse until the cap is raised
+WARNING:newscrawler.core.extraction_provider:deepseek-v4-flash: the reply was cut at max_tokens=200 (KNOWLEDGE_MAX_OUTPUT_TOKENS); the article will fail to parse until the cap is raised
+WARNING:newscrawler.core.event_judge:timeline judge: APITimeoutError: Request timed out.; retrying in 2s
+WARNING:newscrawler.core.event_judge:timeline judge: BadRequestError: Error code: 400 - {'error': {'message': "litellm.BadRequestError: OpenAIException - The model or service ID does not exist. Please check whether the service ID is correct. Service IDs are available in the Online Inference Service list in the console. See: https://cloud.tencent.com/document/product/1823/130079\n\nLiteLLM: model group 'deepseek-v4-flash' failed with the error above and no fallback model group was found for it, so the request was not retried on another model. No fallbacks are configured. Add a fallbacks entry for that model group (Router fallbacks or proxy router_settings.fallbacks) to retry on another model.", 'type': 'invalid_request_error', 'param': None, 'code': '400'}}; retrying in 2s
+  2446 moments, 6714 judge calls, $0.8997; STOPPED: budget_spent: $0.8997 spent of $0.90
+grading 200 of 912 non-singleton moments (seed 20261202)...
+strict-AND pure 161/200, one-sided Wilson 95% LB 0.7550 (bar 0.80)
+  deepseek-v4-flash: pure rate 0.865
+  glm-5.3-flash: pure rate 0.880
+spend $0.9569 of <= $1.00 (judge $0.8997, panel $0.0572); usage eval: only; wrote C:\Users\bdrex\Documents\Personal\news-scraping 2\reports\timeline_eval\r11_ship_bar_dev_b.json
+INCOMPLETE judge stopped: budget_spent: $0.8997 spent of $0.90
+FAIL
