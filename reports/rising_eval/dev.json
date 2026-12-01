@@ -1,0 +1,1319 @@
+{
+  "ticket": "SYS-265",
+  "floor": 20,
+  "score": "ln(((r7+1)/7)/((base+1)/28)) * ln(1+r7), r7 >= floor",
+  "dedupe": {
+    "edge": "contained names OR shared-article share >= share",
+    "share": 0.7,
+    "check_share": 0.5
+  },
+  "snapshots": [
+    {
+      "as_of": "2026-12-01",
+      "floor": 20,
+      "raw": [
+        {
+          "entity_id": 38,
+          "name": "Prabowo Subianto",
+          "r7": 2992,
+          "base": 11400
+        },
+        {
+          "entity_id": 1037,
+          "name": "Polri",
+          "r7": 1466,
+          "base": 5250
+        },
+        {
+          "entity_id": 2467,
+          "name": "MPR",
+          "r7": 1175,
+          "base": 3520
+        },
+        {
+          "entity_id": 4238,
+          "name": "Sugiono",
+          "r7": 1050,
+          "base": 643
+        },
+        {
+          "entity_id": 320,
+          "name": "Andi Amran Sulaiman",
+          "r7": 1007,
+          "base": 522
+        },
+        {
+          "entity_id": 4240,
+          "name": "Listyo Sigit Prabowo",
+          "r7": 850,
+          "base": 2742
+        },
+        {
+          "entity_id": 28,
+          "name": "Bank Indonesia",
+          "r7": 722,
+          "base": 2219
+        },
+        {
+          "entity_id": 840,
+          "name": "DPR RI",
+          "r7": 709,
+          "base": 4289
+        },
+        {
+          "entity_id": 1122,
+          "name": "Gibran Rakabuming Raka",
+          "r7": 626,
+          "base": 6287
+        },
+        {
+          "entity_id": 29,
+          "name": "Otoritas Jasa Keuangan",
+          "r7": 524,
+          "base": 2337
+        }
+      ],
+      "tfidf": [
+        {
+          "entity_id": 38,
+          "name": "Prabowo Subianto",
+          "r7": 2992,
+          "base": 11400,
+          "tfidf": 5888.686
+        },
+        {
+          "entity_id": 4238,
+          "name": "Sugiono",
+          "r7": 1050,
+          "base": 643,
+          "tfidf": 4313.73
+        },
+        {
+          "entity_id": 320,
+          "name": "Andi Amran Sulaiman",
+          "r7": 1007,
+          "base": 522,
+          "tfidf": 4239.674
+        },
+        {
+          "entity_id": 1037,
+          "name": "Polri",
+          "r7": 1466,
+          "base": 5250,
+          "tfidf": 4002.654
+        },
+        {
+          "entity_id": 2467,
+          "name": "MPR",
+          "r7": 1175,
+          "base": 3520,
+          "tfidf": 3628.774
+        },
+        {
+          "entity_id": 4240,
+          "name": "Listyo Sigit Prabowo",
+          "r7": 850,
+          "base": 2742,
+          "tfidf": 2852.691
+        },
+        {
+          "entity_id": 28,
+          "name": "Bank Indonesia",
+          "r7": 722,
+          "base": 2219,
+          "tfidf": 2567.48
+        },
+        {
+          "entity_id": 840,
+          "name": "DPR RI",
+          "r7": 709,
+          "base": 4289,
+          "tfidf": 2145.277
+        },
+        {
+          "entity_id": 29,
+          "name": "Otoritas Jasa Keuangan",
+          "r7": 524,
+          "base": 2337,
+          "tfidf": 1877.83
+        },
+        {
+          "entity_id": 30,
+          "name": "Bursa Efek Indonesia",
+          "r7": 496,
+          "base": 2202,
+          "tfidf": 1806.584
+        }
+      ],
+      "burst": [
+        {
+          "entity_id": 633017,
+          "name": "Silva Nur Intania Putri",
+          "r7": 230,
+          "base": 0,
+          "score": 37.165
+        },
+        {
+          "entity_id": 633019,
+          "name": "SMAN 7 Kota Malang",
+          "r7": 147,
+          "base": 0,
+          "score": 31.9
+        },
+        {
+          "entity_id": 305612,
+          "name": "Devid Agus Yunanto",
+          "r7": 113,
+          "base": 0,
+          "score": 28.997
+        },
+        {
+          "entity_id": 379179,
+          "name": "Ichsan Firdaus",
+          "r7": 71,
+          "base": 0,
+          "score": 24.219
+        },
+        {
+          "entity_id": 125869,
+          "name": "Dedi Kusuma Bakti",
+          "r7": 68,
+          "base": 0,
+          "score": 23.797
+        },
+        {
+          "entity_id": 238554,
+          "name": "Desiana Kartika Bahari",
+          "r7": 67,
+          "base": 0,
+          "score": 23.654
+        },
+        {
+          "entity_id": 618976,
+          "name": "Guntur Yayus Putra",
+          "r7": 65,
+          "base": 0,
+          "score": 23.361
+        },
+        {
+          "entity_id": 633182,
+          "name": "SMA Negeri 7 Kota Malang",
+          "r7": 59,
+          "base": 0,
+          "score": 22.44
+        },
+        {
+          "entity_id": 127622,
+          "name": "Danang Setiyo Pambudi",
+          "r7": 57,
+          "base": 0,
+          "score": 22.116
+        },
+        {
+          "entity_id": 633020,
+          "name": "RS Lavalette",
+          "r7": 51,
+          "base": 0,
+          "score": 21.09
+        }
+      ],
+      "burst_before_dedupe": [
+        {
+          "entity_id": 633017,
+          "name": "Silva Nur Intania Putri",
+          "r7": 230,
+          "base": 0,
+          "score": 37.165
+        },
+        {
+          "entity_id": 633019,
+          "name": "SMAN 7 Kota Malang",
+          "r7": 147,
+          "base": 0,
+          "score": 31.9
+        },
+        {
+          "entity_id": 305612,
+          "name": "Devid Agus Yunanto",
+          "r7": 113,
+          "base": 0,
+          "score": 28.997
+        },
+        {
+          "entity_id": 379179,
+          "name": "Ichsan Firdaus",
+          "r7": 71,
+          "base": 0,
+          "score": 24.219
+        },
+        {
+          "entity_id": 125869,
+          "name": "Dedi Kusuma Bakti",
+          "r7": 68,
+          "base": 0,
+          "score": 23.797
+        },
+        {
+          "entity_id": 238554,
+          "name": "Desiana Kartika Bahari",
+          "r7": 67,
+          "base": 0,
+          "score": 23.654
+        },
+        {
+          "entity_id": 99746,
+          "name": "Dwiyono",
+          "r7": 89,
+          "base": 1,
+          "score": 23.367
+        },
+        {
+          "entity_id": 618976,
+          "name": "Guntur Yayus Putra",
+          "r7": 65,
+          "base": 0,
+          "score": 23.361
+        },
+        {
+          "entity_id": 633182,
+          "name": "SMA Negeri 7 Kota Malang",
+          "r7": 59,
+          "base": 0,
+          "score": 22.44
+        },
+        {
+          "entity_id": 127622,
+          "name": "Danang Setiyo Pambudi",
+          "r7": 57,
+          "base": 0,
+          "score": 22.116
+        }
+      ],
+      "merged_clusters": [
+        [
+          "Silva Nur Intania Putri",
+          "Silva"
+        ],
+        [
+          "Dedi Kusuma Bakti",
+          "Dwiyono",
+          "Rudi Darmoko"
+        ],
+        [
+          "Desiana Kartika Bahari",
+          "Kantor SAR Jakarta"
+        ],
+        [
+          "Guntur Yayus Putra",
+          "Chairul Anam",
+          "Tedjo Kusumo",
+          "Iman Imanuddin"
+        ],
+        [
+          "Danang Setiyo Pambudi",
+          "Danang Setiyo Pambudi Sukarno"
+        ]
+      ],
+      "shared_with_raw": 0,
+      "tfidf_shared_with_raw": 9,
+      "max_cluster_shown": 2,
+      "max_cluster_before_dedupe": 2,
+      "n_burst_candidates": 40
+    },
+    {
+      "as_of": "2026-11-24",
+      "floor": 20,
+      "raw": [
+        {
+          "entity_id": 38,
+          "name": "Prabowo Subianto",
+          "r7": 3019,
+          "base": 11117
+        },
+        {
+          "entity_id": 840,
+          "name": "DPR RI",
+          "r7": 1639,
+          "base": 3299
+        },
+        {
+          "entity_id": 1037,
+          "name": "Polri",
+          "r7": 1354,
+          "base": 4790
+        },
+        {
+          "entity_id": 1122,
+          "name": "Gibran Rakabuming Raka",
+          "r7": 1220,
+          "base": 5944
+        },
+        {
+          "entity_id": 2467,
+          "name": "MPR",
+          "r7": 1059,
+          "base": 2521
+        },
+        {
+          "entity_id": 28,
+          "name": "Bank Indonesia",
+          "r7": 952,
+          "base": 2069
+        },
+        {
+          "entity_id": 29,
+          "name": "Otoritas Jasa Keuangan",
+          "r7": 827,
+          "base": 2447
+        },
+        {
+          "entity_id": 4252,
+          "name": "Sufmi Dasco Ahmad",
+          "r7": 798,
+          "base": 777
+        },
+        {
+          "entity_id": 907,
+          "name": "Donald Trump",
+          "r7": 762,
+          "base": 2336
+        },
+        {
+          "entity_id": 30,
+          "name": "Bursa Efek Indonesia",
+          "r7": 655,
+          "base": 2446
+        }
+      ],
+      "tfidf": [
+        {
+          "entity_id": 38,
+          "name": "Prabowo Subianto",
+          "r7": 3019,
+          "base": 11117,
+          "tfidf": 6038.818
+        },
+        {
+          "entity_id": 840,
+          "name": "DPR RI",
+          "r7": 1639,
+          "base": 3299,
+          "tfidf": 5002.286
+        },
+        {
+          "entity_id": 1037,
+          "name": "Polri",
+          "r7": 1354,
+          "base": 4790,
+          "tfidf": 3836.586
+        },
+        {
+          "entity_id": 2467,
+          "name": "MPR",
+          "r7": 1059,
+          "base": 2521,
+          "tfidf": 3572.677
+        },
+        {
+          "entity_id": 28,
+          "name": "Bank Indonesia",
+          "r7": 952,
+          "base": 2069,
+          "tfidf": 3373.324
+        },
+        {
+          "entity_id": 4252,
+          "name": "Sufmi Dasco Ahmad",
+          "r7": 798,
+          "base": 777,
+          "tfidf": 3347.403
+        },
+        {
+          "entity_id": 1122,
+          "name": "Gibran Rakabuming Raka",
+          "r7": 1220,
+          "base": 5944,
+          "tfidf": 3269.511
+        },
+        {
+          "entity_id": 29,
+          "name": "Otoritas Jasa Keuangan",
+          "r7": 827,
+          "base": 2447,
+          "tfidf": 2863.887
+        },
+        {
+          "entity_id": 907,
+          "name": "Donald Trump",
+          "r7": 762,
+          "base": 2336,
+          "tfidf": 2680.898
+        },
+        {
+          "entity_id": 9780,
+          "name": "Bareskrim Polri",
+          "r7": 629,
+          "base": 1397,
+          "tfidf": 2480.104
+        }
+      ],
+      "burst": [
+        {
+          "entity_id": 588899,
+          "name": "PT Fonusa Agung Mulia",
+          "r7": 162,
+          "base": 0,
+          "score": 33.008
+        },
+        {
+          "entity_id": 557439,
+          "name": "Tedjo Kusumo",
+          "r7": 99,
+          "base": 0,
+          "score": 27.592
+        },
+        {
+          "entity_id": 152886,
+          "name": "Susatyo Purnomo Condro",
+          "r7": 206,
+          "base": 11,
+          "score": 22.579
+        },
+        {
+          "entity_id": 479368,
+          "name": "Dewan Pengupahan DKI Jakarta",
+          "r7": 63,
+          "base": 1,
+          "score": 20.179
+        },
+        {
+          "entity_id": 166514,
+          "name": "RS Bhayangkara Polda Banten",
+          "r7": 40,
+          "base": 0,
+          "score": 18.939
+        },
+        {
+          "entity_id": 51291,
+          "name": "Juri Ardiantoro",
+          "r7": 39,
+          "base": 0,
+          "score": 18.722
+        },
+        {
+          "entity_id": 80649,
+          "name": "PT Riau Andalan Pulp and Paper (RAPP)",
+          "r7": 35,
+          "base": 0,
+          "score": 17.809
+        },
+        {
+          "entity_id": 563613,
+          "name": "Beijing Petrochemical Engineering Co., Ltd.",
+          "r7": 33,
+          "base": 0,
+          "score": 17.324
+        },
+        {
+          "entity_id": 563905,
+          "name": "PPSDM Migas Cepu",
+          "r7": 33,
+          "base": 0,
+          "score": 17.324
+        },
+        {
+          "entity_id": 545784,
+          "name": "Erwin Panigoro",
+          "r7": 32,
+          "base": 0,
+          "score": 17.073
+        }
+      ],
+      "burst_before_dedupe": [
+        {
+          "entity_id": 588899,
+          "name": "PT Fonusa Agung Mulia",
+          "r7": 162,
+          "base": 0,
+          "score": 33.008
+        },
+        {
+          "entity_id": 589324,
+          "name": "PT Fonusa Agung Mulia (FAM)",
+          "r7": 117,
+          "base": 0,
+          "score": 29.373
+        },
+        {
+          "entity_id": 557439,
+          "name": "Tedjo Kusumo",
+          "r7": 99,
+          "base": 0,
+          "score": 27.592
+        },
+        {
+          "entity_id": 152886,
+          "name": "Susatyo Purnomo Condro",
+          "r7": 206,
+          "base": 11,
+          "score": 22.579
+        },
+        {
+          "entity_id": 44295,
+          "name": "Iman Imanuddin",
+          "r7": 106,
+          "base": 3,
+          "score": 21.835
+        },
+        {
+          "entity_id": 479368,
+          "name": "Dewan Pengupahan DKI Jakarta",
+          "r7": 63,
+          "base": 1,
+          "score": 20.179
+        },
+        {
+          "entity_id": 166514,
+          "name": "RS Bhayangkara Polda Banten",
+          "r7": 40,
+          "base": 0,
+          "score": 18.939
+        },
+        {
+          "entity_id": 51291,
+          "name": "Juri Ardiantoro",
+          "r7": 39,
+          "base": 0,
+          "score": 18.722
+        },
+        {
+          "entity_id": 80649,
+          "name": "PT Riau Andalan Pulp and Paper (RAPP)",
+          "r7": 35,
+          "base": 0,
+          "score": 17.809
+        },
+        {
+          "entity_id": 563613,
+          "name": "Beijing Petrochemical Engineering Co., Ltd.",
+          "r7": 33,
+          "base": 0,
+          "score": 17.324
+        }
+      ],
+      "merged_clusters": [
+        [
+          "PT Fonusa Agung Mulia",
+          "PT Fonusa Agung Mulia (FAM)",
+          "BPBD Kabupaten Serang"
+        ],
+        [
+          "Tedjo Kusumo",
+          "Iman Imanuddin"
+        ],
+        [
+          "Beijing Petrochemical Engineering Co., Ltd.",
+          "Hisense"
+        ],
+        [
+          "Grand House Mulia Tbk.",
+          "Saraswanti Anugerah Makmur Tbk"
+        ],
+        [
+          "Henry Fernandez",
+          "Ray Dalio"
+        ],
+        [
+          "Alfred Papare",
+          "Abioso Seno Aji",
+          "Augustinus Berlianto Pangaribuan",
+          "Almas Widodo Kolopaking"
+        ],
+        [
+          "Dwi Anggia",
+          "Dinas Pertambangan dan Energi Provinsi Banten"
+        ],
+        [
+          "PT Vivo Energy Indonesia",
+          "PT Nusantara Karya Oranye"
+        ],
+        [
+          "ASEAN Insurance Regulators Meeting (AIRM)",
+          "ASEAN Insurance Council (AIC)"
+        ]
+      ],
+      "shared_with_raw": 0,
+      "tfidf_shared_with_raw": 9,
+      "max_cluster_shown": 1,
+      "max_cluster_before_dedupe": 2,
+      "n_burst_candidates": 40
+    },
+    {
+      "as_of": "2026-11-17",
+      "floor": 20,
+      "raw": [
+        {
+          "entity_id": 38,
+          "name": "Prabowo Subianto",
+          "r7": 4720,
+          "base": 8465
+        },
+        {
+          "entity_id": 1122,
+          "name": "Gibran Rakabuming Raka",
+          "r7": 4043,
+          "base": 2773
+        },
+        {
+          "entity_id": 2467,
+          "name": "MPR",
+          "r7": 2297,
+          "base": 294
+        },
+        {
+          "entity_id": 840,
+          "name": "DPR RI",
+          "r7": 1773,
+          "base": 2307
+        },
+        {
+          "entity_id": 1037,
+          "name": "Polri",
+          "r7": 1257,
+          "base": 4489
+        },
+        {
+          "entity_id": 467,
+          "name": "Mahkamah Konstitusi",
+          "r7": 1026,
+          "base": 1454
+        },
+        {
+          "entity_id": 4735,
+          "name": "Mahkamah Agung",
+          "r7": 1000,
+          "base": 848
+        },
+        {
+          "entity_id": 18543,
+          "name": "Ahmad Muzani",
+          "r7": 950,
+          "base": 17
+        },
+        {
+          "entity_id": 30,
+          "name": "Bursa Efek Indonesia",
+          "r7": 702,
+          "base": 2845
+        },
+        {
+          "entity_id": 42,
+          "name": "Joko Widodo",
+          "r7": 680,
+          "base": 1942
+        }
+      ],
+      "tfidf": [
+        {
+          "entity_id": 1122,
+          "name": "Gibran Rakabuming Raka",
+          "r7": 4043,
+          "base": 2773,
+          "tfidf": 11069.028
+        },
+        {
+          "entity_id": 38,
+          "name": "Prabowo Subianto",
+          "r7": 4720,
+          "base": 8465,
+          "tfidf": 9808.247
+        },
+        {
+          "entity_id": 2467,
+          "name": "MPR",
+          "r7": 2297,
+          "base": 294,
+          "tfidf": 8510.51
+        },
+        {
+          "entity_id": 840,
+          "name": "DPR RI",
+          "r7": 1773,
+          "base": 2307,
+          "tfidf": 5764.025
+        },
+        {
+          "entity_id": 18543,
+          "name": "Ahmad Muzani",
+          "r7": 950,
+          "base": 17,
+          "tfidf": 4456.122
+        },
+        {
+          "entity_id": 4735,
+          "name": "Mahkamah Agung",
+          "r7": 1000,
+          "base": 848,
+          "tfidf": 4042.994
+        },
+        {
+          "entity_id": 467,
+          "name": "Mahkamah Konstitusi",
+          "r7": 1026,
+          "base": 1454,
+          "tfidf": 3846.31
+        },
+        {
+          "entity_id": 1037,
+          "name": "Polri",
+          "r7": 1257,
+          "base": 4489,
+          "tfidf": 3656.103
+        },
+        {
+          "entity_id": 6234,
+          "name": "Partai Gerindra",
+          "r7": 616,
+          "base": 498,
+          "tfidf": 2802.271
+        },
+        {
+          "entity_id": 3293,
+          "name": "Prasetyo Hadi",
+          "r7": 597,
+          "base": 606,
+          "tfidf": 2669.951
+        }
+      ],
+      "burst": [
+        {
+          "entity_id": 18543,
+          "name": "Ahmad Muzani",
+          "r7": 950,
+          "base": 17,
+          "score": 36.711
+        },
+        {
+          "entity_id": 107635,
+          "name": "Yosef Lede",
+          "r7": 125,
+          "base": 0,
+          "score": 30.094
+        },
+        {
+          "entity_id": 482279,
+          "name": "Colette Kress",
+          "r7": 123,
+          "base": 0,
+          "score": 29.917
+        },
+        {
+          "entity_id": 505717,
+          "name": "Novita Eka Sari",
+          "r7": 81,
+          "base": 0,
+          "score": 25.528
+        },
+        {
+          "entity_id": 492501,
+          "name": "Universitas Muhammadiyah Palu",
+          "r7": 76,
+          "base": 0,
+          "score": 24.89
+        },
+        {
+          "entity_id": 484201,
+          "name": "PT Rans Animasi Indonesia",
+          "r7": 89,
+          "base": 1,
+          "score": 23.367
+        },
+        {
+          "entity_id": 122919,
+          "name": "Polsek Metro Setiabudi",
+          "r7": 46,
+          "base": 0,
+          "score": 20.161
+        },
+        {
+          "entity_id": 88792,
+          "name": "Hoegeng Iman Santoso",
+          "r7": 61,
+          "base": 1,
+          "score": 19.894
+        },
+        {
+          "entity_id": 84744,
+          "name": "PTUN",
+          "r7": 102,
+          "base": 5,
+          "score": 19.601
+        },
+        {
+          "entity_id": 6288,
+          "name": "Saan Mustopa",
+          "r7": 199,
+          "base": 20,
+          "score": 19.286
+        }
+      ],
+      "burst_before_dedupe": [
+        {
+          "entity_id": 18543,
+          "name": "Ahmad Muzani",
+          "r7": 950,
+          "base": 17,
+          "score": 36.711
+        },
+        {
+          "entity_id": 107635,
+          "name": "Yosef Lede",
+          "r7": 125,
+          "base": 0,
+          "score": 30.094
+        },
+        {
+          "entity_id": 482279,
+          "name": "Colette Kress",
+          "r7": 123,
+          "base": 0,
+          "score": 29.917
+        },
+        {
+          "entity_id": 2467,
+          "name": "MPR",
+          "r7": 2297,
+          "base": 294,
+          "score": 26.618
+        },
+        {
+          "entity_id": 505717,
+          "name": "Novita Eka Sari",
+          "r7": 81,
+          "base": 0,
+          "score": 25.528
+        },
+        {
+          "entity_id": 492501,
+          "name": "Universitas Muhammadiyah Palu",
+          "r7": 76,
+          "base": 0,
+          "score": 24.89
+        },
+        {
+          "entity_id": 482288,
+          "name": "Kimberly Powell",
+          "r7": 74,
+          "base": 0,
+          "score": 24.626
+        },
+        {
+          "entity_id": 484201,
+          "name": "PT Rans Animasi Indonesia",
+          "r7": 89,
+          "base": 1,
+          "score": 23.367
+        },
+        {
+          "entity_id": 154161,
+          "name": "Hidayat Nur Wahid",
+          "r7": 100,
+          "base": 2,
+          "score": 22.627
+        },
+        {
+          "entity_id": 177027,
+          "name": "Nova Irone Surentu",
+          "r7": 58,
+          "base": 0,
+          "score": 22.279
+        }
+      ],
+      "merged_clusters": [
+        [
+          "Ahmad Muzani",
+          "MPR",
+          "Hidayat Nur Wahid",
+          "Bambang Wuryanto",
+          "DPD RI",
+          "Mohamad Sohibul Iman"
+        ],
+        [
+          "Yosef Lede",
+          "Nova Irone Surentu",
+          "Henry Novika Chandra",
+          "Ditres PPA dan PPO Polda NTT"
+        ],
+        [
+          "Colette Kress",
+          "Kimberly Powell",
+          "Jensen Huang",
+          "Harvey C. Jones",
+          "Rene Haas"
+        ],
+        [
+          "Universitas Muhammadiyah Palu",
+          "Muhammadiyah"
+        ],
+        [
+          "Hoegeng Iman Santoso",
+          "Sutan Takdir Alisjahbana",
+          "R. Suryadi Suryadarma",
+          "Ali Sastroamidjojo",
+          "Soengkono"
+        ],
+        [
+          "PTUN",
+          "Pengadilan Tata Usaha Negara (PTUN)",
+          "Pengadilan Tata Usaha Negara"
+        ],
+        [
+          "Basarnas Makassar",
+          "Andi Sultan"
+        ],
+        [
+          "The Dudas Minus One",
+          "Gading Marten"
+        ]
+      ],
+      "shared_with_raw": 1,
+      "tfidf_shared_with_raw": 8,
+      "max_cluster_shown": 1,
+      "max_cluster_before_dedupe": 3,
+      "n_burst_candidates": 40
+    },
+    {
+      "as_of": "2026-11-10",
+      "floor": 20,
+      "raw": [
+        {
+          "entity_id": 38,
+          "name": "Prabowo Subianto",
+          "r7": 3096,
+          "base": 7333
+        },
+        {
+          "entity_id": 1037,
+          "name": "Polri",
+          "r7": 2316,
+          "base": 2995
+        },
+        {
+          "entity_id": 4240,
+          "name": "Listyo Sigit Prabowo",
+          "r7": 1669,
+          "base": 204
+        },
+        {
+          "entity_id": 42,
+          "name": "Joko Widodo",
+          "r7": 1022,
+          "base": 1375
+        },
+        {
+          "entity_id": 907,
+          "name": "Donald Trump",
+          "r7": 939,
+          "base": 1935
+        },
+        {
+          "entity_id": 124136,
+          "name": "Eko Hadi Santoso",
+          "r7": 825,
+          "base": 3
+        },
+        {
+          "entity_id": 7914,
+          "name": "Partai Demokrat",
+          "r7": 796,
+          "base": 452
+        },
+        {
+          "entity_id": 29,
+          "name": "Otoritas Jasa Keuangan",
+          "r7": 790,
+          "base": 2694
+        },
+        {
+          "entity_id": 84349,
+          "name": "Asep Safrudin",
+          "r7": 788,
+          "base": 67
+        },
+        {
+          "entity_id": 9780,
+          "name": "Bareskrim Polri",
+          "r7": 786,
+          "base": 623
+        }
+      ],
+      "tfidf": [
+        {
+          "entity_id": 38,
+          "name": "Prabowo Subianto",
+          "r7": 3096,
+          "base": 7333,
+          "tfidf": 7106.638
+        },
+        {
+          "entity_id": 1037,
+          "name": "Polri",
+          "r7": 2316,
+          "base": 2995,
+          "tfidf": 6879.066
+        },
+        {
+          "entity_id": 4240,
+          "name": "Listyo Sigit Prabowo",
+          "r7": 1669,
+          "base": 204,
+          "tfidf": 6696.82
+        },
+        {
+          "entity_id": 124136,
+          "name": "Eko Hadi Santoso",
+          "r7": 825,
+          "base": 3,
+          "tfidf": 3983.725
+        },
+        {
+          "entity_id": 42,
+          "name": "Joko Widodo",
+          "r7": 1022,
+          "base": 1375,
+          "tfidf": 3848.646
+        },
+        {
+          "entity_id": 84349,
+          "name": "Asep Safrudin",
+          "r7": 788,
+          "base": 67,
+          "tfidf": 3779.776
+        },
+        {
+          "entity_id": 7914,
+          "name": "Partai Demokrat",
+          "r7": 796,
+          "base": 452,
+          "tfidf": 3517.105
+        },
+        {
+          "entity_id": 9780,
+          "name": "Bareskrim Polri",
+          "r7": 786,
+          "base": 623,
+          "tfidf": 3377.549
+        },
+        {
+          "entity_id": 907,
+          "name": "Donald Trump",
+          "r7": 939,
+          "base": 1935,
+          "tfidf": 3365.668
+        },
+        {
+          "entity_id": 38445,
+          "name": "Roy Suryo",
+          "r7": 605,
+          "base": 165,
+          "tfidf": 2965.335
+        }
+      ],
+      "burst": [
+        {
+          "entity_id": 125163,
+          "name": "Ahrie Sonta Nasution",
+          "r7": 516,
+          "base": 0,
+          "score": 47.7
+        },
+        {
+          "entity_id": 24032,
+          "name": "Moh Edy Mahmud",
+          "r7": 112,
+          "base": 0,
+          "score": 28.902
+        },
+        {
+          "entity_id": 470388,
+          "name": "Heri Prasetyo",
+          "r7": 91,
+          "base": 0,
+          "score": 26.715
+        },
+        {
+          "entity_id": 131594,
+          "name": "Bambang Hendarso Danuri",
+          "r7": 77,
+          "base": 0,
+          "score": 25.021
+        },
+        {
+          "entity_id": 509281,
+          "name": "Yayan Supyansuri",
+          "r7": 74,
+          "base": 0,
+          "score": 24.626
+        },
+        {
+          "entity_id": 303725,
+          "name": "Panda Nababan",
+          "r7": 61,
+          "base": 0,
+          "score": 22.755
+        },
+        {
+          "entity_id": 254594,
+          "name": "Alfian Nurrizal",
+          "r7": 59,
+          "base": 0,
+          "score": 22.44
+        },
+        {
+          "entity_id": 482289,
+          "name": "Alice Huang",
+          "r7": 73,
+          "base": 2,
+          "score": 19.763
+        },
+        {
+          "entity_id": 518717,
+          "name": "Hugh Andrew John Page",
+          "r7": 43,
+          "base": 0,
+          "score": 19.566
+        },
+        {
+          "entity_id": 458417,
+          "name": "Gina Hinojosa",
+          "r7": 40,
+          "base": 0,
+          "score": 18.939
+        }
+      ],
+      "burst_before_dedupe": [
+        {
+          "entity_id": 125163,
+          "name": "Ahrie Sonta Nasution",
+          "r7": 516,
+          "base": 0,
+          "score": 47.7
+        },
+        {
+          "entity_id": 124136,
+          "name": "Eko Hadi Santoso",
+          "r7": 825,
+          "base": 3,
+          "score": 45.113
+        },
+        {
+          "entity_id": 125505,
+          "name": "Slamet Uliandi",
+          "r7": 391,
+          "base": 0,
+          "score": 43.934
+        },
+        {
+          "entity_id": 118619,
+          "name": "Ahrie Sonta",
+          "r7": 445,
+          "base": 2,
+          "score": 38.969
+        },
+        {
+          "entity_id": 446106,
+          "name": "Eko Hadi",
+          "r7": 134,
+          "base": 0,
+          "score": 30.862
+        },
+        {
+          "entity_id": 24032,
+          "name": "Moh Edy Mahmud",
+          "r7": 112,
+          "base": 0,
+          "score": 28.902
+        },
+        {
+          "entity_id": 470388,
+          "name": "Heri Prasetyo",
+          "r7": 91,
+          "base": 0,
+          "score": 26.715
+        },
+        {
+          "entity_id": 305701,
+          "name": "Dudi Firmansyah",
+          "r7": 84,
+          "base": 0,
+          "score": 25.896
+        },
+        {
+          "entity_id": 4240,
+          "name": "Listyo Sigit Prabowo",
+          "r7": 1669,
+          "base": 204,
+          "score": 25.852
+        },
+        {
+          "entity_id": 84349,
+          "name": "Asep Safrudin",
+          "r7": 788,
+          "base": 67,
+          "score": 25.599
+        }
+      ],
+      "merged_clusters": [
+        [
+          "Ahrie Sonta Nasution",
+          "Eko Hadi Santoso",
+          "Slamet Uliandi",
+          "Ahrie Sonta",
+          "Eko Hadi",
+          "Listyo Sigit Prabowo",
+          "Asep Safrudin",
+          "Ariyo Windutomo",
+          "Kepala Staf Kepresidenan (KSP)",
+          "Rutan Mabes Polri"
+        ],
+        [
+          "Moh Edy Mahmud",
+          "Edy Mahmud"
+        ],
+        [
+          "Heri Prasetyo",
+          "Dudi Firmansyah",
+          "Nurhafiz Akbar"
+        ],
+        [
+          "Bambang Hendarso Danuri",
+          "Roesmanhadi",
+          "Timur Pradopo",
+          "Badrodin Haiti",
+          "Roesdihardjo",
+          "Da'i Bachtiar",
+          "Sutarman",
+          "Suroyo Bimantoro"
+        ],
+        [
+          "Aquarius Rudianto",
+          "Ety Yuniarti",
+          "Viviana Dyah Ayu R.K."
+        ]
+      ],
+      "shared_with_raw": 0,
+      "tfidf_shared_with_raw": 9,
+      "max_cluster_shown": 2,
+      "max_cluster_before_dedupe": 7,
+      "n_burst_candidates": 40
+    }
+  ],
+  "timing": {
+    "runs": 20,
+    "p50_ms": 361.2,
+    "p95_ms": 386.4,
+    "max_ms": 425.9,
+    "as_of_first": "2026-12-01",
+    "as_of_last": "2026-11-12"
+  }
+}

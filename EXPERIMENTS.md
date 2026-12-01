@@ -21,6 +21,7 @@ Reusable diagnostics live in `scripts/experiments/`. Throwaway repro code is inl
 
 One line each; read this before starting on a scraper or pipeline problem.
 
+- **Literal TF-IDF is not "rising" for /entitas: it shares 8-9 of 10 names with the raw count (2026-12-01, SYS-265):** `r7 * ln(N/df)` leaves Prabowo, Polri, MPR on top on all 4 weekly snapshots. Rank by burst against the prior 28 days (`ln(((r7+1)/7)/((base+1)/28)) * ln(1+r7)`, r7 >= 20), never TF-IDF; a 83-day base window costs 1,240 ms p95 on prod, 28 days 381 ms. -> 2026-12-01 SYS-265 entry
 - **Never publish anything from the price lake, and never alert on LLM ticker links (2026-11-29, ticker-news):** the lake is Yahoo data for personal use only, and showing IDX prices publicly is licensed "Display". Of the LLM (article, ticker) pairs, 54% have a code anchor; the rest are mentions (NATO the alliance, toll traffic on JSMR). See ADR-037.
 - **`sitemaps.last_crawl_attempt` is naive UTC; DETIK `published_at` is ~+7 h off (2026-11-29):** compare with `published_at at time zone 'UTC'`, and leave DETIK out of latency numbers until SRC-66 (#547) lands.
 - **No `git stash` / `stash pop` over uncommitted source edits (2026-10-16 late night):** `core.autocrlf=true` writes them back with CRLF, and every mutant anchored on `\n` then reports NOT FOUND. Compare against HEAD from an archive copy instead.
@@ -207,6 +208,18 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **SYS-248 (#533) pre-switch prep clears 7/7 AC3 bars (`$0.0704/1k`, `-32%` output tokens, `0.50%` outlet leak, `0.861` finance F1, `0.941` ticker F1):** dropping unused `key_metrics`, adding wire agencies + Indonesian portal exclusions + `'dilansir dari / mengutip'`, and preserving location prefixes (`Stasiun`, `Kabupaten`) clears all 7 `SYS-248` AC3 bars on the 200-article draw of `2026-11-23`; adding the 44 bilingual Indonesian `LOCATION` aliases to prod via `scripts/seed_entity_aliases.py` and unblocking `SYS-247` remain an owner decision (AC4). -> 2026-11-27 SYS-248 entry
 
 ## Log
+
+### 2026-12-01 — SYS-265 (#557): a rising ranking for /entitas "ramai dibahas" (PASS: AC2 0-1 shared, AC3 max 2, AC4 p95 381 ms)
+- **Question / hypothesis:** which score, floor and story dedupe replace the 7-day raw count so the list shows what is *rising*, not standing names, within 500 ms p95 on prod?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_rising_entities.py --snapshots 4 --check` (read-only through PGOPTIONS; as_of today, -7, -14, -21 days, `posted_at < as_of`; arms raw / TF-IDF / burst; `--sweep` for floors). Report `reports/rising_eval/dev.json`. Eligibility is `entity_pages._eligible`. Dedupe: `comentions._contained` names, or >= 0.7 of the smaller entity's last-7-day articles shared; the best scored of a cluster is shown. AC3's check re-clusters the shown ten with a looser cut (0.5). ADR-039.
+- **Result:**
+  - Raw top 10 vs TF-IDF top 10 share 9, 9, 8, 9 names on the four snapshots (AC2 bar: at most 2). Burst shares 0, 0, 1, 0.
+  - Floor sweep (3, 5, 10, 15, 20, 30, 50, 100): the shared count is 0-1 at every floor up to 50, and the top 10 does not move between 3 and 20. The floor is a speed knob, chosen at **20** (about 3 mentions a day).
+  - Dedupe: the shown ten holds at most 2 names of one loose cluster on all 4 snapshots (before dedupe up to 7). Name variants share no article (each article uses one form): "PT Fonusa Agung Mulia" / "(FAM)", "Ahrie Sonta" / "Ahrie Sonta Nasution", "PTUN" x3, so containment cannot also demand shared articles (first version did, and left Fonusa twice).
+  - Timing, 20 runs, fresh session and a never-repeated as_of each: 83-day base 1,240 ms p95 (a JIT compile was ~800 ms of 1,380 ms in EXPLAIN; `SET LOCAL jit = off` -> 736 ms), a lateral base count 671 ms, 56-day base 595 ms, **28-day base 381 ms** (p50 361, max 396).
+  - Residual: "SMAN 7 Kota Malang" and "SMA Negeri 7 Kota Malang" stay as 2 of the 10 on 12-01 (not contained, <0.5 shared articles); single linkage on shared articles chains a few story casts into one cluster (11-10: 10 names, Listyo Sigit with the Ahrie Sonta group), which hides names, never adds one.
+- **Conclusion / do not repeat:** ship burst `ln(((r7+1)/7)/((base+1)/28)) * ln(1+r7)`, r7 >= 20, base = the 28 days before the last 7, `jit = off` in the query, then name-containment/shared-article dedupe. TF-IDF is ruled out (Traps). Do not time with a longer base window: the b83 lookups per candidate (765 at floor 20, ~0.4 ms each) are what cost. Shared buffers cannot be flushed read-only, so "cold" here means an unseen window and a fresh session, not a cold disk.
+- **Links:** SYS-265 #557, `scripts/experiments/probe_rising_entities.py`, `.10x/adrs/039-rising-entities-ranking.md`.
 
 ### 2026-11-30 — OPS-62 (#538): recomputing SYS-135 Terkait lines as of the edition's build time
 - **Question / hypothesis:** if the `--check` recompute counts only mention pairs created by `newsletter_digests.generated_at`, does the 11-27 line match what was printed, and what happens to the other stored lines?
