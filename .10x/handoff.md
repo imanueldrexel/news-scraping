@@ -6,9 +6,7 @@
 - **Not in scope:** score/floor/window changes, a second strip, per-topic lists, the timeline lane.
 - **Priority:** P2; does not displace SYS-269 round 2 or the SYS-266/SYS-260 chain.
 
-# Current Handoff
-
-## From: CTO (2026-12-01 night, SYS-269 ACs changed) -> To: Dev, QA
+## (History) From: CTO (2026-12-01 night, SYS-269 ACs changed) -> To: Dev, QA
 **Read first:** `.10x/decisions/cto/entity-timeline.md` (section "2026-12-01 (night)"), `tickets/SYS-269.md`, #563, #564.
 - **Owner:** AC1 and AC2 of SYS-269 are now reported, not gated. Parse >= 0.99, <= $0.30 a day and <= $1.00 stay gated.
 - **Dev (SYS-269, before SYS-270):**
