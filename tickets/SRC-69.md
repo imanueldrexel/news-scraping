@@ -7,9 +7,9 @@ Contract frozen: 2026-12-02
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given an index with `.../bisnis/sitemap-news.xml`, `.../bisnis/sitemap-archive.xml` and `.../news/sitemap-news.xml`, when `_get_branches` runs, then it returns exactly `{"bisnis": "https://www.liputan6.com/bisnis/sitemap-news.xml"}` (no archive URL, no URL-keyed branch). | | no |
-| AC2 | unit | Given an index that lists only `<section>/sitemap-archive.xml` entries, when `_get_branches` runs, then it returns `{}`. | | no |
-| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website LIPUTAN6 --sample-size 2` | Given prod, when it runs, then exit 0, LIPUTAN6 is OK or FALLBACK, links listed >= 1 and detail ok >= 1. | | no |
+| AC1 | unit | Given an index with `.../bisnis/sitemap-news.xml`, `.../bisnis/sitemap-archive.xml` and `.../news/sitemap-news.xml`, when `_get_branches` runs, then it returns exactly `{"bisnis": "https://www.liputan6.com/bisnis/sitemap-news.xml"}` (no archive URL, no URL-keyed branch). | tests/unit/test_src69_acceptance.py::test_ac1_bisnis_news_sitemap_is_the_only_branch | yes |
+| AC2 | unit | Given an index that lists only `<section>/sitemap-archive.xml` entries, when `_get_branches` runs, then it returns `{}`. | tests/unit/test_src69_acceptance.py::test_ac2_archive_only_index_has_no_branches | yes |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website LIPUTAN6 --sample-size 2` | Given prod, when it runs, then exit 0, LIPUTAN6 is OK or FALLBACK, links listed >= 1 and detail ok >= 1. | check_crawlers --website LIPUTAN6: OK, 172 listed, detail 2/2 | yes |
 | AC4 | run: 1 | Given the next scheduled crawl after the fix, then its LIPUTAN6 `crawl_log` row is `completed` with `article_count` > 0 and no `SitemapIndexUnavailable`. | | no |
 
 ## Verify
