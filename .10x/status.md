@@ -1,6 +1,7 @@
 ## 2026-12-01: PM, owner released OPS-38 and #539
 - [x] PM: OPS-38 #212 and #539 `status: ready-for-dev`; `tickets/OPS-38.md` created.
-- [ ] SDE: OPS-38 (evidence + Verify, then ready-for-qa) after SYS-260; #539 already fixed (aa7dd72), nothing to build.
+- [x] Owner: #539 closed directly (fix aa7dd72 verified by QA check 3).
+- [ ] SDE: OPS-38 (evidence + Verify, then ready-for-qa) after SYS-260.
 
 ## 2026-12-01 (early): PM, SYS-260 in dev
 - [x] Owner: SYS-260 #550 is in dev (red d7db27b, impl ccc1c85).

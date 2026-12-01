@@ -38,3 +38,4 @@ Context: QA closed SYS-264 #554, SRC-66 #547, OPS-62 #538 and SRC-67 #555 (all P
 - **OPS-38 #212** `status: ready-for-dev`; ledger `tickets/OPS-38.md` (legacy: one criterion derived from the Done-when, no Verify yet; dev adds one before the red commit). Expected work is evidence, not code: the 12:00 job has run daily since 2026-10-05.
 - **#539** (SYS-235 B1) `status: ready-for-dev`. No own ledger (`ticket.py init` refuses a QA defect without AC/Done-when); it is tracked as B1 in `tickets/SYS-235.md`. Note: the fix is already in (aa7dd72) and QA check 3 verified it (probe 18/18), so dev has nothing left to build unless QA reopens it; the close is QA's.
 - SRC-68 #556 confirmed closed (QA PASS 56320cc).
+- **Later 2026-12-01 (owner):** #539 closed directly instead of going through dev: the fix (aa7dd72) was already verified by QA check 3 (probe 18/18). SYS-235 #508 stays `ready-for-qa` for AC3 (after 2026-12-01 19:33 UTC).
