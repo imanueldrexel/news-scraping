@@ -146,3 +146,13 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
 - **Risk:** if v2 does not bring the cold p95 under 1 s, SYS-133 #510 becomes a performance ticket on the page's own reads (known after SYS-133 r2, not a research question).
 - **Residual (not in any ticket):** the 1,855 existing initials-only PERSON entities (S, A, MF, ...) keep their own pages; SYS-235 stops new ones and hides them from rails only. Their cleanup is a separate owner decision (SYS-235 Out of scope).
 - **Not changed:** SYS-232 #505 and SYS-233 #506 stay unreleased (needed before the timeline build lane). SYS-240 R2/R3 resume when the machine has memory (R2 was killed for low memory on 11-25, ~470 judge answers cached), then SYS-241.
+
+
+## 2026-12-01 (PM): rising list build filed as SYS-267 (#559)
+
+**Problem:** the home deck and the `/entitas` default list rank by 7-day raw count, so standing names fill them (owner wants a *rising* list, replacing it).
+**Evidence:** SYS-265 #557 QA PASS: burst vs prior 28 days, floor 20, one name per story; raw top 10 shared 0-1 names, p95 381 ms (ADR-039, EXPERIMENTS 2026-12-01).
+**Filed:** SYS-267 #559, P2, `area: web`, NOT released (no `status:` label; the owner released only SYS-266 today). ACs: unit (eligibility, dedupe, no all-time fallback, score parity), integration (seeded ranking, floor, `as_of` exclusive, jit off), live shipped-code check (<= 2 shared with raw, cluster <= 2, p95 < 500 ms), live page p95 < 1 s with no FAISS, unit copy/no-`| safe`.
+**Heading:** "Naik daun pekan ini" is a default in one `web_copy` constant; the owner may reword it.
+**Out of scope:** score/floor/window changes, second strip, per-topic lists, growth labels, extraction/merging/rail/layout.
+**Risk:** the shared-article dedupe can chain unrelated names (QA N2 on SYS-265: it hides names, never adds one); a thin week returns an empty list and the section hides.

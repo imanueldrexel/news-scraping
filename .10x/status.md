@@ -4,7 +4,8 @@
 - [x] PM: filed SYS-266 #558 (`status: ready-for-dev`, ledger `tickets/SYS-266.md`); comment on #550.
 - [ ] SDE: `/implement-issue SYS-266` (timeline_r12_size_cap.py, <= $1); then SYS-260 amended by the owner if AC2 passes.
 - [ ] QA: SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 12-03); SYS-135 AC4 (~12-08).
-- [ ] PM later: rising-entities build ticket (next id SYS-267, heading "Naik daun pekan ini" pending owner); ticker-news T1 after E2 is read (12-02).
+- [x] PM: filed SYS-267 #559 (rising list build, not released; owner releases when dev has room).
+- [ ] PM later: ticker-news T1 after E2 is read (12-02).
 
 ## 2026-12-01: PM, owner released OPS-38 and #539
 - [x] PM: OPS-38 #212 and #539 `status: ready-for-dev`; `tickets/OPS-38.md` created.

@@ -5,7 +5,7 @@
 - **Owner:** SYS-260's ship bar failed (161/200, LB 0.755). Fix = hard cap of 4 articles per moment, measured first. The bar stays LB >= 0.80.
 - **Dev, in order:** (1) SYS-266 #558: `scripts/experiments/timeline_r12_size_cap.py --dev-b` (caps 4 gating, 3 and 6 sensitivity, seed 20261203, <= $1.00, `eval:` usage, no change to production defaults). A valid FAIL is handed over as a measurement, as SYS-249 was. (2) SYS-260 stays in dev; do not hand it to QA. Its Out of scope and AC4 are amended by the owner only if SYS-266 AC2 passes.
 - **QA:** SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 12-03); SYS-135 AC4 (~12-08). SYS-265 is closed.
-- **Not for dev:** SYS-261..263 (behind SYS-260), DBT-87 #548. The rising-entities build ticket is not filed yet (next id SYS-267).
+- **Not for dev:** SYS-261..263 (behind SYS-260), DBT-87 #548. SYS-267 #559 (rising list) is filed but not released.
 - **Trap:** a live run peaks near 9.5 GB; the memory reaper can kill it.
 
 ## (History) From: PM (2026-12-01, owner released OPS-38 and #539) -> To: Dev, QA
