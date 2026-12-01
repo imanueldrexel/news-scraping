@@ -1,16 +1,16 @@
 # OPS-38 (#212) -- The daily newsletter is never produced: task=newsletter has no scheduled job (digests/ has 2 files, both hand-run), and one digest needs up to 96 Gemini calls against a 20/day quota
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
-Red commit: (none yet)
+Red commit: n/a (AC1 is live: no unit/integration AC, so no red tests)
 Contract frozen: 2026-12-01
 
 ## Acceptance criteria (derived from the issue's Done-when; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | ? | the job is registered and documented in OPERATIONS.md; three consecutive daily digests exist with `newsletter_digests` rows and a `crawl_log` row each; the summary line arrives; the summarizer's daily call count fits its quota (no headline-only fallback from 429s), shown on this ticket.; Found in the QA audit of `HANDOFF_2026-09-29.md` (2026-10-03). Related: SYS-40 (#126), OPS-19 (#132), OPS-20 (#136), SYS-39 (#125). | | no |
+| AC1 | live: `venv\Scripts\python.exe scripts/check_newsletter_days.py` (run: 3 consecutive days) | the job is registered and documented in OPERATIONS.md; three consecutive daily digests exist with `newsletter_digests` rows and a `crawl_log` row each; the summary line arrives; the summarizer's daily call count fits its quota (no headline-only fallback from 429s), shown on this ticket.; Found in the QA audit of `HANDOFF_2026-09-29.md` (2026-10-03). Related: SYS-40 (#126), OPS-19 (#132), OPS-20 (#136), SYS-39 (#125). | `scripts/check_newsletter_days.py`: job Enabled + OPERATIONS.md section; for each of the newest 3 consecutive digest days D: a newsletter_digests row with articles and its file on disk, a completed crawl_log row started on D+1 WIB, a run log with `SUMMARY: D:` and no failed Telegram send, `_summaries.stopped` empty and no quota/failed-summary log line, the summarizer's calls vs its daily cap | yes (dev 2026-12-01: PASS for 11-27/28/29, deepseek-v4-flash 142/140/131 calls, cap none, stopped=None; --days 30 FAILs 11-06..08/11-21 stopped=errors, so the check discriminates) |
 
 ## Verify
-`(none -- dev must add one before the red commit)`
+`venv\Scripts\python.exe scripts/check_newsletter_days.py`
 
 ## Out of scope
 - (none listed)
@@ -20,3 +20,4 @@ Contract frozen: 2026-12-01
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-01: contract derived (AC1 live, run: 3); added scripts/check_newsletter_days.py (read-only) as Verify; PASS on 11-27..11-29. Code itself shipped 2026-10-04, job registered 12:00. Unit 5010 passed, 6 skipped.
