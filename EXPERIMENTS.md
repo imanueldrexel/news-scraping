@@ -209,6 +209,18 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-01 — SYS-268 (#560): bridging by multi-event articles is more common in both-mixed cap-4 moments (9/12, then 8/12) than in pure ones (5/12, then 6/12) but the verdict flips between two runs (SUPPORTED, then INCONCLUSIVE)
+- **Question / hypothesis:** owner: an article is a bundle of events and a later article re-mentions one, so clustering articles chains events through any article that covers two. Do the moments both judges called mixed (SYS-266, cap 4) contain such a bridge more often than pure moments of the same size?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r13_bridging.py --dev-b` (seed 20261204): the 12 cap-4 moments both judges called mixed and 12 pure ones of 3-4 articles; one `deepseek-v4-flash` call per moment over the articles' headline, date, outlet and first 1,800 chars, listing occurrences and, per article, its primary occurrence and those it only mentions. `bridged` = an article primary in one occurrence mentions one a different article is primary in. Pre-registered: SUPPORTED if mixed >= 7/12 and control at least 4 fewer. Not the frozen panel: one model, a diagnostic.
+- **Result:**
+  - Run 1: mixed 9 bridged, 2 single occurrence, 1 disjoint; control 5 bridged, 7 single -> pre-registered `SUPPORTED` (margin exactly 4), Fisher p = 0.21. Its json was overwritten by run 2 (the Verify rerun).
+  - Run 2 (same moments, same prompt, minutes later): mixed 8/12 bridged, control 6/12 -> `INCONCLUSIVE`.
+  - Pooled: 17/24 vs 11/24. Spend $0.0113 per run, usage `eval:` only. The model lists 4-12 occurrences for 3-4 articles (a mixed Houthi/Riyadh-airport moment: one article primary on one strike and mentioning five others).
+- **Conclusion / do not repeat:**
+  - The direction fits the owner's model and the SYS-255 result in both runs, but the evidence is weak: one model's classification of the same 24 moments moved by 1-2 per group between two runs, enough to flip the verdict, n = 12 per group, and 40-50% of pure moments are bridged too. Bridging is common, so it is not sufficient to make a moment mixed; the occurrence granularity (4-12 per moment) is a model choice. Do not re-run this diagnostic hoping for a verdict: a single-model classification at n = 12 cannot decide it.
+  - It justifies a mention-level research ticket as a hypothesis, not as a result. Its bar has to be a purity LB measured by the frozen panel on mention-level moments; this diagnostic is not one.
+- **Links:** SYS-268 #560, SYS-266 #558, SYS-255 (EXPERIMENTS 2026-11-29), `scripts/experiments/timeline_r13_bridging.py`, `reports/timeline_eval/r13_bridging_dev_b.json`.
+
 ### 2026-12-01 — SYS-266 (#558): a hard cap on a moment's articles does not pass the ship bar on dev B (cap 4: 163/200, LB 0.766); cap 3 reads 87/100 (LB 0.805, 100 graded, not gating)
 - **Question / hypothesis:** SYS-260 AC4 failed because purity falls with moment size (2 articles 0.94, 10+ 0.59). If SYS-252's arm is formed with a hard cap on the articles of a moment (no merge past it proposed or asked), is the strict-AND pure rate on 200 non-singleton dev B moments at one-sided Wilson 95% LB >= 0.80, for <= $1.00 over three caps?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r12_size_cap.py --dev-b` (seed 20261203, caps 4 / 3 / 6, 200 / 100 / 100 graded, usage `eval:` only). Production formation as R11 (`syndication.collapse`, `build_atoms` at MOMENT_ATOM_CUT, `timeline_build._judged_moments`, `PairJudge`) with a new `max_articles` argument (default None) on `event_moments.form_moments_topk`; the three arms share one verdict cache (`r12_pair_cache.jsonl`, spend in `r12_spend.jsonl`).
