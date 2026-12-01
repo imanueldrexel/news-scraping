@@ -140,6 +140,24 @@ def _moment_label_prompt(guide: str, item: dict) -> str:
             'occurrence), "unsupported" or "unsure", "why": "<= 15 words"}')
 
 
+def _mention_prompt(guide: str, item: dict) -> str:
+    m = item["mention"]
+    return (f"{guide}\n\n## Judge this mention\nArticle [{item['date']}, {item['source']}] {item['headline']}\n"
+            f"{item['text']}\n\nMention:\n  who: {m['who']}\n  what: {m['what']}\n  when: {m['when']}\n"
+            f"  role: {m['role']}\n  quote: {m['quote']}\n\n"
+            'Answer JSON only: {"label": "real" (an occurrence the article reports, stated correctly), "wrong" or '
+            '"unsure", "why": "<= 15 words"}')
+
+
+def _mention_pair_prompt(guide: str, item: dict) -> str:
+    def one(m: dict) -> str:
+        return f"who: {m['who']}; what: {m['what']}; when: {m['when']}; quote: {m['quote']}"
+
+    return (f"{guide}\n\n## Judge this pair\nA: {one(item['a'])}\nB: {one(item['b'])}\n\n"
+            'Answer JSON only: {"label": "same" (one real-world occurrence), "different" or "unsure", '
+            '"why": "<= 15 words"}')
+
+
 RAIL = Task("rail", ("ok", "noise"), "noise", "data/rail_eval/labelling_guide.md", _rail_prompt)
 # SYS-225 AC4: a merge of batch 1 is judged by its two names and the headlines each brought
 MERGE = Task("merge", ("correct", "wrong"), "wrong", "data/merge_eval/judging_guide.md", _merge_prompt)
@@ -150,7 +168,12 @@ EVENT_PAIR = Task("event_pair", ("same", "different"), "undecided", "data/timeli
 MOMENT = Task("moment", ("pure", "mixed"), "mixed", "data/timeline_eval/moment_guide.md", _moment_prompt, min_each=20)
 MOMENT_LABEL = Task("moment_label", ("supported", "unsupported"), "unsupported",
                     "data/timeline_eval/moment_label_guide.md", _moment_label_prompt)
-TASKS = {t.name: t for t in (RAIL, MERGE, EVENT_PAIR, MOMENT, MOMENT_LABEL)}
+# SYS-269: an extractor's event mention is judged against its article; two mentions of one article are a pair
+MENTION = Task("mention", ("real", "wrong"), "wrong", "data/timeline_eval/mention_guide.md", _mention_prompt,
+               min_each=20)
+MENTION_PAIR = Task("mention_pair", ("same", "different"), "undecided", "data/timeline_eval/mention_pair_guide.md",
+                    _mention_pair_prompt, recall_label="different")
+TASKS = {t.name: t for t in (RAIL, MERGE, EVENT_PAIR, MOMENT, MOMENT_LABEL, MENTION, MENTION_PAIR)}
 
 
 def parse_answer(task: Task, text: Optional[str]) -> Optional[str]:
