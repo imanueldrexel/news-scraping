@@ -61,3 +61,4 @@
 - 2026-11-30 (evening): dev queue while SYS-259 AC4 is HELD: owner skips SYS-260 #550; dev order SYS-235 #539, SYS-264 #554, SRC-66 #547, OPS-62 #538 (all `ready-for-dev`); DBT-87 and SYS-261..263 not for dev ([entity-timeline](entity-timeline.md)).
 - [backlog-priorities-2026-11-30](backlog-priorities-2026-11-30.md) -- 2026-11-30 (night): QA closed SYS-264/SRC-66/OPS-62/SRC-67; owner: SRC-68 #556 tonight (FAISS re-date, no code, before the 07:00 crawl), then SYS-260 #550 (skip lifted)
 - 2026-12-01: SYS-260 in dev; SRC-68 closed; trackers #25/#56/#244/#272 closed; next closes: SYS-255, #539, then held ACs (backlog-priorities-2026-11-30.md).
+- 2026-12-01 (PM): SYS-260 AC4 FAIL (161/200, LB 0.755); owner chose a hard moment-size cap of 4, measured first by SYS-266 #558 (dev B, bar LB >= 0.80); SYS-260 stays in dev, SYS-261..263 behind it; SYS-265 passed, its build ticket waits ([entity-timeline](entity-timeline.md)).

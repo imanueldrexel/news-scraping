@@ -1,6 +1,14 @@
 # Current Handoff
 
-## From: PM (2026-12-01, owner released OPS-38 and #539) -> To: Dev, QA
+## From: PM (2026-12-01 later, SYS-260 AC4 fix chosen) -> To: Dev, QA
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "2026-12-01 (PM)"), issue #558, `tickets/SYS-266.md`, `tickets/SYS-260.md`, EXPERIMENTS 2026-12-01 (SYS-260 entry).
+- **Owner:** SYS-260's ship bar failed (161/200, LB 0.755). Fix = hard cap of 4 articles per moment, measured first. The bar stays LB >= 0.80.
+- **Dev, in order:** (1) SYS-266 #558: `scripts/experiments/timeline_r12_size_cap.py --dev-b` (caps 4 gating, 3 and 6 sensitivity, seed 20261203, <= $1.00, `eval:` usage, no change to production defaults). A valid FAIL is handed over as a measurement, as SYS-249 was. (2) SYS-260 stays in dev; do not hand it to QA. Its Out of scope and AC4 are amended by the owner only if SYS-266 AC2 passes.
+- **QA:** SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 12-03); SYS-135 AC4 (~12-08). SYS-265 is closed.
+- **Not for dev:** SYS-261..263 (behind SYS-260), DBT-87 #548. The rising-entities build ticket is not filed yet (next id SYS-267).
+- **Trap:** a live run peaks near 9.5 GB; the memory reaper can kill it.
+
+## (History) From: PM (2026-12-01, owner released OPS-38 and #539) -> To: Dev, QA
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-30.md` (section "owner released OPS-38 and #539"), `tickets/OPS-38.md`, `tickets/SYS-235.md` (B1).
 - **Dev, in order:** (1) finish SYS-260 #550; (2) OPS-38 #212: add a Verify, post the evidence (daily 12:00 job since 2026-10-05, `newsletter_digests` + `crawl_log` rows, summary line, call counts), set `ready-for-qa`; #539 is closed (owner, 2026-12-01).
 - **QA:** SYS-255 #542 round 1; SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 2026-12-03); SYS-135 AC4 (~12-08).

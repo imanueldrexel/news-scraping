@@ -1,3 +1,11 @@
+## 2026-12-01 (later): PM, SYS-260 AC4 fix chosen (owner)
+- [x] SYS-265 #557 QA PASS (568147a): rising-entities probe + ADR-039; build ticket not filed yet.
+- [x] Owner: SYS-260 fix = cap moment size at 4, measured first.
+- [x] PM: filed SYS-266 #558 (`status: ready-for-dev`, ledger `tickets/SYS-266.md`); comment on #550.
+- [ ] SDE: `/implement-issue SYS-266` (timeline_r12_size_cap.py, <= $1); then SYS-260 amended by the owner if AC2 passes.
+- [ ] QA: SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 12-03); SYS-135 AC4 (~12-08).
+- [ ] PM later: rising-entities build ticket (next id SYS-267, heading "Naik daun pekan ini" pending owner); ticker-news T1 after E2 is read (12-02).
+
 ## 2026-12-01: PM, owner released OPS-38 and #539
 - [x] PM: OPS-38 #212 and #539 `status: ready-for-dev`; `tickets/OPS-38.md` created.
 - [x] Owner: #539 closed directly (fix aa7dd72 verified by QA check 3).

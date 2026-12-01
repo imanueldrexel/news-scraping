@@ -339,3 +339,15 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 **Dev order:** SYS-235 defect #539 (blocker) -> SYS-264 #554 -> SRC-66 #547 -> OPS-62 #538. SRC-66 matters later for ticker-news timestamps.
 **Left alone:** SYS-261..263 (strict order), DBT-87 (venv upgrade mid-lane), the arc/NLI research tickets.
 **Consequence:** the timeline lane idles until SYS-259 passes (earliest 2026-12-03) unless the owner releases SYS-260 later.
+
+
+## 2026-12-01 (PM): SYS-260 AC4 FAIL (161/200, LB 0.755) -> owner chose a moment-size cap, measured first (SYS-266 #558)
+
+**Problem:** the arm formed cold on dev B is ~0.81 pure, not 0.87, and the judge stopped at its $0.90 cap (6,714 calls, formation incomplete, so finishing would add merges). Purity falls with size: 2 articles 78/83, 3-4 39/50, 5-9 28/40, 10+ 16/27. Single-entity moments are 0.82, so corpus-level formation is not the cause.
+**$0 re-score of the same graded sample (after the fact, not a result):** <= 2: 78/83 LB 0.881; <= 4: 117/133 LB 0.826; <= 6: 134/153 LB 0.825; <= 9: 145/173 LB 0.787. The knee is at 4. Articles in moments <= 4 are 25% of the sampled article mass (floor v0: 2.3% of central articles in a multi-article row).
+**Options put to the owner:** cap 4 (recommended), pairs only (cap 2), re-tune the judge (two rounds already gained nothing), lower the bar to 0.75 (breaks "never lower a required bar").
+**Owner chose:** cap 4.
+**Filed:** SYS-266 #558 (`status: ready-for-dev`, research, P1): caps 4 (gating) / 3 / 6 (sensitivity) on dev B with seed 20261203; AC2 bar LB >= 0.80, <= $1.00 for all arms, `eval:` usage; AC4 owner decides the SYS-260 amendment. SYS-260 stays in dev; comment on #550; SYS-261..263 stay behind it.
+**Success:** AC2 passes -> owner amends SYS-260's Out of scope and AC4 (cap in the arm's rules, fresh-seed re-check) -> SYS-260 to QA. AC2 fails -> next lever named by the owner (pairs only is the fallback: LB 0.881, thin).
+**Risks:** (1) the cap is picked from the same dev-B sample it was scored on, so SYS-260's re-check needs a fresh seed; (2) capped formation changes the moments, so 0.826 may not carry over; (3) the page will show a big story as several small rows: a linked-row display is a later decision; (4) live runs peak near 9.5 GB and the memory reaper can kill them.
+**Not done:** the rising-entities build ticket (ADR-039, SYS-265 passed) waits; next free id is SYS-267.
