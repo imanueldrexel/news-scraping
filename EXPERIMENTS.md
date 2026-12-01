@@ -209,6 +209,26 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-01 — SYS-266 (#558): a hard cap on a moment's articles does not pass the ship bar on dev B (cap 4: 163/200, LB 0.766); cap 3 reads 87/100 (LB 0.805, 100 graded, not gating)
+- **Question / hypothesis:** SYS-260 AC4 failed because purity falls with moment size (2 articles 0.94, 10+ 0.59). If SYS-252's arm is formed with a hard cap on the articles of a moment (no merge past it proposed or asked), is the strict-AND pure rate on 200 non-singleton dev B moments at one-sided Wilson 95% LB >= 0.80, for <= $1.00 over three caps?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r12_size_cap.py --dev-b` (seed 20261203, caps 4 / 3 / 6, 200 / 100 / 100 graded, usage `eval:` only). Production formation as R11 (`syndication.collapse`, `build_atoms` at MOMENT_ATOM_CUT, `timeline_build._judged_moments`, `PairJudge`) with a new `max_articles` argument (default None) on `event_moments.form_moments_topk`; the three arms share one verdict cache (`r12_pair_cache.jsonl`, spend in `r12_spend.jsonl`).
+- **Result:**
+  - Formation (7,847 atoms, all singletons), none stopped:
+    - cap 4: 3,608 moments, 1,847 non-singleton, 4,902 calls, $0.498;
+    - cap 3: 4,083 moments, 2,224 non-singleton, 1,133 new calls (4,288 judgments), $0.114;
+    - cap 6: 3,169 moments, 1,493 non-singleton, 1,724 new calls (5,526 judgments), $0.179.
+  - Share of dev B's 9,278 central articles inside a non-singleton moment: 67.8% / 66.6% / 68.7%. (The floor's 2.3% counted articles in multi-article rows; this counts every member and copy of a non-singleton moment.)
+  - **Cap 4: 163/200 pure, LB 0.7657** (deepseek 0.865, glm 0.890; 12 failed by both). FAIL.
+  - Cap 3: 87/100, LB 0.8048 (deepseek 0.92, glm 0.91). Cap 6: 82/100, LB 0.7486.
+  - Cap 4 by size: 2 articles 50/53 (0.94), 3: 29/35 (0.83), **4: 84/112 (0.75)**; cap 3: 2: 35/39, 3: 52/61 (0.85); cap 6: 2: 29/31, 3: 9/12, 4: 11/13, 5: 4/10, 6: 29/34.
+  - Spend $0.845 (judge $0.791, panel $0.054), usage `eval:` only.
+- **Conclusion / do not repeat:**
+  - Capping the formation is not the same as filtering the graded sample: the post-hoc 117/133 (LB 0.826) for <= 4 did not carry over (0.815 point estimate). Greedy nearest-first fills a moment to the cap, so 56% of the cap-4 sample is size 4, the least pure bucket inside the cap (0.75).
+  - Purity falls with size inside the cap too; 2-article moments are ~0.94 at every cap. The chaining is per-merge (the medoid card of a grown branch approves a newcomer that matches the card, not each member), not only a size effect.
+  - Cap 3 is the only arm near the bar and its 100 graded do not meet the 200 the bar needs; a cap-3 arm at 200 on a fresh seed would be ~$0.03 of panel calls (the formation is cached). Not run here: SYS-266's AC3 grades cap 3 at 100 and the next lever is the owner's call (AC4).
+  - A formation that cuts the cap-4 chain without cutting size (the newcomer judged against each member, or a size-4 merge asked with the member list) is the other lever; untested.
+- **Links:** SYS-266 #558, SYS-260 #550, SYS-252, EXPERIMENTS 2026-12-01 (R11), `scripts/experiments/timeline_r12_size_cap.py`, `reports/timeline_eval/r12_size_cap_dev_b.json`, `r12_size_cap_run1.txt`.
+
 ### 2026-12-01 — SYS-260 (#550) AC4: SYS-252's arm formed cold on dev B with the production code fails the ship bar (161/200, LB 0.755) and does not finish inside $0.90
 - **Question / hypothesis:** does SYS-252's arm `central_anchor_c000` (87/100 pure on dev A), formed corpus-level by the night's code (`timeline_build._judged_moments`, `event_judge.PairJudge`, cold), give 200 non-singleton dev B moments whose strict-AND pure rate has a one-sided Wilson 95% LB >= 0.80, for <= $1.00?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r11_ship_bar.py --dev-b` (seed 20261202, usage `eval:` only), three attempts; $0 diagnostics with a fake all-`different` judge over the same atoms; a read-only `entity_mentions` split of the graded moments by dev B entity.

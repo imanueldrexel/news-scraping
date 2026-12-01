@@ -120,12 +120,15 @@ def _judgeable(rows: Sequence[_Row], frozen_members: Set[int]) -> List[_Row]:
     return [r for r in rows if r.sitemap_id not in frozen_members]
 
 
-def _judged_moments(atoms: Sequence[event_card.Atom], judge: Callable) -> event_moments.Run:
-    """`event_moments.form_moments_topk` over each component of the window's edge graph, JUDGE_WORKERS at a time."""
+def _judged_moments(atoms: Sequence[event_card.Atom], judge: Callable,
+                    max_articles: Optional[int] = None) -> event_moments.Run:
+    """`event_moments.form_moments_topk` over each component of the window's edge graph, JUDGE_WORKERS at a time.
+    `max_articles` is SYS-266's research cap on a moment's articles (None in production)."""
     comps = event_moments.components(atoms)
     multi = [c for c in comps if len(c) > 1]
     with ThreadPoolExecutor(max_workers=JUDGE_WORKERS) as pool:
-        runs = list(pool.map(lambda c: event_moments.form_moments_topk(c, judge, CORPUS_TARGET), multi))
+        runs = list(pool.map(lambda c: event_moments.form_moments_topk(c, judge, CORPUS_TARGET,
+                                                                       max_articles=max_articles), multi))
     moments = [tuple(c) for c in comps if len(c) == 1] + [m for r in runs for m in r.moments]
     return event_moments.Run(event_moments._moments(moments), [j for r in runs for j in r.judgments], set(),
                              sum(r.proposals_left for r in runs), next((r.stopped for r in runs if r.stopped), None))

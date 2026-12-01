@@ -202,11 +202,16 @@ def components(atoms: Sequence[event_card.Atom], k: int = TOPK,
     return list(groups.values())
 
 
+def _n_articles(branch: Sequence[event_card.Atom]) -> int:
+    return sum(len(atom.articles) for atom in branch)
+
+
 def form_moments_topk(atoms: Sequence[event_card.Atom], judge: Callable[[Tuple, Tuple], str], target_id: int,
-                      k: int = TOPK, max_dist: float = PROPOSAL_MAX_DIST) -> Run:
+                      k: int = TOPK, max_dist: float = PROPOSAL_MAX_DIST, max_articles: Optional[int] = None) -> Run:
     """SYS-252's arm: top-k edges judged nearest-first. A card veto or no shared anchor refuses without a call; only
     "same" joins two branches, anything else is a cannot-link. A judge that raises stops the run and leaves the
-    rest split."""
+    rest split. `max_articles` (SYS-266, research only; None in production) is a hard cap on a moment's articles: a
+    merge that would exceed it is neither asked nor made a cannot-link."""
     ordered = _order(atoms)
     if len(ordered) <= 1:
         return Run([(a,) for a in ordered], [], set(), 0, None)
@@ -225,6 +230,8 @@ def form_moments_topk(atoms: Sequence[event_card.Atom], judge: Callable[[Tuple, 
     for n, (i, j) in enumerate(ranked):
         x, y = branch_of[ordered[i].atom_id], branch_of[ordered[j].atom_id]
         if x is y or linked(x, y) or not _offered(x, y):
+            continue
+        if max_articles is not None and _n_articles(x) + _n_articles(y) > max_articles:
             continue
         card_x, card_y = event_card.build_card(x), event_card.build_card(y)
         reason = event_card.veto(card_x, card_y, target_id)
