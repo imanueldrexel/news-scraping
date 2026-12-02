@@ -210,6 +210,27 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-03 — SRC-72: PIKIRANRAKYAT's Cloudflare challenge was a flap (200, no `cf-mitigated`, under both UAs)
+- **Question:** the 2026-12-02 health check found `sitemap-news.xml` and `robots.txt` at 403 with `cf-mitigated: challenge` under the bot and a browser UA. Is it a lasting block like TEMPO's (SRC-56) and TIRTO's (SRC-71), or a short one that clears?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_sitemap_ua.py --only PIKIRANRAKYAT`; the probe now prints `cf-mitigated` per cell and adds each sitemap host's `robots.txt` as a row (SRC-72). Plus the `crawl_log` rows for PIKIRANRAKYAT since the issue was filed (2026-12-01 23:08 UTC).
+- **Result (2026-12-03):**
+
+  | URL | bot UA | browser UA |
+  |---|---|---|
+  | `www.pikiran-rakyat.com/sitemap-news.xml` | 200, 15 KB text/xml, `cf-mitigated=-` | 200, 15 KB text/xml, `cf-mitigated=-` |
+  | `www.pikiran-rakyat.com/robots.txt` | 200, text/plain, `cf-mitigated=-` | 200, text/plain, `cf-mitigated=-` |
+
+  | crawl_log | started (UTC) | task | status | count |
+  |---|---|---|---|---|
+  | 8868 | 2026-12-02 00:14 | sitemap | completed | 168 |
+  | 8881 | 2026-12-02 00:36 | full_text | completed | 94 |
+  | 8923 | 2026-12-02 12:05 | sitemap | completed | 316 |
+  | 8936 | 2026-12-02 12:25 | full_text | completed | 161 |
+  | 8983 | 2026-12-02 22:30 | health_check | completed | OK |
+
+- **Conclusion:** a flap. The challenge lasted at most from 2026-12-01 19:08 WIB to the 2026-12-02 07:14 WIB crawl, which already loaded the sitemap; no code change. A one-day Cloudflare 403 is not by itself a reason to re-register or retire a source: re-probe and read the next two `crawl_log` rows first.
+- **Links:** SRC-72 (#570); SRC-56 (#205) TEMPO, SRC-71 (#569) TIRTO for the lasting kind.
+
 ### 2026-12-03 — Are GLM's extra merges the same case? SYS-271's 200 paired dev B rows re-graded with the case guide: no (GLM 164/200 LB 0.771, DeepSeek 180/200 LB 0.860), $0.034
 - **Question:** the owner asked to use GLM, not DeepSeek, as the grouping judge for the case-unit research. GLM merges more: dev B has 2,277 GLM rows against 2,438 DeepSeek rows. Are those extra merges an incident joined with its follow-ups (right under the case unit), or different cases glued together?
 - **Method:** `scripts/experiments/timeline_r19_glm_case_regrade.py`. It takes the 200 pairs of SYS-271 AC3 (each GLM row with the DeepSeek row from the same atoms) and grades both sides with the draft `moment_case_guide.md`, same panel, earliest 8 members. GLM's rows are also reported DeepSeek-alone.
