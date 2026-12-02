@@ -1,6 +1,19 @@
 # Handoff
 
-## From: SDE (2026-12-02, SYS-271 built) -> To: QA, owner
+## From: PM (2026-12-03, Linimasa case unit: SYS-273 filed, obsolete tickets noted) -> To: QA, Dev, owner
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (2026-12-03), `.10x/decisions/architect/entity-timeline.md` (2026-12-03), EXPERIMENTS 2026-12-03 (three entries).
+- **Owner decision:** one row = one **case**, cut at 7 days (existing `SPAN_DAYS`/`GAP_HOURS`); DeepSeek stays the grouping judge (GLM re-checked at case level: LB 0.771).
+- **Dev:** SYS-273 #578 `status: ready-for-dev` (research, dev B, <= $1.50): freeze the case guide (hard splices), purity with every member shown, split-case rate, case-level pair guide only if `MATERIAL`.
+  - Before it: fix #577 (SYS-259 round 2). The nightly `build_timeline.py` calls the paid pair judge from in-dev SYS-260 (~$0.12-0.43 a night, a 2 h run on 12-02, a SumoPod 422 `ExceededBudget` on 12-01). PM recommends making the judge opt-in (default off) until SYS-260 is released.
+- **QA, close as not planned** (owner decision noted in each issue and ledger):
+  - SYS-266 #558 (size cap);
+  - SYS-270 #562 (mention-level moments; AC5 withdrawn);
+  - SYS-272 #566 (local classifier, never started).
+- **QA, normal round:** SYS-271 #565. Owner's AC5 answer is "stay on DeepSeek".
+- **Later (after SYS-273 AC5):** PM drafts the SYS-260 AC4 and SYS-263 monitor amendments (purity guide -> frozen case guide; bar unchanged).
+- **Unchanged:** SYS-259 #549 (still needed: vectors, atoms, tables), SYS-261/262, DBT-88 #576.
+
+## (History) From: SDE (2026-12-02, SYS-271 built) -> To: QA, owner
 **Read first:** `.10x/decisions/sde/SYS-271.md`, ledger `tickets/SYS-271.md`, EXPERIMENTS 2026-12-02 (SYS-271).
 - **Built:** `scripts/experiments/timeline_r16_glm_pair_judge.py` (5235f3f), research only. Verify exits 0; `tests/unit` 5030 passed.
 - **Result:** AC1 pass (300/300 parse, 0.860 agreement) · AC2 **FAIL** (UB 0.2946) · AC3 **FAIL** (purity 0.720 vs 0.785, paired UB 0.106) · AC4 WITHIN ($0.3828 a day).

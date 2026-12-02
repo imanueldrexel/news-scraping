@@ -1,5 +1,11 @@
 ## 2026-12-02 (midday): SDE, SYS-271 built and handed to QA
 
+## 2026-12-03: PM, SYS-273 filed; obsolete timeline tickets noted for QA
+- [x] PM: SYS-273 #578 filed + `ready-for-dev` (ledger `tickets/SYS-273.md`).
+- [x] PM: obsolete notes on SYS-266 #558, SYS-270 #562, SYS-272 #566 (issue comments + ledgers); SYS-271 #565 AC5 answer noted.
+- [ ] QA: close #558/#562/#566 as not planned; normal round on SYS-271.
+- [ ] Dev: #577 (SYS-259 round 2, nightly judge opt-in) then SYS-273.
+
 ## 2026-12-03: architect, case-unit research reviewed
 - [x] Architect: A approved with one addition, a fragmentation measure (under-merge) next to purity; a case-level pair prompt arm only if fragmentation is material (`.10x/decisions/architect/entity-timeline.md`).
 - [ ] Owner: confirm amended A; then PM files one research ticket (purity + fragmentation, est. ~$1-1.5 incl. a cold formation of the fresh draw; ~$2.5 with the prompt arm).
