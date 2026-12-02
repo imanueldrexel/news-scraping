@@ -210,6 +210,22 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-03 — Linimasa: how long do dev B moments run? ($0; owner asked for a p80-of-case-length day limit)
+- **Question:** the owner proposed closing a case after n days, with n the p80 of real case length. What do the formed rows span today?
+- **Method:** the complete no-cap dev B formation was replayed from copies of the r16/r12 verdict caches (a cache miss raises). Script inlined in the scratchpad `case_spans.py`; it uses `timeline_build._judged_moments` and the `fast_medoid`. Each row's span (first to last article) and largest quiet gap were computed and joined to the case-guide labels of r17 and r18 (378 of 400 rows matched by sid key).
+- **Result:**
+
+  | Rows | Span p50 | Span p80 | Span p95 | Span max | Quiet gap max |
+  |---|---|---|---|---|---|
+  | All 911 non-singleton rows | 1.0 d | 2.6 d | 5.0 d | 7.0 d | 3.0 d |
+  | 354 case-pure | 1.0 | 2.2 | 4.1 | 7.0 | — |
+  | 24 case-mixed | 2.0 | 3.4 | 5.6 | 7.0 | — |
+  | 118 case-pure with 5+ articles | 2.0 | 4.0 | 6.0 | 7.0 | — |
+
+  - n = 3 would split 40/354 pure rows and 6/24 mixed rows; n >= 7 changes nothing.
+- **Conclusion:** the day limit already exists. `event_moments.SPAN_DAYS = 7` (a merge may not make a row span more than 7 days), `GAP_HOURS = 72` (no quiet gap above 72 h) and `FREEZE_DAYS = 3`, all set by ADR-036. The research numbers (186/200 and 187/200 case-pure) were measured with these limits in place. Do not read "case length" from formed rows: they are cut at 7 days by construction (the max is exactly 7.0), so their p80 is circular. Real case length needs a judgement across the cut, for example "same case?" asked of an entity's consecutive rows.
+- **Links:** EXPERIMENTS 2026-12-02 (case re-grade, case check); `newscrawler/core/event_moments.py:28-33`.
+
 ### 2026-12-02 — Case guide check: catches 98/100 splices (the 2 passes are one case), 7/100 pure anchors called mixed; fresh 200 dev B rows: case 187/200 (LB 0.900), frozen 172/200 (LB 0.815)
 - **Question:** is the draft case guide (`data/timeline_eval/moment_case_guide.md`) lenient, and does the 186/200 hold on rows never graded?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r18_case_check.py`. (1) OPS-57 constructed anchors, seed 20261124, CAP 100 per kind (30 R0 dev entities, 60-day window), judged under both guides with fresh keys. (2) The complete no-cap DeepSeek formation of dev B replayed from copies of the r16/r12 verdict caches (no model call), 733 non-singleton moments outside SYS-260's 200, 200 drawn with seed 20261206, graded under both guides (frozen replies reused by key for 111 rows SYS-271 had graded). Spend $0.117 (eval:).
