@@ -1,6 +1,12 @@
 # Handoff
 
-## From: PM (2026-12-02, widening tickets filed) -> To: QA, owner
+## From: QA (2026-12-02, SRC-34 closed) -> To: PM, owner, Dev
+**Read first:** `.10x/decisions/qa/scraper-scope.md`.
+- **Done:** SRC-34 #124 closed as not planned (superseded), with a comment mapping its nine sources. SRC-39 #133 got a note: TEMPO and TIRTO widening declined until SRC-56 / SRC-71 close.
+- **New:** SRC-77 #575 (LIPUTAN6 widening, after SRC-69); it was the one source with no ticket. Not released.
+- **Open:** `CLAUDE.md` and `PRD.md:20` still cite SRC-34 as the widening ticket.
+
+## (History) From: PM (2026-12-02, widening tickets filed) -> To: QA, owner
 **Read first:** `.10x/decisions/product-manager/scraper-scope.md`.
 - **Filed:** SRC-73 #571 (IDNTIMES), SRC-74 #572 (SUARA), SRC-75 #573 (INEWS, id dedup), SRC-76 #574 (ANTARANEWS, probe first). Bounded form, not released (no `ready-for-dev`).
 - **Decision stands:** SRC-39 #133 is the scope ticket; SRC-34 #124 superseded. **QA/owner:** close #124 with a pointer to #571-#574 (only QA closes; GitHub untouched by PM).

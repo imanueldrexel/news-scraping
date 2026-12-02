@@ -52,3 +52,4 @@
 - Lesson: "superseded by X" is checked clause by clause against the old ACs; a ticket about a class is not settled by its one example; run the AC's own command, not a narrower one.
 - [entity-pages](entity-pages.md) - 2026-11-21 night: QA view on SYS-224 resume, SYS-135 AC4 (near-tautological bar; extraction errors and the state group are what a hand check can catch), wording change before QA
 - [held-tickets-2026-11-23](held-tickets-2026-11-23.md) - after ADR-035: SYS-226 and SRC-47 PASS/closed; SYS-225 AC4 -> judge all + per-merge undo; SYS-135 AC4 + name check; SYS-227/228 wait for runs 2-3. Lesson: check a rewritten AC's pass probability and whether it can fail.
+- [scraper-scope](scraper-scope.md) -- 2026-12-02: SRC-34 #124 closed as superseded; SRC-77 #575 filed for the LIPUTAN6 gap
