@@ -1017,3 +1017,7 @@ Design approved by the owner. Order:
 - [x] PM: SYS-259..263 (#549-#553) filed in order; SYS-259 `status: ready-for-dev`. No unrun ADR-036 tickets existed before.
 - [ ] Dev: `/implement-issue SYS-259`. [ ] Architect: two open items (SYS-262 live check vs history order; dev B reuse for SYS-260 AC4). [ ] QA/owner: #542 (SYS-255) still `ready-for-qa`. [ ] Owner: SumoPod balance before SYS-263 AC2.
 
+
+## 2026-12-02 (PM): scraper-scope ticket
+- [x] PM: chose SRC-39 #133 as the single scope ticket; SRC-34 #124 recommended closed as superseded (decisions/product-manager/scraper-scope.md). No GitHub change.
+- [ ] QA/owner: close SRC-34 with a pointer. [ ] Owner: extraction-budget headroom, then release the IDNTIMES/SUARA widening tickets. [ ] PM: file them via /write-ticket when released.

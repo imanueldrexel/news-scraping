@@ -1,6 +1,14 @@
 # Handoff
 
-## From: PM (2026-12-02, SYS-267 released) -> To: Dev
+## From: PM (2026-12-02, scraper-scope ticket chosen) -> To: QA, owner
+**Read first:** `.10x/decisions/product-manager/scraper-scope.md`.
+- **Decision:** SRC-39 #133 is the single scope ticket; SRC-34 #124 is superseded. Nothing was changed on GitHub.
+- **QA/owner:** close SRC-34 as superseded with a pointer to SRC-39 and the per-source tickets (only QA closes). SRC-39's Done-when accepts a declined child.
+- **PM, when the owner releases:** file IDNTIMES and SUARA widening tickets first, then INEWS (id dedup), then ANTARANEWS (probe first), each in bounded form via `/write-ticket`. LIPUTAN6 widening follows SRC-69; MERDEKA is SRC-70; TEMPO and TIRTO wait on SRC-56 and SRC-71.
+- **Owner:** one question first: does adding these sources fit the extraction budget (needs listed URLs per day per source)?
+- **Dev:** no change. Order stays SYS-271 / SYS-267 / SRC-69-72.
+
+## (History) From: PM (2026-12-02, SYS-267 released) -> To: Dev
 **Read first:** `.10x/decisions/product-manager/entity-pages.md` (section "2026-12-02 (PM)"), `.10x/adrs/039-rising-entities-ranking.md`, issue #559, `tickets/SYS-267.md`, EXPERIMENTS 2026-12-01 (SYS-265).
 - **Dev:** `/implement-issue SYS-267`. Build `entity_pages.rising` / `rising_score` / `EntityStore.rising_entities` exactly per ADR-039 (JIT off, `idx_mentions_entity_posted`, no new migration); replace the "Ramai dibahas" strings on the home deck and `/entitas`. Add `--shipped` to `probe_rising_entities.py` and `--lists` to `time_entity_pages.py` (AC3/AC4 need them).
 - **Not in scope:** score/floor/window changes, a second strip, per-topic lists, the timeline lane.
