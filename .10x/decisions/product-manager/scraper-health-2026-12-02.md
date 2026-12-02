@@ -16,6 +16,8 @@
 
 **Added later (owner asked):** SRC-72 #570 (P2) PIKIRANRAKYAT: 403 with `cf-mitigated: challenge` for bot and browser UA and for robots.txt; `crawl_log` shows it working at 2026-12-01 19:08 WIB (252 listed, 139 fetched), so the block began overnight, before the 07:00 crawl; persistent or flap unknown. AC1 probe, AC2 `run: 2` (no silent completed-0 row), AC3 owner (route / retire / flap). Not released.
 
+**2026-12-03 (owner): SRC-72 released** (`status: ready-for-dev`, ledger `tickets/SRC-72.md`). PM check of `crawl_log` first: the block lifted by the 07:00 WIB crawl on 12-02 (8868 sitemap 168 / 8881 full_text 94; 8923 sitemap 316 / 8936 full_text 161; 8983 health OK). These are the two crawls after the issue was filed (12-01 23:08 UTC), so AC2 looks met; AC3 is expected to be "close as a flap". Dev scope: AC1 probe table + EXPERIMENTS entry; no crawler change. Runs in parallel with SYS-273 (lane 1).
+
 **Open:** Release order and who works them is the owner's call; dev is on SYS-271.
 
 **PM correction (same day):** my earlier "SYS-266 then SYS-260 next" was read from a stale handoff; SYS-266 already ran (cap 4 FAIL 163/200, LB 0.7657) and SYS-260 waits on the owner. Ledgers say `in-dev`, GitHub labels still say `ready-for-dev` (#550, #558).

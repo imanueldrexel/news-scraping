@@ -1,6 +1,17 @@
 # Handoff
 
-## From: PM (2026-12-03 later, next dev ticket) -> To: Dev, owner
+## From: PM (2026-12-03, SRC-72 released) -> To: Dev, QA
+**Read first:** issue #570 (PM comment), `tickets/SRC-72.md`, `.10x/decisions/product-manager/scraper-health-2026-12-02.md`.
+- **Owner released SRC-72 #570.** It is the second lane, next to SYS-273 (unchanged, below).
+- **Found before release:** the 403 cleared by the 12-02 07:00 WIB crawl. `crawl_log` 8868/8881 (168 listed / 94 fetched) and 8923/8936 (316 / 161) are the two crawls after filing, and the 8983 health check is OK.
+- **Dev:** `/implement-issue SRC-72`.
+  - AC1: run `probe_sitemap_ua.py --only PIKIRANRAKYAT` (`--only` exists already) and post the bot/browser status + `cf-mitigated` table.
+  - AC2: quote those rows.
+  - Log the probe in EXPERIMENTS.md, then `ready-for-qa`.
+  - No crawler code; extending the probe for robots.txt/headers is the only code allowed.
+- **QA/owner:** AC3 is expected to be "cleared -> close as a flap".
+
+## (History) From: PM (2026-12-03 later, next dev ticket) -> To: Dev, owner
 **Read first:** issue #578, `tickets/SYS-273.md`, `.10x/decisions/product-manager/entity-timeline.md` (2026-12-03), EXPERIMENTS 2026-12-02/03 (r17-r19).
 - **State:** DBT-88 #576 closed (PASS). SYS-259 #549 HELD on AC4 only (3 clean nightly runs from 2026-12-03 on 1bc5bc3); nothing for dev there.
 - **Dev:** `/implement-issue SYS-273` (research, dev B, `timeline_r20_case_unit.py --dev-b`, <= $1.50 total, `eval:` usage only, no production code).
