@@ -15,6 +15,8 @@ from collections import Counter
 from datetime import datetime
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
+import numpy as np
+
 from newscrawler.core import source_check
 
 LEAD_CHARS = 300
@@ -22,6 +24,7 @@ MIN_ATOMS = 2
 EXTRA_ENTITIES, EXTRA_DATES, EXTRA_NUMBERS = 6, 4, 5
 MAX_TOKENS = 240
 TOKEN_CHARS = 3.5               # .10x/decisions/product-manager/knowledge-extraction-provider.md
+TIE_EPS = 1e-9                  # numpy sums in another order than `_branch_sum`: closer than this is a tie
 # what "Rp45 M" abbreviates; M and T only after Rp, where they cannot be metres or tonnes
 _SCALE = {"miliar": "miliar", "triliun": "triliun", "juta": "juta", "jt": "juta", "ribu": "ribu", "rb": "ribu"}
 _RP_SCALE = {"m": "miliar", "t": "triliun"}
@@ -67,10 +70,27 @@ def _cosine_distance(a: Sequence[float], b: Sequence[float]) -> float:
     return 1.0 - (dot / norm if norm else 0.0)
 
 
+def _branch_sum(a: Atom, atoms: Sequence[Atom]) -> float:
+    return sum(_cosine_distance(a.centroid, o.centroid) for o in atoms if o is not a)
+
+
 def medoid(atoms: Sequence[Atom]) -> Atom:
+    """The sums in numpy (the pure-Python O(n^2 d) loop did not finish on 1,197 atoms, DBT-88); every atom within
+    TIE_EPS of the least is re-scored by `_branch_sum`, so float order cannot move the pick from the first given."""
     if not atoms:
         raise ValueError("a branch card needs at least one atom")
-    return min(atoms, key=lambda a: sum(_cosine_distance(a.centroid, o.centroid) for o in atoms if o is not a))
+    m = np.asarray([a.centroid for a in atoms], dtype=np.float64)
+    norms = np.linalg.norm(m, axis=1)
+    unit = m / np.where(norms == 0, 1.0, norms)[:, None]
+    dist = 1.0 - unit @ unit.T
+    dist[norms == 0, :] = 1.0
+    dist[:, norms == 0] = 1.0
+    first = {}
+    same = np.array([first.setdefault(id(a), i) for i, a in enumerate(atoms)])
+    dist[same[:, None] == same[None, :]] = 0.0      # `o is not a`: an atom given twice is not its own neighbour
+    sums = dist.sum(axis=1)
+    close = np.flatnonzero(sums <= sums.min() + TIE_EPS)
+    return min((atoms[i] for i in close), key=lambda a: _branch_sum(a, atoms))
 
 
 def dates(text: str) -> List[Date]:
