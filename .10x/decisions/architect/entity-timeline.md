@@ -408,3 +408,10 @@ E4 needs no schema. If it passes, the build adds a nullable `story_id` and `stor
 - Second stitch level over occurrence rows: keeps happenings for a later "steps inside" view. Needs a parent/case id, plus carry-forward and freeze at two levels.
 - Prefer the prompt swap unless purity fails under it.
 **Unchanged:** tables, ids, freeze, `SPAN_DAYS`/`GAP_HOURS` (owner: 7 days), the budget scheduler. The guide is versioned by file and by cache-key prefix, so the frozen happening-level verdicts are never reused for case grading.
+**Owner asked (2026-12-03): one round instead of two, with GLM instead of DeepSeek?** Architect: yes, as one run on dev B. Dev B is the research draw; SYS-260 AC4 stays the fresh held-out check.
+- Arm 1, DeepSeek "same happening?" (today): $0 from cache. It is the fragmentation baseline.
+- Arm 2, GLM "same case?": ~$0.15.
+- Arm 3, DeepSeek "same case?": ~$0.9. It runs inside the same script only if arm 2 misses the bar.
+- Each arm reports purity (case guide, every member shown) and fragmentation (200 same-entity pairs inside the bounds).
+- GLM rows are graded by DeepSeek alone, never by GLM.
+- Caveat: SYS-271 showed GLM over-merges under the strict rule (35/150 of DeepSeek's "different", purity 0.720 vs 0.785). Under the case rule some of those merges may be right. A ~$0.05 re-grade of SYS-271's GLM rows with the case guide would show it before filing.
