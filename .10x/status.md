@@ -3,6 +3,7 @@
 - [x] SDE: DBT-88 #576 filed (production `event_card.medoid` O(n^2 d); not started, not released).
 - [ ] Owner: AC5 (do not switch the pair judge to GLM on this evidence; new research or stay on DeepSeek). SYS-270 AC5 waits on SYS-271 AC4 WITHIN, which holds on cost but not on quality.
 - [ ] QA: `/qa-issue SYS-271`.
+- [x] SDE: explainer page of the mention-level design (SYS-269/270 results, two real moments, cost) published as a private artifact "Mention-level moments"; source `reports/mention_level_design.html` (untracked).
 
 ## 2026-12-02 (later): PM, three scraper tickets filed from the health report
 - [x] PM: SRC-69 #567 (LIPUTAN6), SRC-70 #568 (MERDEKA), SRC-71 #569 (TIRTO) filed, not released (`.10x/decisions/product-manager/scraper-health-2026-12-02.md`).
