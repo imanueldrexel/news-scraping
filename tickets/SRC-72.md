@@ -1,5 +1,5 @@
 # SRC-72 (#570) -- PIKIRANRAKYAT: sitemap-news.xml is behind a Cloudflare challenge (403, cf-mitigated) since the night of 2026-12-01; OK until 19:08 WIB, BROKEN at the 12-02 health check
-Status: in-qa
+Status: ready-for-qa (HELD AC3, owner)
 Round: 0 / 3
 Red commit: n/a (no unit/integration AC)
 Contract frozen: 2026-12-03
@@ -22,6 +22,10 @@ Contract frozen: 2026-12-03
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | -- | Verify only checks exit 0. Mutants m1 (no `cf-mitigated` in a cell) and m2 (no `robots.txt` row) both exit 0; AC1 is checked by reading the printed fields, where both mutants fail | noted |
+
+## QA log (newest first)
+- 2026-12-03 QA, HELD (AC3), round not consumed (rule 12). AC1: Verify exit 0. Under the bot UA (`NewsAggregatorBot/1.0`) and the browser UA, `robots.txt` and `sitemap-news.xml` are both 200 with `cf-mitigated=-`. Mutants m1/m2 break the printed fields. AC2: QA re-queried prod `crawl_log`. The first two sitemap rows after filing (12-01 23:08 UTC) are 8868, `completed` 168 (12-02 00:14 UTC), and 8923, `completed` 316 (12-02 12:05 UTC); pass. Also 8823 health_check `failed` "HTTP 403" (12-01 22:30) and 8983 health_check OK (12-02 22:30). AC3: no owner reply on #570 yet; the PM comment's "reads as close as a flap" is not the owner's decision. Diff: probe script + EXPERIMENTS.md + ledger only. No Out-of-scope file touched; the browser-UA column is measurement, not bypass. tests/unit: 5035 passed, 6 skipped (exit 0); tests/integration not run (no DB code or migration changed); no red commit, so no tampering check.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-03 dev: block cleared (flap). probe_sitemap_ua.py now prints cf-mitigated and probes each host's robots.txt; EXPERIMENTS entry with probe + crawl_log tables. No crawler change.
