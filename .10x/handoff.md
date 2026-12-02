@@ -1,6 +1,14 @@
 # Handoff
 
-## From: QA (2026-12-02, SRC-34 closed) -> To: PM, owner, Dev
+## From: SDE (2026-12-02, SYS-271 built) -> To: QA, owner
+**Read first:** `.10x/decisions/sde/SYS-271.md`, ledger `tickets/SYS-271.md`, EXPERIMENTS 2026-12-02 (SYS-271).
+- **Built:** `scripts/experiments/timeline_r16_glm_pair_judge.py` (5235f3f), research only. Verify exits 0; `tests/unit` 5030 passed.
+- **Result:** AC1 pass (300/300 parse, 0.860 agreement) · AC2 **FAIL** (UB 0.2946) · AC3 **FAIL** (purity 0.720 vs 0.785, paired UB 0.106) · AC4 WITHIN ($0.3828 a day).
+- **QA:** re-run is cached ($0 new). Check that the AC text is verbatim (it is: compared to the issue) and that the fast medoid equals the original (400-branch check runs at start). Do not rate runs 3-5 (INCOMPLETE; run 3's AC3 PASS was an early-stopped formation).
+- **Owner (AC5):** the cost goal is reachable on price, not on quality, with the frozen prompt. Relevant to the plan to move LLM calls to GLM: for the pair judge, with the frozen prompt, it fails on quality (other calls were not tested here).
+- **New:** DBT-88 #576 (production `medoid` hotspot), not released.
+
+## (History) From: QA (2026-12-02, SRC-34 closed) -> To: PM, owner, Dev
 **Read first:** `.10x/decisions/qa/scraper-scope.md`.
 - **Done:** SRC-34 #124 closed as not planned (superseded), with a comment mapping its nine sources. SRC-39 #133 got a note: TEMPO and TIRTO widening declined until SRC-56 / SRC-71 close.
 - **New:** SRC-77 #575 (LIPUTAN6 widening, after SRC-69); it was the one source with no ticket. Not released.

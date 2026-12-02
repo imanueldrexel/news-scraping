@@ -1,3 +1,9 @@
+## 2026-12-02 (midday): SDE, SYS-271 built and handed to QA
+- [x] SDE: SYS-271 #565 `status: ready-for-qa` (5235f3f). Verify exit 0; `tests/unit` 5030 passed. AC1/AC4 pass; **AC2/AC3 FAIL** (GLM mixes 35/150 of DeepSeek's `different`; purity 0.720 vs 0.785).
+- [x] SDE: DBT-88 #576 filed (production `event_card.medoid` O(n^2 d); not started, not released).
+- [ ] Owner: AC5 (do not switch the pair judge to GLM on this evidence; new research or stay on DeepSeek). SYS-270 AC5 waits on SYS-271 AC4 WITHIN, which holds on cost but not on quality.
+- [ ] QA: `/qa-issue SYS-271`.
+
 ## 2026-12-02 (later): PM, three scraper tickets filed from the health report
 - [x] PM: SRC-69 #567 (LIPUTAN6), SRC-70 #568 (MERDEKA), SRC-71 #569 (TIRTO) filed, not released (`.10x/decisions/product-manager/scraper-health-2026-12-02.md`).
 - [x] PM: SRC-72 #570 (PIKIRANRAKYAT 403, P2) filed at the owner's request, not released.
