@@ -385,3 +385,15 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 2. the judges see every article of a row, not just the first 8;
 3. a fresh entity draw, not dev B.
 Then amend SYS-260 AC4 to grade with the frozen case guide on a fresh seed (LB >= 0.80, unchanged bar).
+**Ticket triage under option A (PM, 2026-12-03, not yet approved by the owner):**
+- **Obsolete:**
+  - SYS-266 #558: a size cap would split cases.
+  - SYS-270 #562: mention-level moments are the happening unit.
+  - SYS-272 #566: its condition (cost OVER) is gone at about $0.12-0.23 a day.
+- **Finished; the answer stands:** SYS-271 #565. GLM fails as a pair judge, so stay on DeepSeek. Close after QA.
+- **Amend:**
+  - SYS-260 #550 AC4 + Out of scope: case guide instead of `moment_guide`.
+  - SYS-263 #553: the monitor grades with the same guide.
+  - SYS-261 #551's display rules (<= 1 a day, top 3 a week, <= 12 a month) may hide cases the owner wants listed; that is a question for the owner.
+- **Unchanged:** SYS-259 #549, SYS-262 #552, DBT-88 #576 (more relevant now: no size cap).
+- **Closed already:** SYS-255, SYS-269.
