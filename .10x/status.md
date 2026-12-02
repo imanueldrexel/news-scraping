@@ -1021,3 +1021,4 @@ Design approved by the owner. Order:
 ## 2026-12-02 (PM): scraper-scope ticket
 - [x] PM: chose SRC-39 #133 as the single scope ticket; SRC-34 #124 recommended closed as superseded (decisions/product-manager/scraper-scope.md). No GitHub change.
 - [ ] QA/owner: close SRC-34 with a pointer. [ ] Owner: extraction-budget headroom, then release the IDNTIMES/SUARA widening tickets. [ ] PM: file them via /write-ticket when released.
+- [x] PM: filed SRC-73 #571, SRC-74 #572, SRC-75 #573, SRC-76 #574 (not released). [ ] Owner: release order; GLM migration ticket?

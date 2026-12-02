@@ -31,9 +31,23 @@
 - No widening of TEMPO/TIRTO until their Cloudflare tickets resolve; no challenge evasion.
 - No ticket for the sources that were never narrowed.
 
+## Filed 2026-12-02 (owner said "do the tickets"), all `enhancement` + `area: scraper`, not labelled ready-for-dev
+| ID | # | Shape |
+|----|---|-------|
+| SRC-73 | #571 | IDNTIMES: all hard-news leaves incl. regional; unit x2, live probe, run: 1 |
+| SRC-74 | #572 | SUARA: every hard-news section; `otomotif`/`bri` decided from a sample |
+| SRC-75 | #573 | INEWS: widen + dedup by article id across hosts (404 is the only drop evidence) |
+| SRC-76 | #574 | ANTARANEWS: probe why the index has no `<sitemap>`, then widen the feeds |
+
+Order of work: SRC-73, SRC-74 first, then SRC-75, then SRC-76. Each AC4 records listed URLs per day, which is the volume number the budget question needs.
+
+## Budget (owner, 2026-12-02)
+- The owner plans to move all LLM calls to GLM to cut cost. That is a separate piece of work with no ticket from PM yet; it replaces the "does it fit the SumoPod balance" blocker with "re-measure cost per article on GLM". The tickets above keep extraction cost and provider out of scope.
+- Until the GLM move lands, the cap (1.5) and the per-source listed-URLs-per-day numbers are the guard; widen one source at a time.
+
 ## Open (owner)
-- **Headroom:** does volume (6,500-9,100 saved a day now) plus four more sources fit the ~$100 SumoPod balance? Needs one measurement (listed URLs per day per source) before the first widening is released.
-- Whether to release IDNTIMES and SUARA first (PM recommendation) or park the lot behind the entity lanes.
+- Release order: PM recommends SRC-73 and SRC-74 first. Releasing = `status: ready-for-dev`; none is released yet.
+- Whether the GLM migration should be filed as a ticket (extraction, newsletter, RAG, judges are four call sites).
 
 ## Risks
 - Volume: more sources raise extraction and vector-store load (SYS-39, SYS-41).

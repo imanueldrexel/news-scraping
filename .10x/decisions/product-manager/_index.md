@@ -67,3 +67,4 @@
 - 2026-12-02: [scraper-health-2026-12-02](scraper-health-2026-12-02.md) -- SRC-69 #567 LIPUTAN6, SRC-70 #568 MERDEKA (P2), SRC-71 #569 TIRTO (P3) filed, not released; SRC-72 #570 PIKIRANRAKYAT 403 (P2) filed later the same day, not released.
 
 - [scraper-scope](scraper-scope.md) -- 2026-12-02: SRC-39 #133 is the one scope ticket, SRC-34 #124 recommended closed as superseded (QA/owner closes); first wave IDNTIMES + SUARA, then INEWS, ANTARANEWS; TEMPO/TIRTO blocked by Cloudflare; owner asked about extraction-budget headroom; P2, not scheduled
+- 2026-12-02 (later) scraper-scope: filed SRC-73..76 (#571-#574), bounded, not released; owner moving all LLM calls to GLM (not ticketed) (scraper-scope.md)

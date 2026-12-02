@@ -1,12 +1,14 @@
 # Handoff
 
-## From: PM (2026-12-02, scraper-scope ticket chosen) -> To: QA, owner
+## From: PM (2026-12-02, widening tickets filed) -> To: QA, owner
 **Read first:** `.10x/decisions/product-manager/scraper-scope.md`.
-- **Decision:** SRC-39 #133 is the single scope ticket; SRC-34 #124 is superseded. Nothing was changed on GitHub.
-- **QA/owner:** close SRC-34 as superseded with a pointer to SRC-39 and the per-source tickets (only QA closes). SRC-39's Done-when accepts a declined child.
-- **PM, when the owner releases:** file IDNTIMES and SUARA widening tickets first, then INEWS (id dedup), then ANTARANEWS (probe first), each in bounded form via `/write-ticket`. LIPUTAN6 widening follows SRC-69; MERDEKA is SRC-70; TEMPO and TIRTO wait on SRC-56 and SRC-71.
-- **Owner:** one question first: does adding these sources fit the extraction budget (needs listed URLs per day per source)?
-- **Dev:** no change. Order stays SYS-271 / SYS-267 / SRC-69-72.
+- **Filed:** SRC-73 #571 (IDNTIMES), SRC-74 #572 (SUARA), SRC-75 #573 (INEWS, id dedup), SRC-76 #574 (ANTARANEWS, probe first). Bounded form, not released (no `ready-for-dev`).
+- **Decision stands:** SRC-39 #133 is the scope ticket; SRC-34 #124 superseded. **QA/owner:** close #124 with a pointer to #571-#574 (only QA closes; GitHub untouched by PM).
+- **Owner:** release order (PM: SRC-73, SRC-74 first). LLM spend: owner is moving all calls to GLM; not ticketed.
+- **Dev:** no change. Order stays SYS-271 / SYS-267 / SRC-69-72, then these.
+
+## (History) From: PM (2026-12-02, scraper-scope ticket chosen) -> To: QA, owner
+- SRC-39 #133 chosen over SRC-34 #124; first wave IDNTIMES + SUARA, then INEWS, ANTARANEWS.
 
 ## (History) From: PM (2026-12-02, SYS-267 released) -> To: Dev
 **Read first:** `.10x/decisions/product-manager/entity-pages.md` (section "2026-12-02 (PM)"), `.10x/adrs/039-rising-entities-ranking.md`, issue #559, `tickets/SYS-267.md`, EXPERIMENTS 2026-12-01 (SYS-265).
