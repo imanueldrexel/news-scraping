@@ -1,3 +1,9 @@
+## 2026-12-03 (later): PM, next dev ticket
+- [x] QA: DBT-88 #576 PASS/closed; SYS-259 #549 re-check HELD (AC4: 3 clean nights from the 12-03 nightly, on 1bc5bc3).
+- [x] PM: dev next = SYS-273 #578 (`ready-for-dev`); QA queue 3 (SYS-259, SYS-235, SYS-135), under the cap of 6.
+- [ ] SDE: `/implement-issue SYS-273` (dev B, <= $1.50, `eval:` usage); no run across the 21:00 nightly.
+- [ ] Owner (optional): release SRC-72 #570 as the second lane.
+
 ## 2026-12-02 (midday): SDE, SYS-271 built and handed to QA
 
 ## 2026-12-03: PM, SYS-273 filed; obsolete timeline tickets noted for QA

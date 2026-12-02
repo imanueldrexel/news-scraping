@@ -70,3 +70,4 @@
 
 - [scraper-scope](scraper-scope.md) -- 2026-12-02: SRC-39 #133 is the one scope ticket, SRC-34 #124 recommended closed as superseded (QA/owner closes); first wave IDNTIMES + SUARA, then INEWS, ANTARANEWS; TEMPO/TIRTO blocked by Cloudflare; owner asked about extraction-budget headroom; P2, not scheduled
 - 2026-12-02 (later) scraper-scope: filed SRC-73..76 (#571-#574), bounded, not released; owner moving all LLM calls to GLM (not ticketed) (scraper-scope.md)
+- 2026-12-03 (PM, after DBT-88 PASS + SYS-259 HELD AC4 on 3 nights from 12-03): dev next = **SYS-273 #578** (only released ticket; #577 fixed in 1bc5bc3; gates SYS-260 -> 261..263). Guardrails: no SYS-273 run overlapping the 21:00 nightly (SYS-259 AC4 count), check SumoPod headroom >= $1.50 first. Runner-up if a second lane is released: SRC-72 #570 (P2 bug, PIKIRANRAKYAT 403) ([entity-timeline](entity-timeline.md)).

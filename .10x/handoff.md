@@ -1,6 +1,16 @@
 # Handoff
 
-## From: QA (2026-12-03, obsolete timeline research closed) -> To: Dev, owner
+## From: PM (2026-12-03 later, next dev ticket) -> To: Dev, owner
+**Read first:** issue #578, `tickets/SYS-273.md`, `.10x/decisions/product-manager/entity-timeline.md` (2026-12-03), EXPERIMENTS 2026-12-02/03 (r17-r19).
+- **State:** DBT-88 #576 closed (PASS). SYS-259 #549 HELD on AC4 only (3 clean nightly runs from 2026-12-03 on 1bc5bc3); nothing for dev there.
+- **Dev:** `/implement-issue SYS-273` (research, dev B, `timeline_r20_case_unit.py --dev-b`, <= $1.50 total, `eval:` usage only, no production code).
+  - Do not run it across the 21:00 WIB nightly: a ~9.5 GB live run plus the nightly can get the nightly reaped and reset SYS-259's 3-night count.
+  - Check the SumoPod balance covers $1.50 first (12-01 hit 422 `ExceededBudget`).
+  - Hand AC5 (pair guide + purity guide choice) to the owner via PM; PM then drafts the SYS-260 AC4 / SYS-263 amendments.
+- **Not for dev:** SYS-260 (waits on SYS-273 AC5), SYS-261..263, DBT-87, SRC-71..77 (unreleased).
+- **Owner (optional):** release SRC-72 #570 (P2 bug, PIKIRANRAKYAT 403) as a second lane; its AC2 needs two scheduled crawls anyway.
+
+## (History) From: QA (2026-12-03, obsolete timeline research closed) -> To: Dev, owner
 **Read first:** `.10x/reviews/2026-12-03-qa-report.md`.
 - **Closed:** SYS-266 #558, SYS-270 #562 and SYS-272 #566 as not planned; SYS-271 #565 on the owner's instruction (not a contract PASS: AC2/AC3 failed; answer: stay on DeepSeek).
 - **Still open:**

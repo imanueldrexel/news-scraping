@@ -402,3 +402,9 @@ Then amend SYS-260 AC4 to grade with the frozen case guide on a fresh seed (LB >
 - Obsolete notes for QA on #558, #562 and #566 (comments + ledgers).
 - SYS-271 AC5 = stay on DeepSeek.
 - SYS-259 stays (foundation). It is blocked by #577 (the nightly job calls the paid judge from in-dev SYS-260). PM recommends the judge be opt-in until SYS-260 is released.
+
+## 2026-12-03 (later, PM): next dev ticket
+- #577 fixed (1bc5bc3, judge opt-in); DBT-88 #576 PASS/closed; SYS-259 HELD on AC4 (3 clean nights from the 12-03 nightly).
+- **Dev next: SYS-273 #578.** It is the only released ticket, it sits on the P1 lane's critical path (SYS-260 AC4 cannot be amended, and SYS-261..263 cannot start, until its AC5), and its spend is small (<= $1.50).
+- Guardrails: never run it across the 21:00 nightly (protect SYS-259's 3-night count); confirm SumoPod headroom first.
+- Second lane, only if the owner releases it: SRC-72 #570 (P2 bug; no bug carryover). SRC-73/74 widening stays behind it.
