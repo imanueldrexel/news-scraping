@@ -72,3 +72,4 @@
 - 2026-12-02 (later) scraper-scope: filed SRC-73..76 (#571-#574), bounded, not released; owner moving all LLM calls to GLM (not ticketed) (scraper-scope.md)
 - 2026-12-03 (PM, after DBT-88 PASS + SYS-259 HELD AC4 on 3 nights from 12-03): dev next = **SYS-273 #578** (only released ticket; #577 fixed in 1bc5bc3; gates SYS-260 -> 261..263). Guardrails: no SYS-273 run overlapping the 21:00 nightly (SYS-259 AC4 count), check SumoPod headroom >= $1.50 first. Runner-up if a second lane is released: SRC-72 #570 (P2 bug, PIKIRANRAKYAT 403) ([entity-timeline](entity-timeline.md)).
 - 2026-12-03 (later): owner released SRC-72 #570; the 403 already cleared (crawl_log 8868/8923 completed 168/316, health OK 12-02 22:30 UTC), so AC2 looks met and AC3 reads "flap"; dev = AC1 probe + EXPERIMENTS entry, ~small ([scraper-health-2026-12-02](scraper-health-2026-12-02.md)).
+- 2026-12-03 (late): owner AC3 "close as a flap"; SRC-72 #570 QA PASS, closed. Second lane free.

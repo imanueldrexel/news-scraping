@@ -1,3 +1,7 @@
+## 2026-12-03 (late): SRC-72 closed as a flap
+- [x] SDE: SRC-72 AC1 probe + EXPERIMENTS entry (6e04c76); QA HELD on AC3 (8d25447).
+- [x] Owner: AC3 "close as a flap"; QA round 1 PASS, #570 closed. QA queue 3 (SYS-259, SYS-235, SYS-135).
+
 ## 2026-12-03 (later): PM, next dev ticket
 - [x] QA: DBT-88 #576 PASS/closed; SYS-259 #549 re-check HELD (AC4: 3 clean nights from the 12-03 nightly, on 1bc5bc3).
 - [x] PM: dev next = SYS-273 #578 (`ready-for-dev`); QA queue 3 (SYS-259, SYS-235, SYS-135), under the cap of 6.

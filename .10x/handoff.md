@@ -1,5 +1,11 @@
 # Handoff
 
+## From: PM (2026-12-03, SRC-72 closed) -> To: Dev, QA
+- **SRC-72 #570 is closed as a flap** (owner AC3, QA PASS). The second lane is free again; SYS-273 is still lane 1 (below, unchanged).
+- Not released: SRC-69/70/71, SRC-73/74 ([scraper-health-2026-12-02](decisions/product-manager/scraper-health-2026-12-02.md)).
+
+## History
+
 ## From: PM (2026-12-03, SRC-72 released) -> To: Dev, QA
 **Read first:** issue #570 (PM comment), `tickets/SRC-72.md`, `.10x/decisions/product-manager/scraper-health-2026-12-02.md`.
 - **Owner released SRC-72 #570.** It is the second lane, next to SYS-273 (unchanged, below).

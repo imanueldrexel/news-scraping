@@ -18,6 +18,8 @@
 
 **2026-12-03 (owner): SRC-72 released** (`status: ready-for-dev`, ledger `tickets/SRC-72.md`). PM check of `crawl_log` first: the block lifted by the 07:00 WIB crawl on 12-02 (8868 sitemap 168 / 8881 full_text 94; 8923 sitemap 316 / 8936 full_text 161; 8983 health OK). These are the two crawls after the issue was filed (12-01 23:08 UTC), so AC2 looks met; AC3 is expected to be "close as a flap". Dev scope: AC1 probe table + EXPERIMENTS entry; no crawler change. Runs in parallel with SYS-273 (lane 1).
 
+**2026-12-03 (owner): SRC-72 closed as a flap.** AC1 probe 200 with no `cf-mitigated` for both UAs, on `sitemap-news.xml` and `robots.txt`; AC2 8868/8923 completed 168/316; owner AC3 "close as a flap"; QA PASS. Lesson (EXPERIMENTS 2026-12-03): one day of Cloudflare 403 is not a reason to re-route or retire. Re-probe and read the next two crawl_log rows first.
+
 **Open:** Release order and who works them is the owner's call; dev is on SYS-271.
 
 **PM correction (same day):** my earlier "SYS-266 then SYS-260 next" was read from a stale handoff; SYS-266 already ran (cap 4 FAIL 163/200, LB 0.7657) and SYS-260 waits on the owner. Ledgers say `in-dev`, GitHub labels still say `ready-for-dev` (#550, #558).
