@@ -395,3 +395,16 @@ E4 needs no schema. If it passes, the build adds a nullable `story_id` and `stor
 
 **Order and cost.** T1 -> T2 -> T3 -> T4 -> T5; only T2's AC4 and T5 spend model money (about $0.5-1.0 and up to $10). Production nightly judge spend is projected at $0.16 on SYS-252's arm against the $0.50 cap.
 
+
+## 2026-12-03 (architect): case unit, option A reviewed
+**Owner asked:** go with A (freeze the case guide on a fresh draw, hard splices, all members; then swap SYS-260 AC4's rulebook)?
+**Verdict:** yes, but A alone measures the wrong side. Purity under the case guide catches over-merge (two cases in one row) and is blind to under-merge (one case in several rows). A formation that never merges scores 100%. The merge judge still asks "same occurrence?" (`event_pair_guide.md`, strict), so it builds happening-level rows. Example: Amran's SPHP rice-mixing case is 3 rows in one week (EXPERIMENTS 2026-12-03).
+**A, amended:**
+1. Purity under the frozen case guide: hard same-topic splices within 7 days, every member shown, fresh entity draw, LB >= 0.80.
+2. Fragmentation: a seeded sample of same-entity row pairs inside the merge bounds (gap <= 72 h, union <= 7 d), stratified by card similarity, graded "is the union one case?" by the same panel. Report the split rate with its interval.
+3. Only if fragmentation is material: a case-level pair prompt in the existing moment tree (a new guide file + new cache-key namespace, no schema change), re-formed on the same draw, with purity, fragmentation and $/day.
+**Mechanism choice deferred (YAGNI):**
+- Prompt swap: no new component, same tables and ids. Costs a cold formation; rows get bigger, so purity is at risk.
+- Second stitch level over occurrence rows: keeps happenings for a later "steps inside" view. Needs a parent/case id, plus carry-forward and freeze at two levels.
+- Prefer the prompt swap unless purity fails under it.
+**Unchanged:** tables, ids, freeze, `SPAN_DAYS`/`GAP_HOURS` (owner: 7 days), the budget scheduler. The guide is versioned by file and by cache-key prefix, so the frozen happening-level verdicts are never reused for case grading.

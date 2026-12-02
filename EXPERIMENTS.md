@@ -210,6 +210,19 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-03 — Linimasa: does the formation give one row per case inside 7 days? ($0, architect)
+- **Question:** under the owner's unit (one case per row, cut at 7 days), does the current formation keep a case in one row? Purity cannot see this, because a row that holds part of one case still grades pure.
+- **Method:** the same $0 replay as "how long do dev B moments run" (scratchpad `case_spans_all.py`, singletons included: 2,438 rows). Each row is put on the timeline of every dev entity it mentions. Counted the same-entity row pairs a merge could still join (gap <= 72 h, union <= 7 d). Then read Amran's "beras oplosan" rows.
+- **Result:**
+  - The 28 entities have 2,898 timeline rows and 40,174 joinable row pairs, most of them about different cases.
+  - Amran's SPHP rice-mixing scandal, within one week, sits in 3 rows:
+    - 10-27..11-01, 20 articles: modus pengoplosan;
+    - 10-28, 1 article: "copot pejabat buntut kasus oplos";
+    - 10-28..29, 2 articles: "copot 8 pejabat".
+  - Polresta Cilacap's 8 rows are 8 different cases, with no visible splits.
+- **Conclusion:** the pair judge asks "same occurrence?" (`data/timeline_eval/event_pair_guide.md`: strict; a conflicting date or number means different). The rows are therefore cut at happening level even though they are now graded at case level. The case-guide purity numbers (0.894 / 0.900) show that rows do not mix cases. They do not show that a case is one row. The case-unit research needs a fragmentation measure (same-case row pairs inside the merge bounds) alongside purity. How large the fragmentation is has not been measured: 3 rows for 1 case is one example, not a rate.
+- **Links:** EXPERIMENTS 2026-12-03 (case length); `newscrawler/core/event_moments.py:28-29`.
+
 ### 2026-12-03 — Linimasa: how long do dev B moments run? ($0; owner asked for a p80-of-case-length day limit)
 - **Question:** the owner proposed closing a case after n days, with n the p80 of real case length. What do the formed rows span today?
 - **Method:** the complete no-cap dev B formation was replayed from copies of the r16/r12 verdict caches (a cache miss raises). Script inlined in the scratchpad `case_spans.py`; it uses `timeline_build._judged_moments` and the `fast_medoid`. Each row's span (first to last article) and largest quiet gap were computed and joined to the case-guide labels of r17 and r18 (378 of 400 rows matched by sid key).

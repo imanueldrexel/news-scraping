@@ -1,5 +1,9 @@
 ## 2026-12-02 (midday): SDE, SYS-271 built and handed to QA
 
+## 2026-12-03: architect, case-unit research reviewed
+- [x] Architect: A approved with one addition, a fragmentation measure (under-merge) next to purity; a case-level pair prompt arm only if fragmentation is material (`.10x/decisions/architect/entity-timeline.md`).
+- [ ] Owner: confirm amended A; then PM files one research ticket (purity + fragmentation, est. <= $0.50; <= $2 with the prompt arm).
+
 ## 2026-12-03: PM, Linimasa row unit decided
 - [x] Owner: row = one case, cut at 7 days (existing SPAN_DAYS/GAP_HOURS); no linking in v1 (`.10x/decisions/product-manager/entity-timeline.md`).
 - [ ] Owner: approve the case-guide research ticket, then the SYS-260 AC4 rulebook swap.
