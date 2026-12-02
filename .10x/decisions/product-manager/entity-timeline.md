@@ -378,3 +378,10 @@ Suggested dev order: SYS-257 and SYS-256 and OPS-63 (any order), then SYS-258.
 **Found ($0, EXPERIMENTS 2026-12-03):** the limit already exists: `SPAN_DAYS = 7`, `GAP_HOURS = 72`, `FREEZE_DAYS = 3` (ADR-036). Every formed dev B row spans <= 7.0 d, so the case-unit numbers (LB 0.894 / 0.900) already include it. Its p80 cannot be read from formed rows (circular).
 **PM view:** a total-span cap splits exactly the long, important stories (Sugiono -> cawapres, a trial weeks later) and does so in the middle of busy coverage. A quiet-gap rule ("finished = no news for g days") matches "finished" better. The p80 of real case length needs one measurement across the 7-day cut: "same case?" asked of each entity's consecutive rows (case guide, est. ~$0.10-0.30 on dev B).
 **Product shape it points to:** rows are formed as today (7 days, cheap, measured), and consecutive rows of the same case are linked as one storyline afterwards (one judge call per new row against the entity's recent rows). Waiting on the owner: run the measurement?
+**Owner decided (2026-12-03): "7 days is fine."** A row is one case, cut at the existing limits (`SPAN_DAYS = 7`, `GAP_HOURS = 72`, `FREEZE_DAYS = 3`). A case longer than 7 days shows as several consecutive rows. There is no storyline-linking step in v1 and no cross-row measurement. Formation code does not change.
+**Consequence:** the purity rulebook should grade "one case" (`moment_case_guide.md`), not "one happening" (`moment_guide.md`). That is an AC change to SYS-260 AC4 and needs the owner's approval. The mention-level route (SYS-269/270/271/272) and SYS-266's cap are only needed under the happening unit. Hold them; do not close them until the case unit passes a held-out check.
+**Next (PM recommendation, awaiting owner):** first one research ticket to freeze the case guide:
+1. harder same-topic splices (same entity, same kind of incident, within 7 days), not only easy ones;
+2. the judges see every article of a row, not just the first 8;
+3. a fresh entity draw, not dev B.
+Then amend SYS-260 AC4 to grade with the frozen case guide on a fresh seed (LB >= 0.80, unchanged bar).

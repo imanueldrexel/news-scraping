@@ -1,4 +1,9 @@
 ## 2026-12-02 (midday): SDE, SYS-271 built and handed to QA
+
+## 2026-12-03: PM, Linimasa row unit decided
+- [x] Owner: row = one case, cut at 7 days (existing SPAN_DAYS/GAP_HOURS); no linking in v1 (`.10x/decisions/product-manager/entity-timeline.md`).
+- [ ] Owner: approve the case-guide research ticket, then the SYS-260 AC4 rulebook swap.
+- [ ] Hold (not close): SYS-266, SYS-269/270/271/272 (only needed under the happening unit).
 - [x] SDE: SYS-271 #565 `status: ready-for-qa` (5235f3f). Verify exit 0; `tests/unit` 5030 passed. AC1/AC4 pass; **AC2/AC3 FAIL** (GLM mixes 35/150 of DeepSeek's `different`; purity 0.720 vs 0.785).
 - [x] SDE: DBT-88 #576 filed (production `event_card.medoid` O(n^2 d); not started, not released).
 - [ ] Owner: AC5 (do not switch the pair judge to GLM on this evidence; new research or stay on DeepSeek). SYS-270 AC5 waits on SYS-271 AC4 WITHIN, which holds on cost but not on quality.
