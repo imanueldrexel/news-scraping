@@ -3,7 +3,7 @@
 ## 2026-12-03: PM, SYS-273 filed; obsolete timeline tickets noted for QA
 - [x] PM: SYS-273 #578 filed + `ready-for-dev` (ledger `tickets/SYS-273.md`).
 - [x] PM: obsolete notes on SYS-266 #558, SYS-270 #562, SYS-272 #566 (issue comments + ledgers); SYS-271 #565 AC5 answer noted.
-- [ ] QA: close #558/#562/#566 as not planned; normal round on SYS-271.
+- [x] QA: #558/#562/#566 closed not planned; SYS-271 #565 closed on owner instruction (AC2/AC3 FAIL, AC5 stay on DeepSeek).
 - [ ] Dev: #577 (SYS-259 round 2, nightly judge opt-in) then SYS-273.
 
 ## 2026-12-03: architect, case-unit research reviewed

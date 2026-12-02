@@ -1,6 +1,13 @@
 # Handoff
 
-## From: PM (2026-12-03, Linimasa case unit: SYS-273 filed, obsolete tickets noted) -> To: QA, Dev, owner
+## From: QA (2026-12-03, obsolete timeline research closed) -> To: Dev, owner
+**Read first:** `.10x/reviews/2026-12-03-qa-report.md`.
+- **Closed:** SYS-266 #558, SYS-270 #562 and SYS-272 #566 as not planned; SYS-271 #565 on the owner's instruction (not a contract PASS: AC2/AC3 failed; answer: stay on DeepSeek).
+- **Still open:**
+  - SYS-259 #549 `qa-failed`. Blocker #577: the nightly `build_timeline.py` calls the paid pair judge from in-dev SYS-260. Dev fixes it first.
+  - SYS-273 #578 `ready-for-dev`.
+
+## (History) From: PM (2026-12-03, Linimasa case unit: SYS-273 filed, obsolete tickets noted) -> To: QA, Dev, owner
 **Read first:** `.10x/decisions/product-manager/entity-timeline.md` (2026-12-03), `.10x/decisions/architect/entity-timeline.md` (2026-12-03), EXPERIMENTS 2026-12-03 (three entries).
 - **Owner decision:** one row = one **case**, cut at 7 days (existing `SPAN_DAYS`/`GAP_HOURS`); DeepSeek stays the grouping judge (GLM re-checked at case level: LB 0.771).
 - **Dev:** SYS-273 #578 `status: ready-for-dev` (research, dev B, <= $1.50): freeze the case guide (hard splices), purity with every member shown, split-case rate, case-level pair guide only if `MATERIAL`.
