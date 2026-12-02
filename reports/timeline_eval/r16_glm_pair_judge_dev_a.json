@@ -1,0 +1,17 @@
+{
+  "stats": {
+    "n": 60,
+    "parsed": 60,
+    "cut": 0,
+    "out_p50": 34,
+    "out_p95": 55,
+    "out_max": 57,
+    "usd_per_call": 1.7551166666666676e-05
+  },
+  "labels": {
+    "same": 56,
+    "different": 4
+  },
+  "failures": [],
+  "max_tokens": 1000
+}
