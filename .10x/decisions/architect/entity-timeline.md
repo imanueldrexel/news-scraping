@@ -415,3 +415,8 @@ E4 needs no schema. If it passes, the build adds a nullable `story_id` and `stor
 - Each arm reports purity (case guide, every member shown) and fragmentation (200 same-entity pairs inside the bounds).
 - GLM rows are graded by DeepSeek alone, never by GLM.
 - Caveat: SYS-271 showed GLM over-merges under the strict rule (35/150 of DeepSeek's "different", purity 0.720 vs 0.785). Under the case rule some of those merges may be right. A ~$0.05 re-grade of SYS-271's GLM rows with the case guide would show it before filing.
+**GLM check done (2026-12-03, $0.034, EXPERIMENTS "Are GLM's extra merges the same case?"):** no. Under the case guide GLM scores 164/200 (LB 0.771) and DeepSeek 180/200 (LB 0.860). GLM's extra merges mostly glue different matters that share a topic. GLM is dropped from the research.
+**Revised single run (DeepSeek only):**
+1. Fragmentation of today's rows ($0 formation, ~$0.05 grading) and case purity with every member shown.
+2. The DeepSeek "same case?" arm runs inside the same script only when fragmentation is material (~$0.9-1.2).
+Estimate: ~$0.1-0.3, up to ~$1.5.

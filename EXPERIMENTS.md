@@ -210,6 +210,26 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-03 — Are GLM's extra merges the same case? SYS-271's 200 paired dev B rows re-graded with the case guide: no (GLM 164/200 LB 0.771, DeepSeek 180/200 LB 0.860), $0.034
+- **Question:** the owner asked to use GLM, not DeepSeek, as the grouping judge for the case-unit research. GLM merges more: dev B has 2,277 GLM rows against 2,438 DeepSeek rows. Are those extra merges an incident joined with its follow-ups (right under the case unit), or different cases glued together?
+- **Method:** `scripts/experiments/timeline_r19_glm_case_regrade.py`. It takes the 200 pairs of SYS-271 AC3 (each GLM row with the DeepSeek row from the same atoms) and grades both sides with the draft `moment_case_guide.md`, same panel, earliest 8 members. GLM's rows are also reported DeepSeek-alone.
+- **Result:**
+
+  | Rows | Strict AND | LB | DeepSeek alone | LB |
+  |---|---|---|---|---|
+  | GLM | 164/200 | 0.771 | 174/200 | 0.826 |
+  | DeepSeek | 180/200 | 0.860 | 188/200 | 0.906 |
+
+  - Paired, DeepSeek-alone grades: pure -> mixed 17, mixed -> pure 3.
+  - On the 59 pairs where the rows differ, GLM is the bigger row in 42. GLM rows are pure 39/59, DeepSeek rows 53/59.
+  - Examples of GLM mixes:
+    - a 108-article PLN row joins "Prabowo dorong transformasi PLN" with "Suroso Isnandar jadi Dirut PLN";
+    - Amran's food-crisis claims are joined with his palm-oil export remark.
+  - Some GLM merges are right (Bahlil's nickel smelter moratorium over 10-15..10-18).
+  - Report: `reports/timeline_eval/r19_glm_case_regrade.json`. Spend: $0.034, `eval:`.
+- **Conclusion:** GLM loses under the case unit too. Most of its extra merges join different matters that share a topic, not follow-ups. It misses the 0.80 bar on strict AND. Do not use GLM as the grouping judge for the case-unit research. The DeepSeek arm's case purity on this third sample (LB 0.860) agrees with r17/r18 (0.894 / 0.900).
+- **Links:** SYS-271 (#565); EXPERIMENTS 2026-12-02 (case re-grade, case check).
+
 ### 2026-12-03 — Linimasa: does the formation give one row per case inside 7 days? ($0, architect)
 - **Question:** under the owner's unit (one case per row, cut at 7 days), does the current formation keep a case in one row? Purity cannot see this, because a row that holds part of one case still grades pure.
 - **Method:** the same $0 replay as "how long do dev B moments run" (scratchpad `case_spans_all.py`, singletons included: 2,438 rows). Each row is put on the timeline of every dev entity it mentions. Counted the same-entity row pairs a merge could still join (gap <= 72 h, union <= 7 d). Then read Amran's "beras oplosan" rows.
