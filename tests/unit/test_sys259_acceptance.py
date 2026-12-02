@@ -158,3 +158,58 @@ def test_ac4_the_nightly_runner_starts_the_timeline_job_and_no_model_is_named_in
     assert "task='timeline'" in src or 'TASK = "timeline"' in src
     for model_call in ("Summarizer", "ask_json", "increment_api_call_count", "api_usage_log"):
         assert model_call not in src, f"SYS-259: the no-LLM step mentions {model_call}"
+
+
+def test_b1_nightly_script_runs_timeline_without_a_model_judge(monkeypatch):
+    import scripts.build_timeline as bt
+    from newscrawler.core import timeline_build
+
+    for_night_called = []
+    captured = []
+
+    monkeypatch.setattr(bt, "SQLAlchemyClient", lambda: object())
+
+    def fake_for_night(client):
+        for_night_called.append(client)
+        return "JUDGE"
+
+    def fake_run(client, day=None, **kwargs):
+        captured.append({"day": day, "judge": kwargs.get("judge")})
+        return timeline_build.Counts(3, 3, 2)
+
+    monkeypatch.setattr(bt.event_judge, "for_night", fake_for_night)
+    monkeypatch.setattr(bt.timeline_build, "run", fake_run)
+
+    assert bt.main(["--day", "2026-12-02"]) == 0
+    assert bt.main([]) == 0
+    assert for_night_called == [], f"event_judge.for_night was called: {for_night_called}"
+    assert [c["judge"] for c in captured] == [None, None]
+
+
+def test_b1_judge_flag_opts_in_to_pair_judge(monkeypatch):
+    import scripts.build_timeline as bt
+    from newscrawler.core import timeline_build
+
+    for_night_called = []
+    captured = {}
+    client_obj = object()
+
+    monkeypatch.setattr(bt, "SQLAlchemyClient", lambda: client_obj)
+
+    def fake_for_night(client):
+        for_night_called.append(client)
+        return "JUDGE"
+
+    def fake_run(client, day=None, **kwargs):
+        captured["day"] = day
+        captured["judge"] = kwargs.get("judge")
+        return timeline_build.Counts(3, 3, 2, 2, 1, 0.01)
+
+    monkeypatch.setattr(bt.event_judge, "for_night", fake_for_night)
+    monkeypatch.setattr(bt.timeline_build, "run", fake_run)
+
+    rc = bt.main(["--day", "2026-12-02", "--judge"])
+
+    assert rc == 0
+    assert for_night_called == [client_obj]
+    assert captured["judge"] == "JUDGE"
