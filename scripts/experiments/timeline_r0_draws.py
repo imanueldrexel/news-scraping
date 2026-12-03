@@ -104,7 +104,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="The entity-timeline research's dev draw (SYS-243).")
     parser.add_argument("--out", help=f"write the draw here instead of {OUT}; an existing other draw is refused")
     parser.add_argument("--seed", type=int, default=SEED, help=f"the draw's seed (default {SEED})")
-    parser.add_argument("--exclude-draw", help="a draw file whose entities are never drawn again")
+    parser.add_argument("--exclude-draw", action="append", default=[],
+                        help="a draw file whose entities are never drawn again (repeatable)")
     args = parser.parse_args()
     out, seed = args.out or OUT, args.seed
     from dotenv import load_dotenv
@@ -113,10 +114,10 @@ def main() -> int:
     from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 
     excluded = read_excluded(EXCLUDED)
-    if args.exclude_draw:
-        if not os.path.exists(args.exclude_draw):
-            raise SystemExit(f"no draw at {args.exclude_draw} to exclude")
-        with open(args.exclude_draw, encoding="utf-8") as f:
+    for path in args.exclude_draw:
+        if not os.path.exists(path):
+            raise SystemExit(f"no draw at {path} to exclude")
+        with open(path, encoding="utf-8") as f:
             excluded |= {e["entity_id"] for e in json.load(f)["entities"]}
     with SQLAlchemyClient().get_session() as session:
         entities = [tuple(r) for r in session.execute(text(

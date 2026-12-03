@@ -1,0 +1,4933 @@
+{
+  "draw": "gate_entities",
+  "gate_entities_sha256": "fed465d6ff5eaead76c34d5fcf09665ec35a09f4ba51eafd37cd1dcea78fb80a",
+  "seed": 20261209,
+  "guide": "data/timeline_eval/moment_case_guide.md",
+  "guide_sha256": "d18d8db81b11836484db2779c28b3b9b94ae71ad49d03e18db4ca0a9ad546624",
+  "arm": "central_anchor_c000 (production code, occurrence pair judge)",
+  "atoms": 11835,
+  "moments": 2607,
+  "non_singleton": 1041,
+  "judge_calls": 10772,
+  "session_judge_calls": 0,
+  "judge_usd": 1.150375,
+  "panel_usd": 0.070397,
+  "spend_usd": 1.220772,
+  "session_spend_usd": 0.0,
+  "graded": 200,
+  "pure": 181,
+  "wilson_lb": 0.8653,
+  "judge_pure_rates": {
+    "deepseek-v4-flash": 0.93,
+    "glm-5.3-flash": 0.94
+  },
+  "by_size": {
+    "2": [
+      69,
+      74
+    ],
+    "3-4": [
+      52,
+      57
+    ],
+    "5-9": [
+      28,
+      32
+    ],
+    "10+": [
+      32,
+      37
+    ]
+  },
+  "bar": 0.8,
+  "max_usd": 1.5,
+  "incomplete": [],
+  "passed": true,
+  "moments_graded": [
+    {
+      "key": "sys260|9679eeb5c06edbf4",
+      "n": 2,
+      "sids": [
+        422784,
+        423656
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|bf9288e73d0ce852",
+      "n": 2,
+      "sids": [
+        263806,
+        264938
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d5c88a1da46bb3e4",
+      "n": 84,
+      "sids": [
+        328547,
+        328549,
+        329952,
+        329954,
+        329963,
+        333815,
+        335653,
+        335662,
+        335665,
+        335666,
+        335670,
+        337252,
+        337253,
+        337259,
+        337260,
+        339597,
+        340963,
+        340966,
+        340986,
+        342167,
+        342168,
+        342172,
+        342177,
+        342179,
+        342180,
+        342181,
+        342182,
+        345831,
+        346076,
+        346079,
+        346081,
+        346190,
+        346200,
+        346304,
+        346425,
+        346433,
+        346441,
+        346511,
+        346521,
+        346524,
+        346648,
+        346652,
+        346913,
+        346990,
+        347929,
+        347984,
+        348399,
+        348414,
+        348908,
+        348925,
+        349348,
+        349671,
+        349718,
+        349966,
+        350038,
+        350224,
+        350944,
+        353226,
+        353667,
+        354418,
+        354698,
+        355559,
+        355567,
+        355622,
+        355655,
+        356824,
+        357027,
+        357245,
+        357349,
+        379826,
+        395113,
+        396544,
+        396665,
+        396792,
+        400913,
+        401206,
+        402827,
+        403055,
+        404358,
+        405071,
+        409894,
+        417768,
+        422741,
+        439471
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|8d21aba7bf234269",
+      "n": 15,
+      "sids": [
+        460543,
+        461508,
+        463682,
+        463909,
+        463912,
+        464086,
+        464356,
+        464368,
+        464551,
+        465455,
+        466630,
+        469886,
+        472211,
+        474346,
+        506302
+      ],
+      "entity": "KAI Commuter",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a8e128f7660361ca",
+      "n": 9,
+      "sids": [
+        231479,
+        231482,
+        231623,
+        231683,
+        232450,
+        233546,
+        234383,
+        239006,
+        244689
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0b74099113a4674f",
+      "n": 38,
+      "sids": [
+        251615,
+        259734,
+        260515,
+        260516,
+        260542,
+        261539,
+        261540,
+        261991,
+        262240,
+        262254,
+        262473,
+        262496,
+        262513,
+        263033,
+        263494,
+        263804,
+        264289,
+        264551,
+        267446,
+        267594,
+        267605,
+        267611,
+        267614,
+        268031,
+        268149,
+        268150,
+        268159,
+        269298,
+        269486,
+        269850,
+        273791,
+        273990,
+        275087,
+        278072,
+        278829,
+        280143,
+        280632,
+        285838
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|77eeb7726bf9b498",
+      "n": 4,
+      "sids": [
+        248136,
+        253536,
+        253554,
+        255347
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|60e82fb52680895c",
+      "n": 2,
+      "sids": [
+        345707,
+        345722
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|60570d5b733ef8a3",
+      "n": 2,
+      "sids": [
+        499644,
+        501447
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|728f8d121589bea3",
+      "n": 12,
+      "sids": [
+        513242,
+        513659,
+        513898,
+        513899,
+        515481,
+        517650,
+        518327,
+        519680,
+        520953,
+        521281,
+        522204,
+        528251
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7b780f794248a157",
+      "n": 3,
+      "sids": [
+        419295,
+        436066,
+        437046
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|52390abdc53cbdd3",
+      "n": 3,
+      "sids": [
+        481341,
+        493042,
+        494267
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|82c518621c2334d5",
+      "n": 2,
+      "sids": [
+        273687,
+        277844
+      ],
+      "entity": "DPR RI",
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|5b6072fd57ca9265",
+      "n": 5,
+      "sids": [
+        221064,
+        221724,
+        222005,
+        222198,
+        222530
+      ],
+      "entity": "KAI Commuter",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|da510ab04b02ebbd",
+      "n": 5,
+      "sids": [
+        247478,
+        248252,
+        252757,
+        252761,
+        257988
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|15b97f9a07cfd129",
+      "n": 2,
+      "sids": [
+        481023,
+        483812
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|8d207e29f9a2ba97",
+      "n": 10,
+      "sids": [
+        495783,
+        503386,
+        517838,
+        520144,
+        521110,
+        523034,
+        524888,
+        525672,
+        525931,
+        525932
+      ],
+      "entity": "KAI Commuter",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c969bec032461ee0",
+      "n": 2,
+      "sids": [
+        284625,
+        286603
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|6c917b1e9ec5489b",
+      "n": 6,
+      "sids": [
+        225349,
+        226775,
+        233802,
+        233895,
+        245391,
+        252896
+      ],
+      "entity": "DPR RI",
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|d3c88c61edf97938",
+      "n": 3,
+      "sids": [
+        452389,
+        454117,
+        464690
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4267d5dd579b5f9b",
+      "n": 3,
+      "sids": [
+        284526,
+        284790,
+        287860
+      ],
+      "entity": "Roy Hardi Siahaan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|66f18f18be8e7584",
+      "n": 2,
+      "sids": [
+        229421,
+        230788
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4827599d590f5c30",
+      "n": 8,
+      "sids": [
+        257393,
+        258160,
+        258388,
+        258633,
+        258785,
+        259106,
+        261562,
+        264026
+      ],
+      "entity": "Polres Metro Jakarta Barat",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e9996d6831111718",
+      "n": 3,
+      "sids": [
+        312787,
+        315028,
+        318460
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3f3736883baba26a",
+      "n": 2,
+      "sids": [
+        463607,
+        464667
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|6979f2f1c9a92c41",
+      "n": 3,
+      "sids": [
+        486561,
+        494040,
+        496463
+      ],
+      "entity": "KAI Commuter",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|cee7d4c539220b80",
+      "n": 3,
+      "sids": [
+        481303,
+        481618,
+        482314
+      ],
+      "entity": "ASEAN",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9fcd86c98140c312",
+      "n": 7,
+      "sids": [
+        406327,
+        408007,
+        408010,
+        417342,
+        418500,
+        418919,
+        418987
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2937300e43348815",
+      "n": 2,
+      "sids": [
+        326094,
+        334235
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|70086c9e0c4dc50b",
+      "n": 2,
+      "sids": [
+        272185,
+        272244
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c1671881d56f1842",
+      "n": 2,
+      "sids": [
+        460515,
+        464372
+      ],
+      "entity": "Bank of China",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|ed026e296a17df2f",
+      "n": 2,
+      "sids": [
+        302682,
+        307116
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9681c6abd21e654c",
+      "n": 5,
+      "sids": [
+        451492,
+        458643,
+        458718,
+        459594,
+        461113
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|933912181763c1b1",
+      "n": 5,
+      "sids": [
+        485648,
+        486009,
+        486019,
+        489614,
+        490505
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|98555b5cc4e78a82",
+      "n": 2,
+      "sids": [
+        333616,
+        345152
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1a794744f90c4fa3",
+      "n": 57,
+      "sids": [
+        501781,
+        501782,
+        502531,
+        502615,
+        502696,
+        503676,
+        503735,
+        504084,
+        504428,
+        504431,
+        504630,
+        504632,
+        504848,
+        504863,
+        504928,
+        505011,
+        505060,
+        505382,
+        505442,
+        505448,
+        505452,
+        505814,
+        505882,
+        505894,
+        506263,
+        506272,
+        506379,
+        506437,
+        506459,
+        506556,
+        506563,
+        506570,
+        506571,
+        506572,
+        506654,
+        506692,
+        506695,
+        507302,
+        507448,
+        507501,
+        507879,
+        508358,
+        508359,
+        508442,
+        508897,
+        508905,
+        508946,
+        508967,
+        508969,
+        509689,
+        509951,
+        509954,
+        511392,
+        511626,
+        513011,
+        516724,
+        516756
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e2bd6230fcdbce59",
+      "n": 3,
+      "sids": [
+        341900,
+        342814,
+        345355
+      ],
+      "entity": "KAI Commuter",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|18865914fea6d365",
+      "n": 5,
+      "sids": [
+        491802,
+        494227,
+        495029,
+        497866,
+        500732
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e3584431297c7505",
+      "n": 2,
+      "sids": [
+        478712,
+        481271
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|35f99d22b96b7bf6",
+      "n": 2,
+      "sids": [
+        519848,
+        521531
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5ec01610b2700cf6",
+      "n": 2,
+      "sids": [
+        230515,
+        232646
+      ],
+      "entity": "Satgas Penertiban Kawasan Hutan (PKH)",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|50fd7d15e1e717c3",
+      "n": 2,
+      "sids": [
+        486749,
+        490352
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|093b4125009683cb",
+      "n": 24,
+      "sids": [
+        303636,
+        303637,
+        306957,
+        308139,
+        309152,
+        309169,
+        310183,
+        310190,
+        310195,
+        311805,
+        312869,
+        314151,
+        314161,
+        314172,
+        314182,
+        314652,
+        315602,
+        315604,
+        316969,
+        318800,
+        319032,
+        319783,
+        320486,
+        320810
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0d84a972c267b71f",
+      "n": 13,
+      "sids": [
+        303156,
+        304840,
+        304967,
+        305074,
+        306208,
+        307702,
+        308016,
+        309484,
+        309487,
+        317250,
+        317254,
+        318790,
+        319568
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|96b399fe0ea4c581",
+      "n": 2,
+      "sids": [
+        332794,
+        336910
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2e2daf088667ed4f",
+      "n": 82,
+      "sids": [
+        470090,
+        473804,
+        474264,
+        474897,
+        475065,
+        475332,
+        479956,
+        481325,
+        481338,
+        481342,
+        481343,
+        481356,
+        481547,
+        481597,
+        481602,
+        481614,
+        481718,
+        481720,
+        481730,
+        481957,
+        482060,
+        482269,
+        482345,
+        482368,
+        482372,
+        482375,
+        482411,
+        482413,
+        482509,
+        482510,
+        482650,
+        482652,
+        482653,
+        482672,
+        482682,
+        482724,
+        482726,
+        482727,
+        482730,
+        483203,
+        483355,
+        483475,
+        483481,
+        483567,
+        483572,
+        483589,
+        483592,
+        483594,
+        483714,
+        483911,
+        483963,
+        483964,
+        483975,
+        483980,
+        484188,
+        484189,
+        484238,
+        484241,
+        484242,
+        484401,
+        484409,
+        484453,
+        484456,
+        484458,
+        484479,
+        484483,
+        484687,
+        484761,
+        485049,
+        485395,
+        485599,
+        485824,
+        486156,
+        486168,
+        486235,
+        486433,
+        489481,
+        489788,
+        490747,
+        494097,
+        497273,
+        499572
+      ],
+      "entity": "Ahmad Muzani",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|ca224be4205aedf8",
+      "n": 2,
+      "sids": [
+        322404,
+        326504
+      ],
+      "entity": "Polda Sulawesi Selatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0224dfec3fd8f499",
+      "n": 7,
+      "sids": [
+        254449,
+        255380,
+        255771,
+        256194,
+        262140,
+        264309,
+        267298
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7d27f518de110d4e",
+      "n": 3,
+      "sids": [
+        510048,
+        511554,
+        511744
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|199f10cca0413fac",
+      "n": 4,
+      "sids": [
+        516873,
+        518122,
+        524197,
+        528130
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|982be9b41107354e",
+      "n": 13,
+      "sids": [
+        325086,
+        325294,
+        325693,
+        325694,
+        327062,
+        327325,
+        327928,
+        328180,
+        328231,
+        336240,
+        336245,
+        336253,
+        342869
+      ],
+      "entity": "Sitti Husniah Talenrang",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b5777cd60cc8d840",
+      "n": 41,
+      "sids": [
+        442333,
+        444854,
+        454515,
+        454525,
+        454851,
+        454857,
+        456095,
+        456100,
+        456118,
+        456123,
+        456160,
+        456161,
+        456166,
+        456169,
+        457090,
+        457416,
+        457485,
+        457757,
+        457963,
+        458033,
+        458071,
+        458132,
+        458822,
+        459616,
+        459709,
+        459811,
+        460225,
+        461431,
+        461454,
+        461841,
+        462873,
+        463096,
+        463257,
+        463345,
+        463371,
+        463622,
+        467900,
+        468155,
+        468378,
+        468394,
+        468414
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3142c641299b780c",
+      "n": 3,
+      "sids": [
+        493054,
+        493666,
+        508134
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|89a1f117b9319ac2",
+      "n": 2,
+      "sids": [
+        324808,
+        326327
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5757f64f74e166c7",
+      "n": 2,
+      "sids": [
+        407293,
+        407822
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7eaf266650685578",
+      "n": 3,
+      "sids": [
+        291539,
+        291811,
+        292089
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|31ca5aaabff77fe4",
+      "n": 2,
+      "sids": [
+        501180,
+        502456
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5c1c46cd968b8378",
+      "n": 8,
+      "sids": [
+        430327,
+        436736,
+        438082,
+        441471,
+        442593,
+        443154,
+        443219,
+        444508
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|974a61256456d8fe",
+      "n": 9,
+      "sids": [
+        321865,
+        325860,
+        325933,
+        326680,
+        327245,
+        327747,
+        327835,
+        328294,
+        344708
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|12e394da41a9496b",
+      "n": 3,
+      "sids": [
+        408497,
+        420268,
+        422514
+      ],
+      "entity": "DPR RI",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4ba4588e20e2b078",
+      "n": 2,
+      "sids": [
+        254322,
+        254563
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c0d67fd8c8f52612",
+      "n": 6,
+      "sids": [
+        517432,
+        518292,
+        522315,
+        522322,
+        522362,
+        527149
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f2a2b612c894a7e8",
+      "n": 2,
+      "sids": [
+        423404,
+        423406
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|634a65c565f3c0b2",
+      "n": 3,
+      "sids": [
+        317483,
+        326103,
+        326299
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b356e3d4604b93b6",
+      "n": 2,
+      "sids": [
+        458737,
+        459421
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e9a7191d15941106",
+      "n": 3,
+      "sids": [
+        466346,
+        467651,
+        468078
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|dbe299f156a34d33",
+      "n": 3,
+      "sids": [
+        452999,
+        458208,
+        459755
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e7a648d5dad06993",
+      "n": 30,
+      "sids": [
+        241192,
+        241619,
+        241623,
+        241624,
+        241713,
+        242114,
+        242179,
+        243237,
+        243324,
+        243565,
+        243600,
+        243626,
+        243845,
+        244290,
+        244309,
+        244383,
+        244916,
+        245145,
+        245562,
+        245659,
+        246102,
+        246801,
+        246803,
+        246863,
+        248365,
+        252154,
+        256973,
+        258013,
+        259362,
+        261925
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e1e052ece9fa9d3c",
+      "n": 3,
+      "sids": [
+        491297,
+        494442,
+        497977
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|210da74f9ba94062",
+      "n": 2,
+      "sids": [
+        247514,
+        247523
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e588aecb607d199f",
+      "n": 5,
+      "sids": [
+        453168,
+        453343,
+        457142,
+        463148,
+        471033
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|f34ae9ceb0e53adb",
+      "n": 2,
+      "sids": [
+        280066,
+        282983
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2cdedbccff2bab94",
+      "n": 6,
+      "sids": [
+        320882,
+        320955,
+        321364,
+        321707,
+        323089,
+        326779
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|eb6b982ebf796915",
+      "n": 4,
+      "sids": [
+        449210,
+        449864,
+        452217,
+        452697
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|98fab41b1b1be9bd",
+      "n": 3,
+      "sids": [
+        395927,
+        399069,
+        401022
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7bcf305d2dbb6526",
+      "n": 36,
+      "sids": [
+        252286,
+        252636,
+        253218,
+        253508,
+        257080,
+        257081,
+        258094,
+        258778,
+        260550,
+        263432,
+        264266,
+        264277,
+        264943,
+        265846,
+        266889,
+        266978,
+        267792,
+        267832,
+        270232,
+        270631,
+        270658,
+        271740,
+        271949,
+        271956,
+        271976,
+        271986,
+        272623,
+        273202,
+        273249,
+        274732,
+        274968,
+        276003,
+        277469,
+        279444,
+        280633,
+        282150
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4aa211d396a8c8db",
+      "n": 6,
+      "sids": [
+        352987,
+        353216,
+        355316,
+        395064,
+        395066,
+        403775
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a1e1735e083dbcd6",
+      "n": 2,
+      "sids": [
+        258959,
+        259013
+      ],
+      "entity": "PKB",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|daf86c4b42774c04",
+      "n": 3,
+      "sids": [
+        418847,
+        423374,
+        429913
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f061c51a2d067544",
+      "n": 48,
+      "sids": [
+        357672,
+        357852,
+        357853,
+        394904,
+        395488,
+        395489,
+        395573,
+        395712,
+        395749,
+        395753,
+        395841,
+        395903,
+        395913,
+        396037,
+        396084,
+        396147,
+        396174,
+        396388,
+        396612,
+        396838,
+        400117,
+        400135,
+        400515,
+        400949,
+        401218,
+        401705,
+        402160,
+        402414,
+        406012,
+        406289,
+        406290,
+        406411,
+        407434,
+        407581,
+        408364,
+        409087,
+        410218,
+        411476,
+        414375,
+        415552,
+        415561,
+        415718,
+        419491,
+        419986,
+        427198,
+        428833,
+        428846,
+        439063
+      ],
+      "entity": "DPR RI",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c8cbeee559b2dc0e",
+      "n": 2,
+      "sids": [
+        299177,
+        301730
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|bea52b9dd9cbebc7",
+      "n": 4,
+      "sids": [
+        229023,
+        229423,
+        229428,
+        230245
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1a0d2c4a7b4f3c62",
+      "n": 4,
+      "sids": [
+        272108,
+        272137,
+        272156,
+        272476
+      ],
+      "entity": "KAI Commuter",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b3350be01a03e62e",
+      "n": 4,
+      "sids": [
+        226874,
+        228532,
+        230286,
+        233760
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|32c57c5e1f59107d",
+      "n": 2,
+      "sids": [
+        475652,
+        475665
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|46a343d6ddb5e36c",
+      "n": 3,
+      "sids": [
+        318185,
+        318553,
+        319048
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|fdecc1054432f193",
+      "n": 10,
+      "sids": [
+        327919,
+        327968,
+        328241,
+        344528,
+        344540,
+        344541,
+        345593,
+        429530,
+        433626,
+        433630
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2b949247d2bfac68",
+      "n": 4,
+      "sids": [
+        236176,
+        236942,
+        238813,
+        239287
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c5dbd0a8c761d447",
+      "n": 8,
+      "sids": [
+        454843,
+        456451,
+        457947,
+        458240,
+        459395,
+        462713,
+        463310,
+        463395
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a435808672d1436c",
+      "n": 10,
+      "sids": [
+        446850,
+        446851,
+        446853,
+        446854,
+        450333,
+        450415,
+        450489,
+        450764,
+        451879,
+        453441
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0a4a0866dffa722e",
+      "n": 3,
+      "sids": [
+        438571,
+        441688,
+        443240
+      ],
+      "entity": "ASEAN",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c5d6b6d051e08420",
+      "n": 2,
+      "sids": [
+        234282,
+        239412
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c51e371ef366073a",
+      "n": 2,
+      "sids": [
+        513824,
+        524443
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2582c33130d869a9",
+      "n": 3,
+      "sids": [
+        271733,
+        274010,
+        276945
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5a3f0a28474fbf4a",
+      "n": 44,
+      "sids": [
+        220953,
+        223270,
+        225036,
+        226507,
+        226764,
+        226799,
+        226810,
+        227466,
+        227698,
+        228500,
+        228730,
+        229028,
+        230523,
+        230524,
+        230532,
+        230853,
+        231463,
+        231617,
+        231632,
+        231687,
+        231696,
+        232422,
+        232776,
+        233187,
+        233324,
+        233530,
+        233549,
+        233873,
+        233885,
+        234047,
+        234166,
+        234368,
+        234381,
+        236437,
+        236440,
+        237191,
+        237194,
+        238455,
+        240651,
+        241558,
+        242870,
+        243857,
+        244697,
+        246303
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9348b555023ec63e",
+      "n": 2,
+      "sids": [
+        482656,
+        488353
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5857259b7b5f1cc6",
+      "n": 2,
+      "sids": [
+        239031,
+        239202
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7e0de7a56e1ecde1",
+      "n": 2,
+      "sids": [
+        483278,
+        483420
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|dc5b7832ad58bac2",
+      "n": 2,
+      "sids": [
+        259764,
+        261412
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|742a98333a4c465c",
+      "n": 2,
+      "sids": [
+        514514,
+        519840
+      ],
+      "entity": "DPR RI",
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|20086f959fdc2b82",
+      "n": 2,
+      "sids": [
+        335634,
+        345467
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4e3280c94427ee68",
+      "n": 2,
+      "sids": [
+        264354,
+        264915
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b8bee3599b833aa4",
+      "n": 4,
+      "sids": [
+        464078,
+        464549,
+        465434,
+        466215
+      ],
+      "entity": "KAI Commuter",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c1062b09d137c230",
+      "n": 4,
+      "sids": [
+        464969,
+        467254,
+        467667,
+        468170
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9da2220e5ff55d97",
+      "n": 5,
+      "sids": [
+        510875,
+        511682,
+        512652,
+        516727,
+        516731
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|8f7fea72cb8af774",
+      "n": 2,
+      "sids": [
+        441546,
+        445407
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9727001867257b1d",
+      "n": 2,
+      "sids": [
+        239973,
+        240938
+      ],
+      "entity": "KAI Commuter",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|33b1986a6dcc9d76",
+      "n": 2,
+      "sids": [
+        251593,
+        251901
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|ede4a3267629e2d4",
+      "n": 5,
+      "sids": [
+        239913,
+        247463,
+        247467,
+        252336,
+        258020
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|81c19ff3f7fb1171",
+      "n": 5,
+      "sids": [
+        516946,
+        518638,
+        525922,
+        525933,
+        527980
+      ],
+      "entity": "KAI Commuter",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a29be67d7ce37cac",
+      "n": 10,
+      "sids": [
+        271765,
+        272003,
+        273129,
+        273956,
+        276261,
+        279993,
+        280590,
+        282119,
+        296715,
+        300734
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|728f6bea453d547d",
+      "n": 3,
+      "sids": [
+        260389,
+        265063,
+        265305
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c3981c5228f3a708",
+      "n": 14,
+      "sids": [
+        307179,
+        307913,
+        318471,
+        319567,
+        319570,
+        319575,
+        319860,
+        320408,
+        320489,
+        320560,
+        321217,
+        322581,
+        323504,
+        323763
+      ],
+      "entity": "PKB",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|aa7583bd9c63d928",
+      "n": 2,
+      "sids": [
+        496067,
+        510143
+      ],
+      "entity": "DPR RI",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|ff350eaa313f2fa5",
+      "n": 8,
+      "sids": [
+        477400,
+        479940,
+        480070,
+        483848,
+        484249,
+        484516,
+        484617,
+        489641
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|52b21144ee963ffb",
+      "n": 40,
+      "sids": [
+        449565,
+        449566,
+        449568,
+        449570,
+        449571,
+        449881,
+        449882,
+        449889,
+        450523,
+        450559,
+        450563,
+        450593,
+        450843,
+        450861,
+        450881,
+        450882,
+        450903,
+        451315,
+        451359,
+        451360,
+        451549,
+        451636,
+        451650,
+        451791,
+        451798,
+        451897,
+        452085,
+        452181,
+        452183,
+        452335,
+        452337,
+        452644,
+        452648,
+        453085,
+        455139,
+        455922,
+        456068,
+        456073,
+        457638,
+        458103
+      ],
+      "entity": "ASEAN",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|55a4c04d555c9bfd",
+      "n": 31,
+      "sids": [
+        470068,
+        471505,
+        473054,
+        473397,
+        473411,
+        473848,
+        473853,
+        473990,
+        473997,
+        474007,
+        474492,
+        474515,
+        474626,
+        474735,
+        475998,
+        476000,
+        476619,
+        476631,
+        476789,
+        477712,
+        477765,
+        477821,
+        477836,
+        478237,
+        479759,
+        479945,
+        483832,
+        486206,
+        486212,
+        486327,
+        486341
+      ],
+      "entity": "DPR RI",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0c36d4e98b20ba60",
+      "n": 2,
+      "sids": [
+        312639,
+        313604
+      ],
+      "entity": "F",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|46ea614b25aa6f9d",
+      "n": 15,
+      "sids": [
+        442298,
+        446568,
+        446860,
+        449000,
+        449043,
+        449056,
+        449084,
+        449286,
+        449391,
+        451234,
+        451842,
+        452316,
+        452906,
+        454418,
+        454422
+      ],
+      "entity": "ASEAN",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1005193877a9026b",
+      "n": 14,
+      "sids": [
+        414339,
+        414607,
+        414661,
+        414664,
+        414672,
+        414744,
+        416293,
+        416680,
+        418713,
+        418844,
+        419758,
+        420771,
+        424916,
+        428363
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|42a7fe587b733ade",
+      "n": 29,
+      "sids": [
+        410118,
+        411161,
+        413216,
+        413224,
+        413544,
+        413630,
+        414364,
+        414491,
+        414553,
+        415767,
+        415781,
+        415870,
+        417455,
+        417807,
+        418920,
+        419087,
+        419440,
+        419633,
+        419651,
+        420425,
+        421309,
+        421364,
+        423241,
+        423245,
+        439224,
+        439244,
+        439297,
+        439363,
+        439494
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1e8f81db35eaba67",
+      "n": 6,
+      "sids": [
+        406353,
+        406504,
+        407356,
+        407469,
+        420502,
+        420517
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f892f12eecec97cb",
+      "n": 9,
+      "sids": [
+        270095,
+        272012,
+        272025,
+        273138,
+        276387,
+        276594,
+        280592,
+        283208,
+        283561
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|da09dc5e27fa2c78",
+      "n": 2,
+      "sids": [
+        493741,
+        493839
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2af180fb32886573",
+      "n": 24,
+      "sids": [
+        445312,
+        452390,
+        454499,
+        454856,
+        455924,
+        456119,
+        456155,
+        456746,
+        456964,
+        457084,
+        457743,
+        457750,
+        457977,
+        457994,
+        458030,
+        459950,
+        463344,
+        466349,
+        467606,
+        467913,
+        468405,
+        468406,
+        469916,
+        472539
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3f64bfe418c9df79",
+      "n": 10,
+      "sids": [
+        449508,
+        450081,
+        450698,
+        451055,
+        451610,
+        452576,
+        453020,
+        453981,
+        461444,
+        463083
+      ],
+      "entity": "PKB",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|39e49eaec195ee26",
+      "n": 2,
+      "sids": [
+        486251,
+        486255
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|34775f93352bec79",
+      "n": 22,
+      "sids": [
+        405376,
+        406342,
+        406354,
+        406378,
+        406398,
+        407154,
+        407229,
+        407347,
+        407393,
+        407448,
+        407477,
+        409232,
+        409348,
+        409527,
+        409865,
+        410832,
+        413861,
+        413889,
+        420301,
+        420500,
+        425322,
+        442203
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|e6caf0a444298ef3",
+      "n": 5,
+      "sids": [
+        446614,
+        448964,
+        448965,
+        451671,
+        451685
+      ],
+      "entity": "ASEAN",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1976c00ed1e77b81",
+      "n": 2,
+      "sids": [
+        232927,
+        235195
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3410ec779032594f",
+      "n": 37,
+      "sids": [
+        223835,
+        223846,
+        224187,
+        224594,
+        224609,
+        224617,
+        224618,
+        224868,
+        224872,
+        224947,
+        224950,
+        225153,
+        225155,
+        226194,
+        227055,
+        227056,
+        227061,
+        227064,
+        228436,
+        228445,
+        228971,
+        228972,
+        229481,
+        229485,
+        231209,
+        234842,
+        236651,
+        236674,
+        237281,
+        239520,
+        239570,
+        239705,
+        241900,
+        242638,
+        244170,
+        244181,
+        246710
+      ],
+      "entity": "Sitti Husniah Talenrang",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b0f1bb969933dc48",
+      "n": 10,
+      "sids": [
+        305064,
+        306990,
+        311949,
+        317312,
+        317403,
+        318002,
+        318005,
+        318507,
+        319057,
+        319129
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|6988fd4706e51e88",
+      "n": 3,
+      "sids": [
+        268155,
+        273462,
+        273988
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|10847d476c8e62b2",
+      "n": 2,
+      "sids": [
+        230750,
+        230753
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a814c40d06ef890d",
+      "n": 2,
+      "sids": [
+        273449,
+        273971
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|fd9376d9ae1191d6",
+      "n": 4,
+      "sids": [
+        315141,
+        315157,
+        326336,
+        326808
+      ],
+      "entity": "DPR RI",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|624629c99b2aa5b7",
+      "n": 2,
+      "sids": [
+        486317,
+        486319
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|357463b1fc0056d6",
+      "n": 2,
+      "sids": [
+        445856,
+        449091
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|12d67bdcbc5926c3",
+      "n": 2,
+      "sids": [
+        238908,
+        243700
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4839329a9964003a",
+      "n": 2,
+      "sids": [
+        486193,
+        486722
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3844a6c9a7e21e7e",
+      "n": 23,
+      "sids": [
+        225342,
+        227469,
+        241372,
+        241535,
+        242312,
+        242314,
+        242365,
+        243031,
+        243037,
+        243327,
+        243447,
+        243841,
+        244099,
+        244374,
+        245217,
+        245522,
+        246115,
+        247499,
+        247560,
+        251388,
+        251467,
+        251949,
+        251954
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|56a9ea0539feeed9",
+      "n": 10,
+      "sids": [
+        456079,
+        456135,
+        456536,
+        458242,
+        458322,
+        461470,
+        464192,
+        468369,
+        468415,
+        469860
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a0ca8176ca7fb332",
+      "n": 4,
+      "sids": [
+        315096,
+        322187,
+        323535,
+        327001
+      ],
+      "entity": "Honda",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5f0b368a9bac7333",
+      "n": 2,
+      "sids": [
+        415557,
+        417002
+      ],
+      "entity": "Ahmad Muzani",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|dd7ec064714e6b75",
+      "n": 3,
+      "sids": [
+        312245,
+        314183,
+        316049
+      ],
+      "entity": "Satgas Penertiban Kawasan Hutan (PKH)",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|06abee96314e8f84",
+      "n": 3,
+      "sids": [
+        269626,
+        271991,
+        274789
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|803f22ce03697e66",
+      "n": 3,
+      "sids": [
+        306997,
+        307000,
+        310446
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b3254f8eff21e57b",
+      "n": 3,
+      "sids": [
+        518527,
+        518560,
+        524302
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5dac76d1cd8c5e05",
+      "n": 7,
+      "sids": [
+        449700,
+        450557,
+        451200,
+        454183,
+        454565,
+        455146,
+        463445
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|4503e875dd930e4c",
+      "n": 2,
+      "sids": [
+        225354,
+        229764
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|6605b79df1c4b039",
+      "n": 2,
+      "sids": [
+        346423,
+        349544
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|c90228bad5bccd9a",
+      "n": 3,
+      "sids": [
+        524272,
+        527982,
+        527990
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7285bd1fbf040f66",
+      "n": 701,
+      "sids": [
+        329956,
+        329958,
+        329960,
+        329964,
+        331429,
+        331597,
+        331734,
+        331735,
+        332065,
+        332341,
+        332342,
+        332343,
+        332559,
+        333073,
+        334393,
+        334489,
+        334493,
+        334496,
+        334497,
+        334498,
+        335645,
+        335654,
+        335656,
+        335657,
+        335658,
+        335663,
+        335664,
+        335668,
+        335671,
+        335672,
+        336743,
+        336746,
+        336749,
+        336967,
+        337249,
+        337250,
+        337254,
+        337257,
+        337258,
+        337425,
+        337464,
+        337469,
+        337476,
+        338332,
+        338334,
+        338335,
+        338862,
+        338863,
+        339021,
+        339022,
+        339041,
+        339042,
+        339101,
+        339121,
+        339122,
+        339509,
+        339529,
+        339589,
+        339593,
+        339594,
+        339596,
+        339600,
+        339601,
+        339605,
+        339649,
+        339650,
+        340961,
+        340964,
+        340965,
+        340967,
+        340987,
+        341497,
+        341500,
+        341502,
+        342173,
+        342176,
+        342178,
+        342183,
+        342186,
+        343907,
+        345830,
+        345832,
+        345853,
+        345861,
+        345870,
+        345887,
+        345974,
+        345996,
+        345997,
+        345998,
+        346022,
+        346025,
+        346027,
+        346028,
+        346029,
+        346030,
+        346075,
+        346077,
+        346078,
+        346083,
+        346084,
+        346085,
+        346086,
+        346146,
+        346149,
+        346153,
+        346204,
+        346206,
+        346209,
+        346210,
+        346298,
+        346301,
+        346302,
+        346303,
+        346319,
+        346321,
+        346322,
+        346373,
+        346383,
+        346385,
+        346386,
+        346387,
+        346394,
+        346395,
+        346399,
+        346426,
+        346427,
+        346429,
+        346430,
+        346435,
+        346436,
+        346438,
+        346439,
+        346512,
+        346519,
+        346520,
+        346522,
+        346523,
+        346527,
+        346528,
+        346529,
+        346533,
+        346536,
+        346615,
+        346619,
+        346620,
+        346623,
+        346627,
+        346631,
+        346635,
+        346636,
+        346639,
+        346640,
+        346641,
+        346642,
+        346643,
+        346647,
+        346649,
+        346659,
+        346661,
+        346663,
+        346823,
+        346859,
+        346883,
+        346920,
+        346943,
+        346946,
+        346947,
+        346949,
+        346958,
+        346962,
+        346966,
+        346967,
+        346969,
+        346970,
+        346984,
+        346987,
+        347062,
+        347190,
+        347209,
+        347309,
+        347310,
+        347311,
+        347346,
+        347374,
+        347376,
+        347379,
+        347408,
+        347410,
+        347415,
+        347420,
+        347424,
+        347641,
+        347649,
+        347650,
+        347657,
+        347660,
+        347681,
+        347757,
+        347772,
+        347782,
+        347791,
+        347792,
+        347802,
+        347817,
+        347863,
+        347930,
+        347935,
+        347942,
+        347943,
+        347944,
+        347949,
+        347957,
+        347968,
+        347973,
+        347974,
+        347975,
+        347980,
+        347982,
+        347987,
+        347992,
+        347994,
+        348001,
+        348003,
+        348008,
+        348011,
+        348014,
+        348146,
+        348148,
+        348157,
+        348388,
+        348392,
+        348394,
+        348396,
+        348411,
+        348421,
+        348422,
+        348466,
+        348472,
+        348478,
+        348481,
+        348501,
+        348509,
+        348641,
+        348642,
+        348644,
+        348654,
+        348664,
+        348669,
+        348671,
+        348673,
+        348831,
+        348836,
+        348847,
+        348856,
+        348904,
+        348915,
+        348939,
+        348940,
+        348952,
+        348957,
+        348972,
+        348976,
+        348991,
+        349031,
+        349032,
+        349033,
+        349034,
+        349039,
+        349041,
+        349047,
+        349048,
+        349054,
+        349059,
+        349089,
+        349106,
+        349157,
+        349252,
+        349325,
+        349351,
+        349352,
+        349380,
+        349382,
+        349427,
+        349432,
+        349439,
+        349440,
+        349445,
+        349447,
+        349448,
+        349452,
+        349457,
+        349459,
+        349462,
+        349511,
+        349542,
+        349664,
+        349666,
+        349674,
+        349679,
+        349704,
+        349708,
+        349711,
+        349714,
+        349716,
+        349719,
+        349720,
+        349721,
+        349722,
+        349859,
+        349912,
+        349925,
+        349935,
+        349957,
+        349964,
+        349967,
+        350020,
+        350026,
+        350034,
+        350061,
+        350068,
+        350083,
+        350086,
+        350089,
+        350091,
+        350092,
+        350093,
+        350094,
+        350097,
+        350100,
+        350168,
+        350171,
+        350174,
+        350175,
+        350177,
+        350179,
+        350180,
+        350181,
+        350189,
+        350193,
+        350194,
+        350195,
+        350197,
+        350198,
+        350199,
+        350201,
+        350202,
+        350205,
+        350213,
+        350218,
+        350219,
+        350220,
+        350222,
+        350225,
+        350228,
+        350229,
+        350230,
+        350288,
+        350292,
+        350304,
+        350321,
+        350348,
+        350450,
+        350463,
+        350497,
+        350559,
+        350695,
+        350703,
+        350706,
+        350711,
+        350717,
+        350727,
+        350778,
+        350784,
+        350785,
+        350788,
+        350794,
+        350881,
+        350942,
+        351031,
+        351065,
+        351069,
+        351072,
+        351075,
+        351153,
+        351265,
+        351286,
+        351317,
+        351322,
+        351336,
+        351400,
+        351412,
+        351432,
+        351497,
+        351501,
+        351503,
+        351504,
+        351505,
+        351511,
+        351514,
+        351517,
+        351528,
+        351531,
+        351537,
+        351539,
+        351638,
+        351651,
+        351657,
+        351661,
+        351735,
+        351737,
+        351744,
+        351828,
+        351830,
+        351833,
+        351834,
+        351842,
+        351904,
+        351910,
+        351913,
+        351914,
+        351915,
+        352137,
+        352157,
+        352172,
+        352211,
+        352227,
+        352644,
+        352858,
+        352860,
+        352877,
+        353019,
+        353040,
+        353145,
+        353151,
+        353163,
+        353173,
+        353177,
+        353180,
+        353183,
+        353186,
+        353195,
+        353198,
+        353202,
+        353218,
+        353230,
+        353233,
+        353235,
+        353237,
+        353240,
+        353414,
+        353679,
+        353748,
+        354059,
+        354116,
+        354133,
+        354305,
+        354308,
+        354309,
+        354310,
+        354312,
+        354314,
+        354316,
+        354323,
+        354327,
+        354361,
+        354523,
+        354561,
+        354594,
+        354690,
+        354751,
+        354798,
+        354988,
+        355005,
+        355296,
+        355339,
+        355360,
+        355470,
+        355472,
+        355478,
+        355479,
+        355482,
+        355505,
+        355508,
+        355520,
+        355521,
+        355526,
+        355527,
+        355528,
+        355529,
+        355532,
+        355533,
+        355535,
+        355558,
+        355563,
+        355578,
+        355596,
+        355606,
+        355608,
+        355615,
+        355618,
+        355624,
+        355630,
+        355642,
+        355649,
+        355665,
+        355670,
+        355672,
+        355673,
+        355756,
+        355758,
+        355760,
+        355852,
+        355863,
+        355871,
+        356124,
+        356130,
+        356153,
+        356180,
+        356196,
+        356217,
+        356222,
+        356237,
+        356274,
+        356283,
+        356286,
+        356356,
+        356574,
+        356594,
+        356813,
+        356814,
+        356818,
+        356821,
+        356827,
+        356832,
+        356940,
+        357005,
+        357009,
+        357011,
+        357014,
+        357015,
+        357018,
+        357023,
+        357094,
+        357096,
+        357098,
+        357099,
+        357106,
+        357130,
+        357187,
+        357212,
+        357216,
+        357237,
+        357292,
+        357355,
+        357358,
+        357376,
+        357453,
+        357748,
+        385350,
+        388049,
+        394786,
+        394795,
+        395070,
+        395091,
+        395111,
+        395112,
+        395125,
+        395127,
+        395143,
+        395702,
+        395836,
+        395884,
+        396043,
+        396326,
+        396376,
+        396387,
+        396392,
+        396397,
+        396523,
+        396570,
+        396572,
+        396577,
+        396581,
+        396603,
+        396621,
+        396633,
+        396634,
+        396643,
+        396656,
+        396883,
+        397019,
+        397020,
+        397031,
+        397035,
+        397036,
+        397039,
+        397044,
+        397079,
+        397085,
+        397091,
+        397092,
+        397093,
+        397094,
+        397100,
+        397104,
+        397105,
+        400224,
+        400683,
+        400895,
+        400898,
+        400917,
+        401097,
+        401107,
+        401138,
+        401149,
+        401170,
+        401174,
+        401179,
+        401188,
+        401194,
+        401204,
+        401211,
+        401225,
+        401268,
+        401498,
+        401906,
+        401940,
+        401944,
+        401959,
+        402013,
+        402433,
+        402437,
+        402441,
+        402442,
+        402504,
+        402719,
+        402829,
+        402832,
+        402835,
+        402874,
+        402885,
+        402889,
+        402891,
+        403047,
+        403048,
+        403059,
+        403062,
+        403176,
+        403241,
+        403243,
+        403821,
+        403832,
+        403973,
+        404275,
+        404329,
+        404351,
+        404462,
+        404602,
+        404756,
+        405104,
+        405607,
+        405781,
+        405922,
+        406038,
+        406056,
+        406060,
+        406065,
+        406223,
+        406293,
+        407548,
+        407551,
+        407603,
+        407606,
+        407631,
+        407662,
+        407766,
+        407826,
+        407830,
+        407953,
+        407970,
+        408125,
+        410174,
+        410371,
+        410482,
+        410502,
+        410537,
+        410548,
+        410585,
+        410605,
+        410609,
+        410850,
+        413916,
+        413918,
+        413921,
+        413926,
+        413943,
+        414013,
+        417806,
+        418167,
+        418990
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7896c6d9e8848f65",
+      "n": 2,
+      "sids": [
+        327398,
+        345120
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|82cb290b0f622438",
+      "n": 59,
+      "sids": [
+        350178,
+        351740,
+        351809,
+        351815,
+        351817,
+        352160,
+        352438,
+        352459,
+        352463,
+        352526,
+        352537,
+        352547,
+        352592,
+        352650,
+        352692,
+        352694,
+        352696,
+        353005,
+        353249,
+        353267,
+        353287,
+        354035,
+        354114,
+        354181,
+        354513,
+        354780,
+        354796,
+        355004,
+        355305,
+        355309,
+        355320,
+        355342,
+        355496,
+        355500,
+        355631,
+        355876,
+        356208,
+        356572,
+        356809,
+        356877,
+        357346,
+        396244,
+        396273,
+        396650,
+        397022,
+        397024,
+        397065,
+        397102,
+        401155,
+        401161,
+        401184,
+        401494,
+        401980,
+        402672,
+        404271,
+        404464,
+        410600,
+        412963,
+        413893
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='mixed', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|cf818baf181b3f26",
+      "n": 2,
+      "sids": [
+        221052,
+        236658
+      ],
+      "entity": "F",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3e8ba9686467fbe2",
+      "n": 48,
+      "sids": [
+        504283,
+        504290,
+        511401,
+        511402,
+        512859,
+        513227,
+        513636,
+        513637,
+        513915,
+        514407,
+        514695,
+        515581,
+        516216,
+        516217,
+        516224,
+        516230,
+        516461,
+        516808,
+        516810,
+        516815,
+        516892,
+        517039,
+        517141,
+        517245,
+        517276,
+        517338,
+        517371,
+        517817,
+        518098,
+        518176,
+        518201,
+        518223,
+        518271,
+        518308,
+        518341,
+        518346,
+        518377,
+        518539,
+        519688,
+        520433,
+        521384,
+        522079,
+        522136,
+        522137,
+        523537,
+        526357,
+        526407,
+        528160
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0b4e1af470e1346a",
+      "n": 4,
+      "sids": [
+        346300,
+        346769,
+        348874,
+        350223
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|9a72c731ccef2444",
+      "n": 2,
+      "sids": [
+        245998,
+        251952
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|cb4ace26f710ea61",
+      "n": 3,
+      "sids": [
+        411069,
+        412799,
+        417201
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|988ce4a718c707b7",
+      "n": 4,
+      "sids": [
+        470892,
+        471510,
+        471698,
+        483598
+      ],
+      "entity": "Satgas Penertiban Kawasan Hutan (PKH)",
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|f69fd292df1f6522",
+      "n": 3,
+      "sids": [
+        257071,
+        259732,
+        260376
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|680051a5d3277029",
+      "n": 2,
+      "sids": [
+        515373,
+        515383
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1c37ee1ac18fac32",
+      "n": 3,
+      "sids": [
+        463265,
+        469765,
+        469844
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d2ee38e14b3e309a",
+      "n": 4,
+      "sids": [
+        300465,
+        301415,
+        302467,
+        306524
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|a7811ba3a0ddc85b",
+      "n": 7,
+      "sids": [
+        450002,
+        452311,
+        452414,
+        453160,
+        454352,
+        458153,
+        458185
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|56722ea9ed43f4fd",
+      "n": 2,
+      "sids": [
+        245516,
+        254329
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|194632c87daf3a4f",
+      "n": 4,
+      "sids": [
+        257604,
+        257894,
+        257984,
+        260587
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|a52bb2f99029cdc7",
+      "n": 2,
+      "sids": [
+        266427,
+        269494
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d8be9aec7cc98cf5",
+      "n": 6,
+      "sids": [
+        297973,
+        301159,
+        301820,
+        304035,
+        307150,
+        309597
+      ],
+      "entity": "Roy Hardi Siahaan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|700d322e3230afda",
+      "n": 3,
+      "sids": [
+        308693,
+        310643,
+        313239
+      ],
+      "entity": "F",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|5e80cafb93b26e1c",
+      "n": 3,
+      "sids": [
+        340778,
+        340893,
+        345127
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|840b40a9da42c4c9",
+      "n": 3,
+      "sids": [
+        444899,
+        445013,
+        446579
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|fd1354e64912231b",
+      "n": 6,
+      "sids": [
+        331100,
+        331140,
+        334631,
+        337728,
+        342508,
+        399700
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|80671448b4d9e357",
+      "n": 3,
+      "sids": [
+        350200,
+        406312,
+        406314
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c47763ca3dd65f2b",
+      "n": 2,
+      "sids": [
+        422363,
+        423214
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|b91dbb8b1cc64d81",
+      "n": 3,
+      "sids": [
+        271951,
+        271952,
+        276552
+      ],
+      "entity": "Pratikno",
+      "verdict": "mixed",
+      "reason": "strict: deepseek-v4-flash='pure', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|64cf7a522d5fe78d",
+      "n": 3,
+      "sids": [
+        314378,
+        319130,
+        319256
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|484ab69be9c61a6b",
+      "n": 4,
+      "sids": [
+        355994,
+        355995,
+        356394,
+        400301
+      ],
+      "entity": "Sitti Husniah Talenrang",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|d04d3427e7e164cf",
+      "n": 2,
+      "sids": [
+        408457,
+        410881
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c7bba044d2ad09fe",
+      "n": 5,
+      "sids": [
+        242380,
+        243445,
+        243834,
+        244360,
+        244389
+      ],
+      "entity": "Sitti Husniah Talenrang",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|0e648b9346c4021b",
+      "n": 4,
+      "sids": [
+        420996,
+        422179,
+        422437,
+        423772
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|8e281341483e1a9d",
+      "n": 6,
+      "sids": [
+        470061,
+        470195,
+        470574,
+        470675,
+        471888,
+        474825
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1a62d2795438a872",
+      "n": 11,
+      "sids": [
+        334541,
+        334985,
+        337772,
+        339133,
+        339688,
+        341541,
+        342263,
+        342269,
+        342279,
+        344204,
+        345937
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|3b1efa59ec2cc55f",
+      "n": 53,
+      "sids": [
+        414470,
+        414501,
+        416645,
+        417788,
+        418115,
+        419061,
+        421253,
+        422222,
+        423222,
+        423862,
+        424307,
+        424313,
+        424405,
+        424563,
+        424608,
+        424610,
+        424788,
+        424789,
+        425119,
+        425515,
+        425516,
+        425523,
+        425904,
+        426720,
+        426757,
+        426821,
+        426918,
+        426919,
+        426936,
+        427310,
+        427329,
+        427559,
+        427904,
+        428007,
+        428227,
+        430347,
+        436067,
+        436394,
+        437311,
+        437792,
+        438035,
+        438233,
+        438362,
+        438942,
+        439015,
+        439050,
+        439352,
+        441339,
+        442170,
+        442256,
+        444300,
+        444549,
+        446373
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|1a2571c7f73e0a0d",
+      "n": 7,
+      "sids": [
+        346669,
+        349616,
+        388029,
+        395916,
+        396703,
+        400901,
+        402890
+      ],
+      "entity": "PKB",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|199f81f1cea8144e",
+      "n": 6,
+      "sids": [
+        470436,
+        470448,
+        471346,
+        471349,
+        473412,
+        473954
+      ],
+      "entity": "PKB",
+      "verdict": "mixed",
+      "reason": "deepseek-v4-flash='mixed', glm-5.3-flash='mixed'",
+      "judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      }
+    },
+    {
+      "key": "sys260|2091e5cb3cf844cc",
+      "n": 2,
+      "sids": [
+        321988,
+        323080
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2bee79f9f2fe5889",
+      "n": 17,
+      "sids": [
+        291229,
+        295510,
+        297683,
+        299371,
+        300692,
+        301040,
+        301597,
+        302401,
+        302441,
+        303065,
+        305285,
+        305743,
+        306462,
+        306466,
+        307770,
+        307884,
+        311942
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|fc8b80bf3d211939",
+      "n": 2,
+      "sids": [
+        436192,
+        436338
+      ],
+      "entity": "PKB",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|c34d2d692bd35839",
+      "n": 2,
+      "sids": [
+        226848,
+        228469
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|ddefa4b68d60d3bf",
+      "n": 4,
+      "sids": [
+        513836,
+        516749,
+        524560,
+        527516
+      ],
+      "entity": "Kementerian Luar Negeri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|45ca454b4307c5f2",
+      "n": 3,
+      "sids": [
+        300735,
+        301709,
+        306417
+      ],
+      "entity": "Muhammad Sarmuji",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|df49eb529caa6ee9",
+      "n": 2,
+      "sids": [
+        509478,
+        513173
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|2d680ddf0d8aa871",
+      "n": 2,
+      "sids": [
+        247536,
+        252726
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|be29df56f94ec841",
+      "n": 2,
+      "sids": [
+        260581,
+        260601
+      ],
+      "entity": "DPR RI",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|f36eac818deeffaf",
+      "n": 2,
+      "sids": [
+        504631,
+        505852
+      ],
+      "entity": "Bareskrim Polri",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|eefc6e6ad61eccbe",
+      "n": 2,
+      "sids": [
+        280473,
+        285051
+      ],
+      "entity": "BPJS Kesehatan",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|7f1debf6255339b1",
+      "n": 2,
+      "sids": [
+        481275,
+        484626
+      ],
+      "entity": "Maruarar Sirait",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    },
+    {
+      "key": "sys260|dff60006e76883fc",
+      "n": 3,
+      "sids": [
+        340999,
+        350231,
+        350232
+      ],
+      "entity": "Listyo Sigit Prabowo",
+      "verdict": "pure",
+      "reason": "deepseek-v4-flash='pure', glm-5.3-flash='pure'",
+      "judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      }
+    }
+  ]
+}
