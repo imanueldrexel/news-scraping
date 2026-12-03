@@ -1,6 +1,6 @@
 # SRC-78 (#579) -- IDNTIMES: deny the soft `science` leaf at branch and category level
-Status: in-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: 5d27493
 Contract frozen: 2026-12-03
 
@@ -21,6 +21,14 @@ Contract frozen: 2026-12-03
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | -- | AC3's T-Rex ruling is recorded on #579 as the owner's in-session reply, quoted by dev; not an AC change, so taken as given | n/a |
+
+## QA log
+- 2026-12-04 r1 (HEAD 2354aaa, fix 4f92234): Verify 50 passed; `tests/unit` 5043 passed, 6 skipped; no DB code/migration, integration not required. Tampering: `git diff 5d27493..HEAD -- tests/unit/test_src78_acceptance.py` empty.
+- AC1: IDNTIMES `_get_branches` gives {business, news}; gate science/IDNTIMES=deny, science/KOMPAS=None (same as red), tech/automotive IDNTIMES=None (out of scope untouched). Mutant (drop `science` from SOURCE_SOFT_LEAVES, scratch worktree) -> AC1+AC2 red.
+- AC2: the fixtures diff 5d27493..4f92234 is 5 lines per file, exactly 104201/104209 -> soft_save and 104203/104234/104240 -> soft_category. Mutant (red-commit fixtures) -> AC2 and test_stratum_is_consistent red. Probe weights (.npz) untouched; only the sidecar sha/strata n changed.
+- AC3: re-ran live; 3 more science titles, all soft (Serati Laut Hitam facts; why pangolins are poached; 7 ant-eating animals); 10 on the issue, all soft (T-Rex ruled soft by the owner).
+- Verdict: PASS.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-03 r0 landed: the 19:00 crawl was finished (last row 13:45 UTC), so 7f4d363 was cherry-picked onto `dev` as 4f92234 (`dev` had moved, so ff-only was impossible; the only conflict was EXPERIMENTS.md, kept both). Verify 50 passed; `tests/unit` 5043 passed, 6 skipped.
