@@ -415,6 +415,7 @@ def build(client, day: date, *, encoder: Dict, embed: Callable, vec_dir: str,
     with client.get_session() as session:
         claimed_units = _persist(session, units, members_of)
         if labeller is not None:
+            labeller.spent += j_spent  # the labeller's spend was read before this run's judge spent (SYS-275)
             l_calls, l_spent = labeller.calls, labeller.spent
             labelled = _label_events(session, claimed_units, by_id, labeller)
             label_calls, label_spend = labeller.calls - l_calls, round(labeller.spent - l_spent, 6)
