@@ -56,3 +56,12 @@ Order of work: SRC-73, SRC-74 first, then SRC-75, then SRC-76. Each AC4 records 
 
 ## Priority
 P2, not scheduled: dev is on SYS-271/SYS-267; SRC-69/70 and the three Cloudflare tickets come first.
+
+## 2026-12-03: SRC-74 and SRC-78 released (owner)
+- **State:** SRC-73 #571 was built (a8624d7), and QA held it on AC4 only: AC1-AC3 verified, and AC4 waits on the 12-03 19:00 crawl (2013edf). It filed SRC-78 #579, IDNTIMES `science` soft (6 of 6 live titles, 5 of 5 gold rows).
+- **Released** (`status: ready-for-dev`, ledgers `tickets/SRC-74.md`, `tickets/SRC-78.md`):
+  1. **SRC-74 #572 SUARA:** next in the wave. It has the same `<section>/sitemap-news.xml` shape as SRC-73, so it is the cheapest widening.
+  2. **SRC-78 #579:** after SRC-74. Land it after the 12-03 19:00 crawl, so SRC-73's AC4 counts the leaf set SRC-73 built. Run AC3 (the sample) first: a hard title closes it as won't-fix.
+- **Rule:** widen one source per scheduled run, and read its AC4 listed-URLs/day before starting the next (SYS-41 sizing, extraction cost).
+- **Not released:** SRC-75 INEWS (id-dedup), SRC-76 ANTARANEWS (empty index), SRC-77 LIPUTAN6.
+- **Success:** each AC4 run is `completed` with listed URLs/day on the issue. For SRC-78: 0 IDNTIMES `science` rows are fetched after it lands.

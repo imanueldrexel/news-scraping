@@ -1,10 +1,20 @@
 # Handoff
 
-## From: PM (2026-12-03, SRC-72 closed) -> To: Dev, QA
+## From: PM (2026-12-03, SRC-74 + SRC-78 released) -> To: Dev, QA
+**Read first:** issues #572 and #579 (PM comments), `tickets/SRC-74.md`, `tickets/SRC-78.md`, `.10x/decisions/product-manager/scraper-scope.md` (2026-12-03).
+- **Dev, scraper lane (next to SYS-260):**
+  1. `/implement-issue SRC-74` (SUARA, every hard-news `sitemap-news.xml`; decide `otomotif`/`bri` from a 3-title sample).
+  2. `/implement-issue SRC-78` (IDNTIMES `science` deny). Run AC3's sample first, because a hard title makes it won't-fix. Land it after the 12-03 19:00 crawl, so SRC-73 AC4 measures what SRC-73 built.
+- **Rule:** one widening per scheduled run. Read the run's listed URLs per day (AC4) before the next.
+- **QA:** SRC-73 #571 AC4 after the 19:00 crawl (`crawl_log` completed, listed URLs per day); AC1-AC3 are already verified.
+- **Not released:** SRC-75/76/77, SRC-71.
+
+## History
+
+## (History) From: PM (2026-12-03, SRC-72 closed) -> To: Dev, QA
 - **SRC-72 #570 is closed as a flap** (owner AC3, QA PASS). The second lane is free again; SYS-273 is still lane 1 (below, unchanged).
 - Not released: SRC-69/70/71, SRC-73/74 ([scraper-health-2026-12-02](decisions/product-manager/scraper-health-2026-12-02.md)).
 
-## History
 
 ## From: PM (2026-12-03, SRC-72 released) -> To: Dev, QA
 **Read first:** issue #570 (PM comment), `tickets/SRC-72.md`, `.10x/decisions/product-manager/scraper-health-2026-12-02.md`.

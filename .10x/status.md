@@ -1,3 +1,9 @@
+## 2026-12-03 (late): PM, SRC-74 and SRC-78 released
+- [x] QA: SRC-73 #571 HELD on AC4 (19:00 crawl); AC1-AC3 verified (2013edf).
+- [x] Owner: SRC-74 #572 and SRC-78 #579 released (`ready-for-dev`, ledgers created).
+- [ ] SDE: `/implement-issue SRC-74`, then `/implement-issue SRC-78` (land after the 12-03 19:00 crawl; AC3 sample first).
+- [ ] QA: SRC-73 AC4 after the 19:00 crawl.
+
 ## 2026-12-03 (late): SRC-72 closed as a flap
 - [x] SDE: SRC-72 AC1 probe + EXPERIMENTS entry (6e04c76); QA HELD on AC3 (8d25447).
 - [x] Owner: AC3 "close as a flap"; QA round 1 PASS, #570 closed. QA queue 3 (SYS-259, SYS-235, SYS-135).
