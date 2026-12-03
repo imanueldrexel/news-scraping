@@ -1,5 +1,5 @@
 # SRC-73 (#571) -- IDNTIMES: list every hard-news leaf (business, news, science, health, regional), not only business
-Status: in-qa
+Status: held (AC4)
 Round: 0 / 3
 Red commit: ed2008d
 Contract frozen: 2026-12-03
@@ -23,6 +23,10 @@ Contract frozen: 2026-12-03
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 (held) | NIT | Out of scope ("the filter") | `importance_filter.py` gains `SOURCE_SOFT_LEAVES["IDNTIMES"]`: the CLAUDE.md-mandated SRC-50 home of `SOFT_BRANCH_DENY`, not the probe; no live key is gated `deny` (`scripts/experiments/qa_2026_12_03/src73_gate_per_key.py`: 17 None, business allow) | noted |
+
+## QA log
+- 2026-12-03 QA pass on a8624d7 (HELD, round not consumed, rule 12): Verify 2 passed; tests/unit 5037 passed, 6 skipped (no DB code/migration, no integration run); tamper `git diff ed2008d..HEAD -- tests/unit/test_src73_acceptance.py` empty; AC3 probe exit 0 `IDNTIMES OK n=18 soft=0 arch=0 crawl=18`, 0 keyed by URL, leaf table on #571. Mutants (scratch tree, acceptance tests): business-only, no regional match, no soft skip, URL-keyed fallback, regional key without region -- 5/5 red, control green. AC1-AC3 verified; the next pass re-checks only AC4 (first scheduled crawl after 12:17, i.e. 2026-12-03 19:00) plus the suites.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-03 dev r0: red ed2008d; www hard leaves + 12 regional sub-indexes (EXTRA_INDEX_URLS, keys <region>/<section>), soft skipped by section name; SOURCE_SOFT_LEAVES[IDNTIMES]=men/life/timmysirobot/lokal-berdaya. automotive kept (gold mixed); science soft -> SRC-78 #579. AC4 waits on the next scheduled crawl.
