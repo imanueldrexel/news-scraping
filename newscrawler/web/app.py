@@ -263,6 +263,34 @@ async def entitas_page(request: Request, entity_id: int):
         "page": view, "ask_href": ask_href, "active_nav": "entitas"})
 
 
+@app.get("/entitas/{entity_id}/linimasa", response_class=HTMLResponse)
+async def entitas_timeline(request: Request, entity_id: int,
+                           before_date: Optional[str] = None, before_id: Optional[int] = None):
+    """SYS-262 (ADR-036): keyset-paginated Linimasa fragment for /entitas/{id}."""
+    cursor_date: Optional[date] = None
+    if before_date:
+        try:
+            cursor_date = date.fromisoformat(before_date)
+        except ValueError:
+            return HTMLResponse("", status_code=400)
+    if cursor_date is None and before_id is not None:
+        return HTMLResponse("", status_code=400)
+
+    def _load():
+        store = _get_entity_store()
+        entity = store.entity(entity_id)
+        if entity is None or entity.entity_type not in entity_pages.PAGE_TYPES:
+            return False, None
+        return True, entity_pages.timeline_page(store, entity_id, before_date=cursor_date, before_id=before_id)
+
+    exists, timeline = await run_in_threadpool(_load)
+    if not exists:
+        return HTMLResponse("", status_code=404)
+    if timeline is None:
+        return HTMLResponse("", status_code=200)
+    return templates.TemplateResponse(request, "_entitas_timeline.html", {"timeline": timeline})
+
+
 @app.post("/api/query/form", response_class=HTMLResponse)
 async def api_query_form(
     request: Request,

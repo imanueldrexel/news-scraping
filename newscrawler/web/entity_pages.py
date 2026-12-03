@@ -6,14 +6,17 @@ two paragraphs (the L1 chunk), the rail, and for a listed company its KSEI holde
 import math
 import re
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Dict, List, NamedTuple, Optional, Sequence
+from urllib.parse import urlencode
 
 from sqlalchemy import text
+from sqlalchemy.exc import ProgrammingError
 
 from newscrawler.core import comentions
 from newscrawler.core import web_copy as copy
 from newscrawler.core.comentions import WINDOW_DAYS
-from newscrawler.core.constants import ENTITY_RAIL
+from newscrawler.core.constants import ENTITY_RAIL, TIMELINE_ENABLED
 from newscrawler.core.entity_central import is_central
 from newscrawler.core.entity_central import names_pattern as _names_pattern  # SYS-259: the rule lives in core
 from newscrawler.core.entity_normalizer import EntityNormalizer
@@ -38,6 +41,8 @@ HEADLINES = 20
 HEADLINE_SCAN = 300     # the latest articles of the entity searched for its name in the title or L1 chunk
 RAIL_SIZE = 10
 RAIL_LINKS = 20         # shared articles listed under one rail entry, newest first; the count shows them all
+TIMELINE_PAGE_SIZE = 20
+TIMELINE_OFF_FLAG = Path(__file__).resolve().parents[2] / "timeline_off.flag"
 
 if ENTITY_RAIL not in RAIL_MODES:
     raise ValueError(f"ENTITY_RAIL={ENTITY_RAIL!r}; expected one of {RAIL_MODES}")
@@ -82,6 +87,26 @@ class HolderRow(NamedTuple):
     as_of: date
 
 
+class AngleRow(NamedTuple):
+    atom_key: str
+    sitemap_id: int
+    headline: str
+    link: str
+    source: str
+    posted_at: date
+
+
+class MomentRow(NamedTuple):
+    event_id: int
+    event_date: date
+    first_date: date
+    last_date: date
+    label: Optional[str]
+    n_articles: int
+    n_outlets: int
+    angles: tuple
+
+
 class Page(NamedTuple):
     entity: EntityRow
     weeks: List[dict]       # {"start", "count", "height"}, oldest first
@@ -90,6 +115,7 @@ class Page(NamedTuple):
     pairs: List[dict]       # comention: {"entity_id", "name", "linked", "n", "articles"}
     stories: List[dict]     # same_story: {"judul", "articles"}
     listed: Optional[dict]  # {"ticker", "sector", "holders", "as_of", "group"} for a listed company
+    timeline: Optional[dict] = None
 
 
 def search(store, q: str) -> List[EntityRow]:
@@ -172,7 +198,65 @@ def page(store, entity_id: int, today: date) -> Optional[Page]:
     else:
         rail_mode, pairs, stories = _rail(store, entity, since)
     return Page(entity, _weeks(store, entity_id, today), _headlines(store, entity_id), rail_mode, pairs, stories,
-                _listed(store, entity) if entity.entity_type == "ORGANIZATION" else None)
+                _listed(store, entity) if entity.entity_type == "ORGANIZATION" else None,
+                timeline_page(store, entity_id))
+
+
+def timeline_enabled() -> bool:
+    """True only when TIMELINE_ENABLED is on and the monitor's off flag is absent (SYS-262)."""
+    return bool(TIMELINE_ENABLED) and not Path(TIMELINE_OFF_FLAG).exists()
+
+
+def _is_undefined_table(exc: Exception) -> bool:
+    orig = getattr(exc, "orig", None)
+    return getattr(orig, "pgcode", None) == "42P01" or type(orig).__name__ == "UndefinedTable"
+
+
+def _timeline_moment(m: MomentRow) -> dict:
+    angles = [{
+        "atom_key": a.atom_key,
+        "sitemap_id": a.sitemap_id,
+        "headline": a.headline,
+        "link": safe_link(a.link),
+        "outlet": outlet(a.source),
+        "date": copy.tanggal_kartu(a.posted_at),
+    } for a in m.angles]
+    label = (m.label or "").strip() or (angles[0]["headline"] if angles else "")
+    return {
+        "event_id": m.event_id,
+        "date_range": copy.rentang_tanggal(m.first_date, m.last_date, m.event_date),
+        "label": label,
+        "counts": copy.ENTITY_TIMELINE_COUNTS.format(
+            articles=copy.angka(m.n_articles), portals=copy.angka(m.n_outlets)
+        ),
+        "angles": angles,
+    }
+
+
+def timeline_page(store, entity_id: int, before_date: Optional[date] = None,
+                  before_id: Optional[int] = None, limit: Optional[int] = None) -> Optional[dict]:
+    """One keyset page of an entity's Linimasa, or None when disabled, flagged off, unbuilt or empty."""
+    if not timeline_enabled() or not hasattr(store, "timeline"):
+        return None
+    page_size = TIMELINE_PAGE_SIZE if limit is None else limit
+    try:
+        rows = store.timeline(entity_id, before_date=before_date, before_id=before_id, limit=page_size + 1)
+    except ProgrammingError as exc:
+        if _is_undefined_table(exc):
+            return None
+        raise
+    if not rows:
+        return None
+    has_more = len(rows) > page_size
+    shown_rows = rows[:page_size]
+    next_url = None
+    if has_more:
+        last = shown_rows[-1]
+        next_url = f"/entitas/{entity_id}/linimasa?" + urlencode({
+            "before_date": last.event_date.isoformat(),
+            "before_id": last.event_id,
+        })
+    return {"moments": [_timeline_moment(m) for m in shown_rows], "next_url": next_url}
 
 
 def _article(a: ArticleRow) -> dict:
@@ -439,3 +523,65 @@ class EntityStore:
             f"SELECT {_ARTICLE_COLUMNS}, to_date(s.posted_at::text, 'YYYYMMDD') AS posted_at FROM sitemaps s "
             "JOIN articles a ON a.sitemap_id = s.sitemap_id WHERE s.sitemap_id = ANY(:ids)", ids=list(ids))
         return {r.sitemap_id: _row(r, r.posted_at) for r in rows}
+
+    def timeline(self, entity_id: int, before_date: Optional[date] = None,
+                 before_id: Optional[int] = None, limit: int = TIMELINE_PAGE_SIZE) -> List[MomentRow]:
+        """SYS-262 (ADR-036): one SELECT on entity_events joined to events and one representative per angle."""
+        sql = (
+            "WITH page AS ("
+            "  SELECT e.event_id, e.first_date, e.last_date, e.event_date, e.label, e.n_articles, e.n_outlets"
+            "  FROM entity_events ee JOIN events e ON e.event_id = ee.event_id"
+            "  WHERE ee.entity_id = :id AND ee.shown AND e.status <> 'retired' AND e.event_date IS NOT NULL"
+            "    AND (CAST(:before_date AS date) IS NULL"
+            "         OR (CAST(:before_id AS bigint) IS NOT NULL"
+            "             AND (e.event_date, e.event_id) < (CAST(:before_date AS date), CAST(:before_id AS bigint)))"
+            "         OR (CAST(:before_id AS bigint) IS NULL AND e.event_date < CAST(:before_date AS date)))"
+            "  ORDER BY e.event_date DESC, e.event_id DESC LIMIT :limit"
+            ") "
+            "SELECT p.event_id, p.first_date, p.last_date, p.event_date, p.label, p.n_articles, p.n_outlets, "
+            "a.atom_key, a.sitemap_id, a.headline, a.link, a.sources, a.posted_at "
+            "FROM page p LEFT JOIN LATERAL ("
+            "  SELECT DISTINCT ON (em.atom_key)"
+            "         em.atom_key, s.sitemap_id, s.headline, s.link, s.sources,"
+            "         COALESCE((s.published_at AT TIME ZONE 'Asia/Jakarta')::date,"
+            "                  to_date(CAST(s.posted_at AS text), 'YYYYMMDD')) AS posted_at,"
+            "         COALESCE(s.published_at,"
+            "                  to_timestamp(CAST(s.posted_at AS text) || ' +07', 'YYYYMMDD TZH')) AS pub_ts"
+            "  FROM event_members em JOIN sitemaps s ON s.sitemap_id = em.sitemap_id"
+            "  WHERE em.event_id = p.event_id"
+            "  ORDER BY em.atom_key, (em.sitemap_id <> em.canonical_sitemap_id), pub_ts ASC, s.sitemap_id ASC"
+            ") a ON TRUE "
+            "ORDER BY p.event_date DESC, p.event_id DESC, a.pub_ts ASC, a.sitemap_id ASC"
+        )
+        try:
+            rows = self._all(sql, id=entity_id, before_date=before_date, before_id=before_id, limit=limit)
+        except ProgrammingError as exc:
+            if _is_undefined_table(exc):
+                return []
+            raise
+        moments: Dict[int, tuple] = {}
+        angles_by_event: Dict[int, List[AngleRow]] = {}
+        for r in rows:
+            if r.event_id not in moments:
+                moments[r.event_id] = (
+                    r.event_date,
+                    r.first_date,
+                    r.last_date,
+                    unescape_headline(r.label) if r.label else None,
+                    r.n_articles,
+                    r.n_outlets,
+                )
+                angles_by_event[r.event_id] = []
+            if r.sitemap_id is not None:
+                angles_by_event[r.event_id].append(AngleRow(
+                    r.atom_key,
+                    r.sitemap_id,
+                    unescape_headline(r.headline or ""),
+                    r.link or "",
+                    r.sources or "",
+                    r.posted_at,
+                ))
+        return [
+            MomentRow(eid, *meta, tuple(angles_by_event[eid]))
+            for eid, meta in moments.items()
+        ]

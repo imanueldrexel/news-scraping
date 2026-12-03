@@ -119,6 +119,11 @@ ENTITY_NOT_FOUND = "Halaman ini tidak ditemukan."
 ENTITY_BACK = "Cari tokoh atau lembaga lain"
 ENTITY_ASK_ABOUT = "Tanyakan tentang {name}"
 ENTITY_ASK_QUESTION = "Apa perkembangan terbaru tentang {name}?"
+# ── Entity timeline (SYS-262, ADR-036) ──────────────────────────────────────
+ENTITY_TIMELINE = "Linimasa"
+ENTITY_TIMELINE_COUNTS = "{articles} artikel · {portals} portal"
+ENTITY_TIMELINE_ANGLES = "Lihat {n} sudut pandang"
+ENTITY_TIMELINE_MORE = "Muat lebih banyak"
 # IDX-IC sector letters as listed_companies stores them (newscrawler/core/reference/idx_listed_sectors.csv).
 SECTOR_NAMES = {
     "A": "Energi", "B": "Barang Baku", "C": "Perindustrian", "D": "Barang Konsumen Primer",
@@ -147,6 +152,21 @@ def angka(n: int) -> str:
 def tanggal_singkat(d: date) -> str:
     """'5 Okt 2026': inside a sentence or a filter chip, where the weekday is noise."""
     return f"{d.day} {nc.MONTHS_SHORT[d.month - 1]} {d.year}"
+
+
+def rentang_tanggal(first: Optional[date], last: Optional[date], fallback: Optional[date] = None) -> str:
+    """Compact Indonesian date range for a timeline moment ('1 Des 2026', '1–3 Des 2026', etc.)."""
+    start = first or fallback
+    end = last or fallback
+    if start is None:
+        return ""
+    if end is None or start == end:
+        return tanggal_singkat(start)
+    if start.year == end.year and start.month == end.month:
+        return f"{start.day}–{end.day} {nc.MONTHS_SHORT[end.month - 1]} {end.year}"
+    if start.year == end.year:
+        return f"{start.day} {nc.MONTHS_SHORT[start.month - 1]} – {end.day} {nc.MONTHS_SHORT[end.month - 1]} {end.year}"
+    return f"{tanggal_singkat(start)} – {tanggal_singkat(end)}"
 
 
 def tanggal_kartu(d: Optional[date]) -> str:

@@ -280,6 +280,8 @@ RAG_WARM_AT_STARTUP = os.getenv("RAG_WARM_AT_STARTUP", "1").strip() not in ("0",
 # SYS-133 (ADR-034): the /entitas rail. "comention" reads entity_comentions (SYS-228); "same_story" lists the
 # articles of the newsletter stories the entity was in, the fallback if the co-mention rail is withdrawn.
 ENTITY_RAIL = os.getenv("ENTITY_RAIL", "comention").strip()
+# SYS-262 (ADR-036): /entitas Linimasa block; off by default until flipped by the owner after SYS-263.
+TIMELINE_ENABLED = os.getenv("TIMELINE_ENABLED", "0").strip().lower() in ("1", "true", "yes")
 
 # SYS-120 (ADR-009): the owner's price lake (Springboard's `data/clean`), only ever read.
 PRICE_LAKE_DIR = os.getenv("PRICE_LAKE_DIR", "")

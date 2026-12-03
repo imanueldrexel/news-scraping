@@ -44,6 +44,16 @@
     </ol>
   </section>
 
+  {% if page.timeline %}
+  <section class="entity-section surface-card" aria-labelledby="timeline-heading">
+    <h2 id="timeline-heading">{{ copy.ENTITY_TIMELINE }}</h2>
+    <ol class="timeline-list">
+      {% set timeline = page.timeline %}
+      {% include "_entitas_timeline.html" %}
+    </ol>
+  </section>
+  {% endif %}
+
   <div class="entity-grid">
     <section class="entity-section surface-card" aria-labelledby="headlines-heading">
       <h2 id="headlines-heading">{{ copy.ENTITY_HEADLINES }}</h2>
