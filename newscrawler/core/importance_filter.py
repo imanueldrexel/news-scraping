@@ -244,10 +244,13 @@ SOURCE_SOFT_LEAVES = {
     # self-help (`men`/`life` are also denied fleet-wide, SYS-34). Their news leaves
     # are empty, so decided by their web sitemaps' 1,049/14 URLs: timmysirobot =
     # hype/entertainment song lyrics, lokal-berdaya = IDN's own ads/partner posts.
-    # Kept: business, news, health, science, tech, the 12 regional `news` desks, and
+    # Kept: business, news, health, tech, the 12 regional `news` desks, and
     # `automotive` -- 3 live titles were car-care listicles, but its gold rows carry
     # Daihatsu sales and a Maserati-Huawei EV deal, so it is mixed and the probe's.
-    "IDNTIMES": frozenset({"men", "life", "timmysirobot", "lokal-berdaya"}),
+    # SRC-78 (#579): science = animal/plant explainers and quizzes on all 13 live
+    # titles ("7 Spesies Penyu", "[QUIZ] Kucing Peliharaanmu") and all 5 gold rows;
+    # the T-Rex trackway find was ruled popular-science packaging (owner 2026-12-03).
+    "IDNTIMES": frozenset({"men", "life", "timmysirobot", "lokal-berdaya", "science"}),
     # SRC-74 (#572): SUARA widened past `bisnis`, every live section sampled
     # 2026-12-03. bri = BRI's sponsored channel ("Promo Spesial BRI, Nikmati Kudapan
     # Gratis", "Dari Toko Sembako Jadi Agen BRILink", "BRI KPR Hadirkan Solusi

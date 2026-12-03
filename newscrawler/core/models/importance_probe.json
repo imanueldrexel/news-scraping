@@ -20,7 +20,7 @@
  ],
  "soft_threshold": 0.39,
  "gold_path": "tests/fixtures/filter_gold.jsonl",
- "gold_sha256": "31b336a8c0152ceb92ece24e703a9b78d393fdc991d97397028f0bf63beaa090",
+ "gold_sha256": "23f1a7f858def192aea782de9091f8d69055bd5af43e2c80c88a6a84350d2689",
  "n_train": 3081,
  "n_test": 763,
  "sklearn_version": "1.6.1",
@@ -89,7 +89,7 @@
    "news": 92
   },
   "mixed_bucket": {
-   "n": 171,
+   "n": 168,
    "recall": 0.8709677419354839,
    "precision": 0.9310344827586207,
    "kept": 87,
@@ -103,14 +103,14 @@
    "news": 18
   },
   "soft_category": {
-   "n": 42,
+   "n": 44,
    "recall": 0.0,
    "precision": null,
    "kept": 0,
    "news": 6
   },
   "soft_save": {
-   "n": 19,
+   "n": 20,
    "recall": 0.0,
    "precision": null,
    "kept": 0,
