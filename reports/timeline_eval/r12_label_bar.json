@@ -1,0 +1,3639 @@
+{
+  "draw": "dev_b",
+  "seed": 20261202,
+  "label_model": "glm-5.3-flash",
+  "sample": 200,
+  "graded": 200,
+  "supported": 194,
+  "wilson_lb": 0.943,
+  "pure_graded": 161,
+  "pure_supported": 158,
+  "pure_wilson_lb": 0.9543,
+  "bar": 0.95,
+  "bar_pure": 0.95,
+  "bar_all": 0.93,
+  "judge_supported_rates": {
+    "deepseek-v4-flash": 0.98,
+    "glm-5.3-flash": 0.99
+  },
+  "precheck_refused": 6,
+  "precheck_reasons": {
+    "unsupported_name:pemprov": 3,
+    "unsupported_name:jabar": 1,
+    "unsupported_name:jaksel": 1,
+    "unsupported_name:saudi-turki-pakistan": 1
+  },
+  "date_sanity": {
+    "valid": 200,
+    "total": 200
+  },
+  "label_usd": 0.017862,
+  "panel_usd": 0.247747,
+  "spend_usd": 0.265609,
+  "session_spend_usd": 0.0,
+  "max_usd": 0.5,
+  "incomplete": [],
+  "passed": true,
+  "labels_graded": [
+    {
+      "key": "sys260|34321a827971db86",
+      "r11_verdict": "mixed",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 4,
+      "label": "Pemprov DKI Jakarta salurkan beasiswa KJMU bertahap mulai 3 November 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-02",
+      "last_date": "2026-11-04",
+      "event_date": "2026-11-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|b43f1afa13c80dbf",
+      "r11_verdict": "pure",
+      "entity": "Kementerian ESDM",
+      "n": 2,
+      "label": "Pemerintah cari alternatif pasokan impor BBM usai konflik Timur Tengah",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-05",
+      "last_date": "2026-10-05",
+      "event_date": "2026-10-05",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5eb862f97860b03b",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 7,
+      "label": "Bahlil ungkap dugaan perusahaan asing menambang di kebun sawit",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-26",
+      "last_date": "2026-10-27",
+      "event_date": "2026-10-26",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|03a787b54c252980",
+      "r11_verdict": "mixed",
+      "entity": "Kabinet Merah Putih",
+      "n": 3,
+      "label": "Pratikno digantikan Sugiono sebagai Menko PMK di Kabinet Merah Putih",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-02",
+      "last_date": "2026-10-05",
+      "event_date": "2026-10-02",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|d4e5917c3004d796",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 3,
+      "label": "Amran Sulaiman jebloskan 102 mafia pangan, eks direktur Kementan dipenjara",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-09",
+      "last_date": "2026-10-10",
+      "event_date": "2026-10-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|fb66b95508a475b5",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 2,
+      "label": "PLN masuki tahap lelang dan siap eksekusi proyek PLTS 100 GW",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-25",
+      "last_date": "2026-11-26",
+      "event_date": "2026-11-26",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|2b24cc5e0e9ff443",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 3,
+      "label": "Mentan Amran Sulaiman sebut negara lain bisa kiamat jika Indonesia setop ekspor sawit",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-02",
+      "last_date": "2026-11-06",
+      "event_date": "2026-11-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|95fe443df8a60dd6",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 2,
+      "label": "Wamenhaj Dahnil ungkap pesan Prabowo ke jajaran Kabinet Merah Putih",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-04",
+      "last_date": "2026-11-04",
+      "event_date": "2026-11-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|474688d854206373",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 2,
+      "label": "Amran sebut telur wajib jadi menu MBG tiga kali sepekan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-09",
+      "last_date": "2026-10-09",
+      "event_date": "2026-10-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a1052afc7347e355",
+      "r11_verdict": "pure",
+      "entity": "Reuters",
+      "n": 3,
+      "label": "Nasabah tarik dana US$3,64 miliar dari Binance setelah diretas",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-02",
+      "last_date": "2026-11-03",
+      "event_date": "2026-11-02",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|471e9f78d496dfb8",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Sehari Usai Ultimatum Pramono, Senayan City Pastikan Siap Ikut Atasi Macet Asia Afrika",
+      "refused": true,
+      "refusal_reason": "unsupported_name:pemprov",
+      "first_date": "2026-11-13",
+      "last_date": "2026-11-13",
+      "event_date": "2026-11-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|031c231016629533",
+      "r11_verdict": "pure",
+      "entity": "Badan Pusat Statistik",
+      "n": 8,
+      "label": "Jasa Marga dan BPS jalin kerja sama integrasi data statistik",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-07",
+      "last_date": "2026-11-10",
+      "event_date": "2026-11-08",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5aa6a88dcfaa87cd",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 6,
+      "label": "PLN dan Bappisus mengadakan pertemuan di Kantor Pusat PLN, Jakarta",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-05",
+      "last_date": "2026-11-06",
+      "event_date": "2026-11-06",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|8ad06d3dcf939aeb",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 25,
+      "label": "Perairan Ujung Kulon Banten ditetapkan sebagai Wilayah Usaha Pertambangan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-17",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a41157b9fed111b8",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 5,
+      "label": "Pemprov Jabar siapkan pemadatan sampah di TPA Sarimukti yang ambang penuh",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-06",
+      "last_date": "2026-10-09",
+      "event_date": "2026-10-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|0c720c063b13989a",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 5,
+      "label": "Prabowo gelar rapat terbatas dengan menteri Kabinet Merah Putih di Istana, 9 November 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-09",
+      "last_date": "2026-11-09",
+      "event_date": "2026-11-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|f718f9eb13692ecb",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 2,
+      "label": "Status Tanggap Darurat Kabupaten Bandung, Pemkab Minta Bantuan ke BNPB dan Gubernur",
+      "refused": true,
+      "refusal_reason": "unsupported_name:jabar",
+      "first_date": "2026-11-27",
+      "last_date": "2026-11-27",
+      "event_date": "2026-11-27",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|64410e230fbc1580",
+      "r11_verdict": "mixed",
+      "entity": "Reuters",
+      "n": 2,
+      "label": "Trump bertemu Xi Jinping di sela KTT APEC, Kamis 19 November 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-19",
+      "last_date": "2026-11-20",
+      "event_date": "2026-11-20",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|c046abd7f3e36c96",
+      "r11_verdict": "mixed",
+      "entity": "Bahlil Lahadalia",
+      "n": 6,
+      "label": "Bahlil targetkan PNBP sektor minerba tembus triliunan rupiah tahun ini",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-02",
+      "last_date": "2026-11-03",
+      "event_date": "2026-11-03",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|2eb6d2eb3d74f539",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 3,
+      "label": "ESDM antisipasi kebutuhan batu bara PLN 173 juta ton pada 2027",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-09",
+      "last_date": "2026-11-09",
+      "event_date": "2026-11-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|30cd70df7f1ed968",
+      "r11_verdict": "mixed",
+      "entity": "Bahlil Lahadalia",
+      "n": 8,
+      "label": "Sarmuji sinyal Kemenperin akan berada di bawah koordinasi Menko Bahlil",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-02",
+      "last_date": "2026-10-03",
+      "event_date": "2026-10-02",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|1a37916264048e21",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 2,
+      "label": "KKWA klarifikasi garis keturunan Andi Amran Sulaiman dalam polemik gelar Andi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-28",
+      "last_date": "2026-11-28",
+      "event_date": "2026-11-28",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a547d2a57d096ea8",
+      "r11_verdict": "mixed",
+      "entity": "Komisi XIII DPR RI",
+      "n": 14,
+      "label": "Wakil Ketua Komisi XIII DPR Gerindra minta Istana steril dari orang-orang Listyo Sigit",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-18",
+      "last_date": "2026-11-20",
+      "event_date": "2026-11-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|165e5c49de1ffc9c",
+      "r11_verdict": "pure",
+      "entity": "DPRD",
+      "n": 3,
+      "label": "Gerindra pecat 3 anggota DPRD Jatim tertangkap pesta narkoba",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-03",
+      "last_date": "2026-11-03",
+      "event_date": "2026-11-03",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|c9b18b405b5f8ed5",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 6,
+      "label": "Bandara Riyadh ditutup akibat serangan Houthi, Menhub imbau maskapai penuhi hak penumpang",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-16",
+      "last_date": "2026-10-17",
+      "event_date": "2026-10-16",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|faec3301a6a02a6d",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 5,
+      "label": "Menteri LH Jumhur surati Bahlil agar perairan Ujung Kulon dikeluarkan dari wilayah tambang",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-19",
+      "last_date": "2026-11-20",
+      "event_date": "2026-11-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5e2347913e179335",
+      "r11_verdict": "pure",
+      "entity": "PT Pertamina Geothermal Energy Tbk",
+      "n": 12,
+      "label": "PGE catat rekor produksi listrik panas bumi tertinggi 4.113 GWh",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-04",
+      "last_date": "2026-11-05",
+      "event_date": "2026-11-04",
+      "verdict": "unsupported",
+      "reason": "strict: deepseek-v4-flash='unsupported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "unsupported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|c2ee5a07822f8049",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 3,
+      "label": "Menteri Andi Amran Sulaiman kunjungi PT Widodo Makmur Unggas di Gunungkidul",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-15",
+      "last_date": "2026-10-16",
+      "event_date": "2026-10-15",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|c569831febd61c9d",
+      "r11_verdict": "mixed",
+      "entity": "Houthi",
+      "n": 16,
+      "label": "Mesir siap dukung Arab Saudi melawan Houthi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-16",
+      "last_date": "2026-10-22",
+      "event_date": "2026-10-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|6da82e1ab887a50e",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 3,
+      "label": "Guterres kecam kematian staf PBB dalam tahanan Houthi di Yaman",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-02",
+      "last_date": "2026-11-02",
+      "event_date": "2026-11-02",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|94479963684422a0",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 6,
+      "label": "Arab Saudi kesulitan melindungi aset penting dari serangan rudal dan drone Houthi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-12",
+      "last_date": "2026-10-17",
+      "event_date": "2026-10-15",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|79b37efb0d52dfab",
+      "r11_verdict": "pure",
+      "entity": "Komisi XIII DPR RI",
+      "n": 3,
+      "label": "Pakar hukum dukung usulan Willy Aditya jadikan literasi indikator pengurangan masa tahanan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-05",
+      "last_date": "2026-10-08",
+      "event_date": "2026-10-08",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|4422156240fc8729",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Kota Bandung",
+      "n": 3,
+      "label": "Pemkot Bandung butuh Rp 800 miliar bangun kolam retensi tangani banjir Bandung Selatan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-02",
+      "last_date": "2026-10-02",
+      "event_date": "2026-10-02",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|82fddc58ec4634a3",
+      "r11_verdict": "mixed",
+      "entity": "Houthi",
+      "n": 7,
+      "label": "Pakistan kerahkan pasukan ke Arab Saudi di tengah serangan Houthi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-28",
+      "last_date": "2026-11-30",
+      "event_date": "2026-11-30",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|c5cbd9a9b665a98f",
+      "r11_verdict": "pure",
+      "entity": "Anthropic",
+      "n": 3,
+      "label": "AI Claude Anthropic kirim laporan pembunuhan palsu ke polisi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-10",
+      "last_date": "2026-10-11",
+      "event_date": "2026-10-10",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|9c5eb0cdefc1d7b9",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 5,
+      "label": "Pekerja proyek PLN yang tenggelam di Kalimalang Bekasi ditemukan meninggal dunia",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-11",
+      "last_date": "2026-11-14",
+      "event_date": "2026-11-12",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|56fda799ce88e326",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 2,
+      "label": "PLN ungkap indikasi penurunan beban penyulang sebabkan listrik padam di Bandara Ngurah Rai",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-19",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|7e16d28a0f783c9b",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 2,
+      "label": "Prabowo menyatakan Indonesia tidak takut tekanan indeks global MSCI",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-21",
+      "last_date": "2026-10-21",
+      "event_date": "2026-10-21",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|2564a093bbb2e02b",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 3,
+      "label": "Bahlil ungkap tiga fokus utama Kemenko Hilirisasi dan Transisi Energi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-23",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-23",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|70b5a040be8ffe7a",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 2,
+      "label": "Pemprov Jabar akan melebur 7 pasang OPD efektif mulai 2027",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-17",
+      "last_date": "2026-11-18",
+      "event_date": "2026-11-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|fc482b7f4008c0d3",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 2,
+      "label": "Anggawira berharap proyek hilirisasi Menko Bahlil segera berproduksi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-13",
+      "last_date": "2026-10-13",
+      "event_date": "2026-10-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|c4f5a25555b9d59c",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 9,
+      "label": "Houthi serang gedung tertinggi PIF Tower di Riyadh pada 19 November",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-19",
+      "last_date": "2026-11-20",
+      "event_date": "2026-11-20",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|bd8986a25ab0e559",
+      "r11_verdict": "mixed",
+      "entity": "Reuters",
+      "n": 3,
+      "label": "Nvidia kembalikan Jensen Huang sebagai CEO pada 23 November 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-23",
+      "last_date": "2026-11-25",
+      "event_date": "2026-11-25",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a8a0087cba9b3bfc",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 3,
+      "label": "Bahlil targetkan pasang baru listrik gratis naik jadi 400.000 pada 2027",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-23",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-23",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|f57c56a32a278bc5",
+      "r11_verdict": "mixed",
+      "entity": "Houthi",
+      "n": 6,
+      "label": "Houthi mengancam targetkan Aramco dan bandara Arab Saudi jika Saudi bombardir Sanaa",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-13",
+      "last_date": "2026-10-15",
+      "event_date": "2026-10-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|2bc113664970a5ac",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 4,
+      "label": "PLN raih pembiayaan transisi energi dan enam kontrak listrik di COP31",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-20",
+      "last_date": "2026-11-26",
+      "event_date": "2026-11-20",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|6ef33718f66865b9",
+      "r11_verdict": "mixed",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 2,
+      "label": "Boiler PLTU Jeneponto bocor, PLN targetkan perbaikan rampung pekan ini",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-12",
+      "last_date": "2026-11-12",
+      "event_date": "2026-11-12",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|fbc7b5672adde409",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 2,
+      "label": "Elite Golkar menegaskan siap membela Bahlil Lahadalia di tengah isu munaslub",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-27",
+      "last_date": "2026-11-27",
+      "event_date": "2026-11-27",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|36ed51fd369629e0",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Saudi lakukan serangan udara di Sanaa, Yaman, hancurkan gedung perusahaan minyak",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-11",
+      "last_date": "2026-11-11",
+      "event_date": "2026-11-11",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|6806862985598aae",
+      "r11_verdict": "mixed",
+      "entity": "Megawati Soekarnoputri",
+      "n": 12,
+      "label": "Listyo Sigit ditetapkan Bareskrim sebagai tersangka kasus dugaan penyadapan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-04",
+      "last_date": "2026-11-07",
+      "event_date": "2026-11-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|3efa356341a5dfbf",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Gedung Kingdom Center di Riyadh terapkan WFH akibat ancaman serangan Houthi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-18",
+      "last_date": "2026-10-19",
+      "event_date": "2026-10-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5479ebf871f9a5d4",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 3,
+      "label": "Prabowo memanggil Gubernur BI dan menteri ekonomi ke Istana, 3 November 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-03",
+      "last_date": "2026-11-03",
+      "event_date": "2026-11-03",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|e633c04f6830e05c",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "DKI Ajukan Penetapan Kebun Raya Mangrove ke Pemerintah Pusat",
+      "refused": true,
+      "refusal_reason": "unsupported_name:pemprov",
+      "first_date": "2026-11-06",
+      "last_date": "2026-11-08",
+      "event_date": "2026-11-07",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|8954a84a9ebb6c4b",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 4,
+      "label": "Bahlil dampingi Prabowo melepas ekspor perdana baterai EV dari IWIP, Halmahera Tengah",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-08",
+      "last_date": "2026-10-09",
+      "event_date": "2026-10-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|89f2b7b774e19e18",
+      "r11_verdict": "mixed",
+      "entity": "Houthi",
+      "n": 22,
+      "label": "Houthi klaim gempur Bandara King Khalid Riyadh dengan puluhan rudal balistik",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-25",
+      "last_date": "2026-10-26",
+      "event_date": "2026-10-26",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|3f2e9a6b1919d0e5",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 6,
+      "label": "Bahlil Lahadalia instruksikan jajaran ESDM prioritaskan kepentingan rakyat dalam kebijakan tambang dan energi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-24",
+      "last_date": "2026-10-24",
+      "event_date": "2026-10-24",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|7eaae98e88ab4a20",
+      "r11_verdict": "mixed",
+      "entity": "Bahlil Lahadalia",
+      "n": 73,
+      "label": "Bahlil Lahadalia menjabat Menko Hilirisasi dan Transisi Energi sambil tetap MenESDM",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-02",
+      "last_date": "2026-10-07",
+      "event_date": "2026-10-02",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|6356ec4a154f676b",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Pemprov DKI Jakarta dukung penuh konser Guns N' Roses dan BTS di Jakarta",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-13",
+      "last_date": "2026-11-13",
+      "event_date": "2026-11-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|42e69bdd77ac15bf",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 11,
+      "label": "Pemprov DKI Jakarta tetapkan UMP 2027 Rp6.136.941, naik 7,1 persen",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-20",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-20",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|1b2c3dd24786ef53",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 11,
+      "label": "Bahlil tinjau proyek RDMP Kilang Balikpapan yang rampung 99%",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-23",
+      "last_date": "2026-10-24",
+      "event_date": "2026-10-23",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|22bde81df8a27165",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 3,
+      "label": "Pemprov Jabar membuka lelang daring pembongkaran Teras Cihampelas",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-14",
+      "last_date": "2026-11-16",
+      "event_date": "2026-11-15",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|d037a4e1d4d48866",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 19,
+      "label": "Bahlil setujui penjualan minyak sumur rakyat Aceh ke Pertamina dan Medco",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-12",
+      "last_date": "2026-10-14",
+      "event_date": "2026-10-12",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|53b891745a407ee3",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Indonesia didorong pimpin ASEAN redam konflik Houthi-Arab Saudi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-17",
+      "last_date": "2026-10-17",
+      "event_date": "2026-10-17",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|51b5001346fe40d2",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 7,
+      "label": "Mentan Amran pacu produksi beras khusus basmati dan japonica dalam negeri",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-28",
+      "last_date": "2026-11-29",
+      "event_date": "2026-11-28",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|7ebc62de74a2f60e",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 16,
+      "label": "Bahlil ajak daerah manfaatkan lahan tidur untuk produksi etanol",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-12",
+      "last_date": "2026-10-17",
+      "event_date": "2026-10-12",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|69499f1985c4fe76",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 2,
+      "label": "Satya Hangga kunjungi PLN UID Jatim, bahas rencana PLTS 1.000 MW",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-14",
+      "last_date": "2026-11-14",
+      "event_date": "2026-11-14",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|709cfe297e87d903",
+      "r11_verdict": "pure",
+      "entity": "Reuters",
+      "n": 2,
+      "label": "Fasilitas pelatihan gabungan China-Laos di Laos diumumkan, pesawat serang ringan terlihat",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-06",
+      "last_date": "2026-10-06",
+      "event_date": "2026-10-06",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|b2aaf5924920b462",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 3,
+      "label": "Mentan Amran Sulaiman targetkan pabrik pakan beroperasi Juni 2027",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-27",
+      "last_date": "2026-11-28",
+      "event_date": "2026-11-27",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|e99e34f6c1bd695f",
+      "r11_verdict": "pure",
+      "entity": "Kementerian ESDM",
+      "n": 6,
+      "label": "Rieke Diah Pitaloka menolak rencana pemindahan badak Jawa dari Ujung Kulon ke Alas Purwo",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-17",
+      "last_date": "2026-11-18",
+      "event_date": "2026-11-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|868f6062d53c89ac",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 9,
+      "label": "Suroso Isnandar resmi jadi Direktur Utama PLN lewat RUPSLB 14 Oktober 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-17",
+      "last_date": "2026-11-21",
+      "event_date": "2026-11-17",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5409310ddab27e34",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 2,
+      "label": "NACC datangkan 1.100 sapi perah dari Australia ke Indonesia",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-29",
+      "last_date": "2026-11-30",
+      "event_date": "2026-11-30",
+      "verdict": "unsupported",
+      "reason": "strict: deepseek-v4-flash='supported', glm-5.3-flash='unsupported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "unsupported"
+      }
+    },
+    {
+      "key": "sys260|e2f79db03addb36f",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 101,
+      "label": "Bahlil membantah tudingan terlibat penyadapan ilegal Presiden Prabowo",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-06",
+      "last_date": "2026-11-12",
+      "event_date": "2026-11-07",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|4fff7a47431ef666",
+      "r11_verdict": "pure",
+      "entity": "Kementerian ESDM",
+      "n": 2,
+      "label": "Kementerian ESDM jelaskan status geothermal Gunung Ciremai di depan warga Kuningan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-13",
+      "last_date": "2026-10-13",
+      "event_date": "2026-10-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|84ed0eef5bbb30da",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 4,
+      "label": "Prabowo lantik delapan wakil menteri baru di Istana Negara",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-02",
+      "last_date": "2026-10-03",
+      "event_date": "2026-10-03",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|2ebbf3cf2b02bd4d",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 55,
+      "label": "Houthi peringatkan agar hindari bandara Arab Saudi usai serangan Riyadh",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-09",
+      "last_date": "2026-10-15",
+      "event_date": "2026-10-12",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|531956558bd764be",
+      "r11_verdict": "mixed",
+      "entity": "Houthi",
+      "n": 45,
+      "label": "Houthi kembali serang Bandara King Khalid di Riyadh pada 11 Oktober 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-09",
+      "last_date": "2026-10-15",
+      "event_date": "2026-10-12",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|88d0d4d1d331a570",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 15,
+      "label": "Bahlil Lahadalia pastikan stok BBM nasional aman, Pertalite tersedia hingga 18 hari",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-19",
+      "last_date": "2026-10-26",
+      "event_date": "2026-10-20",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|f365e655754fb9c2",
+      "r11_verdict": "mixed",
+      "entity": "Bahlil Lahadalia",
+      "n": 8,
+      "label": "Bahlil klaim Indonesia tak lagi impor solar berkat program B50",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-09",
+      "last_date": "2026-10-14",
+      "event_date": "2026-10-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|004cccf56b370a30",
+      "r11_verdict": "pure",
+      "entity": "Badan Pusat Statistik",
+      "n": 2,
+      "label": "Sekjen Kemendagri minta TPID perkuat koordinasi dengan BPS dan Satgas Pangan Polri",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-16",
+      "last_date": "2026-11-17",
+      "event_date": "2026-11-16",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|74210935c96ac36f",
+      "r11_verdict": "mixed",
+      "entity": "Bahlil Lahadalia",
+      "n": 15,
+      "label": "Bahlil ungkap truk tambang dan perkebunan masih antre BBM subsidi di Kalimantan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-22",
+      "last_date": "2026-10-23",
+      "event_date": "2026-10-23",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|3dd6bc3896416ef2",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Intip Dalam Pasar Relokasi Pedagang Barito-Penjual Hamster Bikin Miris",
+      "refused": true,
+      "refusal_reason": "unsupported_name:jaksel",
+      "first_date": "2026-10-12",
+      "last_date": "2026-10-13",
+      "event_date": "2026-10-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|88a301bf6d3ed58e",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 5,
+      "label": "Pemprov DKI Jakarta dan Pemkot Bekasi perbarui kerja sama TPST Bantargebang dengan kompensasi Rp362 miliar",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-26",
+      "last_date": "2026-10-26",
+      "event_date": "2026-10-26",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5dab0c16ec69f18f",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 3,
+      "label": "Warga Banjarharjo Brebes keluhkan layanan listrik PLN tidak stabil lebih tiga bulan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-18",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|39372497e6b462fa",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 3,
+      "label": "Pemprov Jabar atur izin pembangunan perumahan berdasarkan risiko bencana dan kesesuaian tata ruang",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-08",
+      "last_date": "2026-11-10",
+      "event_date": "2026-11-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|c9509e9654a5d994",
+      "r11_verdict": "mixed",
+      "entity": "Pemerintah Kota Bandung",
+      "n": 3,
+      "label": "Pemkot Bandung targetkan TPST Tegallega beroperasi Februari 2027",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-27",
+      "last_date": "2026-11-30",
+      "event_date": "2026-11-29",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|6f00cabce64d517e",
+      "r11_verdict": "pure",
+      "entity": "Reuters",
+      "n": 2,
+      "label": "Lai Ching-te tegaskan Taiwan tak tunduk pada tekanan China, komitmen pertahanan ditegaskan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-10",
+      "last_date": "2026-10-10",
+      "event_date": "2026-10-10",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|9dcef80c345f0083",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 3,
+      "label": "Bahlil: Prabowo akan temui ketum parpol koalisi bahas dua nama cawapres",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-22",
+      "last_date": "2026-11-22",
+      "event_date": "2026-11-22",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|cc6fd1923d710861",
+      "r11_verdict": "mixed",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 2,
+      "label": "Pupuk Indonesia rencanakan divestasi pembangkit listrik ke PLN",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-24",
+      "last_date": "2026-11-25",
+      "event_date": "2026-11-24",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|e7e3a28fac3df73a",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Houthi serang bandara Arab Saudi, Kemenhaj diminta siaga pantau jemaah umrah",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-09",
+      "last_date": "2026-10-09",
+      "event_date": "2026-10-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|d667653beff98fd8",
+      "r11_verdict": "mixed",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 4,
+      "label": "Pramono Anung menerima Menkeu Suahasil Nazara di Balai Kota Jakarta bahas keuangan daerah",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-26",
+      "last_date": "2026-10-28",
+      "event_date": "2026-10-27",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|2748ddc648510496",
+      "r11_verdict": "mixed",
+      "entity": "Bahlil Lahadalia",
+      "n": 8,
+      "label": "Pemerintah kaji pembangunan PLTN di Batam",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-26",
+      "last_date": "2026-10-29",
+      "event_date": "2026-10-26",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|2526f0bdaf49715a",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 2,
+      "label": "Bahlil Lahadalia pastikan kontrak ekspor gas Indonesia ke Singapura tetap normal",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-23",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-24",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|f9da3a84af6aff33",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 2,
+      "label": "Amran tanggapi keluhan pedagang soal sanksi pidana jual beras dan telur di atas HET",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-24",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-24",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a0cfc383add76f7f",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 2,
+      "label": "PLN perketat pengamanan kabel bawah laut penyalur listrik ke Bali",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-18",
+      "last_date": "2026-11-20",
+      "event_date": "2026-11-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|610d47ce7c67948f",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Houthi klaim sita gudang senjata koalisi Arab Saudi di Mokha, Taiz",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-24",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-24",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|313271dc34d38a47",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 2,
+      "label": "Wagub Jabar targetkan stunting turun menjadi 12 persen",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-17",
+      "last_date": "2026-11-17",
+      "event_date": "2026-11-17",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|9f79b42570a0178e",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 7,
+      "label": "PLN dorong pembangunan PLTS 100 GW untuk tekan konsumsi BBM dan layani data center",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-11",
+      "last_date": "2026-11-12",
+      "event_date": "2026-11-11",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a35187bc993a57d4",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 2,
+      "label": "Bahlil Lahadalia dilantik dalam pengurus HIPMI masa bakti 2026-2029",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-20",
+      "last_date": "2026-11-20",
+      "event_date": "2026-11-20",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|19864598abd1c006",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Pramono Anung larang ASN Pemprov DKI yang terlambat ikut rapat",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-25",
+      "last_date": "2026-10-25",
+      "event_date": "2026-10-25",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|d162e95657ef421c",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 2,
+      "label": "Pemerintah anggarkan Rp5 triliun untuk lengkapi gudang Bulog dengan pengering",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-09",
+      "last_date": "2026-10-09",
+      "event_date": "2026-10-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|b9bf70496d88d6e6",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Iran-Houthi luncurkan serangan ke Saudi-Bahrain, tembakkan rudal ke dua tanker",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-23",
+      "last_date": "2026-11-23",
+      "event_date": "2026-11-23",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|84471a2302ceac56",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 9,
+      "label": "Prabowo pimpin rapat Kabinet Merah Putih di Istana Bogor malam ini",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-16",
+      "last_date": "2026-10-16",
+      "event_date": "2026-10-16",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a83e0246dabd2156",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 4,
+      "label": "Tagihan listrik rumah tangga viral membengkak, PLN membantah ada kenaikan tarif",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-03",
+      "last_date": "2026-11-04",
+      "event_date": "2026-11-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|4a32b838584867d2",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 3,
+      "label": "Kapolri Suyudi luncurkan program Blue Policing di Batam, 27 November 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-27",
+      "last_date": "2026-11-28",
+      "event_date": "2026-11-27",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|45725b440c31d44b",
+      "r11_verdict": "pure",
+      "entity": "Anthropic",
+      "n": 2,
+      "label": "Gangguan global Microsoft 365, Outlook dan Teams pulih bertahap",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-13",
+      "last_date": "2026-11-13",
+      "event_date": "2026-11-13",
+      "verdict": "unsupported",
+      "reason": "strict: deepseek-v4-flash='unsupported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "unsupported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|c3ce9fdd9f1b2408",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 6,
+      "label": "PLN operasikan PLTD 50 MW di Sidera, Sigi, Sulawesi Tengah",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-20",
+      "last_date": "2026-10-21",
+      "event_date": "2026-10-20",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|76830258f0e9216b",
+      "r11_verdict": "mixed",
+      "entity": "Kabinet Merah Putih",
+      "n": 10,
+      "label": "Tiga kader PSI keluar partai setelah meninggalkan posisi di Kabinet Merah Putih",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-18",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|62fb35c378140596",
+      "r11_verdict": "mixed",
+      "entity": "Bahlil Lahadalia",
+      "n": 13,
+      "label": "Bahlil targetkan nilai hilirisasi Indonesia USD618 miliar pada 2040",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-12",
+      "last_date": "2026-10-15",
+      "event_date": "2026-10-14",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|1f445da327949f80",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Kota Bandung",
+      "n": 2,
+      "label": "Pemkot Bandung dorong sektor ritel sebagai penggerak pengentasan kemiskinan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-08",
+      "last_date": "2026-11-09",
+      "event_date": "2026-11-08",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|2c62043acc1daf4b",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 2,
+      "label": "PLN siapkan GITET 500 kV Kalipuro di Banyuwangi untuk perkuat pasokan listrik Bali",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-18",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|7d940ef5db9a7d20",
+      "r11_verdict": "mixed",
+      "entity": "Houthi",
+      "n": 3,
+      "label": "Houthi serang kamp militer di Shabwa, Yaman, dengan tiga rudal balistik",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-19",
+      "last_date": "2026-10-21",
+      "event_date": "2026-10-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|bc81757f6c737846",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Trio Saudi-Pakistan-Turki Dekati Iran demi Kedamaian di Timur Tengah",
+      "refused": true,
+      "refusal_reason": "unsupported_name:saudi-turki-pakistan",
+      "first_date": "2026-10-26",
+      "last_date": "2026-10-27",
+      "event_date": "2026-10-27",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|84d06a6f470722ac",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Kota Bandung",
+      "n": 2,
+      "label": "Pemkot Bandung siapkan pemulangan jenazah PMI Krisnanto dari Polandia",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-30",
+      "last_date": "2026-11-30",
+      "event_date": "2026-11-30",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|3899ffa5813175f0",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 7,
+      "label": "Bahlil Lahadalia melantik Demer sebagai Ketua DPD Golkar Bali",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-03",
+      "last_date": "2026-10-04",
+      "event_date": "2026-10-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|9b4f5de8e8e50fee",
+      "r11_verdict": "pure",
+      "entity": "Anthropic",
+      "n": 2,
+      "label": "Wanita di Florida ditangkap setelah curhat mengancam via chatbot AI Claude",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-06",
+      "last_date": "2026-10-09",
+      "event_date": "2026-10-07",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|3dba6a2f2f05c1cd",
+      "r11_verdict": "mixed",
+      "entity": "Megawati Soekarnoputri",
+      "n": 3,
+      "label": "Megawati Soekarnoputri ziarah makam Guruh Soekarnoputra pada 40 hari kepergiannya",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-04",
+      "last_date": "2026-11-05",
+      "event_date": "2026-11-04",
+      "verdict": "unsupported",
+      "reason": "strict: deepseek-v4-flash='unsupported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "unsupported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|f8a0872e371b6d8e",
+      "r11_verdict": "mixed",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 5,
+      "label": "Pemprov DKI Jakarta sepakati penambahan sekolah swasta gratis, total menjadi 253",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-11",
+      "last_date": "2026-11-13",
+      "event_date": "2026-11-11",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5f24d4fb3c013197",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 2,
+      "label": "MPR akan umumkan hasil tes kesehatan cawapres Amran Sulaiman dan Sugiono 1 Desember",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-26",
+      "last_date": "2026-11-26",
+      "event_date": "2026-11-26",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|155c5749237c078c",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 16,
+      "label": "Bahlil sebut DIM RUU Migas hampir rampung, BUK Migas diatur lewat PP",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-16",
+      "last_date": "2026-10-23",
+      "event_date": "2026-10-16",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|6fda71266d2c8022",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 3,
+      "label": "Target PLTS 100 GWp dalam tiga tahun disorot AESI",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-05",
+      "last_date": "2026-11-06",
+      "event_date": "2026-11-06",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|b541b8e9698c8ca6",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 5,
+      "label": "MPR panggil kepala sekolah Amran Sulaiman dan Sugiono ke Jakarta untuk verifikasi ijazah",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-24",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-24",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|7c220a205e9d892c",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 2,
+      "label": "Pemprov Jabar incarkan pajak air tanah demi capai target PAD Rp19,02 triliun",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-10",
+      "last_date": "2026-11-10",
+      "event_date": "2026-11-10",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|c4c707a28f01a0c6",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 2,
+      "label": "Survei Adidaya Institute menyebut AHY Menko terbaik dalam dua tahun pemerintahan Prabowo-Gibran",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-19",
+      "last_date": "2026-10-19",
+      "event_date": "2026-10-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|763417978fbd55d2",
+      "r11_verdict": "pure",
+      "entity": "Badan Pusat Statistik",
+      "n": 3,
+      "label": "Bapanas tugaskan Bulog tambah penyaluran SPHP beras untuk tekan inflasi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-04",
+      "last_date": "2026-10-04",
+      "event_date": "2026-10-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|96395d6df3658df2",
+      "r11_verdict": "mixed",
+      "entity": "DPRD",
+      "n": 7,
+      "label": "Tujuh anggota Satresnarkoba Polrestabes Surabaya dimutasi usai tangkap tiga anggota DPRD Gerindra",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-02",
+      "last_date": "2026-11-03",
+      "event_date": "2026-11-02",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|fa5e2499b5349a70",
+      "r11_verdict": "pure",
+      "entity": "Bobby Nasution",
+      "n": 2,
+      "label": "Bobby Nasution usulkan KEK Kesehatan dan Teknologi Pangan di Sumut",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-09",
+      "last_date": "2026-11-10",
+      "event_date": "2026-11-10",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|26d886f9fb073714",
+      "r11_verdict": "pure",
+      "entity": "Reuters",
+      "n": 2,
+      "label": "JD Vance: Iran harus kurangi kapasitas pengayaan nuklir untuk akhiri perang dengan AS",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-07",
+      "last_date": "2026-10-07",
+      "event_date": "2026-10-07",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a98c1048acad34ea",
+      "r11_verdict": "pure",
+      "entity": "DPRD",
+      "n": 8,
+      "label": "Tujuh anggota Satresnarkoba Polrestabes Surabaya dimutasi usai tangkap tiga anggota DPRD Gerindra",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-02",
+      "last_date": "2026-11-03",
+      "event_date": "2026-11-03",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|55b5307fc1e3827f",
+      "r11_verdict": "mixed",
+      "entity": "Houthi",
+      "n": 11,
+      "label": "Houthi serang Bandara Internasional Riyan dengan tiga drone",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-22",
+      "last_date": "2026-10-23",
+      "event_date": "2026-10-22",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|50b88f7b796047f1",
+      "r11_verdict": "pure",
+      "entity": "Reuters",
+      "n": 2,
+      "label": "Netflix berencana PHK sekitar 5 persen karyawan pekan depan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-10",
+      "last_date": "2026-10-11",
+      "event_date": "2026-10-11",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|2ec82b9004e34a7d",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Pemprov DKI Jakarta gandeng BMKG lakukan modifikasi cuaca pancing hujan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-22",
+      "last_date": "2026-10-23",
+      "event_date": "2026-10-23",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|3f4958c89c646882",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 2,
+      "label": "Prabowo menyentil pemberontakan RMS hingga PRRI yang dibiayai asing saat Sidang Kabinet Paripurna",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-21",
+      "last_date": "2026-10-22",
+      "event_date": "2026-10-21",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|d98e7099176fa77b",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 2,
+      "label": "Ekonom Unesa sambut positif rencana moratorium industri nikel yang digagas Bahlil",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-08",
+      "last_date": "2026-10-08",
+      "event_date": "2026-10-08",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|e87009fe0e88ef37",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Pemprov DKI siapkan pengelolaan limbah baterai kendaraan listrik",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-30",
+      "last_date": "2026-10-31",
+      "event_date": "2026-10-31",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|7c3d55cac2747e78",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 45,
+      "label": "Prabowo berterima kasih kepada Kabinet Merah Putih dalam Sidang Paripurna",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-21",
+      "last_date": "2026-10-24",
+      "event_date": "2026-10-21",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|107d24e499106971",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 2,
+      "label": "Asep Surya Atmaja Segera Dilantik Jadi Bupati Bekasi",
+      "refused": true,
+      "refusal_reason": "unsupported_name:pemprov",
+      "first_date": "2026-10-21",
+      "last_date": "2026-10-22",
+      "event_date": "2026-10-21",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|8ebb0df2745882eb",
+      "r11_verdict": "pure",
+      "entity": "Anthropic",
+      "n": 3,
+      "label": "Anthropic bersiap IPO pertengahan November 2026, bidik valuasi 2 triliun dolar AS",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-02",
+      "last_date": "2026-10-06",
+      "event_date": "2026-10-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|81f27b449c87dacc",
+      "r11_verdict": "mixed",
+      "entity": "Houthi",
+      "n": 7,
+      "label": "Koalisi Saudi cegat tiga rudal balistik Houthi yang mengarah ke Riyadh",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-19",
+      "last_date": "2026-11-23",
+      "event_date": "2026-11-21",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|318c76a1cfefcc3c",
+      "r11_verdict": "mixed",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 4,
+      "label": "Pemprov Jabar siapkan pembelian lahan bekas tambang ilegal di Majalengka",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-17",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|074d90b67f0c075e",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 4,
+      "label": "Airlangga dorong impor migas PLN dan Pertamina pakai yuan China",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-12",
+      "last_date": "2026-11-14",
+      "event_date": "2026-11-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|23aa60d450347a92",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 13,
+      "label": "Arab Saudi komitmen lindungi jemaah umrah di tengah serangan Houthi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-16",
+      "last_date": "2026-10-18",
+      "event_date": "2026-10-17",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|45ee2162c2a21953",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 2,
+      "label": "Pemprov Jabar gandeng OJK usul cicilan kredit petani per panen",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-21",
+      "last_date": "2026-11-22",
+      "event_date": "2026-11-22",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|89a793acb4623bb5",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 2,
+      "label": "Dedi Kurnia Syah jelaskan perbedaan penilaian IPO dan Celios soal kinerja Bahlil",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-30",
+      "last_date": "2026-10-30",
+      "event_date": "2026-10-30",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5f3e7c3c95c7c98d",
+      "r11_verdict": "mixed",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 8,
+      "label": "Indonesia bawa aksi transisi energi PLN ke COP31 di Antalya",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-10",
+      "last_date": "2026-11-15",
+      "event_date": "2026-11-10",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|783875cd61aefd93",
+      "r11_verdict": "mixed",
+      "entity": "Bahlil Lahadalia",
+      "n": 3,
+      "label": "Isu dua ketum partai besar disebut siap gantikan Gibran jika Wapres kosong",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-21",
+      "last_date": "2026-10-21",
+      "event_date": "2026-10-21",
+      "verdict": "unsupported",
+      "reason": "strict: deepseek-v4-flash='unsupported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "unsupported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|f4b96748484a114e",
+      "r11_verdict": "pure",
+      "entity": "Badan Pusat Statistik",
+      "n": 2,
+      "label": "BPS membuka 7.285 formasi CPNS 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-30",
+      "last_date": "2026-11-30",
+      "event_date": "2026-11-30",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|fb4abc7bab5640d5",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 3,
+      "label": "PLN catat daftar tunggu kebutuhan listrik pusat data capai 30 GW",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-25",
+      "last_date": "2026-11-26",
+      "event_date": "2026-11-25",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|51fc408abde0cfae",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Kementerian Lingkungan Hidup tak setuju pelarangan AMDK di bawah satu liter di DKI Jakarta",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-16",
+      "last_date": "2026-11-16",
+      "event_date": "2026-11-16",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5f01355da3a54ad1",
+      "r11_verdict": "mixed",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 2,
+      "label": "Pemerintah Kota Bandung masih menggodok penentuan UMK bersama Dewan Pengupahan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-24",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-24",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|73f60cf7addacfdf",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 32,
+      "label": "Mentan Amran mengungkap 13 tersangka mafia beras",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-08",
+      "last_date": "2026-11-12",
+      "event_date": "2026-11-08",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|973ef30652481c65",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 3,
+      "label": "Obligasi daerah DKI Jakarta belum disetujui pusat, Pramono siapkan skema DBH dan pinjaman SMI",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-03",
+      "last_date": "2026-11-04",
+      "event_date": "2026-11-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|40a24355fedc527b",
+      "r11_verdict": "mixed",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 7,
+      "label": "Pemprov Jabar luncurkan fitur Angkut ODGJ di aplikasi Sapawarga",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-13",
+      "last_date": "2026-11-17",
+      "event_date": "2026-11-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|02b69f6217afec0b",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Kepala Bappeda DKI Jakarta Atika Nur Rahmania meninggal dunia di RSUD Tarakan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-04",
+      "last_date": "2026-11-04",
+      "event_date": "2026-11-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|aabcc9265d51bcee",
+      "r11_verdict": "pure",
+      "entity": "Kementerian ESDM",
+      "n": 2,
+      "label": "Bahlil Lahadalia nyatakan ekspor SDA RI tak lagi boleh transit",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-09",
+      "last_date": "2026-11-09",
+      "event_date": "2026-11-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|51572749d4c7bb8d",
+      "r11_verdict": "pure",
+      "entity": "Bobby Nasution",
+      "n": 9,
+      "label": "Bobby Nasution menegaskan tetap di Gerindra saat Diklat Laskar Gerindra Sumut di Sibolangit",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-04",
+      "last_date": "2026-10-05",
+      "event_date": "2026-10-05",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|b5677666bce666b1",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 3,
+      "label": "Pemprov DKI Jakarta imbau warga tak panik namun waspada asap karhutla",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-18",
+      "last_date": "2026-10-19",
+      "event_date": "2026-10-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|bc2c06c1699391f3",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 4,
+      "label": "PLN dan GGGI teken perjanjian MOPA perdagangan karbon dengan Norwegia",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-17",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|d5e27ae2ee623e8f",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 2,
+      "label": "Kementan larang dapur MBG beli telur ayam di bawah harga Rp 26.500 per kg",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-15",
+      "last_date": "2026-10-15",
+      "event_date": "2026-10-15",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|68f3250878cb564d",
+      "r11_verdict": "pure",
+      "entity": "Megawati Soekarnoputri",
+      "n": 2,
+      "label": "Kaesang Pangarep sebut Megawati Soekarnoputri contoh pemimpin perempuan nasional",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-03",
+      "last_date": "2026-10-03",
+      "event_date": "2026-10-03",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|0e81792687c180b3",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 2,
+      "label": "PLN siapkan PLTS dan BESS atasi pasokan air PLTA Sulawesi terganggu El Nino",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-10",
+      "last_date": "2026-11-11",
+      "event_date": "2026-11-10",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|ab79fb834d04e584",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 6,
+      "label": "Prabowo panggil menteri ekonomi, BI, dan OJK ke Istana Merdeka",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-19",
+      "last_date": "2026-10-20",
+      "event_date": "2026-10-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|b7ed8bda0de9348a",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 6,
+      "label": "Bahlil siap pangkas produksi nikel Indonesia pada 2027",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-02",
+      "last_date": "2026-11-04",
+      "event_date": "2026-11-02",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|5162aedc1679ccf6",
+      "r11_verdict": "mixed",
+      "entity": "Houthi",
+      "n": 8,
+      "label": "Iran menawarkan diri memfasilitasi pembicaraan Arab Saudi dan Houthi di Yaman",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-12",
+      "last_date": "2026-10-13",
+      "event_date": "2026-10-12",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|0893da8b4f48802a",
+      "r11_verdict": "pure",
+      "entity": "Megawati Soekarnoputri",
+      "n": 2,
+      "label": "Hasto: Keputusan strategis pengisian Cawapres ada di tangan Megawati",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-23",
+      "last_date": "2026-11-23",
+      "event_date": "2026-11-23",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|58f6ddcaa799a801",
+      "r11_verdict": "pure",
+      "entity": "DPRD",
+      "n": 2,
+      "label": "Aktivis Jawa Barat kritik penggalangan infak ASN untuk Milangkala ke-14 Pangandaran",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-06",
+      "last_date": "2026-10-08",
+      "event_date": "2026-10-07",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|d864e2a362fc7a07",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 2,
+      "label": "Menko Pangan Zulkifli Hasan puji Amran pangkas harga pupuk 20 persen",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-11",
+      "last_date": "2026-11-12",
+      "event_date": "2026-11-12",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|73e317a1eed534fd",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Pemprov DKI Jakarta mengkaji permintaan sekolah SLB digratiskan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-18",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|e63f12bb0241c566",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 4,
+      "label": "PLN siap pasok daya andal untuk jaringan usaha Telkom Group",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-29",
+      "last_date": "2026-10-30",
+      "event_date": "2026-10-29",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|bda55d9ef2f1686d",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 2,
+      "label": "Bahlil Lahadalia paparkan strategi pengembangan energi terbarukan tanpa membebani tarif listrik",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-12",
+      "last_date": "2026-10-12",
+      "event_date": "2026-10-12",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|d10b30825b00b2a0",
+      "r11_verdict": "mixed",
+      "entity": "Badan Pusat Statistik",
+      "n": 2,
+      "label": "APM Logistics luncurkan layanan ritel UMKM di Jadetabek",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-20",
+      "last_date": "2026-10-21",
+      "event_date": "2026-10-21",
+      "verdict": "unsupported",
+      "reason": "strict: deepseek-v4-flash='supported', glm-5.3-flash='unsupported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "unsupported"
+      }
+    },
+    {
+      "key": "sys260|df375ff48ce2f41e",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 4,
+      "label": "Andi Amran Sulaiman mewajibkan Bulog serap jagung petani",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-18",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|1b22317fb6706c82",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 2,
+      "label": "Gubernur Pramono Anung berencana menghapus istilah RSUD di Jakarta",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-13",
+      "last_date": "2026-11-13",
+      "event_date": "2026-11-13",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|d43d23c072e276a1",
+      "r11_verdict": "pure",
+      "entity": "Badan Pusat Statistik",
+      "n": 2,
+      "label": "Gubernur BI Destry Damayanti dorong BPS terbitkan laporan khusus PDB ekonomi syariah",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-14",
+      "last_date": "2026-10-14",
+      "event_date": "2026-10-14",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|68880edf8a94b125",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 3,
+      "label": "Erwan Setiawan hadiri Munas IMA 2026 di Bandung, dorong UMKM Jabar naik kelas",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-24",
+      "last_date": "2026-10-25",
+      "event_date": "2026-10-25",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|cebac27fd6f17ec5",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 17,
+      "label": "Bahlil Lahadalia menanggapi rangkap dua jabatan menteri dan soal gaji",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-07",
+      "last_date": "2026-10-08",
+      "event_date": "2026-10-07",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|cd99229cdf0f9951",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 5,
+      "label": "Bahlil rencanakan limpahkan izin tambang galian C ke pemda wilayah bencana Sumatera",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-09",
+      "last_date": "2026-11-11",
+      "event_date": "2026-11-09",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|65521947c223e3b5",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 2,
+      "label": "Prof Sulfikar memprediksi Prabowo akan terus reshuffle menteri jelang APBN 2027",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-08",
+      "last_date": "2026-10-08",
+      "event_date": "2026-10-08",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|b4cee6ac1c1a3264",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 3,
+      "label": "Pemprov Jabar beri santunan Rp250 juta ke keluarga atlet selam Bekasi yang tewas di Porprov XV Jabar 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-21",
+      "last_date": "2026-11-21",
+      "event_date": "2026-11-21",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a3a5d2ac2cc99d3d",
+      "r11_verdict": "pure",
+      "entity": "Anthropic",
+      "n": 5,
+      "label": "IPO Anthropic membuat 5.100 karyawan memiliki saham senilai Rp 18,2 miliar",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-20",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-23",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|7e315262dcfd4d4b",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Koalisi Arab Saudi klaim cegat rudal jelajah di Madinah, Houthi membantahnya",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-15",
+      "last_date": "2026-10-15",
+      "event_date": "2026-10-15",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|4569800067c7a4c4",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 3,
+      "label": "Bahlil targetkan seluruh Maluku teraliri listrik pada 2029",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-08",
+      "last_date": "2026-11-09",
+      "event_date": "2026-11-08",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|beda633ab439735a",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 2,
+      "label": "Bakumham Golkar adukan kanal YouTube Forum Keadilan ke Dewan Pers terkait Bahlil",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-16",
+      "last_date": "2026-11-16",
+      "event_date": "2026-11-16",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|8404723f45091316",
+      "r11_verdict": "pure",
+      "entity": "Reuters",
+      "n": 2,
+      "label": "Reuters soroti kebakaran pabrik permen Cikande, Banten, 24 kantong jenazah dievakuasi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-23",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-24",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|025defece34d8366",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "n": 3,
+      "label": "Pemprov DKI Jakarta akan menaikkan tarif Transjakarta mulai 1 Januari 2027",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-02",
+      "last_date": "2026-10-06",
+      "event_date": "2026-10-04",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|3400326de05b0bd3",
+      "r11_verdict": "pure",
+      "entity": "Andi Amran Sulaiman",
+      "n": 8,
+      "label": "Survei PPI menempatkan Amran Sulaiman dalam tiga besar pejabat berkinerja terbaik",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-18",
+      "last_date": "2026-10-22",
+      "event_date": "2026-10-18",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|0bbd0be7a633a837",
+      "r11_verdict": "pure",
+      "entity": "PT Dian Swastatika Sentosa Tbk",
+      "n": 80,
+      "label": "OJK menjatuhkan denda administratif Rp2,1 triliun kepada DSSA, BREN, dan CUAN",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-16",
+      "last_date": "2026-10-23",
+      "event_date": "2026-10-16",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|f96da0d9e0acd17e",
+      "r11_verdict": "pure",
+      "entity": "Kementerian ESDM",
+      "n": 2,
+      "label": "Khofifah dan Emil datangi kantor Kementerian ESDM bahas distribusi BBM Jatim",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-20",
+      "last_date": "2026-10-20",
+      "event_date": "2026-10-20",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|65a3a4245c1024f1",
+      "r11_verdict": "pure",
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "n": 2,
+      "label": "Pemerintah Provinsi Jawa Barat menetapkan UMSK 2027 via Keputusan Gubernur Nomor 561.7/Kep.749-Kesra/2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-29",
+      "last_date": "2026-11-30",
+      "event_date": "2026-11-30",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|247987a630f64cb8",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Houthi serang dua bandara Riyadh, koalisi Saudi gempur 82 target di Yaman",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-08",
+      "last_date": "2026-10-08",
+      "event_date": "2026-10-08",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|3f0786294202089e",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 5,
+      "label": "PLN Proyeksikan Kebutuhan Batu Bara Pembangkit 2027 Capai 174 Juta Ton",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-27",
+      "last_date": "2026-11-30",
+      "event_date": "2026-11-29",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|e513bbac89bb311b",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Trump buka kemungkinan operasi militer AS lain terhadap Iran",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-24",
+      "last_date": "2026-10-26",
+      "event_date": "2026-10-25",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|b7dcb745c8603265",
+      "r11_verdict": "mixed",
+      "entity": "Bahlil Lahadalia",
+      "n": 4,
+      "label": "Bahlil dorong percepatan industrialisasi produk berbasis nikel, bukan moratorium bijih",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-16",
+      "last_date": "2026-10-19",
+      "event_date": "2026-10-17",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|e29157224dd40bf1",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Bandara King Khalid di Riyadh belum beroperasi normal per 18 Oktober",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-18",
+      "last_date": "2026-10-19",
+      "event_date": "2026-10-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a431e35d0a95a7ad",
+      "r11_verdict": "mixed",
+      "entity": "Anthropic",
+      "n": 15,
+      "label": "IPO Anthropic raup US$81,31 miliar, pecahkan rekor debut saham SpaceX",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-17",
+      "last_date": "2026-11-22",
+      "event_date": "2026-11-20",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|093adea1fb0ee611",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 2,
+      "label": "Koalisi Saudi cegat rudal dan drone Houthi di Riyadh, 18 November 2026",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-19",
+      "last_date": "2026-11-19",
+      "event_date": "2026-11-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|231d63f501989f77",
+      "r11_verdict": "pure",
+      "entity": "Houthi",
+      "n": 10,
+      "label": "Pemerintah Indonesia imbau jemaah umrah pilih penerbangan langsung usai serangan Houthi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-14",
+      "last_date": "2026-10-18",
+      "event_date": "2026-10-15",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|a1969e15fac6f798",
+      "r11_verdict": "mixed",
+      "entity": "Andi Amran Sulaiman",
+      "n": 3,
+      "label": "Mentan Andi Amran Sulaiman: pupuk subsidi wajib tersedia di KDMP saat beroperasi",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-15",
+      "last_date": "2026-10-17",
+      "event_date": "2026-10-15",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|992385890ed8c3fa",
+      "r11_verdict": "pure",
+      "entity": "Bahlil Lahadalia",
+      "n": 2,
+      "label": "Bahlil sebut proyek coal to ethanol bakal digarap Bakrie Grup",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-23",
+      "last_date": "2026-11-24",
+      "event_date": "2026-11-24",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|31158a6ba72ba7a4",
+      "r11_verdict": "pure",
+      "entity": "Kabinet Merah Putih",
+      "n": 4,
+      "label": "Survei Indopol: Meutya Hafid menteri perempuan paling menonjol dengan 29,6 persen pilihan",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-10-19",
+      "last_date": "2026-10-19",
+      "event_date": "2026-10-19",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    },
+    {
+      "key": "sys260|83be39754e90f920",
+      "r11_verdict": "pure",
+      "entity": "Perusahaan Listrik Negara",
+      "n": 3,
+      "label": "PLN tegaskan PLTS 100 GWp bisa dipakai 24 jam",
+      "refused": false,
+      "refusal_reason": null,
+      "first_date": "2026-11-10",
+      "last_date": "2026-11-11",
+      "event_date": "2026-11-11",
+      "verdict": "supported",
+      "reason": "deepseek-v4-flash='supported', glm-5.3-flash='supported'",
+      "judges": {
+        "deepseek-v4-flash": "supported",
+        "glm-5.3-flash": "supported"
+      }
+    }
+  ]
+}

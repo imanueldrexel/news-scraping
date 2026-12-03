@@ -20,14 +20,24 @@ event is retired with its successor; ids are never reused. Idempotent: a second 
 import logging
 import os
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 import numpy as np
 from sqlalchemy import text
 
-from newscrawler.core import entity_central, event_atoms, event_card, event_moments, event_vectors, syndication
+from newscrawler.core import (
+    entity_central,
+    event_atoms,
+    event_card,
+    event_moments,
+    event_vectors,
+    moment_label,
+    moment_salience,
+    syndication,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +61,10 @@ class Counts(NamedTuple):
     judge_calls: int = 0
     spend_usd: float = 0.0
     stopped: Optional[str] = None   # why the judge stopped early (the cap, a provider error); the rest stays split
+    labelled: int = 0               # SYS-261: events whose label row was updated
+    label_calls: int = 0
+    label_spend_usd: float = 0.0
+    entity_events: int = 0
 
 
 class _Row(NamedTuple):
@@ -134,9 +148,12 @@ def _judged_moments(atoms: Sequence[event_card.Atom], judge: Callable,
                              sum(r.proposals_left for r in runs), next((r.stopped for r in runs if r.stopped), None))
 
 
-def _persist(session, units: Sequence[Sequence[event_card.Atom]], members_of: Dict[int, List[int]]) -> None:
+def _persist(session, units: Sequence[Sequence[event_card.Atom]],
+             members_of: Dict[int, List[int]]) -> List[Tuple[int, Sequence[event_card.Atom]]]:
     """Write each unit (an atom, or a judged moment of atoms) as one event: its canonical articles and their copies.
     `members_of` maps a canonical sitemap_id to every article of its copy group."""
+    if not units:
+        return []
     unit_members = [[m for atom in unit for a in atom.articles for m in members_of[a.sitemap_id]] for unit in units]
     previous: Dict[int, Set[int]] = {}
     for event_id, sid in session.execute(text(
@@ -147,11 +164,13 @@ def _persist(session, units: Sequence[Sequence[event_card.Atom]], members_of: Di
     kept = event_moments.carry_ids({e: frozenset(s) for e, s in previous.items()},
                                    [frozenset(m) for m in unit_members])
     claimed, touched, successor = set(), set(previous), {}
+    claimed_units: List[Tuple[int, Sequence[event_card.Atom]]] = []
     for unit, members, keep in zip(units, unit_members, kept):
         if keep is None:
             keep = session.execute(text("INSERT INTO events (status) VALUES ('active') RETURNING event_id")).scalar()
         claimed.add(keep)
         touched.add(keep)
+        claimed_units.append((keep, unit))
         for atom in unit:
             for a in atom.articles:
                 for sid in members_of[a.sitemap_id]:
@@ -174,6 +193,7 @@ def _persist(session, units: Sequence[Sequence[event_card.Atom]], members_of: Di
                              "WHERE event_id = :o AND status <> 'retired' AND NOT EXISTS "
                              "(SELECT 1 FROM event_members WHERE event_id = :o)"), {"o": other, "k": successor[other]})
     _refresh(session, sorted(touched))
+    return claimed_units
 
 
 def _refresh(session, event_ids: Sequence[int]) -> None:
@@ -213,9 +233,164 @@ def _freeze(session, day: date) -> int:
     return len(ids)
 
 
-def build(client, day: date, *, encoder: Dict, embed: Callable, vec_dir: str, judge: Optional[Callable] = None) -> Counts:
+def _label_events(session, claimed_units: Sequence[Tuple[int, Sequence[event_card.Atom]]],
+                  by_id: Dict[int, _Row], labeller) -> int:
+    """Generate and pre-check labels for changed non-singleton events; unchanged members cost $0."""
+    if not claimed_units:
+        return 0
+    event_ids = sorted({eid for eid, _ in claimed_units})
+    existing = {
+        r[0]: (r[1], r[2]) for r in session.execute(text(
+            "SELECT event_id, label, label_member_hash FROM events WHERE event_id = ANY(:ids)"), {"ids": event_ids})
+    }
+    members_by_event: Dict[int, List[int]] = {}
+    for eid, sid in session.execute(text(
+            "SELECT event_id, sitemap_id FROM event_members WHERE event_id = ANY(:ids)"), {"ids": event_ids}):
+        members_by_event.setdefault(eid, []).append(sid)
+
+    updated = 0
+    for event_id, unit in claimed_units:
+        event_sids = members_by_event.get(event_id, ())
+        mhash = moment_label.member_hash(event_sids)
+        old_label, old_hash = existing.get(event_id, (None, None))
+        if old_hash == mhash and old_label is not None:
+            continue
+        medoid_atom = event_card.medoid(unit)
+        medoid_art = min(medoid_atom.articles, key=lambda a: (a.published_at, a.sitemap_id))
+        rest = sorted((a for atom in unit for a in atom.articles if a.sitemap_id != medoid_art.sitemap_id),
+                      key=lambda a: (a.published_at, a.sitemap_id))
+        canon_arts = [medoid_art] + rest
+        label_articles = [
+            moment_label.LabelArticle(by_id[a.sitemap_id].sitemap_id, by_id[a.sitemap_id].published_at,
+                                      by_id[a.sitemap_id].source, by_id[a.sitemap_id].headline,
+                                      by_id[a.sitemap_id].lead)
+            for a in canon_arts if a.sitemap_id in by_id
+        ]
+        res = labeller.label_moment(label_articles, medoid_art.headline)
+        transient = res.reason is not None and not res.reason.startswith(("unsupported_", "empty_label", "reply_cut"))
+        new_hash = None if transient else mhash
+        new_label = old_label if (transient and old_label is not None) else res.label
+        session.execute(text(
+            "UPDATE events SET label = :l, label_member_hash = :h, label_model = :m, label_refused = :ref, "
+            "updated_at = NOW() WHERE event_id = :id AND (label, label_member_hash, label_model, label_refused) "
+            "IS DISTINCT FROM (:l, :h, :m, :ref)"),
+            {"id": event_id, "l": new_label, "h": new_hash, "m": res.model, "ref": res.refused})
+        updated += 1
+    return updated
+
+
+def rebuild_entity_events(session) -> int:
+    """Rebuild `entity_events` from non-retired `events` with salience and deterministic display selection."""
+    ev_rows = session.execute(text(
+        "SELECT event_id, first_date, last_date, event_date FROM events "
+        "WHERE status <> 'retired' AND event_date IS NOT NULL")).fetchall()
+    if not ev_rows:
+        session.execute(text("DELETE FROM entity_events"))
+        return 0
+    ev_dates = {r[0]: (r[1], r[2], r[3]) for r in ev_rows}
+
+    member_rows = session.execute(text(
+        "SELECT em.event_id, em.sitemap_id, em.canonical_sitemap_id, s.sources, s.headline, a.extracted_text "
+        "FROM event_members em JOIN events e ON e.event_id = em.event_id "
+        "JOIN sitemaps s ON s.sitemap_id = em.sitemap_id JOIN articles a ON a.sitemap_id = em.sitemap_id "
+        "WHERE e.status <> 'retired' AND e.event_date IS NOT NULL ORDER BY em.event_id, em.sitemap_id")).fetchall()
+    sids = sorted({r[1] for r in member_rows})
+    mentioned: Dict[int, List[int]] = {}
+    if sids:
+        for sid, eid in session.execute(text(
+                "SELECT DISTINCT sitemap_id, entity_id FROM entity_mentions WHERE sitemap_id = ANY(:sids)"),
+                {"sids": sids}):
+            mentioned.setdefault(sid, []).append(eid)
+    all_eids = sorted({eid for eids in mentioned.values() for eid in eids})
+    names = entity_central.names_of(session, all_eids)
+    patterns = {eid: entity_central.names_pattern(names[eid]) for eid in all_eids if eid in names}
+
+    canon_sources: Dict[int, Dict[int, str]] = {}
+    central_counts: Dict[Tuple[int, int], int] = {}
+    article_central_cache: Dict[int, Set[int]] = {}
+    for ev_id, sid, canon_sid, source, headline, body in member_rows:
+        ev_canon = canon_sources.setdefault(ev_id, {})
+        if sid == canon_sid or canon_sid not in ev_canon:
+            ev_canon[canon_sid] = source
+        if sid not in article_central_cache:
+            lead = entity_central.lead_of(body)
+            article_central_cache[sid] = {
+                eid for eid in mentioned.get(sid, ())
+                if patterns.get(eid) is not None and entity_central.is_central(patterns[eid], headline, lead)
+            }
+        for eid in article_central_cache[sid]:
+            central_counts[(eid, ev_id)] = central_counts.get((eid, ev_id), 0) + 1
+
+    if not central_counts:
+        session.execute(text("DELETE FROM entity_events"))
+        return 0
+
+    central_eids = sorted({eid for eid, _ in central_counts})
+    min_day = min(d1 for d1, _, _ in ev_dates.values() if d1 is not None) - timedelta(
+        days=moment_salience.BASELINE_DAYS + 1)
+    max_day = max(d2 for _, d2, _ in ev_dates.values() if d2 is not None)
+    lo, hi = _posted(min_day - timedelta(days=1)), _posted(max_day + timedelta(days=1))
+
+    daily_d: Dict[date, int] = {
+        r[0]: int(r[1]) for r in session.execute(text(
+            "SELECT COALESCE((s.published_at AT TIME ZONE 'Asia/Jakarta')::date, "
+            "to_date(CAST(s.posted_at AS text), 'YYYYMMDD')) AS day, COUNT(*) FROM sitemaps s "
+            "JOIN articles a ON a.sitemap_id = s.sitemap_id WHERE s.posted_at BETWEEN :lo AND :hi GROUP BY 1"),
+            {"lo": lo, "hi": hi})
+    }
+    daily_r: Dict[int, Dict[date, int]] = {}
+    for eid, day_val, cnt in session.execute(text(
+            "SELECT m.entity_id, COALESCE((s.published_at AT TIME ZONE 'Asia/Jakarta')::date, "
+            "to_date(CAST(s.posted_at AS text), 'YYYYMMDD')) AS day, COUNT(*) FROM entity_mentions m "
+            "JOIN sitemaps s ON s.sitemap_id = m.sitemap_id WHERE m.entity_id = ANY(:eids) "
+            "AND s.posted_at BETWEEN :lo AND :hi GROUP BY 1, 2"), {"eids": central_eids, "lo": lo, "hi": hi}):
+        daily_r.setdefault(eid, {})[day_val] = int(cnt)
+
+    total_d = sum(daily_d.values())
+    total_r = sum(sum(d.values()) for d in daily_r.values())
+    p_global = total_r / (max(1, len(central_eids)) * max(1, total_d)) if total_d else 0.0
+    outlet_counts = {ev_id: Counter(srcs.values()) for ev_id, srcs in canon_sources.items()}
+
+    scored_by_entity: Dict[int, List[Tuple[int, date, int, float]]] = {}
+    for (eid, ev_id), ccount in sorted(central_counts.items()):
+        d1, d2, ev_date = ev_dates[ev_id]
+        span_days = [d1 + timedelta(days=k) for k in range((d2 - d1).days + 1)] if d1 and d2 else [ev_date]
+        cluster_days = [(daily_r.get(eid, {}).get(d, 0), daily_d.get(d, 0)) for d in span_days]
+        b_start = (d1 or ev_date) - timedelta(days=moment_salience.BASELINE_DAYS + 1)
+        b_end = (d1 or ev_date) - timedelta(days=2)
+        base_days = [b_start + timedelta(days=k) for k in range((b_end - b_start).days + 1)]
+        base_r = sum(daily_r.get(eid, {}).get(d, 0) for d in base_days)
+        base_d = sum(daily_d.get(d, 0) for d in base_days)
+        sal = moment_salience.score(outlet_counts.get(ev_id, {}), cluster_days=cluster_days,
+                                    baseline_r=base_r, baseline_d=base_d, p_global=p_global)
+        scored_by_entity.setdefault(eid, []).append((ev_id, ev_date, ccount, sal))
+
+    rows_to_upsert = []
+    for eid, items in sorted(scored_by_entity.items()):
+        shown_ids = moment_salience.select_shown([moment_salience.Candidate(ev, d, s) for ev, d, _, s in items])
+        for ev_id, _, ccount, sal in items:
+            rows_to_upsert.append({"e": eid, "ev": ev_id, "cc": ccount, "s": sal, "sh": ev_id in shown_ids})
+
+    new_pairs = {(r["e"], r["ev"]) for r in rows_to_upsert}
+    existing_pairs = {(r[0], r[1]) for r in session.execute(text("SELECT entity_id, event_id FROM entity_events"))}
+    for eid, ev_id in sorted(existing_pairs - new_pairs):
+        session.execute(text("DELETE FROM entity_events WHERE entity_id = :e AND event_id = :ev"),
+                        {"e": eid, "ev": ev_id})
+    for row in rows_to_upsert:
+        session.execute(text(
+            "INSERT INTO entity_events (entity_id, event_id, central_count, salience, shown) "
+            "VALUES (:e, :ev, :cc, :s, :sh) ON CONFLICT (entity_id, event_id) DO UPDATE SET "
+            "central_count = EXCLUDED.central_count, salience = EXCLUDED.salience, shown = EXCLUDED.shown "
+            "WHERE (entity_events.central_count, entity_events.salience, entity_events.shown) "
+            "IS DISTINCT FROM (EXCLUDED.central_count, EXCLUDED.salience, EXCLUDED.shown)"), row)
+    return len(rows_to_upsert)
+
+
+def build(client, day: date, *, encoder: Dict, embed: Callable, vec_dir: str,
+          judge: Optional[Callable] = None, labeller=None) -> Counts:
     """One night's vectors, copy groups and atoms for `day`'s window, joined into moments by `judge` when one is
-    given (`event_judge.PairJudge`); the database part commits together."""
+    given (`event_judge.PairJudge`); labelled by `labeller` (`moment_label.MomentLabeller`) and ranked into
+    `entity_events`; the database part commits together."""
     with client.get_session() as session:
         rows = _load_window(session, day)
         if judge is not None:
@@ -230,26 +405,36 @@ def build(client, day: date, *, encoder: Dict, embed: Callable, vec_dir: str, ju
         [vectors[r.sitemap_id] for r in canon], ATOM_CUT if judge is None else MOMENT_ATOM_CUT, CORPUS_TARGET)
     members_of = {g.canonical.sitemap_id: [a.sitemap_id for a in g.members] for g in groups}
     if judge is None:
-        units, counts = [(a,) for a in atoms], Counts(len(rows), len(groups), len(atoms))
+        units = [(a,) for a in atoms]
+        moments_n, j_calls, j_spent, j_stopped = 0, 0, 0.0, None
     else:
         calls, spent = judge.calls, judge.spent
         formed = _judged_moments(atoms, judge)
         units = formed.moments
-        counts = Counts(len(rows), len(groups), len(atoms), len(units), judge.calls - calls,
-                        round(judge.spent - spent, 6), formed.stopped)
+        moments_n, j_calls, j_spent, j_stopped = len(units), judge.calls - calls, round(judge.spent - spent, 6), formed.stopped
     with client.get_session() as session:
-        _persist(session, units, members_of)
+        claimed_units = _persist(session, units, members_of)
+        if labeller is not None:
+            l_calls, l_spent = labeller.calls, labeller.spent
+            labelled = _label_events(session, claimed_units, by_id, labeller)
+            label_calls, label_spend = labeller.calls - l_calls, round(labeller.spent - l_spent, 6)
+        else:
+            labelled, label_calls, label_spend = 0, 0, 0.0
         frozen = _freeze(session, day) if judge is not None else 0
+        ee_count = rebuild_entity_events(session)
         session.commit()
+    counts = Counts(len(rows), len(groups), len(atoms), moments_n, j_calls, j_spent, j_stopped,
+                    labelled, label_calls, label_spend, ee_count)
     logger.info(f"timeline {day}: {len(rows)} articles, {len(groups)} groups, {len(atoms)} atoms, "
                 f"{counts.moments} moments, {embedded} embedded, {counts.judge_calls} judge calls "
-                f"(${counts.spend_usd:.4f}), {frozen} frozen" + (f"; judge stopped: {counts.stopped}"
-                                                                 if counts.stopped else ""))
+                f"(${counts.spend_usd:.4f}), {counts.labelled} labelled ({counts.label_calls} calls, "
+                f"${counts.label_spend_usd:.4f}), {ee_count} entity_events, {frozen} frozen"
+                + (f"; judge stopped: {counts.stopped}" if counts.stopped else ""))
     return counts
 
 
 def run(client, day: Optional[date] = None, *, encoder: Optional[Dict] = None, embed: Optional[Callable] = None,
-        vec_dir: Optional[str] = None, judge: Optional[Callable] = None) -> Counts:
+        vec_dir: Optional[str] = None, judge: Optional[Callable] = None, labeller=None) -> Counts:
     """`build` bracketed by its crawl_log row (task 'timeline'); a failure is recorded and re-raised."""
     day = day or datetime.now(WIB).date()
     started = time.monotonic()
@@ -260,7 +445,8 @@ def run(client, day: Optional[date] = None, *, encoder: Optional[Dict] = None, e
     try:
         if encoder is None or embed is None:
             encoder, embed = event_vectors.load_encoder()
-        counts = build(client, day, encoder=encoder, embed=embed, vec_dir=vec_dir or EVENT_VEC_DIR, judge=judge)
+        counts = build(client, day, encoder=encoder, embed=embed, vec_dir=vec_dir or EVENT_VEC_DIR,
+                       judge=judge, labeller=labeller)
     except Exception as e:
         _finish(client, log_id, "failed", None, f"{type(e).__name__}: {e}"[:500])
         raise
@@ -268,7 +454,9 @@ def run(client, day: Optional[date] = None, *, encoder: Optional[Dict] = None, e
     if judge is not None:
         note += (f"moments={counts.moments} judge_calls={counts.judge_calls} spend_usd={counts.spend_usd:.4f} "
                  + (f"stopped={counts.stopped[:200]} " if counts.stopped else ""))
-    note += f"runtime_s={time.monotonic() - started:.1f}"
+    if labeller is not None:
+        note += f"labelled={counts.labelled} label_calls={counts.label_calls} label_spend_usd={counts.label_spend_usd:.4f} "
+    note += f"entity_events={counts.entity_events} runtime_s={time.monotonic() - started:.1f}"
     _finish(client, log_id, "completed", counts.articles, note)
     return counts
 
