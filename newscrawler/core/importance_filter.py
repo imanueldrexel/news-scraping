@@ -248,6 +248,13 @@ SOURCE_SOFT_LEAVES = {
     # `automotive` -- 3 live titles were car-care listicles, but its gold rows carry
     # Daihatsu sales and a Maserati-Huawei EV deal, so it is mixed and the probe's.
     "IDNTIMES": frozenset({"men", "life", "timmysirobot", "lokal-berdaya"}),
+    # SRC-74 (#572): SUARA widened past `bisnis`, every live section sampled
+    # 2026-12-03. bri = BRI's sponsored channel ("Promo Spesial BRI, Nikmati Kudapan
+    # Gratis", "Dari Toko Sembako Jadi Agen BRILink", "BRI KPR Hadirkan Solusi
+    # Cicilan Aman"). Kept: news, bisnis, tekno, health, wawancara, kotaksuara and
+    # `otomotif`, which is industry coverage (VinFast buying a plant, Kemenperin
+    # e-motorbike policy, Isuzu retail sales), not hobby tips as at VIVA.
+    "SUARA": frozenset({"bri"}),
     "KOMPAS": frozenset({
         # sport named by the sport: "Hasil Bulu Tangkis Asian Games 2026"
         "badminton", "motogp",

@@ -1,6 +1,8 @@
 import logging
+import re
 from typing import Dict, List
 
+from newscrawler.core.importance_filter import SOURCE_SOFT_LEAVES
 from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
 from newscrawler.domain.entities.extraction.website_name import WebsiteName
 from newscrawler.domain.entities.extraction.url_data import URL
@@ -17,6 +19,9 @@ class SuaraCrawler(Crawler):
     # DBT-05 (#24): this source's site selector had been dead for months (trafilatura
     # produced every saved article); trafilatura is its extractor by design.
     PRIMARY_EXTRACTOR = "trafilatura"
+    # Soft leaves no vocabulary word reaches (evidence on the set's definition).
+    SOFT_BRANCH_DENY = SOURCE_SOFT_LEAVES["SUARA"]
+    _NEWS_LEAF_RE = re.compile(r"^https://www\.suara\.com/([a-z0-9-]+)/sitemap-news\.xml$")
 
     def __init__(self):
         super(SuaraCrawler, self).__init__()
@@ -28,16 +33,19 @@ class SuaraCrawler(Crawler):
 
     @staticmethod
     def _get_branches(soup) -> Dict[str, str]:
-        # SRC-12 (#90): the old branch list was 20 hardcoded SuaraNetwork
-        # regional sitemaps, all frozen at 2022-10-23 -- never read from the
-        # site's actual index. The real index is a standard sitemapindex of
-        # <section>/sitemap-{news,web,image}.xml entries; keep bisnis's news
-        # leaf (the finance-relevant one -- see DBT-04 for widening this).
+        """Every hard-news section's news leaf (SRC-74). The index is a standard
+        sitemapindex of <section>/sitemap-{news,web,image}.xml entries (SRC-12);
+        the -web/-image twins never match. A soft section is skipped by name;
+        `re.match` and skip on no match, so a <loc> is never keyed by its URL."""
         branches = {}
         for sitemap in soup.find_all("sitemap"):
             loc = sitemap.find("loc")
-            if loc and "/bisnis/sitemap-news.xml" in loc.get_text(" ").strip():
-                branches["bisnis"] = loc.get_text(" ").strip()
+            if not loc:
+                continue
+            link = loc.get_text(" ").strip()
+            leaf = SuaraCrawler._NEWS_LEAF_RE.match(link)
+            if leaf and not SuaraCrawler.is_soft_branch(leaf.group(1)):
+                branches[leaf.group(1)] = link
         return branches
 
     @staticmethod
