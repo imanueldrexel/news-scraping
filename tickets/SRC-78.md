@@ -23,4 +23,5 @@ Contract frozen: 2026-12-03
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-03 r0 landed: the 19:00 crawl was finished (last row 13:45 UTC), so 7f4d363 was cherry-picked onto `dev` as 4f92234 (`dev` had moved, so ff-only was impossible; the only conflict was EXPERIMENTS.md, kept both). Verify 50 passed; `tests/unit` 5043 passed, 6 skipped.
 - 2026-12-03 r0: `science` added to `SOURCE_SOFT_LEAVES["IDNTIMES"]`; 5 gold strata from `assign_stratum`; probe sidecar and embeddings re-keyed by the SRC-42/64 method, metrics unchanged, weights untouched. Lands after the 12-03 19:00 crawl (PM).
