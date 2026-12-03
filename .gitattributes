@@ -6,4 +6,6 @@
 tests/fixtures/**/*.jsonl text eol=lf
 *.npz binary
 data/nli_train/*.jsonl text eol=lf
+# DBT-89 (#580): the timeline panel guides are pinned by sha256 in scripts/experiments/ (e.g. CASE_GUIDE_SHA256).
+data/timeline_eval/** text eol=lf
 .githooks/* text eol=lf
