@@ -79,7 +79,8 @@ def precheck(label: str, member_texts: Sequence[str]) -> Optional[str]:
     vocab = story_words.vocabulary(source)
     source_roots = {r for w in vocab for r in _roots(w)}
     for name in sorted(story_words.names(label)):
-        if name not in vocab and not _root_backed(name, source_roots):
+        # A mid-sentence name needs an exact root: one letter off "Andi" is "Sandi", not a nasal elision (SYS-274).
+        if name not in vocab and not (_roots(name) & source_roots):
             return f"unsupported_name:{name}"
     for word in sorted(story_words.names("x " + label) - story_words.names(label)):
         if word not in vocab and not _root_backed(word, source_roots):
