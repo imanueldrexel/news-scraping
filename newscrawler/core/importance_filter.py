@@ -239,6 +239,15 @@ SOURCE_SOFT_LEAVES = {
     # (3 titles each): gaya = recipes and WhatsApp-etiquette tips, artis = Korean
     # drama, music and film promos. `trending` (home tips) stays the probe's.
     "MERDEKA": frozenset({"gaya", "artis"}),
+    # SRC-73 (#571): IDNTIMES widened past `business`, every live leaf sampled
+    # 2026-12-03 (3 titles each). men = serums and houseplants, life = quotes and
+    # self-help (`men`/`life` are also denied fleet-wide, SYS-34). Their news leaves
+    # are empty, so decided by their web sitemaps' 1,049/14 URLs: timmysirobot =
+    # hype/entertainment song lyrics, lokal-berdaya = IDN's own ads/partner posts.
+    # Kept: business, news, health, science, tech, the 12 regional `news` desks, and
+    # `automotive` -- 3 live titles were car-care listicles, but its gold rows carry
+    # Daihatsu sales and a Maserati-Huawei EV deal, so it is mixed and the probe's.
+    "IDNTIMES": frozenset({"men", "life", "timmysirobot", "lokal-berdaya"}),
     "KOMPAS": frozenset({
         # sport named by the sport: "Hasil Bulu Tangkis Asian Games 2026"
         "badminton", "motogp",

@@ -26,19 +26,19 @@ _INDEX_XML = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 class TestIdntimesGetBranches:
-    def test_only_business_becomes_a_branch(self):
+    def test_hard_news_sections_become_branches(self):
+        # SRC-73 (#571) superseded SRC-28's business-only list: every hard-news
+        # /sitemap-news.xml section is a branch.
         soup = BeautifulSoup(_INDEX_XML, "html.parser")
         branches = IDNTimesCrawler._get_branches(soup)
         assert branches == {
+            "news": "https://www.idntimes.com/news/sitemap-news.xml",
             "business": "https://www.idntimes.com/business/sitemap-news.xml",
         }
 
-    def test_other_sitemap_news_sections_are_not_branches(self):
-        # SRC-28 (#110): every /sitemap-news.xml section used to become a
-        # branch (16 of them) -- only the finance-relevant one should now.
+    def test_soft_sections_are_not_branches(self):
         soup = BeautifulSoup(_INDEX_XML, "html.parser")
         branches = IDNTimesCrawler._get_branches(soup)
-        assert "news" not in branches
         assert "sport" not in branches
 
     def test_sitemap_web_and_image_entries_are_not_branches(self):
