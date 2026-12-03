@@ -1,4 +1,4 @@
-# Moment judging guide, CASE level (research draft 2026-12-02, not frozen; the frozen guide is moment_guide.md)
+# Moment judging guide, CASE level (SYS-273, frozen)
 
 A **moment** is one **case** in an entity's timeline: one real-world matter and its development. Examples of one
 case: an incident and its investigation (reported, police question people, suspects named, charged, tried); a
@@ -16,7 +16,8 @@ The question: is **every** article about the same case?
 - a different decision, programme or deal that only shares the topic (rice exports vs rice stocks; a food-mafia
   case in rice vs one in fertiliser);
 - the entity's general theme or ongoing role (a minister's statements on food security are not one case);
-- an article about something else that only mentions the entity.
+- separate attacks, warnings, or commentary within an ongoing war or long-running conflict (each distinct strike or diplomatic/military step is its own case, not "the war");
+- an article about a different matter that only mentions the entity (if **every** article reports the exact same matter, it is `pure` even when the entity is only mentioned).
 
 Rules: strict. A shared topic, a shared entity or a shared agency does not make one case. Name the case in one
 sentence; if any article is not described by that sentence, the moment is mixed. Answer `unsure` only when the
