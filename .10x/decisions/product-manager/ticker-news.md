@@ -148,3 +148,4 @@ B2B or sales; analysis, sentiment or recommendations; intraday prices; alerts fa
 - **SYS-277 #585, E1 (research, dev window 2026-11-01..11-30, <= $1):** frozen tagger in `scripts/experiments/ticker_tagger_e1.py`; a new calibrated `ticker` panel task; precision on 150 tier-A pairs (LB >= 0.95); recall on 200 alias/code pairs (>= 0.75). The build ticket re-checks on a held-out window.
 - **SYS-278 #586, E1b (<= $1.50):** per-badge `KEEP`/`DROP` at LB >= 0.95 on min(150, supply); SUSPENSI/UMA is dropped below 73. It needs SYS-277 AC1 (the tier-A tagger).
 - **Order:** SYS-276 (no spend, may change the source list) -> SYS-277 -> SYS-278. **Not released**: the QA queue is at the cap (6); the owner releases.
+- **2026-12-04 (evening, owner):** SYS-276 #584 released (`ready-for-dev`) together with OPS-64 #583; SYS-277/278 wait on its verdict.

@@ -1,13 +1,18 @@
 # Handoff
 
-## From: PM (2026-12-04 later, ticker-news gates filed) -> To: owner, Dev
+## From: PM (2026-12-04 evening, OPS-64 + SYS-276 released) -> To: Dev
+**Read first:** issues #583 and #584 (PM comments), `tickets/OPS-64.md`, `tickets/SYS-276.md`, `.10x/decisions/product-manager/ticker-news.md` (2026-12-04).
+- **Owner released both, over the QA cap of 6.** `/implement-issue OPS-64` (P3, the RSS items in `sample_branch_titles.py`), then `/implement-issue SYS-276` (E2 verdict, $0, read-only; commit the two freshness reports).
+- **Not released:** SYS-277/278 (wait on SYS-276's verdict), SRC-71, SRC-56.
+
+## History
+
+## (History) From: PM (2026-12-04 later, ticker-news gates filed) -> To: owner, Dev
 **Read first:** `.10x/decisions/product-manager/ticker-news.md` (2026-12-04), ADR-037 §Success Metrics & Gates, issues #584-#586.
 - **Filed, not released:** SYS-276 #584 (E2 verdict, $0) -> SYS-277 #585 (E1, <= $1) -> SYS-278 #586 (E1b, <= $1.50, after SYS-277 AC1).
 - **Dev, when released:** SYS-276 is $0 and read-only. Commit the two freshness reports (they hold URLs and times only).
 - **Watch:** WARTAEKONOMI (fails lag) was in the 80% tier-A set, so E2 may fail. That would be AC5, an owner call.
 - Unchanged: the previous handoff below (queue at the cap, SYS-263 balance, OPS-64).
-
-## History
 
 ## (History) From: PM (2026-12-04, next on dev's plate) -> To: owner, Dev, QA
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-12-04.md`.

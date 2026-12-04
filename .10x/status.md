@@ -1,3 +1,7 @@
+## 2026-12-04 (evening): owner released OPS-64 and SYS-276
+- [x] Owner: OPS-64 #583 and SYS-276 #584 `status: ready-for-dev`; ledgers `tickets/OPS-64.md`, `tickets/SYS-276.md` (release over the QA cap of 6 is the owner's call).
+- [ ] SDE: `/implement-issue OPS-64`, `/implement-issue SYS-276` ($0, read-only).
+
 ## 2026-12-04 (later): PM, ticker-news gate tickets filed
 - [x] PM: SYS-276 #584 (E2), SYS-277 #585 (E1), SYS-278 #586 (E1b) filed in bounded form (`.10x/decisions/product-manager/ticker-news.md`).
 - [ ] Owner: release order (PM: SYS-276 -> SYS-277 -> SYS-278) once the QA queue drops below 6.
