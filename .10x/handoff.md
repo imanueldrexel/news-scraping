@@ -17,8 +17,6 @@
 - **QA:** SRC-73 #571 AC4 after the 19:00 crawl (`crawl_log` completed, listed URLs per day); AC1-AC3 are already verified.
 - **Not released:** SRC-75/76/77, SRC-71.
 
-## History
-
 ## (History) From: PM (2026-12-03, SRC-72 closed) -> To: Dev, QA
 - **SRC-72 #570 is closed as a flap** (owner AC3, QA PASS). The second lane is free again; SYS-273 is still lane 1 (below, unchanged).
 - Not released: SRC-69/70/71, SRC-73/74 ([scraper-health-2026-12-02](decisions/product-manager/scraper-health-2026-12-02.md)).
