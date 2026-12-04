@@ -1,3 +1,7 @@
+## 2026-12-04 (later): PM, ticker-news gate tickets filed
+- [x] PM: SYS-276 #584 (E2), SYS-277 #585 (E1), SYS-278 #586 (E1b) filed in bounded form (`.10x/decisions/product-manager/ticker-news.md`).
+- [ ] Owner: release order (PM: SYS-276 -> SYS-277 -> SYS-278) once the QA queue drops below 6.
+
 ## 2026-12-04: PM, what's next for dev
 - [x] PM: nothing `ready-for-dev`; QA queue 6 (cap), all HELD (SRC-75/76/77 on the 19:00 crawl, SYS-259 nights, SYS-135 ~12-08, SYS-263 owner balance) (`.10x/decisions/product-manager/backlog-priorities-2026-12-04.md`).
 - [ ] Owner: SumoPod balance for SYS-263 AC4; release OPS-64 #583 and/or approve ticker-news E2/E1 gate tickets.

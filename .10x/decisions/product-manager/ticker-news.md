@@ -140,3 +140,11 @@ B2B or sales; analysis, sentiment or recommendations; intraday prices; alerts fa
 - **E4 (owner):** fewer duplicate alerts preferred. Merge precision >= 0.90 + recall >= 0.70. Accepted cost: an occasional new event shown only as an edited alert (silent).
 - **`[SUSPENSI/UMA]` (owner):** covers suspension, lifting and UMA. It ships only if >= 73 tier-A positives exist to measure; otherwise suspension news still alerts as plain tier A.
 - **Market note:** BandarAlert charges Rp 199k / 3 months + PPN 11% (~Rp 73.6k/mo incl. VAT); Invezgo alerts from Rp 79.9k. Our Rp 49-99k band sits inside the market.
+
+## 2026-12-04: pre-build gate tickets filed (owner asked: E2 write-up + E1 tickets)
+- **SYS-276 #584, E2 verdict ($0):** reads the 11-30/12-01 freshness reports, joins undated links (EMITENNEWS, INVESTORID) to `sitemaps.published_at`, and computes each source's tier-A share of all sources (Nov). PASS iff the passing sources' shares sum to >= 0.80. On FAIL, the owner picks 2-hour promise / digest-only / faster index per failing source.
+  - Preliminary: all-window p90 <= 15.3 min for KOMPAS, CNBC, KONTAN, IDXCHANNEL, BERITASATU. WARTAEKONOMI 1,171/1,184 min. EMITENNEWS/INVESTORID undated.
+  - **Risk: WARTAEKONOMI was in the 80% set on 11-16..27**, so E2 may fail on share.
+- **SYS-277 #585, E1 (research, dev window 2026-11-01..11-30, <= $1):** frozen tagger in `scripts/experiments/ticker_tagger_e1.py`; a new calibrated `ticker` panel task; precision on 150 tier-A pairs (LB >= 0.95); recall on 200 alias/code pairs (>= 0.75). The build ticket re-checks on a held-out window.
+- **SYS-278 #586, E1b (<= $1.50):** per-badge `KEEP`/`DROP` at LB >= 0.95 on min(150, supply); SUSPENSI/UMA is dropped below 73. It needs SYS-277 AC1 (the tier-A tagger).
+- **Order:** SYS-276 (no spend, may change the source list) -> SYS-277 -> SYS-278. **Not released**: the QA queue is at the cap (6); the owner releases.

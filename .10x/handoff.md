@@ -1,12 +1,19 @@
 # Handoff
 
-## From: PM (2026-12-04, next on dev's plate) -> To: owner, Dev, QA
+## From: PM (2026-12-04 later, ticker-news gates filed) -> To: owner, Dev
+**Read first:** `.10x/decisions/product-manager/ticker-news.md` (2026-12-04), ADR-037 §Success Metrics & Gates, issues #584-#586.
+- **Filed, not released:** SYS-276 #584 (E2 verdict, $0) -> SYS-277 #585 (E1, <= $1) -> SYS-278 #586 (E1b, <= $1.50, after SYS-277 AC1).
+- **Dev, when released:** SYS-276 is $0 and read-only. Commit the two freshness reports (they hold URLs and times only).
+- **Watch:** WARTAEKONOMI (fails lag) was in the 80% tier-A set, so E2 may fail. That would be AC5, an owner call.
+- Unchanged: the previous handoff below (queue at the cap, SYS-263 balance, OPS-64).
+
+## History
+
+## (History) From: PM (2026-12-04, next on dev's plate) -> To: owner, Dev, QA
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-12-04.md`.
 - **Dev:** nothing released; QA queue is at the cap (6). Take nothing new today.
 - **QA:** SRC-75/76/77 AC4 after the 19:00 WIB crawl; SYS-259 AC4 per night.
 - **Owner:** (1) SumoPod balance for SYS-263 AC4. (2) Release OPS-64 #583 (P3 filler). (3) Approve filing ticker-news gate tickets: E2 write-up first, from data already collected; WARTAEKONOMI fails and EMITENNEWS/INVESTORID have no data. Then E1 precision research.
-
-## History
 
 ## (History) From: PM (2026-12-03, SRC-74 + SRC-78 released) -> To: Dev, QA
 **Read first:** issues #572 and #579 (PM comments), `tickets/SRC-74.md`, `tickets/SRC-78.md`, `.10x/decisions/product-manager/scraper-scope.md` (2026-12-03).
