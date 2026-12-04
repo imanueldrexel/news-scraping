@@ -208,6 +208,7 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **glm-5.3-flash extraction is 3.5x cheaper than DeepSeek but misses two frozen bars on a full day (2026-11-27, SYS-246):** 0 parse failures, 0 cut, finance F1 0.874, ticker F1 0.940, $0.0947 per 1,000 (DeepSeek $0.327); pooled F1 0.824 (bar 0.85) and outlet leakage 1.12% (bar 1.0%) fail. DeepSeek's own leakage on the same day is 1.09%, and most of the F1 gap is ORGANIZATION-vs-LOCATION typing of the same string (Bareskrim Polri, Mabes Polri, Kompleks Parlemen), not missing entities. **Follow-up (`eval_glm_prompt_v2.py` + auto-translation check):** full-day type-agnostic F1 is `0.8336` strict / `0.8624` loose; a wire-agency + attribution prompt rule cuts all 43 v1 outlet leaks to `6/43` (`1.67% -> 0.67%` on Set A, n=300), while telling the model to drop parenthetical acronyms hurts strict ORG F1 vs DB (`0.786 -> 0.746`). Do **not** auto-translate GLM output from Indonesian to English: it drops pooled F1 (`0.8243 -> 0.8093`, finance `0.8739 -> 0.8481`) because Indonesian locations outnumber English ones 3x–4x in live `entities`; unify bilingual locations in `entity_aliases` (`bilingual_canonical` `0.8320`, matching the impossible oracle at $0 runtime cost). -> 2026-11-27 SYS-246 & follow-up entries
 - **SYS-248 (#533) pre-switch prep clears 7/7 AC3 bars (`$0.0704/1k`, `-32%` output tokens, `0.50%` outlet leak, `0.861` finance F1, `0.941` ticker F1):** dropping unused `key_metrics`, adding wire agencies + Indonesian portal exclusions + `'dilansir dari / mengutip'`, and preserving location prefixes (`Stasiun`, `Kabupaten`) clears all 7 `SYS-248` AC3 bars on the 200-article draw of `2026-11-23`; adding the 44 bilingual Indonesian `LOCATION` aliases to prod via `scripts/seed_entity_aliases.py` and unblocking `SYS-247` remain an owner decision (AC4). -> 2026-11-27 SYS-248 entry
 - **Check the gold fixture before putting a leaf in `SOURCE_SOFT_LEAVES` (2026-12-03, SRC-73):** 3 live IDNTIMES `automotive` titles were all car-care listicles, but its gold rows hold Daihatsu sales figures and a Maserati-Huawei EV deal, so the leaf is mixed and stays the probe's. A deny also re-strata gold rows (`test_stratum_is_consistent_with_category_and_frozen_status` fails), which is filter work. -> 2026-12-03 SRC-73 entry
+- **A news sitemap with no dates is not a slow sitemap (2026-12-04, SYS-276 AC5 input):** INVESTORID and EMITENNEWS had 0 dates in the sitemap and in `sitemaps.published_at`, so E2 called them UNMEASURED. Their article pages carry the time: INVESTORID JSON-LD `datePublished`; EMITENNEWS `span.time-posted`, which is sometimes a later edit time, so drop lags under -1 min. Measured from the page, both are fast. -> 2026-12-04 "E2 follow-up" entry
 
 ## Log
 
@@ -5193,3 +5194,29 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - **UNMEASURED (2 sources, 0 joined in `sitemaps.published_at`):** `INVESTORID` (undated 144/139, joined 0/0, unjoined 144/139; 474 = 16.66%), `EMITENNEWS` (undated 48/38, joined 0/0, unjoined 48/38; 116 = 4.08%).
 - **Conclusion / do not repeat:** news-sitemap polling alone clears E2 for only 5 of the 8 fast-lane portals (53.50% of registered Tier-A volume; all 8 combined hold 2,302/2,845 = 80.91%). `INVESTORID` and `EMITENNEWS` carry no `published_at` in their sitemaps or in `sitemaps.published_at`, so undated sightings cannot be back-dated from the DB; `WARTAEKONOMI`'s sitemap lags ~7-20 h. Owner decision required per ADR-037 §3 (AC5) for `INVESTORID`, `WARTAEKONOMI`, and `EMITENNEWS` (2-hour promise, digest-only, or faster index).
 - **Links:** SYS-276 #584, ADR-037, `scripts/experiments/e2_freshness_verdict.py`, `reports/sitemap_freshness_2026-11-30.json`, `reports/sitemap_freshness_2026-12-01.json`.
+
+### 2026-12-04 -- E2 follow-up (SYS-276 AC5 input): are INVESTORID / EMITENNEWS slow or only undated, and does WARTAEKONOMI have a faster index?
+- **Question / hypothesis:** SYS-276 marked INVESTORID (16.66%) and EMITENNEWS (4.08%) UNMEASURED because no publish time exists in their sitemaps or in `sitemaps.published_at`. Hypothesis: the article page carries the time, and both list quickly. For WARTAEKONOMI (FAIL, p90 ~1,180 min): does another index list articles sooner?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_e2_page_published.py`, at $0 and with no DB access.
+  - It fetches every undated link in the two committed freshness reports once (no polling): 283 INVESTORID and 86 EMITENNEWS.
+  - It reads the page time (INVESTORID JSON-LD `datePublished`; EMITENNEWS `<span class="time-posted">dd/mm/yyyy, HH:MM WIB</span>`).
+  - It feeds that map to `e2_freshness_verdict.compute_source_lags`, the AC2 lag path.
+  - It compares WARTAEKONOMI's newest homepage `readNNNNNN` id with its news sitemaps.
+  - A one-off inline check recomputed EMITENNEWS without lags below -1 min.
+- **Result:**
+  - **INVESTORID:** page time found for 283/283. p50 4.7/4.3 and **p90 8.0/9.4 min** (11-30 / 12-01), no negative lags. **Passes.**
+  - **EMITENNEWS:** page time found for 86/86.
+    - 10 of 47 (11-30) and 5 of 38 (12-01) lags are below -1 min, the worst -709 min. The visible stamp is sometimes a later edit time, so these 15 are unmeasurable.
+    - On the other 70: p50 2.9/4.7, **p90 6.7/15.4 min**, max 45.0. **Passes** (including the 15 gives 6.2/15.4).
+  - **WARTAEKONOMI:** the homepage's newest id (652614, published 20:10 WIB) was listed **0.1 min** after publication. The newest id across its 39 news-sitemap branches is 652511, about 100 articles behind. The homepage shows 58 ids, roughly 3 h of output. A faster index exists.
+  - **Share arithmetic (all 29 registered sources, Nov 2026):**
+    - the 5 passing sources: 53.50%;
+    - + INVESTORID + EMITENNEWS: **74.24%** (still < 80%);
+    - + WARTAEKONOMI: **80.91%**.
+
+    E2 can pass only if all 8 fast-lane sources pass, with 0.91 points of slack.
+- **Conclusion / do not repeat:**
+  - Measure an undated source from its article page before calling it slow.
+  - EMITENNEWS's `time-posted` cannot be trusted for edited items: drop lags under -1 min and report the count.
+  - WARTAEKONOMI's sitemap is the slow index, not the site. Its homepage is a candidate fast index, but it must be polled for 2 trading days (as E2 was) before it counts as passing.
+- **Links:** SYS-276 #584 (AC5), ADR-037 §3 / V4, `.10x/decisions/architect/ticker-news.md` (2026-12-04 amendment).

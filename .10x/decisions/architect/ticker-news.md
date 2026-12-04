@@ -308,3 +308,25 @@ channel_posts(post_date date, channel text, message_id bigint, payload jsonb, pr
   - covers a suspension, a lifting (`cabut suspensi`, `suspensi dicabut`) and an UMA notice;
   - requires a tier-A ticker with finance context;
   - E1b counts tier-A positives across all sources and history first, and drops the badge below 73.
+
+## Amendment 2026-12-04 (architect): recommendation for SYS-276 AC5 (E2 FAIL). The owner decides.
+Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `scripts/experiments/probe_e2_page_published.py`.
+
+| Source (tier-A share) | SYS-276 status | What the follow-up found | Recommendation |
+|---|---|---|---|
+| INVESTORID (16.66%) | UNMEASURED | It is undated, not slow. Page `datePublished` gives p90 8.0/9.4 min (283/283 found). | **Keep the news sitemap. Instant alerts are eligible, with no 2-hour promise.** The fast lane takes `published_at` from the fetched page (it fetches every new item anyway), so SLO-1 is measurable. |
+| EMITENNEWS (4.08%) | UNMEASURED | Also undated, not slow. `span.time-posted` gives p90 6.7/15.4 min on 70 of 85 sightings; 15 are edit-stamped (lag < -1 min). | **Keep the news sitemap, eligible for instant alerts.** For SLO-1, use `first_seen_at` when the page time is later than first sight. |
+| WARTAEKONOMI (6.68%) | FAIL (p90 ~1,180 min) | The sitemap lags 7-20 h; the homepage lists within minutes (0.1 min for the newest). | **Faster index:** a homepage listing parser (V4 already allows one for a source that fails E2). Gate it with a 2-day E2-style poll before it carries instant alerts. **Until then, digest-only.** |
+
+Why not a 2-hour promise anywhere:
+- It fits none of the three sources. Two are fast already, and WARTAEKONOMI's sitemap misses 2 hours too (p50 7-14 h).
+- It would split the paid product into two promises for 6.68% of the volume.
+
+The bar:
+- With the two undated sources measured from their pages, the passing share is 74.24%. Only WARTAEKONOMI's faster index reaches 80.91%.
+- If the owner chose digest-only for any source, E2 could never pass as written. Then the owner would be re-scoping the 80% bar, not choosing a delivery mode.
+
+Build impact:
+- T3 needs `published_at` from the page for sitemap-undated sources: the crawler's extractor, or a small per-source time reader.
+- WARTAEKONOMI's listing parser is a new SRC ticket gated on its own 2-day freshness poll.
+- SYS-277/278 are unaffected.

@@ -1,11 +1,24 @@
 # Handoff
 
-## From: PM (2026-12-04 evening, OPS-64 + SYS-276 released) -> To: Dev
+## From: Architect (2026-12-04 night, SYS-276 AC5) -> To: owner, PM
+**Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-04), EXPERIMENTS 2026-12-04 "E2 follow-up", issue #584.
+- **E2 FAIL at 53.50% holds as SYS-276 measured it.** Two of the three "failing" sources were only undated:
+  - INVESTORID p90 8.0/9.4 min and EMITENNEWS 6.7/15.4 min, measured from article-page times;
+  - WARTAEKONOMI's sitemap lags 7-20 h, but its homepage lists within minutes.
+- **Recommendation for AC5:**
+  - INVESTORID: keep the sitemap (instant-eligible).
+  - EMITENNEWS: keep the sitemap (instant-eligible).
+  - WARTAEKONOMI: faster index (homepage listing), digest-only until its 2-day poll passes.
+  - No 2-hour promise.
+- **Bar arithmetic:** all 8 fast-lane sources passing = 80.91%. Digest-only for any source means E2 can never pass, which re-scopes the bar.
+- **PM, after the owner's pick:** a SRC ticket for the WARTAEKONOMI listing index plus its 2-day poll; a T3 note that `published_at` comes from the page for sitemap-undated sources. SYS-277/278 unaffected.
+
+## History
+
+## (History) From: PM (2026-12-04 evening, OPS-64 + SYS-276 released) -> To: Dev
 **Read first:** issues #583 and #584 (PM comments), `tickets/OPS-64.md`, `tickets/SYS-276.md`, `.10x/decisions/product-manager/ticker-news.md` (2026-12-04).
 - **Owner released both, over the QA cap of 6.** `/implement-issue OPS-64` (P3, the RSS items in `sample_branch_titles.py`), then `/implement-issue SYS-276` (E2 verdict, $0, read-only; commit the two freshness reports).
 - **Not released:** SYS-277/278 (wait on SYS-276's verdict), SRC-71, SRC-56.
-
-## History
 
 ## (History) From: PM (2026-12-04 later, ticker-news gates filed) -> To: owner, Dev
 **Read first:** `.10x/decisions/product-manager/ticker-news.md` (2026-12-04), ADR-037 §Success Metrics & Gates, issues #584-#586.
