@@ -20,8 +20,10 @@ def test_ac1_bisnis_news_sitemap_is_the_only_branch():
         "https://www.liputan6.com/bisnis/sitemap-archive.xml",
         "https://www.liputan6.com/news/sitemap-news.xml",
     )
+    # SRC-77 (#575) superseded this AC's bisnis-only set: `news` is a hard-news leaf now.
     assert CRAWLER_DICT["LIPUTAN6"]._get_branches(soup) == {
-        "bisnis": "https://www.liputan6.com/bisnis/sitemap-news.xml"
+        "bisnis": "https://www.liputan6.com/bisnis/sitemap-news.xml",
+        "news": "https://www.liputan6.com/news/sitemap-news.xml",
     }
 
 

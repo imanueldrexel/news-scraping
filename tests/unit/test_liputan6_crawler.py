@@ -21,19 +21,22 @@ _INDEX_XML = """<?xml version="1.0" encoding="UTF-8"?>
 
 class TestLiputan6GetBranches:
     def test_matches_the_section_sitemap_news_xml_format(self):
+        # SRC-77 (#575) superseded the bisnis-only list: every hard-news section is a branch.
         soup = BeautifulSoup(_INDEX_XML, "html.parser")
         branches = LiputanEnamCrawler._get_branches(soup)
-        assert branches == {"bisnis": "https://www.liputan6.com/bisnis/sitemap-news.xml"}
+        assert branches == {
+            "news": "https://www.liputan6.com/news/sitemap-news.xml",
+            "bisnis": "https://www.liputan6.com/bisnis/sitemap-news.xml",
+        }
 
     def test_old_sitemap_news_format_would_have_matched_nothing(self):
         # Regression check: none of these entries contain "sitemap_news" --
         # the old filter's premise no longer holds on the live index.
         assert "sitemap_news" not in _INDEX_XML
 
-    def test_other_sections_excluded(self):
+    def test_soft_sections_excluded(self):
         soup = BeautifulSoup(_INDEX_XML, "html.parser")
         branches = LiputanEnamCrawler._get_branches(soup)
-        assert "news" not in branches
         assert "showbiz" not in branches
         assert "bola" not in branches
 

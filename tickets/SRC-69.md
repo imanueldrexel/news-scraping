@@ -41,4 +41,5 @@ Contract frozen: 2026-12-02
 
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-04 (SRC-77 #575): test_ac1's expected set widened bisnis-only -> bisnis+news, because SRC-77 supersedes it; this AC scoped itself to 'the one section kept today' and left widening to SRC-34/39. The archive-exclusion and no-URL-key halves are unchanged.
 - 2026-12-02 r1: branch pattern now `<section>/sitemap-news.xml`; legacy test_liputan6_crawler fixture moved to the live shape. AC2 passed pre-fix (guards over-matching archive). AC4 waits on the next scheduled crawl.

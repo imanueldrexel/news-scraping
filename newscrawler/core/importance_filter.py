@@ -251,6 +251,13 @@ SOURCE_SOFT_LEAVES = {
     # titles ("7 Spesies Penyu", "[QUIZ] Kucing Peliharaanmu") and all 5 gold rows;
     # the T-Rex trackway find was ruled popular-science packaging (owner 2026-12-03).
     "IDNTIMES": frozenset({"men", "life", "timmysirobot", "lokal-berdaya", "science"}),
+    # SRC-77 (#575): LIPUTAN6 widened past `bisnis`, every live news leaf sampled
+    # 2026-12-04. islami = fiqh, khutbah and dzikir guides ("Cara Membayar Fidyah
+    # Puasa", "Khutbah Jumat 4 Desember 2026"); citizen6 = self-help listicles ("7
+    # Faktor yang Membentuk Personal Branding", "6 Tips Mengajarkan Kepatuhan pada
+    # Anak"). Kept: news, bisnis, regional, global, cek-fakta, tekno, disabilitas and
+    # `otomotif` (Toyota/Honda hybrid and EV-sales news beside tips: the probe's).
+    "LIPUTAN6": frozenset({"islami", "citizen6"}),
     # SRC-74 (#572): SUARA widened past `bisnis`, every live section sampled
     # 2026-12-03. bri = BRI's sponsored channel ("Promo Spesial BRI, Nikmati Kudapan
     # Gratis", "Dari Toko Sembako Jadi Agen BRILink", "BRI KPR Hadirkan Solusi
