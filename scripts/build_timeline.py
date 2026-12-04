@@ -36,8 +36,36 @@ def main(argv=None) -> int:
                         help="join atoms into moments with the pair judge (SYS-260; off by default)")
     parser.add_argument("--label", action="store_true",
                         help="label changed non-singleton moments with GLM (SYS-261; off by default)")
+    parser.add_argument("--history", action="store_true",
+                        help="SYS-263: resumable history backfill, top-460 entities first, newest first")
+    parser.add_argument("--budget", type=float, default=None,
+                        help="SYS-263: total history spend cap in USD (requires --history; default 10.0)")
     args = parser.parse_args(argv)
+    if args.budget is not None and not args.history:
+        parser.error("--budget requires --history")
+    if args.history and args.day is not None:
+        parser.error("--history cannot be combined with --day")
+    if args.history and args.budget is not None and args.budget <= 0:
+        parser.error("--budget must be > 0")
     client = SQLAlchemyClient()
+    if args.history:
+        budget = 10.0 if args.budget is None else args.budget
+        try:
+            judge = event_judge.for_night(client, cap=budget)
+            labeller = moment_label.for_night(client, cap=budget)
+            counts = timeline_build.run_history(client, budget=budget, judge=judge, labeller=labeller)
+        except Exception:  # noqa: BLE001 -- recorded in crawl_log by timeline_build.run_history
+            logger.exception("timeline history build failed")
+            return 1
+        print(
+            f"timeline history: {counts.days} days, {counts.articles} articles, {counts.groups} groups, "
+            f"{counts.atoms} atoms, {counts.moments} moments, {counts.judge_calls} judge calls "
+            f"(${counts.spend_usd:.4f}), {counts.labelled} labelled ({counts.label_calls} calls, "
+            f"${counts.label_spend_usd:.4f}), total_history=${counts.total_history_spend_usd:.4f}, "
+            f"{counts.entity_events} entity_events"
+            + (f"; stopped: {counts.stopped}" if counts.stopped else "")
+        )
+        return 0
     try:
         judge = event_judge.for_night(client) if args.judge else None
         labeller = moment_label.for_night(client) if args.label else None

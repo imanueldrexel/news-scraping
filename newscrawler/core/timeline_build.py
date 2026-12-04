@@ -17,6 +17,7 @@ articles are already in that it overlaps most (`event_moments.carry_ids`, Hungar
 run of a day changes nothing and a late copy joins its canonical's event instead of making one. A merged or emptied
 event is retired with its successor; ids are never reused. Idempotent: a second night asks only uncached pairs.
 """
+import json
 import logging
 import os
 import time
@@ -51,6 +52,8 @@ CORPUS_TARGET = 0               # no entity id is 0: at corpus level every co-en
 WIB = timezone(timedelta(hours=7))
 EVENT_VEC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                              "EVENT_VEC")
+HISTORY_TOP_ENTITIES = 460
+HISTORY_STATE_FILE = "history_state.json"
 
 
 class Counts(NamedTuple):
@@ -81,15 +84,22 @@ def _posted(day: date) -> int:
     return int(day.strftime("%Y%m%d"))
 
 
-def _load_window(session, day: date) -> List[_Row]:
+def _load_window(session, day: date, entity_ids: Optional[Set[int]] = None) -> List[_Row]:
+    if entity_ids is not None and not entity_ids:
+        return []
     lo, hi = _posted(day - timedelta(days=WINDOW_DAYS - 1)), _posted(day)
+    params: Dict[str, object] = {"lo": lo, "hi": hi}
+    entity_filter = ""
+    if entity_ids is not None:
+        entity_filter = " AND m.entity_id = ANY(:eids)"
+        params["eids"] = sorted(entity_ids)
     rows = session.execute(text(
         "SELECT s.sitemap_id, s.sources, COALESCE(s.published_at, to_timestamp(CAST(s.posted_at AS text) "
         "|| ' +07', 'YYYYMMDD TZH')) AS published_at, s.headline, a.extracted_text, "
         "MAX(m.event_type) AS event_type FROM sitemaps s JOIN articles a ON a.sitemap_id = s.sitemap_id "
-        "JOIN entity_mentions m ON m.sitemap_id = s.sitemap_id WHERE s.posted_at BETWEEN :lo AND :hi "
+        f"JOIN entity_mentions m ON m.sitemap_id = s.sitemap_id WHERE s.posted_at BETWEEN :lo AND :hi{entity_filter} "
         "GROUP BY s.sitemap_id, s.sources, s.published_at, s.posted_at, s.headline, a.extracted_text "
-        "ORDER BY s.sitemap_id"), {"lo": lo, "hi": hi}).fetchall()
+        "ORDER BY s.sitemap_id"), params).fetchall()
     rows = event_atoms.filter_evorg2(rows, {r.sitemap_id: r.event_type for r in rows})
     ids = [r.sitemap_id for r in rows]
     mentioned: Dict[int, Dict[int, str]] = {}
@@ -101,7 +111,8 @@ def _load_window(session, day: date) -> List[_Row]:
     out = []
     for r in rows:
         entities = mentioned.get(r.sitemap_id, {})
-        if entity_central.central_entity_ids(r.headline, r.extracted_text, {e: names.get(e, []) for e in entities}):
+        central = entity_central.central_entity_ids(r.headline, r.extracted_text, {e: names.get(e, []) for e in entities})
+        if central and (entity_ids is None or (central & entity_ids)):
             out.append(_Row(r.sitemap_id, r.sources, r.published_at, r.headline or "", r.extracted_text or "",
                             entity_central.lead_of(r.extracted_text), entities))
     return out
@@ -468,3 +479,236 @@ def _finish(client, log_id: int, status: str, count: Optional[int], note: Option
                              "finished_at = NOW() WHERE log_id = :i"),
                         {"s": status, "c": count, "e": note, "i": log_id})
         session.commit()
+
+
+class HistoryCounts(NamedTuple):
+    days: int
+    articles: int
+    groups: int
+    atoms: int
+    moments: int
+    judge_calls: int
+    spend_usd: float
+    total_history_spend_usd: float
+    labelled: int
+    label_calls: int
+    label_spend_usd: float
+    entity_events: int
+    stopped: Optional[str] = None
+
+
+def top_entity_ids(session, limit: int = HISTORY_TOP_ENTITIES) -> List[int]:
+    """Top `limit` PERSON/ORGANIZATION entity_ids by mention_count descending (SYS-263)."""
+    return [int(r[0]) for r in session.execute(text(
+        "SELECT entity_id FROM entities WHERE entity_type IN ('PERSON', 'ORGANIZATION') "
+        "ORDER BY mention_count DESC, entity_id ASC LIMIT :lim"
+    ), {"lim": limit}).fetchall()]
+
+
+def article_days(session, entity_ids: Optional[Sequence[int]] = None) -> List[date]:
+    """Distinct `posted_at` dates newest-first for extracted articles (optionally filtered to `entity_ids`)."""
+    if entity_ids is not None and not entity_ids:
+        return []
+    params: Dict[str, object] = {}
+    where = "WHERE a.knowledge_extracted = 1"
+    if entity_ids is not None:
+        where += " AND m.entity_id = ANY(:eids)"
+        params["eids"] = list(entity_ids)
+    rows = session.execute(text(
+        "SELECT DISTINCT s.posted_at FROM sitemaps s "
+        "JOIN articles a ON a.sitemap_id = s.sitemap_id "
+        "JOIN entity_mentions m ON m.sitemap_id = s.sitemap_id "
+        f"{where} ORDER BY s.posted_at DESC"
+    ), params).fetchall()
+    out: List[date] = []
+    for (p,) in rows:
+        s = str(int(p))
+        out.append(date(int(s[:4]), int(s[4:6]), int(s[6:8])))
+    return out
+
+
+def _history_state_path(vec_dir: str) -> str:
+    return os.path.join(vec_dir, HISTORY_STATE_FILE)
+
+
+def load_history_state(vec_dir: str) -> Optional[dict]:
+    path = _history_state_path(vec_dir)
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_history_state(vec_dir: str, state: dict) -> None:
+    os.makedirs(vec_dir, exist_ok=True)
+    path = _history_state_path(vec_dir)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(state, f, indent=2)
+    os.replace(tmp, path)
+
+
+def build_history(client, *, budget: float, encoder: Dict, embed: Callable, vec_dir: str,
+                  judge, labeller=None, top_n: int = HISTORY_TOP_ENTITIES,
+                  spend_fn: Optional[Callable[[], float]] = None) -> HistoryCounts:
+    """SYS-263: resumable history backfill, top-`top_n` entities first, newest-first, capped at `budget`."""
+    if spend_fn is None:
+        from newscrawler.core import event_judge
+
+        def spend_fn() -> float:
+            with client.get_session() as s:
+                return event_judge.total_spend(s)
+
+    state = load_history_state(vec_dir)
+    if state is None:
+        state = {"baseline_usd": float(spend_fn()), "done": []}
+        save_history_state(vec_dir, state)
+    baseline = float(state["baseline_usd"])
+    done = set(state.get("done", ()))
+
+    with client.get_session() as session:
+        top_ids = top_entity_ids(session, limit=top_n)
+        top_days = sorted(article_days(session, top_ids), reverse=True)
+        all_days = sorted(article_days(session), reverse=True)
+
+    phases = [("top460", set(top_ids), top_days), ("all", None, all_days)]
+    days_run = articles_n = groups_n = atoms_n = moments_n = j_calls = labelled_n = l_calls = 0
+    j_spent = l_spent = 0.0
+    stopped: Optional[str] = None
+
+    for phase, eids, days in phases:
+        if stopped is not None:
+            break
+        for day in days:
+            key = f"{phase}:{day.isoformat()}"
+            if key in done:
+                continue
+            hist_spent = float(spend_fn()) - baseline
+            ceiling = getattr(judge, "ceiling", 0.0) if judge is not None else 0.0
+            if hist_spent + ceiling > budget:
+                stopped = f"budget_spent: ${hist_spent:.4f} of ${budget:.2f}"
+                break
+
+            with client.get_session() as session:
+                rows = _load_window(session, day, entity_ids=eids)
+                if judge is not None:
+                    rows = _judgeable(rows, _frozen_members(session, [r.sitemap_id for r in rows]))
+            vectors, _ = _vectors(rows, encoder, embed, vec_dir)
+            groups = syndication.collapse(
+                [syndication.Article(r.sitemap_id, r.source, r.published_at, r.headline, r.body) for r in rows],
+                rule=SYNDICATION_RULE,
+            )
+            by_id = {r.sitemap_id: r for r in rows}
+            canon = [by_id[g.canonical.sitemap_id] for g in groups]
+            atoms = event_atoms.build_atoms(
+                [event_card.Article(r.sitemap_id, r.published_at, r.headline, r.lead, r.entities) for r in canon],
+                [vectors[r.sitemap_id] for r in canon],
+                ATOM_CUT if judge is None else MOMENT_ATOM_CUT,
+                CORPUS_TARGET,
+            )
+            members_of = {g.canonical.sitemap_id: [a.sitemap_id for a in g.members] for g in groups}
+
+            day_stopped: Optional[str] = None
+            if judge is None:
+                units = [(a,) for a in atoms]
+            else:
+                judge.cap = budget
+                judge.spent = float(spend_fn()) - baseline
+                calls0, spent0 = judge.calls, judge.spent
+                formed = _judged_moments(atoms, judge)
+                units = formed.moments
+                j_calls += judge.calls - calls0
+                j_spent += max(0.0, judge.spent - spent0)
+                moments_n += len(units)
+                day_stopped = formed.stopped
+
+            with client.get_session() as session:
+                claimed_units = _persist(session, units, members_of)
+                if labeller is not None:
+                    labeller.cap = budget
+                    labeller.spent = float(spend_fn()) - baseline
+                    lc0, ls0 = labeller.calls, labeller.spent
+                    labelled_n += _label_events(session, claimed_units, by_id, labeller)
+                    l_calls += labeller.calls - lc0
+                    l_spent += max(0.0, labeller.spent - ls0)
+                session.commit()
+
+            days_run += 1
+            articles_n += len(rows)
+            groups_n += len(groups)
+            atoms_n += len(atoms)
+
+            if day_stopped is not None:
+                stopped = day_stopped
+                break
+            done.add(key)
+            state["done"] = sorted(done)
+            save_history_state(vec_dir, state)
+
+    anchor_day = max(all_days) if all_days else (max(top_days) if top_days else datetime.now(WIB).date())
+    with client.get_session() as session:
+        if judge is not None:
+            _freeze(session, anchor_day)
+        ee_count = rebuild_entity_events(session)
+        session.commit()
+
+    total_hist_spend = max(0.0, float(spend_fn()) - baseline)
+    return HistoryCounts(
+        days=days_run,
+        articles=articles_n,
+        groups=groups_n,
+        atoms=atoms_n,
+        moments=moments_n,
+        judge_calls=j_calls,
+        spend_usd=round(j_spent, 6),
+        total_history_spend_usd=round(total_hist_spend, 6),
+        labelled=labelled_n,
+        label_calls=l_calls,
+        label_spend_usd=round(l_spent, 6),
+        entity_events=ee_count,
+        stopped=stopped,
+    )
+
+
+def run_history(client, *, budget: float = 10.0, encoder: Optional[Dict] = None,
+                embed: Optional[Callable] = None, vec_dir: Optional[str] = None,
+                judge: Optional[Callable] = None, labeller=None,
+                top_n: int = HISTORY_TOP_ENTITIES,
+                spend_fn: Optional[Callable[[], float]] = None) -> HistoryCounts:
+    """`build_history` bracketed by its `crawl_log` row (task 'timeline', mode=history)."""
+    started = time.monotonic()
+    with client.get_session() as session:
+        log_id = session.execute(text(
+            "INSERT INTO crawl_log (website, task, status, started_at) "
+            "VALUES ('ALL', :t, 'started', NOW()) RETURNING log_id"
+        ), {"t": TASK}).scalar()
+        session.commit()
+    try:
+        if encoder is None or embed is None:
+            encoder, embed = event_vectors.load_encoder()
+        counts = build_history(
+            client,
+            budget=budget,
+            encoder=encoder,
+            embed=embed,
+            vec_dir=vec_dir or EVENT_VEC_DIR,
+            judge=judge,
+            labeller=labeller,
+            top_n=top_n,
+            spend_fn=spend_fn,
+        )
+    except BaseException as e:
+        note = f"mode=history {type(e).__name__}: {e} runtime_s={time.monotonic() - started:.1f}"[:500]
+        _finish(client, log_id, "failed", None, note)
+        raise
+    note = (
+        f"mode=history days={counts.days} articles={counts.articles} groups={counts.groups} "
+        f"atoms={counts.atoms} moments={counts.moments} judge_calls={counts.judge_calls} "
+        f"spend_usd={counts.spend_usd:.4f} total_history_spend_usd={counts.total_history_spend_usd:.4f} "
+        f"labelled={counts.labelled} label_calls={counts.label_calls} "
+        f"entity_events={counts.entity_events} runtime_s={time.monotonic() - started:.1f}"
+    )
+    if counts.stopped:
+        note += f" stopped={counts.stopped[:200]}"
+    _finish(client, log_id, "completed", counts.articles, note)
+    return counts

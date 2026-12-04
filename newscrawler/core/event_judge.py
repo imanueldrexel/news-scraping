@@ -174,3 +174,10 @@ def for_night(client, provider=None, cap: float = TIMELINE_DAILY_COST_LIMIT_USD)
     usage = SQLAlchemyKnowledgeDataSource(client)
     spent = usage.get_today_api_usage(f"{USAGE_PREFIX}{provider.name}").cost_usd
     return PairJudge(provider, SQLStore(client), usage.increment_api_call_count, cap=cap, spent=spent)
+
+
+def total_spend(session) -> float:
+    """Cumulative historical `timeline:*` spend recorded in `api_usage_log` (SYS-263)."""
+    return float(session.execute(text(
+        "SELECT COALESCE(SUM(cost_usd), 0) FROM api_usage_log WHERE api_name LIKE 'timeline:%'"
+    )).scalar() or 0.0)

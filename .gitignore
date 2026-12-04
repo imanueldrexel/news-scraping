@@ -169,6 +169,7 @@ package/*
 # OPS-27: scheduled-crawl run logs; OPS-26: the scheduled crawl's run lock
 /logs/
 /.scheduled_crawl.lock
+/timeline_off.flag
 
 # SYS-199 arm B (ADR-028): GPU training venv and fine-tuned weights stay local
 /venv-train/
