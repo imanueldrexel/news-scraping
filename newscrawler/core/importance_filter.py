@@ -309,6 +309,11 @@ SOURCE_SOFT_LEAVES = {
         "inews-tv/talkshow",
         # SRC-42 (#145): 6 navigation rows; `ramadan` left the fleet list
         "ramadan",
+        # SRC-75 (#573), sampled 2026-12-04: hobby motoring and show booths ("Cerita
+        # Musisi Ari Lesmana Hobi Riding", "Django Cafe Racer Curi Perhatian", "Ipone
+        # Boyong Teknologi Pelumas Terbaru"). `otomotif/mobil` (EV tax, battery supply
+        # chain) and `otomotif/niaga` (Gaikindo, dealer sales) are industry and stay.
+        "otomotif/motor", "otomotif/aksesoris",
     }),
     # SRC-42 (#145): 500 stored rows of niat tarawih, doa buka puasa and jadwal
     # imsak. JPNN's `ramadan` is mudik logistics and stays with the probe.
