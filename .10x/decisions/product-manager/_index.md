@@ -76,3 +76,4 @@
 - 2026-12-03 (late): owner released **SRC-74 #572 (SUARA)** then **SRC-78 #579 (IDNTIMES science deny, after the 19:00 crawl)**, beside SYS-260; one widening per scheduled run; SRC-75/76/77 unreleased ([scraper-scope](scraper-scope.md)).
 - [backlog-priorities-2026-12-04](backlog-priorities-2026-12-04.md) -- dev plate empty: QA queue 6/6, all HELD on clock/owner; proposed next: OPS-64 filler, then ticker-news E2 write-up + E1 gate tickets (awaiting owner)
 - 2026-12-04 ticker-news: gate tickets filed, not released: SYS-276 #584 (E2 verdict, $0), SYS-277 #585 (E1 tagger precision/recall, <= $1), SYS-278 #586 (E1b badges, <= $1.50) (ticker-news.md)
+- 2026-12-04 (night) ticker-news: owner adopted the architect's E2 pick (SYS-276 AC5): INVESTORID/EMITENNEWS keep their sitemaps (instant-eligible), WARTAEKONOMI homepage index, digest-only until SRC-79 #587 (E2b, $0) passes; no 2-hour promise (ticker-news.md)

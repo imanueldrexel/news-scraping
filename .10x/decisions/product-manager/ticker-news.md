@@ -149,3 +149,22 @@ B2B or sales; analysis, sentiment or recommendations; intraday prices; alerts fa
 - **SYS-278 #586, E1b (<= $1.50):** per-badge `KEEP`/`DROP` at LB >= 0.95 on min(150, supply); SUSPENSI/UMA is dropped below 73. It needs SYS-277 AC1 (the tier-A tagger).
 - **Order:** SYS-276 (no spend, may change the source list) -> SYS-277 -> SYS-278. **Not released**: the QA queue is at the cap (6); the owner releases.
 - **2026-12-04 (evening, owner):** SYS-276 #584 released (`ready-for-dev`) together with OPS-64 #583; SYS-277/278 wait on its verdict.
+
+## 2026-12-04 (night): owner decision on E2 (SYS-276 AC5): the architect's recommendation is adopted
+Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-04). Recorded on #584.
+
+| Source (tier-A share) | Decision | Paid promise |
+|---|---|---|
+| INVESTORID (16.66%) | Keep the news sitemap. It is undated, not slow (page-time p90 8.0/9.4 min). | Instant, within the hour |
+| EMITENNEWS (4.08%) | Keep the news sitemap. It is undated, not slow (p90 6.7/15.4 min). | Instant, within the hour |
+| WARTAEKONOMI (6.68%) | Faster index: its homepage. | **Digest-only until SRC-79 #587 passes** |
+
+- **No 2-hour promise:** one paid promise for every alerting source.
+- **E2 stays FAIL (53.50%) as measured.** It reaches 80.91% only when SRC-79 passes. That is exactly the 8 fast-lane sources, with 0.91 points of slack.
+  - **Risk:** December's shares may drift under 80% even with all 8 passing. Re-measure the shares on the SRC-79 verdict, not at launch.
+- **User story (E2b):** as a paying user who watches a stock WARTAEKONOMI covers, I get its news within the hour once the homepage index is proven, and in the 17:30 digest until then, so the instant promise is never broken silently.
+- **Filed:** SRC-79 #587 (E2b): a $0, 2-trading-day homepage poll.
+  - Bar: p90 <= 30 min on both days **and** coverage >= 0.95 of WARTAEKONOMI's kept articles published 06:30-19:30 WIB.
+  - Not released: the QA queue is at 7 (cap 6), so the owner releases it.
+- **T3 requirement (recorded here; filed with T3):** for sitemap-undated sources, take `published_at` from the article page (INVESTORID JSON-LD `datePublished`; EMITENNEWS `time-posted`, falling back to `first_seen_at` when the page time is later than first sight).
+- **Next in order:** SYS-276 QA PASS (AC5 recorded) -> SYS-277 (E1) -> SYS-278 (E1b). SRC-79 runs in parallel because it is clock-bound, not dev-bound. The owner releases each.

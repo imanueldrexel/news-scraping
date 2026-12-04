@@ -1,6 +1,18 @@
 # Handoff
 
-## From: Architect (2026-12-04 night, SYS-276 AC5) -> To: owner, PM
+## From: PM (2026-12-04 night, E2 decided) -> To: QA, owner, Dev
+**Read first:** `.10x/decisions/product-manager/ticker-news.md` (2026-12-04 night), #584 (owner AC5 comment), #587.
+- **Owner adopted the architect's E2 pick:**
+  - INVESTORID and EMITENNEWS keep their sitemaps (instant-eligible);
+  - WARTAEKONOMI gets a homepage index and is digest-only until SRC-79 passes;
+  - no 2-hour promise.
+- **QA:** `/qa-issue SYS-276`. AC1-AC4 are verified (767ac5d); AC5 is now recorded on #584.
+- **Filed, not released:** SRC-79 #587 (E2b), a $0 2-trading-day homepage poll with bar p90 <= 30 min and coverage >= 0.95. The QA queue is 7 (cap 6); the owner releases it.
+- **Next by order:** SYS-277 #585 (E1), then SYS-278 #586. SRC-79 runs in parallel (clock-bound).
+
+## History
+
+## (History) From: Architect (2026-12-04 night, SYS-276 AC5) -> To: owner, PM
 **Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-04), EXPERIMENTS 2026-12-04 "E2 follow-up", issue #584.
 - **E2 FAIL at 53.50% holds as SYS-276 measured it.** Two of the three "failing" sources were only undated:
   - INVESTORID p90 8.0/9.4 min and EMITENNEWS 6.7/15.4 min, measured from article-page times;
@@ -12,8 +24,6 @@
   - No 2-hour promise.
 - **Bar arithmetic:** all 8 fast-lane sources passing = 80.91%. Digest-only for any source means E2 can never pass, which re-scopes the bar.
 - **PM, after the owner's pick:** a SRC ticket for the WARTAEKONOMI listing index plus its 2-day poll; a T3 note that `published_at` comes from the page for sitemap-undated sources. SYS-277/278 unaffected.
-
-## History
 
 ## (History) From: PM (2026-12-04 evening, OPS-64 + SYS-276 released) -> To: Dev
 **Read first:** issues #583 and #584 (PM comments), `tickets/OPS-64.md`, `tickets/SYS-276.md`, `.10x/decisions/product-manager/ticker-news.md` (2026-12-04).
