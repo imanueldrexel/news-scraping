@@ -1,3 +1,8 @@
+## 2026-12-04: PM, what's next for dev
+- [x] PM: nothing `ready-for-dev`; QA queue 6 (cap), all HELD (SRC-75/76/77 on the 19:00 crawl, SYS-259 nights, SYS-135 ~12-08, SYS-263 owner balance) (`.10x/decisions/product-manager/backlog-priorities-2026-12-04.md`).
+- [ ] Owner: SumoPod balance for SYS-263 AC4; release OPS-64 #583 and/or approve ticker-news E2/E1 gate tickets.
+- [ ] PM (on approval): file the E2 write-up and E1 gate tickets.
+
 ## 2026-12-03 (late): PM, SRC-74 and SRC-78 released
 - [x] QA: SRC-73 #571 HELD on AC4 (19:00 crawl); AC1-AC3 verified (2013edf).
 - [x] Owner: SRC-74 #572 and SRC-78 #579 released (`ready-for-dev`, ledgers created).

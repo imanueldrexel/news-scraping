@@ -1,6 +1,14 @@
 # Handoff
 
-## From: PM (2026-12-03, SRC-74 + SRC-78 released) -> To: Dev, QA
+## From: PM (2026-12-04, next on dev's plate) -> To: owner, Dev, QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-12-04.md`.
+- **Dev:** nothing released; QA queue is at the cap (6). Take nothing new today.
+- **QA:** SRC-75/76/77 AC4 after the 19:00 WIB crawl; SYS-259 AC4 per night.
+- **Owner:** (1) SumoPod balance for SYS-263 AC4. (2) Release OPS-64 #583 (P3 filler). (3) Approve filing ticker-news gate tickets: E2 write-up first, from data already collected; WARTAEKONOMI fails and EMITENNEWS/INVESTORID have no data. Then E1 precision research.
+
+## History
+
+## (History) From: PM (2026-12-03, SRC-74 + SRC-78 released) -> To: Dev, QA
 **Read first:** issues #572 and #579 (PM comments), `tickets/SRC-74.md`, `tickets/SRC-78.md`, `.10x/decisions/product-manager/scraper-scope.md` (2026-12-03).
 - **Dev, scraper lane (next to SYS-260):**
   1. `/implement-issue SRC-74` (SUARA, every hard-news `sitemap-news.xml`; decide `otomotif`/`bri` from a 3-title sample).

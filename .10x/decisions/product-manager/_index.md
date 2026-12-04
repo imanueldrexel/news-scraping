@@ -74,3 +74,4 @@
 - 2026-12-03 (later): owner released SRC-72 #570; the 403 already cleared (crawl_log 8868/8923 completed 168/316, health OK 12-02 22:30 UTC), so AC2 looks met and AC3 reads "flap"; dev = AC1 probe + EXPERIMENTS entry, ~small ([scraper-health-2026-12-02](scraper-health-2026-12-02.md)).
 - 2026-12-03 (late): owner AC3 "close as a flap"; SRC-72 #570 QA PASS, closed. Second lane free.
 - 2026-12-03 (late): owner released **SRC-74 #572 (SUARA)** then **SRC-78 #579 (IDNTIMES science deny, after the 19:00 crawl)**, beside SYS-260; one widening per scheduled run; SRC-75/76/77 unreleased ([scraper-scope](scraper-scope.md)).
+- [backlog-priorities-2026-12-04](backlog-priorities-2026-12-04.md) -- dev plate empty: QA queue 6/6, all HELD on clock/owner; proposed next: OPS-64 filler, then ticker-news E2 write-up + E1 gate tickets (awaiting owner)
