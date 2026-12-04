@@ -258,6 +258,16 @@ SOURCE_SOFT_LEAVES = {
     # Anak"). Kept: news, bisnis, regional, global, cek-fakta, tekno, disabilitas and
     # `otomotif` (Toyota/Honda hybrid and EV-sales news beside tips: the probe's).
     "LIPUTAN6": frozenset({"islami", "citizen6"}),
+    # SRC-76 (#574): ANTARANEWS feeds sampled 2026-12-04 (20 items each). humaniora =
+    # fiqh and tips, tekno = "Apa itu rage bait?", warta-bumi = Badak Jawa facts,
+    # otomotif = car-care tips, otomotif-prototype/-review/-umum = product launches,
+    # test drives, tips. rilis-pers = press releases (empty on 14 of 16 fetches, else
+    # sponsor copy). The same explainer stream under a news-desk name (politik,
+    # hukum, ...) is AntaraNewsCrawler.NOT_NEWS_FEEDS: such a name cannot be denied here.
+    "ANTARANEWS": frozenset({
+        "humaniora", "tekno", "warta-bumi",
+        "otomotif", "otomotif-prototype", "otomotif-review", "otomotif-umum", "rilis-pers",
+    }),
     # SRC-74 (#572): SUARA widened past `bisnis`, every live section sampled
     # 2026-12-03. bri = BRI's sponsored channel ("Promo Spesial BRI, Nikmati Kudapan
     # Gratis", "Dari Toko Sembako Jadi Agen BRILink", "BRI KPR Hadirkan Solusi

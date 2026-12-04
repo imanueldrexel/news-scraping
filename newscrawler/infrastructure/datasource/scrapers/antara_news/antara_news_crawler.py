@@ -1,3 +1,4 @@
+from newscrawler.core.importance_filter import SOURCE_SOFT_LEAVES
 from newscrawler.domain.entities.extraction.url_data import URL
 from newscrawler.domain.entities.extraction.website_name import WebsiteName
 from newscrawler.domain.utils.date_time_reader import DateTimeReader, parse_published_at
@@ -14,11 +15,33 @@ logging.basicConfig()
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
+_FEED_RE = re.compile(r"^https://www\.antaranews\.com/rss/([a-z0-9-]+)\.xml$")
+
 
 class AntaraNewsCrawler(Crawler):
     # DBT-05 (#24): this source's site selector had been dead for months (trafilatura
     # produced every saved article); trafilatura is its extractor by design.
     PRIMARY_EXTRACTOR = "trafilatura"
+    # Soft feeds no vocabulary word reaches (evidence on the set's definition).
+    SOFT_BRANCH_DENY = SOURCE_SOFT_LEAVES["ANTARANEWS"]
+    # Section-level feeds that carry the explainer stream, not the desk's news (sampled
+    # 2026-12-04, 20 items each): politik = CPNS tips, "Apa itu Ombudsman?"; hukum = "Beli
+    # rumah? Kenali perbedaan AJB, SHGB, dan SHM"; ekonomi = car-care and ATM how-tos;
+    # metro = SIM fees, cafe lists; dunia = "Siapa itu Houthi?". Not listed, so nothing new
+    # is stored under them; their names are news desks, so the gate cannot deny them.
+    # The desks' news is in the child feeds and terkini/top-news.
+    NOT_NEWS_FEEDS = frozenset({"politik", "hukum", "ekonomi", "metro", "dunia"})
+    # Feeds that publish nothing (2026-12-04): a 404, and feeds frozen since Jan-Feb 2025
+    # that Antara's own /rss directory no longer lists.
+    DEAD_FEEDS = frozenset({
+        "ekonomi-bumn-untuk-negeri",
+        "hiburan-antarakustik", "hiburan-musik", "hiburan-pentas", "hiburan-sinema",
+        "lifestyle-beauty", "lifestyle-bugar", "lifestyle-fashion", "lifestyle-kuliner",
+        "lifestyle-review", "lifestyle-travel",
+        "olahraga-e-sport", "olahraga-sportainment",
+        "sepakbola-bintang", "sepakbola-liga-jerman", "sepakbola-liga-prancis",
+        "tekno-aplikasi", "tekno-gadget", "tekno-game", "tekno-review", "tekno-umum",
+    })
 
     def __init__(self):
         super(AntaraNewsCrawler, self).__init__()
@@ -27,18 +50,18 @@ class AntaraNewsCrawler(Crawler):
 
     @staticmethod
     def _get_branches(soup) -> Dict[str, str]:
-        # SRC-13 (#91): AntaraNewsNetwork.get_all_url() returns all ~60 feeds
-        # (politik, hukum, metro, sepakbola*, olahraga*, lifestyle*, hiburan*,
-        # tekno*, otomotif*, ...) -- 55 of them off-topic for a finance
-        # pipeline (SYS-31). Restrict to the ekonomi* feeds; BUMNUntukNegeri is
-        # dropped because it 404s.
-        network = AntaraNewsNetwork()
-        return {
-            "Ekonomi": network.Ekonomi,
-            "Finansial": network.Finansial,
-            "Bisnis": network.Bisnis,
-            "Bursa": network.Bursa,
-        }
+        """Every hard-news RSS feed in AntaraNewsNetwork, keyed by its slug (SRC-76).
+        antaranews.com has no sitemap index (`/sitemap.xml` is a 404), so `soup` is
+        the `ekonomi` feed fetched as a liveness probe and is not read. Dead,
+        explainer and soft feeds are skipped by slug; a URL that is not an
+        /rss/<slug>.xml feed is skipped, never keyed by its URL."""
+        skip = AntaraNewsCrawler.DEAD_FEEDS | AntaraNewsCrawler.NOT_NEWS_FEEDS
+        branches = {}
+        for link in AntaraNewsNetwork.get_all_url().values():
+            feed = _FEED_RE.match(link)
+            if feed and feed.group(1) not in skip and not AntaraNewsCrawler.is_soft_branch(feed.group(1)):
+                branches[feed.group(1)] = link
+        return branches
 
     def _scrape(self, branch_link, branch_name) -> List:
         logger.info(f"Scrape {branch_name} on {self.website_name}")

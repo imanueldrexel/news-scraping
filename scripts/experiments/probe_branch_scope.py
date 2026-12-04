@@ -21,6 +21,7 @@ load_dotenv()
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from newscrawler.core.crawler_dict_list import CRAWLER_DICT  # noqa: E402
+from newscrawler.infrastructure.datasource.scrapers.antara_news.antaranews_branch import AntaraNewsNetwork  # noqa: E402
 
 # SRC-43 (#146): this script used to carry its own SOFT regex. It was a
 # DIFFERENT predicate from the one that ships -- unbounded substrings, and a
@@ -35,6 +36,35 @@ FINANCE = re.compile(r"ekonomi|bisnis|finan|keuangan|uang|money|saham|bursa|inve
 # ticket. --fail-on-url-keys exits 0 while only these appear, so the check can
 # be wired into a run without going red on known, tracked work.
 URL_KEY_WHITELIST = {}  # VIVA left 2026-09-26 (SRC-33 #119)
+
+# SRC-76 (#574): sources with no sitemap index, whose branches are a hand-kept feed
+# list. Named with --website, every feed in the list is fetched and printed.
+FEED_LISTS = {"ANTARANEWS": AntaraNewsNetwork.get_all_url}
+
+
+def print_feeds(name, crawler):
+    """One line per feed: slug, listed or why not, the fetch outcome, its item count,
+    the newest item's date and the channel's own title (to show which feed answered)."""
+    listed = crawler.list_branches() or {}
+    feeds = sorted(FEED_LISTS[name]().values())
+    print(f"\n{name}: {len(feeds)} feeds in its list, {len(listed)} listed")
+
+    def fetch(link):
+        soup, reason = crawler.page_loader.get_soup_with_reason(link)
+        if soup is None:
+            return reason, 0, "-", "-"
+        items = soup.find_all("item")
+        dates = [d.get_text(" ").strip()[5:16] for d in (i.find(["pubdate", "pubDate"]) for i in items) if d]
+        title = soup.find("title")
+        return "200", len(items), (dates[0] if dates else "-"), (title.get_text(" ").strip()[:30] if title else "-")
+
+    results = [fetch(link) for link in feeds]
+    for link, (status, items, newest, channel) in zip(feeds, results):
+        slug = link.rsplit("/", 1)[-1].replace(".xml", "")
+        why = ("listed" if slug in listed else "dead" if slug in getattr(crawler, "DEAD_FEEDS", ()) else
+               "not-news" if slug in getattr(crawler, "NOT_NEWS_FEEDS", ()) else
+               "soft" if crawler.is_soft_branch(slug) else "skipped")
+        print(f"  {slug:34} {why:9} {status:9} items={items:3d} newest={newest:11} {channel}")
 
 
 def probe(name, crawler):
@@ -84,6 +114,11 @@ def main():
             print(f"{'':16} soft -> {', '.join(sorted(soft)[:15])}")
         if archive:
             print(f"{'':16} archive -> {len(archive)} partition(s), e.g. {', '.join(sorted(archive)[:3])}")
+
+    if args.website:
+        for name in names:
+            if name in FEED_LISTS:
+                print_feeds(name, CRAWLER_DICT[name])
 
     print(f"\nfleet: {totals[0]} branches listed, {totals[1]} dropped as soft, {totals[3]} dropped as archive, "
           f"{totals[0] - totals[1] - totals[3]} crawled, {totals[2]} keyed by URL")
