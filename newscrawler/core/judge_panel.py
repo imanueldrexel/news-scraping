@@ -158,6 +158,15 @@ def _mention_pair_prompt(guide: str, item: dict) -> str:
             '"why": "<= 15 words"}')
 
 
+def _ticker_prompt(guide: str, item: dict) -> str:
+    return (f"{guide}\n\n## Judge this (article, ticker) pair\n"
+            f"Ticker: {item['ticker']} ({item['company']})\n"
+            f"Article: {_article(item)}\n\n"
+            'Answer JSON only: {"label": "about" (the article is materially about this listed company or its '
+            'stock/business), "not_about" (it is not, or only lists/mentions it in passing or as a different '
+            'acronym/word) or "unsure", "why": "<= 15 words"}')
+
+
 RAIL = Task("rail", ("ok", "noise"), "noise", "data/rail_eval/labelling_guide.md", _rail_prompt)
 # SYS-225 AC4: a merge of batch 1 is judged by its two names and the headlines each brought
 MERGE = Task("merge", ("correct", "wrong"), "wrong", "data/merge_eval/judging_guide.md", _merge_prompt)
@@ -173,7 +182,10 @@ MENTION = Task("mention", ("real", "wrong"), "wrong", "data/timeline_eval/mentio
                min_each=20)
 MENTION_PAIR = Task("mention_pair", ("same", "different"), "undecided", "data/timeline_eval/mention_pair_guide.md",
                     _mention_pair_prompt, recall_label="different")
-TASKS = {t.name: t for t in (RAIL, MERGE, EVENT_PAIR, MOMENT, MOMENT_LABEL, MENTION, MENTION_PAIR)}
+# SYS-277: ticker-news E1 aboutness task; strict combination falls back to `not_about`
+TICKER = Task("ticker", ("about", "not_about"), "not_about", "data/ticker_eval/ticker_guide.md",
+              _ticker_prompt, min_each=20)
+TASKS = {t.name: t for t in (RAIL, MERGE, EVENT_PAIR, MOMENT, MOMENT_LABEL, MENTION, MENTION_PAIR, TICKER)}
 
 
 def parse_answer(task: Task, text: Optional[str]) -> Optional[str]:

@@ -30,9 +30,11 @@ Exit codes: 0 ok, 1 uncalibrated or a remaining merge joins Prabowo Subianto wit
 """
 import argparse
 import csv
+import hashlib
 import importlib.util
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +46,7 @@ load_dotenv(os.path.join(ROOT, ".env"))
 from newscrawler.core import judge_panel as jp  # noqa: E402
 from newscrawler.core.merge_anchors import construct_wrong_merges  # noqa: E402
 from newscrawler.core.moment_anchors import construct_moment_anchors  # noqa: E402
+from newscrawler.core.ticker_anchors import TickerCandidate, construct_ticker_anchors  # noqa: E402
 from newscrawler.core.event_card import LEAD_CHARS  # noqa: E402
 from newscrawler.core import syndication  # noqa: E402
 from newscrawler.core.constants import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL  # noqa: E402
@@ -60,6 +63,14 @@ HEADLINES = 5
 CROSS_MERGE = ("prabowo subianto", "listyo sigit prabowo")     # AC4: no remaining merge may join these two
 DEV_ENTITIES = os.path.join(ROOT, "reports", "timeline_eval", "dev_entities.json")     # SYS-243's R0 draw
 MOMENT_DAYS = 60                # R0's window of articles (entity-timeline.md, "Research experiment")
+TICKER_ANCHOR_START, TICKER_ANCHOR_END = 20261001, 20261031   # pre-dev Oct window, disjoint from Nov dev
+TICKER_LEAD_CHARS = 600
+TICKER_FASTLANE = ("KONTAN", "IDXCHANNEL", "KOMPAS", "CNBC", "WARTAEKONOMI", "EMITENNEWS", "INVESTORID", "BERITASATU")
+TICKER_COLLISIONS = frozenset({
+    "AKSI", "AMAN", "ASPI", "ASRI", "BALI", "BIMA", "BNBA", "CASA", "CITY",
+    "CSIS", "DATA", "JAWA", "JAYA", "KBRI", "KONI", "KOTA", "LIVE", "MICE",
+    "NASA", "NATO", "NICE", "NUSA", "PADA", "PSSI", "PTSP", "SATU", "SEMA",
+})
 
 
 def rail_anchors(path):
@@ -171,6 +182,72 @@ def moment_anchors(session, seed: int):
         anchors.append(c.anchor)
     print(f"constructed anchors from {len(entities)} dev entities: " + ", ".join(
         f"{r} {sum(a.rule == r for a in anchors)}" for r in ("splice", "syndicated")))
+    return items, anchors
+
+
+def ticker_anchors(session, seed: int):
+    """(items, anchors) of the `ticker` task: constructed from Oct 2026 pre-dev articles (SYS-277 AC2)."""
+    from sqlalchemy import text
+    companies = dict(session.execute(text(
+        "SELECT ticker, legal_name FROM listed_companies WHERE delisting_date IS NULL")).fetchall())
+    valid = set(companies)
+    code_re = re.compile(r"\b([A-Z]{4})\b")
+    tbk_re = re.compile(r"(?i:\btbk\.?\s*)\(\s*([A-Z]{4})\s*\)")
+    paren_re = re.compile(r"\(\s*([A-Z]{4})\s*\)")
+    ctx_re = re.compile(r"\b(saham|emiten|tbk|perseroan|bursa|ihsg)\b", re.I)
+    exclude_about = re.compile(r"\b(top gainers?|top losers?|rekomendasi|saham pilihan|target harga|prospek saham|ihsg)\b", re.I)
+    list_head = re.compile(r"\b(ihsg|top gainers?|top losers?|daftar|lq45|indeks)\b", re.I)
+
+    rows = session.execute(text(
+        "SELECT s.sitemap_id, s.sources, s.posted_at, s.headline, left(a.extracted_text, 1500) "
+        "FROM sitemaps s JOIN articles a USING (sitemap_id) "
+        "WHERE s.posted_at BETWEEN :s AND :e AND s.sources = ANY(:srcs)"
+    ), {"s": TICKER_ANCHOR_START, "e": TICKER_ANCHOR_END, "srcs": list(TICKER_FASTLANE)}).fetchall()
+
+    about_cands, list_cands = [], []
+    for sid, src, posted_at, head, body in rows:
+        head, body = head or "", body or ""
+        date_str = f"{posted_at // 10000:04d}-{(posted_at // 100) % 100:02d}-{posted_at % 100:02d}"
+        lead = " ".join(body.split())[:TICKER_LEAD_CHARS]
+        h_codes = [t for t in code_re.findall(head) if t in valid and t not in TICKER_COLLISIONS]
+        tbk_codes = {t for t in tbk_re.findall(body) if t in valid and t not in TICKER_COLLISIONS}
+        all_paren = {t for t in paren_re.findall(head + "\n" + body) if t in valid}
+        if len(set(h_codes)) == 1 and h_codes[0] in tbk_codes and len(all_paren) == 1 and not exclude_about.search(head):
+            t = h_codes[0]
+            about_cands.append(TickerCandidate(sid, date_str, src, t, companies[t], head, lead))
+        if len(all_paren) >= 5 and list_head.search(head):
+            head_set = set(code_re.findall(head))
+            for t in sorted(all_paren - head_set - TICKER_COLLISIONS):
+                list_cands.append(TickerCandidate(sid, date_str, src, t, companies[t], head, lead))
+
+    fin_topics = ["markets", "corporate", "macro_policy", "commodities_energy", "consumer"]
+    nonfin_rows = session.execute(text(
+        "SELECT s.sitemap_id, s.sources, s.posted_at, s.headline, left(a.extracted_text, 1000) "
+        "FROM sitemaps s JOIN articles a USING (sitemap_id) "
+        "WHERE s.posted_at BETWEEN :s AND :e AND (a.topic IS NULL OR a.topic <> ALL(:fin))"
+    ), {"s": TICKER_ANCHOR_START, "e": TICKER_ANCHOR_END, "fin": fin_topics}).fetchall()
+    collision_cands = []
+    for sid, src, posted_at, head, body in nonfin_rows:
+        head, body = head or "", body or ""
+        if ctx_re.search(head + "\n" + body):
+            continue
+        toks = [t for t in code_re.findall(head) if t in TICKER_COLLISIONS and t in valid and t != src]
+        if toks:
+            t = toks[0]
+            date_str = f"{posted_at // 10000:04d}-{(posted_at // 100) % 100:02d}-{posted_at % 100:02d}"
+            lead = " ".join(body.split())[:TICKER_LEAD_CHARS]
+            collision_cands.append(TickerCandidate(sid, date_str, src, t, companies[t], head, lead))
+
+    items, anchors = {}, []
+    for c in construct_ticker_anchors(about_cands, list_cands, collision_cands, seed):
+        d = c.candidate
+        items[c.anchor.item_id] = {
+            "ticker": d.ticker, "company": d.company, "date": d.date,
+            "source": d.source, "headline": d.headline, "lead": d.lead,
+        }
+        anchors.append(c.anchor)
+    print("constructed ticker anchors: " + ", ".join(
+        f"{r} {sum(a.rule == r for a in anchors)}" for r in ("code_anchored", "listed_only", "collision")))
     return items, anchors
 
 
@@ -287,11 +364,11 @@ def main() -> int:
     parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     parser.add_argument("--constructed", action="store_true",
-                        help="--task merge --calibrate: add the wrong-by-key anchors (OPS-58)")
+                        help="--task merge|ticker --calibrate: add constructed anchors (OPS-58 / SYS-277)")
     parser.add_argument("--seed", type=int, default=20261124, help="--constructed / --task moment: the draw's seed")
     args = parser.parse_args()
-    if args.constructed and (args.task != "merge" or not args.calibrate):
-        parser.error("--constructed needs --task merge --calibrate")
+    if args.constructed and (args.task not in ("merge", "ticker") or not args.calibrate):
+        parser.error("--constructed needs --task merge|ticker --calibrate")
     if args.prune and (args.task != "merge" or not args.batch):
         parser.error("--prune needs --task merge and --batch")
     if args.dry_run and not args.prune:
@@ -307,23 +384,32 @@ def main() -> int:
     client = SQLAlchemyClient()
     usage = SQLAlchemyKnowledgeDataSource(client)
 
+    guide_bytes = open(os.path.join(ROOT, task.guide), "rb").read()
+    guide_sha256 = hashlib.sha256(guide_bytes).hexdigest()
+    guide = guide_bytes.decode("utf-8")
+
     cache_path = os.path.join(ROOT, "reports", "judge_panel", f"{task.name}_cache.jsonl")
     cache = {}
     if os.path.exists(cache_path):
         with open(cache_path, encoding="utf-8") as f:
             for line in f:
                 row = json.loads(line)
+                if task is jp.TICKER and row.get("guide_sha256") != guide_sha256:
+                    continue
                 cache[(row["judge"], row["key"])] = row["reply"]
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
+        rec = {"judge": judge, "key": key, "reply": reply}
+        if task is jp.TICKER:
+            rec["guide_sha256"] = guide_sha256
         with open(cache_path, "a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps({"judge": judge, "key": key, "reply": reply}, ensure_ascii=False) + "\n")
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
-    guide = open(os.path.join(ROOT, task.guide), encoding="utf-8").read()
     panel = jp.Panel(task, judges(), usage.increment_api_call_count, guide, cache, remember)
     if args.prune:
         return prune(panel, client, args.batch, args.dry_run)
+    print(f"guide: {task.guide} sha256={guide_sha256}")
     if task is jp.MERGE:
         with client.get_session() as session:
             items, anchors = merge_anchors(session)
@@ -336,6 +422,11 @@ def main() -> int:
     elif task is jp.MOMENT:
         with client.get_session() as session:
             items, anchors = moment_anchors(session, args.seed)
+    elif task is jp.TICKER:
+        if not args.constructed:
+            raise SystemExit("--task ticker --calibrate needs --constructed")
+        with client.get_session() as session:
+            items, anchors = ticker_anchors(session, args.seed)
     elif task.name in ANCHORS:
         items, anchors = rail_anchors(ANCHORS[task.name])
     else:
