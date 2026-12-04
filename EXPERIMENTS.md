@@ -5220,3 +5220,15 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - EMITENNEWS's `time-posted` cannot be trusted for edited items: drop lags under -1 min and report the count.
   - WARTAEKONOMI's sitemap is the slow index, not the site. Its homepage is a candidate fast index, but it must be polled for 2 trading days (as E2 was) before it counts as passing.
 - **Links:** SYS-276 #584 (AC5), ADR-037 §3 / V4, `.10x/decisions/architect/ticker-news.md` (2026-12-04 amendment).
+
+### 2026-12-04 -- SRC-79 (#587): E2b set-up -- WARTAEKONOMI homepage poll built and scheduled (verdict pending, 12-07/12-08)
+- **Question:** before the 2-trading-day poll, does the homepage parse into the crawler's link form, do its article pages carry a usable `datePublished`, and does the read-only coverage join work?
+- **Method:** `scripts/experiments/probe_homepage_freshness.py` (`parse_homepage`, `page_published`, `verdict`, `--poll`, `--verdict`), run on 2026-12-04 23:35 WIB: one homepage fetch, 5 article pages, then `--verdict` on two throwaway scratch reports (one snapshot each, labelled 12-03/12-04) against prod (read-only).
+- **Result:**
+  - Homepage: 58 `readNNNNNN` hrefs, **50 unique** article links, all absolute `https://wartaekonomi.co.id/readNNNNNN/<slug>`. Every one maps to the stored `sitemaps.link` form (`...?page=all`).
+  - The 5 pages fetched all had JSON-LD `datePublished` with `+07:00`. At 23:35 the top homepage slots held items from 14:52-18:36: featured slots keep older stories, so pass 1 is a baseline and only later-pass links are measured.
+  - The coverage join (by `read` id; WARTAEKONOMI `sitemaps.published_at` is 804/804 filled since 12-01) ran read-only: one snapshot covers 3/124 (12-03), as expected for a single pass. The mechanics are proven; the number means nothing.
+  - `--poll` after 20:00 WIB exits 1 with "after the 20:00 end of the window" and writes no report.
+- **Scheduled:** Task Scheduler "NewsAggregator SRC-79 homepage freshness", one-time triggers 2026-12-07 06:30 and 2026-12-08 06:30 WIB, 14 h limit, wake to run, start when available. It runs `logs/src79_homepage_freshness.cmd` (gitignored like the E2 wrapper): `--poll --interval 300`, appending to `logs/src79_homepage_freshness.log`, report `reports/homepage_freshness_wartaekonomi_<date>.json`, rewritten every pass.
+- **Watch for AC4:** the sitemap lags 7-20 h, so day 2's afternoon articles reach `articles` only by the 12-09 crawls. Run `--verdict` after the **12-09** 19:00 crawl, or coverage's denominator is morning-biased.
+- **Links:** SRC-79 #587, SYS-276 #584, the 2026-12-04 "E2 follow-up" entry, ADR-037 E2.
