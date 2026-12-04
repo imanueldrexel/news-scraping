@@ -1,6 +1,15 @@
 # Handoff
 
-## From: PM (2026-12-04 night, E2 decided) -> To: QA, owner, Dev
+## From: PM (2026-12-04 late, SYS-277 + SRC-79 released) -> To: Dev, QA
+**Read first:** issues #585 and #587 (PM comments), `tickets/SYS-277.md`, `tickets/SRC-79.md`, `.10x/decisions/product-manager/ticker-news.md` (2026-12-04 late).
+- **Owner released both.** QA queue is 3 (cap 6); the two share no files and can run in parallel.
+- **Dev, SRC-79 first (clock-bound):** `/implement-issue SRC-79`. AC1/AC2 tests red then green; register the Task Scheduler poll (06:30-20:00 WIB, 300 s) so it runs Mon 12-07 and Tue 12-08; AC4 after the 12-08 19:00 WIB crawl. $0, read-only on prod; no crawler change.
+- **Dev, SYS-277:** `/implement-issue SYS-277`. <= $1.00, `eval:` usage; check the SumoPod balance first (12-01 422 `ExceededBudget`); no panel run across the 21:00 WIB nightly.
+- **Not released:** SYS-278 #586 (after SYS-277 AC1).
+
+## History
+
+## (History) From: PM (2026-12-04 night, E2 decided) -> To: QA, owner, Dev
 **Read first:** `.10x/decisions/product-manager/ticker-news.md` (2026-12-04 night), #584 (owner AC5 comment), #587.
 - **Owner adopted the architect's E2 pick:**
   - INVESTORID and EMITENNEWS keep their sitemaps (instant-eligible);
@@ -10,7 +19,6 @@
 - **Filed, not released:** SRC-79 #587 (E2b), a $0 2-trading-day homepage poll with bar p90 <= 30 min and coverage >= 0.95. The QA queue is 7 (cap 6); the owner releases it.
 - **Next by order:** SYS-277 #585 (E1), then SYS-278 #586. SRC-79 runs in parallel (clock-bound).
 
-## History
 
 ## (History) From: Architect (2026-12-04 night, SYS-276 AC5) -> To: owner, PM
 **Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-04), EXPERIMENTS 2026-12-04 "E2 follow-up", issue #584.

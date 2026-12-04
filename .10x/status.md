@@ -1,10 +1,15 @@
+## 2026-12-04 (late): owner released SYS-277 and SRC-79
+- [x] Owner: SYS-277 #585 and SRC-79 #587 `status: ready-for-dev`; ledgers `tickets/SYS-277.md`, `tickets/SRC-79.md`. QA queue 3 (SYS-135, SYS-259, SYS-263).
+- [ ] SDE: `/implement-issue SRC-79` (AC1/AC2, then schedule the poll for 12-07/12-08) and `/implement-issue SYS-277` (<= $1; check SumoPod balance first).
+- [ ] SYS-278 #586: not released until SYS-277 AC1 lands.
+
 ## 2026-12-04 (night): architect, SYS-276 AC5 recommendation
 - [x] QA: OPS-64 #583 PASS/closed; SYS-276 #584 HELD on AC5 only (E2 FAIL, 53.50%).
 - [x] Architect: E2 follow-up probe ($0). INVESTORID and EMITENNEWS are undated, not slow (page time p90 8.0/9.4 and 6.7/15.4 min). WARTAEKONOMI's homepage lists within minutes. Recommendation in `.10x/decisions/architect/ticker-news.md` (2026-12-04).
 - [x] Owner: AC5 on #584 = architect's pick (recorded on #584 by PM). Pick: INVESTORID and EMITENNEWS keep their sitemaps (instant-eligible); WARTAEKONOMI gets a faster index (homepage listing), digest-only until a 2-day poll passes. No 2-hour promise.
 - [x] PM: SRC-79 #587 filed (E2b WARTAEKONOMI homepage, 2-day poll, $0); T3 page-`published_at` requirement recorded in `.10x/decisions/product-manager/ticker-news.md`.
-- [ ] QA: `/qa-issue SYS-276`, AC5 now recorded -> PASS expected.
-- [ ] Owner: release SRC-79 #587 and SYS-277 #585 (QA queue 7, cap 6).
+- [x] QA: SYS-276 #584 PASS/closed (75d6214); SRC-75/76/77 PASS/closed.
+- [x] Owner: released SRC-79 #587 and SYS-277 #585 (QA queue now 3).
 
 ## 2026-12-04 (evening): owner released OPS-64 and SYS-276
 - [x] Owner: OPS-64 #583 and SYS-276 #584 `status: ready-for-dev`; ledgers `tickets/OPS-64.md`, `tickets/SYS-276.md` (release over the QA cap of 6 is the owner's call).

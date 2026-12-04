@@ -168,3 +168,9 @@ Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `.10x/decisions/architect/ticke
   - Not released: the QA queue is at 7 (cap 6), so the owner releases it.
 - **T3 requirement (recorded here; filed with T3):** for sitemap-undated sources, take `published_at` from the article page (INVESTORID JSON-LD `datePublished`; EMITENNEWS `time-posted`, falling back to `first_seen_at` when the page time is later than first sight).
 - **Next in order:** SYS-276 QA PASS (AC5 recorded) -> SYS-277 (E1) -> SYS-278 (E1b). SRC-79 runs in parallel because it is clock-bound, not dev-bound. The owner releases each.
+
+## 2026-12-04 (late): owner released SYS-277 and SRC-79
+- **Released** (`status: ready-for-dev`, ledgers `tickets/SYS-277.md`, `tickets/SRC-79.md`): SYS-277 #585 (E1, <= $1) and SRC-79 #587 (E2b, $0). QA queue 3 (SYS-135, SYS-259, SYS-263), under the cap of 6.
+- **SRC-79:** AC1/AC2 first; the 2-trading-day poll starts Mon 2026-12-07 at the earliest (12-07 and 12-08); AC4 after the 12-08 19:00 WIB crawl.
+- **SYS-277:** check the SumoPod balance covers $1.00 first; no panel run across the 21:00 WIB nightly (SYS-259 AC4).
+- **Not released:** SYS-278 #586, until SYS-277 AC1 lands.
