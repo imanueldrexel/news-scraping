@@ -1,3 +1,7 @@
+## 2026-12-05: Architect, SYS-286 AC5 decided
+- [x] Architect: AC5 assessment. Arm B is 3/150, LB 0.951; T2 pass odds ~0.69 as-is against ~0.94 at 1/150 (`.10x/decisions/architect/ticker-news.md` amendment 2026-12-05 later).
+- [x] Owner: one bounded tightening round B' (list-headline demotion, verifier unchanged, fresh disjoint Nov draw), then the better of B/B' is frozen for T2, with no second round.
+- [ ] PM: file the B' ticket; then T2.
 ## 2026-12-05: PM, ticker method search filed
 - [x] PM: SYS-286 #597 filed (not released); T2 held-out AC (n = 300) recorded in `.10x/decisions/product-manager/ticker-news.md`; SYS-278 #586 noted as held.
 - [x] SYS-283 #592 is ready-for-qa (QA queue 5 of 6).

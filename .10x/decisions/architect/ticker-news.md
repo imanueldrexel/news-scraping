@@ -377,3 +377,21 @@ Ruled out: lowering the bar, or alerts that are digest-only (owner 11-23: a fail
 - **Method search:** arms A (two-sided rules) and B (rules + an out-of-family verifier on the ambiguous band, fail-closed to the digest), B preferred. A is taken if it passes on dev with <= 1 failure per 150 and recall >= 0.78; otherwise B. Spend <= $3 for the whole search.
 - **Held-out confirm in T2:** n = 300; the bar stays Wilson LB >= 0.95 and recall >= 0.75.
 - **The owner accepts an LLM in the alert path for arm B.** This amends ADR-037 §3.9's "$0 LLM by construction" for B only, under its own daily cap.
+
+## Amendment 2026-12-05 (architect, later): SYS-286 AC5 (WINNER: NONE). Owner decided: one tightening round.
+Evidence: EXPERIMENTS 2026-12-05 "SYS-286 (#597)"; `data/ticker_eval/e1_dev_20261205_arm_b.json`.
+
+**Where it stands:** Arm A 14/150 (LB 0.860, recall 0.704) is out. Arm B (`qwen3.8-flash`, `enable_thinking=False`) is 3/150, LB 0.951, recall 0.836. It meets T2's bar on dev but misses the dev selection bar (<= 1/150) by 2.
+
+**Odds of T2 passing (n = 300, LB >= 0.95 allows <= 8 failures):** 0.85 at a true precision of 0.98, 0.45 at 0.97. The Jeffreys posterior from 3/150 gives **~0.69** (and less, since the rules were fitted to November). From 1/150 it gives ~0.94. A T2 fail costs $0.50 and uses up the December held-out window.
+
+**The failures:** `PORT` "4 Emiten Cum Date Dividen" (listicle) and `ASII` "... Saham KDTN, ASII, BMRI" (watchlist) are one class, list headlines. The same class failed in SYS-277 (roundup, body list) and in Arm A (watchlist). B's design already routes roundup/list headlines to `clear_L`, so this is a hole in B's own rule, not a new lever. `BRMS` is a strict-AND judge split: noise that cannot be fixed.
+
+**Owner decision 2026-12-05 (SYS-286 AC5): one bounded tightening round (B'), then T2.**
+- **B' = B + a rule-side list-headline demotion.** A headline that names >= 3 tickers, or counts stocks (`N Emiten` / `N Saham`), goes to `clear_L` before the verifier. The verifier model, its prompt and every other rule are unchanged.
+- **Measured on a fresh draw:** 150 tier-A pairs from Nov 2026 under B', disjoint from SYS-286's used 150 (exclude its keys), frozen (keys + max `sitemap_id`). Recall comes from the frozen 200-pair draw. December stays untouched for T2.
+- **The bar is unchanged:** LB >= 0.965 (<= 1/150) and recall >= 0.78.
+- **Cost:** ~$0.04. The verifier verdicts for the Nov ambiguous band are cached, so only the panel is charged on the new pairs. The $0.50 for T2 stays reserved. The search total so far is $0.24 of $3.
+- **No loop:** whichever way it comes out, the better of B and B' (by LB on its own draw) is frozen for T2: rules, `qwen3.8-flash` and the prompt. There is no second tightening round. Arm A, option C and the verifier prompt/model are not reopened.
+- **Not changed:** the T2 bar (n = 300, LB >= 0.95, recall >= 0.75), the panel, the frozen guide `dc825c39...`, fail-closed to the digest, and the `ticker-verify:` daily cap.
+- **Needs a ticket (PM, `/write-ticket`):** the B' round as its own SYS ticket. SYS-286's AC5 is answered by this decision.

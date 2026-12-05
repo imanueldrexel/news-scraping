@@ -1,6 +1,14 @@
 # Handoff
 
-## From: PM (2026-12-05, ticker method search filed) -> To: owner, Dev
+## From: Architect (2026-12-05, SYS-286 AC5 decided) -> To: PM, QA, Dev
+**Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05 later), EXPERIMENTS 2026-12-05 "SYS-286 (#597)".
+- **Owner's AC5 decision:** one bounded tightening round, B'. A list-headline demotion (>= 3 tickers in the headline, or `N Emiten`/`N Saham`) goes to `clear_L`; the verifier `qwen3.8-flash` and its prompt are unchanged. B' is measured on a fresh Nov 150 draw disjoint from SYS-286's keys, and the dev bar is unchanged (<= 1/150, recall >= 0.78). Cost ~$0.04.
+- **No loop:** the better of B and B' is frozen for T2 whatever the result. There is no second round.
+- **PM:** file the B' round with `/write-ticket` (SYS, `area: pipeline`). T2 is filed after it. SYS-278 #586 stays held.
+- **QA:** SYS-286's AC5 owner reply is on #597.
+- Released and unchanged: SYS-284 #593, OPS-65 #595. SYS-285 #594 is not released.
+
+## (History) From: PM (2026-12-05, ticker method search filed) -> To: owner, Dev
 **Read first:** SYS-286 #597, `.10x/decisions/product-manager/ticker-news.md` (2026-12-05 PM), `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05).
 - **SYS-283 #592** is ready-for-qa. QA queue 5 of 6: room for one more dev ticket.
 - **Released by the owner (2026-12-05):** `/implement-issue SYS-286` (ledger `tickets/SYS-286.md`). Freeze both draws first (keys + max `sitemap_id`). The verifier must not be deepseek/glm. Check the SumoPod balance covers $2.50 (12-01 422 `ExceededBudget`). No panel run across the 21:00 WIB nightly.
