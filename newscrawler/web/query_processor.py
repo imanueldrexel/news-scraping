@@ -17,6 +17,7 @@ daily quota, or the page's own daily cap), `failed` (this call failed; retry),
 import dataclasses
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import List, Optional, Sequence
@@ -254,11 +255,15 @@ class QueryProcessor:
         embedded = abbreviations.expand(text_)     # SYS-207: the keyword query below keeps the original words
         def search(q):
             return substantial(self.faiss_ds.search_l2(q, k=RAG_FILTERED_K if filters.active else SEMANTIC_K))
-        # SYS-207: the as-typed hits stay in (replacing them cost IHSG/OJK/KPK cards); best paragraph first
-        semantic_hits = search(text_) if embedded != text_ else []
-        semantic_hits = sorted(semantic_hits + search(embedded), key=lambda h: h.get("semantic_score", 0.0), reverse=True)
-        fts_hits = (substantial(self._fts_search(kq, SEARCH_K, filters, today, cue is not None))
-                    if kq is not None else [])
+        # SYS-285 (ADR-040): the keyword half runs on its own connection while FAISS searches
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="rag-fts") as pool:
+            fts_future = (pool.submit(self._fts_search, kq, SEARCH_K, filters, today, cue is not None)
+                          if kq is not None else None)
+            # SYS-207: the as-typed hits stay in (replacing them cost IHSG/OJK/KPK cards); best paragraph first
+            semantic_hits = search(text_) if embedded != text_ else []
+            semantic_hits = sorted(semantic_hits + search(embedded), key=lambda h: h.get("semantic_score", 0.0),
+                                   reverse=True)
+            fts_hits = substantial(fts_future.result()) if fts_future is not None else []
         merged = self._attach_metadata(self._merge(semantic_hits, fts_hits))
         if filters.active:
             merged = self._apply_filters(merged, filters, today)
@@ -387,6 +392,8 @@ class QueryProcessor:
         try:
             sql, params = self._fts_sql(kq, k, filters, today, recent)
             with self.client.get_session() as session:
+                # SYS-285 (ADR-040): PG 12's JIT compile cost ~145 ms per search and saved nothing
+                session.execute(text("SET LOCAL jit = off"))
                 rows = session.execute(sql, params).fetchall()
             return [{"chunk_id": row.chunk_id, "text_content": row.text_content, "sitemap_id": row.sitemap_id,
                      "embedding_id": row.embedding_id, "keyword_score": float(row.keyword_score),

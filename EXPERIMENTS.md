@@ -5341,3 +5341,18 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - Summary: `first median=3639.9 ms max=5776.3 ms | second median=705.5 ms max=996.9 ms` (exit 0).
 - **Conclusion / do not repeat:** On this run the web process already held `10.185 GB` resident working set before query 1 (`delta_rss=+3.0 MB`), so the `2.3–5.8 s` first-call latency reflects cold Postgres `DocFrequency._count` and FTS buffer warm-up rather than FAISS page-in; re-run right after a 07:00 crawl when the web process has been paged out to isolate page-in separately.
 - **Links:** `OPS-65 #595`, `scripts/experiments/time_first_query_after_crawl.py`, `newscrawler/tools/memory_monitor.py`.
+
+### 2026-12-06 — SYS-285 (#594): which index does PG 12 pick for `_fts_sql` once `idx_chunks_fts_l2` exists?
+- **Question / hypothesis:** with the partial GIN `idx_chunks_fts_l2 ... WHERE chunk_level = 2` next to the full `idx_chunks_fts`, does the planner use the partial one for the RAG keyword statement? And can the AC3 integration test see that on `newsaggregator_test`?
+- **Method:** `EXPLAIN` of `QueryProcessor._fts_sql` (`danantara | nikel`, name `danantara`) on `newsaggregator_test`, in three set-ups: (a) the empty test table; (b) N seeded sitemaps with 1 L1 + 1 L2 chunk each, inserted and `ANALYZE`d inside a transaction that is rolled back; (c) N seeded sitemaps with 1 L1 + 3 L2 chunks each, committed, then `VACUUM ANALYZE chunks, sitemaps`, deleted after. In the seed rows, 1 article in 97 holds `danantara` and the rest `rupiah`.
+- **Result:**
+  - (a) `chunks` has 0 rows and `reltuples` 0: `Index Scan using idx_chunks_level` (btree), even with `enable_seqscan = off`. No GIN index is ever named.
+  - (b) N=200: `idx_chunks_level`. N=2,000: `idx_chunks_fts_l2`. N=20,000: **`idx_chunks_fts`**, the old full index.
+  - (c) N=2,000 and N=20,000: `Bitmap Index Scan on idx_chunks_fts_l2` for the rare word; a common word (`rupiah | pasar`) gets a `(Parallel) Seq Scan`.
+- **Conclusion / do not repeat:**
+  - (b)'s N=20,000 choice comes from uncommitted GIN pending-list entries and stale index statistics (both indexes are fed by `fastupdate` inside the transaction, and `ANALYZE` does not refresh GIN entry stats; `VACUUM` does).
+  - A freshly built index, which is what the prod migration gives, behaves like (c): the partial index is used.
+  - Never judge a GIN plan from rows inserted in a rolled-back transaction, and never `EXPLAIN` against the empty test table: it names the btree.
+  - AC3's test got a module fixture (added after the red commit; the red function is unchanged) that seeds committed rows and runs `VACUUM ANALYZE`, as in (c).
+  - Prod's own plan is checked after the migration, with AC4's timing.
+- **Links:** SYS-285 #594; ADR-040 Decision 6; `tests/integration/test_sys285_acceptance.py`; `scripts/migrate_chunks_fts_l2_index.sql`.

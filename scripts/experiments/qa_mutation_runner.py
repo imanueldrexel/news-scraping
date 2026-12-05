@@ -1256,7 +1256,7 @@ M = [
  ('sys105_min_words_exclusive', 'newscrawler/web/query_processor.py',
   '.split()) >= MIN_PARAGRAPH_WORDS]', '.split()) > MIN_PARAGRAPH_WORDS]'),
  ('sys105_keyword_hits_unguarded', 'newscrawler/web/query_processor.py',
-  'fts_hits = (substantial(self._fts_search(', 'fts_hits = ((self._fts_search('),
+  'fts_hits = substantial(fts_future.result())', 'fts_hits = (fts_future.result())'),  # SYS-285: the FTS search runs in a thread
  # DBT-80 (#369): sys105_rechunk_any_layout retired 2026-10-16 -- replaced by qa1012_rechunk_any_layout (SYS-109 rewrote select_targets).
  ('sys106_keyword_only_not_embedded', 'newscrawler/web/query_processor.py',
   '                for h, s in zip(keyword_only, scores):\n                    h["semantic_score"] = s\n', '                for h, s in zip(keyword_only, scores):\n                    pass\n'),
@@ -1283,7 +1283,7 @@ M = [
  ('sys107_latest_is_today', 'newscrawler/web/keywords.py',
   'RecencyCue(7, 0.1)', 'RecencyCue(7, 0.3)'),
  ('sys107_horizon_not_passed_to_fts', 'newscrawler/web/query_processor.py',
-  'self._fts_search(kq, SEARCH_K, filters, today, cue is not None)', 'self._fts_search(kq, SEARCH_K, filters, today)'),
+  'pool.submit(self._fts_search, kq, SEARCH_K, filters, today, cue is not None)', 'pool.submit(self._fts_search, kq, SEARCH_K, filters, today)'),  # SYS-285
  ('sys104_history_ignored', 'newscrawler/web/followup.py',
   '    return asked[-FOLLOWUP_CONTEXT_TURNS:]', '    return []'),
  ('sys104_oldest_first', 'newscrawler/web/followup.py',

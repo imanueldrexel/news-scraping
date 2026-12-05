@@ -70,6 +70,7 @@ MIGRATIONS = [
     "migrate_entity_mentions_entity_posted.sql",
     "migrate_entity_timeline.sql",
     "migrate_fts_lexeme_df.sql",
+    "migrate_chunks_fts_l2_index.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the

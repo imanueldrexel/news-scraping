@@ -319,6 +319,8 @@ def _qp(df=None, rows=()):
     calls = []
 
     def script(sql, params):
+        if sql.strip() == "SET LOCAL jit = off":     # SYS-285: the session setting before the FTS statement
+            return MagicMock()
         calls.append((sql, params))
         return MagicMock(fetchall=MagicMock(return_value=list(rows)))
     qp.client, _ = _session_factory(script)
