@@ -5271,3 +5271,16 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - Recall side: 47 of 85 misses are tier M, mostly short brands (BSI, BRI, Antam, BNI). `listed_company_aliases` holds 25 single-word `short` aliases (BCA, BRI, BNI, BSI, Telkom, Astra, Medco ...) that the tagger drops (it needs >= 6 chars and a space).
 - **Conclusion / do not repeat:** demotion-only rules cannot pass E1: even fitted to the failures they were written from, the stack misses both bars (precision LB 0.9405, recall 0.7069). A method search must move recall up (single-word brand aliases, L/M promotions) at the same time as precision, or add a per-item verifier for the ambiguous band. These numbers are in-sample and optimistic; a winner needs a fresh draw. Recommendation and options: `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05).
 - **Links:** SYS-277 #585 (AC5), `scripts/experiments/probe_e1_levers.py`, `reports/ticker_eval/e1_lever_sizing.json`, ADR-037 E1.
+
+### 2026-12-05 -- ADR-040 review (CTO + architect): is the web process's FAISS memory the 9-11 GB "one copy" the ADR assumes?
+- **Question / hypothesis:** ADR-040 draft 4 puts the OOM cliff at ~10M L2 chunks (~10 months), with one loaded copy at 9-11 GB RSS. Is that true on the live host today?
+- **Method:** a read-only snapshot of the running processes, with no crawl running: `Get-Process python*` (WorkingSet64, PrivateMemorySize64) and `Win32_OperatingSystem` FreePhysicalMemory. Also read `chunk_faiss_data_source.py` `_reload`/`refresh_stale` and `web/app.py` `_refresh_faiss_if_stale`.
+- **Result:**
+  - The uvicorn web process (pid 8072, started 00:11) has **16.64 GB private commit** and a **0.02 GB working set**, so it is paged out almost entirely.
+  - Free RAM is **12.93 / 31.37 GB**.
+  - `_reload` loads the new index while `self.vs_l2` still references the old one, so every reload peaks at two copies.
+- **Conclusion / do not repeat:**
+  - The web alone commits more than the ADR's per-copy figure, and the reload already does the dual-copy peak that the ADR rejects as a stopgap. The runway is months at most, not ~10.
+  - The ADR-040 Phases 1-2 trigger should be the measured peak commit of web + crawler during the 07:00 crawl, not the chunk count.
+  - A first query after a crawl may stall on page-in of the paged-out vectors (3.5 GB scanned), not only on the unpickle. Measure that before attributing it.
+- **Links:** ADR-040, SYS-41 #127, `.10x/decisions/architect/rag-vector-store.md`, `.10x/decisions/cto/rag-vector-store.md`.

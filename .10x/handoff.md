@@ -1,6 +1,17 @@
 # Handoff
 
-## From: PM (2026-12-05, what the dev takes next) -> To: owner, Dev
+## From: CTO + Architect (2026-12-05, ADR-040 review) -> To: owner, then PM
+**Read first:** `.10x/decisions/architect/rag-vector-store.md`, `.10x/decisions/cto/rag-vector-store.md`, ADR-040 draft 4.
+- **Verdict:** approve the direction (Postgres truth, Qdrant derived, one port, outbox), with 9 changes before the owner signs. The blocker is the consumer inventory: the ADR names 4 consumers, the code has 18 modules and ~44 scripts.
+- **Memory is the trigger, not chunk count:** the live web process commits 16.64 GB with 12.93/31.37 GB free; today's reload already peaks at two copies.
+- **Sequencing:**
+  - Phase 0 (FTS/DocFrequency, $0, SQL only) as tickets now.
+  - Phases 1-2 when the measured web + crawler peak commit during the 07:00 crawl passes ~80% of RAM; add that measurement to SYS-41's bounded scope.
+  - Phase 3 (ONNX) is its own decision.
+- **PM, after the owner aligns:** file the Phase 0 ticket(s); amend SYS-41 #127 with the peak-commit measurement. The ticker method search stays first.
+
+## History
+## (History) From: PM (2026-12-05, what the dev takes next) -> To: owner, Dev
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-12-05.md`, issue #592.
 - **Nothing is `ready-for-dev`.** QA queue 4 (cap 6), all HELD on the clock or the owner.
 - **Recommended for dev now: SYS-283 #592** (P2 bug, $0, /entitas cold p95). Do AC1 `--per-query` first. Restart Postgres for AC2's cold run only outside the crawl/nightly windows, after a backup. Awaiting owner release.
@@ -8,7 +19,6 @@
 - **Hold SYS-278 #586** until the method search picks its arm (the badges sit on the tier-A tagger it changes).
 - **Owner asked for up to 5 (later):** SYS-283 -> ticker method search (to file) -> SYS-41 #127 finished bounded (ADR-040 numbers + health bytes/load time; no Qdrant build) -> DBT-74 #346 (newsletter-only composition root) -> SYS-278 behind the method search (alt: OPS-18 re-scoped). Over the QA cap (9 vs 6): owner's call.
 
-## History
 ## (History) From: Architect (2026-12-05, SYS-277 AC5 assessment) -> To: owner, PM
 **Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05), EXPERIMENTS 2026-12-05 "SYS-277 (#585) AC5 sizing", `tickets/SYS-277.md`.
 - **E1 FAIL holds:** tier-A precision LB 0.82-0.83 against a 0.95 bar; recall 0.765 clears 0.75 by only ~61 about pairs.

@@ -1,0 +1,51 @@
+# rag-vector-store — architect review of ADR-040 (draft 4)
+
+## 2026-12-05: review of ADR-040 draft 4 (Qdrant derived index + ONNX MiniLM)
+
+**Verdict: approve the direction, with changes before the owner signs.** Postgres stays the only source of truth, and the vectors become a derived index behind one port, with an outbox for sync. That is the right shape. The changes below are gaps in coverage, in failure handling and in how the gates are defined. None of them argues for another store.
+
+### Checked against the code (2026-12-05)
+- `web/app.py:165` `_refresh_faiss_if_stale` runs inside the request that trips it, which stalls that request. Other requests take a non-blocking lock and keep searching. The ADR is right.
+- `chunk_faiss_data_source.py:208` `_reload` builds the new index while `self.vs_l2` still points at the old one. **Today's reload therefore already peaks at two copies.** The ADR rejects a background reload because two copies would OOM, but the code it keeps until Phase 2 already does that.
+- The live web process (uvicorn, pid 8072) has **16.64 GB private commit and a 0.02 GB working set**, so it is almost entirely paged out. Free RAM is 12.93 of 31.37 GB, and no crawl was running. That is more than the ADR's 9–11 GB "one copy". The EXPERIMENTS log also shows the host's low-memory reaper killing runs that overlapped the 07:00 crawl (2026-11-10, SYS-198 training).
+- `search_l2` catches every exception and returns `[]`. A dense outage today is silent.
+
+### Findings (ranked)
+1. **The consumer inventory is incomplete (blocks approval).** The ADR names 4 consumers. The code has 18 modules and about 44 scripts that touch FAISS:
+   - modules: `story_arc`, `newsletter_edition` (centroid from the plan's vectors), `l1_search`, `store_repair`, `source_worker`, `run_lock`, `newsletter_app`;
+   - scripts: `repair_faiss_posted_at`, `check_store_consistency`/`repair_store_consistency`, `rechunk_stale_chunks`, `dedupe_chunks`, `backfill_orphan_chunks`, `recrawl_faiss_orphans`, `reset_faiss_index`, `cleanup_offtopic_articles`, `settle_out_of_scope_links`, `requeue_cascaded_articles`, `drop_oversized_queued_chunks`, `dedupe_sitemap_links`, `backfill_missing_articles`, `repair_boilerplate_bodies`, `backfill_pending_embeddings`, plus the experiment scripts.
+
+   Add a table: consumer → port method, or retire. The port probably also needs:
+   - a date-window L1 search (`thread_finder`'s `ARC_LOOKBACK_DAYS`);
+   - fetching L1 vectors by `sitemap_id` (newsletter centroids);
+   - enumeration for the consistency check.
+2. **DBT-43's run-lock test goes blind after cutover.** It finds writers by the FAISS symbols they use (`ChunkFAISSDatasource`, `load_index`, ...). Once those are retired, a Qdrant writer escapes the test. The test must find writers by the port's write methods, in the same change that adds the port.
+3. **Make the outbox the only sync path, with reconcile semantics.** A queue row should mean "make Qdrant match Postgres for chunk X":
+   - the chunk exists and is live: upsert, or only `set_payload` when the point exists;
+   - otherwise: delete the point.
+
+   Payload writers then enqueue instead of calling `set_payload` directly. That removes a race: a writer commits, calls `set_payload`, and the sweeper then upserts a payload it read before that commit. It also removes the delete-ordering rule. A queue row has no FK, so it outlives the deleted chunk. The synchronous delete in SYS-54 can stay as a fast path.
+4. **The failure modes are not stated.** Qdrant down:
+   - the crawl continues, and its rows stay queued;
+   - the web serves FTS-only;
+   - `/api/health` and the daily Telegram line report it.
+
+   Write this down, because this repo's history is silent failures (`search_l2` returns `[]`). Also state the queue's age alarm: an oldest `enqueued_at` above N hours means the sweeper is stuck.
+5. **The memory context is understated, so the timing is wrong.** Replace "OOM at ~10M chunks (~10 months)" with measured numbers: commit and peak for web + crawler + Postgres during the 07:00 crawl. The runway is months at most. There is also a stall cause the ADR does not list: a paged-out web process pages in 3.5 GB of vectors on its first brute-force scan. Measure a first query after a crawl before blaming the unpickle alone.
+6. **Two gates cannot pass, or would fail for reasons outside this ADR.**
+   - "0 requests > 5 s during a crawl's save" also counts cold Postgres FTS (1.8–4.1 s), which the ADR says it does not change. Gate the **dense path** during a save (`< 200 ms` p99), not the whole request.
+   - "whole `retrieve()` warm p95 < 500 ms" includes the follow-up rewrite model call (`query_processor.py:352`). Define the query set: standalone questions, rewriter off, as the parity gate already does.
+   - Gate whole-search after **Phase 2 alone**, and keep Phase 3 as the lever if it misses.
+7. **Phase 3 must cover every MiniLM caller,** not "crawler, newsletter and web": `newsletter_app.py:105` (`HuggingFaceEmbeddings`), `newsletter_generator.py:586` (`SentenceTransformer`), and every script that embeds. Extend SYS-61's encoder record check to `runtime` and `precision`, so a PyTorch writer refuses to write into an ONNX collection. EVENT_VEC and the probe are e5 and unaffected.
+8. **Snapshots must leave WSL2.** The named volume and its snapshots live in the same WSL distro. Copy each snapshot to `backup_db.py`'s destination, or losing the distro loses both the index and its backup.
+9. **Name the missing alternative:** one FAISS `IndexIDMap2(IVF1024_SQ8)` keyed by `chunk_id`, no pickle, mmap-loaded.
+   - It supports `remove_ids` and `IDSelector` filters. It removes the 42 s unpickle and most of the RAM. Recall is 0.982 at nprobe 64, measured.
+   - It is still rejected: it remains files shared by the crawler, the web and about 40 scripts, so the run lock, generation and journal machinery (the scar-tissue list) stays. Only a server removes that.
+   - Recording this makes the Qdrant choice harder to re-argue.
+
+### What is right and should not change
+- Postgres is the truth, Qdrant is derived, `point_id = chunk_id`, and parity on top-5 cards at each cutover.
+- The outbox is empty in steady state, and its row is inserted in the chunk's transaction.
+- Lexical search stays in Postgres with the Phase 0 fixes, and sparse search is deferred with a trigger.
+- PG 17 is decoupled, and the pgvectorscale rejection is right (`/entitas` `shared_buffers`).
+- The one-way door is the retirement of `NEWS_L1/L2`, and it sits behind the restore drill.
