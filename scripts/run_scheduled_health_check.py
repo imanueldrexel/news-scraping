@@ -178,6 +178,21 @@ def _orphaned_crawl_log_message():
             f"{crawl_log_orphans.describe(rows)}. Close them with scripts/close_abandoned_crawl_log.py.")
 
 
+def _adr040_trigger_line() -> str:
+    """OPS-65: ADR-040 memory trigger line from the newest 07:00 crawl_memory row. Never raises."""
+    from newscrawler.tools.memory_monitor import adr040_trigger_line, latest_crawl_peak_gb
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(REPO_ROOT, ".env"))
+        from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
+        with SQLAlchemyClient().get_session() as session:
+            peak_gb = latest_crawl_peak_gb(session)
+        return adr040_trigger_line(peak_gb)
+    except Exception as e:  # noqa: BLE001 -- monitoring check must not crash health check
+        logger.warning(f"Could not read ADR-040 memory trigger: {e}")
+        return adr040_trigger_line(None)
+
+
 def main() -> int:
     gap_hours = _hours_since_last_health_check()
     if gap_hours is not None and gap_hours > MISSED_RUN_GAP_HOURS:
@@ -201,6 +216,10 @@ def main() -> int:
         from notify_telegram import send
         send(f"📋 NewsAggregator crawl_log: {orphaned}")
         logger.warning(orphaned)
+
+    trigger_line = _adr040_trigger_line()
+    print(trigger_line)
+    logger.info(trigger_line)
 
     python = sys.executable
     check_script = os.path.join(REPO_ROOT, "scripts", "check_crawlers.py")
@@ -227,7 +246,7 @@ def main() -> int:
     if decision["send"]:
         from notify_telegram import send
         body = summary or "check_crawlers.py reported unhealthy source(s) but produced no output."
-        send(f"{decision['headline']}\n\n{body}")
+        send(f"{decision['headline']}\n\n{body}\n{trigger_line}")
     else:
         logger.info(f"No notification sent: {decision['reason']}")
 

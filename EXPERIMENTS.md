@@ -5326,3 +5326,18 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - Spend: `$0.0204` (`verifier $0.0000`, `panel $0.0204`) <= `$0.25` cap; replay `$0.0000`, exit 0.
 - **Conclusion / do not repeat:** List-headline demotion removes both multi-ticker/listicle false alerts without needing a verifier call (`ambiguous` drops `2,489 -> 2,239`) and clears the dev bar (`LB 0.9707`, `recall 0.8200`). Arm B' (`qwen3.8-flash`, unchanged prompt) is frozen for T2 (`n = 300`, December held-out); do not reopen rules or run a second dev tightening round.
 - **Links:** `SYS-287 #598`, `SYS-286 #597`, `scripts/experiments/ticker_e1_arms.py`, `scripts/experiments/ticker_e1_search.py`, `data/ticker_eval/e1_dev_20261205_arm_b_prime.json`, `data/ticker_eval/e1_t2_frozen.json`, `reports/ticker_eval/e1_b_prime_20261205.json`.
+
+### 2026-12-06 — OPS-65 (#595): web page-in timing (`time_first_query_after_crawl.py`)
+- **Question / hypothesis:** How much latency separates first-call vs second-call retrieval on 5 frozen standalone questions, and how much does the running `uvicorn newscrawler.web.app` working set grow?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/time_first_query_after_crawl.py` against `http://127.0.0.1:8000` (`/api/query/form`, retrieval only, `$0` LLM), 5 frozen standalone questions each retrieved twice sequentially, measuring `rss` working set and `private` commit before and after via `newscrawler.tools.memory_monitor.web_process_stats`.
+- **Result:**
+  - `Web working set BEFORE`: `10,429.2 MB` (`10.185 GB`) | `private commit`: `13.769 GB` | `pids=[22916, 34580]`
+  - `[1/5]` `first=4112.6 ms | second=537.9 ms` (`Kenapa rupiah melemah pekan ini?`)
+  - `[2/5]` `first=3639.9 ms | second=996.9 ms` (`Bagaimana kinerja IHSG pekan ini?`)
+  - `[3/5]` `first=5776.3 ms | second=766.3 ms` (`Apa isi RUU Ketenagakerjaan yang baru disahkan?`)
+  - `[4/5]` `first=3180.6 ms | second=705.5 ms` (`Apa keputusan Bank Indonesia soal BI-Rate?`)
+  - `[5/5]` `first=2311.8 ms | second=511.8 ms` (`Apa itu Danantara?`)
+  - `Web working set AFTER`: `10,432.2 MB` (`10.188 GB`) | `private commit`: `13.772 GB` | `delta_rss=+3.0 MB`
+  - Summary: `first median=3639.9 ms max=5776.3 ms | second median=705.5 ms max=996.9 ms` (exit 0).
+- **Conclusion / do not repeat:** On this run the web process already held `10.185 GB` resident working set before query 1 (`delta_rss=+3.0 MB`), so the `2.3–5.8 s` first-call latency reflects cold Postgres `DocFrequency._count` and FTS buffer warm-up rather than FAISS page-in; re-run right after a 07:00 crawl when the web process has been paged out to isolate page-in separately.
+- **Links:** `OPS-65 #595`, `scripts/experiments/time_first_query_after_crawl.py`, `newscrawler/tools/memory_monitor.py`.
