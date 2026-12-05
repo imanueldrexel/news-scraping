@@ -3,7 +3,7 @@
 ## From: PM (2026-12-05, ticker method search filed) -> To: owner, Dev
 **Read first:** SYS-286 #597, `.10x/decisions/product-manager/ticker-news.md` (2026-12-05 PM), `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05).
 - **SYS-283 #592** is ready-for-qa. QA queue 5 of 6: room for one more dev ticket.
-- **Dev next, once the owner releases it:** `/implement-issue SYS-286`. Freeze both draws first (keys + max `sitemap_id`). The verifier must not be deepseek/glm. Check the SumoPod balance covers $2.50 (12-01 422 `ExceededBudget`). No panel run across the 21:00 WIB nightly.
+- **Released by the owner (2026-12-05):** `/implement-issue SYS-286` (ledger `tickets/SYS-286.md`). Freeze both draws first (keys + max `sitemap_id`). The verifier must not be deepseek/glm. Check the SumoPod balance covers $2.50 (12-01 422 `ExceededBudget`). No panel run across the 21:00 WIB nightly.
 - **After it:** SYS-284 #593, SYS-285 #594, OPS-65 #595 (ADR-040 Phase 0, tracker #596). T2 is filed after SYS-286 names a winner; SYS-278 #586 stays held.
 
 ## History

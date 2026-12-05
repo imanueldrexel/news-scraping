@@ -189,3 +189,4 @@ Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `.10x/decisions/architect/ticke
   - spend <= $0.50.
   - T2 is filed after SYS-286 names a winner; with B, T3's poller calls the verifier and `evidence` records `verifier:<model>:<label>`.
 - **SYS-278 #586** stays held until the winner: its positives must be tier A under the winning rules.
+- **Released (owner, 2026-12-05):** SYS-286 #597 `status: ready-for-dev`, ledger `tickets/SYS-286.md`. It takes the QA queue's last slot (5 of 6).
