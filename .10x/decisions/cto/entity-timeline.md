@@ -116,3 +116,7 @@ The independent judge is as lenient as the shared one (3 more pure on dev A, 2 f
 **Trade-offs accepted:** no standalone proof that mentions are truthful at LB >= 0.90. If SYS-270's purity line comes back NOT SUPPORTED, extractor truthfulness is the first suspect; re-measure it then on a fresh draw (not dev A or dev B).
 **Still required for PASS:** dev fixes #564 so that Verify runs, and makes Verify's exit follow the changed ACs (no gate on verbatim or LB). QA's round 2 judges B1 against the changed AC1.
 **Reversibility:** two-way door. Research only, no production code.
+
+## 2026-12-04: SYS-263 AC4 spend-check addendum (owner)
+- **Live baseline vs Nov 30 estimate:** `KNOWLEDGE_LLM_MODEL` switched to `glm-5.3-flash` on 2026-11-28 (`$5.14` over 68,519 calls, `~$0.075/1k` articles), lowering steady-state extraction from DeepSeek's `~$36/mo` to `~$7.50–$8/mo` at ~3,285 new articles/day (`~$13/mo` combined with the `~$5/mo` timeline pair judge).
+- **Owner ruling:** Owner read a `$15.30` SumoPod balance on 2026-12-04, accepted it as covering the `$10.00` history run plus ~12 days of ongoing production runway at the `~$13/mo` GLM+judge rate, amended AC4 accordingly, and authorized running `SYS-263` AC2 (`scripts/build_timeline.py --history --budget 10`).
