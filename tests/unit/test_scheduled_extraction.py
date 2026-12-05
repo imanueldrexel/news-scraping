@@ -94,6 +94,7 @@ def _wire(script, monkeypatch, result, before=100, after=40, fail=None):
     monkeypatch.setattr(script, "_notify", lambda message: sent.append("Extraction " + message))
     monkeypatch.setattr(script, "build_comentions", lambda: True)      # SYS-228: a subprocess on the real DB
     monkeypatch.setattr(script, "build_timeline", lambda: True)        # SYS-259: the same, and it loads the encoder
+    monkeypatch.setattr(script, "build_fts_lexeme_df", lambda: True)   # SYS-284: a subprocess on the real DB
     return sent
 
 

@@ -187,8 +187,12 @@ def _run(log_path) -> int:
     line += " · co-mentions %s" % ("rebuilt" if built else "FAILED (crawl_log task=comentions)")
     timeline = build_timeline()
     line += " · timeline %s" % ("built" if timeline else "FAILED (crawl_log task=timeline)")
+    lexemes = build_fts_lexeme_df()
+    line += " · lexeme df %s" % ("rebuilt" if lexemes else "FAILED (crawl_log task=fts_lexeme_df)")
     logger.info("SUMMARY: %s", line)
     _notify(line + (" · log %s" % log_path if log_path else ""))
+    if not lexemes:
+        return 1
     return 1 if is_failure(result) or not built or not timeline else 0
 
 
@@ -211,6 +215,17 @@ def build_timeline() -> bool:
     for out in (done.stdout, done.stderr):
         for line in out.splitlines():
             logger.info("[timeline] %s", line)
+    return done.returncode == 0
+
+
+def build_fts_lexeme_df() -> bool:
+    """SYS-284: rebuild the nightly L2 lexeme df table (`fts_lexeme_df`) in its own SQL-only process."""
+    import subprocess
+    done = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "scripts", "build_fts_lexeme_df.py")],
+                          cwd=REPO_ROOT, capture_output=True, text=True)
+    for out in (done.stdout, done.stderr):
+        for line in out.splitlines():
+            logger.info("[fts_lexeme_df] %s", line)
     return done.returncode == 0
 
 

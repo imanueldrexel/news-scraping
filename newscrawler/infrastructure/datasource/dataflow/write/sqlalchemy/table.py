@@ -231,6 +231,14 @@ class NliShadowTable(Base):
     created_at     = Column(TIMESTAMP, nullable=False, default=datetime.utcnow)
 
 
+class FtsLexemeDfTable(Base):
+    """SYS-284 (migrate_fts_lexeme_df.sql): nightly L2 lexeme document frequencies, rebuilt by core/fts_lexeme_df.py."""
+    __tablename__ = "fts_lexeme_df"
+
+    word = Column(String, primary_key=True)
+    ndoc = Column(Integer, nullable=False)
+
+
 # Columns the database owns and the ORM deliberately does not declare, and
 # tables that are tooling rather than schema. The reflection test allows
 # exactly these; anything else present in one side only is drift.

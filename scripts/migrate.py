@@ -69,6 +69,7 @@ MIGRATIONS = [
     "migrate_entity_comentions.sql",
     "migrate_entity_mentions_entity_posted.sql",
     "migrate_entity_timeline.sql",
+    "migrate_fts_lexeme_df.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the

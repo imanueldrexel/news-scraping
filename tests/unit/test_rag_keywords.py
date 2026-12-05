@@ -227,6 +227,8 @@ def _db(total=1000, elems=("indonesia", "harga"), freqs=(0.22, 0.08), counts=Non
             return MagicMock(fetchone=MagicMock(return_value=row))
         if sql.startswith("SELECT COUNT(*) FROM chunks"):
             return MagicMock(scalar=MagicMock(return_value=total))
+        if "fts_lexeme_df" in sql:
+            return MagicMock(fetchall=MagicMock(return_value=[]))
         keys = sorted((k for k in params if k.startswith("t")), key=lambda k: int(k[1:]))
         words = [params[k].strip("'") for k in keys]
         return MagicMock(fetchone=MagicMock(return_value=tuple(counts.get(w, 0) for w in words)))
@@ -281,7 +283,7 @@ class TestDocFrequency:
         n = len(calls)
         now[0] = 100
         dfq.get(["ojk"])
-        assert len(calls) == n + 3, "total + stats + the recount"
+        assert len(calls) == n + 4, "total + stats + lexeme table + the recount"
 
     def test_without_stats_every_word_is_counted(self):
         client, calls = _db(elems=None, counts={"indonesia": 220, "harga": 80})
