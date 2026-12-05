@@ -293,6 +293,17 @@ def rebuild(client, today: Optional[date] = None) -> int:
     return len(pairs)
 
 
+def _vacuum_mentions(client) -> None:
+    """SYS-283: PG 12 has no insert-triggered autovacuum; refresh entity_mentions' visibility map so
+    idx_mentions_entity_posted stays an index-only scan on cold buffers."""
+    session_factory = getattr(client, "Session", None)
+    engine = session_factory.kw.get("bind") if session_factory is not None and hasattr(session_factory, "kw") else None
+    if engine is None:
+        return
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+        conn.execute(text("VACUUM ANALYZE entity_mentions"))
+
+
 def run(client, today: Optional[date] = None) -> int:
     """`rebuild` bracketed by its crawl_log row (task 'comentions'); a failure is recorded and re-raised."""
     with client.get_session() as session:
@@ -301,6 +312,7 @@ def run(client, today: Optional[date] = None) -> int:
         session.commit()
     try:
         count = rebuild(client, today)
+        _vacuum_mentions(client)
     except Exception as e:
         _finish(client, log_id, "failed", None, f"{type(e).__name__}: {e}"[:500])
         raise

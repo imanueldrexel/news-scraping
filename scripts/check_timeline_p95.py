@@ -45,6 +45,38 @@ def p95(values):
     return ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)]
 
 
+class _TimingStore:
+    """Forwards store reads and records per-method elapsed milliseconds for --per-query."""
+
+    def __init__(self, inner):
+        self._inner = inner
+        self.calls = []
+
+    def __getattr__(self, name):
+        attr = getattr(self._inner, name)
+        if not callable(attr):
+            return attr
+
+        def wrapped(*args, **kwargs):
+            t0 = time.perf_counter()
+            try:
+                return attr(*args, **kwargs)
+            finally:
+                self.calls.append((name, (time.perf_counter() - t0) * 1000))
+
+        return wrapped
+
+
+def _print_slowest_per_query(records, total_requests: int) -> None:
+    print("5 slowest requests (per-query ms):")
+    for ms, idx, cls_name, entity_id, name, calls in sorted(records, key=lambda r: -r[0])[:5]:
+        totals = {}
+        for method, elapsed in calls:
+            totals[method] = totals.get(method, 0.0) + elapsed
+        breakdown = ", ".join(f"{m}={v:.1f} ms" for m, v in sorted(totals.items(), key=lambda kv: -kv[1]))
+        print(f"  [{idx:>2}/{total_requests}] {cls_name:<4} {entity_id:>8} {name[:30]:<30} {ms:7.1f} ms: {breakdown}")
+
+
 def _select_entities(session):
     picked = {}
     for label, lo, hi in CLASSES:
@@ -76,6 +108,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--budget-ms", type=float, default=BUDGET_MS)
     parser.add_argument("--requests", type=int, default=REQUESTS)
+    parser.add_argument("--per-query", action="store_true", help="Print per-store-method ms for the 5 slowest requests")
     args = parser.parse_args()
 
     entity_pages.TIMELINE_ENABLED = True
@@ -109,18 +142,34 @@ def main() -> int:
     print(f"warm-up (DB pool, search template): {(time.perf_counter() - start) * 1000:.1f} ms")
 
     times = []
-    for idx, (cls_name, row) in enumerate(schedule, 1):
-        t0 = time.perf_counter()
-        response = client.get(f"/entitas/{row.entity_id}")
-        ms = (time.perf_counter() - t0) * 1000
-        if response.status_code != 200:
-            print(f"FAIL [{idx}/{args.requests}] {cls_name} {row.entity_id} {row.name}: HTTP {response.status_code}")
-            return 1
-        if web_copy.ENTITY_TIMELINE not in response.text:
-            print(f"FAIL [{idx}/{args.requests}] {cls_name} {row.entity_id} {row.name}: Linimasa section missing")
-            return 1
-        times.append(ms)
-        print(f"[{idx:>2}/{args.requests}] {cls_name:<4} {row.entity_id:>8} {row.name[:38]:<38} {ms:7.1f} ms")
+    per_query_records = []
+    orig_get_store = app_mod._get_entity_store
+    timed_store = _TimingStore(store) if args.per_query else None
+    if timed_store is not None:
+        app_mod._get_entity_store = lambda: timed_store
+    try:
+        for idx, (cls_name, row) in enumerate(schedule, 1):
+            if timed_store is not None:
+                timed_store.calls.clear()
+            t0 = time.perf_counter()
+            response = client.get(f"/entitas/{row.entity_id}")
+            ms = (time.perf_counter() - t0) * 1000
+            if response.status_code != 200:
+                print(f"FAIL [{idx}/{args.requests}] {cls_name} {row.entity_id} {row.name}: HTTP {response.status_code}")
+                return 1
+            if web_copy.ENTITY_TIMELINE not in response.text:
+                print(f"FAIL [{idx}/{args.requests}] {cls_name} {row.entity_id} {row.name}: Linimasa section missing")
+                return 1
+            times.append(ms)
+            if timed_store is not None:
+                per_query_records.append((ms, idx, cls_name, row.entity_id, row.name, list(timed_store.calls)))
+            print(f"[{idx:>2}/{args.requests}] {cls_name:<4} {row.entity_id:>8} {row.name[:38]:<38} {ms:7.1f} ms")
+    finally:
+        if timed_store is not None:
+            app_mod._get_entity_store = orig_get_store
+
+    if args.per_query:
+        _print_slowest_per_query(per_query_records, args.requests)
 
     with store.client.get_session() as session:
         usage_after = session.execute(text("SELECT COUNT(*) FROM api_usage_log")).scalar()

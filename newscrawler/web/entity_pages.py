@@ -470,21 +470,40 @@ class EntityStore:
                         per_pair: int = RAIL_LINKS) -> Dict[int, List[ArticleRow]]:
         if not others:
             return {}
-        rows = self._all(
-            # SYS-133 (#510): per-pair LATERAL index-only scan on idx_mentions_entity_posted + (entity_id, sitemap_id)
+        # SYS-283: drive each pair from the smaller entity with a parameterized Nested Loop so tail x hub pairs stop at
+        # LIMIT instead of hash-joining tens of thousands of hub mentions.
+        sql = (
+            "WITH pairs AS MATERIALIZED ("
+            "  SELECT t.other,"
+            "         CASE WHEN COALESCE(eo.mention_count, 0) < COALESCE(es.mention_count, 0)"
+            "              THEN t.other ELSE :id END AS small_id,"
+            "         CASE WHEN COALESCE(eo.mention_count, 0) < COALESCE(es.mention_count, 0)"
+            "              THEN :id ELSE t.other END AS big_id"
+            "  FROM unnest(CAST(:others AS bigint[])) AS t(other)"
+            "  LEFT JOIN entities es ON es.entity_id = :id"
+            "  LEFT JOIN entities eo ON eo.entity_id = t.other"
+            ") "
             f"SELECT x.other, {_ARTICLE_COLUMNS}, x.posted_at "
-            "FROM unnest(CAST(:others AS bigint[])) AS t(other) "
+            "FROM pairs p "
             "CROSS JOIN LATERAL ("
-            "  SELECT t.other, o.sitemap_id, o.posted_at FROM entity_mentions o "
-            "  WHERE o.entity_id = t.other AND o.posted_at >= :since AND EXISTS ("
+            "  SELECT p.other, o.sitemap_id, o.posted_at FROM entity_mentions o "
+            "  WHERE o.entity_id = p.small_id AND o.posted_at >= :since AND EXISTS ("
             "    SELECT 1 FROM entity_mentions m "
-            "    WHERE m.entity_id = :id AND m.sitemap_id = o.sitemap_id)"
+            "    WHERE m.entity_id = p.big_id AND m.sitemap_id = o.sitemap_id)"
             "  ORDER BY o.posted_at DESC, o.sitemap_id DESC LIMIT :per_pair"
             ") x "
             "JOIN articles a ON a.sitemap_id = x.sitemap_id "
             "JOIN sitemaps s ON s.sitemap_id = x.sitemap_id "
-            "ORDER BY x.posted_at DESC, s.sitemap_id DESC",
-            id=entity_id, others=list(others), since=since, per_pair=per_pair)
+            "ORDER BY x.posted_at DESC, s.sitemap_id DESC"
+        )
+        with self.client.get_session() as session:
+            session.execute(text("SET LOCAL enable_hashjoin = off"))
+            session.execute(text("SET LOCAL enable_mergejoin = off"))
+            session.execute(text("SET LOCAL enable_material = off"))
+            rows = session.execute(
+                text(sql),
+                {"id": entity_id, "others": list(others), "since": since, "per_pair": per_pair},
+            ).fetchall()
         out: Dict[int, List[ArticleRow]] = {}
         for r in rows:
             out.setdefault(r.other, []).append(_row(r, r.posted_at))
