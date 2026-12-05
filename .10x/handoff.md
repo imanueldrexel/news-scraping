@@ -1,6 +1,16 @@
 # Handoff
 
-## From: CTO + Architect (2026-12-05, ADR-040 review) -> To: owner, then PM
+## From: Architect (2026-12-05, ADR-040 draft 5 written) -> To: owner, PM
+**Read first:** `.10x/adrs/040-rag-search-qdrant-derived-index-and-onnx-embedder.md` (draft 5, accepted), `.10x/decisions/architect/rag-vector-store.md` (section "owner approved", ticket outline).
+- **Owner:** read draft 5 before the Phase 0 tickets are filed.
+- **PM:**
+  - file P0-a (`jit = off`, `fts_lexeme_df`, partial GIN, parallel dense/FTS);
+  - amend SYS-41 #127 with the peak-commit trigger measurement and the page-in measurement;
+  - file the Phase 1-2 tickets only after the trigger is met (outline in the architect file).
+- **Order is unchanged:** SYS-283, then the ticker method search, then this lane.
+
+## History
+## (History) From: CTO + Architect (2026-12-05, ADR-040 review) -> To: owner, then PM
 **Read first:** `.10x/decisions/architect/rag-vector-store.md`, `.10x/decisions/cto/rag-vector-store.md`, ADR-040 draft 4.
 - **Verdict:** approve the direction (Postgres truth, Qdrant derived, one port, outbox), with 9 changes before the owner signs. The blocker is the consumer inventory: the ADR names 4 consumers, the code has 18 modules and ~44 scripts.
 - **Memory is the trigger, not chunk count:** the live web process commits 16.64 GB with 12.93/31.37 GB free; today's reload already peaks at two copies.
@@ -10,7 +20,6 @@
   - Phase 3 (ONNX) is its own decision.
 - **PM, after the owner aligns:** file the Phase 0 ticket(s); amend SYS-41 #127 with the peak-commit measurement. The ticker method search stays first.
 
-## History
 ## (History) From: PM (2026-12-05, what the dev takes next) -> To: owner, Dev
 **Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-12-05.md`, issue #592.
 - **Nothing is `ready-for-dev`.** QA queue 4 (cap 6), all HELD on the clock or the owner.

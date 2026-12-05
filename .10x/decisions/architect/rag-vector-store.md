@@ -49,3 +49,17 @@
 - Lexical search stays in Postgres with the Phase 0 fixes, and sparse search is deferred with a trigger.
 - PG 17 is decoupled, and the pgvectorscale rejection is right (`/entitas` `shared_buffers`).
 - The one-way door is the retirement of `NEWS_L1/L2`, and it sits behind the restore drill.
+
+## 2026-12-05 (later): owner approved; ADR-040 draft 5 written
+- **Owner approved:** the nine changes, Phase 0 now, the memory trigger for Phases 1-2, and the ONNX split. ADR-040 status: accepted (draft 5); the owner reads the text before the Phase 0 tickets are filed.
+- **The design moves that matter:**
+  - **One writer.** The reconciler is the only code that calls `upsert`/`delete`/`set_payload`, and only the `.scheduled_crawl.lock` holder runs it. Everything else enqueues (`chunk_index_queue`: `chunk_id`, `chunk_level`, `enqueued_at`; no FK; `ON CONFLICT DO UPDATE enqueued_at`). The queue row is deleted only when its `enqueued_at` is unchanged.
+  - **The port takes vectors, not text:** `search(level, vector, k, filters)`, `vectors`, `lead_vectors`, the writes (reconciler only), `scroll`/`count`, `health()`.
+  - **A read-only FAISS adapter of the same port,** for the Phase 2 shadow. FAISS keeps being written until the cutover, so a rollback is a flag.
+  - **Failure table:** Qdrant down means FTS-only and is visible on health; queue age above 26 h alarms; an encoder mismatch refuses.
+- **Ticket outline for PM** (bounded; each <= 5 ACs):
+  - P0-a: `jit = off` + `fts_lexeme_df` + the partial GIN index + parallel dense/FTS (Phase 0 gates).
+  - P0-b: the page-in measurement (recorded, not gated). It can fold into SYS-41.
+  - SYS-41 #127 amendment: peak commit of web + crawler during the 07:00 crawl, on the health line (the trigger).
+  - After the trigger: P1-a container + copied-out snapshots + restore drill; P1-b port + both adapters + the writer test; P1-c queue migration + reconciler + `reconcile_index.py` + the crawl wiring; P1-d backfill with three counts.
+  - Then P2-a shadow parity + recall gates; P2-b read cutover + consumer inventory; P2-c FAISS retirement after the outage and restore drills.
