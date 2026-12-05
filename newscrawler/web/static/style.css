@@ -970,7 +970,19 @@ a { color: var(--link); }
 .entity-articles a { text-decoration: none; font-weight: 500; }
 .entity-articles a:hover { text-decoration: underline; }
 .entity-articles .entity-meta { display: block; margin-top: .15rem; }
-.rail-name { margin: 0; font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .65rem; }
+.rail-name { margin: 0; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .65rem; }
+/* SYS-282: a co-mention's count as a pill */
+.rail-count {
+  flex-shrink: 0;
+  padding: .1rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 .rail-name a { text-decoration: none; }
 .rail-name a:hover { text-decoration: underline; }
 .rail details { margin-top: .35rem; }
@@ -1083,7 +1095,52 @@ a { color: var(--link); }
   opacity: .85;
   transition: opacity .15s var(--ease), transform .15s var(--ease);
 }
-.weeks li:hover .bar { opacity: 1; transform: scaleY(1.04); transform-origin: bottom; }
+.weeks li:hover .bar, .weeks li:focus-visible .bar { opacity: 1; transform: scaleY(1.04); transform-origin: bottom; }
+/* SYS-282: the 26-week readout (peak at rest, the hovered week otherwise) and the first/last week axis */
+.weeks-readout {
+  margin: 0 0 .55rem;
+  min-height: 1.4em;
+  color: var(--ink-2);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+.weeks-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .35rem;
+  color: var(--ink-2);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* SYS-282: one KSEI card, sector / holders / group blocks */
+.ksei-block + .ksei-block { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.ksei-subhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem .5rem; margin-bottom: .5rem; }
+.ksei-subhead h3 { margin: 0; font-size: var(--step--1); font-weight: 700; color: var(--ink); }
+.ksei-holders, .ksei-group-chips { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ksei-holders { gap: .55rem; }
+.ksei-group-chips { gap: .45rem; }
+.ksei-holder-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font-size: var(--step--1); }
+.ksei-holder-name { font-weight: 500; }
+.ksei-holder-pct { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ksei-bar-track { height: 4px; margin-top: .22rem; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
+.ksei-bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+.ksei-group-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .45rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color .15s var(--ease);
+}
+.ksei-group-chip:hover { border-color: var(--accent); }
 
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {

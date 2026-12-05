@@ -76,15 +76,26 @@
     <aside class="entity-rail" aria-label="{{ copy.ENTITY_RAIL_LABEL }}">
       <section id="aktivitas-section" class="entity-section surface-card" aria-labelledby="weeks-heading">
         <h2 id="weeks-heading">{{ copy.ENTITY_WEEKS }}</h2>
-        <ol class="weeks">
+        {#- SYS-282: the readout shows the first busiest week at rest; page.js swaps in a bar's data-readout. -#}
+        {% set peak = page.weeks | sort(attribute="count", reverse=true) | first %}
+        <p class="weeks-readout" id="weeks-readout">
+          {%- if peak.count %}{{ copy.ENTITY_WEEKS_PEAK.format(n=copy.angka(peak.count), tanggal=copy.tanggal_singkat(peak.start)) }}
+          {%- else %}{{ copy.ENTITY_WEEKS_NONE }}{% endif -%}
+        </p>
+        <ol class="weeks" id="weeks-bars">
           {% for w in page.weeks %}
-          <li data-week="{{ w.start.isoformat() }}" data-count="{{ w.count }}"
-              title="{{ copy.ENTITY_WEEK.format(tanggal=copy.tanggal_singkat(w.start), n=w.count) }}">
+          {% set readout = copy.ENTITY_WEEK.format(tanggal=copy.tanggal_singkat(w.start), n=copy.angka(w.count)) %}
+          <li data-week="{{ w.start.isoformat() }}" data-count="{{ w.count }}" data-readout="{{ readout }}"
+              title="{{ readout }}" tabindex="0">
             <span class="bar" style="height: {{ w.height }}%"></span>
-            <span class="visually-hidden">{{ copy.ENTITY_WEEK.format(tanggal=copy.tanggal_singkat(w.start), n=w.count) }}</span>
+            <span class="visually-hidden">{{ readout }}</span>
           </li>
           {% endfor %}
         </ol>
+        <div class="weeks-axis" aria-hidden="true">
+          <span>{{ copy.tanggal_singkat(page.weeks[0].start) }}</span>
+          <span>{{ copy.tanggal_singkat(page.weeks[-1].start) }}</span>
+        </div>
       </section>
 
       <section id="rail-section" class="entity-section surface-card" aria-labelledby="rail-heading">
@@ -115,7 +126,7 @@
           <li>
             <p class="rail-name">
               {% if p.linked %}<a href="/entitas/{{ p.entity_id }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}
-              <span class="entity-meta">{{ copy.ENTITY_COMENTION.format(n=copy.angka(p.n)) }}</span>
+              <span class="rail-count">{{ copy.ENTITY_COMENTION.format(n=copy.angka(p.n)) }}</span>
             </p>
             {% if p.articles %}
             <details>
@@ -140,29 +151,52 @@
       {% if page.listed %}
       <section id="ksei-section" class="entity-section surface-card" aria-labelledby="ksei-heading">
         <h2 id="ksei-heading">{{ copy.ENTITY_KSEI }}</h2>
-        <h3 id="holders-heading">{{ copy.ENTITY_HOLDERS }}</h3>
-        {% if page.listed.holders %}
-        <p class="entity-meta">{{ copy.ENTITY_AS_OF.format(tanggal=page.listed.as_of) }}</p>
-        <ol class="entity-articles">
-          {% for h in page.listed.holders %}
-          <li>{{ h.name }} <span class="entity-meta">{{ h.stake }}</span></li>
-          {% endfor %}
-        </ol>
-        {% else %}
-        <p class="empty">{{ copy.ENTITY_NO_HOLDERS }}</p>
-        {% endif %}
-        <h3 id="group-heading">{{ copy.ENTITY_GROUP }}</h3>
-        {% if page.listed.group %}
-        <ul class="entity-articles">
-          {% for g in page.listed.group %}
-          <li><a href="/entitas/{{ g.entity_id }}">{{ g.name }}</a> <span class="entity-meta">{{ g.ticker }}</span></li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <p class="empty">{{ copy.ENTITY_NO_GROUP }}</p>
-        {% endif %}
-        <h3>{{ copy.ENTITY_SECTOR }}</h3>
-        <p>{{ page.listed.sector }}</p>
+        <div class="ksei-block">
+          <div class="ksei-subhead">
+            <h3 id="sector-heading">{{ copy.ENTITY_SECTOR }}</h3>
+            <span class="badge-pill">{{ page.listed.sector }}</span>
+          </div>
+        </div>
+        <div class="ksei-block">
+          <div class="ksei-subhead">
+            <h3 id="holders-heading">{{ copy.ENTITY_HOLDERS }}</h3>
+            {% if page.listed.holders %}<span class="entity-meta">{{ copy.ENTITY_AS_OF.format(tanggal=page.listed.as_of) }}</span>{% endif %}
+          </div>
+          {% if page.listed.holders %}
+          <ul class="ksei-holders" aria-labelledby="holders-heading">
+            {% for h in page.listed.holders %}
+            <li>
+              <div class="ksei-holder-row">
+                <span class="ksei-holder-name">{{ h.name }}</span>
+                <span class="ksei-holder-pct">{{ h.stake }}</span>
+              </div>
+              <div class="ksei-bar-track" aria-hidden="true"><div class="ksei-bar-fill" style="width: {{ h.width }}%"></div></div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="empty">{{ copy.ENTITY_NO_HOLDERS }}</p>
+          {% endif %}
+        </div>
+        <div class="ksei-block">
+          <div class="ksei-subhead">
+            <h3 id="group-heading">{{ copy.ENTITY_GROUP }}</h3>
+          </div>
+          {% if page.listed.group %}
+          <ul class="ksei-group-chips" aria-labelledby="group-heading">
+            {% for g in page.listed.group %}
+            <li>
+              <a class="ksei-group-chip" href="/entitas/{{ g.entity_id }}">
+                <span>{{ g.name }}</span>
+                <span class="badge-pill badge-accent">{{ g.ticker }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="empty">{{ copy.ENTITY_NO_GROUP }}</p>
+          {% endif %}
+        </div>
       </section>
       {% endif %}
     </aside>

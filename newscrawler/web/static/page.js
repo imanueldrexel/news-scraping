@@ -109,6 +109,22 @@
     toggle.setAttribute("aria-pressed", currentTheme() === "dark" ? "true" : "false");
   }
 
+  // SYS-282: hovering or focusing a 26-week bar shows its data-readout; leaving the chart restores the peak.
+  var weeksReadout = $("weeks-readout");
+  var weeksBars = $("weeks-bars");
+  if (weeksReadout && weeksBars) {
+    var peakReadout = weeksReadout.textContent;
+    var showWeek = function (event) {
+      var bar = event.target.closest("li[data-readout]");
+      if (bar) { weeksReadout.textContent = bar.dataset.readout; }
+    };
+    var restorePeak = function () { weeksReadout.textContent = peakReadout; };
+    weeksBars.addEventListener("mouseover", showWeek);
+    weeksBars.addEventListener("focusin", showWeek);
+    weeksBars.addEventListener("mouseleave", restorePeak);
+    weeksBars.addEventListener("focusout", restorePeak);
+  }
+
   // Live filter chips as reader adjusts inline controls
   var searchForm = $("search-form");
   if (searchForm) {

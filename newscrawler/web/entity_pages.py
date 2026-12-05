@@ -114,7 +114,8 @@ class Page(NamedTuple):
     rail_mode: str
     pairs: List[dict]       # comention: {"entity_id", "name", "linked", "n", "articles"}
     stories: List[dict]     # same_story: {"judul", "articles"}
-    listed: Optional[dict]  # {"ticker", "sector", "holders", "as_of", "group"} for a listed company
+    listed: Optional[dict]  # {"ticker", "sector", "holders", "as_of", "group"} for a listed company;
+    #                         a holder is {"name", "stake", "width"}, width its stake clamped to 0..100
     timeline: Optional[dict] = None
 
 
@@ -338,7 +339,8 @@ def _listed(store, entity: EntityRow) -> Optional[dict]:
                   if entity.entity_id in g), frozenset())
     members = store.listed_entities(sorted(group - {entity.entity_id}))
     return {"ticker": ticker, "sector": sector,
-            "holders": [{"name": h.name, "stake": copy.persen(h.stake_pct)} for h in holders],
+            "holders": [{"name": h.name, "stake": copy.persen(h.stake_pct),
+                         "width": max(0.0, min(100.0, h.stake_pct))} for h in holders],   # SYS-282 bar
             "as_of": copy.tanggal_singkat(holders[0].as_of) if holders else "",
             "group": [{"entity_id": eid, "name": name, "ticker": t}
                       for eid, (name, t) in sorted(members.items(), key=lambda m: m[1][1])]}
