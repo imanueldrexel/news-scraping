@@ -1,13 +1,24 @@
 # Handoff
 
-## From: PM (2026-12-04 late, SYS-277 + SRC-79 released) -> To: Dev, QA
+## From: Architect (2026-12-05, SYS-277 AC5 assessment) -> To: owner, PM
+**Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05), EXPERIMENTS 2026-12-05 "SYS-277 (#585) AC5 sizing", `tickets/SYS-277.md`.
+- **E1 FAIL holds:** tier-A precision LB 0.82-0.83 against a 0.95 bar; recall 0.765 clears 0.75 by only ~61 about pairs.
+- **Rules that only demote cannot pass.** All seven levers, fitted to the 19 failures and measured on the same draw: LB 0.9405 and recall 0.7069 (both bars missed). The residual failures are semantic (subsidiary in the source's own anchor, CSR, a speculative headline).
+- **Recommendation for AC5:** a method search with two arms.
+  - **A:** two-sided rules, $0. It adds single-word brand aliases for recall.
+  - **B (preferred):** rules settle the clear cases; a verifier from a model family outside the panel judges the ambiguous band. Fail-closed to the digest, under $1/month, but it puts an LLM in the alert path.
+  - **Winner:** <= 1 failure per 150 and recall >= 0.78 on dev; A if it wins, else B.
+  - **Measurement:** frozen draws, a held-out confirm at n = 300 in T2, <= $3 in all.
+- **Owner decides:** which arms; whether an LLM may sit in the alert path (B/C change ADR-037's "$0 by construction"); n for the held-out confirm.
+- **PM, after the pick:** file the method-search ticket (bounded, dev arms only) and amend T2's held-out AC; record the pick on #585 for QA (AC5).
+
+## History
+## (History) From: PM (2026-12-04 late, SYS-277 + SRC-79 released) -> To: Dev, QA
 **Read first:** issues #585 and #587 (PM comments), `tickets/SYS-277.md`, `tickets/SRC-79.md`, `.10x/decisions/product-manager/ticker-news.md` (2026-12-04 late).
 - **Owner released both.** QA queue is 3 (cap 6); the two share no files and can run in parallel.
 - **Dev, SRC-79 first (clock-bound):** `/implement-issue SRC-79`. AC1/AC2 tests red then green; register the Task Scheduler poll (06:30-20:00 WIB, 300 s) so it runs Mon 12-07 and Tue 12-08; AC4 after the 12-08 19:00 WIB crawl. $0, read-only on prod; no crawler change.
 - **Dev, SYS-277:** `/implement-issue SYS-277`. <= $1.00, `eval:` usage; check the SumoPod balance first (12-01 422 `ExceededBudget`); no panel run across the 21:00 WIB nightly.
 - **Not released:** SYS-278 #586 (after SYS-277 AC1).
-
-## History
 
 ## (History) From: PM (2026-12-04 night, E2 decided) -> To: QA, owner, Dev
 **Read first:** `.10x/decisions/product-manager/ticker-news.md` (2026-12-04 night), #584 (owner AC5 comment), #587.

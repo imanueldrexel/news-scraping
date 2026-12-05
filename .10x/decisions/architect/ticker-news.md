@@ -330,3 +330,45 @@ Build impact:
 - T3 needs `published_at` from the page for sitemap-undated sources: the crawler's extractor, or a small per-source time reader.
 - WARTAEKONOMI's listing parser is a new SRC ticket gated on its own 2-day freshness poll.
 - SYS-277/278 are unaffected.
+
+## Amendment 2026-12-05 (architect): assessment for SYS-277 AC5 (E1 FAIL). The owner names the method search.
+Evidence: EXPERIMENTS 2026-12-05 "SYS-277 (#585) AC5 sizing"; `scripts/experiments/probe_e1_levers.py`, `reports/ticker_eval/e1_lever_sizing.json`.
+
+**Where E1 stands (dev window Nov 2026, frozen guide `dc825c39...`):**
+- **Precision:** 131-132/150 tier-A pairs `about`, LB 0.82-0.83 against a 0.95 bar. The 19 failures are 10 multi-ticker market-flow/index recaps, 3 subsidiary/parent anchors, 2 collisions (INDX = the place "Tanah Laut", INAI = IPOT's AI), 1 deep-body list, 2 indirect/CSR, 1 roundup.
+- **Recall:** 0.765 against 0.75. The headroom is ~61 about pairs of ~4,025.
+- **Calibration:** the panel calibrates (60/60, kappa 1.000).
+
+**What the sizing shows:**
+- **Demotion-only rules cannot pass.** Seven levers written from these 19 failures, stacked and measured on the same draw (optimistic): 3 failures of 123 kept, LB 0.9405, recall 0.7069.
+- **Precision and recall trade one for one here.** The flow-headline lever alone removes 10 failures and costs 0.04 recall.
+- **What is left is semantic, not lexical:** a subsidiary named in the source's own `(BNII)`, a CSR story, a speculative "Dampaknya ke Saham BBCA?".
+- **The bar needs ~0.99 true precision.** At n = 150 it allows <= 3 failures (the ticket's "<= 2" is off by one). Pass probability is 0.34 / 0.65 / 0.94 at true precision 0.97 / 0.98 / 0.99.
+
+**Options for the method search (the bar stays LB >= 0.95 and recall >= 0.75; owner 11-23):**
+
+| Option | What it is | Runtime cost / dependency | Odds (architect's read) | Main risk |
+|---|---|---|---|---|
+| **A. Two-sided rules** | Precision levers L1-L7, plus recall levers: R1 the 25 single-word `short` aliases (BCA, BRI, BSI, Telkom ...) in the headline with finance context and a brand-collision list (e.g. "BRI Liga 1"); R2 re-admit a headline-named ticker demoted by `open>=5` when the headline names <= 2 tickers. | $0, no new dependency. ADR-037 unchanged in kind. | Low to medium: it needs about +0.05 recall while keeping <= 3 failures. | Hand-grown word lists (the ADR-031/032 lesson); fitted to dev. |
+| **B. Rules + verifier on the ambiguous band** (recommended) | Rules settle the clear cases: one ticker in the headline with a strong anchor and no flow word -> A; flow/roundup/body-list headline -> L. Every other headline+lead candidate (multi-ticker headline, lead-only anchor, alias-only, single-word brand, rule-demoted L) gets one verifier call on the frozen guide, from a model family **outside the panel** (not deepseek/glm). | ~3k calls/month, < $1/month, +1-3 s per item. **Fail-closed:** verifier down or over its daily cap -> the item goes to the digest, never an alert. | Medium to high: the panel itself separates these classes (60/60). The remaining doubt is a cheap model's agreement on real borderline items. | Changes ADR-037's "LLM $0 by construction" in the alert path (owner/CTO). A SumoPod outage (12-01 422) silences ambiguous alerts. Verifier and judges must not share a family, or E1 grades its own answers. |
+| **C. Verifier on every candidate** | No tier rules for alerting; one verifier call per headline+lead candidate. | ~6k calls/month, every alert depends on the LLM. | Similar to B. | Larger dependency for little gain over B. B's rules already settle the clear cases. |
+
+Ruled out: lowering the bar, or alerts that are digest-only (owner 11-23: a failed check starts a method search, not a fallback).
+
+**Recommendation: run A and B as two arms of one method search, B preferred.**
+- Score both on dev with the frozen panel (cached verdicts make rule candidates ~$0).
+- A winner needs <= 1 failure per 150 and recall >= 0.78 on dev (margin for the held-out draw).
+- If A wins, take A ($0, no dependency). Otherwise take B.
+- The build ticket (T2) confirms the winner once on a fresh held-out window.
+
+**Measurement fixes for the search and the build ticket, whichever arm wins:**
+1. **Freeze the draw.** Store the sampled `(sitemap_id, ticker)` keys and the pool's max `sitemap_id`. `rng.sample` over a live pool drifts: the 12-05 re-run had 4 more articles and a different 150 (QA N1).
+2. **State the bar as the LB, never as a failure count.**
+3. **Use n = 300 for the held-out confirm.** The bar is unchanged and the measurement tighter: P(pass) 0.85 at true precision 0.98, against 0.65 at n = 150. Cost ~ +$0.06.
+4. **B's verifier:** a different model family from both judges, a daily cap in `api_usage_log` under its own `ticker-verify:` prefix, and fail-closed.
+5. **Spend:** <= $3 for the whole search (dev arms + held-out).
+
+**Build impact:**
+- T2 (`ticker_tagger`) carries the winner.
+- With B, T3's poller calls the verifier after `tag`, and `ticker_item_tags.evidence` records `verifier:<model>:<label>`.
+- SYS-278 (E1b badges) is independent of the arm, except that its positives must be tier A under the winning rules.

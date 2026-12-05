@@ -5246,3 +5246,28 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Scheduled:** Task Scheduler "NewsAggregator SRC-79 homepage freshness", one-time triggers 2026-12-07 06:30 and 2026-12-08 06:30 WIB, 14 h limit, wake to run, start when available. It runs `logs/src79_homepage_freshness.cmd` (gitignored like the E2 wrapper): `--poll --interval 300`, appending to `logs/src79_homepage_freshness.log`, report `reports/homepage_freshness_wartaekonomi_<date>.json`, rewritten every pass.
 - **Watch for AC4:** the sitemap lags 7-20 h, so day 2's afternoon articles reach `articles` only by the 12-09 crawls. Run `--verdict` after the **12-09** 19:00 crawl, or coverage's denominator is morning-biased.
 - **Links:** SRC-79 #587, SYS-276 #584, the 2026-12-04 "E2 follow-up" entry, ADR-037 E2.
+
+### 2026-12-05 -- SYS-277 (#585) AC5 sizing (architect): do deterministic demotion levers rescue E1? No: in-sample, all seven stacked reach precision 0.976 (LB 0.9405 on 123 kept) and drop recall to 0.707
+- **Question / hypothesis:** E1 failed on tier-A precision (19/150 `not_about`, LB 0.8220 at the 12-05 re-run). Can rule changes inside ADR-037's tagger reach LB >= 0.95 without losing recall >= 0.75, before the owner names a method search?
+- **Method:**
+  - `scratchpad` one-off: evidence of each failure via `ticker_tagger_e1` on the stored text (read-only).
+  - `venv\Scripts\python.exe scripts/experiments/probe_e1_levers.py` ($0): SYS-277's Nov pools and seed-20261204 draws, cached panel verdicts only. Each lever only demotes tier-A pairs, so no new judge call. Recall = N_A' x p_A' / est. total about (4,025), with demoted pairs counted as misses.
+  - Levers: L1 market-flow/index headline (asing, IHSG, indeks, LQ45, MSCI, HSC, bobot, penggerak, dikoleksi, "N saham" ...) naming >= 2 tickers or none -> L; L2 >= 8 anchored tickers in the body -> L unless alone in the headline; L3 alias_head needs finance context; L4 headline names a ticker -> lead-only others M; L5 no headline ticker -> only the first lead anchor stays A; L6 headline code with no finance word in the headline needs a strong anchor; L7 roundup headline ("BERITA POPULER") -> L.
+- **Result:**
+  - Failure classes (19): multi-ticker market-flow/index recaps 10 (BRMS, ASII x2, INET, BUMI, MAPI, BBCA/GGRM, BBRI x3); subsidiary/parent 3 (KAEF on Phapros, BNII on Maybank Finance, CBUT on SSMS); alias/acronym collision 2 (INDX = place "Tanah Laut", INAI = IPOT's AI); list article with tickers deep in the body 1 (BRPT, 20 tags); indirect/CSR/question 2 (BBCA KPK-Djarum, BBCA Djampi Jawi); roundup 1 (FORU). 3 of 19 are strict-AND splits (MAPI, FORU, BBRI "Lima Saham").
+  - | lever | tier-A pool | kept/150 | fails | about lost | prec | LB | recall |
+    |---|---|---|---|---|---|---|---|
+    | baseline | 3,526 | 150 | 19 | 0 | 0.873 | 0.8220 | 0.7651 |
+    | L1 flow headline | 3,137 | 135 | 9 | 5 | 0.933 | 0.8888 | 0.7275 |
+    | L2 body >= 8 | 3,413 | 146 | 15 | 0 | 0.897 | 0.8484 | 0.7609 |
+    | L3 alias ctx | 3,474 | 149 | 18 | 0 | 0.879 | 0.8284 | 0.7589 |
+    | L4 head-dominant | 3,489 | 148 | 18 | 1 | 0.878 | 0.8273 | 0.7615 |
+    | L5 first lead | 3,450 | 145 | 18 | 4 | 0.876 | 0.8238 | 0.7508 |
+    | L6 strong anchor | 3,477 | 146 | 16 | 1 | 0.890 | 0.8406 | 0.7693 |
+    | L7 roundup | 3,496 | 149 | 18 | 0 | 0.879 | 0.8284 | 0.7637 |
+    | **all stacked** | 2,916 | 123 | 3 | 11 | 0.976 | 0.9405 | **0.7069** |
+  - Recall headroom is ~61 about pairs of the pool (0.75 x 4,025 = 3,019 needed vs ~3,080 now): any precision lever that costs more breaks recall. L1 alone costs 0.04.
+  - Bar arithmetic (the script's one-sided Wilson): at n = 150 the bar allows <= 3 failures (the ticket's "<= 2" is off by one); P(pass) = 0.34 / 0.65 / 0.94 at true precision 0.97 / 0.98 / 0.99. At n = 300 (<= 8 failures): 0.45 / 0.85 / 1.00.
+  - Recall side: 47 of 85 misses are tier M, mostly short brands (BSI, BRI, Antam, BNI). `listed_company_aliases` holds 25 single-word `short` aliases (BCA, BRI, BNI, BSI, Telkom, Astra, Medco ...) that the tagger drops (it needs >= 6 chars and a space).
+- **Conclusion / do not repeat:** demotion-only rules cannot pass E1: even fitted to the failures they were written from, the stack misses both bars (precision LB 0.9405, recall 0.7069). A method search must move recall up (single-word brand aliases, L/M promotions) at the same time as precision, or add a per-item verifier for the ambiguous band. These numbers are in-sample and optimistic; a winner needs a fresh draw. Recommendation and options: `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05).
+- **Links:** SYS-277 #585 (AC5), `scripts/experiments/probe_e1_levers.py`, `reports/ticker_eval/e1_lever_sizing.json`, ADR-037 E1.
