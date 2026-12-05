@@ -1,6 +1,14 @@
 # Handoff
 
-## From: Architect (2026-12-05, ADR-040 draft 5 written) -> To: owner, PM
+## From: PM (2026-12-05, ADR-040 lane filed) -> To: owner, Dev
+**Read first:** tracker #596, `.10x/decisions/product-manager/rag-vector-store.md`, ADR-040 draft 5.
+- **Filed, not released:** SYS-284 #593 (lexeme table), SYS-285 #594 (FTS speed; a prod index build needs a backup and the owner's go), OPS-65 #595 (the memory trigger line).
+- **Dev, once released:** `/implement-issue <ID>`. Freeze the question sets (`reports/rag_latency/queries_v1.json`, SYS-284's 50 words) in the red commit, and capture the "before" timings and cards before changing code.
+- **Not filed:** P1-a..d and P2-a..c until OPS-65 prints MET; ONNX not at all.
+- **Order:** SYS-283 -> ticker method search -> this lane (or beside it, owner's call). QA queue 4 of 6.
+
+## History
+## (History) From: Architect (2026-12-05, ADR-040 draft 5 written) -> To: owner, PM
 **Read first:** `.10x/adrs/040-rag-search-qdrant-derived-index-and-onnx-embedder.md` (draft 5, accepted), `.10x/decisions/architect/rag-vector-store.md` (section "owner approved", ticket outline).
 - **Owner:** read draft 5 before the Phase 0 tickets are filed.
 - **PM:**
@@ -9,7 +17,6 @@
   - file the Phase 1-2 tickets only after the trigger is met (outline in the architect file).
 - **Order is unchanged:** SYS-283, then the ticker method search, then this lane.
 
-## History
 ## (History) From: CTO + Architect (2026-12-05, ADR-040 review) -> To: owner, then PM
 **Read first:** `.10x/decisions/architect/rag-vector-store.md`, `.10x/decisions/cto/rag-vector-store.md`, ADR-040 draft 4.
 - **Verdict:** approve the direction (Postgres truth, Qdrant derived, one port, outbox), with 9 changes before the owner signs. The blocker is the consumer inventory: the ADR names 4 consumers, the code has 18 modules and ~44 scripts.

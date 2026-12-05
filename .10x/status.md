@@ -3,7 +3,8 @@
 - [x] CTO: approve re-sequenced: Phase 0 now, Phases 1-2 by memory trigger, Phase 3 split (`.10x/decisions/cto/rag-vector-store.md`).
 - [x] Owner: approved the 9 changes, Phase 0 now, the memory trigger, the Phase 3 split.
 - [x] Architect: ADR-040 draft 5 written (accepted); ticket outline in `.10x/decisions/architect/rag-vector-store.md`.
-- [ ] Owner: read draft 5. PM: file the Phase 0 ticket(s) and amend SYS-41 #127 (peak-commit trigger).
+- [x] PM: tracker #596; SYS-284 #593, SYS-285 #594, OPS-65 #595 filed (not released); SYS-41 #127 cross-linked (`.10x/decisions/product-manager/rag-vector-store.md`).
+- [ ] Owner: read draft 5; release SYS-284/285/OPS-65 when wanted.
 ## 2026-12-05: PM, what the dev takes next
 - [x] PM: nothing `ready-for-dev`; QA queue 4, all HELD. Recommended SYS-283 #592 now; ticker method-search ticket next (to be filed); SYS-278 held until the arm is picked (`.10x/decisions/product-manager/backlog-priorities-2026-12-05.md`).
 - [ ] Owner: release SYS-283 #592; approve filing the method-search ticket.
