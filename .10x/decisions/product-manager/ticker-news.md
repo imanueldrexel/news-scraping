@@ -174,3 +174,18 @@ Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `.10x/decisions/architect/ticke
 - **SRC-79:** AC1/AC2 first; the 2-trading-day poll starts Mon 2026-12-07 at the earliest (12-07 and 12-08); AC4 after the 12-08 19:00 WIB crawl.
 - **SYS-277:** check the SumoPod balance covers $1.00 first; no panel run across the 21:00 WIB nightly (SYS-259 AC4).
 - **Not released:** SYS-278 #586, until SYS-277 AC1 lands.
+
+## 2026-12-05 (PM): method search filed; T2's held-out AC amended
+- **Filed (not released): SYS-286 #597.** The E1 method search on frozen dev draws:
+  - arm A, two-sided rules;
+  - arm B, preferred: rules + a verifier from outside the panel's families, fail-closed to the digest.
+  - Winner rule: A if LB >= 0.965 (<= 1 failure of 150) and recall >= 0.78, else B on the same bar, else NONE (owner).
+  - Dev spend <= $2.50; $0.50 of the owner's $3 cap is kept for T2's held-out run. Guide sha256 `dc825c39...` frozen.
+  - It is the dev's next ticket once released: the P1 revenue path.
+- **T2 (`ticker_tagger` build, not filed) carries this held-out AC when it is filed:**
+  - `AC [live]`: given the SYS-286 winner frozen, a fresh held-out window after 2026-11-30 and a frozen draw (stored keys and max `sitemap_id`);
+  - when 300 tier-A pairs and the recall draw are graded by the strict-AND panel;
+  - then Wilson LB >= 0.95 and recall >= 0.75 (the bar stated as an LB, never as a failure count);
+  - spend <= $0.50.
+  - T2 is filed after SYS-286 names a winner; with B, T3's poller calls the verifier and `evidence` records `verifier:<model>:<label>`.
+- **SYS-278 #586** stays held until the winner: its positives must be tier A under the winning rules.

@@ -1,13 +1,19 @@
 # Handoff
 
-## From: PM (2026-12-05, ADR-040 lane filed) -> To: owner, Dev
+## From: PM (2026-12-05, ticker method search filed) -> To: owner, Dev
+**Read first:** SYS-286 #597, `.10x/decisions/product-manager/ticker-news.md` (2026-12-05 PM), `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05).
+- **SYS-283 #592** is ready-for-qa. QA queue 5 of 6: room for one more dev ticket.
+- **Dev next, once the owner releases it:** `/implement-issue SYS-286`. Freeze both draws first (keys + max `sitemap_id`). The verifier must not be deepseek/glm. Check the SumoPod balance covers $2.50 (12-01 422 `ExceededBudget`). No panel run across the 21:00 WIB nightly.
+- **After it:** SYS-284 #593, SYS-285 #594, OPS-65 #595 (ADR-040 Phase 0, tracker #596). T2 is filed after SYS-286 names a winner; SYS-278 #586 stays held.
+
+## History
+## (History) From: PM (2026-12-05, ADR-040 lane filed) -> To: owner, Dev
 **Read first:** tracker #596, `.10x/decisions/product-manager/rag-vector-store.md`, ADR-040 draft 5.
 - **Filed, not released:** SYS-284 #593 (lexeme table), SYS-285 #594 (FTS speed; a prod index build needs a backup and the owner's go), OPS-65 #595 (the memory trigger line).
 - **Dev, once released:** `/implement-issue <ID>`. Freeze the question sets (`reports/rag_latency/queries_v1.json`, SYS-284's 50 words) in the red commit, and capture the "before" timings and cards before changing code.
 - **Not filed:** P1-a..d and P2-a..c until OPS-65 prints MET; ONNX not at all.
 - **Order:** SYS-283 -> ticker method search -> this lane (or beside it, owner's call). QA queue 4 of 6.
 
-## History
 ## (History) From: Architect (2026-12-05, ADR-040 draft 5 written) -> To: owner, PM
 **Read first:** `.10x/adrs/040-rag-search-qdrant-derived-index-and-onnx-embedder.md` (draft 5, accepted), `.10x/decisions/architect/rag-vector-store.md` (section "owner approved", ticket outline).
 - **Owner:** read draft 5 before the Phase 0 tickets are filed.
