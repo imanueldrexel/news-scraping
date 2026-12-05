@@ -3,12 +3,13 @@
 Pure tagging, routing, and frozen-draw helpers (no DB side effects at import time).
 """
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path
 import random
 import re
 import sys
-from typing import Callable, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
+from typing import Callable, Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
 
 _THIS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = _THIS_DIR.parents[1]
@@ -28,6 +29,17 @@ FLOW_RE = re.compile(
 )
 FLOW_MULTI_RE = re.compile(r"\b(daftar|rombongan|top gainers?|top losers?)\b", re.I)
 ROUNDUP_RE = re.compile(r"\b(berita populer|terpopuler|rangkuman|populer sepekan)\b", re.I)
+LIST_COUNT_RE = re.compile(r"(?<![.,\d-])\b(?:[2-9]|[1-9]\d+)\s+(?:emiten|saham)\b", re.I)
+
+_PROMPT_TEMPLATE_ITEM: Dict[str, str] = {
+    "ticker": "{ticker}",
+    "company": "{company}",
+    "date": "{date}",
+    "source": "{source}",
+    "headline": "{headline}",
+    "lead": "{lead}",
+}
+SYS286_VERIFIER_PROMPT_SHA256 = "d48ac94db23b607225228e3d10ea889c84d27ebbabb096fb8000936d1b715f1f"
 
 # Brand, product, sponsorship, and subsidiary phrases where a single-word short alias
 # refers to an event/sub-brand rather than the listed parent company's corporate/stock news.
@@ -78,11 +90,14 @@ def draw_keys(
     n: int,
     seed: int,
     max_sitemap_id: Optional[int] = None,
+    exclude: Optional[Iterable[Tuple[int, str]]] = None,
 ) -> Tuple[int, List[Tuple[int, str]]]:
     """Deterministically sample up to `n` `(sitemap_id, ticker)` keys capped at `max_sitemap_id`."""
     cleaned = {(int(sid), str(ticker)) for sid, ticker in pool}
     if max_sitemap_id is not None:
         cleaned = {(sid, t) for sid, t in cleaned if sid <= max_sitemap_id}
+    if exclude is not None:
+        cleaned -= {(int(sid), str(t)) for sid, t in exclude}
     sorted_pool = sorted(cleaned)
     cap_sid = max((sid for sid, _ in sorted_pool), default=0) if max_sitemap_id is None else int(max_sitemap_id)
     sampled = random.Random(seed).sample(sorted_pool, min(n, len(sorted_pool)))
@@ -105,18 +120,28 @@ def write_draw_file(
     seed: int,
     out: Optional[Path] = None,
     window: Tuple[int, int] = (20261101, 20261130),
+    max_sitemap_id: Optional[int] = None,
+    exclude: Optional[Iterable[Tuple[int, str]]] = None,
 ) -> dict:
     """Freeze a draw to JSON, exiting 2 if `path` exists and `out` is not supplied."""
     target = check_draw_writable(path, out=out)
-    max_sid, keys = draw_keys(pool, n, seed)
-    payload = {
+    excluded = {(int(sid), str(t)) for sid, t in exclude} if exclude is not None else None
+    max_sid, keys = draw_keys(pool, n, seed, max_sitemap_id=max_sitemap_id, exclude=excluded)
+    eligible = {(int(sid), str(t)) for sid, t in pool}
+    if max_sitemap_id is not None:
+        eligible = {(sid, t) for sid, t in eligible if sid <= max_sid}
+    if excluded is not None:
+        eligible -= excluded
+    payload: dict = {
         "seed": seed,
         "window": [int(window[0]), int(window[1])],
         "max_sitemap_id": max_sid,
         "n": len(keys),
-        "pool_size": len({(int(sid), str(t)) for sid, t in pool}),
+        "pool_size": len(eligible),
         "keys": [[sid, t] for sid, t in keys],
     }
+    if excluded is not None:
+        payload["excluded_n"] = len(excluded)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return payload
@@ -126,13 +151,19 @@ def load_or_verify_draw(
     path: Path,
     pool: Sequence[Tuple[int, str]],
     seed: int,
+    exclude: Optional[Iterable[Tuple[int, str]]] = None,
 ) -> List[Tuple[int, str]]:
     """Load a frozen draw and verify that redrawing up to `max_sitemap_id` reproduces its exact keys."""
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
     max_sid = int(payload["max_sitemap_id"])
     stored = [(int(sid), str(t)) for sid, t in payload["keys"]]
+    excluded = {(int(sid), str(t)) for sid, t in exclude} if exclude is not None else None
+    if excluded is not None:
+        overlap = set(stored) & excluded
+        if overlap:
+            raise ValueError(f"Frozen draw {path} overlaps excluded keys ({len(overlap)})")
     draw_seed = int(payload.get("seed", seed))
-    _, redrawn = draw_keys(pool, len(stored), draw_seed, max_sitemap_id=max_sid)
+    _, redrawn = draw_keys(pool, len(stored), draw_seed, max_sitemap_id=max_sid, exclude=excluded)
     if redrawn != stored:
         raise ValueError(
             f"Frozen draw mismatch in {path} (max_sitemap_id={max_sid}): "
@@ -409,6 +440,8 @@ def arm_b_route(
     universe: tt.Universe,
     short_map: Dict[str, str],
     short_re: Optional[re.Pattern] = None,
+    *,
+    b_prime: bool = False,
 ) -> str:
     """Classify `(article, ticker)` into `clear_A`, `clear_F`, `clear_L`, `clear_M`, `clear_none`, or `ambiguous`."""
     head = headline or ""
@@ -420,7 +453,8 @@ def arm_b_route(
 
     head_codes = {t for t in tt.CODE_RE.findall(head) if t in universe.valid_tickers}
     head_aliases = tt.find_aliases(head, universe)
-    head_short = find_short_aliases(head, short_map, short_re) if ctx else set()
+    head_short_all = find_short_aliases(head, short_map, short_re)
+    head_short = head_short_all if ctx else set()
     lead_anchors = tt.find_anchors(lead, universe, ctx)
     lead_aliases = tt.find_aliases(lead, universe)
     open_anchors = tt.find_anchors(opening, universe, ctx)
@@ -431,6 +465,7 @@ def arm_b_route(
 
     hc_base = head_codes | head_aliases
     hc_all = hc_base | head_short
+    head_named = hc_base | head_short_all
     open_tickers = hc_base | open_anchors | open_aliases
     body_tickers = body_anchors | body_aliases
 
@@ -438,12 +473,18 @@ def arm_b_route(
     is_recap = bool(tt.RECAP_L_RE.search(head))
     is_roundup = bool(ROUNDUP_RE.search(head))
     is_flow = bool(FLOW_RE.search(head))
+    is_list_head = b_prime and (len(head_named) >= 3 or bool(LIST_COUNT_RE.search(head)))
     is_exempt = any(rx.search(head) for rx in tt.EXEMPT_L_RES)
     has_q = "?" in head
 
     if is_f:
         return "clear_F"
-    if not is_exempt and (is_recap or is_roundup or (is_flow and (len(hc_all) >= 2 or len(hc_all) == 0))):
+    if not is_exempt and (
+        is_recap
+        or is_roundup
+        or is_list_head
+        or (is_flow and (len(hc_all) >= 2 or len(hc_all) == 0))
+    ):
         return "clear_L"
     if not is_exempt and len(body_tickers) >= 8 and hc_all != {ticker}:
         return "clear_L"
@@ -494,6 +535,7 @@ class ArmBVerifier:
         daily_cap_usd: float = 1.0,
         universe: Optional[tt.Universe] = None,
         short_map: Optional[Dict[str, str]] = None,
+        b_prime: bool = False,
     ):
         self.model = validate_verifier_model(model)
         self.api_name = f"ticker-verify:{self.model}"
@@ -508,6 +550,7 @@ class ArmBVerifier:
         else:
             self.short_map = short_map
             self.short_re = compile_short_regex(short_map)
+        self.b_prime = bool(b_prime)
 
     def decide(
         self,
@@ -519,7 +562,7 @@ class ArmBVerifier:
         source: str = "",
         date_str: str = "",
     ) -> ArmBDecision:
-        band = arm_b_route(headline, body, ticker, self.universe, self.short_map, self.short_re)
+        band = arm_b_route(headline, body, ticker, self.universe, self.short_map, self.short_re, b_prime=self.b_prime)
         if band == "clear_A":
             return ArmBDecision(route="alert", tier="A", band=band, verified=False, reason="clear_A")
         if band == "clear_F":
@@ -583,3 +626,114 @@ def pick_winner(
     if arm_b_lb >= WIN_LB_BAR and arm_b_recall >= WIN_RECALL_BAR:
         return "B"
     return "NONE"
+
+
+# ---------------------------------------------------------------------------
+# SYS-287: B' vs B selection and T2 freeze helpers
+# ---------------------------------------------------------------------------
+
+
+def verifier_prompt_sha256(guide_text: str) -> str:
+    """Return sha256 of the frozen `jp.TICKER.prompt` template over `guide_text`."""
+    rendered = jp.TICKER.prompt(guide_text, _PROMPT_TEMPLATE_ITEM)
+    return hashlib.sha256(rendered.encode("utf-8")).hexdigest()
+
+
+def arm_rule_set(arm: str) -> dict:
+    """Return the frozen deterministic rule set for Arm B or Arm B'."""
+    if arm not in ("B", "B'"):
+        raise ValueError(f"SYS-287: unsupported T2 arm {arm!r} (expected 'B' or \"B'\")")
+    is_bp = arm == "B'"
+    return {
+        "b_prime": is_bp,
+        "list_headline_demotion": is_bp,
+        "list_headline_min_tickers": 3 if is_bp else None,
+        "list_count_regex": LIST_COUNT_RE.pattern if is_bp else None,
+        "flow_regex": FLOW_RE.pattern,
+        "roundup_regex": ROUNDUP_RE.pattern,
+        "brand_collision_regex": BRAND_COLLISION_RE.pattern,
+        "tier_f_regex": tt.TIER_F_RE.pattern,
+        "recap_l_regex": tt.RECAP_L_RE.pattern,
+        "exempt_l_regexes": [rx.pattern for rx in tt.EXEMPT_L_RES],
+        "ctx_regex": tt.CTX_RE.pattern,
+        "clear_a_open_cap": 5,
+        "body_list_cap": 8,
+        "fail_closed_route": "digest",
+        "verifier_extra_body": {"enable_thinking": False},
+        "verifier_temperature": 0,
+        "verifier_response_format": {"type": "json_object"},
+        "verifier_usage_prefix": "ticker-verify:",
+    }
+
+
+def pick_t2_arm(
+    b_lb: float,
+    b_recall: float,
+    b_prime_lb: float,
+    b_prime_recall: float,
+) -> str:
+    """Pick B' iff LB(B') > LB(B) strictly and recall(B') >= 0.78; otherwise pick B."""
+    if b_prime_lb > b_lb and b_prime_recall >= WIN_RECALL_BAR:
+        return "B'"
+    return "B"
+
+
+def build_t2_freeze_payload(
+    arm: str,
+    verifier_model: str,
+    guide_text: str,
+    guide_path: str = "data/ticker_eval/ticker_guide.md",
+    dev_results: Optional[dict] = None,
+) -> dict:
+    """Build the T2 freeze payload after validating the out-of-family verifier model."""
+    model = validate_verifier_model(verifier_model)
+    payload: dict = {
+        "ticket": "SYS-287",
+        "arm": arm,
+        "verifier_model": model,
+        "verifier_prompt_sha256": verifier_prompt_sha256(guide_text),
+        "guide_path": guide_path,
+        "guide_sha256": hashlib.sha256(guide_text.encode("utf-8")).hexdigest(),
+        "rules": arm_rule_set(arm),
+    }
+    if dev_results is not None:
+        payload["dev_results"] = dev_results
+    return payload
+
+
+def write_t2_freeze_file(
+    path: Path,
+    arm: str,
+    verifier_model: str,
+    guide_text: str,
+    guide_path: str = "data/ticker_eval/ticker_guide.md",
+    dev_results: Optional[dict] = None,
+) -> dict:
+    """Write the T2 freeze JSON, exiting 2 if `path` already exists."""
+    target = Path(path)
+    if target.exists():
+        print(f"SYS-287: refusing to overwrite existing freeze file {target}", file=sys.stderr)
+        raise SystemExit(2)
+    payload = build_t2_freeze_payload(
+        arm=arm,
+        verifier_model=verifier_model,
+        guide_text=guide_text,
+        guide_path=guide_path,
+        dev_results=dev_results,
+    )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return payload
+
+
+def verify_t2_freeze_file(path: Path, expected: dict) -> dict:
+    """Verify an existing T2 freeze JSON matches `expected`; exit 2 on mismatch."""
+    existing = json.loads(Path(path).read_text(encoding="utf-8"))
+    for field in ("arm", "verifier_model", "verifier_prompt_sha256", "guide_sha256", "rules"):
+        if existing.get(field) != expected.get(field):
+            print(
+                f"SYS-287: freeze file {path} mismatch on {field}: {existing.get(field)!r} != {expected.get(field)!r}",
+                file=sys.stderr,
+            )
+            raise SystemExit(2)
+    return existing
