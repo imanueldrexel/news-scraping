@@ -1,5 +1,5 @@
 # SRC-79 (#587) -- WARTAEKONOMI: 2-day homepage listing freshness poll (E2b) before its homepage carries the fast lane's instant alerts
-Status: in-qa
+Status: in-qa (HELD AC3: the 12-07/12-08 polls; AC4: --verdict after the 12-09 19:00 crawl)
 Round: 0 / 3
 Red commit: 56b3cf2
 Contract frozen: 2026-12-04
@@ -24,6 +24,15 @@ Contract frozen: 2026-12-04
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 0 | NIT | -- | `day_result` drops lags > 24 h as `relisted_over_24h` (not in AC2) and keys `first_seen` by full link, so a slug edit re-sights an old id as new; both are printed/conservative, neither moves AC2's bar | rejected (nit) |
+
+## QA round 0 (2026-12-05) -- HELD (AC3, AC4)
+- Verify `ticket.py verify SRC-79`: 4 passed. `tests/unit`: 5080 passed, 6 skipped (exit 0). No DB code or migration changed (integration not required).
+- Tampering: `git diff 56b3cf2..HEAD -- tests/unit/test_src79_acceptance.py` empty.
+- AC1 / AC2: pass; 8/8 mutants killed in a scratch `git archive` copy (no dedup, no `?page=all`, any host, p90 `<`, coverage `>`, one day enough, undated = lag 0, n=0 passes); control 4 passed.
+- AC3: Task "NewsAggregator SRC-79 homepage freshness" Ready, triggers 2026-12-07 and 2026-12-08 06:30, 14 h stop, runs `logs/src79_homepage_freshness.cmd` (`--poll --interval 300`). No report yet: waits on the two runs.
+- AC4: waits on both reports and the 12-09 19:00 crawl.
+- Out of scope: the diff touches only `probe_homepage_freshness.py`, EXPERIMENTS.md and this ledger (no crawler / `CRAWLER_DICT` change).
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-04: red 56b3cf2; `probe_homepage_freshness.py` (parse/verdict/poll/--verdict) green, Verify 4 passed, tests/unit 5074 passed 6 skipped. Task scheduled for 12-07/12-08 06:30 WIB; AC3/AC4 pending the poll (run --verdict after the 12-09 19:00 crawl: sitemap lag).
