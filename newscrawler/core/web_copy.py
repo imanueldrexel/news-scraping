@@ -131,6 +131,7 @@ ENTITY_ASK_ABOUT = "Tanyakan tentang {name}"
 ENTITY_ASK_QUESTION = "Apa perkembangan terbaru tentang {name}?"
 # ── Entity timeline (SYS-262, ADR-036) ──────────────────────────────────────
 ENTITY_TIMELINE = "Linimasa"
+ENTITY_TIMELINE_SUB = "Rekam jejak peristiwa lintas portal"
 ENTITY_TIMELINE_COUNTS = "{articles} artikel · {portals} portal"
 ENTITY_TIMELINE_ANGLES = "Lihat {n} sudut pandang"
 ENTITY_TIMELINE_MORE = "Muat lebih banyak"
@@ -162,6 +163,11 @@ def angka(n: int) -> str:
 def tanggal_singkat(d: date) -> str:
     """'5 Okt 2026': inside a sentence or a filter chip, where the weekday is noise."""
     return f"{d.day} {nc.MONTHS_SHORT[d.month - 1]} {d.year}"
+
+
+def bulan_tahun(d: date) -> str:
+    """'Desember 2026': a Linimasa month divider (SYS-281)."""
+    return f"{nc.MONTHS[d.month - 1]} {d.year}"
 
 
 def rentang_tanggal(first: Optional[date], last: Optional[date], fallback: Optional[date] = None) -> str:

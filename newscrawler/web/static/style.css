@@ -976,15 +976,92 @@ a { color: var(--link); }
 .rail details { margin-top: .35rem; }
 .rail details > summary { cursor: pointer; color: var(--accent); font-size: var(--step--1); font-weight: 500; min-height: 32px; }
 
-.timeline-list { margin: 0; padding: 0; list-style: none; }
-.timeline-moment { padding-block: .75rem; border-bottom: 1px solid var(--line); }
-.timeline-moment:last-child { border-bottom: 0; padding-bottom: 0; }
-.timeline-date { margin: 0 0 .15rem; font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
-.timeline-label { margin: 0 0 .2rem; font-weight: 600; }
-.timeline-angles-box { margin-top: .35rem; }
-.timeline-angles-box > summary { cursor: pointer; color: var(--accent); font-size: var(--step--1); font-weight: 500; min-height: 32px; }
+/* SYS-281: Linimasa as a vertical spine; month dividers and moments are items of one list so htmx pages append */
+.timeline-card { border-top: 3px solid var(--accent); }
+.timeline-card h2 { margin-bottom: .2rem; }
+.timeline-sub { margin: 0 0 1rem; color: var(--ink-2); font-size: var(--step--1); }
+.timeline-list { position: relative; margin: 0; padding: 0 0 0 1.45rem; list-style: none; }
+.timeline-list::before {
+  content: "";
+  position: absolute;
+  left: .38rem;
+  top: .55rem;
+  bottom: .55rem;
+  width: 2px;
+  background: var(--line);
+}
+.timeline-month {
+  position: relative;
+  display: inline-block;
+  margin: .4rem 0 .6rem -1.45rem;
+  padding: .2rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.timeline-month:first-child { margin-top: 0; }
+.timeline-moment {
+  position: relative;
+  margin-bottom: .75rem;
+  padding: .95rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.timeline-moment:hover { border-color: var(--control-line); }
+.timeline-moment::before {
+  content: "";
+  position: absolute;
+  left: -1.36rem;
+  top: 1.15rem;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.timeline-moment-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .75rem;
+  margin-bottom: .4rem;
+}
+.timeline-date { margin: 0; font-size: var(--step--1); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.timeline-counts-pill {
+  padding: .1rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-label { margin: 0 0 .5rem; font-weight: 600; line-height: 1.42; color: var(--ink); }
+.timeline-single-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .3rem .75rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--step--1);
+}
+.timeline-single-source a { text-decoration: none; font-weight: 600; }
+.timeline-single-source a:hover { text-decoration: underline; }
+.timeline-angles-box { padding-top: .35rem; border-top: 1px solid var(--line); }
+.timeline-angles-box > summary { cursor: pointer; color: var(--accent); font-size: var(--step--1); font-weight: 600; min-height: 32px; }
 .timeline-angles { margin-top: .25rem; }
-.timeline-more { padding-top: .85rem; }
+.timeline-more { padding-top: .25rem; }
 
 .weeks {
   display: flex;

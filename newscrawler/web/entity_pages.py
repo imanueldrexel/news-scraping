@@ -260,7 +260,16 @@ def timeline_page(store, entity_id: int, before_date: Optional[date] = None,
             "before_date": last.event_date.isoformat(),
             "before_id": last.event_id,
         })
-    return {"moments": [_timeline_moment(m) for m in shown_rows], "next_url": next_url}
+    moments = []
+    # The cursor is the previous page's last moment, so a month split across pages keeps one divider (SYS-281).
+    prev_month = (before_date.year, before_date.month) if before_date else None
+    for m in shown_rows:
+        moment = _timeline_moment(m)
+        month = (m.event_date.year, m.event_date.month)
+        moment["month"] = copy.bulan_tahun(m.event_date) if month != prev_month else None
+        prev_month = month
+        moments.append(moment)
+    return {"moments": moments, "next_url": next_url}
 
 
 def _article(a: ArticleRow) -> dict:

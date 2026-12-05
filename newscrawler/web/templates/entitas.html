@@ -46,8 +46,9 @@
   <div class="entity-dossier">
     <div class="entity-main">
       {% if page.timeline %}
-      <section id="linimasa-section" class="entity-section surface-card" aria-labelledby="timeline-heading">
+      <section id="linimasa-section" class="entity-section surface-card timeline-card" aria-labelledby="timeline-heading">
         <h2 id="timeline-heading">{{ copy.ENTITY_TIMELINE }}</h2>
+        <p class="timeline-sub">{{ copy.ENTITY_TIMELINE_SUB }}</p>
         <ol class="timeline-list">
           {% set timeline = page.timeline %}
           {% include "_entitas_timeline.html" %}
