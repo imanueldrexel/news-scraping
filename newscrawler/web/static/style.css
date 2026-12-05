@@ -207,6 +207,34 @@ a { color: var(--link); }
 }
 .search { width: 100%; }
 .entity-search { max-width: 720px; margin: 0 auto; }
+.hero-entity .hero-sub { margin-bottom: 1.5rem; }
+
+/* SYS-279: Semua/Tokoh/Lembaga chips under the /entitas search row */
+.entity-filter-bar {
+  padding: .55rem .9rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.filter-chips { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.filter-chip {
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 600;
+  padding: .3rem .8rem;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--control-line);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+}
+.filter-chip:hover { color: var(--ink); }
+.filter-chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
 
 .command-shell {
   background: var(--surface);
@@ -809,6 +837,17 @@ a { color: var(--link); }
   box-shadow: var(--shadow-md);
 }
 .entity-dir-name { font-weight: 600; font-size: 1rem; }
+.entity-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: 1rem;
+}
+.entity-results-head h2 { margin-bottom: 0; }
+.entity-dir-badges, .entity-row-main { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.entity-dir-badges { margin-bottom: .2rem; }
 
 .entity-list {
   display: flex;

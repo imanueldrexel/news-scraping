@@ -118,11 +118,13 @@ class Page(NamedTuple):
     timeline: Optional[dict] = None
 
 
-def search(store, q: str) -> List[EntityRow]:
-    """Persons and organisations whose name or alias contains `q`, most-mentioned first."""
+def search(store, q: str, kind: str = "") -> List[EntityRow]:
+    """Persons and organisations whose name or alias contains `q`, most-mentioned first.
+
+    `kind` (SYS-279) keeps PERSON or ORGANIZATION only; "" keeps both."""
     if not q.strip():
         return []
-    rows = [r for r in store.search(q.strip()) if r.entity_type in PAGE_TYPES]
+    rows = [r for r in store.search(q.strip()) if r.entity_type in PAGE_TYPES and kind in ("", r.entity_type)]
     return sorted(rows, key=lambda r: (-r.mention_count, r.name))[:SEARCH_LIMIT]
 
 
@@ -147,10 +149,11 @@ def _one_story(a: RisingRow, b: RisingRow, articles: Dict[int, set]) -> bool:
     return bool(sa and sb) and len(sa & sb) / min(len(sa), len(sb)) >= RISING_SHARE
 
 
-def rising(store, today: date, limit: int = RISING_LIMIT) -> List[EntityRow]:
+def rising(store, today: date, limit: int = RISING_LIMIT, kind: str = "") -> List[EntityRow]:
     """SYS-267: persons/organisations whose last week is a burst against the 28 days before it, one name per story.
 
-    Empty when nothing reaches RISING_FLOOR; there is no all-time fallback (a standing name is not rising)."""
+    Empty when nothing reaches RISING_FLOOR; there is no all-time fallback (a standing name is not rising).
+    `kind` (SYS-279) keeps one type after the story merge, before the limit."""
     credited = comentions.load_credited_source_ids()
     pool = [r for r in store.rising_entities(today)
             if r.r7 >= RISING_FLOOR and _eligible(EntityRow(r.entity_id, r.name, r.entity_type, r.r7, r.ticker), credited)]
@@ -162,6 +165,7 @@ def rising(store, today: date, limit: int = RISING_LIMIT) -> List[EntityRow]:
     for r in pool:
         if not any(_one_story(r, kept, articles) for kept in stories):
             stories.append(r)
+    stories = [r for r in stories if kind in ("", r.entity_type)]
     return [EntityRow(r.entity_id, r.name, r.entity_type, r.r7, r.ticker) for r in stories[:limit]]
 
 

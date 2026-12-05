@@ -1,14 +1,36 @@
-{#- SYS-244: htmx live search results and default rising list fragment (SYS-267) for /entitas. -#}
+{#- SYS-244: htmx live search results and default rising list fragment (SYS-267) for /entitas.
+    SYS-279: kind and ticker pills, the results count, and the filter chips out of band on an htmx swap. -#}
+{#- SYS-279: the Semua/Tokoh/Lembaga chips. entitas_cari.html renders them in the search form; an htmx swap
+    re-renders them out of band so the pressed chip and #entity-jenis follow the results. The hidden input
+    comes first: a chip's own value is then the last `jenis` of a no-JS submit, and the last one wins. -#}
+{% macro entity_chips(jenis, oob) -%}
+<div class="filter-chips" id="entity-chips" role="group" aria-label="{{ copy.ENTITY_FILTER_LABEL }}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <input type="hidden" name="jenis" id="entity-jenis" value="{{ jenis }}">
+  {% for value, label in (("", copy.ENTITY_FILTER_ALL), ("PERSON", copy.ENTITY_KINDS["PERSON"]), ("ORGANIZATION", copy.ENTITY_KINDS["ORGANIZATION"])) %}
+  <button type="submit" class="filter-chip" name="jenis" value="{{ value }}" formnovalidate
+          aria-pressed="{{ 'true' if jenis == value else 'false' }}"
+          hx-get="/entitas" hx-vals='{"jenis": "{{ value }}"}' hx-include="#entity-q"
+          hx-target="#entity-results-box" hx-swap="innerHTML" hx-push-url="true">{{ label }}</button>
+  {% endfor %}
+</div>
+{%- endmacro %}
 {% if q %}
 <section class="entity-results" aria-labelledby="results-heading">
-  <h2 id="results-heading">{{ copy.ENTITY_RESULTS.format(q=q) }}</h2>
+  <div class="entity-results-head">
+    <h2 id="results-heading">{{ copy.ENTITY_RESULTS.format(q=q) }}</h2>
+    {% if results %}<span class="entity-meta">{{ copy.ENTITY_COUNT.format(n=copy.angka(results | length)) }}</span>{% endif %}
+  </div>
   {% if results %}
   <ol class="entity-list">
     {% for r in results %}
     <li>
       <a class="entity-row-link" href="/entitas/{{ r.entity_id }}">
-        <span class="entity-row-name">{{ r.name }}</span>
-        <span class="entity-meta">{{ copy.ENTITY_KINDS[r.entity_type] }} · {{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
+        <span class="entity-row-main">
+          <span class="entity-row-name">{{ r.name }}</span>
+          <span class="badge-pill">{{ copy.ENTITY_KINDS[r.entity_type] }}</span>
+          {% if r.ticker %}<span class="badge-pill badge-accent">{{ r.ticker }}</span>{% endif %}
+        </span>
+        <span class="entity-meta">{{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
       </a>
     </li>
     {% endfor %}
@@ -19,16 +41,24 @@
 </section>
 {% elif rising %}
 <section class="entity-results" aria-labelledby="rising-heading">
-  <h2 id="rising-heading">{{ copy.RISING_HEADING }}</h2>
+  <div class="entity-results-head">
+    <h2 id="rising-heading">{{ copy.RISING_HEADING }}</h2>
+    <span class="entity-meta">{{ copy.ENTITY_COUNT.format(n=copy.angka(rising | length)) }}</span>
+  </div>
   <ol class="entity-directory">
     {% for r in rising %}
     <li>
       <a class="entity-dir-card" href="/entitas/{{ r.entity_id }}">
+        <span class="entity-dir-badges">
+          <span class="badge-pill">{{ copy.ENTITY_KINDS[r.entity_type] }}</span>
+          {% if r.ticker %}<span class="badge-pill badge-accent">{{ r.ticker }}</span>{% endif %}
+        </span>
         <span class="entity-dir-name">{{ r.name }}</span>
-        <span class="entity-meta">{{ copy.ENTITY_KINDS[r.entity_type] }} · {{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
+        <span class="entity-meta">{{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
       </a>
     </li>
     {% endfor %}
   </ol>
 </section>
 {% endif %}
+{% if hx %}{{ entity_chips(jenis, true) }}{% endif %}

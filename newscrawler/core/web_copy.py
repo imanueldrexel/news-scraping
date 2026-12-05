@@ -91,7 +91,12 @@ EXPIRED = "Pertanyaan ini sudah kedaluwarsa. Ajukan lagi untuk melihat jawabanny
 ENTITY_PAGE_TITLE = "{name} · Entitas · NewsAggregator"
 ENTITY_SEARCH_TITLE = "Entitas · NewsAggregator"
 ENTITY_TITLE = "Entitas"
-ENTITY_HEADING = "Ikuti tokoh dan lembaga di semua portal berita."
+ENTITY_HEADING = "Ikuti tokoh dan lembaga beserta linimasa peristiwanya di semua portal berita."
+ENTITY_SUBTITLE = ("Cari tokoh atau lembaga untuk melihat rekam jejak peristiwa, frekuensi pemberitaan, "
+                   "dan siapa yang sering muncul bersamanya.")
+ENTITY_FILTER_LABEL = "Saring jenis entitas"    # SYS-279: the Semua/Tokoh/Lembaga chips
+ENTITY_FILTER_ALL = "Semua"
+ENTITY_COUNT = "{n} entitas"
 ENTITY_SEARCH_LABEL = "Nama tokoh atau lembaga"
 ENTITY_SEARCH_PLACEHOLDER = "Contoh: KPK, Sri Mulyani, OJK"
 ENTITY_SEARCH = "Cari"

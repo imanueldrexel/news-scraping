@@ -1,4 +1,5 @@
 {#- SYS-133 / SYS-244: /entitas, live search and rising list for persons and organisations. -#}
+{% from "_entitas_results.html" import entity_chips %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -17,15 +18,19 @@
 <main class="page">
   <section class="hero hero-entity" aria-labelledby="entity-heading">
     <h1 id="entity-heading">{{ copy.ENTITY_HEADING }}</h1>
+    <p class="hero-sub">{{ copy.ENTITY_SUBTITLE }}</p>
     <form class="search entity-search" action="/entitas" method="get" role="search">
       <div class="command-shell">
         <div class="search-row">
           <label class="visually-hidden" for="entity-q">{{ copy.ENTITY_SEARCH_LABEL }}</label>
           <input type="text" name="q" id="entity-q" value="{{ q }}" placeholder="{{ copy.ENTITY_SEARCH_PLACEHOLDER }}"
                  required autocomplete="off"
-                 hx-get="/entitas" hx-trigger="input changed delay:250ms, search"
+                 hx-get="/entitas" hx-trigger="input changed delay:250ms, search" hx-include="#entity-jenis"
                  hx-target="#entity-results-box" hx-swap="innerHTML" hx-push-url="true">
           <button type="submit" class="btn btn-primary">{{ copy.ENTITY_SEARCH }}</button>
+        </div>
+        <div class="entity-filter-bar">
+          {{ entity_chips(jenis or "", false) }}
         </div>
       </div>
     </form>

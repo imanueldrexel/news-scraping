@@ -235,17 +235,22 @@ async def index(request: Request, q: str = ""):
 
 
 @app.get("/entitas", response_class=HTMLResponse)
-async def entitas_search(request: Request, q: str = ""):
-    """SYS-133 / SYS-244 / SYS-267: persons and organisations by name or alias; default rising list and htmx live search."""
+async def entitas_search(request: Request, q: str = "", jenis: str = ""):
+    """SYS-133 / SYS-244 / SYS-267: persons and organisations by name or alias; default rising list and htmx live search.
+
+    SYS-279: `jenis` PERSON/ORGANIZATION keeps that kind only; anything else shows both."""
     query = q.strip()
+    kind = jenis if jenis in entity_pages.PAGE_TYPES else ""
     if query:
-        results = await run_in_threadpool(lambda: entity_pages.search(_get_entity_store(), query))
+        results = await run_in_threadpool(lambda: entity_pages.search(_get_entity_store(), query, kind))
         rising = []
     else:
         results = []
-        rising = await run_in_threadpool(lambda: entity_pages.rising(_get_entity_store(), date.today()))
-    ctx = {"q": query, "results": results, "rising": rising, "notice": None, "active_nav": "entitas"}
-    if request.headers.get("HX-Request"):
+        rising = await run_in_threadpool(lambda: entity_pages.rising(_get_entity_store(), date.today(), kind=kind))
+    hx = bool(request.headers.get("HX-Request"))
+    ctx = {"q": query, "jenis": kind, "results": results, "rising": rising, "notice": None,
+           "active_nav": "entitas", "hx": hx}
+    if hx:
         return templates.TemplateResponse(request, "_entitas_results.html", ctx)
     return templates.TemplateResponse(request, "entitas_cari.html", ctx)
 
