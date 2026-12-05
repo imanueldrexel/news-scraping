@@ -122,6 +122,11 @@ ENTITY_SECTOR = "Sektor"
 ENTITY_SECTOR_NONE = "Belum tercatat"
 ENTITY_NOT_FOUND = "Halaman ini tidak ditemukan."
 ENTITY_BACK = "Cari tokoh atau lembaga lain"
+ENTITY_BREADCRUMB = "← Semua entitas"         # SYS-280: the dossier masthead
+ENTITY_JUMP_LABEL = "Bagian halaman entitas"
+ENTITY_JUMP_WEEKS = "Aktivitas 26 pekan"
+ENTITY_RAIL_LABEL = "Aktivitas dan jejaring entitas"
+ENTITY_KSEI = "Profil emiten (KSEI)"
 ENTITY_ASK_ABOUT = "Tanyakan tentang {name}"
 ENTITY_ASK_QUESTION = "Apa perkembangan terbaru tentang {name}?"
 # ── Entity timeline (SYS-262, ADR-036) ──────────────────────────────────────
