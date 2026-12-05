@@ -1,0 +1,28 @@
+# OPS-65 (#595) -- Record web + crawler peak memory during the 07:00 crawl and print the ADR-040 trigger on the health line
+Status: in-dev
+Round: 0 / 3
+Red commit: (none yet)
+Contract frozen: 2026-12-05
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given a sampler fed fake process tables (the crawl worker, a `uvicorn newscrawler.web.app` process, other processes), when it samples 3 times, then it reports the peak of (crawl + web) private commit and the per-process peaks, ignoring other processes and tolerating a process that exits mid-run. | | no |
+| AC2 | unit | Given a recorded peak of `26.0 GB` against a `25.1 GB` trigger, when the health-check line is built, then it reads `ADR-040 trigger: MET (peak 26.0 / 25.1 GB)`; at `20.0 GB` it reads `not met`; with no run recorded it reads `no data`. | | no |
+| AC3 | run: 2 | The next 2 scheduled 07:00 crawls each write the sampled peak (every 30 s) into their `crawl_log` note, and the following health check prints the AC2 line. | | no |
+| AC4 | live: `venv\Scripts\python.exe scripts/experiments/time_first_query_after_crawl.py` | Given the web process running and a 07:00 crawl just finished, when 5 frozen questions are each retrieved twice, then the script prints first-call and second-call ms per question and the web process's working set before and after (recorded in EXPERIMENTS, not gated: the page-in question). | | no |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_ops65_acceptance.py -q`
+
+## Out of scope
+- any Qdrant work (ADR-040 Phases 1–2, filed after the trigger);
+- changing memory use;
+- the 19:00 crawl, the newsletter and the nightly (07:00 only);
+- SYS-41's index bytes and load-time line.
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+
+## Dev log (newest first, 1-3 lines per session)

@@ -2,7 +2,8 @@
 - [x] PM: SYS-286 #597 filed (not released); T2 held-out AC (n = 300) recorded in `.10x/decisions/product-manager/ticker-news.md`; SYS-278 #586 noted as held.
 - [x] SYS-283 #592 is ready-for-qa (QA queue 5 of 6).
 - [x] Owner: released SYS-286 #597 (`status: ready-for-dev`, ledger `tickets/SYS-286.md`).
-- [ ] SDE: `/implement-issue SYS-286`. Later (owner): SYS-284/285/OPS-65.
+- [x] Owner: released SYS-284 #593 and OPS-65 #595 (`status: ready-for-dev`, ledgers `tickets/SYS-284.md`, `tickets/OPS-65.md`). SYS-285 #594 stays unreleased.
+- [ ] SDE: `/implement-issue SYS-286`, `/implement-issue SYS-284`, `/implement-issue OPS-65` (QA queue 4 of 6: two more fit before the cap).
 ## 2026-12-05: CTO + architect, ADR-040 review
 - [x] Architect: draft 4 reviewed against the code; 9 changes (`.10x/decisions/architect/rag-vector-store.md`). Live web commit 16.64 GB, free RAM 12.93/31.37 GB.
 - [x] CTO: approve re-sequenced: Phase 0 now, Phases 1-2 by memory trigger, Phase 3 split (`.10x/decisions/cto/rag-vector-store.md`).

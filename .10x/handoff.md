@@ -4,7 +4,8 @@
 **Read first:** SYS-286 #597, `.10x/decisions/product-manager/ticker-news.md` (2026-12-05 PM), `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05).
 - **SYS-283 #592** is ready-for-qa. QA queue 5 of 6: room for one more dev ticket.
 - **Released by the owner (2026-12-05):** `/implement-issue SYS-286` (ledger `tickets/SYS-286.md`). Freeze both draws first (keys + max `sitemap_id`). The verifier must not be deepseek/glm. Check the SumoPod balance covers $2.50 (12-01 422 `ExceededBudget`). No panel run across the 21:00 WIB nightly.
-- **After it:** SYS-284 #593, SYS-285 #594, OPS-65 #595 (ADR-040 Phase 0, tracker #596). T2 is filed after SYS-286 names a winner; SYS-278 #586 stays held.
+- **Also released by the owner (2026-12-05), ADR-040 Phase 0 (tracker #596):** `/implement-issue SYS-284` (ledger `tickets/SYS-284.md`; freeze its 50 words and capture the "before" timings in the red commit) and `/implement-issue OPS-65` (ledger `tickets/OPS-65.md`; its MET/NOT MET line needs the 07:00 crawl). They may run beside SYS-286. QA queue is 4 of 6, so only two of the three fit before the cap.
+- **Not released:** SYS-285 #594 (its partial GIN build needs a backup and the owner's go). T2 is filed after SYS-286 names a winner; SYS-278 #586 stays held.
 
 ## History
 ## (History) From: PM (2026-12-05, ADR-040 lane filed) -> To: owner, Dev

@@ -10,9 +10,9 @@
 
 | ticket | P | status |
 |---|---|---|
-| SYS-284 #593: cold DocFrequency from a nightly lexeme table, `< 5 ms` | P2 | filed, not released |
+| SYS-284 #593: cold DocFrequency from a nightly lexeme table, `< 5 ms` | P2 | released 2026-12-05 (owner), ledger `tickets/SYS-284.md` |
 | SYS-285 #594: FTS JIT off + L2 partial GIN + parallel retrievers, warm p95 `< 450 ms`, top-5 unchanged | P2 | filed, not released |
-| OPS-65 #595: web + crawler peak commit during the 07:00 crawl on the health line (trigger `25.1 GB`); page-in measurement | P2 | filed, not released |
+| OPS-65 #595: web + crawler peak commit during the 07:00 crawl on the health line (trigger `25.1 GB`); page-in measurement | P2 | released 2026-12-05 (owner), ledger `tickets/OPS-65.md` |
 | P1-a..d, P2-a..c | -- | outline on tracker #596; filed when OPS-65 reports MET |
 
 - **Success:** the Phase 0 gates (SYS-284 AC4, SYS-285 AC4) and no card change (SYS-285 AC5); the trigger line prints daily.

@@ -2,7 +2,7 @@
 
 ## Active features
 - 2026-12-05 [ticker-news](ticker-news.md): E1 method search filed as SYS-286 #597 (arms A/B, winner LB >= 0.965 + recall >= 0.78, <= $2.50 dev); T2's held-out AC (n = 300) recorded for when T2 is filed; P1, next for dev once released
-- [rag-vector-store](rag-vector-store.md) -- 2026-12-05: ADR-040 lane, tracker #596; Phase 0 filed unreleased: SYS-284 #593, SYS-285 #594, OPS-65 #595 (trigger); Phases 1-2 filed when OPS-65 reports MET; P2
+- [rag-vector-store](rag-vector-store.md) -- 2026-12-05: ADR-040 lane, tracker #596; Phase 0: SYS-284 #593 and OPS-65 #595 (trigger) released 2026-12-05, SYS-285 #594 filed unreleased; Phases 1-2 filed when OPS-65 reports MET; P2
 - [knowledge-extraction-provider](knowledge-extraction-provider.md) — DeepSeek for extraction, finance-first; pending SYS-39 bake-off (#125)
 - [night-2026-10-04-p1-p2](night-2026-10-04-p1-p2.md) — closed event_type list, outlets are not entities, SRC-03 won't fix, SYS-67 as scoped
 - [newsletter-5min-edition](newsletter-5min-edition.md) — 5-minute phone edition (editor pass, structured summaries, phone PDF, Telegram text); tracker #244; P0 SYS-82/83/80; not started
