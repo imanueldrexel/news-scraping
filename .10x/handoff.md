@@ -9,7 +9,7 @@
   - **B (preferred):** rules settle the clear cases; a verifier from a model family outside the panel judges the ambiguous band. Fail-closed to the digest, under $1/month, but it puts an LLM in the alert path.
   - **Winner:** <= 1 failure per 150 and recall >= 0.78 on dev; A if it wins, else B.
   - **Measurement:** frozen draws, a held-out confirm at n = 300 in T2, <= $3 in all.
-- **Owner decides:** which arms; whether an LLM may sit in the alert path (B/C change ADR-037's "$0 by construction"); n for the held-out confirm.
+- **Owner decided (2026-12-05):** arms A + B, B preferred; the LLM verifier in the alert path is accepted for B (fail-closed, own cap); held-out n = 300.
 - **PM, after the pick:** file the method-search ticket (bounded, dev arms only) and amend T2's held-out AC; record the pick on #585 for QA (AC5).
 
 ## History

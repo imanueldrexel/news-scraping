@@ -1,7 +1,7 @@
 ## 2026-12-05: QA round 0 + architect, SYS-277 AC5 assessment
 - [x] QA: SRC-79 #587 HELD (AC3 polls 12-07/12-08, AC4 after the 12-09 19:00 crawl); SYS-277 #585 HELD (AC5 owner). AC1-AC4 verified, 14/14 mutants killed.
 - [x] Architect: E1 FAIL sized ($0). Demotion-only rules cannot pass (in-sample stack: LB 0.9405, recall 0.7069). Options A/B/C in `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05); B preferred (rules + out-of-family verifier on the ambiguous band, fail-closed).
-- [ ] Owner: AC5 on #585: name the method search (arms, LLM in the alert path yes/no, held-out n).
+- [x] Owner: AC5 on #585 = arms A + B, B preferred (LLM verifier in the alert path accepted for B, fail-closed); held-out n = 300.
 - [ ] PM (after the owner's pick): a method-search ticket (dev arms, <= $3) and T2's held-out confirm; SYS-278 release.
 ## 2026-12-04 (late): owner released SYS-277 and SRC-79
 - [x] Owner: SYS-277 #585 and SRC-79 #587 `status: ready-for-dev`; ledgers `tickets/SYS-277.md`, `tickets/SRC-79.md`. QA queue 3 (SYS-135, SYS-259, SYS-263).

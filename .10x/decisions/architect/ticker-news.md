@@ -372,3 +372,8 @@ Ruled out: lowering the bar, or alerts that are digest-only (owner 11-23: a fail
 - T2 (`ticker_tagger`) carries the winner.
 - With B, T3's poller calls the verifier after `tag`, and `ticker_item_tags.evidence` records `verifier:<model>:<label>`.
 - SYS-278 (E1b badges) is independent of the arm, except that its positives must be tier A under the winning rules.
+
+**Owner decision 2026-12-05 (SYS-277 AC5):**
+- **Method search:** arms A (two-sided rules) and B (rules + an out-of-family verifier on the ambiguous band, fail-closed to the digest), B preferred. A is taken if it passes on dev with <= 1 failure per 150 and recall >= 0.78; otherwise B. Spend <= $3 for the whole search.
+- **Held-out confirm in T2:** n = 300; the bar stays Wilson LB >= 0.95 and recall >= 0.75.
+- **The owner accepts an LLM in the alert path for arm B.** This amends ADR-037 §3.9's "$0 LLM by construction" for B only, under its own daily cap.
