@@ -137,11 +137,15 @@ def test_ac1_weeks_axis_peak_readout_and_page_js_wiring(env):
     js = PAGE_JS.read_text(encoding="utf-8")
     assert re.search(r"dataset\.readout|data-readout", js), "page.js does not read the bars' data-readout"
     assert "weeks-readout" in js, "page.js does not write the readout"
-    reader_words = {w.casefold() for k, v in vars(copy).items() if k.isupper() and isinstance(v, str)
-                    for w in re.findall(r"[^\W\d_]{4,}", v)}
+    # Owner-approved amendment (2026-12-05): a word overlap flagged DOM ids and field names ("filter-topic",
+    # "rentang", "[data-theme-toggle]"); reader text is a web_copy string or a fixed fragment of one.
+    fragments = {f.strip() for k, v in vars(copy).items() if k.isupper() and isinstance(v, str)
+                 for f in re.split(r"\{[^}]*\}", v) if len(re.findall(r"[^\W\d_]", f)) >= 4}
     for dq, sq in _js_literals():
-        words = {w.casefold() for w in re.findall(r"[^\W\d_]{4,}", dq or sq)}
-        assert not words & reader_words, f"page.js hardcodes reader text: {dq or sq!r}"
+        hits = [f for f in fragments if f in (dq or sq)]
+        assert not hits, f"page.js hardcodes reader text {hits} in {dq or sq!r}"
+    for word in ("Pekan", "Puncak", "artikel"):
+        assert word.casefold() not in js.casefold(), f"page.js hardcodes the readout word {word!r}"
 
 
 # ── AC2 ──────────────────────────────────────────────────────────────────────
