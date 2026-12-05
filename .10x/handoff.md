@@ -6,6 +6,7 @@
 - **Recommended for dev now: SYS-283 #592** (P2 bug, $0, /entitas cold p95). Do AC1 `--per-query` first. Restart Postgres for AC2's cold run only outside the crawl/nightly windows, after a backup. Awaiting owner release.
 - **PM next:** file the ticker-news method-search ticket (arms A + B) and amend T2's held-out AC (n = 300). It is the dev's next ticket once released.
 - **Hold SYS-278 #586** until the method search picks its arm (the badges sit on the tier-A tagger it changes).
+- **Owner asked for up to 5 (later):** SYS-283 -> ticker method search (to file) -> SYS-41 #127 finished bounded (ADR-040 numbers + health bytes/load time; no Qdrant build) -> DBT-74 #346 (newsletter-only composition root) -> SYS-278 behind the method search (alt: OPS-18 re-scoped). Over the QA cap (9 vs 6): owner's call.
 
 ## History
 ## (History) From: Architect (2026-12-05, SYS-277 AC5 assessment) -> To: owner, PM
