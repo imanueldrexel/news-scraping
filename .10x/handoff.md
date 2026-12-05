@@ -1,6 +1,13 @@
 # Handoff
 
-## From: Architect (2026-12-05, SYS-286 AC5 decided) -> To: PM, QA, Dev
+## From: PM (2026-12-05, SYS-287 filed) -> To: owner, Dev, QA
+**Read first:** SYS-287 #598, `.10x/decisions/product-manager/ticker-news.md` (2026-12-05 later), `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05 later).
+- **Filed, not released:** SYS-287 #598, the B' round (list-headline demotion; fresh disjoint Nov draw; freeze B or B' for T2; <= $0.25). The owner releases it.
+- **Dev, once released:** `/implement-issue SYS-287`. Freeze the B' draw (keys + max `sitemap_id` 530222) in the red commit. Leave the verifier prompt alone: AC3/AC4 check its sha256 and a `$0.0000` verifier spend. No panel run across the 21:00 WIB nightly.
+- **After it:** T2 is filed with the frozen arm (held-out AC in the PM ticker-news file); SYS-278 #586 stays held.
+- **QA:** SYS-286's AC5 owner reply is on #597. Queue 4 of 6 (SYS-284, OPS-65 and SYS-287 compete for the 2 slots).
+
+## (History) From: Architect (2026-12-05, SYS-286 AC5 decided) -> To: PM, QA, Dev
 **Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05 later), EXPERIMENTS 2026-12-05 "SYS-286 (#597)".
 - **Owner's AC5 decision:** one bounded tightening round, B'. A list-headline demotion (>= 3 tickers in the headline, or `N Emiten`/`N Saham`) goes to `clear_L`; the verifier `qwen3.8-flash` and its prompt are unchanged. B' is measured on a fresh Nov 150 draw disjoint from SYS-286's keys, and the dev bar is unchanged (<= 1/150, recall >= 0.78). Cost ~$0.04.
 - **No loop:** the better of B and B' is frozen for T2 whatever the result. There is no second round.

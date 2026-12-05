@@ -83,3 +83,4 @@
 - 2026-12-05 (PM) entity-pages: approved `/entitas` Timeline-first revamp mockup (`.10x/specs/2026-12-05-entitas-timeline-mockup.html`) split into 4 biteable tickets `SYS-279..SYS-282` (#588–#591), `area: web`, unreleased awaiting owner ([entity-pages](entity-pages.md))
 - [backlog-priorities-2026-12-05](backlog-priorities-2026-12-05.md) -- dev next: SYS-283 #592 (P2 /entitas cold p95, $0) while PM files the ticker method-search ticket (P1, next); SYS-278 held until the arm is picked; awaiting owner release
 - 2026-12-05 (later): 5-ticket set proposed: SYS-283, ticker method search (to file), SYS-41 finished bounded (ADR-040 numbers + health guard), DBT-74, SYS-278 behind the method search (alt OPS-18 re-scoped) (backlog-priorities-2026-12-05.md)
+- 2026-12-05 (later) ticker-news: SYS-286 AC5 owner pick (one tightening round) filed as SYS-287 #598 (B' list-headline demotion, fresh disjoint Nov draw, freeze B or B' for T2, <= $0.25); not released (ticker-news.md)

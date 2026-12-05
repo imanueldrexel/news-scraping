@@ -190,3 +190,10 @@ Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `.10x/decisions/architect/ticke
   - T2 is filed after SYS-286 names a winner; with B, T3's poller calls the verifier and `evidence` records `verifier:<model>:<label>`.
 - **SYS-278 #586** stays held until the winner: its positives must be tier A under the winning rules.
 - **Released (owner, 2026-12-05):** SYS-286 #597 `status: ready-for-dev`, ledger `tickets/SYS-286.md`. It takes the QA queue's last slot (5 of 6).
+
+## 2026-12-05 (later) PM: SYS-286 AC5 -> SYS-287 filed (not released)
+- **Owner decision (AC5):** one bounded tightening round B' (architect amendment 2026-12-05 later). Filed as **SYS-287 #598**: list-headline demotion in Arm B; a fresh Nov 150 draw disjoint from SYS-286's; dev bar unchanged; `FROZEN FOR T2: B|B'` written to `data/ticker_eval/e1_t2_frozen.json`; spend <= $0.25 (expected ~$0.04, verifier cached).
+- **Success:** a frozen T2 arm, whatever the result. B' is frozen only if its LB beats B's 0.9510 and its recall is >= 0.78. No second round.
+- **Budget:** $0.24 spent + <= $0.25 (SYS-287) + $0.50 (T2) is within the owner's $3.
+- **Order:** SYS-287 -> T2 (filed after SYS-287 freezes an arm, carrying the held-out AC above) -> SYS-278 #586.
+- **Risk:** B' fitted to the failure class on the same month. The fresh disjoint draw limits that; T2's held-out window is the real test.
