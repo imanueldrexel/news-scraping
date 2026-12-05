@@ -78,3 +78,5 @@
 - 2026-12-04 ticker-news: gate tickets filed, not released: SYS-276 #584 (E2 verdict, $0), SYS-277 #585 (E1 tagger precision/recall, <= $1), SYS-278 #586 (E1b badges, <= $1.50) (ticker-news.md)
 - 2026-12-04 (night) ticker-news: owner adopted the architect's E2 pick (SYS-276 AC5): INVESTORID/EMITENNEWS keep their sitemaps (instant-eligible), WARTAEKONOMI homepage index, digest-only until SRC-79 #587 (E2b, $0) passes; no 2-hour promise (ticker-news.md)
 - 2026-12-04 (late) ticker-news: owner released SYS-277 #585 (E1) and SRC-79 #587 (E2b, poll from 12-07); SYS-278 waits on SYS-277 AC1 (ticker-news.md)
+- 2026-12-05 (PM) entity-pages: approved `/entitas` Timeline-first revamp mockup (`.10x/specs/2026-12-05-entitas-timeline-mockup.html`) split into 4 biteable tickets `SYS-279..SYS-282` (#588–#591), `area: web`, unreleased awaiting owner ([entity-pages](entity-pages.md))
+- [backlog-priorities-2026-12-05](backlog-priorities-2026-12-05.md) -- dev next: SYS-283 #592 (P2 /entitas cold p95, $0) while PM files the ticker method-search ticket (P1, next); SYS-278 held until the arm is picked; awaiting owner release

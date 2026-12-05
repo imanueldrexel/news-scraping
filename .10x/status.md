@@ -1,3 +1,6 @@
+## 2026-12-05: PM, what the dev takes next
+- [x] PM: nothing `ready-for-dev`; QA queue 4, all HELD. Recommended SYS-283 #592 now; ticker method-search ticket next (to be filed); SYS-278 held until the arm is picked (`.10x/decisions/product-manager/backlog-priorities-2026-12-05.md`).
+- [ ] Owner: release SYS-283 #592; approve filing the method-search ticket.
 ## 2026-12-05: QA round 0 + architect, SYS-277 AC5 assessment
 - [x] QA: SRC-79 #587 HELD (AC3 polls 12-07/12-08, AC4 after the 12-09 19:00 crawl); SYS-277 #585 HELD (AC5 owner). AC1-AC4 verified, 14/14 mutants killed.
 - [x] Architect: E1 FAIL sized ($0). Demotion-only rules cannot pass (in-sample stack: LB 0.9405, recall 0.7069). Options A/B/C in `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05); B preferred (rules + out-of-family verifier on the ambiguous band, fail-closed).

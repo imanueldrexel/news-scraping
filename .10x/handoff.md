@@ -1,6 +1,14 @@
 # Handoff
 
-## From: Architect (2026-12-05, SYS-277 AC5 assessment) -> To: owner, PM
+## From: PM (2026-12-05, what the dev takes next) -> To: owner, Dev
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-12-05.md`, issue #592.
+- **Nothing is `ready-for-dev`.** QA queue 4 (cap 6), all HELD on the clock or the owner.
+- **Recommended for dev now: SYS-283 #592** (P2 bug, $0, /entitas cold p95). Do AC1 `--per-query` first. Restart Postgres for AC2's cold run only outside the crawl/nightly windows, after a backup. Awaiting owner release.
+- **PM next:** file the ticker-news method-search ticket (arms A + B) and amend T2's held-out AC (n = 300). It is the dev's next ticket once released.
+- **Hold SYS-278 #586** until the method search picks its arm (the badges sit on the tier-A tagger it changes).
+
+## History
+## (History) From: Architect (2026-12-05, SYS-277 AC5 assessment) -> To: owner, PM
 **Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05), EXPERIMENTS 2026-12-05 "SYS-277 (#585) AC5 sizing", `tickets/SYS-277.md`.
 - **E1 FAIL holds:** tier-A precision LB 0.82-0.83 against a 0.95 bar; recall 0.765 clears 0.75 by only ~61 about pairs.
 - **Rules that only demote cannot pass.** All seven levers, fitted to the 19 failures and measured on the same draw: LB 0.9405 and recall 0.7069 (both bars missed). The residual failures are semantic (subsidiary in the source's own anchor, CSR, a speculative headline).
@@ -12,7 +20,6 @@
 - **Owner decided (2026-12-05):** arms A + B, B preferred; the LLM verifier in the alert path is accepted for B (fail-closed, own cap); held-out n = 300.
 - **PM, after the pick:** file the method-search ticket (bounded, dev arms only) and amend T2's held-out AC; record the pick on #585 for QA (AC5).
 
-## History
 ## (History) From: PM (2026-12-04 late, SYS-277 + SRC-79 released) -> To: Dev, QA
 **Read first:** issues #585 and #587 (PM comments), `tickets/SYS-277.md`, `tickets/SRC-79.md`, `.10x/decisions/product-manager/ticker-news.md` (2026-12-04 late).
 - **Owner released both.** QA queue is 3 (cap 6); the two share no files and can run in parallel.

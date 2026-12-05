@@ -163,3 +163,14 @@ LLM cost: $0, except the tie queue (estimated at a few dollars, confirmed by its
 **Priority:** P2, independent web lane; behind SYS-269 round 2 and SYS-266/SYS-260 only if dev is single-threaded. Queue at 4 ready-for-qa (< 6), so dev may start.
 **Success:** AC3 (<= 2 names shared with raw top 10 on 4 snapshots; <= 2 per cluster; p95 < 500 ms) and AC4 (page p95 < 1000 ms, no FAISS).
 **Risk:** a thin week returns `[]` and the section hides (accepted); chained dedupe hides names, never adds one.
+
+
+## 2026-12-05 (PM): `/entitas` Timeline-first UI revamp filed as SYS-279..SYS-282
+**Problem:** `/entitas` and `/entitas/{id}` were built before `Linimasa` (SYS-262): the 26-week chart takes the top fold above Linimasa, 1-angle moments sit behind a `<details>` click-wall, KSEI facts sit in separate bottom cards, and `/entitas` lacks `Tokoh`/`Lembaga` filters and ticker pills.
+**Baseline:** Approved static mockup [2026-12-05-entitas-timeline-mockup.html](../../specs/2026-12-05-entitas-timeline-mockup.html) (both pages, 2-column editorial dossier on `/entitas/{id}`, no schema/SQL migrations).
+**Filed (4 biteable chunks, `enhancement`, `area: web`, unreleased awaiting owner):**
+1. **SYS-279 (#588):** `/entitas` directory & search revamp (`jenis` filter chips `Semua`/`Tokoh`/`Lembaga`, ticker pills, results count, Timeline-aware hero copy).
+2. **SYS-280 (#589):** `/entitas/{id}` 2-column editorial dossier shell (`.entity-dossier`) and upgraded masthead (breadcrumb, kind/ticker/sector pills, section jump links, graceful fallback when Linimasa is off/empty).
+3. **SYS-281 (#590):** `Linimasa` visual revamp (vertical timeline spine, non-duplicating `<li class="timeline-month">` dividers inside `<ol class="timeline-list">`, direct inline link for 1-angle moments, `check_timeline_p95.py` < 1 s live check). Depends on **SYS-280**.
+4. **SYS-282 (#591):** Context rail polish (26-week axis labels + `data-readout` hover/focus in `page.js`, co-mention count pills preserving `ENTITY_COMENTION`, consolidated `#ksei-section` card with proportional holder bars). Depends on **SYS-280**.
+**Build order & guardrails:** `SYS-279` and `SYS-280` are independent; `SYS-281` and `SYS-282` follow `SYS-280`. Keep `<li class="timeline-month">` inside `<ol class="timeline-list">` for SYS-262 keyset regex continuity, preserve `ENTITY_COMENTION` for SYS-133 AC2, and add zero extra masthead SQL queries.
