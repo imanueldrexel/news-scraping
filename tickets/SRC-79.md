@@ -36,3 +36,7 @@ Contract frozen: 2026-12-04
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-04: red 56b3cf2; `probe_homepage_freshness.py` (parse/verdict/poll/--verdict) green, Verify 4 passed, tests/unit 5074 passed 6 skipped. Task scheduled for 12-07/12-08 06:30 WIB; AC3/AC4 pending the poll (run --verdict after the 12-09 19:00 crawl: sitemap lag).
+
+## QA check (2026-12-06, HEAD f34550c) -- HELD (AC3, AC4), round not consumed (rule 12)
+- Verify: 4 passed. `tests/unit`: 5139 passed, 6 skipped (run once for the queue at 1fbf572). Tampering: `git diff 56b3cf2..HEAD -- tests/unit/test_src79_acceptance.py` empty; `probe_homepage_freshness.py` unchanged since round 0.
+- AC3: Task "NewsAggregator SRC-79 homepage freshness" `Ready`, NextRunTime 2026-12-07 06:30, never run yet; no `reports/homepage_freshness_wartaekonomi_*.json`. AC4 waits on both reports and the 12-09 19:00 crawl.
