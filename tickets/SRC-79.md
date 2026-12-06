@@ -1,5 +1,6 @@
 # SRC-79 (#587) -- WARTAEKONOMI: 2-day homepage listing freshness poll (E2b) before its homepage carries the fast lane's instant alerts
 Status: in-qa (HELD AC3: the 12-07/12-08 polls; AC4: --verdict after the 12-09 19:00 crawl)
+Held until: 2026-12-09 (AC3: the 12-07/12-08 polls; AC4: --verdict after the 12-09 19:00 crawl)
 Round: 0 / 3
 Red commit: 56b3cf2
 Contract frozen: 2026-12-04

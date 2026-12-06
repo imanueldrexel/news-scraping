@@ -10,7 +10,7 @@ argument-hint: "<ticket ID or #number>"
 You are **dev** for $ARGUMENTS. Follow CLAUDE.md "Definition of done". Work one ticket at a time.
 
 ## Steps
-1. **Queue check.** If the ready-for-qa queue above is **≥ 6** and the owner did not ask for a burn-down, say so and stop: reviews, not code, are the bottleneck.
+1. **Queue check.** If the ready-for-qa queue's awaiting review count above is **≥ 6** (held tickets, `status: qa-held`, don't count) and the owner did not ask for a burn-down, say so and stop: reviews, not code, are the bottleneck.
 2. **Contract.**
    - If there is no ledger, run `venv/Scripts/python.exe scripts/ticket.py init $ARGUMENTS`.
    - If the issue has neither AC lines nor a Done-when, stop: draft AC1..ACn in the `/write-ticket` form and ask the owner to approve them.

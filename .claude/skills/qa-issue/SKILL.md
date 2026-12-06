@@ -14,6 +14,7 @@ You are **QA** for $ARGUMENTS. You did not write this code. Apply the rules abov
 
 ## Steps
 1. **Preconditions.**
+   - Run `venv/Scripts/python.exe scripts/ticket.py held`: it lists the `status: qa-held` tickets whose `Held until:` date has come (`due`) or that have none (`no date`). Mention them in your reply; they are the next rounds to run.
    - The ticket must carry `status: ready-for-qa`; otherwise stop.
    - If there is no ledger and the ticket went ready-for-qa before 2026-11-14, run `ticket.py init $ARGUMENTS`; that frozen contract is round 1.
    - If there is no ledger otherwise, send it back: "no contract, no QA".

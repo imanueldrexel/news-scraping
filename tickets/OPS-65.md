@@ -1,5 +1,6 @@
 # OPS-65 (#595) -- Record web + crawler peak memory during the 07:00 crawl and print the ADR-040 trigger on the health line
 Status: in-qa (HELD AC3, AC4 -- 2026-12-06)
+Held until: 2026-12-07 (AC3: the 12-06/12-07 07:00 crawl_memory rows; AC4: a re-run right after a 07:00 crawl)
 Round: 0 / 3 (round-1 review done 2026-12-06; HELD, round not consumed per rule 12)
 Red commit: ac6866c
 Contract frozen: 2026-12-05

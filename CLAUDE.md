@@ -49,7 +49,7 @@ Every session is in one role. Asked to fix or work tickets: **dev**, `/implement
   - from round 2, re-checks only the open blockers;
   - **stops at round 3** with `status: needs-decision`, so the owner decides.
   - Verdicts: PASS (QA closes it) · HELD (an AC waits on scheduled runs or the owner) · BLOCKED (`status: qa-failed`) · NEEDS-DECISION.
-- The queue: `gh issue list --label "status: ready-for-qa"`. Dev doesn't start a new ticket while it holds 6 or more, unless the owner asked for a burn-down.
+- The queue: `gh issue list --label "status: ready-for-qa"`. Dev doesn't start a new ticket while 6 or more of it await review, unless the owner asked for a burn-down; a HELD ticket also carries `status: qa-held` and is not counted (OPS-66; `scripts/ticket.py held` lists the ones due).
 
 ### Definition of done (every ticket)
 1. Every `unit`/`integration` AC has a passing `test_ac<k>_*` from the red commit, and the red tests are unchanged.

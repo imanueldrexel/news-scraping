@@ -1,16 +1,16 @@
 # OPS-66 (#601) -- A status: qa-held label so HELD tickets stop counting against dev's ready-for-qa cap
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
-Red commit: (none yet)
+Red commit: 2091855
 Contract frozen: 2026-12-06
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given `gh` returns 7 `status: ready-for-qa` issues, 4 of them also `status: qa-held`, when `ticket.py show <ID>` prints the queue, then the line is `ready-for-qa queue: 7 (awaiting review 3, held 4)`, and `/implement-issue`'s queue check compares the awaiting-review count with 6. | | no |
-| AC2 | unit | Given ledgers with `Held until: 2026-12-08 (...)`, `Held until: 2026-12-13 (...)` and a `qa-held` issue whose ledger has no such line, when `ticket.py held --today 2026-12-09` runs, then it lists the first as due and the third as `no date`, omits the second, and exits 0. | | no |
-| AC3 | unit | Given `.claude/qa-rules.md` and `.claude/skills/qa-issue/SKILL.md`, when they are read, then the HELD row adds `status: qa-held` plus a `Held until:` ledger line, PASS removes both status labels, BLOCKED replaces both with `status: qa-failed`, and step 1 of `/qa-issue` runs `ticket.py held`. | | no |
-| AC4 | live: `venv\Scripts\python.exe scripts/ticket.py held --check` | Given the tickets HELD today, when the check runs, then every open `qa-held` issue has a `Held until:` line, every ledger whose Status says HELD carries `qa-held`, and it exits 0. | | no |
+| AC1 | unit | Given `gh` returns 7 `status: ready-for-qa` issues, 4 of them also `status: qa-held`, when `ticket.py show <ID>` prints the queue, then the line is `ready-for-qa queue: 7 (awaiting review 3, held 4)`, and `/implement-issue`'s queue check compares the awaiting-review count with 6. | `tests/unit/test_ops66_acceptance.py::test_ac1_show_splits_the_queue_into_awaiting_review_and_held` | yes |
+| AC2 | unit | Given ledgers with `Held until: 2026-12-08 (...)`, `Held until: 2026-12-13 (...)` and a `qa-held` issue whose ledger has no such line, when `ticket.py held --today 2026-12-09` runs, then it lists the first as due and the third as `no date`, omits the second, and exits 0. | `tests/unit/test_ops66_acceptance.py::test_ac2_held_lists_due_and_undated_tickets_and_omits_future_ones` | yes |
+| AC3 | unit | Given `.claude/qa-rules.md` and `.claude/skills/qa-issue/SKILL.md`, when they are read, then the HELD row adds `status: qa-held` plus a `Held until:` ledger line, PASS removes both status labels, BLOCKED replaces both with `status: qa-failed`, and step 1 of `/qa-issue` runs `ticket.py held`. | `tests/unit/test_ops66_acceptance.py::test_ac3_qa_rules_and_skill_move_the_held_label` | yes |
+| AC4 | live: `venv\Scripts\python.exe scripts/ticket.py held --check` | Given the tickets HELD today, when the check runs, then every open `qa-held` issue has a `Held until:` line, every ledger whose Status says HELD carries `qa-held`, and it exits 0. | live 2026-12-06: `held --check: 5 qa-held, 0 problem(s)`, exit 0 | yes |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_ops66_acceptance.py -q`
@@ -26,3 +26,4 @@ Contract frozen: 2026-12-06
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-06: red 2091855; `ticket.py show` splits the queue (awaiting review / held), new `ticket.py held [--today] [--check]`; qa-rules HELD/PASS/BLOCKED rows + rule 12, `/qa-issue` step 1, `/implement-issue` step 1, CLAUDE.md queue line. Live: created `status: qa-held`, labelled #595 #593 #587 #553 #312 and added a `Held until:` line to each ledger (dates from each ledger's HELD note). Verify 3 passed; `tests/unit` 5142 passed, 6 skipped.

@@ -4,9 +4,11 @@ The /implement-issue and /qa-issue skills call this; so do the Stop hook and
 the git commit-msg hook. Rules live in .claude/qa-rules.md and CLAUDE.md
 ("Definition of done"); this file only parses, runs and checks.
 
-  ticket.py show <ref>                 issue + ledger (+ ready-for-qa queue size)
+  ticket.py show <ref>                 issue + ledger (+ ready-for-qa queue size, awaiting review / held)
   ticket.py init <ref>                 create tickets/<ID>.md from the issue's AC lines
                                        (legacy ticket: from its Done-when)
+  ticket.py held [--today D] [--check] HELD tickets due by D (or with no 'Held until:' line);
+                                       --check: labels and ledgers agree, else exit 1
   ticket.py verify <ref>               run the ledger's Verify command, exit with its code
   ticket.py dev-start <ref>            arm the Stop hook for this ticket
   ticket.py dev-stop                   disarm it
@@ -44,6 +46,11 @@ FIELD_RE = re.compile(r"^(?:[-*]\s+\*\*|\*\*(?=Done when))([^*:]+):?\*\*:?\s*(.*
 CLOSING_RE = re.compile(
     r"\b(close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+(?:[\w.-]+/[\w.-]+)?#\d+", re.IGNORECASE
 )
+READY_LABEL = "status: ready-for-qa"
+HELD_LABEL = "status: qa-held"
+HELD_UNTIL_RE = re.compile(r"(?m)^Held until:\s*(\d{4}-\d{2}-\d{2})")
+STATUS_RE = re.compile(r"(?m)^Status:\s*(.*)$")
+LEDGER_NUMBER_RE = re.compile(r"^# \S+ \(#(\d+)\)")
 
 
 # ---------------------------------------------------------------- GitHub
@@ -220,9 +227,42 @@ def show(ref):
     path = ledger_path(tid)
     print(f"\n===== LEDGER {TICKETS_DIR}/{tid}.md =====")
     print(path.read_text(encoding="utf-8") if path.exists() else "NO LEDGER YET (ticket.py init)")
-    queue = _gh_json(["issue", "list", "--label", "status: ready-for-qa", "--limit", "200", "--json", "number"])
-    print(f"\nready-for-qa queue: {len(queue)}")
+    queue = _gh_json(["issue", "list", "--label", READY_LABEL, "--limit", "200", "--json", "number,labels"])
+    held_count = sum(1 for i in queue if HELD_LABEL in {l["name"] for l in i["labels"]})
+    print(f"\nready-for-qa queue: {len(queue)} (awaiting review {len(queue) - held_count}, held {held_count})")
     return 0
+
+
+# ---------------------------------------------------------------- held
+
+
+def held(args):
+    """List open qa-held tickets that are due (Held until <= today) or undated; --check audits labels."""
+    today = dt.date.fromisoformat(args[args.index("--today") + 1]) if "--today" in args else dt.date.today()
+    issues = _gh_json(["issue", "list", "--label", HELD_LABEL, "--state", "open", "--limit", "200",
+                       "--json", "number,title"])
+    held_numbers, problems = set(), []
+    for issue in sorted(issues, key=lambda i: i["number"]):
+        tid = ticket_id(issue["title"], issue["number"])
+        held_numbers.add(issue["number"])
+        path = ledger_path(tid)
+        m = HELD_UNTIL_RE.search(path.read_text(encoding="utf-8")) if path.exists() else None
+        if m is None:
+            print(f"no date  {tid} (#{issue['number']})")
+            problems.append(f"{tid}: labelled '{HELD_LABEL}' but its ledger has no 'Held until:' line")
+        elif dt.date.fromisoformat(m.group(1)) <= today:
+            print(f"due      {tid} (#{issue['number']})  held until {m.group(1)}")
+    if "--check" not in args:
+        return 0
+    for path in sorted((Path(ROOT) / TICKETS_DIR).glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        status, number = STATUS_RE.search(text), LEDGER_NUMBER_RE.match(text)
+        if status and "HELD" in status.group(1) and not (number and int(number.group(1)) in held_numbers):
+            problems.append(f"{path.stem}: ledger Status says HELD but the open issue lacks '{HELD_LABEL}'")
+    for p in problems:
+        print(f"CHECK FAIL  {p}")
+    print(f"held --check: {len(held_numbers)} qa-held, {len(problems)} problem(s)")
+    return 1 if problems else 0
 
 
 # ---------------------------------------------------------------- verify
@@ -389,6 +429,7 @@ def main(argv):
     table = {
         "show": lambda: show(args[0]),
         "init": lambda: init(args[0]),
+        "held": lambda: held(args),
         "verify": lambda: verify(args[0]),
         "dev-start": lambda: dev_start(args[0]),
         "dev-stop": dev_stop,
