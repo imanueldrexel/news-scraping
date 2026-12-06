@@ -1,6 +1,6 @@
 # Entity Timeline Attachment Gate Selection (SYS-289, 2026-12-07)
 
-**Status:** Proposed (awaiting owner AC4 pick on `SYS-289` / `#600`)
+**Status:** Accepted (owner 2026-12-07): Option A — `min_share_10` (`central_count / n_articles >= 0.10`) + entity-scoped canonical outlet salience scoring (`SYS-290` / `#602`)
 **Inputs:**
 - Issue: `#600` (`SYS-289`)
 - Experiment: `EXPERIMENTS.md` (`2026-12-07 — SYS-289 (#600)`)
@@ -73,3 +73,7 @@ Key empirical observations:
 
 ### Follow-Up Opportunity (Out of Scope for SYS-289)
 - `singleton` (`40.0%` FAR) and `small_2_4` (`43.3%` FAR) false attachments come from `entity_central` headline/lead substring/alias matching (passing mentions or parent/branch collisions), not event-level cross-entity bridges. If desired, address in a separate `entity_central` precision ticket.
+
+## Owner decision (2026-12-07)
+- Owner selected **Option A** (`min_share_10`: `central_count / n_articles >= 0.10`, paired with entity-scoped canonical outlet salience scoring in `rebuild_entity_events`), freezing AC4 of `SYS-289` (`#600`).
+- Production build ticket filed as **`SYS-290` (`#602`)**.
