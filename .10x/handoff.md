@@ -1,6 +1,12 @@
 # Handoff
 
-## From: PM (2026-12-05, SYS-287 filed) -> To: owner, Dev, QA
+## From: PM (2026-12-06, OPS-66 filed) -> To: owner, Dev, QA
+**Read first:** OPS-66 #601, `.10x/decisions/product-manager/qa-queue-flow.md`.
+- **Filed:** OPS-66 #601. A `status: qa-held` label next to `ready-for-qa` on a HELD verdict; the cap of 6 counts awaiting review only; the ledger gets a `Held until:` line; `ticket.py held` lists the due tickets; `--check` exits 0. The owner agreed the design (2026-12-06).
+- **Dev:** `/implement-issue OPS-66`. AC4 migrates the 5 tickets HELD today (SYS-263, OPS-65, SRC-79, SYS-284, SYS-135).
+- **SYS-285 #594:** the owner released it; it is built (`e3feb26`) and ready-for-qa. The prod migration and AC4/AC5 before/after runs are approved for after the 07:00 crawl. Queue: 6 (5 held + SYS-285).
+
+## (History) From: PM (2026-12-05, SYS-287 filed) -> To: owner, Dev, QA
 **Read first:** SYS-287 #598, `.10x/decisions/product-manager/ticker-news.md` (2026-12-05 later), `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05 later).
 - **Filed, not released:** SYS-287 #598, the B' round (list-headline demotion; fresh disjoint Nov draw; freeze B or B' for T2; <= $0.25). The owner releases it.
 - **Dev, once released:** `/implement-issue SYS-287`. Freeze the B' draw (keys + max `sitemap_id` 530222) in the red commit. Leave the verifier prompt alone: AC3/AC4 check its sha256 and a `$0.0000` verifier spend. No panel run across the 21:00 WIB nightly.

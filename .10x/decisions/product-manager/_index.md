@@ -1,6 +1,7 @@
 # product-manager decisions — index
 
 ## Active features
+- 2026-12-06 [qa-queue-flow](qa-queue-flow.md): `status: qa-held` so HELD tickets leave dev's cap; OPS-66 #601 filed, owner agreed; P1
 - 2026-12-05 [ticker-news](ticker-news.md): E1 method search filed as SYS-286 #597 (arms A/B, winner LB >= 0.965 + recall >= 0.78, <= $2.50 dev); T2's held-out AC (n = 300) recorded for when T2 is filed; P1, next for dev once released
 - [rag-vector-store](rag-vector-store.md) -- 2026-12-05: ADR-040 lane, tracker #596; Phase 0: SYS-284 #593 and OPS-65 #595 (trigger) released 2026-12-05, SYS-285 #594 filed unreleased; Phases 1-2 filed when OPS-65 reports MET; P2
 - [knowledge-extraction-provider](knowledge-extraction-provider.md) — DeepSeek for extraction, finance-first; pending SYS-39 bake-off (#125)
