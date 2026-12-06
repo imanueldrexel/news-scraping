@@ -1,8 +1,8 @@
 # product-manager decisions — index
 
 ## Active features
-- 2026-12-06 [qa-queue-flow](qa-queue-flow.md): `status: qa-held` so HELD tickets leave dev's cap; OPS-66 #601 filed, owner agreed; P1
-- 2026-12-06 [ticker-news](ticker-news.md): SYS-287 #598 PASS (`B'` frozen in `data/ticker_eval/e1_t2_frozen.json`); SYS-278 #586 released (`ready-for-dev`); T2 next; P1
+- 2026-12-06 [qa-queue-flow](qa-queue-flow.md): `status: qa-held` so HELD tickets leave dev's cap; OPS-66 #601 released (`ready-for-dev`, ledger `tickets/OPS-66.md`), Dev #1; P1
+- 2026-12-06 [ticker-news](ticker-news.md): SYS-287 #598 PASS (`B'` frozen in `data/ticker_eval/e1_t2_frozen.json`); SYS-278 #586 QA PASS/closed (`KEEP ['SUSPENSI/UMA']`); T2 next; P1
 - [rag-vector-store](rag-vector-store.md) -- 2026-12-05: ADR-040 lane, tracker #596; Phase 0: SYS-284 #593 and OPS-65 #595 (trigger) released 2026-12-05, SYS-285 #594 filed unreleased; Phases 1-2 filed when OPS-65 reports MET; P2
 - [knowledge-extraction-provider](knowledge-extraction-provider.md) — DeepSeek for extraction, finance-first; pending SYS-39 bake-off (#125)
 - [night-2026-10-04-p1-p2](night-2026-10-04-p1-p2.md) — closed event_type list, outlets are not entities, SRC-03 won't fix, SYS-67 as scoped
@@ -85,3 +85,5 @@
 - [backlog-priorities-2026-12-05](backlog-priorities-2026-12-05.md) -- dev next: SYS-283 #592 (P2 /entitas cold p95, $0) while PM files the ticker method-search ticket (P1, next); SYS-278 held until the arm is picked; awaiting owner release
 - 2026-12-05 (later): 5-ticket set proposed: SYS-283, ticker method search (to file), SYS-41 finished bounded (ADR-040 numbers + health guard), DBT-74, SYS-278 behind the method search (alt OPS-18 re-scoped) (backlog-priorities-2026-12-05.md)
 - 2026-12-05 (later) ticker-news: SYS-286 AC5 owner pick (one tightening round) filed as SYS-287 #598 (B' list-headline demotion, fresh disjoint Nov draw, freeze B or B' for T2, <= $0.25); not released (ticker-news.md)
+- 2026-12-06 (later) ticker-news: SYS-287 #598 passed QA (`B'` frozen); SYS-278 #586 QA PASS/closed (`KEEP ['SUSPENSI/UMA']`) (ticker-news.md)
+- 2026-12-06 entity-timeline: SYS-289 #600 (cross-entity moment leaks from low-share attachment and roundup bridges) released (`ready-for-dev`, ledger `tickets/SYS-289.md`), Dev #2 after OPS-66 ([entity-timeline](entity-timeline.md))

@@ -19,3 +19,6 @@
 - **Priority:** P1 for the process, because every ticket now carries a scheduled-run AC and the cap would stop dev every week.
 - **Risk:** a held ticket is forgotten. The mitigation is the `held` listing at each QA start and `--check`.
 - **Also 2026-12-06:** the owner released SYS-285 #594. Dev built it (`e3feb26`, ready-for-qa); its prod migration is approved for after the 07:00 crawl.
+
+## 2026-12-06 (owner): OPS-66 released
+- **Released (owner, 2026-12-06):** **OPS-66 #601** (`status: ready-for-dev`, ledger `tickets/OPS-66.md`). Dev #1 before `SYS-289` #600 so AC4 migrates the 5 HELD tickets (`OPS-65`, `SYS-284`, `SRC-79`, `SYS-263`, `SYS-135`) to `status: qa-held` and clears the awaiting-review cap.

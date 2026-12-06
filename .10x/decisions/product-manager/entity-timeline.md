@@ -408,3 +408,7 @@ Then amend SYS-260 AC4 to grade with the frozen case guide on a fresh seed (LB >
 - **Dev next: SYS-273 #578.** It is the only released ticket, it sits on the P1 lane's critical path (SYS-260 AC4 cannot be amended, and SYS-261..263 cannot start, until its AC5), and its spend is small (<= $1.50).
 - Guardrails: never run it across the 21:00 nightly (protect SYS-259's 3-night count); confirm SumoPod headroom first.
 - Second lane, only if the owner releases it: SRC-72 #570 (P2 bug; no bug carryover). SRC-73/74 widening stays behind it.
+
+## 2026-12-06 (owner): SYS-289 released
+- **Released (owner, 2026-12-06):** **SYS-289 #600** (`status: ready-for-dev`, ledger `tickets/SYS-289.md`). Dev #2 after `OPS-66` #601 clears the `ready-for-qa` cap.
+- **Guardrails:** research only (`<= $2.00` `eval:`, check SumoPod balance first, no panel run across the 21:00 WIB nightly, never overwrite an existing draw file unless `--out` is passed).

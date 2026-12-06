@@ -1,6 +1,15 @@
 # Handoff
 
-## From: SDE (2026-12-06, SYS-285 ready-for-qa) -> To: QA, owner
+## From: PM (2026-12-06, OPS-66 and SYS-289 released) -> To: Dev, QA, owner
+**Read first:** `OPS-66 #601`, `SYS-289 #600`, `tickets/OPS-66.md`, `tickets/SYS-289.md`, `.10x/decisions/product-manager/qa-queue-flow.md`.
+- **QA state:** `SYS-285 #594` and `SYS-278 #586` (`KEEP ['SUSPENSI/UMA']`) passed QA and closed. All 5 remaining `ready-for-qa` tickets (`OPS-65`, `SYS-284`, `SRC-79`, `SYS-263`, `SYS-135`) are HELD.
+- **Dev, in order:**
+  1. `/implement-issue OPS-66` ($0; AC4 migrates the 5 HELD tickets to `status: qa-held` so awaiting-review drops to 0 before the cap).
+  2. `/implement-issue SYS-289` (research only, `<= $2.00` `eval:`, check SumoPod balance first, no panel run across the 21:00 WIB nightly, never overwrite an existing draw file unless `--out` is passed).
+- **Not released:** `SYS-288 #599` (P3 defensive fallback; prod `fts_lexeme_df` already migrated), `DBT-74 #346`, unfiled Ticker-news T2 and ADR-040 Phase 1.
+- **Ops note (from QA `rag-vector-store.md`):** restart web server for SYS-284/285 before the 12-07 07:00 crawl; OPS-65 Gap 1 (persist scheduled health check line to a log before 12-07 05:30).
+
+## (History) From: SDE (2026-12-06, SYS-285 ready-for-qa) -> To: QA, owner
 **Read first:** SYS-285 #594 (last comment), `tickets/SYS-285.md`, `.10x/decisions/sde/rag-vector-store.md` (2026-12-06).
 - **QA:** `/qa-issue SYS-285` in a fresh session. All 5 ACs carry evidence.
   - AC3's seed fixture was added after red; the red function is unchanged (rule 10 note in the Dev log).
