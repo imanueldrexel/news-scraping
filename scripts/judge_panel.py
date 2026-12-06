@@ -44,6 +44,12 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(os.path.join(ROOT, ".env"))
 
 from newscrawler.core import judge_panel as jp  # noqa: E402
+from newscrawler.core.badge_anchors import (  # noqa: E402
+    BADGE_PATTERNS,
+    EVENT_BADGES,
+    BadgeCandidate,
+    construct_badge_anchors,
+)
 from newscrawler.core.merge_anchors import construct_wrong_merges  # noqa: E402
 from newscrawler.core.moment_anchors import construct_moment_anchors  # noqa: E402
 from newscrawler.core.ticker_anchors import TickerCandidate, construct_ticker_anchors  # noqa: E402
@@ -251,6 +257,97 @@ def ticker_anchors(session, seed: int):
     return items, anchors
 
 
+def badge_anchors(session, seed: int):
+    """SYS-278 AC3: constructed true-positive and same-headline swapped-badge anchors from Tier-A corpus rows."""
+    from sqlalchemy import text
+    exp_dir = os.path.join(ROOT, "scripts", "experiments")
+    if exp_dir not in sys.path:
+        sys.path.insert(0, exp_dir)
+    import ticker_e1_arms as arms
+    import ticker_tagger_e1 as tt
+
+    universe = tt.load_default_universe()
+    raw_conn = session.connection().connection
+    with raw_conn.cursor() as cur:
+        short_map = arms.load_short_aliases_db(cur, universe.valid_tickers)
+    short_re = arms.compile_short_regex(short_map)
+
+    suspensi_ctx = re.compile(
+        r"\b(saham|emiten|bei|idx|ihsg|bursa|tbk|perseroan|fca|ara|arb|pasar modal)\b",
+        re.I,
+    )
+    sql_rx = (
+        r"(dividen|laba|rugi bersih|laporan keuangan|kinerja keuangan|pendapatan|"
+        r"rights issue|hmetd|private placement|pmthmetd|penambahan modal|"
+        r"suspensi|suspend|disuspensi|\muma\M|unusual market activity|digembok|"
+        r"akuisisi|mengakuisisi|diakuisisi|merger|caplok|mencaplok|dicaplok|ambil alih|pengambilalihan)"
+    )
+    rows = session.execute(
+        text(
+            "SELECT s.sitemap_id, s.sources, s.posted_at, s.headline, left(a.extracted_text, 1500) "
+            "FROM sitemaps s JOIN articles a USING (sitemap_id) "
+            "WHERE s.headline IS NOT NULL AND a.extracted_text IS NOT NULL "
+            "  AND length(trim(a.extracted_text)) > 0 AND s.headline ~* :rx"
+        ),
+        {"rx": sql_rx},
+    ).fetchall()
+
+    cands = []
+    for sid, src, posted_at, head, body in rows:
+        head, body = head or "", body or ""
+        if tt.TIER_F_RE.search(head):
+            continue
+        matched = []
+        for b in EVENT_BADGES:
+            if BADGE_PATTERNS[b].search(head):
+                if b == "SUSPENSI/UMA" and not suspensi_ctx.search(head + " " + body[:600]):
+                    continue
+                matched.append(b)
+        if len(matched) != 1:
+            continue
+        head_codes = {t for t in tt.CODE_RE.findall(head) if t in universe.valid_tickers}
+        head_aliases = tt.find_aliases(head, universe)
+        head_short = arms.find_short_aliases(head, short_map, short_re)
+        lead_text = tt.lead_text(body)
+        ctx = bool(tt.CTX_RE.search(head)) or bool(tt.CTX_RE.search(body))
+        lead_anchors = tt.find_anchors(lead_text, universe, ctx)
+        lead_aliases = tt.find_aliases(lead_text, universe)
+        ticker_cands = sorted(head_codes | head_aliases | head_short | lead_anchors | lead_aliases)
+        clear_t = [
+            t
+            for t in ticker_cands
+            if arms.arm_b_route(head, body, t, universe, short_map, short_re, b_prime=True) == "clear_A"
+        ]
+        if len(clear_t) != 1:
+            continue
+        t = clear_t[0]
+        p = int(posted_at or 0)
+        date_str = f"{p // 10000:04d}-{(p // 100) % 100:02d}-{p % 100:02d}" if p else "unknown"
+        lead = " ".join(body.split())[:TICKER_LEAD_CHARS]
+        cands.append(
+            BadgeCandidate(
+                sitemap_id=int(sid),
+                date=date_str,
+                source=src or "",
+                ticker=t,
+                company=universe.company_names.get(t, t),
+                headline=head,
+                lead=lead,
+                matched_badges=(matched[0],),
+            )
+        )
+
+    items, anchors = {}, []
+    for c in construct_badge_anchors(cands, seed, n_each=25):
+        items[c.anchor.item_id] = c.item
+        anchors.append(c.anchor)
+    print(
+        "constructed badge anchors: "
+        + ", ".join(f"{r} {sum(a.rule == r for a in anchors)}" for r in ("true_positive", "swapped_badge"))
+    )
+    return items, anchors
+
+
 def batch_merges(session, batch_id: str):
     """{`survivor_id<-merged_id`: (merge_id, item)} for every open merge of the batch."""
     from sqlalchemy import text
@@ -364,11 +461,11 @@ def main() -> int:
     parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     parser.add_argument("--constructed", action="store_true",
-                        help="--task merge|ticker --calibrate: add constructed anchors (OPS-58 / SYS-277)")
+                        help="--task merge|ticker|badge --calibrate: add constructed anchors (OPS-58 / SYS-277 / SYS-278)")
     parser.add_argument("--seed", type=int, default=20261124, help="--constructed / --task moment: the draw's seed")
     args = parser.parse_args()
-    if args.constructed and (args.task not in ("merge", "ticker") or not args.calibrate):
-        parser.error("--constructed needs --task merge|ticker --calibrate")
+    if args.constructed and (args.task not in ("merge", "ticker", "badge") or not args.calibrate):
+        parser.error("--constructed needs --task merge|ticker|badge --calibrate")
     if args.prune and (args.task != "merge" or not args.batch):
         parser.error("--prune needs --task merge and --batch")
     if args.dry_run and not args.prune:
@@ -394,14 +491,14 @@ def main() -> int:
         with open(cache_path, encoding="utf-8") as f:
             for line in f:
                 row = json.loads(line)
-                if task is jp.TICKER and row.get("guide_sha256") != guide_sha256:
+                if task in (jp.TICKER, jp.BADGE) and row.get("guide_sha256") != guide_sha256:
                     continue
                 cache[(row["judge"], row["key"])] = row["reply"]
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
         rec = {"judge": judge, "key": key, "reply": reply}
-        if task is jp.TICKER:
+        if task in (jp.TICKER, jp.BADGE):
             rec["guide_sha256"] = guide_sha256
         with open(cache_path, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -427,6 +524,11 @@ def main() -> int:
             raise SystemExit("--task ticker --calibrate needs --constructed")
         with client.get_session() as session:
             items, anchors = ticker_anchors(session, args.seed)
+    elif task is jp.BADGE:
+        if not args.constructed:
+            raise SystemExit("--task badge --calibrate needs --constructed")
+        with client.get_session() as session:
+            items, anchors = badge_anchors(session, args.seed)
     elif task.name in ANCHORS:
         items, anchors = rail_anchors(ANCHORS[task.name])
     else:

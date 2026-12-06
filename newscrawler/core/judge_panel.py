@@ -167,6 +167,28 @@ def _ticker_prompt(guide: str, item: dict) -> str:
             'acronym/word) or "unsure", "why": "<= 15 words"}')
 
 
+BADGE_DEFINITIONS: Dict[str, str] = {
+    "DIVIDEN": "Announcement, RUPS/board approval, schedule, or payment of interim/final cash or share dividends by the listed company.",
+    "LABA/LK": "Financial results or financial statements (laporan/kinerja keuangan) reporting profit (laba), net loss (rugi bersih), or revenue (pendapatan).",
+    "RIGHTS ISSUE/PP": "Equity capital raising via rights issue / HMETD (PMHMETD) or private placement / PMTHMETD (penambahan modal).",
+    "SUSPENSI/UMA": "IDX trading-status change on the stock: trading suspension (suspensi/digembok), lifting of suspension (cabut/buka suspensi), or Unusual Market Activity (UMA) notice.",
+    "M&A": "Corporate merger, acquisition (akuisisi/caplok), or takeover/change of control (ambil alih/pengambilalihan) involving the listed company.",
+}
+
+
+def _badge_prompt(guide: str, item: dict) -> str:
+    badge = item["badge"]
+    defn = item.get("badge_definition") or BADGE_DEFINITIONS.get(badge, "")
+    return (f"{guide}\n\n## Judge this event badge assignment\n"
+            f"Badge: {badge}\n"
+            f"Badge definition: {defn}\n"
+            f"Ticker: {item['ticker']} ({item['company']})\n"
+            f"Article: {_article(item)}\n\n"
+            'Answer JSON only: {"label": "correct" (the article genuinely reports an event matching this badge '
+            'for the named company), "wrong" (it does not match this badge definition, is a different event, or is '
+            'non-material/off-topic) or "unsure", "why": "<= 15 words"}')
+
+
 RAIL = Task("rail", ("ok", "noise"), "noise", "data/rail_eval/labelling_guide.md", _rail_prompt)
 # SYS-225 AC4: a merge of batch 1 is judged by its two names and the headlines each brought
 MERGE = Task("merge", ("correct", "wrong"), "wrong", "data/merge_eval/judging_guide.md", _merge_prompt)
@@ -185,7 +207,10 @@ MENTION_PAIR = Task("mention_pair", ("same", "different"), "undecided", "data/ti
 # SYS-277: ticker-news E1 aboutness task; strict combination falls back to `not_about`
 TICKER = Task("ticker", ("about", "not_about"), "not_about", "data/ticker_eval/ticker_guide.md",
               _ticker_prompt, min_each=20)
-TASKS = {t.name: t for t in (RAIL, MERGE, EVENT_PAIR, MOMENT, MOMENT_LABEL, MENTION, MENTION_PAIR, TICKER)}
+# SYS-278: ticker-news E1b per-badge precision task; strict combination falls back to `wrong`
+BADGE = Task("badge", ("correct", "wrong"), "wrong", "data/ticker_eval/badge_guide.md",
+             _badge_prompt, min_each=20)
+TASKS = {t.name: t for t in (RAIL, MERGE, EVENT_PAIR, MOMENT, MOMENT_LABEL, MENTION, MENTION_PAIR, TICKER, BADGE)}
 
 
 def parse_answer(task: Task, text: Optional[str]) -> Optional[str]:

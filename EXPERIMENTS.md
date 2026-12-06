@@ -213,6 +213,30 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-06 — SYS-278 (#586): E1b per-badge precision under frozen Arm B' — KEEP `['SUSPENSI/UMA']`, DROP `['DIVIDEN', 'LABA/LK', 'RIGHTS ISSUE/PP', 'M&A']`
+- **Question / hypothesis:** Which of the five candidate ADR-037 event badges (`DIVIDEN`, `LABA/LK`, `RIGHTS ISSUE/PP`, `SUSPENSI/UMA`, `M&A`) hold one-sided 95% Wilson LB $\ge 0.95$ on `min(150, supply)` Tier-A positives (frozen Arm B': `qwen3.8-flash` verifier + list-headline demotion) across all history and all sources under the strict-AND two-family `badge` panel? (Per ADR-037 Pasal 93 guard V5, any failing badge is dropped rather than loosened; `INSIDER` was already dropped prior to E1b.)
+- **Method:**
+  - `venv\Scripts\python.exe scripts/judge_panel.py --task badge --calibrate --constructed --seed 20261204` (`data/ticker_eval/badge_guide.md` sha256 `1673913dea45c648184303e767ed722a3ac20d53d80e570d60370a8d021c39ab`; 25 single-badge Tier-A positives + 25 same-headline swapped-badge negatives built by `newscrawler/core/badge_anchors.py`).
+  - `venv\Scripts\python.exe scripts/experiments/ticker_badges_e1b.py --count` (all history, all sources, read-only corpus query; ambiguous Arm B' pairs verified via `qwen3.8-flash`, logged as `eval:qwen3.8-flash`).
+  - `venv\Scripts\python.exe scripts/experiments/ticker_badges_e1b.py --judge --seed 20261204` (`150` sampled Tier-A positives per badge; strict-AND `deepseek-v4-flash` + `glm-5.3-flash`, `wilson_lb = 1 - wilson_upper(k_fail, n, z=1.96)`).
+- **Result:**
+  - **AC3 calibration:** `agreement 0.960` on `50/50` constructed rows, Cohen's `kappa 0.920`, `wrong` found `25/25` (`recall 1.000`, `constructed swapped_badge` `25/25`) -> **`calibrated`**; spend **`$0.0095`** (`eval:<model>`).
+  - **AC2 supply (all history, all sources under Arm B') & AC4 per-badge panel verdicts (`seed=20261204`):**
+
+    | Badge | Supply (`clear_A` + `verified_amb`) | Judged `n` | Strict-AND failures | Wilson LB | Verdict |
+    |---|---:|---:|---:|---:|---|
+    | `SUSPENSI/UMA` | `189` (`30` + `159`) | `150` | `2` | **`0.9527`** | **`KEEP`** |
+    | `RIGHTS ISSUE/PP` | `293` (`176` + `117`) | `150` | `10` | `0.8816` | **`DROP`** |
+    | `LABA/LK` | `1,474` (`621` + `853`) | `150` | `20` | `0.8030` | **`DROP`** |
+    | `DIVIDEN` | `664` (`358` + `306`) | `150` | `25` | `0.7655` | **`DROP`** |
+    | `M&A` | `560` (`225` + `335`) | `150` | `46` | `0.6155` | **`DROP`** |
+
+  - **Kept set:** `['SUSPENSI/UMA']` (plus deterministic `[Paywall]` URL tag). **Dropped set:** `['DIVIDEN', 'LABA/LK', 'RIGHTS ISSUE/PP', 'M&A']` (plus `INSIDER` previously dropped).
+  - **Observed failure modes on dropped headline-keyword badges:** (1) speculation/rumors/denials (`M&A`: repeated "Haji Isam Mau Caplok/Bantah Akuisisi BCA", "Rumor Akuisisi", "Buka Opsi Merger"); (2) analyst/potency previews & commentary (`DIVIDEN`: "Menakar Potensi Dividen", "Peluang Bagi Dividen", "Kisi Kisi Dividen"; `LABA/LK`: "Laba Diproyeksi Tumbuh", "Bidik Pendapatan", or fund names like "Reksa Dana Pendapatan Tetap"); (3) dividend receipt from subsidiary rather than distribution (`DIVIDEN`: "Terima Dividen dari Anak Usaha"); (4) non-corporate-action senses (`LABA/LK`: gold price "Laba 12,55% Sebulan"; `M&A`: "Pengambilalihan Akun" cyber fraud, "Akuisisi Merchant QRIS"); (5) multi-company headline attributing the badge keyword to another company in the headline (`RIGHTS ISSUE/PP`: "KRAS Raup Rp250 Miliar..., NTBK Siapkan Rights Issue" assigned to `KRAS`; `DIVIDEN`: "SINI Rights Issue..., NCKL Tebar Dividen" assigned to `SINI`); (6) post-event hindsight ("Usai Rights Issue PEGE, Investor Ini Divestasi...").
+  - **Spend (`eval:` usage only):** `$0.0095` (calibration) + `$0.1494` (`--count` Arm B' `qwen3.8-flash` verifier) + `$0.1450` (`--judge` panel) = **`$0.2944`** in `e1b_spend.jsonl` (**`$0.3039`** total incl. calibration), well within the `<= $1.50` cap; cached `--count` rerun `$0.0000`.
+- **Conclusion / do not repeat:** Only **`[SUSPENSI/UMA]`** (alongside deterministic `[Paywall]`) clears the E1b `LB >= 0.95` Pasal 93 bar under regex headline matching (`148/150`, `LB=0.9527`). Bare keyword regexes for `DIVIDEN`, `LABA/LK`, `RIGHTS ISSUE/PP`, and `M&A` trigger on rumors, denials, analyst projections, cross-company headlines, and secondary clauses (`10`–`46` failures per `150`), so all four are **dropped from v1** per ADR-037 rather than loosened.
+- **Links:** SYS-278 (#586), ADR-037 (E1b row), `scripts/experiments/ticker_badges_e1b.py`, `scripts/judge_panel.py`, `newscrawler/core/badge_anchors.py`, `data/ticker_eval/badge_guide.md`, `reports/ticker_eval/e1b_results.json`.
+
 ### 2026-12-03 — SYS-261 (#551): AC2 moment label faithfulness bar on SYS-260 dev B (200 sampled, seed 20261202) — PASS (owner-amended: r11=pure 158/161 LB 0.9543 >= 0.95, all-200 194/200 LB 0.9430 >= 0.93)
 - **Question / hypothesis:** Do production labels (`newscrawler/core/moment_label.py`: `glm-5.3-flash`, `reasoning_effort="low"`, `story_words` + by-value `source_check` pre-check, medoid headline fallback) pass the frozen `moment_label` panel bar (`one-sided Wilson 95% LB >= 0.95`, i.e., `>= 196/200`, and `date_sanity 100%`) on the 200 sampled SYS-260 dev B moments (`seed=20261202`) within `$0.50` (`eval:` only)?
 - **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r12_label_bar.py` reads the 200 moments from `reports/timeline_eval/r11_ship_bar_dev_b.json` (`161` `r11=pure`, `39` `r11=mixed`), orders each moment with `event_card.medoid` first, generates labels with production `moment_label.MomentLabeller`, checks `moment_label.check_date_sanity`, and grades every moment (all members shown, `te.panel_article` with `event_card.LEAD_CHARS=300`) with frozen `jp.MOMENT_LABEL` (`data/timeline_eval/moment_label_guide.md`, strict AND of `deepseek-v4-flash` and `glm-5.3-flash`). Local caches `r12_label_bar_cache.jsonl`, `r12_label_panel_cache.jsonl`, `r12_label_bar_spend.jsonl`; `eval:`-only usage logging.
