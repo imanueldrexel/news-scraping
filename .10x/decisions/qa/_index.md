@@ -54,3 +54,4 @@
 - [held-tickets-2026-11-23](held-tickets-2026-11-23.md) - after ADR-035: SYS-226 and SRC-47 PASS/closed; SYS-225 AC4 -> judge all + per-merge undo; SYS-135 AC4 + name check; SYS-227/228 wait for runs 2-3. Lesson: check a rewritten AC's pass probability and whether it can fail.
 - [scraper-scope](scraper-scope.md) -- 2026-12-02: SRC-34 #124 closed as superseded; SRC-77 #575 filed for the LIPUTAN6 gap
 - 2026-12-03: entity-timeline: SYS-266/270/272 closed not planned, SYS-271 closed on owner instruction; #577 blocks SYS-259 (entity-timeline.md).
+- [rag-vector-store](rag-vector-store.md) - ADR-040 Phase 0: SYS-285 PASS, SYS-284 HELD (AC5), OPS-65 HELD; OPS-65 AC3 health line is not persisted (stdout/Telegram only), AC4 needs a pre-07:00 web restart (2026-12-06)
