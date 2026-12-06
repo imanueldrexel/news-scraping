@@ -1,0 +1,312 @@
+{
+ "label": "after",
+ "queries": "C:\\Users\\bdrex\\Documents\\Personal\\news-scraping 2\\reports\\rag_latency\\queries_v1.json",
+ "rounds": 3,
+ "today": "2026-12-06",
+ "p95_ms": 473.46100000000035,
+ "median_ms": 112.64135000000053,
+ "per_question_ms": {
+  "Kenapa rupiah melemah pekan ini?": [
+   115.14070000000132,
+   115.68610000000135,
+   120.60029999999955
+  ],
+  "Bagaimana kinerja IHSG pekan ini?": [
+   106.67270000000073,
+   108.6279999999995,
+   114.84099999999842
+  ],
+  "Apa kata OJK soal kredit perbankan?": [
+   230.71850000000006,
+   232.5267999999987,
+   234.22589999999843
+  ],
+  "Apa isi RUU Ketenagakerjaan yang baru disahkan?": [
+   200.28330000000062,
+   211.31520000000137,
+   210.33740000000023
+  ],
+  "Bagaimana harga minyak dunia terbaru?": [
+   172.4066999999998,
+   172.7501999999994,
+   174.9124000000002
+  ],
+  "Apa perkembangan kasus korupsi yang ditangani KPK minggu ini?": [
+   260.878700000001,
+   267.3626999999996,
+   265.8327000000007
+  ],
+  "Di mana terjadi banjir atau longsor dalam sepekan terakhir?": [
+   75.94669999999937,
+   76.16469999999964,
+   80.35890000000023
+  ],
+  "Apa keputusan Bank Indonesia soal suku bunga terbaru?": [
+   470.34589999999986,
+   454.71389999999803,
+   473.46100000000035
+  ],
+  "Bagaimana perkembangan konflik Iran terbaru?": [
+   469.66130000000027,
+   464.2394000000003,
+   487.9530999999986
+  ],
+  "Apa keputusan Bank Indonesia soal BI-Rate?": [
+   153.41700000000102,
+   155.87520000000055,
+   163.06430000000205
+  ],
+  "Apa itu Danantara?": [
+   73.66880000000009,
+   78.33730000000116,
+   75.22600000000068
+  ],
+  "Berapa harga emas Antam hari ini?": [
+   106.68770000000016,
+   111.12310000000036,
+   105.69309999999987
+  ],
+  "Siapa Menteri Keuangan sekarang?": [
+   666.8965999999994,
+   651.0417000000004,
+   696.4514999999984
+  ],
+  "Apa yang dilakukan BI?": [
+   83.65150000000021,
+   85.56479999999667,
+   84.6114
+  ],
+  "Siapa pemimpin Danantara?": [
+   94.82689999999927,
+   88.15270000000197,
+   85.27849999999759
+  ],
+  "Apa keputusan BI terbaru soal suku bunga?": [
+   264.59649999999965,
+   258.4984000000006,
+   259.35380000000305
+  ],
+  "Apa itu Danantara dan siapa pemimpinnya?": [
+   84.43049999999985,
+   86.5600999999998,
+   84.68939999999847
+  ],
+  "Siapa yang dipanggil KPK pekan ini dan kasusnya tentang apa?": [
+   60.897000000000645,
+   60.627499999998946,
+   62.127000000000265
+  ],
+  "Siapa itu Houthi?": [
+   49.17900000000053,
+   49.842600000001624,
+   51.906100000000066
+  ],
+  "Berapa kerugian negara dalam kasus korupsi tol MBZ?": [
+   122.5353000000009,
+   121.67520000000209,
+   118.77649999999917
+  ],
+  "Berapa harga buyback emas Antam hari ini?": [
+   435.78349999999944,
+   435.4365999999992,
+   437.2010999999993
+  ],
+  "Bagaimana nantinya nasib karyawan Sritex?": [
+   47.27540000000019,
+   46.52689999999993,
+   46.211300000003064
+  ],
+  "Bagaimana kasus korupsi Pertamina?": [
+   105.09570000000146,
+   105.19560000000183,
+   104.76159999999979
+  ],
+  "Apa yang sebenarnya terjadi pada Garuda Indonesia?": [
+   47.787399999998925,
+   44.687599999999605,
+   44.77410000000148
+  ],
+  "Apa target pertumbuhan kredit perbankan tahun depan menurut OJK?": [
+   391.33740000000114,
+   386.87789999999825,
+   411.30999999999676
+  ],
+  "Apa sebetulnya masalah utang Waskita Karya?": [
+   156.74740000000043,
+   155.63539999999776,
+   155.36490000000214
+  ],
+  "Apa kabar Sritex?": [
+   54.052099999999825,
+   52.24809999999991,
+   50.88110000000157
+  ],
+  "Apa itu Ombudsman?": [
+   41.96379999999955,
+   42.8100000000029,
+   40.658100000001696
+  ],
+  "Apa itu Garuda Indonesia dan siapa direkturnya?": [
+   44.145200000000884,
+   46.1053999999983,
+   43.19019999999796
+  ],
+  "Kenapa Garuda merugi?": [
+   31.63550000000015,
+   33.49439999999859,
+   30.57929999999942
+  ],
+  "Sritex ujung-ujungnya bangkrut?": [
+   31.89069999999994,
+   34.17669999999973,
+   32.38010000000102
+  ],
+  "Berapa dividen yang dibagikan emiten perbankan tahun ini?": [
+   164.16060000000067,
+   161.93589999999958,
+   158.5466000000011
+  ],
+  "Bagaimana perkembangan hilirisasi nikel dan smelter?": [
+   263.83290000000056,
+   265.5984000000018,
+   266.25459999999987
+  ],
+  "Berapa produksi batubara nasional tahun ini?": [
+   122.57240000000102,
+   111.05859999999979,
+   114.1596000000007
+  ],
+  "Apa kebijakan tarif impor terbaru pemerintah?": [
+   96.56109999999885,
+   97.80939999999916,
+   98.17950000000053
+  ],
+  "Bagaimana kondisi defisit APBN?": [
+   72.99740000000021,
+   76.45240000000086,
+   73.82950000000221
+  ],
+  "Berapa subsidi listrik PLN tahun depan?": [
+   305.5251999999999,
+   309.2198999999987,
+   309.57939999999695
+  ],
+  "Apa rencana akuisisi dan merger perbankan?": [
+   227.25570000000062,
+   226.29230000000078,
+   232.8447999999952
+  ],
+  "Bagaimana restrukturisasi utang BUMN karya?": [
+   156.15930000000233,
+   177.1478000000002,
+   161.98729999999983
+  ],
+  "Berapa cadangan devisa Indonesia bulan lalu?": [
+   77.62160000000051,
+   95.6255999999982,
+   77.77469999999909
+  ],
+  "Apakah Indonesia terancam resesi?": [
+   32.350199999999774,
+   39.24549999999982,
+   32.03479999999814
+  ],
+  "Bagaimana penerbitan sukuk dan obligasi pemerintah?": [
+   120.9440000000015,
+   127.94859999999986,
+   120.07779999999713
+  ],
+  "Bagaimana kebijakan moneter dan fiskal tahun depan?": [
+   74.39660000000003,
+   77.21590000000234,
+   86.26830000000041
+  ],
+  "Apa sanksi OJK untuk perusahaan fintech?": [
+   184.35320000000033,
+   186.10629999999873,
+   194.85480000000166
+  ],
+  "Bagaimana kinerja saham Telkom?": [
+   88.88059999999953,
+   94.73249999999922,
+   91.42920000000032
+  ],
+  "Berapa laba Bank Mandiri dan BRI?": [
+   638.9335000000003,
+   645.1831999999981,
+   635.8916000000008
+  ],
+  "Bagaimana proyek pelabuhan dan bandara baru?": [
+   185.9175999999998,
+   180.99889999999874,
+   175.65520000000134
+  ],
+  "Bagaimana penjualan properti dan otomotif?": [
+   144.56829999999954,
+   146.6536999999981,
+   150.29400000000237
+  ],
+  "Apa kabar industri asuransi?": [
+   67.06709999999916,
+   68.83880000000175,
+   68.43849999999918
+  ],
+  "Bagaimana kinerja Antam dan Indofood?": [
+   102.04600000000141,
+   103.33579999999998,
+   103.17270000000178
+  ]
+ },
+ "hits": {
+  "Kenapa rupiah melemah pekan ini?": 20,
+  "Bagaimana kinerja IHSG pekan ini?": 20,
+  "Apa kata OJK soal kredit perbankan?": 20,
+  "Apa isi RUU Ketenagakerjaan yang baru disahkan?": 20,
+  "Bagaimana harga minyak dunia terbaru?": 20,
+  "Apa perkembangan kasus korupsi yang ditangani KPK minggu ini?": 20,
+  "Di mana terjadi banjir atau longsor dalam sepekan terakhir?": 20,
+  "Apa keputusan Bank Indonesia soal suku bunga terbaru?": 20,
+  "Bagaimana perkembangan konflik Iran terbaru?": 20,
+  "Apa keputusan Bank Indonesia soal BI-Rate?": 20,
+  "Apa itu Danantara?": 20,
+  "Berapa harga emas Antam hari ini?": 20,
+  "Siapa Menteri Keuangan sekarang?": 20,
+  "Apa yang dilakukan BI?": 20,
+  "Siapa pemimpin Danantara?": 20,
+  "Apa keputusan BI terbaru soal suku bunga?": 20,
+  "Apa itu Danantara dan siapa pemimpinnya?": 20,
+  "Siapa yang dipanggil KPK pekan ini dan kasusnya tentang apa?": 20,
+  "Siapa itu Houthi?": 20,
+  "Berapa kerugian negara dalam kasus korupsi tol MBZ?": 20,
+  "Berapa harga buyback emas Antam hari ini?": 20,
+  "Bagaimana nantinya nasib karyawan Sritex?": 20,
+  "Bagaimana kasus korupsi Pertamina?": 20,
+  "Apa yang sebenarnya terjadi pada Garuda Indonesia?": 20,
+  "Apa target pertumbuhan kredit perbankan tahun depan menurut OJK?": 20,
+  "Apa sebetulnya masalah utang Waskita Karya?": 20,
+  "Apa kabar Sritex?": 1,
+  "Apa itu Ombudsman?": 20,
+  "Apa itu Garuda Indonesia dan siapa direkturnya?": 20,
+  "Kenapa Garuda merugi?": 6,
+  "Sritex ujung-ujungnya bangkrut?": 3,
+  "Berapa dividen yang dibagikan emiten perbankan tahun ini?": 20,
+  "Bagaimana perkembangan hilirisasi nikel dan smelter?": 20,
+  "Berapa produksi batubara nasional tahun ini?": 20,
+  "Apa kebijakan tarif impor terbaru pemerintah?": 20,
+  "Bagaimana kondisi defisit APBN?": 20,
+  "Berapa subsidi listrik PLN tahun depan?": 20,
+  "Apa rencana akuisisi dan merger perbankan?": 20,
+  "Bagaimana restrukturisasi utang BUMN karya?": 20,
+  "Berapa cadangan devisa Indonesia bulan lalu?": 20,
+  "Apakah Indonesia terancam resesi?": 9,
+  "Bagaimana penerbitan sukuk dan obligasi pemerintah?": 20,
+  "Bagaimana kebijakan moneter dan fiskal tahun depan?": 20,
+  "Apa sanksi OJK untuk perusahaan fintech?": 20,
+  "Bagaimana kinerja saham Telkom?": 20,
+  "Berapa laba Bank Mandiri dan BRI?": 20,
+  "Bagaimana proyek pelabuhan dan bandara baru?": 20,
+  "Bagaimana penjualan properti dan otomotif?": 20,
+  "Apa kabar industri asuransi?": 7,
+  "Bagaimana kinerja Antam dan Indofood?": 20
+ }
+}

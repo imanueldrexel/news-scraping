@@ -5380,3 +5380,43 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - AC3's test got a module fixture (added after the red commit; the red function is unchanged) that seeds committed rows and runs `VACUUM ANALYZE`, as in (c).
   - Prod's own plan is checked after the migration, with AC4's timing.
 - **Links:** SYS-285 #594; ADR-040 Decision 6; `tests/integration/test_sys285_acceptance.py`; `scripts/migrate_chunks_fts_l2_index.sql`.
+
+### 2026-12-06 — SYS-285 (#594) AC4/AC5 on prod: warm FTS p95 lands at 430–509 ms against a 450 ms gate; per-statement `work_mem` 64 MB gives 398 ms
+- **Question / hypothesis:** with JIT off, the L2 partial GIN index and parallel retrievers, is warm FTS p95 below 450 ms (AC4)? Are the top-5 cards unchanged (AC5)? If AC4 misses, where does the time go?
+- **Method:**
+  - All runs on prod 08:30–08:50 WIB, after the 07:00 crawl finished (08:19), with no crawl between before and after.
+  - "Before" ran on a scratch `git archive` of the red commit `06f199f`, with the new scripts copied in and `VECTOR_DB_NAME_L1/L2` pointed at the repo's indexes: `time_rag_fts.py --warm --label before` and `replay_rag_answers.py --cards-only --label before`.
+  - Then a backup and `scripts/migrate.py`: `idx_chunks_fts_l2` built in 71 s over 2.3M L2 rows.
+  - "After" ran on HEAD `e3feb26` with the same two scripts.
+  - The diagnosis used `EXPLAIN (ANALYZE, BUFFERS)` and a `work_mem` sweep: the 50 frozen statements, 1 warm-up and 3 timed rounds each, `SET LOCAL work_mem` per statement.
+- **Result:**
+  - **Plan:** prod uses `Bitmap Index Scan on idx_chunks_fts_l2` for every question checked.
+  - **AC5:** the top-5 cards are identical on 16/16 turns, exit 0.
+  - **AC4:**
+    - before: p95 531.3 ms, median 159.9 ms, max 1444.5 ms;
+    - after, run 1: p95 **509.2 ms** (FAIL), median 123.2 ms, max 803.2 ms;
+    - after, run 2: p95 **473.5 ms** (FAIL), median 112.6 ms;
+    - hit counts equal to before on 50/50 questions.
+    - Slowest question, "Siapa Menteri Keuangan sekarang?": 1,325 ms → 667 ms.
+  - **Where the time goes** (`Siapa Menteri Keuangan sekarang?`, 960 ms):
+    - the index scan takes 72 ms for 191,574 rows;
+    - the bitmap heap scan takes 618 ms, with `Heap Blocks: exact=21384 lossy=23920` and `Rows Removed by Index Recheck: 91237`;
+    - a parallel hash join to `sitemaps` (seq scan, 184k rows × 3 workers) takes 133 ms.
+    - `Berapa laba Bank Mandiri dan BRI?` (764 ms): a 300 ms heap scan (lossy 12,119), plus a nested loop doing 10,173 `sitemap_pk` lookups, about 435 ms.
+  - **Server settings:** `work_mem` 4MB (the default), `shared_buffers` 128MB (the default).
+  - **work_mem sweep:**
+
+    | work_mem | median | p95 | max |
+    |---|---|---|---|
+    | 4MB, run A | 121.3 ms | 478.1 ms | 742.3 ms |
+    | 16MB | 115.9 ms | 421.8 ms | 641.6 ms |
+    | 64MB | 112.6 ms | **398.1 ms** | 605.6 ms |
+    | 4MB, run B | 115.4 ms | 430.4 ms | 702.5 ms |
+
+- **Conclusion / do not repeat:**
+  - Phase 0's three changes cut the median by about 25% and the worst question by about half. Warm p95 sits on the 450 ms gate (430–509 ms over 4 runs), so one run passes or fails it by chance.
+  - The remaining cost is lossy bitmap rechecks for common-word questions (4 MB `work_mem`) and the per-hit `sitemaps` join (out of scope in SYS-285).
+  - `SET LOCAL work_mem = '64MB'` on the FTS statement alone gives p95 398 ms. It is statement-local, the same pattern as `jit = off`. The cost is up to 64 MB per bitmap per worker, only while the statement runs.
+  - `shared_buffers` is still the 128 MB default. That is a server-wide change (restart, memory budget) and not tested here.
+  - Owner decision on SYS-285: add the per-statement `work_mem`, or accept and amend AC4, or file the `sitemaps` join.
+- **Links:** SYS-285 #594; ADR-040 Decision 6; `reports/rag_latency/{fts,cards}_{before,after}.json`; `scripts/experiments/time_rag_fts.py`; commit `e3feb26`.

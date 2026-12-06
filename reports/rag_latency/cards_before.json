@@ -1,0 +1,186 @@
+{
+ "label": "before",
+ "today": "2026-12-06",
+ "turns": [
+  {
+   "query": "Kenapa rupiah melemah pekan ini?",
+   "history": [],
+   "cards": [
+    551453,
+    546412,
+    551466,
+    530558,
+    531531
+   ]
+  },
+  {
+   "query": "Bagaimana kinerja IHSG pekan ini?",
+   "history": [],
+   "cards": [
+    551460,
+    537282,
+    521442,
+    533591,
+    522778
+   ]
+  },
+  {
+   "query": "Apa kata OJK soal kredit perbankan?",
+   "history": [],
+   "cards": [
+    548606,
+    508146,
+    538437,
+    510740,
+    533435
+   ]
+  },
+  {
+   "query": "Berapa target pertumbuhannya tahun depan?",
+   "history": [
+    "Apa kata OJK soal kredit perbankan?"
+   ],
+   "cards": [
+    453749,
+    451376,
+    453439,
+    512037,
+    546371
+   ]
+  },
+  {
+   "query": "Apa isi RUU Ketenagakerjaan yang baru disahkan?",
+   "history": [],
+   "cards": [
+    240376,
+    236350,
+    238042,
+    231190,
+    467380
+   ]
+  },
+  {
+   "query": "Bagaimana harga minyak dunia terbaru?",
+   "history": [],
+   "cards": [
+    533446,
+    537242,
+    526518,
+    550370,
+    524746
+   ]
+  },
+  {
+   "query": "Apa perkembangan kasus korupsi yang ditangani KPK minggu ini?",
+   "history": [],
+   "cards": [
+    552142,
+    553640,
+    538665,
+    539736,
+    534092
+   ]
+  },
+  {
+   "query": "Di mana terjadi banjir atau longsor dalam sepekan terakhir?",
+   "history": [],
+   "cards": [
+    515893,
+    531212,
+    546165,
+    548386,
+    538210
+   ]
+  },
+  {
+   "query": "Apa keputusan Bank Indonesia soal suku bunga terbaru?",
+   "history": [],
+   "cards": [
+    464591,
+    305838,
+    462706,
+    304699,
+    10052
+   ]
+  },
+  {
+   "query": "Apa dampaknya ke kredit perbankan?",
+   "history": [
+    "Apa keputusan Bank Indonesia soal suku bunga terbaru?"
+   ],
+   "cards": [
+    514312,
+    512037,
+    505272,
+    533271,
+    510740
+   ]
+  },
+  {
+   "query": "Bagaimana perkembangan konflik Iran terbaru?",
+   "history": [],
+   "cards": [
+    513698,
+    220849,
+    457111,
+    245895,
+    491667
+   ]
+  },
+  {
+   "query": "Apa keputusan Bank Indonesia soal BI-Rate?",
+   "history": [],
+   "cards": [
+    464377,
+    461922,
+    459763,
+    322892,
+    311976
+   ]
+  },
+  {
+   "query": "Apa itu Danantara?",
+   "history": [],
+   "cards": [
+    244212,
+    518680,
+    551821,
+    494622,
+    242113
+   ]
+  },
+  {
+   "query": "qwerty asdf zxcv",
+   "history": [],
+   "cards": [
+    451371,
+    529127,
+    472033,
+    533428,
+    285053
+   ]
+  },
+  {
+   "query": "Berapa harga emas Antam hari ini?",
+   "history": [],
+   "cards": [
+    553129,
+    551470,
+    552347,
+    551500,
+    553130
+   ]
+  },
+  {
+   "query": "Siapa Menteri Keuangan sekarang?",
+   "history": [],
+   "cards": [
+    102704,
+    155494,
+    213499,
+    314625,
+    314344
+   ]
+  }
+ ]
+}
