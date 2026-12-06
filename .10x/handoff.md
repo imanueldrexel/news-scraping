@@ -1,6 +1,14 @@
 # Handoff
 
-## From: PM (2026-12-06, OPS-66 filed; SYS-278 released) -> To: owner, Dev, QA
+## From: SDE (2026-12-06, SYS-285 ready-for-qa) -> To: QA, owner
+**Read first:** SYS-285 #594 (last comment), `tickets/SYS-285.md`, `.10x/decisions/sde/rag-vector-store.md` (2026-12-06).
+- **QA:** `/qa-issue SYS-285` in a fresh session. All 5 ACs carry evidence.
+  - AC3's seed fixture was added after red; the red function is unchanged (rule 10 note in the Dev log).
+  - `test_ac4_support_...` is an added test.
+- **Owner:** restart the web server to serve SYS-284 + SYS-285. The table and index now exist on prod, so the restart is safe.
+- **Queue:** 6 (5 held + SYS-285). Dev waits for OPS-66 #601 or a held ticket to clear.
+
+## (History) From: PM (2026-12-06, OPS-66 filed; SYS-278 released) -> To: owner, Dev, QA
 **Read first:** OPS-66 #601, `.10x/decisions/product-manager/qa-queue-flow.md`.
 - **Filed:** OPS-66 #601. A `status: qa-held` label next to `ready-for-qa` on a HELD verdict; the cap of 6 counts awaiting review only; the ledger gets a `Held until:` line; `ticket.py held` lists the due tickets; `--check` exits 0. The owner agreed the design (2026-12-06).
 - **Dev:** `/implement-issue OPS-66`. AC4 migrates the 5 tickets HELD today (SYS-263, OPS-65, SRC-79, SYS-284, SYS-135).
