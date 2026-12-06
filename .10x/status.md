@@ -3,6 +3,8 @@
 - [x] Dev: SYS-285 #594 built (`e3feb26`), ready-for-qa.
 - [ ] Dev: SYS-285 prod migration + AC4/AC5 before/after runs after the 07:00 crawl (owner-approved).
 - [ ] Dev: `/implement-issue OPS-66`.
+- [x] Owner: released SYS-278 #586 (`status: ready-for-dev`, ledger `tickets/SYS-278.md`, using frozen Arm B' from SYS-287).
+- [ ] SDE: `/implement-issue SYS-278` (<= $1.50 `eval:`; check SumoPod balance; no panel run across 21:00 WIB).
 ## 2026-12-05: Architect, SYS-286 AC5 decided
 - [x] Architect: AC5 assessment. Arm B is 3/150, LB 0.951; T2 pass odds ~0.69 as-is against ~0.94 at 1/150 (`.10x/decisions/architect/ticker-news.md` amendment 2026-12-05 later).
 - [x] Owner: one bounded tightening round B' (list-headline demotion, verifier unchanged, fresh disjoint Nov draw), then the better of B/B' is frozen for T2, with no second round.

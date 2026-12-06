@@ -197,3 +197,7 @@ Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `.10x/decisions/architect/ticke
 - **Budget:** $0.24 spent + <= $0.25 (SYS-287) + $0.50 (T2) is within the owner's $3.
 - **Order:** SYS-287 -> T2 (filed after SYS-287 freezes an arm, carrying the held-out AC above) -> SYS-278 #586.
 - **Risk:** B' fitted to the failure class on the same month. The fresh disjoint draw limits that; T2's held-out window is the real test.
+
+## 2026-12-06 (owner): SYS-278 released
+- **Hold lifted:** SYS-287 #598 passed QA (`fc3c247`, `FROZEN FOR T2: B'` in `data/ticker_eval/e1_t2_frozen.json`, `qwen3.8-flash` verifier + list-headline demotion).
+- **Released (owner, 2026-12-06):** **SYS-278 #586** (`status: ready-for-dev`, ledger `tickets/SYS-278.md`). Tier-A positives for E1b must use the frozen Arm B' rules/tagger; spend <= $1.50 (`eval:` usage only); over-cap owner release while 5 of 6 QA tickets are HELD (`OPS-66` #601 moves HELD tickets off dev's cap once implemented).

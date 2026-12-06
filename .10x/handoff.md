@@ -1,9 +1,10 @@
 # Handoff
 
-## From: PM (2026-12-06, OPS-66 filed) -> To: owner, Dev, QA
+## From: PM (2026-12-06, OPS-66 filed; SYS-278 released) -> To: owner, Dev, QA
 **Read first:** OPS-66 #601, `.10x/decisions/product-manager/qa-queue-flow.md`.
 - **Filed:** OPS-66 #601. A `status: qa-held` label next to `ready-for-qa` on a HELD verdict; the cap of 6 counts awaiting review only; the ledger gets a `Held until:` line; `ticket.py held` lists the due tickets; `--check` exits 0. The owner agreed the design (2026-12-06).
 - **Dev:** `/implement-issue OPS-66`. AC4 migrates the 5 tickets HELD today (SYS-263, OPS-65, SRC-79, SYS-284, SYS-135).
+- **Released by the owner (2026-12-06):** `/implement-issue SYS-278` (ledger `tickets/SYS-278.md`). Hold lifted after SYS-287 #598 PASS (`FROZEN FOR T2: B'` in `data/ticker_eval/e1_t2_frozen.json`): E1b tier-A positives use frozen Arm B'. Spend <= $1.50 (`eval:`), check SumoPod balance first, no panel run across the 21:00 WIB nightly. Owner-approved release while the QA queue sits at 6 (5 HELD + SYS-285).
 - **SYS-285 #594:** the owner released it; it is built (`e3feb26`) and ready-for-qa. The prod migration and AC4/AC5 before/after runs are approved for after the 07:00 crawl. Queue: 6 (5 held + SYS-285).
 
 ## (History) From: PM (2026-12-05, SYS-287 filed) -> To: owner, Dev, QA
