@@ -5445,3 +5445,42 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - AC5: 16/16 identical.
 - **Conclusion / do not repeat:** Phase 0 FTS warm p95 is 531 → ~369 ms. A run-to-run spread of ±3 ms means the result is no longer coin-flipping on the gate. Next lever, only if prod p95 > 500 ms: the `sitemaps` join (ADR-040 D6).
 - **Links:** SYS-285 #594; ADR-040 D6 addendum; `.10x/decisions/architect/rag-vector-store.md` (amendment 2026-12-06).
+
+### 2026-12-07 — SYS-289 (#600): Entity timeline cross-entity attachment leaks & candidate gate evaluation
+- **Question / hypothesis:** How prevalent are cross-entity false attachments (e.g., roundup bridges like `PT Petrosea Tbk` `3965` on `event_id=11093` and peripheral lead/passing mentions) in production `entity_events` (`PERSON`/`ORGANIZATION`, `shown=True`), and which attachment gate (minimum `central_count`/share, entity-scoped outlet salience, roundup-bridge filtering, or a composite) achieves the best precision/recall trade-off?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/entity_attachment_eval.py --dev --seed 20261206` (read-only on corpus tables; usage logged as `eval:deepseek-v4-flash` and `eval:glm-5.3-flash`). Stratified draw of `n=300` shown PERSON/ORGANIZATION `(entity_id, event_id)` attachments across 5 strata (`singleton`: 40 / pop 16,651; `small_2_4`: 60 / pop 11,462; `multi_cc1`: 100 / pop 7,113; `multi_low_share` (`n>=5, cc>=2, share<0.25`): 60 / pop 2,820; `multi_high_share`: 40 / pop 3,300; total shown pop = `41,346`) frozen to `data/timeline_eval/sys289_dev_draw_20261206.json` (`max_event_id=27430`, sha256 `72135b4b...72fc8fc`), plus sentinel `(3965, 11093)`. Each item was judged by the frozen strict-AND two-family panel (`deepseek-v4-flash` + `glm-5.3-flash`) under `data/timeline_eval/entity_attachment_guide.md` (sha256 `4b31ab93...7ece298f`). Population-weighted false-attachment rates (FAR, with one-sided 95% Wilson UB using Kish `n_eff`) and valid-attachment recall (with two-sided 95% Wilson CI) were computed across 14 candidate arms.
+- **Result:**
+  - **Inter-judge agreement:** `258/300` (`0.860`), Cohen's `kappa=0.724` (`deepseek-v4-flash` valid `145/300`, `glm-5.3-flash` valid `178/300`, strict-AND valid `141/300`).
+  - **Baseline per-stratum false-attachment rate (FAR):**
+    - `singleton` (`n=1`, pop `16,651`): `16/40` false (`FAR=0.400`, 95% UB `0.530`)
+    - `small_2_4` (`n=2..4`, pop `11,462`): `26/60` false (`FAR=0.433`, 95% UB `0.539`)
+    - `multi_cc1` (`n>=5, cc=1`, pop `7,113`): `68/100` false (`FAR=0.680`, 95% UB `0.751`)
+    - `multi_low_share` (`n>=5, cc>=2, share<0.25`, pop `2,820`): `35/60` false (`FAR=0.583`, 95% UB `0.682`)
+    - `multi_high_share` (`n>=5, cc>=2, share>=0.25`, pop `3,300`): `14/40` false (`FAR=0.350`, 95% UB `0.480`)
+  - **Sentinel `PT Petrosea Tbk` (`3965`) / `event_id=11093`:** panel verdict `false_attachment`, `central_count=1/54` (`0.019`), `salience_baseline=3.3146` (`shown=True`), `salience_entity_scoped=0.3466` (`ratio=0.105`, `shown_scoped=True`).
+  - **Candidate arms trade-off (population-weighted, all-shown vs `n_articles >= 5`):**
+
+    | Arm | Draw Kept/Drop | All-Shown FAR (95% UB) | All-Shown Recall [95% CI] | `n>=5` FAR (95% UB) | `n>=5` Recall [95% CI] | PTRO/11093 |
+    |---|---|---|---|---|---|---|
+    | `baseline` | 300/0 | 0.466 (0.529) | 1.000 [0.956,1.000] | 0.577 (0.634) | 1.000 [0.954,1.000] | KEPT |
+    | `entity_salience_rescore` | 274/26 | 0.461 (0.526) | 0.963 [0.898,0.987] | 0.576 (0.637) | 0.888 [0.800,0.940] | KEPT (`sal=0.35`) |
+    | `min_share_10` | 194/106 | 0.412 (0.485) | 0.926 [0.850,0.965] | 0.404 (0.491) | 0.709 [0.601,0.797] | DROPPED |
+    | `roundup_bridge_filter` | 211/89 | 0.429 (0.501) | 0.916 [0.838,0.959] | 0.490 (0.569) | 0.670 [0.561,0.764] | DROPPED |
+    | `min_cc2_multi` | 200/100 | 0.421 (0.496) | 0.897 [0.814,0.945] | 0.458 (0.543) | 0.593 [0.483,0.695] | DROPPED |
+    | `min_share_15` | 174/126 | 0.412 (0.487) | 0.892 [0.808,0.942] | 0.401 (0.498) | 0.573 [0.464,0.676] | DROPPED |
+    | `min_cc2_and_outlets2_multi` | 193/107 | 0.423 (0.499) | 0.881 [0.795,0.934] | 0.473 (0.561) | 0.532 [0.424,0.638] | DROPPED |
+    | `min_cc2_and_share_10` | 160/140 | 0.405 (0.483) | 0.871 [0.783,0.927] | 0.350 (0.459) | 0.492 [0.385,0.600] | DROPPED |
+    | `min_cc2_and_share_20` | 147/153 | 0.406 (0.485) | 0.854 [0.764,0.914] | 0.344 (0.465) | 0.425 [0.323,0.535] | DROPPED |
+    | `combo_cc2_share10_roundup` | 145/155 | 0.403 (0.483) | 0.848 [0.756,0.909] | 0.312 (0.436) | 0.400 [0.299,0.510] | DROPPED |
+    | `combo_cc2_outlets2_roundup` | 155/145 | 0.411 (0.491) | 0.845 [0.753,0.907] | 0.391 (0.506) | 0.389 [0.290,0.499] | DROPPED |
+    | `entity_salience_ratio_35` | 141/159 | 0.383 (0.467) | 0.808 [0.711,0.878] | 0.382 (0.493) | 0.446 [0.342,0.555] | DROPPED |
+    | `combo_salience_ratio35_roundup` | 131/169 | 0.378 (0.464) | 0.796 [0.698,0.868] | 0.340 (0.462) | 0.400 [0.299,0.510] | DROPPED |
+    | `entity_salience_ratio_50` | 102/198 | 0.378 (0.473) | 0.691 [0.586,0.779] | 0.326 (0.467) | 0.326 [0.233,0.435] | DROPPED |
+
+  - **Spend:** `$0.0756` (`<= $2.00` cap); deterministic cache replay `$0.0000`, exit 0.
+- **Conclusion / do not repeat:**
+  - `entity_salience_rescore` alone does NOT fix sparse-entity roundup leaks: `PT Petrosea Tbk` (`3965`) drops 90% in salience (`3.3146 -> 0.3466`), yet `select_shown` still shows `event_id=11093` because `PTRO` has no competing events.
+  - `min_share_10` strictly Pareto-dominates `min_cc2_multi` (`n>=5` FAR `0.404` vs `0.458`; `n>=5` recall `0.709` vs `0.593`; all-shown recall `0.926` vs `0.897`) because it keeps genuine `1/5..1/10` attachments (`Djoko Siswanto` 1/5) while cutting `2/199`..`8/591` commentary/backdrop noise.
+  - Even with the strictest multi-article gate, all-shown FAR stays `~0.38–0.41` because `singleton` (`40.0%` FAR) and `small_2_4` (`43.3%` FAR) suffer from `entity_central` lead/pass-through mentions (separate ticket scope).
+  - Recommended for AC4 owner pick: **`min_share_10` + `entity_salience_rescore` (+ optional `roundup_bridge_filter` on `n>=5`)** for balanced recall (`0.926` overall / `0.709` multi), or **`min_cc2_and_share_10` + `roundup_bridge_filter`** if `n>=5` precision (`FAR 0.312`) is prioritized over `1/5..1/10` attachments.
+- **Links:** `SYS-289 #600`, `scripts/experiments/entity_attachment_eval.py`, `data/timeline_eval/sys289_dev_draw_20261206.json`, `data/timeline_eval/entity_attachment_guide.md`, `reports/timeline_eval/sys289_eval_20261206.json`, `.10x/decisions/architect/entity-timeline-attachment-gate.md`.
