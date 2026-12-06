@@ -54,6 +54,7 @@ EVENT_VEC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.
                              "EVENT_VEC")
 HISTORY_TOP_ENTITIES = 460
 HISTORY_STATE_FILE = "history_state.json"
+MIN_ENTITY_CENTRAL_SHARE = 0.10  # SYS-290 (Option A, SYS-289): drop low-share cross-entity bridges
 
 
 class Counts(NamedTuple):
@@ -293,12 +294,13 @@ def _label_events(session, claimed_units: Sequence[Tuple[int, Sequence[event_car
 def rebuild_entity_events(session) -> int:
     """Rebuild `entity_events` from non-retired `events` with salience and deterministic display selection."""
     ev_rows = session.execute(text(
-        "SELECT event_id, first_date, last_date, event_date FROM events "
+        "SELECT event_id, first_date, last_date, event_date, n_articles FROM events "
         "WHERE status <> 'retired' AND event_date IS NOT NULL")).fetchall()
     if not ev_rows:
         session.execute(text("DELETE FROM entity_events"))
         return 0
     ev_dates = {r[0]: (r[1], r[2], r[3]) for r in ev_rows}
+    ev_n_articles = {r[0]: int(r[4] or 0) for r in ev_rows}
 
     member_rows = session.execute(text(
         "SELECT em.event_id, em.sitemap_id, em.canonical_sitemap_id, s.sources, s.headline, a.extracted_text "
@@ -317,9 +319,12 @@ def rebuild_entity_events(session) -> int:
     patterns = {eid: entity_central.names_pattern(names[eid]) for eid in all_eids if eid in names}
 
     canon_sources: Dict[int, Dict[int, str]] = {}
+    event_article_counts: Dict[int, int] = {}
     central_counts: Dict[Tuple[int, int], int] = {}
+    entity_canons: Dict[Tuple[int, int], Set[int]] = {}
     article_central_cache: Dict[int, Set[int]] = {}
     for ev_id, sid, canon_sid, source, headline, body in member_rows:
+        event_article_counts[ev_id] = event_article_counts.get(ev_id, 0) + 1
         ev_canon = canon_sources.setdefault(ev_id, {})
         if sid == canon_sid or canon_sid not in ev_canon:
             ev_canon[canon_sid] = source
@@ -330,8 +335,16 @@ def rebuild_entity_events(session) -> int:
                 if patterns.get(eid) is not None and entity_central.is_central(patterns[eid], headline, lead)
             }
         for eid in article_central_cache[sid]:
-            central_counts[(eid, ev_id)] = central_counts.get((eid, ev_id), 0) + 1
+            key = (eid, ev_id)
+            central_counts[key] = central_counts.get(key, 0) + 1
+            entity_canons.setdefault(key, set()).add(canon_sid)
 
+    central_counts = {
+        (eid, ev_id): ccount
+        for (eid, ev_id), ccount in central_counts.items()
+        if ccount / max(ev_n_articles.get(ev_id, 0), event_article_counts.get(ev_id, 0), 1)
+        >= MIN_ENTITY_CENTRAL_SHARE
+    }
     if not central_counts:
         session.execute(text("DELETE FROM entity_events"))
         return 0
@@ -360,7 +373,6 @@ def rebuild_entity_events(session) -> int:
     total_d = sum(daily_d.values())
     total_r = sum(sum(d.values()) for d in daily_r.values())
     p_global = total_r / (max(1, len(central_eids)) * max(1, total_d)) if total_d else 0.0
-    outlet_counts = {ev_id: Counter(srcs.values()) for ev_id, srcs in canon_sources.items()}
 
     scored_by_entity: Dict[int, List[Tuple[int, date, int, float]]] = {}
     for (eid, ev_id), ccount in sorted(central_counts.items()):
@@ -372,7 +384,11 @@ def rebuild_entity_events(session) -> int:
         base_days = [b_start + timedelta(days=k) for k in range((b_end - b_start).days + 1)]
         base_r = sum(daily_r.get(eid, {}).get(d, 0) for d in base_days)
         base_d = sum(daily_d.get(d, 0) for d in base_days)
-        sal = moment_salience.score(outlet_counts.get(ev_id, {}), cluster_days=cluster_days,
+        ev_canon = canon_sources.get(ev_id, {})
+        ent_outlet_counts = Counter(
+            ev_canon[csid] for csid in entity_canons.get((eid, ev_id), ()) if csid in ev_canon
+        )
+        sal = moment_salience.score(ent_outlet_counts, cluster_days=cluster_days,
                                     baseline_r=base_r, baseline_d=base_d, p_global=p_global)
         scored_by_entity.setdefault(eid, []).append((ev_id, ev_date, ccount, sal))
 
