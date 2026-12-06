@@ -213,6 +213,20 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-07 — ADR-040 (#596): is the crawl worker's 22.46 GB peak from thread parallelism? (IN PROGRESS)
+- **Question / hypothesis (owner):** the crawl is parallel, so its 22.46 GB peak (OPS-65 `crawl_log` 9476, 12-06 07:00) is expected.
+- **Facts so far ($0, read-only):**
+  - One worker process ran all 54 jobs (pid 47432 in `logs/scheduled_crawl_2026-12-06_0700.log`). The parallelism is 20 threads (`MAX_WORKER` unset, so `min(32, 16+4)`) sharing one heap: one copy of FAISS and the models.
+  - 0 stale-index reloads, 0 respawns, 48 deferred-flush saves. `save_local` streams to disk; `check_fresh` only `stat`s the files.
+  - Estimate: ~13 GB resident (L2 ~7.6, L1 ~1.5, e5-large 2.2, MiniLM/torch ~1, key cache ~0.8) + ~0.1–1 GB per-batch thread working set, so **~9 GB unexplained**.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/sample_crawl_memory_timeseries.py --out reports/crawl_memory_timeseries_2026-12-07.csv --until 09:30`. It samples the worker's private commit, working set and threads every 10 s through the 12-07 07:00 crawl, to be lined up against `logs/scheduled_crawl_2026-12-07_0700.log`.
+- **Reading rule (fixed before the data):**
+  - plateau after init plus a per-batch saw-tooth back to it: transient (parallelism). Lever: `MAX_WORKER`;
+  - steps up source after source without returning: a ratchet. Lever: recycle the worker every N sources;
+  - ~22 GB from init onwards: the resident estimate is wrong.
+- **Result:** pending.
+- **Conclusion so far:** "20 threads = 20 copies" is ruled out by the code. ADR-040 Phase 1–2 is unaffected (after Phase 2, ~16.5 GB against 25.1 GB, whatever the cause). Architect note: `.10x/decisions/architect/rag-vector-store.md` (amendment 2026-12-07).
+
 ### 2026-12-06 — SYS-278 (#586): E1b per-badge precision under frozen Arm B' — KEEP `['SUSPENSI/UMA']`, DROP `['DIVIDEN', 'LABA/LK', 'RIGHTS ISSUE/PP', 'M&A']`
 - **Question / hypothesis:** Which of the five candidate ADR-037 event badges (`DIVIDEN`, `LABA/LK`, `RIGHTS ISSUE/PP`, `SUSPENSI/UMA`, `M&A`) hold one-sided 95% Wilson LB $\ge 0.95$ on `min(150, supply)` Tier-A positives (frozen Arm B': `qwen3.8-flash` verifier + list-headline demotion) across all history and all sources under the strict-AND two-family `badge` panel? (Per ADR-037 Pasal 93 guard V5, any failing badge is dropped rather than loosened; `INSIDER` was already dropped prior to E1b.)
 - **Method:**

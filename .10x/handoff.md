@@ -1,6 +1,12 @@
 # Handoff
 
-## From: PM (2026-12-07, ADR-040 Phase 1 go, interleaved) -> To: PM (next session), Dev, owner
+## From: Architect (2026-12-07, crawl worker memory) -> To: Architect/PM (next session), Dev
+**Read first:** `.10x/decisions/architect/rag-vector-store.md` (amendment 2026-12-07), EXPERIMENTS 2026-12-07 "is the crawl worker's 22.46 GB peak from thread parallelism?".
+- **Owner's question answered:** the crawl's parallelism is 20 threads in one process, which share one copy of FAISS and the models. It does not multiply memory. About 9 GB of the 22.46 GB peak is unexplained.
+- **Pending:** `reports/crawl_memory_timeseries_2026-12-07.csv` (sampler on the 07:00 crawl). Apply the reading rule in the EXPERIMENTS entry. If it is a ratchet or a transient, propose the interim lever (worker recycle / `MAX_WORKER`) as a `/write-ticket` for the owner. Nothing is filed before the data.
+- **Unchanged:** the PM handoff below (Phase 1 filed after the 12-07 07:00 `crawl_memory` row confirms > 25.1 GB).
+
+## (History) From: PM (2026-12-07, ADR-040 Phase 1 go, interleaved) -> To: PM (next session), Dev, owner
 **Read first:** `.10x/decisions/product-manager/rag-vector-store.md` (2026-12-07), tracker #596, ADR-040 draft 5 "Phased rollout".
 - **Decision (owner):** move to Phase 1. The held tickets don't gate it: OPS-65's trigger reading is in (`crawl_log` 9476, 36.24 / 25.1 GB), and SYS-284 AC5 is lexical only.
 - **PM next session, first step:** read the 12-07 07:00 `crawl_memory` row.

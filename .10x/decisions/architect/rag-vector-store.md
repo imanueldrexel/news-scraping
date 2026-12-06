@@ -83,3 +83,21 @@
   - ADR-040 D6 gets a one-line addendum when the owner agrees;
   - the `test_rag_keywords` fake skips any `SET LOCAL`, not only `jit`.
 - **Not now:** `shared_buffers` (128MB default). It is server-wide, needs a restart, and competes with the web + crawl memory that ADR-040 is about. Revisit after Phase 2 frees 10–16GB.
+
+## Amendment 2026-12-07: is the crawl worker's 22.46 GB "expected from parallelism"? (owner hypothesis)
+- **Owner's hypothesis:** the crawler is parallel, so it should be expected to use most of the memory.
+- **Facts (code + 12-06 07:00 log, `logs/scheduled_crawl_2026-12-06_0700.log`):**
+  - One worker *process* (`SourceWorker`, spawn) ran all 54 jobs (pid 47432). Sources run one at a time.
+  - The parallelism is threads inside that process: `ThreadPoolExecutor(max_workers=MAX_WORKER)` in `crawler.py:291/701`. `MAX_WORKER` is unset in `.env`, so it is Python's default of `min(32, 16+4) = 20` threads.
+  - Threads share one heap: there is **one** copy of NEWS_L1/L2, e5-large and MiniLM, not 20.
+  - 0 stale-index reloads (no SYS-53 double copy), 0 respawns or timeouts, 48 deferred-flush saves. `save_local` streams to disk, and `check_fresh`/`disk_generation` only `stat` the files.
+- **Budget estimate:**
+  - resident all run: NEWS_L2 ~7.6 + NEWS_L1 ~1.5 + e5-large 2.2 + MiniLM/torch ~1 + key cache (2.6M tuples to UUIDs) ~0.8, about **13 GB**;
+  - per-thread working set: 20 × one page (HTML + bs4 tree + trafilatura/newspaper3k), about **0.1–1 GB**, transient;
+  - so roughly **9 GB of the 22.46 GB peak is unexplained**.
+- **Verdict on the hypothesis:** parallelism cannot account for it as "20 copies". It could account for a ratchet: concurrent page trees fragment pymalloc arenas, and the high-water mark never returns. That is the one form of the hypothesis still open.
+- **Experiment (running, $0, read-only):** `scripts/experiments/sample_crawl_memory_timeseries.py` samples the worker's private commit, working set and threads every 10 s through the 12-07 07:00 crawl into `reports/crawl_memory_timeseries_2026-12-07.csv`, to be lined up against the crawl log.
+  - Plateau right after init, then saw-tooth per fetch batch back to it: **transient (parallelism)**. Lever: `MAX_WORKER`.
+  - Steps up source after source and never returns: **ratchet (fragmentation or accumulation)**. Lever: recycle the worker every N sources (`SourceWorker` already respawns cleanly).
+  - A plateau at ~22 GB from init onwards: the static estimate is wrong (e.g. the docstore is larger than its pickle suggests). Phase 2 removes it.
+- **Does it change ADR-040?** No. After Phase 2: web 13.8 → ≤ 3 GB, and the crawler loses ~9 GB of FAISS. That leaves ~16.5 GB against the 25.1 GB trigger, whatever the cause of the rest. The result only picks the cheap interim lever, and whether P2 needs a crawler peak gate beyond OPS-65's line.

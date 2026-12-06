@@ -1,3 +1,6 @@
+## 2026-12-07: Architect, crawl worker memory (owner hypothesis: parallelism)
+- [x] Architect: 22.46 GB is one process with 20 shared-heap threads; ~13 GB resident, ~9 GB unexplained; "20 copies" ruled out (`.10x/decisions/architect/rag-vector-store.md` amendment 2026-12-07). ADR-040 plan unchanged.
+- [ ] Architect: read `reports/crawl_memory_timeseries_2026-12-07.csv` against the 12-07 07:00 crawl log; fill in the EXPERIMENTS result (transient / ratchet / resident) and name the interim lever.
 ## 2026-12-07: PM, ADR-040 Phase 1 go (interleaved with T2)
 - [x] PM: trigger read on prod: `crawl_memory` 9476 peak 36.24 / 25.1 GB (MET); SYS-284 AC5 run 1/3 (row 9535). The held ACs do not gate Phase 1 (`.10x/decisions/product-manager/rag-vector-store.md` 2026-12-07).
 - [x] Owner: Phase 1 interleaved: SYS-289 -> T2 with P1-a beside -> P1-b..d -> P2.
