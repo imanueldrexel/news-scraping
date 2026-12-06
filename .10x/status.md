@@ -1,7 +1,7 @@
 ## 2026-12-06: PM, QA queue flow
 - [x] PM: OPS-66 #601 filed (`status: qa-held`; the cap counts awaiting review only). Owner agreed.
 - [x] Dev: SYS-285 #594 built (`e3feb26`), ready-for-qa.
-- [ ] Dev: SYS-285 prod migration + AC4/AC5 before/after runs after the 07:00 crawl (owner-approved).
+- [x] Dev: SYS-285 prod migration (08:36) + work_mem 64MB (owner option 1): AC4 367.5/370.6 ms, AC5 16/16; ready-for-qa (`d01cc13`).
 - [ ] Dev: `/implement-issue OPS-66`.
 - [x] Owner: released SYS-278 #586 (`status: ready-for-dev`, ledger `tickets/SYS-278.md`, using frozen Arm B' from SYS-287).
 - [ ] SDE: `/implement-issue SYS-278` (<= $1.50 `eval:`; check SumoPod balance; no panel run across 21:00 WIB).
