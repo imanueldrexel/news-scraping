@@ -156,7 +156,8 @@
    - `SET LOCAL jit = off`;
    - a nightly `fts_lexeme_df` table built from `ts_stat`. Cold `DocFrequency` misses drop from `5,766 ms` to an expected `< 0.5 ms`; the gate is `< 5 ms`;
    - a partial GIN index `WHERE chunk_level = 2`;
-   - dense and FTS retrieval in parallel threads.
+   - dense and FTS retrieval in parallel threads;
+   - *(addendum 2026-12-06, owner-approved)* `SET LOCAL work_mem = '64MB'` on the FTS statement: at the 4MB default, common-word bitmaps went lossy and warm p95 stayed at `473–509 ms`; with it, `398 ms` (EXPERIMENTS 2026-12-06).
    - *Measured PG 12 trap:* do **not** push `AND` combinations into `to_tsquery` globally. PG 12 underestimated `rupiah & melemah` (`423` rows estimated against `10,810` actual) and disabled parallel workers (`437 ms` → `813 ms`).
    - **Qdrant sparse vectors are deferred to a future ADR.** Trigger: FTS warm p95 above `500 ms` on prod.
      - ADR-006's rules (a name is required; IDF-weighted *coverage*) are not a plain sparse dot product, so parity there is a project of its own.

@@ -394,6 +394,8 @@ class QueryProcessor:
             with self.client.get_session() as session:
                 # SYS-285 (ADR-040): PG 12's JIT compile cost ~145 ms per search and saved nothing
                 session.execute(text("SET LOCAL jit = off"))
+                # SYS-285: at the 4MB default a common word's bitmap goes lossy (91k rows rechecked, p95 ~500 ms)
+                session.execute(text("SET LOCAL work_mem = '64MB'"))
                 rows = session.execute(sql, params).fetchall()
             return [{"chunk_id": row.chunk_id, "text_content": row.text_content, "sitemap_id": row.sitemap_id,
                      "embedding_id": row.embedding_id, "keyword_score": float(row.keyword_score),

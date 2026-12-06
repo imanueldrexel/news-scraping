@@ -127,3 +127,19 @@ def test_ac2_dense_and_fts_run_in_parallel_and_rank_as_a_sequential_run():
     sequential, seq_counts = _qp()._ranked("Apa rencana Danantara?", KQ, Filters(), TODAY, None)
     assert _summary(ranked) == _summary(sequential)
     assert counts == seq_counts
+
+
+def test_ac4_support_fts_search_sets_work_mem_before_the_fts_statement_in_the_same_transaction():
+    """Added after red (owner 2026-12-06, ADR-040 D6 addendum): AC4's p95 needs the bitmap to stay exact."""
+    log = []
+    qp = QueryProcessor.__new__(QueryProcessor)
+    qp.client = MagicMock()
+    qp.client.get_session.side_effect = lambda: _Session(log)
+
+    qp._fts_search(KQ, 20, Filters(), TODAY)
+
+    wm = [i for i, e in enumerate(log) if e[0] == "execute" and "work_mem" in e[2]]
+    fts = [i for i, e in enumerate(log) if e[0] == "execute" and "to_tsquery" in e[2]]
+    assert len(wm) == 1 and " ".join(log[wm[0]][2].split()) == "SET LOCAL work_mem = '64MB'"
+    assert len(fts) == 1 and wm[0] < fts[0] and log[wm[0]][1] == log[fts[0]][1]
+    assert not any(e[0] in ("commit", "rollback", "exit") for e in log[wm[0] + 1:fts[0]])

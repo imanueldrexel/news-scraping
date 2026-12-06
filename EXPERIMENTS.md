@@ -5420,3 +5420,14 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - `shared_buffers` is still the 128 MB default. That is a server-wide change (restart, memory budget) and not tested here.
   - Owner decision on SYS-285: add the per-statement `work_mem`, or accept and amend AC4, or file the `sitemaps` join.
 - **Links:** SYS-285 #594; ADR-040 Decision 6; `reports/rag_latency/{fts,cards}_{before,after}.json`; `scripts/experiments/time_rag_fts.py`; commit `e3feb26`.
+
+### 2026-12-06 — SYS-285 (#594): per-statement `work_mem` 64MB in the code; AC4 re-run
+- **Question / hypothesis:** does the 398 ms `work_mem` sweep result hold through the served path (`_fts_search`) on two consecutive runs?
+- **Method:** `SET LOCAL work_mem = '64MB'` after `jit = off` in `_fts_search` (owner chose option 1). Then `time_rag_fts.py --warm` twice and `replay_rag_answers.py --cards-only`, 08:55–09:00 WIB, on the same snapshot as the before runs.
+- **Result:**
+  - AC4 run 1: p95 367.5 ms, median 107.5 ms, max 599.3 ms;
+  - AC4 run 2: p95 370.6 ms, median 104.5 ms, max 608.8 ms;
+  - both PASS, with hit counts equal to before on 50/50;
+  - AC5: 16/16 identical.
+- **Conclusion / do not repeat:** Phase 0 FTS warm p95 is 531 → ~369 ms. A run-to-run spread of ±3 ms means the result is no longer coin-flipping on the gate. Next lever, only if prod p95 > 500 ms: the `sitemaps` join (ADR-040 D6).
+- **Links:** SYS-285 #594; ADR-040 D6 addendum; `.10x/decisions/architect/rag-vector-store.md` (amendment 2026-12-06).
