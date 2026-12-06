@@ -1,5 +1,28 @@
 # rag-vector-store -- PM
 
+## 2026-12-07: Phase 1 go, interleaved with T2 (owner)
+- **Question (owner):** Phase 0 is built, but SYS-284 and OPS-65 are still `qa-held`. Do we move to Phase 1?
+- **Answer: yes. The held ACs do not gate Phase 1; the memory trigger does, and it is met.**
+  - OPS-65's trigger reading is on prod: `crawl_log` 9476, the 12-06 07:00 crawl, `peak_total_gb=36.24` against `25.1` (+11 GB, and above the 31.37 GB of visible RAM, so the host paged). Its open ACs are the health line's second print (AC3) and the page-in timing (AC4, not gated).
+  - SYS-284's open AC5 is 3 nightly lexeme builds (run 1 of 3: row 9535, 586,566 lexemes, 12-06 21:17 WIB). Lexical search stays in Postgres; nothing in Phase 1 depends on it.
+- **Condition before filing:** a second reading. The `crawl_memory` row of the **12-07 07:00** crawl must also show `peak_total_gb > 25.1`. If it does not, PM stops and asks the owner; nothing is filed on one sample.
+- **Sequencing (owner, 2026-12-07: "Interleave"):**
+  1. SYS-289 #600 (already released) stays first.
+  2. Ticker-news T2 (the `ticker_tagger` build, held-out AC in `ticker-news.md`) is filed and released next: the revenue lane stays first.
+  3. P1-a (Qdrant container, named volume, snapshots copied out of WSL2, restore drill; infra only, $0) is filed and released **beside T2**.
+  4. P1-b (port + both adapters + one-writer test) -> P1-c (queue migration + reconciler + `reconcile_index.py` + crawl wiring) -> P1-d (backfill, three counts) after T2, then P2-a..c.
+- **What we commit to:** Phases 1 and 2 as **one lane of about 7 tickets**. Phase 1 alone frees no memory and adds some (Qdrant ~1.5 GB, FAISS still written, the backfill reads 2.3M vectors). The relief arrives only at the P2-b/P2-c cutover.
+- **Requirements added for the tickets (PM):**
+  - **Lane success measure:** after P2-c, OPS-65's line reads `ADR-040 trigger: not met` on 3 consecutive 07:00 crawls. This covers the crawler as well as the web; ADR-040 gates only web commit `<= 3 GB`.
+    - Why: the crawler, not the web, is the larger half: `peak_crawl_gb=22.46` against the ADR's ~10 GB estimate (`peak_web_gb=13.78`). P2-a/P2-b report the crawler's peak before and after, so the cause of the 22 GB is known (the reload's two-copy peak is the leading guess).
+  - **P1-a:** a `.wslconfig` cap that leaves room for Qdrant, plus the measured free RAM with the container up and no crawl.
+  - **P1-d:** the backfill refuses to run while `.scheduled_crawl.lock` is held, and is not started inside the 07:00 or 19:00 crawl windows (the reaper risk).
+- **Not building:** ONNX (split out), sparse lexical search, the PG 17 upgrade, the `sitemaps` join lever (only if prod FTS p95 > 500 ms).
+- **Risks and early warnings:**
+  - The 12-07 reading lands under 25.1 GB, meaning 12-06 was an outlier. Caught by the filing condition above.
+  - Phase 1's extra memory tips a 07:00 run into the reaper before Phase 2 lands. Watch OPS-65's line and `crawl_log` for runs left `started`.
+  - The revenue lane slips because P1 work crowds it. Only P1-a runs beside T2; P1-b..d wait for T2.
+
 ## 2026-12-05: ADR-040 lane filed (tracker #596)
 - **Problem:** Tanya Berita readers hit `50-80 s` reload stalls, `5.8 s` cold-word spikes and `1.5-6 s` slow queries. The host runs near its memory limit (the idle web process commits 16.64 GB), and scheduled runs get reaped.
 - **Decision (owner, 2026-12-05):** ADR-040 draft 5 is accepted.

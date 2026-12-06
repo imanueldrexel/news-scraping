@@ -3,6 +3,7 @@
 ## Active features
 - 2026-12-06 [qa-queue-flow](qa-queue-flow.md): `status: qa-held` so HELD tickets leave dev's cap; OPS-66 #601 released (`ready-for-dev`, ledger `tickets/OPS-66.md`), Dev #1; P1
 - 2026-12-06 [ticker-news](ticker-news.md): SYS-287 #598 PASS (`B'` frozen in `data/ticker_eval/e1_t2_frozen.json`); SYS-278 #586 QA PASS/closed (`KEEP ['SUSPENSI/UMA']`); T2 next; P1
+- 2026-12-07 [rag-vector-store](rag-vector-store.md): **Phase 1 go** (trigger MET, 36.24 / 25.1 GB). Filed only after the 12-07 07:00 reading confirms; interleaved with T2 (owner): SYS-289 -> T2 with P1-a beside -> P1-b..d -> P2. Lane success = OPS-65 line `not met` on 3 crawls; P1
 - [rag-vector-store](rag-vector-store.md) -- 2026-12-05: ADR-040 lane, tracker #596; Phase 0: SYS-284 #593 and OPS-65 #595 (trigger) released 2026-12-05, SYS-285 #594 filed unreleased; Phases 1-2 filed when OPS-65 reports MET; P2
 - [knowledge-extraction-provider](knowledge-extraction-provider.md) — DeepSeek for extraction, finance-first; pending SYS-39 bake-off (#125)
 - [night-2026-10-04-p1-p2](night-2026-10-04-p1-p2.md) — closed event_type list, outlets are not entities, SRC-03 won't fix, SYS-67 as scoped

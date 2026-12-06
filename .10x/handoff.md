@@ -1,6 +1,16 @@
 # Handoff
 
-## From: PM (2026-12-06, OPS-66 and SYS-289 released) -> To: Dev, QA, owner
+## From: PM (2026-12-07, ADR-040 Phase 1 go, interleaved) -> To: PM (next session), Dev, owner
+**Read first:** `.10x/decisions/product-manager/rag-vector-store.md` (2026-12-07), tracker #596, ADR-040 draft 5 "Phased rollout".
+- **Decision (owner):** move to Phase 1. The held tickets don't gate it: OPS-65's trigger reading is in (`crawl_log` 9476, 36.24 / 25.1 GB), and SYS-284 AC5 is lexical only.
+- **PM next session, first step:** read the 12-07 07:00 `crawl_memory` row.
+  - If it is `> 25.1 GB`: `/write-ticket` ticker-news T2 (held-out AC in `ticker-news.md`), then P1-a..d (architect outline in `.10x/decisions/architect/rag-vector-store.md`, plus the PM additions in the rag-vector-store file). Release T2 and P1-a; P1-b..d wait for T2.
+  - If not: stop and ask the owner.
+- **Dev order:** SYS-289 #600 (released) -> T2 + P1-a beside it -> P1-b -> P1-c -> P1-d -> P2-a..c.
+- **Lane success:** OPS-65's line reads `not met` on 3 consecutive 07:00 crawls after P2-c. The crawler (22.46 GB) is the larger half, not the web.
+- **QA:** unchanged. OPS-65 (AC3 health check 12-08 05:30, AC4 runner at 06:55 today) and SYS-284 (AC5, 12-09) stay HELD.
+
+## (History) From: PM (2026-12-06, OPS-66 and SYS-289 released) -> To: Dev, QA, owner
 **Read first:** `OPS-66 #601`, `SYS-289 #600`, `tickets/OPS-66.md`, `tickets/SYS-289.md`, `.10x/decisions/product-manager/qa-queue-flow.md`.
 - **QA state:** `SYS-285 #594` and `SYS-278 #586` (`KEEP ['SUSPENSI/UMA']`) passed QA and closed. All 5 remaining `ready-for-qa` tickets (`OPS-65`, `SYS-284`, `SRC-79`, `SYS-263`, `SYS-135`) are HELD.
 - **Dev, in order:**
