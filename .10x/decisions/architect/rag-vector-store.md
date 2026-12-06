@@ -63,3 +63,23 @@
   - SYS-41 #127 amendment: peak commit of web + crawler during the 07:00 crawl, on the health line (the trigger).
   - After the trigger: P1-a container + copied-out snapshots + restore drill; P1-b port + both adapters + the writer test; P1-c queue migration + reconciler + `reconcile_index.py` + the crawl wiring; P1-d backfill with three counts.
   - Then P2-a shadow parity + recall gates; P2-b read cutover + consumer inventory; P2-c FAISS retirement after the outage and restore drills.
+
+## Amendment 2026-12-06: SYS-285 AC4 missed. Recommend per-statement `work_mem`; keep the gate
+- **Facts (EXPERIMENTS 2026-12-06):**
+  - FTS warm p95 was 531 ms before and is 509/473 ms after Phase 0, against the `< 450 ms` gate; the 4MB baseline swings 430–509 ms run to run.
+  - The cost is lossy bitmap rechecks at `work_mem` 4MB, plus the per-hit `sitemaps` join.
+  - `SET LOCAL work_mem` per statement: 16MB gives 422 ms, 64MB gives 398 ms. Cards are identical 16/16 (AC5).
+- **Options weighed:**
+  1. `SET LOCAL work_mem = '64MB'` on the FTS statement. Recommended.
+  2. Amend AC4. Rejected: it moves a pre-registered gate after seeing the result (ADR-035), and the CTO's rule is to fix the cause, not the gate.
+  3. The `sitemaps` join. Kept as ADR-040 D6's named next lever if prod p95 exceeds 500 ms after (1). It changes the SQL's shape (filters and recency use `posted_at`), so it needs its own parity check; it is not a Phase 0 one-liner.
+- **Why (1):**
+  - It is the same pattern as `jit = off`: scoped to one statement, reversible by deleting one line, and with no server restart.
+  - Memory is bounded by the plan, not the corpus: at most about 64MB × (bitmap + hash) × 3 processes ≈ 384MB, only while a search runs. In practice an exact bitmap for ~190k rows needs about 10–20MB.
+  - This keeps it inside the host's memory budget, the binding constraint. A server-wide `work_mem` or `shared_buffers` raise would not.
+- **Conditions:**
+  - AC4 text unchanged;
+  - dev reports two consecutive `--warm` runs, because a single run sits within noise of the bar;
+  - ADR-040 D6 gets a one-line addendum when the owner agrees;
+  - the `test_rag_keywords` fake skips any `SET LOCAL`, not only `jit`.
+- **Not now:** `shared_buffers` (128MB default). It is server-wide, needs a restart, and competes with the web + crawl memory that ADR-040 is about. Revisit after Phase 2 frees 10–16GB.
