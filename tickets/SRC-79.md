@@ -41,3 +41,8 @@ Contract frozen: 2026-12-04
 ## QA check (2026-12-06, HEAD f34550c) -- HELD (AC3, AC4), round not consumed (rule 12)
 - Verify: 4 passed. `tests/unit`: 5139 passed, 6 skipped (run once for the queue at 1fbf572). Tampering: `git diff 56b3cf2..HEAD -- tests/unit/test_src79_acceptance.py` empty; `probe_homepage_freshness.py` unchanged since round 0.
 - AC3: Task "NewsAggregator SRC-79 homepage freshness" `Ready`, NextRunTime 2026-12-07 06:30, never run yet; no `reports/homepage_freshness_wartaekonomi_*.json`. AC4 waits on both reports and the 12-09 19:00 crawl.
+
+## QA check (2026-12-08 00:3x WIB, HEAD 57087a7) -- HELD (AC3, AC4), round not consumed (rule 12)
+- Verify: 4 passed. `tests/unit` 5172 passed, 6 skipped (queue run). Tampering: `git diff 56b3cf2..HEAD -- tests/unit/test_src79_acceptance.py` empty; `probe_homepage_freshness.py` unchanged since f34550c.
+- AC3 day 1 of 2: the task ran 2026-12-07 06:30 (`LastTaskResult 0`). `reports/homepage_freshness_wartaekonomi_2026-12-07.json` has 162 passes recorded (06:30:02 to 19:55:12 WIB, 300 s apart; 162 is the full 06:30-20:00 window) and 272 items. 16 passes record a `ConnectionError` (15 between 06:40 and 11:20 WIB, plus the 19:55 pass); they are recorded, not dropped. Day 2 runs 2026-12-08 06:30.
+- AC4: waits on the 12-08 report and `--verdict` after the 12-09 19:00 crawl. Held until stays 2026-12-09.
