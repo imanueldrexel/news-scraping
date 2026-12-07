@@ -130,9 +130,19 @@ class CrawlerServiceImpl(CrawlerService):
         # fetched fine, all off-topic" -- and logging.basicConfig() has no file
         # handler, so under Task Scheduler the ERROR line was gone too.
         self._source_failure_verdict = None
+        self._reconcile_notes = []
         try:
             total_saved = self._crawl_newsdetails_inner(website_name, specific_sitemaps, deadline)
-            self.data_flow_repo.log_crawl_complete(log_id, total_saved, note=self._source_failure_verdict)
+            pop_note = getattr(self.data_flow_repo, "pop_reconcile_note", None)
+            if callable(pop_note):
+                deferred_note = pop_note()
+                if isinstance(deferred_note, str) and deferred_note:
+                    self._reconcile_notes.append(deferred_note)
+            all_notes = list(dict.fromkeys(
+                n for n in ([self._source_failure_verdict] + self._reconcile_notes) if n
+            ))
+            note = "; ".join(all_notes)[:1000] if all_notes else None
+            self.data_flow_repo.log_crawl_complete(log_id, total_saved, note=note)
         except Exception as e:
             self.data_flow_repo.log_crawl_failed(log_id, str(e))
             raise
@@ -369,6 +379,11 @@ class CrawlerServiceImpl(CrawlerService):
                             f"Saved batch {i//batch_size+1} for {website_name}: "
                             f"{len(committed_sitemap_ids)}/{len(to_save)} rows actually committed"
                         )
+                        reconcile_fn = getattr(self.data_flow_repo, "reconcile_index", None)
+                        if callable(reconcile_fn):
+                            rnote = reconcile_fn()
+                            if isinstance(rnote, str) and rnote:
+                                getattr(self, "_reconcile_notes", []).append(rnote)
                 except Exception as e:
                     logger.error(f"Error saving batch {i//batch_size+1} for {website_name}: {e}")
                     continue

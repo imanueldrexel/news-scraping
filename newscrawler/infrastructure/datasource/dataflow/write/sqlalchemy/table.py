@@ -239,6 +239,15 @@ class FtsLexemeDfTable(Base):
     ndoc = Column(Integer, nullable=False)
 
 
+class ChunkIndexQueueTable(Base):
+    """SYS-293 (migrate_chunk_index_queue.sql): outbox queue for single-writer Qdrant reconciliation."""
+    __tablename__ = "chunk_index_queue"
+
+    chunk_id = Column(BigInteger, primary_key=True, autoincrement=False)
+    chunk_level = Column(SmallInteger, nullable=False)
+    enqueued_at = Column(DateTime(timezone=True), nullable=False)
+
+
 # Columns the database owns and the ORM deliberately does not declare, and
 # tables that are tooling rather than schema. The reflection test allows
 # exactly these; anything else present in one side only is drift.

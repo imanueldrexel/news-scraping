@@ -45,6 +45,11 @@ class DataFlowRepositoryImpl(DataFlowRepository):
         self.newsletter_generator         = NewsletterGenerator(
             self.newsletter_datasource, embed_documents=self.chunk_faiss_datasource.embedding_model.embed_documents,
             usage=self.knowledge_datasource, search_l1=l1_search(self.chunk_faiss_datasource.vs_l1))
+        from newscrawler.tools.index_reconciler import build_reconciler
+        self.index_reconciler = build_reconciler(
+            sql_alchemy_client,
+            embed_documents=self.chunk_faiss_datasource.embedding_model.embed_documents,
+        )
 
     def load_sitemap_data(self, website: str, n_limit: int) -> List[NewsDetailsDTO]:
         news_sitemap_model =  self.news_data_source.load_sitemap(website=website, n_limit=n_limit)
@@ -99,7 +104,9 @@ class DataFlowRepositoryImpl(DataFlowRepository):
                 chunks_with_ids = [replace(c, embedding_id=None, chunk_status="pending_embedding")
                                    for c in chunks_with_ids]
             new_models = [self._to_chunk_model(c) for c in chunks_with_ids]
-            self.sql_alchemy_chunk_datasource.save_chunks(new_models)
+            saved_ids = self.sql_alchemy_chunk_datasource.save_chunks(new_models)
+            if isinstance(saved_ids, (list, tuple, set)) and saved_ids:
+                self.__dict__.setdefault("_queued_chunk_ids", set()).update(saved_ids)
 
         return list(all_sitemap_ids)
 
@@ -149,7 +156,26 @@ class DataFlowRepositoryImpl(DataFlowRepository):
                 self._assign_pending_embedding_ids()
                 # ...and, the discarded vectors being gone from disk, may the
                 # chunk rows that pointed at them go (SYS-54).
-                self._delete_discarded_chunk_rows()
+                if self._delete_discarded_chunk_rows():
+                    note = self.reconcile_index(drain=True)
+                    if note:
+                        self.__dict__["_reconcile_note"] = note
+
+    def reconcile_index(self, chunk_ids: Optional[List[int]] = None, drain: bool = False) -> Optional[str]:
+        """SYS-293 (ADR-040 P1-c): reconcile queued chunks to Qdrant; returns a failure note without raising."""
+        reconciler = getattr(self, "index_reconciler", None)
+        if reconciler is None:
+            return None
+        ids = list(chunk_ids) if chunk_ids is not None else sorted(self.__dict__.pop("_queued_chunk_ids", set()))
+        if not ids and not drain:
+            return None
+        res = reconciler.reconcile(chunk_ids=None if drain else ids)
+        if res.error:
+            return f"Qdrant reconcile failed (rows stay queued): {res.error}"
+        return None
+
+    def pop_reconcile_note(self) -> Optional[str]:
+        return self.__dict__.pop("_reconcile_note", None)
 
     def discard_terminal_embeddings(self, website: str) -> int:
         """SYS-54 (#185): remove the vectors and chunk rows of every sitemap of

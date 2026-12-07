@@ -134,6 +134,7 @@ psql -U postgres -d newsaggregator -f scripts/migrate_entity_mentions_entity_pos
 psql -U postgres -d newsaggregator -f scripts/migrate_entity_timeline.sql   # SYS-259 (#549): events, event_members, event_pair_verdicts, entity_events (ADR-036; atoms are written by scripts/build_timeline.py)
 psql -U postgres -d newsaggregator -f scripts/migrate_fts_lexeme_df.sql   # SYS-284 (#593): fts_lexeme_df, nightly L2 ts_stat document frequencies (ADR-040 Phase 0)
 psql -U postgres -d newsaggregator -f scripts/migrate_chunks_fts_l2_index.sql   # SYS-285 (#594): idx_chunks_fts_l2, GIN on chunks.fts_vector WHERE chunk_level = 2 for the RAG keyword search (ADR-040 Phase 0)
+psql -U postgres -d newsaggregator -f scripts/migrate_chunk_index_queue.sql   # SYS-293 (#606): chunk_index_queue outbox + triggers for single-writer Qdrant reconciliation (ADR-040 P1-c)
 ```
 
 **A ticket that adds a `scripts/migrate_*.sql` file is not done until `scripts/migrate.py` has been run against both `newsaggregator` and `newsaggregator_test` and the closing comment quotes the result of `tests/integration`, not only `tests/unit` (DBT-22).** The integration suite's session fixture applies pending migrations to `newsaggregator_test` itself (`apply_pending` in `scripts/migrate.py`), so a new file registered in `MIGRATIONS` reaches the test DB on the next run; the production DB is never touched by it and needs the owner-approved step (backup first).
