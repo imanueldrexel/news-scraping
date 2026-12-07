@@ -1,6 +1,6 @@
 # OPS-67 (#604) -- ADR-040 P1-a: Qdrant container, .wslconfig memory headroom, out-of-WSL2 snapshots, and restore drill
-Status: in-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: 2e8f87c
 Contract frozen: 2026-12-07
 
@@ -24,6 +24,8 @@ Contract frozen: 2026-12-07
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | -- | `--drill` leaves its snapshot file in `backups/qdrant/` when a step raises (the `finally` drops only the collection); `--restore` accepts a path outside `backups/qdrant/`. Neither is named by an AC | noted |
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-07 QA round 1 (HEAD 3b11aaf): Verify 3 passed; tests/unit 5152 passed, 6 skipped (no DB code or migration); red test file unchanged since 2e8f87c. AC4 re-run live 16:26 WIB (no crawl lock): 200/200 points, payloads identical, volume newsaggregator_qdrant verified, .wslconfig 16GB, free RAM 4.9/31.4 GB, elapsed 1.2 s, RESTORE DRILL: PASS, exit 0; no collection or snapshot left behind. OPERATIONS.md + EXPERIMENTS.md record cap, free RAM, duration. 8/8 mutants killed (scripts/experiments/qa_2026-12-07/mutants_sys291_ops67.py). Diff touches no Out of scope item (no snapshot task registered). PASS.
 - 2026-12-07 r0: red 2e8f87c; qdrant v1.20.3 service + scripts/backup_qdrant.py (snapshot/--check/--restore/--drill). Owner: .wslconfig memory=16GB, applied by dev 16:04 (docker desktop stop killed Postgres -> WAL recovery 30 ms; clean order in OPERATIONS). Drill PASS 0.8 s. tests/unit 5152 passed, 6 skipped.
