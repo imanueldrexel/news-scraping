@@ -5553,3 +5553,18 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - `E4 VERDICT: FAIL`; spend $0.1132 `eval:` (cap $0.50), exit 0.
 - **Conclusion / do not repeat:** title and MinHash similarity cannot reach both bars. Recall is the binding miss (best 0.29 against 0.70), so no title threshold can pass; tuning `title_tau` or the stopword list on this draw will not fix it. A rule that might pass needs another signal: event type or badge, the time of day within the day, embeddings, or an LLM same-story check. Alternatively, a recurring-series exclusion (daily price articles never merge). Both are owner decisions for T4. Note that more than half of the items lack a publication time, so the 24 h window is day-grained for them.
 - **Links:** `SYS-295 #608`, ADR-037 E4 row, `.10x/decisions/architect/ticker-news.md` §3.3 / rev 3 V8, `scripts/experiments/ticker_e4_stories.py`, `newscrawler/core/ticker_story_anchors.py`, `data/ticker_eval/e4_dev_20261207.json`.
+
+### 2026-12-07 — SYS-296 (#609): ticker-news E5, trading-day coverage of outlet top-gainer/loser recap headlines by 17:30 WIB — E5 RECOMMENDATION: FIXED
+- **Question / hypothesis:** On how many IDX trading days does a fast-lane outlet publish its top-gainer/top-loser recap by 17:30 WIB, so that the 17:30 post can always link one (ADR-037 M8, §3.7)? No bar; >= 80% of trading days makes the recap line a fixed element.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/ticker_e5_recap.py` (read-only SQL, $0, no LLM).
+  - Probe first: every November-onward headline matching `top gainer|loser|naik paling tinggi|tercuan|...` (148 rows, 16 sources) was read to design the matcher.
+  - The matcher (`is_recap_headline`) requires a fast-lane source and `top gainer(s)/loser(s)`. It rejects weekly (`sepekan`, `pekan ini`), session-I/morning and monthly lists; a month name is allowed only inside a dated day.
+  - Trading days are weekdays minus `IDX_HOLIDAYS` (2026-12-24/25/31), 2026-11-01 through the last one before today. A day with only undated recaps (`sitemaps.published_at` NULL) is left out of the denominator.
+- **Result:**
+  - 50 recaps of 77 fast-lane "top gainer/loser" headlines. All 27 rejections checked by hand: 21 weekly lists, 5 session-I recaps, 1 monthly list ("20 Saham Top Gainer Perdagangan Oktober 2026").
+  - 25 trading days (2026-11-02..12-04); 16 measurable. The 9 left out (11-02..11-13 except 11-12) all have a recap, but none is timed: `published_at` is stored for these sources only from mid-November.
+  - Union by 17:30 WIB: **16/16 = 1.000**. KONTAN 14/16 (0.875), IDXCHANNEL 11/16 (0.688), BERITASATU 1/16; KOMPAS and EMITENNEWS 0. 2 recaps came after 17:30: IDXCHANNEL 17:51 on 11-13 and KOMPAS 18:39 on 11-26.
+  - Earliest recap of the day p50 **16:08**, p90 **17:11** WIB (n=17). Counting the 9 untimed days as misses gives 16/25 = 0.64.
+  - `E5 RECOMMENDATION: FIXED`, exit 0.
+- **Conclusion / do not repeat:** KONTAN's ~16:08 "Top Gainers/Losers LQ45" close recap alone covers 87.5% of measurable days, and IDX Channel's "10 Saham Top Gainer Perdagangan <day>" covers most of the rest. The recap line can be a fixed element of T6's 17:30 post, with a fallback for the occasional day without one. Re-measure once 2026-12 holidays pass (the holiday list ends at 2026). Don't count weekly/session-I lists as the day's recap.
+- **Links:** `SYS-296 #609`, ADR-037 E5 row, `.10x/decisions/architect/ticker-news.md` §1 M8 / §3.7 / §5 E5, `scripts/experiments/ticker_e5_recap.py`.
