@@ -37,6 +37,11 @@ MANIFEST
 pip-log.txt
 pip-delete-this-directory.txt
 
+# OPS-68/69: verification evidence and the TLC jar cache (kept local, cited by path in tickets)
+reports/verify-web/
+.claude/skills/verify-index-queue/.tools/
+.claude/skills/verify-index-queue/.runs/
+
 # Unit test / coverage reports
 htmlcov/
 .tox/
