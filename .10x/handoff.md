@@ -1,6 +1,16 @@
 # Handoff
 
-## From: Architect (2026-12-07, crawl worker memory) -> To: Architect/PM (next session), Dev
+## From: PM (2026-12-07, SYS-291 T2 + OPS-67 P1-a released) -> To: Dev, QA, owner
+**Read first:** `SYS-291 #603`, `OPS-67 #604`, `tickets/SYS-291.md`, `tickets/OPS-67.md`, `.10x/decisions/product-manager/ticker-news.md`, `.10x/decisions/product-manager/rag-vector-store.md`, tracker `#596`.
+- **Condition met:** `crawl_log` row **9620** (2026-12-07 07:00 WIB) recorded `peak_total_gb=34.35` (`peak_crawl_gb=20.67`, `peak_web_gb=13.69`), second consecutive reading `> 25.1 GB`.
+- **Filed and released (`status: ready-for-dev`):**
+  1. **Dev #1:** `/implement-issue SYS-291` (#603, Ticker-news T2: production `ticker_tagger` with frozen Arm B', `ticker_collisions.txt`, `ticker_badges` `[SUSPENSI/UMA]`/`[Paywall]`, fail-closed verifier, Dec held-out confirm `n = 300`, spend `<= $0.50`). Confirm SumoPod balance covers `$0.50` first and do not run the panel across `21:00 WIB`.
+  2. **Beside T2:** `/implement-issue OPS-67` (#604, ADR-040 P1-a: `newsaggregator-qdrant` container, `.wslconfig` memory headroom, `scripts/backup_qdrant.py` out-of-WSL2 snapshots, restore drill). `$0` infra, no shared files with T2; do not run the live drill during `07:00`/`19:00` crawl windows.
+- **Filed, unreleased (wait for `SYS-291`):** `SYS-292 #605` (P1-b port/adapters/writer guard) → `SYS-293 #606` (P1-c queue/reconciler/dual-write) → `SYS-294 #607` (P1-d backfill + lock/window guard).
+- **QA:** 0 tickets awaiting review (6 `qa-held`). `OPS-65 #595` is due for re-check today (`held until 2026-12-07`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
+- **Architect (pending from 12-07 below):** re-run `scripts/experiments/sample_crawl_memory_timeseries.py` on the `12-08 07:00` crawl from an external terminal (`ec8a229`).
+
+## (History) From: Architect (2026-12-07, crawl worker memory) -> To: Architect/PM (next session), Dev
 **Read first:** `.10x/decisions/architect/rag-vector-store.md` (amendment 2026-12-07), EXPERIMENTS 2026-12-07 "is the crawl worker's 22.46 GB peak from thread parallelism?".
 - **Owner's question answered:** the crawl's parallelism is 20 threads in one process, which share one copy of FAISS and the models. It does not multiply memory. About 9 GB of the 22.46 GB peak is unexplained.
 - **Pending:** `reports/crawl_memory_timeseries_2026-12-07.csv` (sampler on the 07:00 crawl). Apply the reading rule in the EXPERIMENTS entry. If it is a ratchet or a transient, propose the interim lever (worker recycle / `MAX_WORKER`) as a `/write-ticket` for the owner. Nothing is filed before the data.

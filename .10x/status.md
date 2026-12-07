@@ -1,10 +1,15 @@
+## 2026-12-07: PM, T2 + ADR-040 Phase 1 filed; SYS-291 and OPS-67 released
+- [x] PM: `crawl_log` row 9620 (12-07 07:00 WIB) confirmed `peak_total_gb=34.35` (`> 25.1 GB`). Filed `SYS-291 #603` (T2), `OPS-67 #604` (P1-a), `SYS-292 #605` (P1-b), `SYS-293 #606` (P1-c), `SYS-294 #607` (P1-d); updated tracker #596.
+- [x] Owner: released `SYS-291 #603` (T2) and `OPS-67 #604` (P1-a) (`status: ready-for-dev`, ledgers `tickets/SYS-291.md`, `tickets/OPS-67.md`). QA queue: 0 awaiting review (6 `qa-held`).
+- [ ] Dev: `/implement-issue SYS-291` (first; confirm SumoPod `$0.50` balance, no panel run across `21:00 WIB`) and `/implement-issue OPS-67` beside it ($0 infra; no live drill during `07:00`/`19:00` crawl windows). `SYS-292..294` remain unreleased until T2.
+- [ ] QA: `OPS-65 #595` due today (`held --check`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
 ## 2026-12-07: Architect, crawl worker memory (owner hypothesis: parallelism)
 - [x] Architect: 22.46 GB is one process with 20 shared-heap threads; ~13 GB resident, ~9 GB unexplained; "20 copies" ruled out (`.10x/decisions/architect/rag-vector-store.md` amendment 2026-12-07). ADR-040 plan unchanged.
 - [ ] Architect: read `reports/crawl_memory_timeseries_2026-12-07.csv` against the 12-07 07:00 crawl log; fill in the EXPERIMENTS result (transient / ratchet / resident) and name the interim lever.
 ## 2026-12-07: PM, ADR-040 Phase 1 go (interleaved with T2)
 - [x] PM: trigger read on prod: `crawl_memory` 9476 peak 36.24 / 25.1 GB (MET); SYS-284 AC5 run 1/3 (row 9535). The held ACs do not gate Phase 1 (`.10x/decisions/product-manager/rag-vector-store.md` 2026-12-07).
 - [x] Owner: Phase 1 interleaved: SYS-289 -> T2 with P1-a beside -> P1-b..d -> P2.
-- [ ] PM: after the 12-07 07:00 `crawl_memory` row shows > 25.1 GB, `/write-ticket` T2 and P1-a..d (P1-a gets the `.wslconfig` room AC; P1-d gets the lock/window refusal); check off tracker #596. Under 25.1 GB: stop and ask the owner.
+- [x] PM: after the 12-07 07:00 `crawl_memory` row shows > 25.1 GB, `/write-ticket` T2 and P1-a..d (P1-a gets the `.wslconfig` room AC; P1-d gets the lock/window refusal); check off tracker #596. Under 25.1 GB: stop and ask the owner.
 - [x] Dev: OPS-66 #601 PASS/closed (`15d2994`). SYS-289 #600 is the next dev ticket.
 ## 2026-12-06: PM, QA queue flow
 - [x] PM: OPS-66 #601 filed (`status: qa-held`; the cap counts awaiting review only). Owner agreed.

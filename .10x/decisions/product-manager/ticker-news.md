@@ -201,3 +201,8 @@ Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `.10x/decisions/architect/ticke
 ## 2026-12-06 (owner): SYS-278 released
 - **Hold lifted:** SYS-287 #598 passed QA (`fc3c247`, `FROZEN FOR T2: B'` in `data/ticker_eval/e1_t2_frozen.json`, `qwen3.8-flash` verifier + list-headline demotion).
 - **Released (owner, 2026-12-06):** **SYS-278 #586** (`status: ready-for-dev`, ledger `tickets/SYS-278.md`). Tier-A positives for E1b must use the frozen Arm B' rules/tagger; spend <= $1.50 (`eval:` usage only); over-cap owner release while 5 of 6 QA tickets are HELD (`OPS-66` #601 moves HELD tickets off dev's cap once implemented).
+
+## 2026-12-07 (PM): T2 filed and released (SYS-291 #603)
+- **Filed and released (owner, 2026-12-07):** **SYS-291 #603** (`status: ready-for-dev`, ledger `tickets/SYS-291.md`), Dev #1 (with ADR-040 P1-a `OPS-67 #604` beside it).
+- **Inputs:** frozen Arm B' (`data/ticker_eval/e1_t2_frozen.json`, `qwen3.8-flash` verifier, list-headline demotion) from `SYS-287 #598`, and v1 badges (`KEEP ['SUSPENSI/UMA']`, `[Paywall]`) from `SYS-278 #586`.
+- **Held-out confirm:** `n = 300` fresh post-`2026-11-30` tier-A pairs + recall draw graded by the strict-AND panel (`LB >= 0.95`, `recall >= 0.75`, spend `<= $0.50` `eval:` usage), frozen in `data/ticker_eval/t2_heldout_20261207.json`.

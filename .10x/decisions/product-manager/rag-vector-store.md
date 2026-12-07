@@ -23,6 +23,15 @@
   - Phase 1's extra memory tips a 07:00 run into the reaper before Phase 2 lands. Watch OPS-65's line and `crawl_log` for runs left `started`.
   - The revenue lane slips because P1 work crowds it. Only P1-a runs beside T2; P1-b..d wait for T2.
 
+## 2026-12-07 (PM): second reading MET (row 9620, 34.35 / 25.1 GB); Phase 1 filed, P1-a released
+- **Filing condition met:** `crawl_log` row **9620** (12-07 07:00 WIB) recorded `peak_total_gb=34.35 peak_crawl_gb=20.67 peak_web_gb=13.69 samples=147` (`> 25.1 GB` for the second consecutive day after row `9476`'s `36.24 GB`).
+- **Filed and released beside T2 (`SYS-291 #603`):** **OPS-67 #604** (P1-a: Qdrant container, `.wslconfig` memory headroom, out-of-WSL2 snapshots, restore drill; `status: ready-for-dev`, ledger `tickets/OPS-67.md`).
+- **Filed, unreleased (waiting on `SYS-291`):**
+  - **SYS-292 #605** (P1-b: `ChunkSearchRepository` port, Qdrant + read-only FAISS adapters, `test_vector_writer_guard.py`);
+  - **SYS-293 #606** (P1-c: `chunk_index_queue` migration, reconciler, `scripts/reconcile_index.py`, dual-write crawl wiring);
+  - **SYS-294 #607** (P1-d: backfill from FAISS `reconstruct()` with three counts, unmapped re-embed, lock/window guard).
+- **Tracker `#596`** updated with all Phase 1 IDs and order.
+
 ## 2026-12-05: ADR-040 lane filed (tracker #596)
 - **Problem:** Tanya Berita readers hit `50-80 s` reload stalls, `5.8 s` cold-word spikes and `1.5-6 s` slow queries. The host runs near its memory limit (the idle web process commits 16.64 GB), and scheduled runs get reaped.
 - **Decision (owner, 2026-12-05):** ADR-040 draft 5 is accepted.
