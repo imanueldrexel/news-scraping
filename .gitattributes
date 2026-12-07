@@ -9,3 +9,5 @@ data/nli_train/*.jsonl text eol=lf
 # DBT-89 (#580): the timeline panel guides are pinned by sha256 in scripts/experiments/ (e.g. CASE_GUIDE_SHA256).
 data/timeline_eval/** text eol=lf
 .githooks/* text eol=lf
+# SYS-295: the ticker_story panel guide is pinned by sha256 in scripts/experiments/ticker_e4_stories.py.
+data/ticker_eval/ticker_story_guide.md text eol=lf

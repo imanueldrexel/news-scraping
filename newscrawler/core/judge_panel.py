@@ -189,7 +189,15 @@ def _badge_prompt(guide: str, item: dict) -> str:
             'non-material/off-topic) or "unsure", "why": "<= 15 words"}')
 
 
-RAIL = Task("rail", ("ok", "noise"), "noise", "data/rail_eval/labelling_guide.md", _rail_prompt)
+def _ticker_story_prompt(guide: str, item: dict) -> str:
+    return (f"{guide}\n\n## Judge this pair\nTicker: {item['ticker']} ({item['company']})\n"
+            f"A: {_article(item['a'])}\nB: {_article(item['b'])}\n\n"
+            'Answer JSON only: {"label": "same" (both report one story about this company: the same event, '
+            'announcement or development), "different" (they report different stories) or "unsure", '
+            '"why": "<= 15 words"}')
+
+
+RAIL = Task("rail",("ok", "noise"), "noise", "data/rail_eval/labelling_guide.md", _rail_prompt)
 # SYS-225 AC4: a merge of batch 1 is judged by its two names and the headlines each brought
 MERGE = Task("merge", ("correct", "wrong"), "wrong", "data/merge_eval/judging_guide.md", _merge_prompt)
 # ADR-036's timeline tasks (OPS-57): the safe label of an undecided pair drops it from a silver set
@@ -210,7 +218,11 @@ TICKER = Task("ticker", ("about", "not_about"), "not_about", "data/ticker_eval/t
 # SYS-278: ticker-news E1b per-badge precision task; strict combination falls back to `wrong`
 BADGE = Task("badge", ("correct", "wrong"), "wrong", "data/ticker_eval/badge_guide.md",
              _badge_prompt, min_each=20)
-TASKS = {t.name: t for t in (RAIL, MERGE, EVENT_PAIR, MOMENT, MOMENT_LABEL, MENTION, MENTION_PAIR, TICKER, BADGE)}
+# SYS-295: ticker-news E4 story grouping; a disagreement is `different`, so no wrong merge is passed
+TICKER_STORY = Task("ticker_story", ("same", "different"), "different", "data/ticker_eval/ticker_story_guide.md",
+                    _ticker_story_prompt, min_each=20)
+TASKS = {t.name: t for t in (RAIL, MERGE, EVENT_PAIR, MOMENT, MOMENT_LABEL, MENTION, MENTION_PAIR, TICKER, BADGE,
+                             TICKER_STORY)}
 
 
 def parse_answer(task: Task, text: Optional[str]) -> Optional[str]:

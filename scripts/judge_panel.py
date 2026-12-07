@@ -53,6 +53,11 @@ from newscrawler.core.badge_anchors import (  # noqa: E402
 from newscrawler.core.merge_anchors import construct_wrong_merges  # noqa: E402
 from newscrawler.core.moment_anchors import construct_moment_anchors  # noqa: E402
 from newscrawler.core.ticker_anchors import TickerCandidate, construct_ticker_anchors  # noqa: E402
+from newscrawler.core.ticker_story_anchors import (  # noqa: E402
+    StoryCandidate,
+    construct_ticker_story_anchors,
+    panel_item as story_panel_item,
+)
 from newscrawler.core.event_card import LEAD_CHARS  # noqa: E402
 from newscrawler.core import syndication  # noqa: E402
 from newscrawler.core.constants import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL  # noqa: E402
@@ -254,6 +259,26 @@ def ticker_anchors(session, seed: int):
         anchors.append(c.anchor)
     print("constructed ticker anchors: " + ", ".join(
         f"{r} {sum(a.rule == r for a in anchors)}" for r in ("code_anchored", "listed_only", "collision")))
+    return items, anchors
+
+
+def ticker_story_anchors(seed: int):
+    """(items, anchors) of the `ticker_story` task (SYS-295 AC4): syndicated copies and >= 14-day-apart pairs of
+    the production tagger's clear_A items in the Oct 2026 pre-dev window, disjoint from E4's Nov dev draw."""
+    exp_dir = os.path.join(ROOT, "scripts", "experiments")
+    if exp_dir not in sys.path:
+        sys.path.insert(0, exp_dir)
+    import ticker_e4_stories as e4
+
+    found, _ = e4.load_tier_a_items(TICKER_ANCHOR_START, TICKER_ANCHOR_END)
+    cands = [StoryCandidate(it.sitemap_id, it.source, it.ticker, it.company, it.published_at, it.headline, it.body)
+             for it in found]
+    items, anchors = {}, []
+    for c in construct_ticker_story_anchors(cands, seed):
+        items[c.anchor.item_id] = story_panel_item(c.a.ticker, c.a.company, c.a, c.b)
+        anchors.append(c.anchor)
+    print(f"constructed ticker_story anchors from {len(cands)} clear_A items: " + ", ".join(
+        f"{r} {sum(a.rule == r for a in anchors)}" for r in ("syndicated", "far_apart")))
     return items, anchors
 
 
@@ -461,11 +486,12 @@ def main() -> int:
     parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     parser.add_argument("--constructed", action="store_true",
-                        help="--task merge|ticker|badge --calibrate: add constructed anchors (OPS-58 / SYS-277 / SYS-278)")
+                        help="--task merge|ticker|badge|ticker_story --calibrate: add constructed anchors "
+                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295)")
     parser.add_argument("--seed", type=int, default=20261124, help="--constructed / --task moment: the draw's seed")
     args = parser.parse_args()
-    if args.constructed and (args.task not in ("merge", "ticker", "badge") or not args.calibrate):
-        parser.error("--constructed needs --task merge|ticker|badge --calibrate")
+    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story") or not args.calibrate):
+        parser.error("--constructed needs --task merge|ticker|badge|ticker_story --calibrate")
     if args.prune and (args.task != "merge" or not args.batch):
         parser.error("--prune needs --task merge and --batch")
     if args.dry_run and not args.prune:
@@ -491,14 +517,14 @@ def main() -> int:
         with open(cache_path, encoding="utf-8") as f:
             for line in f:
                 row = json.loads(line)
-                if task in (jp.TICKER, jp.BADGE) and row.get("guide_sha256") != guide_sha256:
+                if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY) and row.get("guide_sha256") != guide_sha256:
                     continue
                 cache[(row["judge"], row["key"])] = row["reply"]
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
         rec = {"judge": judge, "key": key, "reply": reply}
-        if task in (jp.TICKER, jp.BADGE):
+        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY):
             rec["guide_sha256"] = guide_sha256
         with open(cache_path, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -529,6 +555,10 @@ def main() -> int:
             raise SystemExit("--task badge --calibrate needs --constructed")
         with client.get_session() as session:
             items, anchors = badge_anchors(session, args.seed)
+    elif task is jp.TICKER_STORY:
+        if not args.constructed:
+            raise SystemExit("--task ticker_story --calibrate needs --constructed")
+        items, anchors = ticker_story_anchors(args.seed)
     elif task.name in ANCHORS:
         items, anchors = rail_anchors(ANCHORS[task.name])
     else:

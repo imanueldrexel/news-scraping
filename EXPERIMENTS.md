@@ -212,6 +212,7 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **PG 12.2 has no insert-triggered autovacuum, so `entity_mentions` loses index-only scans on cold buffers; `shared_articles` must drive from the smaller entity with Nested Loop (2026-12-05, SYS-283):** `entity_mentions` sat at 51.5% all-visible (`86,253 / 167,525` pages), causing `17,433` heap fetches (`2,891.7 ms` cold) in `weekly_mentions` for Prabowo; and `shared_articles` hash-joined all 13k–18k hub mentions for tail entities (`836.7 ms` for Trump). Nightly `VACUUM ANALYZE entity_mentions` in `comentions.run` + smaller-first Nested Loop cuts cold-restart p95 from `1,090.6 ms` (max `3,924.7 ms`) to `155.2–235.6 ms` (max `209.6–478.7 ms`). -> 2026-12-05 SYS-283 entry
 - **The ticker collision list only grows, and the December window is spent (2026-12-07, SYS-291):** the same October count gave 27 codes on 12-05 and 19 on 12-07 because the corpus changed, not the collisions; `build_ticker_collisions.py` keeps every code it ever listed (owner). Arm B' passed T2 on December (LB `0.9662`, recall `0.8521`), so a tagger change needs a new freeze and a new, later window. -> 2026-12-07 SYS-291 entry
 - **`qdrant-client==1.16.1` is the last release for Python 3.9 (2026-12-07, SYS-292):** against the `v1.20.3` server it warns "incompatible", but every call the ChunkSearchRepository port makes works live. `QdrantClient(":memory:")` is a usable unit-test fake, except that it ignores payload indexes. -> 2026-12-07 SYS-292 entry
+- **Title Jaccard + body MinHash cannot group ticker stories (2026-12-07, SYS-295 E4 FAIL):** on the Nov dev draw the best merge precision LB is 0.79 and the best recall 0.29 (bars 0.90 / 0.70). Half of the unmerged within-24 h pairs are one story told differently, and ANTM's daily price series causes 43/48 wrong merges. Don't re-sweep `title_tau` or the stopwords on this draw; T4 needs another signal or the owner's call. -> 2026-12-07 SYS-295 entry
 
 ## Log
 
@@ -5528,3 +5529,27 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - Against the server every call AC5 uses works (round trip 1 passed, 5.9 s), but the client warns `Qdrant client version 1.16.1 is incompatible with server version 1.20.3. Major versions should match and minor version difference must not exceed 1`.
 - **Conclusion / do not repeat:** use `qdrant-client==1.16.1` until the venv leaves Python 3.9; the compatibility warning is expected and the calls the port makes work. A new server feature the port needs must be checked against this client first. `:memory:` mode is a good fake for adapter unit tests, but payload-index effects can only be checked on the server.
 - **Links:** `SYS-292 #605`, ADR-040, `newscrawler/infrastructure/repositories/chunk_search/qdrant_chunk_search_repository.py`, `tests/integration/test_sys292_qdrant_adapter.py`.
+
+### 2026-12-07 — SYS-295 (#608): ticker-news E4, story-grouping merge precision and duplicate-collapse recall on the Nov 2026 dev draw — E4 VERDICT: FAIL
+- **Question / hypothesis:** Does ADR-037 §3.3's pairwise rule (two clear_A items of one ticker published within 24 h merge when body MinHash Jaccard >= 0.80 or stripped-title word Jaccard >= `title_tau`) reach merge precision Wilson LB >= 0.90 and duplicate-collapse recall >= 0.70 (owner, V8) for some `title_tau` in 0.30..0.55 or MinHash-only?
+- **Method:**
+  - Panel calibration (AC4): `venv\Scripts\python.exe scripts/judge_panel.py --task ticker_story --calibrate --constructed --seed 20261207`; constructed anchors from Oct 2026 clear_A items (`core/ticker_story_anchors.py`: syndicated copies = same, >= 14 days apart = different), guide `data/ticker_eval/ticker_story_guide.md` (sha256 `ff3c0f3b...733f`).
+  - Sweep (AC5): `venv\Scripts\python.exe scripts/experiments/ticker_e4_stories.py --dev --seed 20261207`. Items are the production tagger's `clear_A` pairs of the 8 fast-lane sources, posted 2026-11-01..30 (the verifier's ambiguous band is left out, $0). Strata: M = the 457 pairs merged at `tau=0.30` (a superset of every config's merges), N = the other 1,731 within-24 h same-ticker pairs; 200 drawn from each. Precision is measured on the drawn M pairs each config merges; recall is weighted by stratum with a Kish-n_eff Wilson CI.
+  - Title stripping: Indonesian stopwords, any 4-letter code, the ticker's aliases (reference multi-word aliases + legal name + short aliases), digits, and currency/period words. The first run left the weekday names out of the period words. Since the draw was not yet committed, it was deleted, redrawn and judged again (cached verdicts reused). Both runs FAIL: the first had best LB `0.7986`, best recall `0.3026`.
+- **Result:**
+  - Calibration: `calibrated`, agreement `1.000` on 53 anchors (23 syndicated, 30 far-apart; only 23 syndicated pairs exist in Oct), kappa `1.000`, $0.0091.
+  - Pool: 1,568 clear_A items, of which **883 have no `sitemaps.published_at`** and are dated 00:00 WIB of their posted day. 2,188 within-24 h pairs.
+  - | config | precision | Wilson LB | recall | 95% CI |
+    |---|---|---|---|---|
+    | tau=0.30 | 152/200 0.760 | 0.707 | 0.288 | [0.227, 0.359] |
+    | tau=0.35 | 111/146 0.760 | 0.698 | 0.211 | [0.157, 0.277] |
+    | tau=0.40 | 93/127 0.732 | 0.663 | 0.177 | [0.127, 0.239] |
+    | tau=0.45 | 72/93 0.774 | 0.696 | 0.137 | [0.094, 0.195] |
+    | tau=0.50 | 66/87 0.759 | 0.676 | 0.125 | [0.084, 0.182] |
+    | tau=0.55 | 45/51 0.882 | 0.788 | 0.085 | [0.053, 0.136] |
+    | MinHash-only | 7/7 1.000 | 0.721 | 0.013 | [0.004, 0.043] |
+  - Same-story pairs judged: 152/200 in M, **99/200 in N**: half of the pairs the rule leaves apart are one story told with different titles and bodies.
+  - 43 of 48 wrong merges are ANTM's daily gold/silver-price articles ("Prediksi Harga Emas Antam Senin…" vs "…Selasa…"). "Antam" is not in the reference aliases, so it survives stripping. The other 5: KRAS H1 vs Q3 results, JSMR, BYAN, RANS, TLDN video pairs.
+  - `E4 VERDICT: FAIL`; spend $0.1132 `eval:` (cap $0.50), exit 0.
+- **Conclusion / do not repeat:** title and MinHash similarity cannot reach both bars. Recall is the binding miss (best 0.29 against 0.70), so no title threshold can pass; tuning `title_tau` or the stopword list on this draw will not fix it. A rule that might pass needs another signal: event type or badge, the time of day within the day, embeddings, or an LLM same-story check. Alternatively, a recurring-series exclusion (daily price articles never merge). Both are owner decisions for T4. Note that more than half of the items lack a publication time, so the 24 h window is day-grained for them.
+- **Links:** `SYS-295 #608`, ADR-037 E4 row, `.10x/decisions/architect/ticker-news.md` §3.3 / rev 3 V8, `scripts/experiments/ticker_e4_stories.py`, `newscrawler/core/ticker_story_anchors.py`, `data/ticker_eval/e4_dev_20261207.json`.
