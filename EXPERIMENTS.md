@@ -224,7 +224,13 @@ One line each; read this before starting on a scraper or pipeline problem.
   - plateau after init plus a per-batch saw-tooth back to it: transient (parallelism). Lever: `MAX_WORKER`;
   - steps up source after source without returning: a ratchet. Lever: recycle the worker every N sources;
   - ~22 GB from init onwards: the resident estimate is wrong.
-- **Result:** pending.
+- **Result (12-07 07:00 run): no time series; the sampler failed twice.**
+  - Run 1 wrote one row (07:00:23: worker pid 42592, 1.28 GB private, 35 threads, init; web 13.69 GB private; 12.9 GB free). Then Claude Code's low-memory reaper killed the background shell.
+  - Run 2 (restarted ~07:01, `..._2026-12-07b.csv`) saw no worker for the whole crawl and wrote only the header. **Cause:** `find_crawl_worker` took the *first* process whose command line *contained* `run_scheduled_crawl.py`. A Git-bash shell whose script text named the file (the QA OPS-65 AC4 watcher from 06:55, or a Claude Code shell) matched first, had no `multiprocessing` child, and so masked the real parent on every pass. **Fixed:** it now accepts only a `python*` process whose argv[1:3] ends with the script, and checks every candidate; verified against a dummy `run_scheduled_crawl.py` with a spawn child (parent and worker found), and `(None, None)` with only shells present.
+  - OPS-65's own row still landed: `crawl_log` 9620, `peak_total_gb=34.35 peak_crawl_gb=20.67 peak_web_gb=13.69 samples=147` (07:00–08:17, 27 sources). Second run over the 25.1 GB trigger (12-06: 36.24 total / 22.46 crawl).
+  - Side fact (QA OPS-65 AC4 log): after the crawl the web process had a **14 MB** working set against 13.69 GB private, i.e. paged out, and the first RAG query took **90.6 s** (then 0.4–1.1 s). The crawl's pressure costs the web UI a cold first query.
+- **Next:** re-run the fixed sampler on the 12-08 07:00 crawl from a terminal outside Claude Code (no reaper): `venv\Scripts\python.exe scripts/experiments/sample_crawl_memory_timeseries.py --out reports/crawl_memory_timeseries_2026-12-08.csv --until 09:30`.
+- **Do not repeat:** a substring match on `cmdline` to find a process (shells carry other commands' text); a Claude Code background shell for a sampler that must live through a memory peak.
 - **Conclusion so far:** "20 threads = 20 copies" is ruled out by the code. ADR-040 Phase 1–2 is unaffected (after Phase 2, ~16.5 GB against 25.1 GB, whatever the cause). Architect note: `.10x/decisions/architect/rag-vector-store.md` (amendment 2026-12-07).
 
 ### 2026-12-06 — SYS-278 (#586): E1b per-badge precision under frozen Arm B' — KEEP `['SUSPENSI/UMA']`, DROP `['DIVIDEN', 'LABA/LK', 'RIGHTS ISSUE/PP', 'M&A']`

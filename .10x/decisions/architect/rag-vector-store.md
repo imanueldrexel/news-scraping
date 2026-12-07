@@ -100,4 +100,5 @@
   - Plateau right after init, then saw-tooth per fetch batch back to it: **transient (parallelism)**. Lever: `MAX_WORKER`.
   - Steps up source after source and never returns: **ratchet (fragmentation or accumulation)**. Lever: recycle the worker every N sources (`SourceWorker` already respawns cleanly).
   - A plateau at ~22 GB from init onwards: the static estimate is wrong (e.g. the docstore is larger than its pickle suggests). Phase 2 removes it.
+- **12-07 run: no data.** The sampler matched a shell that named the script instead of the crawl, and saw no worker; fixed (python argv match, every candidate checked). OPS-65 row 9620: total 34.35 / crawl 20.67 / web 13.69 GB, so the trigger held a second time. Re-run on 12-08 07:00 from a terminal outside Claude Code. See EXPERIMENTS 2026-12-07.
 - **Does it change ADR-040?** No. After Phase 2: web 13.8 → ≤ 3 GB, and the crawler loses ~9 GB of FAISS. That leaves ~16.5 GB against the 25.1 GB trigger, whatever the cause of the rest. The result only picks the cheap interim lever, and whether P2 needs a crawler peak gate beyond OPS-65's line.

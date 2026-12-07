@@ -35,19 +35,41 @@ def _cmd(p):
         return ""
 
 
+def _runs_crawl_script(p):
+    """True only for a python process whose argv runs run_scheduled_crawl.py.
+
+    A substring match on the whole command line also hit shells whose script text
+    merely names the file (another session's watcher, this sampler's own caller), and
+    the first such hit has no worker child: the 2026-12-07 07:00 run saw no worker at all.
+    """
+    try:
+        if not (p.name() or "").lower().startswith("python"):
+            return False
+        argv = p.cmdline() or []
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+        return False
+    return any(a.replace("\\", "/").endswith("run_scheduled_crawl.py") for a in argv[1:3])
+
+
 def find_crawl_worker():
-    """(parent, child) for the running scheduled crawl, else (parent or None, None)."""
+    """(parent, child) for the running scheduled crawl, else (parent or None, None).
+
+    Every matching parent is checked (the venv launcher and the base interpreter both
+    carry the script's argv); the first one with a multiprocessing descendant wins.
+    """
+    parent = None
     for p in psutil.process_iter():
-        if "run_scheduled_crawl.py" in _cmd(p):
-            try:
-                kids = p.children(recursive=True)
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
-                kids = []
-            for k in kids:
-                if "multiprocessing" in _cmd(k):
-                    return p, k
-            return p, None
-    return None, None
+        if not _runs_crawl_script(p):
+            continue
+        parent = parent or p
+        try:
+            kids = p.children(recursive=True)
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            kids = []
+        for k in kids:
+            if "multiprocessing" in _cmd(k):
+                return p, k
+    return parent, None
 
 
 def mem(p):
