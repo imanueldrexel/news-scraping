@@ -1,6 +1,20 @@
 # Handoff
 
-## From: PM (2026-12-07 later, SYS-292 P1-b released; E4/E5 filed) -> To: Dev, QA, owner
+## From: PM (2026-12-07 night, SYS-293 P1-c + SYS-297 E4 search released) -> To: Dev, QA, owner
+**Read first:** `SYS-293 #606`, `SYS-297 #610`, `tickets/SYS-293.md`, `tickets/SYS-297.md`, `.10x/decisions/product-manager/rag-vector-store.md`, `.10x/decisions/product-manager/ticker-news.md`, tracker `#596`.
+- **Completed:** `SYS-292 #605` (P1-b, `f8b771e`), `SYS-295 #608` (E4 `FAIL`, `1650455`: recall `0.288`, `43/48` ANTM daily price series), and `SYS-296 #609` (E5 `FIXED`, `e1c4a3f`: `16/16 = 1.000`, p50 `16:08` WIB) passed QA and closed.
+- **Dev (both released `status: ready-for-dev`, no shared files):**
+  1. **`/implement-issue SYS-293`** (#606, ADR-040 P1-c: `chunk_index_queue` migration, single reconciler, `scripts/reconcile_index.py`, dual-write crawl wiring). `$0`; DBT-22: run `tests/unit` + `tests/integration`, and take a `scripts/backup_db.py` dump + owner approval before prod migration for AC5.
+  2. **`/implement-issue SYS-297`** (#610, Ticker-news E4 method search: `qwen3.8-flash` fail-closed same-story judge + recurring-series exclusion on `data/ticker_eval/e4_dev_20261207.json`). `<= $0.25` `eval:` (reuses cached panel verdicts in `reports/ticker_eval/e4_dev_cache.jsonl`); confirm SumoPod balance covers `$0.25`; avoid running across `21:00 WIB`.
+- **Filed, unreleased:** `SYS-294 #607` (P1-d, waits on `SYS-293`).
+- **QA (`status: qa-held`):**
+  - **`SYS-290 #602`**: closable right after tonight's `21:00 WIB` nightly `timeline` run finishes (check `crawl_log` `timeline` + prod count).
+  - **`OPS-65 #595`**: AC3 already has 2 `crawl_memory` rows (`9476`, `9620`) and 12-07 health check; wait for `12-08 05:30` health check (run 2/2) + re-run AC4 (`time_first_query_after_crawl.py`) right after the 07:00 crawl.
+  - **`SYS-135 #312`**: due `12-08` (`sys135_terkait_lines --check`, needs >= 5 code-printed lines).
+  - **`SYS-284 #593`** (held until `12-09`, run 2/3 tonight), **`SRC-79 #587`** (held until `12-09 19:00` crawl), **`SYS-263 #553`** (held until `12-13`).
+- **Architect (pending from 12-07):** re-run `scripts/experiments/sample_crawl_memory_timeseries.py` on the `12-08 07:00` crawl from an external terminal (`ec8a229`).
+
+## (History) From: PM (2026-12-07 later, SYS-292 P1-b released; E4/E5 filed) -> To: Dev, QA, owner
 **Read first:** `SYS-292 #605`, `tickets/SYS-292.md`, `SYS-295 #608`, `SYS-296 #609`, `.10x/decisions/product-manager/rag-vector-store.md`, `.10x/decisions/product-manager/ticker-news.md`, tracker `#596`.
 - **Completed:** `SYS-291 #603` (T2, `7b68445`: `5/300`, LB `0.9662`, recall `0.8521`) and `OPS-67 #604` (P1-a, `31241d7`: `200/200` in `1.2 s`, `.wslconfig` 16 GB) passed QA and closed.
 - **Dev (released `status: ready-for-dev`):**

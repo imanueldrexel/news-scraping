@@ -2,8 +2,8 @@
 
 ## Active features
 - 2026-12-06 [qa-queue-flow](qa-queue-flow.md): `status: qa-held` so HELD tickets leave dev's cap; OPS-66 #601 released (`ready-for-dev`, ledger `tickets/OPS-66.md`), Dev #1; P1
-- 2026-12-07 [ticker-news](ticker-news.md): **SYS-291 #603** (T2) QA PASS/closed (`7b68445`: `5/300`, LB `0.9662`, recall `0.8521`); **SYS-295 #608** (E4 `<= $0.50`) and **SYS-296 #609** (E5 `$0` SQL) filed unreleased; T3 waits on `SRC-79 #587` (`12-09 19:00`); P1
-- 2026-12-07 [rag-vector-store](rag-vector-store.md): **OPS-67 #604** (P1-a) QA PASS/closed (`31241d7`); **SYS-292 #605** (P1-b) released (`ready-for-dev`, ledger `tickets/SYS-292.md`); **SYS-293..294 #606–#607** (P1-c..d) unreleased; tracker `#596`; P1
+- 2026-12-07 [ticker-news](ticker-news.md): **SYS-295 #608** (E4 `FAIL`: recall `0.288`) and **SYS-296 #609** (E5 `FIXED`: `16/16`) QA PASS/closed; **SYS-297 #610** (E4 method search: `qwen3.8-flash` judge + recurring-series rule, `<= $0.25`) filed & released (`ready-for-dev`, ledger `tickets/SYS-297.md`); T3 waits on `SRC-79 #587` (`12-09 19:00`); P1
+- 2026-12-07 [rag-vector-store](rag-vector-store.md): **SYS-292 #605** (P1-b) QA PASS/closed (`f8b771e`); **SYS-293 #606** (P1-c) released (`ready-for-dev`, ledger `tickets/SYS-293.md`); **SYS-294 #607** (P1-d) unreleased; tracker `#596`; P1
 - [rag-vector-store](rag-vector-store.md) -- 2026-12-05: ADR-040 lane, tracker #596; Phase 0: SYS-284 #593 and OPS-65 #595 (trigger) released 2026-12-05, SYS-285 #594 filed unreleased; Phases 1-2 filed when OPS-65 reports MET; P2
 - [knowledge-extraction-provider](knowledge-extraction-provider.md) — DeepSeek for extraction, finance-first; pending SYS-39 bake-off (#125)
 - [night-2026-10-04-p1-p2](night-2026-10-04-p1-p2.md) — closed event_type list, outlets are not entities, SRC-03 won't fix, SYS-67 as scoped

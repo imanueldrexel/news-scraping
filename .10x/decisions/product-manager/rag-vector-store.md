@@ -38,6 +38,12 @@
 - **Still unreleased (waiting behind `SYS-292`):** `SYS-293 #606` (P1-c) → `SYS-294 #607` (P1-d) → Phase 2.
 - **Tracker `#596`** updated.
 
+## 2026-12-07 (night, PM): SYS-292 PASS; SYS-293 (P1-c) released
+- **Completed:** `SYS-292 #605` (P1-b, QA PASS/closed `f8b771e`: `ChunkSearchRepository` port, Qdrant + read-only FAISS adapters, `test_vector_writer_guard.py`).
+- **Released (owner, 2026-12-07):** **SYS-293 #606** (P1-c: `chunk_index_queue` migration, single reconciler, `scripts/reconcile_index.py`, dual-write crawl wiring; `status: ready-for-dev`, ledger `tickets/SYS-293.md`). DBT-22: verified `scripts/backup_db.py` dump + owner approval required before prod migration for AC5.
+- **Still unreleased (waiting behind `SYS-293`):** `SYS-294 #607` (P1-d) → Phase 2.
+- **Tracker `#596`** updated.
+
 ## 2026-12-05: ADR-040 lane filed (tracker #596)
 - **Problem:** Tanya Berita readers hit `50-80 s` reload stalls, `5.8 s` cold-word spikes and `1.5-6 s` slow queries. The host runs near its memory limit (the idle web process commits 16.64 GB), and scheduled runs get reaped.
 - **Decision (owner, 2026-12-05):** ADR-040 draft 5 is accepted.

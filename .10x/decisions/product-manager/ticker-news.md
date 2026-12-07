@@ -213,3 +213,8 @@ Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `.10x/decisions/architect/ticke
   - **SYS-295 #608** (E4): story-grouping merge precision (LB `>= 0.90`) and duplicate-collapse recall (`>= 0.70`) sweep on frozen Nov dev draw (`<= $0.50`, gates T4);
   - **SYS-296 #609** (E5): trading-day coverage of outlet top-gainer recap headlines by `17:30 WIB` (`$0` SQL, gates T6 recap line fixed vs optional).
 - **T3 (fast-lane poller):** continues to wait on `SRC-79 #587` (WARTAEKONOMI 2-day poll 12-07 & 12-08; `--verdict` after the `12-09 19:00 WIB` crawl).
+
+## 2026-12-07 (night, PM): E4 FAIL / E5 FIXED; SYS-297 (E4 method search) filed and released
+- **SYS-295 #608 (E4) QA PASS/closed (`1650455`):** `E4 VERDICT: FAIL` (`EXPERIMENTS.md` "2026-12-07 — SYS-295 (#608)"): best recall `0.288` (`tau=0.30`, LB `0.707`), best LB `0.788` (`tau=0.55`, recall `0.085`); `43/48` wrong merges were `ANTM` daily gold/silver price series. T4 waits on a passing grouping rule.
+- **SYS-296 #609 (E5) QA PASS/closed (`e1c4a3f`):** `E5 RECOMMENDATION: FIXED` (`16/16 = 1.000` measurable days by `17:30 WIB`, p50 `16:08` / p90 `17:11` WIB; 9 earlier undated days unmeasurable). T6's daily post keeps the recap line as a fixed element with a fallback.
+- **Filed & released (owner, 2026-12-07):** **SYS-297 #610** (E4 method search: out-of-family `qwen3.8-flash` same-story judge fail-closed to split + recurring-series exclusion on frozen Nov draw `data/ticker_eval/e4_dev_20261207.json`, `<= $0.25` `eval:`, `status: ready-for-dev`, ledger `tickets/SYS-297.md`), running in parallel beside `SYS-293 #606`.

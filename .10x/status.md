@@ -1,8 +1,13 @@
+## 2026-12-07 (night): PM, SYS-292/295/296 PASS; SYS-293 and SYS-297 released
+- [x] QA + Dev: `SYS-292 #605` (P1-b, `f8b771e`), `SYS-295 #608` (E4 `FAIL`, `1650455`), and `SYS-296 #609` (E5 `FIXED`, `e1c4a3f`) PASS/closed.
+- [x] PM + Owner: released `SYS-293 #606` (P1-c, `status: ready-for-dev`, ledger `tickets/SYS-293.md`); filed & released `SYS-297 #610` (E4 method search, `status: ready-for-dev`, ledger `tickets/SYS-297.md`); updated tracker `#596`.
+- [ ] Dev: `/implement-issue SYS-293` (#606, P1-c, `$0`, run `tests/unit` + `tests/integration`, backup + owner approval before prod migration) and `/implement-issue SYS-297` (#610, E4 method search, `<= $0.25` `eval:` reusing `e4_dev_cache.jsonl`, no panel run across `21:00 WIB`).
+- [ ] QA: `SYS-290 #602` closable right after tonight's `21:00 WIB` nightly `timeline` run finishes; `OPS-65 #595` after `12-08 05:30` health check; `SYS-135 #312` check due `12-08`.
 ## 2026-12-07 (later): PM, SYS-291 + OPS-67 PASS; SYS-292 released, E4/E5 filed
 - [x] QA + Dev: `SYS-291 #603` (T2, `7b68445`) and `OPS-67 #604` (P1-a, `31241d7`) PASS/closed.
 - [x] PM + Owner: released `SYS-292 #605` (P1-b, `status: ready-for-dev`, ledger `tickets/SYS-292.md`); filed `SYS-295 #608` (E4) and `SYS-296 #609` (E5) unreleased; updated tracker `#596`.
-- [ ] Dev: `/implement-issue SYS-292` (#605, `$0`, add `qdrant-client` + regenerate `requirements.txt`, isolated test collections only).
-- [ ] Owner (optional parallel): release `SYS-295 #608` (E4, `<= $0.50`) and/or `SYS-296 #609` (E5, `$0` SQL) beside `SYS-292`.
+- [x] Dev: `/implement-issue SYS-292` (#605, `$0`, add `qdrant-client` + regenerate `requirements.txt`, isolated test collections only).
+- [x] Owner (optional parallel): release `SYS-295 #608` (E4, `<= $0.50`) and/or `SYS-296 #609` (E5, `$0` SQL) beside `SYS-292`.
 - [ ] QA: `OPS-65 #595` due today (`held --check`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
 ## 2026-12-07: PM, T2 + ADR-040 Phase 1 filed; SYS-291 and OPS-67 released
 - [x] PM: `crawl_log` row 9620 (12-07 07:00 WIB) confirmed `peak_total_gb=34.35` (`> 25.1 GB`). Filed `SYS-291 #603` (T2), `OPS-67 #604` (P1-a), `SYS-292 #605` (P1-b), `SYS-293 #606` (P1-c), `SYS-294 #607` (P1-d); updated tracker #596.
