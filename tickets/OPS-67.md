@@ -1,16 +1,16 @@
 # OPS-67 (#604) -- ADR-040 P1-a: Qdrant container, .wslconfig memory headroom, out-of-WSL2 snapshots, and restore drill
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
-Red commit: (none yet)
+Red commit: 2e8f87c
 Contract frozen: 2026-12-07
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given `docker/docker-compose.yaml`, when parsed, then it defines a `qdrant` service (`container_name: newsaggregator-qdrant`) pinned to an explicit `qdrant/qdrant:<tag>` image with `restart: unless-stopped`, `127.0.0.1`-bound port(s), a healthcheck, and a named volume `newsaggregator_qdrant` (never a Windows host bind mount). | | no |
-| AC2 | unit | Given `scripts/backup_qdrant.py` with a mocked Qdrant HTTP API, when run for a collection list, then it writes snapshots atomically (`.partial` -> `.snapshot`) under `backups/qdrant/` (outside WSL2), retains the newest `7` per collection only after a verified non-empty snapshot exists, exits non-zero without pruning on HTTP/empty-file failure, and `--check` exits 0 when fresh and 1 when missing or older than `QDRANT_BACKUP_MAX_AGE_HOURS` (default 48). | | no |
-| AC3 | unit | Given `scripts/backup_qdrant.py --restore` with a mocked Qdrant HTTP API, when given a snapshot file under `backups/qdrant/`, then it uploads and recovers the collection and exits non-zero on missing file or HTTP failure. | | no |
-| AC4 | live: `venv\Scripts\python.exe scripts/backup_qdrant.py --drill` | Given `newsaggregator-qdrant` running from `docker/docker-compose.yaml` and a `.wslconfig` memory cap leaving room for Qdrant + Postgres, when the restore drill runs on a throwaway collection (seed points -> snapshot copied to `backups/qdrant/` -> drop collection -> restore from the Windows file -> verify point count and payloads -> delete throwaway collection), then it prints `RESTORE DRILL: PASS`, elapsed seconds, named-volume verification (`newsaggregator_qdrant`), and host free RAM (Qdrant up, no crawl), exiting 0; `OPERATIONS.md` and `EXPERIMENTS.md` record the `.wslconfig` cap, free RAM, and drill duration. | | no |
+| AC1 | unit | Given `docker/docker-compose.yaml`, when parsed, then it defines a `qdrant` service (`container_name: newsaggregator-qdrant`) pinned to an explicit `qdrant/qdrant:<tag>` image with `restart: unless-stopped`, `127.0.0.1`-bound port(s), a healthcheck, and a named volume `newsaggregator_qdrant` (never a Windows host bind mount). | tests/unit/test_ops67_acceptance.py::test_ac1_compose_defines_pinned_local_qdrant_on_a_named_volume | yes |
+| AC2 | unit | Given `scripts/backup_qdrant.py` with a mocked Qdrant HTTP API, when run for a collection list, then it writes snapshots atomically (`.partial` -> `.snapshot`) under `backups/qdrant/` (outside WSL2), retains the newest `7` per collection only after a verified non-empty snapshot exists, exits non-zero without pruning on HTTP/empty-file failure, and `--check` exits 0 when fresh and 1 when missing or older than `QDRANT_BACKUP_MAX_AGE_HOURS` (default 48). | tests/unit/test_ops67_acceptance.py::test_ac2_snapshot_atomic_out_of_wsl_retention_and_check | yes |
+| AC3 | unit | Given `scripts/backup_qdrant.py --restore` with a mocked Qdrant HTTP API, when given a snapshot file under `backups/qdrant/`, then it uploads and recovers the collection and exits non-zero on missing file or HTTP failure. | tests/unit/test_ops67_acceptance.py::test_ac3_restore_uploads_and_recovers_and_fails_loudly | yes |
+| AC4 | live: `venv\Scripts\python.exe scripts/backup_qdrant.py --drill` | Given `newsaggregator-qdrant` running from `docker/docker-compose.yaml` and a `.wslconfig` memory cap leaving room for Qdrant + Postgres, when the restore drill runs on a throwaway collection (seed points -> snapshot copied to `backups/qdrant/` -> drop collection -> restore from the Windows file -> verify point count and payloads -> delete throwaway collection), then it prints `RESTORE DRILL: PASS`, elapsed seconds, named-volume verification (`newsaggregator_qdrant`), and host free RAM (Qdrant up, no crawl), exiting 0; `OPERATIONS.md` and `EXPERIMENTS.md` record the `.wslconfig` cap, free RAM, and drill duration. | live 2026-12-07 16:06 WIB: RESTORE DRILL: PASS, 0.8 s, 200/200 points, volume newsaggregator_qdrant verified, .wslconfig memory=16GB, free RAM 7.5/31.4 GB, exit 0 | yes |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_ops67_acceptance.py -q`
@@ -26,3 +26,4 @@ Contract frozen: 2026-12-07
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-07 r0: red 2e8f87c; qdrant v1.20.3 service + scripts/backup_qdrant.py (snapshot/--check/--restore/--drill). Owner: .wslconfig memory=16GB, applied by dev 16:04 (docker desktop stop killed Postgres -> WAL recovery 30 ms; clean order in OPERATIONS). Drill PASS 0.8 s. tests/unit 5152 passed, 6 skipped.

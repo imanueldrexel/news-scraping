@@ -92,6 +92,7 @@
 | `SCHEDULE_FAILED_STARTS_BEFORE_STOP` | `2` | OPS-32: after this many sources in a row whose worker could not be built, the run stops. The remaining sources are not started, and the summary says `STOPPED: the crawler could not start N times in a row (<reason>)` |
 | `TELEGRAM_OUTBOX` | `logs/telegram_outbox.jsonl` | OPS-32: alerts that could not be sent (network, 429, 5xx) after two retries. The next send delivers them first, marked `[delayed; queued <time>]`. The newest 20 are kept |
 | `DB_BACKUP_KEEP` / `DB_BACKUP_MAX_AGE_HOURS` / `DB_CONTAINER` / `DB_BACKUP_DIR` | `14` / `48` / *(auto)* / `backups/pg_dump` | OPS-23: dumps retained; the age at which the 05:30 health check alerts; the container to dump from (default: the one running container publishing `POSTGRES_DB_PORT`); where dumps go |
+| `QDRANT_BACKUP_MAX_AGE_HOURS` | `48` | OPS-67: `scripts/backup_qdrant.py --check` exits 1 when a collection's newest snapshot in `backups/qdrant/` is older than this |
 | `SCHEDULE_FULL_TEXT_WEBSITES` | *(unset = all)* | OPS-19: limits which scheduled sources get `task=full_text`. Was the gate for "no full_text until SYS-37"; SYS-37 landed 2026-09-22, so it is now the way to stage a source in listing-only |
 | `SCHEDULE_ZERO_SAVE_RUNS` / `SCHEDULE_ZERO_SAVE_WITHIN_DAYS` | `3` / `7` | OPS-19: a source whose last N `full_text` runs **within that window** all saved 0 articles is named in the summary. The window matters — without it the check fires on history (WARTAEKONOMI's last three runs were 2026-06-01, all zero, while it holds 2,695 articles) |
 | `HEALTH_SAMPLE_MIN_AGE_HOURS` | `24` | OPS-30: the health check samples listed entries at least this old first (then the rest). EMITENNEWS lists unpublished posts, dated today and tomorrow, at the head of its sitemap; they soft-404 until they publish |
@@ -261,6 +262,24 @@ Last run 2026-09-25 on `newsaggregator_20260925T140752Z.dump`: `pg_restore` rc 0
 4. `docker exec -i newsaggregator-postgres pg_restore -U postgres -d newsaggregator --no-owner < backups/pg_dump/<that dump>`, then compare the six counts against the old container's (start it on another port if needed).
 5. `docker restart newsaggregator-postgres`, then restart Docker Desktop itself. The container must come back **without** a manual start. `venv\Scripts\python.exe scripts\migrate.py` must report nothing to apply.
 6. After a week of clean runs, `docker rm docker-news-aggregator-postgres-local-1` and `docker volume rm a3ebbe69…`. That is the only step that cannot be undone.
+
+## Qdrant: container, snapshots, restore (OPS-67, ADR-040)
+
+**Container.** `newsaggregator-qdrant` (`qdrant/qdrant:v1.20.3`) is in the same `docker/docker-compose.yaml`; `docker compose -f docker/docker-compose.yaml up -d qdrant` starts it without touching Postgres. Its HTTP API is bound to `127.0.0.1:6333` only. The data is the named volume `newsaggregator_qdrant` at `/qdrant/storage`, on WSL2 ext4, never a Windows bind mount (ADR-040 D1). It is a derived index: Postgres stays the source of truth. Until P1-d backfills `news_l1`/`news_l2` it holds no project data.
+
+**WSL2 memory cap.** `%USERPROFILE%\.wslconfig` holds `[wsl2]` / `memory=16GB` (owner 2026-12-07). That is today's default of half the 31.4 GB made explicit: room for Postgres's page cache and Qdrant's ~1.5 GB (~6 GB at 10M chunks). Revisit it when P1-d backfills. Measured with Qdrant up and no crawl: Docker VM `MemTotal` 15.6 GiB, host free RAM 7.5 of 31.4 GB (2026-12-07 16:06 WIB).
+- Changing the cap needs a VM restart. Do it outside the 07:00/19:00 crawls:
+  1. `docker compose -f docker/docker-compose.yaml stop`, so Postgres shuts down cleanly;
+  2. `wsl --shutdown`;
+  3. `docker desktop start`;
+  4. `docker compose -f docker/docker-compose.yaml up -d`, because a container you stopped by hand stays stopped under `unless-stopped`.
+- Do not use `docker desktop stop`. On 2026-12-07 it killed Postgres, which started with "database system was not properly shut down; automatic recovery in progress". It recovered in 30 ms, but the shutdown was not clean.
+
+**Snapshots.** `venv\Scripts\python.exe scripts\backup_qdrant.py [--collections news_l1,news_l2]` asks Qdrant for a snapshot of each collection, streams it to `backups/qdrant/<collection>_<UTC stamp>.snapshot.partial` on the Windows disk, refuses an empty file, renames it to `.snapshot`, and deletes the copy inside the container. Only after every collection has a verified snapshot does it keep the newest 7 per collection. A failure exits 1 and prunes nothing. `--check` exits 1 when a collection's newest snapshot is missing or older than `QDRANT_BACKUP_MAX_AGE_HOURS` (default 48). The daily task and the health-check alert are not registered yet: they start once P1-d populates the collections.
+
+**Restore.** `venv\Scripts\python.exe scripts\backup_qdrant.py --restore backups\qdrant\<collection>_<stamp>.snapshot` uploads the file and recovers the collection named in the file name (`priority=snapshot`). If no snapshot is usable, the fallback is a full re-embed from Postgres (ADR-040; P1-d measures how long that takes).
+
+**Restore drill.** `venv\Scripts\python.exe scripts\backup_qdrant.py --drill` runs on a throwaway collection, never during a crawl (it refuses while `.scheduled_crawl.lock` is held). It seeds 200 points, snapshots them to `backups/qdrant/`, drops the collection, restores it from the Windows file, checks the point count and payloads, then deletes the collection and the file. It prints `RESTORE DRILL: PASS` only when that check passes, the named volume is mounted and `.wslconfig` has a memory cap. First run, 2026-12-07 16:06 WIB: PASS in 0.8 s (a 284 KB snapshot).
 
 ---
 
