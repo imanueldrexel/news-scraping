@@ -44,6 +44,11 @@
 - **Still unreleased (waiting behind `SYS-293`):** `SYS-294 #607` (P1-d) → Phase 2.
 - **Tracker `#596`** updated.
 
+## 2026-12-08 (PM): SYS-293 prod migrated; SYS-298 (P2) released ahead of P1-d
+- **SYS-293 #606 rollout (`5cdbdaf`):** B1 `#611` fixed (`f32f6e9`), prod backup + `migrate_chunk_index_queue.sql` applied at `01:11 WIB` (owner-approved); `status: ready-for-qa` round 2 + AC5 on `12-08 07:00` crawl.
+- **Released (owner, 2026-12-08):** **SYS-298 #612** (P2 bug: scheduled crawl drains only this run's saved/SYS-54 chunk ids instead of the whole queue inline; `status: ready-for-dev`, ledger `tickets/SYS-298.md`), landing ahead of `SYS-294 #607` (P1-d).
+- **Tracker `#596`** updated.
+
 ## 2026-12-05: ADR-040 lane filed (tracker #596)
 - **Problem:** Tanya Berita readers hit `50-80 s` reload stalls, `5.8 s` cold-word spikes and `1.5-6 s` slow queries. The host runs near its memory limit (the idle web process commits 16.64 GB), and scheduled runs get reaped.
 - **Decision (owner, 2026-12-05):** ADR-040 draft 5 is accepted.

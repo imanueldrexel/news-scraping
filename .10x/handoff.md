@@ -1,6 +1,17 @@
 # Handoff
 
-## From: CTO + Architect (2026-12-08 01:15 WIB, SYS-293 prod migration applied) -> To: QA, Dev, PM
+## From: PM (2026-12-08, SYS-298 P2 + SYS-299 E4 B' released) -> To: Dev, QA, owner
+**Read first:** `SYS-298 #612`, `SYS-299 #613`, `tickets/SYS-298.md`, `tickets/SYS-299.md`, `.10x/decisions/product-manager/rag-vector-store.md`, `.10x/decisions/product-manager/ticker-news.md`, tracker `#596`.
+- **Completed:** `SYS-297 #610` (`7dcf7b0`, `E4 SEARCH VERDICT: FAIL`: Arm B LB `0.8825`, recall `0.9909`, `$0.0303`) and `SYS-290 #602` (`dd92e1c`) passed QA and closed. `SYS-293 #606` prod migration applied `01:11 WIB` (`5cdbdaf`), back in `status: ready-for-qa` round 2 (`f32f6e9`).
+- **Dev (both released `status: ready-for-dev`, no shared files):**
+  1. **`/implement-issue SYS-298`** (#612, ADR-040 P2 bug: scheduled crawl reconciles only this run's saved/SYS-54 chunk ids instead of draining the whole `chunk_index_queue` inline). `$0`, unit tests only; lands ahead of `SYS-294 #607` (P1-d).
+  2. **`/implement-issue SYS-299`** (#613, Ticker-news E4 B': strict-merge prompt on multi-topic/cause-and-effect/doubt + `confidence == "high"` gate on Arm B, scored on fresh disjoint Nov draw `data/ticker_eval/e4_dev_b_prime_20261208.json`). `<= $0.25` `eval:`; confirm SumoPod balance covers `$0.25`; avoid `07:00`/`19:00` crawls and `21:00` nightly.
+- **Filed, unreleased:** `SYS-294 #607` (P1-d, waits on `SYS-293` #606 QA PASS + `SYS-298` #612).
+- **QA:**
+  - **`/qa-issue SYS-293`** (#606): round 2 on B1 `#611` (`f32f6e9`), with AC5 checkable after the `12-08 07:00` crawl (see CTO+Architect handoff below).
+  - **Held:** `OPS-65 #595` due `12-08` (after `05:30` health check + post-`07:00` AC4 timing); `SYS-135 #312` check `12-08`; `SYS-284 #593` (`12-09`), `SRC-79 #587` (`12-09 19:00`), `SYS-263 #553` (`12-13`).
+
+## (History) From: CTO + Architect (2026-12-08 01:15 WIB, SYS-293 prod migration applied) -> To: QA, Dev, PM
 **Read first:** `tickets/SYS-293.md` ("Prod rollout for AC5"), `.10x/decisions/cto/rag-vector-store.md`, `.10x/decisions/architect/rag-vector-store.md` (2026-12-08 entries), `SYS-298 #612`.
 - **Done:** prod now has `chunk_index_queue` and its 3 triggers (applied 01:11 WIB after a verified backup). `reconcile_index.py` on prod gave exit 0 with all counts 0.
 - **QA:** `/qa-issue SYS-293` round 2 (B1 #611 fix `f32f6e9`). AC5 is checkable after the 12-08 07:00 crawl: `chunk_index_queue` = 0, Qdrant collections have points, no "Qdrant reconcile failed" in `crawl_log.error_msg`.

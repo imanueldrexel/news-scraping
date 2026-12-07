@@ -2,8 +2,8 @@
 
 ## Active features
 - 2026-12-06 [qa-queue-flow](qa-queue-flow.md): `status: qa-held` so HELD tickets leave dev's cap; OPS-66 #601 released (`ready-for-dev`, ledger `tickets/OPS-66.md`), Dev #1; P1
-- 2026-12-07 [ticker-news](ticker-news.md): **SYS-295 #608** (E4 `FAIL`: recall `0.288`) and **SYS-296 #609** (E5 `FIXED`: `16/16`) QA PASS/closed; **SYS-297 #610** (E4 method search: `qwen3.8-flash` judge + recurring-series rule, `<= $0.25`) filed & released (`ready-for-dev`, ledger `tickets/SYS-297.md`); T3 waits on `SRC-79 #587` (`12-09 19:00`); P1
-- 2026-12-07 [rag-vector-store](rag-vector-store.md): **SYS-292 #605** (P1-b) QA PASS/closed (`f8b771e`); **SYS-293 #606** (P1-c) released (`ready-for-dev`, ledger `tickets/SYS-293.md`); **SYS-294 #607** (P1-d) unreleased; tracker `#596`; P1
+- 2026-12-08 [ticker-news](ticker-news.md): **SYS-297 #610** (E4 search `FAIL`: LB `0.8825`, recall `0.9909`) QA PASS/closed (`7dcf7b0`); **SYS-299 #613** (E4 B': strict-merge prompt + `confidence == "high"` gate on fresh disjoint Nov draw, `<= $0.25`) filed & released (`ready-for-dev`, ledger `tickets/SYS-299.md`); T3 waits on `SRC-79 #587` (`12-09 19:00`); P1
+- 2026-12-08 [rag-vector-store](rag-vector-store.md): `SYS-293 #606` (P1-c) prod migrated (`01:11 WIB`) & in QA round 2 (`12-08 07:00` AC5); **SYS-298 #612** (P2 crawl queue drain) released (`ready-for-dev`, ledger `tickets/SYS-298.md`) ahead of **SYS-294 #607** (P1-d); tracker `#596`; P1
 - [rag-vector-store](rag-vector-store.md) -- 2026-12-05: ADR-040 lane, tracker #596; Phase 0: SYS-284 #593 and OPS-65 #595 (trigger) released 2026-12-05, SYS-285 #594 filed unreleased; Phases 1-2 filed when OPS-65 reports MET; P2
 - [knowledge-extraction-provider](knowledge-extraction-provider.md) — DeepSeek for extraction, finance-first; pending SYS-39 bake-off (#125)
 - [night-2026-10-04-p1-p2](night-2026-10-04-p1-p2.md) — closed event_type list, outlets are not entities, SRC-03 won't fix, SYS-67 as scoped
