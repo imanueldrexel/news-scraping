@@ -206,3 +206,10 @@ Evidence: EXPERIMENTS 2026-12-04 "E2 follow-up"; `.10x/decisions/architect/ticke
 - **Filed and released (owner, 2026-12-07):** **SYS-291 #603** (`status: ready-for-dev`, ledger `tickets/SYS-291.md`), Dev #1 (with ADR-040 P1-a `OPS-67 #604` beside it).
 - **Inputs:** frozen Arm B' (`data/ticker_eval/e1_t2_frozen.json`, `qwen3.8-flash` verifier, list-headline demotion) from `SYS-287 #598`, and v1 badges (`KEEP ['SUSPENSI/UMA']`, `[Paywall]`) from `SYS-278 #586`.
 - **Held-out confirm:** `n = 300` fresh post-`2026-11-30` tier-A pairs + recall draw graded by the strict-AND panel (`LB >= 0.95`, `recall >= 0.75`, spend `<= $0.50` `eval:` usage), frozen in `data/ticker_eval/t2_heldout_20261207.json`.
+
+## 2026-12-07 (later, PM): SYS-291 (T2) QA PASS; E4 (SYS-295) and E5 (SYS-296) filed
+- **T2 QA PASS/closed (`7b68445`):** Dec held-out `5/300`, Wilson LB `0.9662` (`>= 0.95`), recall `0.8521` (`>= 0.75`), spend `$0.1652`.
+- **Filed (unreleased, ready for owner release alongside ADR-040):**
+  - **SYS-295 #608** (E4): story-grouping merge precision (LB `>= 0.90`) and duplicate-collapse recall (`>= 0.70`) sweep on frozen Nov dev draw (`<= $0.50`, gates T4);
+  - **SYS-296 #609** (E5): trading-day coverage of outlet top-gainer recap headlines by `17:30 WIB` (`$0` SQL, gates T6 recap line fixed vs optional).
+- **T3 (fast-lane poller):** continues to wait on `SRC-79 #587` (WARTAEKONOMI 2-day poll 12-07 & 12-08; `--verdict` after the `12-09 19:00 WIB` crawl).

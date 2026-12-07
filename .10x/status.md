@@ -1,7 +1,13 @@
+## 2026-12-07 (later): PM, SYS-291 + OPS-67 PASS; SYS-292 released, E4/E5 filed
+- [x] QA + Dev: `SYS-291 #603` (T2, `7b68445`) and `OPS-67 #604` (P1-a, `31241d7`) PASS/closed.
+- [x] PM + Owner: released `SYS-292 #605` (P1-b, `status: ready-for-dev`, ledger `tickets/SYS-292.md`); filed `SYS-295 #608` (E4) and `SYS-296 #609` (E5) unreleased; updated tracker `#596`.
+- [ ] Dev: `/implement-issue SYS-292` (#605, `$0`, add `qdrant-client` + regenerate `requirements.txt`, isolated test collections only).
+- [ ] Owner (optional parallel): release `SYS-295 #608` (E4, `<= $0.50`) and/or `SYS-296 #609` (E5, `$0` SQL) beside `SYS-292`.
+- [ ] QA: `OPS-65 #595` due today (`held --check`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
 ## 2026-12-07: PM, T2 + ADR-040 Phase 1 filed; SYS-291 and OPS-67 released
 - [x] PM: `crawl_log` row 9620 (12-07 07:00 WIB) confirmed `peak_total_gb=34.35` (`> 25.1 GB`). Filed `SYS-291 #603` (T2), `OPS-67 #604` (P1-a), `SYS-292 #605` (P1-b), `SYS-293 #606` (P1-c), `SYS-294 #607` (P1-d); updated tracker #596.
 - [x] Owner: released `SYS-291 #603` (T2) and `OPS-67 #604` (P1-a) (`status: ready-for-dev`, ledgers `tickets/SYS-291.md`, `tickets/OPS-67.md`). QA queue: 0 awaiting review (6 `qa-held`).
-- [ ] Dev: `/implement-issue SYS-291` (first; confirm SumoPod `$0.50` balance, no panel run across `21:00 WIB`) and `/implement-issue OPS-67` beside it ($0 infra; no live drill during `07:00`/`19:00` crawl windows). `SYS-292..294` remain unreleased until T2.
+- [x] Dev: `/implement-issue SYS-291` (first; confirm SumoPod `$0.50` balance, no panel run across `21:00 WIB`) and `/implement-issue OPS-67` beside it ($0 infra; no live drill during `07:00`/`19:00` crawl windows). `SYS-292..294` remain unreleased until T2.
 - [ ] QA: `OPS-65 #595` due today (`held --check`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
 ## 2026-12-07: Architect, crawl worker memory (owner hypothesis: parallelism)
 - [x] Architect: 22.46 GB is one process with 20 shared-heap threads; ~13 GB resident, ~9 GB unexplained; "20 copies" ruled out (`.10x/decisions/architect/rag-vector-store.md` amendment 2026-12-07). ADR-040 plan unchanged.

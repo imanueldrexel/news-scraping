@@ -1,6 +1,19 @@
 # Handoff
 
-## From: PM (2026-12-07, SYS-291 T2 + OPS-67 P1-a released) -> To: Dev, QA, owner
+## From: PM (2026-12-07 later, SYS-292 P1-b released; E4/E5 filed) -> To: Dev, QA, owner
+**Read first:** `SYS-292 #605`, `tickets/SYS-292.md`, `SYS-295 #608`, `SYS-296 #609`, `.10x/decisions/product-manager/rag-vector-store.md`, `.10x/decisions/product-manager/ticker-news.md`, tracker `#596`.
+- **Completed:** `SYS-291 #603` (T2, `7b68445`: `5/300`, LB `0.9662`, recall `0.8521`) and `OPS-67 #604` (P1-a, `31241d7`: `200/200` in `1.2 s`, `.wslconfig` 16 GB) passed QA and closed.
+- **Dev (released `status: ready-for-dev`):**
+  - **`/implement-issue SYS-292`** (#605, ADR-040 P1-b: `ChunkSearchRepository` port, Qdrant + read-only FAISS adapters, `test_vector_writer_guard.py`). `$0`, no prod Postgres writes; add `qdrant-client` to `venv/` and regenerate `requirements.txt` (DBT-01); keep AC5's live Qdrant test on isolated test collections removed on teardown.
+- **Filed, unreleased (ADR-040 chain behind `SYS-292`):** `SYS-293 #606` (P1-c) → `SYS-294 #607` (P1-d) → Phase 2.
+- **Filed, unreleased (Ticker-news research — ready for optional owner release alongside ADR-040):**
+  - `SYS-295 #608` (E4: story-grouping merge precision LB `>= 0.90` + recall `>= 0.70`, `<= $0.50`, gates T4);
+  - `SYS-296 #609` (E5: trading-day recap coverage by `17:30 WIB`, `$0` SQL, gates T6).
+  - T3 (fast-lane poller) still waits on `SRC-79 #587` (`12-09 19:00 WIB`).
+- **QA:** 0 tickets awaiting review (6 `qa-held`). `OPS-65 #595` due today (`held --check`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
+- **Architect (pending from 12-07 below):** re-run `scripts/experiments/sample_crawl_memory_timeseries.py` on the `12-08 07:00` crawl from an external terminal (`ec8a229`).
+
+## (History) From: PM (2026-12-07, SYS-291 T2 + OPS-67 P1-a released) -> To: Dev, QA, owner
 **Read first:** `SYS-291 #603`, `OPS-67 #604`, `tickets/SYS-291.md`, `tickets/OPS-67.md`, `.10x/decisions/product-manager/ticker-news.md`, `.10x/decisions/product-manager/rag-vector-store.md`, tracker `#596`.
 - **Condition met:** `crawl_log` row **9620** (2026-12-07 07:00 WIB) recorded `peak_total_gb=34.35` (`peak_crawl_gb=20.67`, `peak_web_gb=13.69`), second consecutive reading `> 25.1 GB`.
 - **Filed and released (`status: ready-for-dev`):**

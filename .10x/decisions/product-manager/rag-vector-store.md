@@ -32,6 +32,12 @@
   - **SYS-294 #607** (P1-d: backfill from FAISS `reconstruct()` with three counts, unmapped re-embed, lock/window guard).
 - **Tracker `#596`** updated with all Phase 1 IDs and order.
 
+## 2026-12-07 (later, PM): OPS-67 + SYS-291 PASS; SYS-292 (P1-b) released
+- **Completed:** `OPS-67 #604` (P1-a, QA PASS/closed `31241d7`: 200/200 restore drill in `1.2 s`, `.wslconfig` 16 GB) and `SYS-291 #603` (T2, QA PASS/closed `7b68445`).
+- **Released (owner, 2026-12-07):** **SYS-292 #605** (P1-b: `ChunkSearchRepository` port, Qdrant + read-only FAISS adapters, `test_vector_writer_guard.py`; `status: ready-for-dev`, ledger `tickets/SYS-292.md`).
+- **Still unreleased (waiting behind `SYS-292`):** `SYS-293 #606` (P1-c) → `SYS-294 #607` (P1-d) → Phase 2.
+- **Tracker `#596`** updated.
+
 ## 2026-12-05: ADR-040 lane filed (tracker #596)
 - **Problem:** Tanya Berita readers hit `50-80 s` reload stalls, `5.8 s` cold-word spikes and `1.5-6 s` slow queries. The host runs near its memory limit (the idle web process commits 16.64 GB), and scheduled runs get reaped.
 - **Decision (owner, 2026-12-05):** ADR-040 draft 5 is accepted.
