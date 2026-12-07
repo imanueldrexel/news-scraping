@@ -213,8 +213,27 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **The ticker collision list only grows, and the December window is spent (2026-12-07, SYS-291):** the same October count gave 27 codes on 12-05 and 19 on 12-07 because the corpus changed, not the collisions; `build_ticker_collisions.py` keeps every code it ever listed (owner). Arm B' passed T2 on December (LB `0.9662`, recall `0.8521`), so a tagger change needs a new freeze and a new, later window. -> 2026-12-07 SYS-291 entry
 - **`qdrant-client==1.16.1` is the last release for Python 3.9 (2026-12-07, SYS-292):** against the `v1.20.3` server it warns "incompatible", but every call the ChunkSearchRepository port makes works live. `QdrantClient(":memory:")` is a usable unit-test fake, except that it ignores payload indexes. -> 2026-12-07 SYS-292 entry
 - **Title Jaccard + body MinHash cannot group ticker stories (2026-12-07, SYS-295 E4 FAIL):** on the Nov dev draw the best merge precision LB is 0.79 and the best recall 0.29 (bars 0.90 / 0.70). Half of the unmerged within-24 h pairs are one story told differently, and ANTM's daily price series causes 43/48 wrong merges. Don't re-sweep `title_tau` or the stopwords on this draw; T4 needs another signal or the owner's call. -> 2026-12-07 SYS-295 entry
+- **A manual crawl does not hold `.scheduled_crawl.lock`, but it does reconcile Qdrant (2026-12-08, OPS-69):** `lambda_handler` only calls `refuse_foreign_writer()`, so `reconcile_index.py` or a scheduled crawl started during a manual crawl runs a second reconciler, and TLC shows that resurrects a deleted chunk's point. Don't run `reconcile_index.py` during a manual crawl until SYS-301 (#617) lands; re-check the queue protocol with `.claude\skills\verify-index-queue\check.py`. -> 2026-12-08 OPS-69 entry
 
 ## Log
+
+### 2026-12-08 — OPS-69 (#615): TLA+ model of the chunk_index_queue outbox + Qdrant reconciler — 2 findings (SYS-300, SYS-301), 8/8 mutants caught
+- **Question / hypothesis:** Does ADR-040 P1-c's promise hold at HEAD 622a6e4 for every interleaving of Postgres writers, the reconciler's separate steps, crashes and the processes that call `reconcile()`? The promise: a queue row means "make Qdrant match Postgres", so an empty queue means Qdrant matches.
+- **Method:** `venv\Scripts\python.exe .claude\skills\verify-index-queue\check.py --mutants`.
+  - **Model:** `model/IndexQueue.tla`, checked by TLC 1.7.4 at one sitemap, 2 chunks, 2 topics, 2 dates, at most 5 enqueues.
+  - **Inputs:** the model's booleans are read from the code, not set by hand: the triggers left by `MIGRATIONS`, the `GREATEST` guard, the ack SQL, the fetch/load order, and the lock holders of `.reconcile(` callers.
+  - **Invariants:** `NoGhostPoints`, `NoMissingPoints` and `PayloadMatches`. Article-less chunks are exempt, because readers drop those hits.
+- **Result:** facts at HEAD: `ArticleInsertEnqueues False`, `ArticleDeleteEnqueues False`, `TerminalChangeEnqueues False`, `SingleReconciler False` (the crawl's `reconcile_index` is reached from `lambda_handler`, which holds no `RunLock`); every other guard present.
+  - **HEAD:**
+    - `NoGhostPoints` FAIL, 10 steps: the unlocked reconciler acks a chunk's delete, then the locked one writes the point it loaded before the delete.
+    - `PayloadMatches` FAIL, 8 steps: the chunk is reconciled with no article, then `InsertArticle` enqueues nothing, so the point keeps `topic=no_article`.
+    - `NoMissingPoints` FAIL, 9 steps: the reconciler deletes the point while the sitemap is terminal, then `ClearTerminal` + `InsertArticle` enqueue nothing.
+  - **Fixed** (`ArticleInsertEnqueues` + a single reconciler): PASS, 1,175,344 distinct states. `TerminalChangeEnqueues` is not needed.
+  - **Mutants:** removing any one of the 8 guards (ack `enqueued_at` match, fetch-before-load, `GREATEST`, the 4 enqueue triggers, the single reconciler) is caught.
+  - **Scratch break in the real code:** dropping `AND enqueued_at = :enqueued_at` from `_delete_queue_rows` made the check print `AckMatchesEnqueuedAt False` and fail the fixed model on `NoGhostPoints` (exit 1). Restored afterwards.
+  - The whole run takes 32 s.
+- **Conclusion / do not repeat:** the outbox's own guards (timestamped ack, fetch before load, `GREATEST`) are each necessary and sufficient at this scope. The two gaps are outside the reconciler: an article INSERT that does not enqueue, and a reconciler without the lock. Filed as SYS-300 (#616) and SYS-301 (#617), both P2. Qdrant serves no reads before the cutover. Run the check on any change to the files in `coverage.json`.
+- **Links:** OPS-69 (#615), SYS-300 (#616), SYS-301 (#617), SYS-293 (#606), ADR-040 §2; `.claude/skills/verify-index-queue/`.
 
 ### 2026-12-07 — ADR-040 (#596): is the crawl worker's 22.46 GB peak from thread parallelism? (IN PROGRESS)
 - **Question / hypothesis (owner):** the crawl is parallel, so its 22.46 GB peak (OPS-65 `crawl_log` 9476, 12-06 07:00) is expected.
