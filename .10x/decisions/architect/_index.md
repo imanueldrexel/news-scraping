@@ -1,6 +1,7 @@
 # architect decisions — index
 
 ## Active features
+- 2026-12-08 [rag-vector-store](rag-vector-store.md): SYS-293 rollout reviewed (locks, trigger semantics vs the crawl, rollback); SYS-298 #612 filed for the crawl's unbounded inline queue drain
 - 2026-12-07 [rag-vector-store](rag-vector-store.md): crawl worker 22.46 GB is one process / 20 shared-heap threads, ~13 GB resident + ~9 GB unexplained; parallelism != 20 copies; time-series sampler on the 12-07 07:00 crawl decides transient vs ratchet
 - [qa-1013-queue](qa-1013-queue.md) — 2026-10-19: QA 10-13 queue: SYS-144/145 own-subject rule + SYS-146 -nya roots (ADR-021), SYS-194 FTS order, DBT-60/70/71, SRC-62
 - [p1-p2-newsletter-fixes](p1-p2-newsletter-fixes.md)

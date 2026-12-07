@@ -37,3 +37,12 @@
 1. Approve ADR-040 with the architect's nine changes (draft 5).
 2. Approve Phase 0 as tickets now.
 3. Approve the memory trigger for Phases 1–2, and the Phase 3 split.
+
+## 2026-12-08 01:05 WIB: SYS-293 prod migration, go now (owner approved)
+- **Decision:** take a backup and apply `migrate_chunk_index_queue.sql` to prod tonight, so the 12-08 07:00 crawl is SYS-293's AC5 run.
+- **Why:** this is a two-way door. The DDL takes seconds and is undone by one SQL block (in `tickets/SYS-293.md`), and since `f32f6e9` the code runs without the table. The window had no writers until the 05:00 backup. Qdrant was healthy.
+- **Alternatives rejected:** wait for SYS-293 QA round 2 (it covers only the missing-table path, which the migration makes moot; costs at least a day); defer to P1-d (the dual-write code would stay idle and unproven).
+- **Trade-offs accepted:** the dual-write path's first live run is the 07:00 crawl. It embeds each batch a second time for Qdrant. An error other than a Qdrant outage or encoder mismatch during the post-SYS-54 drain would fail that source's run.
+- **Done 01:11 WIB:** backup `newsaggregator_20261207T180809Z.dump` (1245.6 MB, verified); migration applied in about 30 ms; queue 0, 3 triggers enabled, 0 FKs; `reconcile_index.py` exit 0 with all counts 0.
+- **Success criteria (AC5):** after 07:00, `crawl_log` has no "Qdrant reconcile failed" note, `chunk_index_queue` = 0, the Qdrant collections hold points, and the crawl duration is close to 12-07's. Judge by `crawl_log`, not the exit code (the last two crawls already exited 1).
+- **Review point:** after the 07:00 crawl. Run the undo SQL if the queue keeps growing or the crawl slows materially.

@@ -1,6 +1,14 @@
 # Handoff
 
-## From: PM (2026-12-07 night, SYS-293 P1-c + SYS-297 E4 search released) -> To: Dev, QA, owner
+## From: CTO + Architect (2026-12-08 01:15 WIB, SYS-293 prod migration applied) -> To: QA, Dev, PM
+**Read first:** `tickets/SYS-293.md` ("Prod rollout for AC5"), `.10x/decisions/cto/rag-vector-store.md`, `.10x/decisions/architect/rag-vector-store.md` (2026-12-08 entries), `SYS-298 #612`.
+- **Done:** prod now has `chunk_index_queue` and its 3 triggers (applied 01:11 WIB after a verified backup). `reconcile_index.py` on prod gave exit 0 with all counts 0.
+- **QA:** `/qa-issue SYS-293` round 2 (B1 #611 fix `f32f6e9`). AC5 is checkable after the 12-08 07:00 crawl: `chunk_index_queue` = 0, Qdrant collections have points, no "Qdrant reconcile failed" in `crawl_log.error_msg`.
+- **Dev/PM:** `SYS-298 #612` (P2) is unreleased; release it before SYS-294 P1-d or any bulk topic/re-chunk script. Until then, run `scripts/reconcile_index.py` by hand after such scripts, outside crawl hours.
+- **If 07:00 goes wrong:** run the undo SQL in the ledger (the code tolerates a missing table since `f32f6e9`).
+
+
+## (History) From: PM (2026-12-07 night, SYS-293 P1-c + SYS-297 E4 search released) -> To: Dev, QA, owner
 **Read first:** `SYS-293 #606`, `SYS-297 #610`, `tickets/SYS-293.md`, `tickets/SYS-297.md`, `.10x/decisions/product-manager/rag-vector-store.md`, `.10x/decisions/product-manager/ticker-news.md`, tracker `#596`.
 - **Completed:** `SYS-292 #605` (P1-b, `f8b771e`), `SYS-295 #608` (E4 `FAIL`, `1650455`: recall `0.288`, `43/48` ANTM daily price series), and `SYS-296 #609` (E5 `FIXED`, `e1c4a3f`: `16/16 = 1.000`, p50 `16:08` WIB) passed QA and closed.
 - **Dev (both released `status: ready-for-dev`, no shared files):**

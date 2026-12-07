@@ -3,6 +3,12 @@
 - [x] PM + Owner: released `SYS-293 #606` (P1-c, `status: ready-for-dev`, ledger `tickets/SYS-293.md`); filed & released `SYS-297 #610` (E4 method search, `status: ready-for-dev`, ledger `tickets/SYS-297.md`); updated tracker `#596`.
 - [ ] Dev: `/implement-issue SYS-293` (#606, P1-c, `$0`, run `tests/unit` + `tests/integration`, backup + owner approval before prod migration) and `/implement-issue SYS-297` (#610, E4 method search, `<= $0.25` `eval:` reusing `e4_dev_cache.jsonl`, no panel run across `21:00 WIB`).
 - [ ] QA: `SYS-290 #602` closable right after tonight's `21:00 WIB` nightly `timeline` run finishes; `OPS-65 #595` after `12-08 05:30` health check; `SYS-135 #312` check due `12-08`.
+## 2026-12-08 01:15 WIB: CTO + Architect, SYS-293 prod migration applied
+- [x] Dev: SYS-293 round 2 (B1 #611) fixed in `f32f6e9`, back to `status: ready-for-qa`.
+- [x] CTO + Architect + Owner: backup `newsaggregator_20261207T180809Z.dump` (1245.6 MB), then `migrate_chunk_index_queue.sql` applied to prod at 01:11 WIB; post-state clean; undo SQL in `tickets/SYS-293.md`.
+- [x] Architect: filed SYS-298 #612 (P2: the crawl drains the whole queue inline).
+- [ ] QA: SYS-293 round 2 (B1), and AC5 on the 12-08 07:00 crawl (queue 0, Qdrant points, no reconcile-failure note).
+
 ## 2026-12-07 (later): PM, SYS-291 + OPS-67 PASS; SYS-292 released, E4/E5 filed
 - [x] QA + Dev: `SYS-291 #603` (T2, `7b68445`) and `OPS-67 #604` (P1-a, `31241d7`) PASS/closed.
 - [x] PM + Owner: released `SYS-292 #605` (P1-b, `status: ready-for-dev`, ledger `tickets/SYS-292.md`); filed `SYS-295 #608` (E4) and `SYS-296 #609` (E5) unreleased; updated tracker `#596`.
