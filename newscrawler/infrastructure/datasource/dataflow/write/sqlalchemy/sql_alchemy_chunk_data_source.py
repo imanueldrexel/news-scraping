@@ -11,9 +11,25 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.table impor
 logger = logging.getLogger(__name__)
 
 
+QUEUE_MISSING = "chunk_index_queue does not exist (scripts/migrate_chunk_index_queue.sql not applied)"
+_warned_queue_missing = False
+
+
+def queue_table_missing(session) -> bool:
+    return session.execute(text("SELECT to_regclass('chunk_index_queue') IS NULL")).scalar() is True
+
+
 def enqueue_chunks(session, chunk_rows: Sequence[Tuple[int, int]]) -> int:
     """SYS-293 (ADR-040): enqueue (chunk_id, chunk_level) inside the caller's open transaction."""
+    global _warned_queue_missing
     if not chunk_rows:
+        return 0
+    # A failed INSERT would abort the caller's chunk transaction: on a DB before the
+    # migration the chunk save must still commit (SYS-293 B1 #611).
+    if queue_table_missing(session):
+        if not _warned_queue_missing:
+            logger.warning("%s: chunks saved without enqueueing them for Qdrant", QUEUE_MISSING)
+            _warned_queue_missing = True
         return 0
     payload = [{"chunk_id": int(cid), "chunk_level": int(lvl)} for cid, lvl in chunk_rows]
     session.execute(

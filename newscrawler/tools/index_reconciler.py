@@ -20,6 +20,10 @@ from newscrawler.domain.repositories.chunk_search_repository import (
     EncoderMismatchError,
     EncoderRecord,
 )
+from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_chunk_data_source import (
+    QUEUE_MISSING,
+    queue_table_missing,
+)
 from newscrawler.infrastructure.repositories.chunk_search.qdrant_chunk_search_repository import (
     QdrantChunkSearchRepository,
 )
@@ -170,6 +174,9 @@ class IndexReconciler:
         chunk_ids: Optional[Sequence[int]] = None,
         batch_size: Optional[int] = None,
     ) -> ReconcileResult:
+        with self.sql_alchemy_client.get_session() as session:
+            if queue_table_missing(session):
+                return ReconcileResult(error=QUEUE_MISSING)
         limit = max(1, int(batch_size or self.batch_size))
         total_upserted = 0
         total_payload = 0

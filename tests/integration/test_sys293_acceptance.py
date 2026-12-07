@@ -181,3 +181,90 @@ def test_ac1_chunk_insert_payload_update_delete_and_concurrent_reenqueue(client)
         with client.get_session() as s:
             s.execute(text("DELETE FROM chunk_index_queue WHERE chunk_id = :cid"), {"cid": cid})
             s.commit()
+
+
+# --- QA round 1 blocker B1 (#611): a DB without migrate_chunk_index_queue.sql (prod before AC5) ---
+
+class _SchemaClient:
+    """A client whose search_path is a private schema holding only `chunks` (and, for the control, the queue)."""
+
+    def __init__(self, schema):
+        from contextlib import contextmanager
+
+        from sqlalchemy import create_engine
+        from sqlalchemy.orm import sessionmaker
+
+        engine = create_engine(
+            "postgresql+psycopg2://postgres:postgres@localhost:5431/newsaggregator_test",
+            connect_args={"options": f"-csearch_path={schema}"},
+        )
+        self.Session = sessionmaker(bind=engine)
+
+        @contextmanager
+        def get_session():
+            s = self.Session()
+            try:
+                yield s
+            except Exception:
+                s.rollback()
+                raise
+            finally:
+                s.close()
+
+        self.get_session = get_session
+
+
+@pytest.fixture
+def b1_schema(request):
+    from sqlalchemy import create_engine
+
+    name = f"sys293_b1_{uuid.uuid4().hex[:8]}"
+    admin = create_engine("postgresql+psycopg2://postgres:postgres@localhost:5431/newsaggregator_test")
+    with admin.begin() as c:
+        c.execute(text(f"CREATE SCHEMA {name}"))
+        c.execute(text(f"CREATE TABLE {name}.chunks (LIKE public.chunks INCLUDING ALL)"))
+        if request.param == "control":
+            c.execute(text(f"CREATE TABLE {name}.chunk_index_queue (LIKE public.chunk_index_queue INCLUDING ALL)"))
+    yield name
+    with admin.begin() as c:
+        c.execute(text(f"DROP SCHEMA {name} CASCADE"))
+    admin.dispose()
+
+
+def _b1_chunk(i):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(sitemap_id=999000001, chunk_level=2, chunk_index=i, chunk_total=2,
+                           is_first_chunk=i == 0, is_last_chunk=i == 1, text_content=f"qa sys293 {i}",
+                           token_count=3, embedding_id=None, chunk_status="pending_embedding")
+
+
+@pytest.mark.parametrize("b1_schema", ["premig", "control"], indirect=True)
+def test_b1_save_and_delete_chunks_commit_whether_or_not_the_queue_migration_ran(b1_schema):
+    from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_chunk_data_source import (
+        SQLAlchemyChunkDataSource,
+    )
+
+    ds = SQLAlchemyChunkDataSource(_SchemaClient(b1_schema))
+    ds.save_chunks([_b1_chunk(0), _b1_chunk(1)])
+    with _SchemaClient(b1_schema).get_session() as s:
+        n = s.execute(text("SELECT count(*) FROM chunks WHERE sitemap_id = 999000001")).scalar()
+    assert n == 2, f"{n} chunk rows committed in schema {b1_schema}"
+
+    assert ds.delete_for_sitemaps([999000001]) == 2
+    with _SchemaClient(b1_schema).get_session() as s:
+        n = s.execute(text("SELECT count(*) FROM chunks WHERE sitemap_id = 999000001")).scalar()
+    assert n == 0, f"{n} chunk rows left after delete in schema {b1_schema}"
+
+
+@pytest.mark.parametrize("b1_schema", ["premig"], indirect=True)
+def test_b1_reconcile_without_queue_table_returns_a_named_error_and_never_touches_qdrant(b1_schema):
+    from unittest.mock import MagicMock
+
+    from newscrawler.tools.index_reconciler import IndexReconciler
+
+    search = MagicMock()
+    rec = IndexReconciler(_SchemaClient(b1_schema), chunk_search=search, embed_documents=MagicMock())
+    res = rec.reconcile()
+    assert res.error and "chunk_index_queue" in res.error
+    assert search.method_calls == []
