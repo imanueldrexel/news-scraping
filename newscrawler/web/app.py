@@ -15,6 +15,9 @@ load_dotenv(
     override=True,
 )
 
+from newscrawler.web.single_worker import refuse_extra_workers
+refuse_extra_workers()  # OPS-74: before the heavy imports; sessions live in this process
+
 import logging
 import threading
 import time

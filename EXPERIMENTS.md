@@ -222,6 +222,28 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-08 — OPS-74 (#625): do the guard rails OPS-72 deleted now fail on a real violation?
+- **Question / hypothesis:** OPS-72's rule deleted 6 guard-rail lines that no task exercised. pstack no-prose 2.3 keeps a guard rail until a check holds it. Does each new check fire on a real violation, and only then?
+- **Method:** one real violation per check, in the real repo or on a private port, each restored at once:
+  - **Production migration:** psycopg2 connections to `newsaggregator` and `newsaggregator_test`; the guard reads only the DSN, and no SQL was sent to production.
+  - **Migration commit:** `.githooks/commit-msg` with a staged `scripts/migrate_zz_probe.sql`, with and without a `tests/integration` line.
+  - **Worker count:** uvicorn `newscrawler.web.app:app` with `--workers 2`, then with 1 worker, on free ports with `RAG_WARM_AT_STARTUP=0`.
+  - **Prototype:** `from shared import config` appended to `web_copy.py`, and a byte appended to `services/analyst/src/__init__.py`, then `repo_rules.check_all`.
+  - **`rejected_filter`:** the `!= 'rejected_filter'` clause removed from `sql_alchemy_sitemap_data_source.py:248`, then `tests/integration/test_sitemap_terminal_state_live.py`.
+- **Result:** every check fired on its violation, and nothing fired once the change was restored.
+  - **Production migration:** production refused (DBT-22); the test DB allowed. The newest dump is 10.1 h old, so `--prod` would also refuse today.
+  - **Migration commit:** rc 1 without the line, rc 0 with it.
+  - **Worker count:** 2 workers never served `/api/health`; the refusal was logged 12 times because uvicorn restarts dead workers. 1 worker served 200.
+  - **Prototype:** both changes were reported; the list was `[]` after the restore.
+  - **`rejected_filter`:** with the clause removed, "rejected_filter must never be re-selected" failed (1 failed, 3 passed); with it restored, 4 passed.
+  - **QA cap:** the ledgers list OPS-71/72/73 and SYS-135 (4). GitHub has 3, because SYS-135 is labelled `qa-held` but its ledger doesn't say HELD.
+- **Conclusion / do not repeat:**
+  - Four guard rails are now checks: production migration, migration commit, one worker, prototype. The QA cap is a check too.
+  - `rejected_filter` was already held by an integration test.
+  - The scraper judgement lives in `.claude/rules/scrapers.md`, which loads only for scraper paths.
+  - None of the six needs CLAUDE.md.
+- **Links:** OPS-74 #625, OPS-72 #621.
+
 <!-- OPS-72:design:begin -->
 ### 2026-12-08 — OPS-72 (#621): blinded ablation of agent instruction text — RESULT: delete A∖B and B∖C
 - **Question / hypothesis:** pre-registered in the OPS-72 entry below. Does the text left after OPS-71 earn its context?

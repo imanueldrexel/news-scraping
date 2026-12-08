@@ -5,6 +5,7 @@ tests/conftest.py. Stdlib only: this module is loaded before load_dotenv and bef
 any newscrawler module reads its settings.
 """
 import ast
+import hashlib
 import re
 from pathlib import Path
 
@@ -153,6 +154,42 @@ def load_local_violations(root):
             for p, ln in _calls(root, "load_local")]
 
 
+PROTOTYPE_DIRS = ("services", "shared", "model_inference")
+PROTOTYPE_FILES = ("docker-compose.yml", ".env.example")
+# sha256 of the prototype as of OPS-74 (2026-12-08). It is abandoned: nothing may extend or change it.
+PROTOTYPE_DIGEST = "4f683ddbda2a5d6776b0b7ca7bf96c92f7af043ec29ed4a7aff9c26244836edf"
+
+
+def prototype_digest(root):
+    root = Path(root)
+    paths = [p for d in PROTOTYPE_DIRS for p in (root / d).rglob("*")
+             if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"]
+    paths += [root / f for f in PROTOTYPE_FILES if (root / f).is_file()]
+    h = hashlib.sha256()
+    for p in sorted(paths, key=lambda q: _rel(root, q)):
+        h.update(_rel(root, p).encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return h.hexdigest()
+
+
+def prototype_violations(root, digest=None):
+    """services/, shared/, model_inference/, root docker-compose.yml and .env.example are an abandoned
+    prototype: live code never imports them and they never change (OPS-74)."""
+    root, digest = Path(root), PROTOTYPE_DIGEST if digest is None else digest
+    out = []
+    for path in _py_files(root, "newscrawler", "scripts", "tests"):
+        tree = _tree(path)
+        for node in ast.walk(tree) if tree else ():
+            for mod in _imported(node):
+                if mod.split(".")[0] in PROTOTYPE_DIRS:
+                    rel = _rel(root, path)
+                    out.append((("import", rel, mod), f"{rel}:{node.lineno}: imports {mod}, the abandoned "
+                                                       "prototype: the live code is newscrawler/"))
+    if prototype_digest(root) != digest:
+        out.append((("changed",), f"{', '.join(PROTOTYPE_DIRS + PROTOTYPE_FILES)} changed: they are the abandoned "
+                                  "prototype (the live Postgres is docker/docker-compose.yaml); build in newscrawler/"))
+    return out
+
+
 def check_all(root, frozen=True):
     """Every violation as one line; frozen=False ignores the frozen lists (fixture trees)."""
     root = Path(root)
@@ -162,6 +199,7 @@ def check_all(root, frozen=True):
         (layer_violations(root), FROZEN_LAYERS),
         (create_all_violations(root), set()),
         (load_local_violations(root), FROZEN_LOAD_LOCAL),
+        (prototype_violations(root, digest=None if frozen else prototype_digest(root)), set()),
     ]
     return [msg for found, allowed in groups for key, msg in found if not (frozen and key in allowed)]
 

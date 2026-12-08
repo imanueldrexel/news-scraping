@@ -182,3 +182,10 @@ def test_ac5_held_tickets_do_not_count_and_the_owner_trailer_overrides(tmp_path)
         _ledgers(tmp_path, ["in-qa"] * 7)
         assert ticket.check_commit_msg(_msg(tmp_path, RED + "Queue-cap: owner\n"), root=tmp_path) == 0
         assert ticket.check_commit_msg(_msg(tmp_path, "fix(x): [OPS-99] y\n\nRefs #99\n"), root=tmp_path) == 0
+
+
+def test_path_scoped_rules_name_only_paths_that_exist():
+    """The scraper judgement moved out of CLAUDE.md into .claude/rules/ (OPS-74); its paths must not go stale."""
+    rules = _rules()
+    files = sorted((ROOT / ".claude" / "rules").glob("*.md"))
+    assert files and all(rules.doc_path_violations(f, ROOT) == [] for f in files)

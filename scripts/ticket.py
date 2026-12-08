@@ -463,7 +463,29 @@ def closing_keywords(message):
     return [m.group(0) for m in CLOSING_RE.finditer("\n".join(lines))]
 
 
-def check_commit_msg(path):
+MIGRATION_FILE_RE = re.compile(r"^scripts/migrate_[^/]+\.sql$")
+INTEGRATION_RUN_RE = re.compile(r"tests/integration\b.*\b\d+ passed")
+RED_SUBJECT_RE = re.compile(r"^test\(([A-Z]+-\d+)\): acceptance tests \(red\)")
+OWNER_CAP_RE = re.compile(r"(?m)^Queue-cap: owner\b")
+QUEUE_CAP = 6
+
+
+def _staged_changes(root=ROOT):
+    out = subprocess.run(["git", "diff", "--cached", "--name-status"], cwd=root, capture_output=True, text=True).stdout
+    return [tuple(line.split("\t")[:2]) for line in out.splitlines() if "\t" in line]
+
+
+def awaiting_review(root=ROOT):
+    """Ticket IDs whose ledger is in-qa and not HELD: the queue QA still has to review (OPS-74)."""
+    ids = []
+    for ledger in sorted((Path(root) / "tickets").glob("*.md")):
+        m = re.search(r"(?m)^Status:\s*(.*)$", ledger.read_text(encoding="utf-8", errors="replace"))
+        if m and m.group(1).startswith("in-qa") and "HELD" not in m.group(1):
+            ids.append(ledger.stem)
+    return ids
+
+
+def check_commit_msg(path, root=ROOT):
     message = Path(path).read_text(encoding="utf-8", errors="replace")
     hits = closing_keywords(message)
     if hits:
@@ -480,6 +502,25 @@ def check_commit_msg(path):
             "(issue first, OPS-71).\n"
         )
         return 1
+    body = "\n".join(lines)
+    added = [p for s, p in _staged_changes(root) if s.startswith("A") and MIGRATION_FILE_RE.match(p)]
+    if added and not INTEGRATION_RUN_RE.search(body):
+        sys.stderr.write(
+            f"commit-msg: {', '.join(added)} is a new migration (DBT-22): run "
+            "venv\\Scripts\\python.exe -m pytest tests/integration -q and quote its line in the message, "
+            "e.g. 'tests/integration: 291 passed, 1 skipped'.\n"
+        )
+        return 1
+    red = RED_SUBJECT_RE.match(subject)
+    if red and not OWNER_CAP_RE.search(body):
+        queue = [t for t in awaiting_review(root) if t != red.group(1)]
+        if len(queue) >= QUEUE_CAP:
+            sys.stderr.write(
+                f"commit-msg: {len(queue)} tickets await QA review ({', '.join(queue)}); the cap is {QUEUE_CAP}. "
+                "Reviews, not code, are the bottleneck: stop here. If the owner asked for a burn-down, add the "
+                "trailer 'Queue-cap: owner'.\n"
+            )
+            return 1
     return 0
 
 
