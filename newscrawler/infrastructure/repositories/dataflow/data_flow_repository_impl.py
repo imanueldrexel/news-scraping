@@ -158,7 +158,7 @@ class DataFlowRepositoryImpl(DataFlowRepository):
                 # ...and, the discarded vectors being gone from disk, may the
                 # chunk rows that pointed at them go (SYS-54).
                 if self._delete_discarded_chunk_rows():
-                    note = self.reconcile_index(drain=True)
+                    note = self.reconcile_index()
                     if note:
                         self.__dict__["_reconcile_note"] = note
 
@@ -207,7 +207,7 @@ class DataFlowRepositoryImpl(DataFlowRepository):
         if self.chunk_faiss_datasource.is_deferred:
             self.__dict__.setdefault("_discarded_sitemaps", set()).update(terminal)
         else:
-            self.sql_alchemy_chunk_datasource.delete_for_sitemaps(terminal)
+            self._delete_chunk_rows(terminal)
         return deleted
 
     def _redo_unsaved_discards(self) -> None:
@@ -224,7 +224,13 @@ class DataFlowRepositoryImpl(DataFlowRepository):
 
     def _delete_discarded_chunk_rows(self) -> int:
         discarded = self.__dict__.pop("_discarded_sitemaps", set())
-        return self.sql_alchemy_chunk_datasource.delete_for_sitemaps(discarded) if discarded else 0
+        return self._delete_chunk_rows(discarded) if discarded else 0
+
+    def _delete_chunk_rows(self, sitemap_ids) -> int:
+        """SYS-298: the deleted ids join this run's reconcile set, so the flush never drains the whole queue."""
+        deleted_ids = self.sql_alchemy_chunk_datasource.delete_chunks_for_sitemaps(sitemap_ids)
+        self.__dict__.setdefault("_queued_chunk_ids", set()).update(deleted_ids)
+        return len(deleted_ids)
 
     def _reembed_unembedded(self, website: Optional[str]) -> int:
         rows = self.sql_alchemy_chunk_datasource.load_unembedded_chunks(website)
