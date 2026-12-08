@@ -22,6 +22,7 @@ rule lives in the Stop hook's message (OPS-73).
 
 <ref> is a ticket ID (SYS-152), a GitHub number (342) or #342.
 """
+import base64
 import datetime as dt
 import hashlib
 import json
@@ -159,7 +160,8 @@ def parse_verify(text):
     for line in _find(_sections(text), "verify"):
         line = line.strip()
         if line:
-            return line.strip("`").strip()
+            quoted = re.match(r"`([^`]+)`", line)  # "`cmd` (QA-chosen)": the note is not the command
+            return quoted.group(1).strip() if quoted else line.strip("`").strip()
     return None
 
 
@@ -277,10 +279,13 @@ def held(args):
 # ---------------------------------------------------------------- verify
 
 
-def _shell_command(cmd):
-    if os.name == "nt":  # cmd.exe reads "venv/Scripts/x" as venv + switch /Scripts
-        cmd = cmd.replace("venv/Scripts/", "venv\\Scripts\\")
-    return cmd
+def _verify_argv(cmd):
+    """Verify lines are written in PowerShell, the owner's shell (`A; if ($?) { B }`), OPS-70."""
+    if os.name != "nt":
+        return ["sh", "-c", cmd]
+    script = f"{cmd}\nexit $LASTEXITCODE"
+    encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+    return [shutil.which("pwsh") or "powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded]
 
 
 def run_verify(tid, root=ROOT, capture=False, timeout=VERIFY_TIMEOUT_S):
@@ -289,7 +294,7 @@ def run_verify(tid, root=ROOT, capture=False, timeout=VERIFY_TIMEOUT_S):
     if not cmd or cmd.startswith("("):
         return None, f"{path.name}: no Verify command"
     try:
-        p = subprocess.run(_shell_command(cmd), shell=True, cwd=root, capture_output=capture, timeout=timeout)
+        p = subprocess.run(_verify_argv(cmd), cwd=root, capture_output=capture, timeout=timeout)
     except subprocess.TimeoutExpired:
         return 1, f"Verify timed out after {timeout}s: {cmd}"
     out = (p.stdout or b"").decode("utf-8", "replace") + (p.stderr or b"").decode("utf-8", "replace")

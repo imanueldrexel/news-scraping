@@ -6,6 +6,7 @@ the ticket's Verify is red, and the commit-msg check against auto-closing.
 import datetime as dt
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -17,7 +18,7 @@ _spec = importlib.util.spec_from_file_location("ticket", ROOT / "scripts" / "tic
 ticket = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ticket)
 
-PY = f'"{sys.executable}"'
+PY = f'& "{sys.executable}"' if os.name == "nt" else f'"{sys.executable}"'  # Verify is PowerShell (OPS-70)
 RED = f'{PY} -c "print(\'boom at line 7\'); raise SystemExit(1)"'
 GREEN = f'{PY} -c "raise SystemExit(0)"'
 
