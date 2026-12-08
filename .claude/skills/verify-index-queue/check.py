@@ -154,15 +154,25 @@ def _trigger_enqueues(funcs, trigs, table: str, op: str, col: str = None) -> lis
     return hits
 
 
+LOCK_CONTEXTS = ("RunLock", "reconcile_lock")  # reconcile_lock: the holder's own process/child, else RunLock
+
+
+def _lock_withs(tree: ast.AST) -> list:
+    return [n for n in ast.walk(tree) if isinstance(n, ast.With)
+            and any(isinstance(i.context_expr, ast.Call)
+                    and getattr(i.context_expr.func, "id", getattr(i.context_expr.func, "attr", None)) in LOCK_CONTEXTS
+                    for i in n.items)]
+
+
 def _holds_run_lock(rel: str) -> bool:
-    tree = ast.parse(_read(rel))
-    for n in ast.walk(tree):
-        if isinstance(n, ast.With):
-            for item in n.items:
-                c = item.context_expr
-                if isinstance(c, ast.Call) and getattr(c.func, "id", getattr(c.func, "attr", None)) == "RunLock":
-                    return True
-    return False
+    return bool(_lock_withs(ast.parse(_read(rel))))
+
+
+def _reconciles_under_lock(tree: ast.AST) -> bool:
+    """Every .reconcile( call in the module runs inside a `with RunLock(..)` / `with reconcile_lock(..)`."""
+    calls = {id(c) for c in _calls(tree, "reconcile") if isinstance(c.func, ast.Attribute)}
+    locked = {id(c) for w in _lock_withs(tree) for c in _calls(w, "reconcile")}
+    return bool(calls) and calls <= locked
 
 
 def code_facts() -> dict:
@@ -231,6 +241,8 @@ def code_facts() -> dict:
         if not [c for c in _calls(tree, "reconcile") if isinstance(c.func, ast.Attribute)]:
             continue
         seen.append(rel)
+        if _reconciles_under_lock(tree):
+            continue
         entries = LIBRARY_CALLERS.get(rel, (rel,))
         for entry in entries:
             if not _holds_run_lock(entry):

@@ -11,15 +11,14 @@
     "ReenqueueAdvancesTs": true,
     "AckMatchesEnqueuedAt": true,
     "FetchBeforeLoad": true,
-    "SingleReconciler": false
+    "SingleReconciler": true
   },
   "head": {
-    "NoGhostPoints": {"result": "fail", "ticket": "SYS-301 (#617)"},
+    "NoGhostPoints": {"result": "pass"},
     "NoMissingPoints": {"result": "fail", "ticket": "SYS-300 (#616)"},
     "PayloadMatches": {"result": "fail", "ticket": "SYS-300 (#616)"}
   },
   "fixed_overrides": {
-    "ArticleInsertEnqueues": true,
-    "SingleReconciler": true
+    "ArticleInsertEnqueues": true
   }
 }

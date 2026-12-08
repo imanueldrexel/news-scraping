@@ -28,6 +28,7 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source import SQLAlchemyKnowledgeDataSource
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_newsletter_data_source import SQLAlchemyNewsletterDataSource
 from newscrawler.core.newsletter_generator import NewsletterGenerator
+from newscrawler.tools.run_lock import RunLockHeld, reconcile_lock
 
 
 class DataFlowRepositoryImpl(DataFlowRepository):
@@ -169,7 +170,11 @@ class DataFlowRepositoryImpl(DataFlowRepository):
         ids = list(chunk_ids) if chunk_ids is not None else sorted(self.__dict__.pop("_queued_chunk_ids", set()))
         if not ids and not drain:
             return None
-        res = reconciler.reconcile(chunk_ids=None if drain else ids)
+        try:
+            with reconcile_lock():
+                res = reconciler.reconcile(chunk_ids=None if drain else ids)
+        except RunLockHeld as exc:
+            return f"Qdrant reconcile skipped (rows stay queued, SYS-301): {exc}"
         if res.error:
             return f"Qdrant reconcile failed (rows stay queued): {res.error}"
         return None

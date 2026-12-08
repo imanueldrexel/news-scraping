@@ -10,7 +10,7 @@
     "newscrawler/infrastructure/repositories/dataflow/data_flow_repository_impl.py": ["reconcile_index", "deferred_embeddings", "discard_terminal_embeddings"],
     "newscrawler/domain/services/crawler_service_impl.py": ["reconcile_index", "save_chunk_data", "save_scraped_data"],
     "newscrawler/application/api/lambda_function/lambda_handler.py": ["refuse_foreign_writer"],
-    "newscrawler/tools/run_lock.py": ["RunLock", "refuse_foreign_writer"],
+    "newscrawler/tools/run_lock.py": ["RunLock", "refuse_foreign_writer", "reconcile_lock"],
     "scripts/reconcile_index.py": ["RunLock", "reconcile"],
     "scripts/run_scheduled_crawl.py": ["RunLock", "build_reconciler"]
   }

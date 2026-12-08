@@ -57,7 +57,7 @@ venv\Scripts\python.exe .claude\skills\verify-index-queue\check.py --facts     #
    - whether each enqueue site has the `GREATEST(clock_timestamp(), enqueued_at + interval '1 microsecond')` guard;
    - the ack SQL in `_delete_queue_rows`;
    - whether `reconcile()` calls `_fetch_queue_batch` before `_load_chunk_state`;
-   - whether every caller of `.reconcile(` runs in a process that holds `RunLock`.
+   - whether every caller of `.reconcile(` runs in a process that holds `RunLock`, or makes the call inside `with RunLock(..)` / `with reconcile_lock(..)`.
 
    It prints each fact with its evidence and marks any that differ from `facts_at_sync`.
 2. **HEAD:** runs one TLC pass per invariant with those facts and compares each result with `expected.json["head"]`.
@@ -89,7 +89,7 @@ Fix the model, never `expected.json`, in that case, and say why in the commit.
 | `MarkTerminal` / `ClearTerminal` | `mark_sitemaps_status('rejected_filter')`, `increment_fetch_failures` / `reset_fetch_failures.py`, `fix_rejected_filter_with_faiss_evidence.py` |
 | `Fetch` → `Load` → `Write`* → `Ack` | `IndexReconciler.reconcile`: `_fetch_queue_batch`, `_load_chunk_state`, one `upsert`/`set_payload`/`delete` per chunk, `_delete_queue_rows` |
 | `Fail` | `ChunkSearchUnavailable` / `EncoderMismatchError` break, or a killed process: queue rows kept, writes already done stay |
-| reconcilers `locked` / `unlocked` | `scripts/reconcile_index.py` and `run_scheduled_crawl.py` (hold `RunLock`) / the crawl's `DataFlowRepositoryImpl.reconcile_index` reached from `lambda_handler` (does not) |
+| reconcilers `locked` / `unlocked` | `scripts/reconcile_index.py` and `run_scheduled_crawl.py` (hold `RunLock`), and `DataFlowRepositoryImpl.reconcile_index` (each reconcile inside `reconcile_lock()`, SYS-301) / none since SYS-301: a new `.reconcile(` caller outside a lock makes one |
 
 A new **bug**:
 1. File it with `/write-ticket`: the trace in the code's words, and the failing invariant.
