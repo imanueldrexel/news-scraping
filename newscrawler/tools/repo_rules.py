@@ -22,7 +22,17 @@ FROZEN_LAYERS = {
     ("newscrawler/domain/services/crawler_service_impl.py", "newscrawler.infrastructure.datasource.scrapers.crawler"),
     ("newscrawler/domain/services/crawler_service_impl.py", "newscrawler.application.links_app"),
     ("newscrawler/domain/services/crawler_service_impl.py", "newscrawler.application.newsletter_app"),
+    # core, frozen at #626 (2026-12-08)
+    ("newscrawler/core/event_judge.py",
+     "newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source"),
+    ("newscrawler/core/knowledge_extractor.py", "newscrawler.infrastructure.datasource.dataflow.model.entity_model"),
+    ("newscrawler/core/moment_label.py",
+     "newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source"),
+    ("newscrawler/core/timeline_monitor.py",
+     "newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source"),
 }
+# The scraper registry is the one composition root: CRAWLER_DICT imports every scraper by design.
+SCRAPER_REGISTRY = ("newscrawler/core/crawler_dict_list.py", "newscrawler.infrastructure.datasource.scrapers.")
 # A writer loads through index_generation.load_index (SYS-53 generation check), never FAISS.load_local.
 FROZEN_LOAD_LOCAL = {
     "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
@@ -122,15 +132,20 @@ def registry_violations(root):
 
 
 def layer_violations(root):
-    """newscrawler/domain must not import infrastructure or application (dependencies point inward)."""
+    """newscrawler/domain and newscrawler/core must not import infrastructure or application
+    (dependencies point inward); only the scraper registry may import scrapers."""
     out = []
-    for path in _py_files(root, "newscrawler/domain"):
+    for path in _py_files(root, "newscrawler/domain", "newscrawler/core"):
+        rel = _rel(root, path)
+        layer = rel.split("/")[1]
         tree = _tree(path)
         for node in ast.walk(tree) if tree else ():
             for mod in _imported(node):
-                if mod.startswith(("newscrawler.infrastructure", "newscrawler.application")):
-                    rel = _rel(root, path)
-                    out.append(((rel, mod), f"{rel}:{node.lineno}: layer: domain imports {mod}"))
+                if not mod.startswith(("newscrawler.infrastructure", "newscrawler.application")):
+                    continue
+                if rel == SCRAPER_REGISTRY[0] and mod.startswith(SCRAPER_REGISTRY[1]):
+                    continue
+                out.append(((rel, mod), f"{rel}:{node.lineno}: layer: {layer} imports {mod}"))
     return out
 
 

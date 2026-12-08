@@ -1,5 +1,5 @@
 # OPS-71 (#620) -- Agent rules live in tests and hooks, not CLAUDE.md prose: convert the enforceable claims, cut CLAUDE.md to what no check catches
-Status: qa-failed (BLOCKED 1: #626)
+Status: in-qa (round 2: B1 #626 fixed)
 Round: 1 / 3
 Red commit: ece51fb
 Contract frozen: 2026-12-08
@@ -31,4 +31,5 @@ Contract frozen: 2026-12-08
 | N3 | 1 | NIT | Out of scope | 5 layer imports frozen where the issue says 4 (3 infrastructure + 2 application); the count is HEAD's, nothing was fixed | logged |
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-08 (B1 #626): `layer_violations` walks `newscrawler/core` too ("layer: core imports ..."); HEAD's 4 core imports frozen (event_judge, knowledge_extractor, moment_label, timeline_monitor). `core/crawler_dict_list.py` may import `...datasource.scrapers.*` only (the scraper registry, or every new source would fail the lint). QA repro 3 passed; regressions in `tests/unit/test_ops71_core_layer.py`; mutants 4/4 killed; tests/unit 5262 passed, 6 skipped.
 - 2026-12-08: `newscrawler/tools/repo_rules.py` (dotenv order, registry, layer ratchet, create_all, load_local; frozen: DBT-91, DBT-92, 5 layer imports = 3 infrastructure + 2 application, the issue said 4), `tests/conftest.py` session guard, `ticket.py` Refs rule + `lint-body` + `next-id`, CLAUDE.md 38,398 -> 3,778 B, write-ticket uses lint-body/next-id. SYS-221/259/293 tests no longer read CLAUDE.md (notes in their ledgers).
