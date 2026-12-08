@@ -12,14 +12,17 @@ an error here: `Completion.text` is None or garbage and the extractor counts it
 against the article (SYS-19).
 """
 import logging
+import re
 from dataclasses import dataclass
 from typing import Optional, Protocol
 
 from newscrawler.core.constants import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
+    KNOWLEDGE_LLM_MODEL,
     KNOWLEDGE_LLM_PROVIDER,
     KNOWLEDGE_MAX_OUTPUT_TOKENS,
+    KNOWLEDGE_REASONING_EFFORT,
     KNOWLEDGE_REQUEST_TIMEOUT_S,
     OPENAI_API_KEY,
     OPENAI_BASE_URL,
@@ -53,6 +56,19 @@ class ProviderQuotaExhausted(ProviderTransientError):
         self.quota = quota
 
 
+class ProviderContentRejected(Exception):
+    """The provider's content filter refused this article's text (an HTTP 400, SYS-264). The same text is
+    refused on every retry, so it counts against `knowledge_extract_attempts`, never toward the outage stop."""
+
+
+_CONTENT_FILTER = re.compile(r"unsafe or sensitive content|content[_ ]filter", re.IGNORECASE)
+
+
+def is_content_rejection(error: Optional[BaseException]) -> bool:
+    """True for a 400 whose message says a content filter refused the input (SumoPod/litellm, run 8530)."""
+    return getattr(error, "status_code", None) == 400 and bool(_CONTENT_FILTER.search(str(error)))
+
+
 @dataclass(frozen=True)
 class Completion:
     """One answer. `text` is None for a safety block or an empty reply. Token
@@ -60,6 +76,7 @@ class Completion:
     text: Optional[str]
     input_tokens: int = 0
     output_tokens: int = 0
+    cut_at: Optional[int] = None    # the max_tokens cap when the reply ended on it (finish reason `length`)
 
 
 class ExtractionProvider(Protocol):
@@ -87,9 +104,10 @@ class OpenAICompatProvider:
 
     def __init__(self, model_name: str, api_key: str, base_url: Optional[str] = None, client=None,
                  timeout_s: float = KNOWLEDGE_REQUEST_TIMEOUT_S, max_tokens: int = KNOWLEDGE_MAX_OUTPUT_TOKENS,
-                 sleep=None):
+                 sleep=None, reasoning_effort: str = "none"):
         self.name = model_name
         self._max_tokens = max_tokens
+        self._reasoning_effort = reasoning_effort
         self._sleep = sleep
         if client is None:
             from openai import OpenAI
@@ -105,23 +123,27 @@ class OpenAICompatProvider:
                 temperature=0,
                 max_tokens=self._max_tokens,
                 response_format={"type": "json_object"},
-                reasoning_effort="none",    # SYS-202 (#456): SumoPod ignores `thinking` since 2026-11
+                reasoning_effort=self._reasoning_effort,    # SYS-202 (#456): SumoPod ignores `thinking` since 2026-11
                 extra_body={"thinking": {"type": "disabled"}},
             ), **kwargs)
         except QuotaExhausted as e:
             raise ProviderQuotaExhausted(str(e), e.quota) from e
         except SummarizerError as e:
+            if is_content_rejection(e.__cause__):
+                raise ProviderContentRejected(str(e)) from e
             raise ProviderTransientError(str(e)) from e
         usage = getattr(response, "usage", None)
         choices = getattr(response, "choices", None) or []
         text = choices[0].message.content if choices else None
+        cut_at = None
         if choices and getattr(choices[0], "finish_reason", None) == "length":
+            cut_at = self._max_tokens
             # SYS-78: a reply cut at the cap is unparseable JSON and would fail the same way on
             # every retry, so say what happened instead of leaving a bare parse error.
             logger.warning(f"{self.name}: the reply was cut at max_tokens={self._max_tokens} "
                            "(KNOWLEDGE_MAX_OUTPUT_TOKENS); the article will fail to parse until the cap is raised")
         return Completion(text, _tokens(getattr(usage, "prompt_tokens", 0)),
-                          _tokens(getattr(usage, "completion_tokens", 0)))
+                          _tokens(getattr(usage, "completion_tokens", 0)), cut_at)
 
 
 class GeminiProvider:
@@ -151,7 +173,8 @@ class GeminiProvider:
                           + _tokens(getattr(usage, "thoughts_token_count", 0)))
 
 
-def build_provider(provider: Optional[str] = None) -> Optional[ExtractionProvider]:
+def build_provider(provider: Optional[str] = None, model: Optional[str] = None,
+                   reasoning_effort: Optional[str] = None) -> Optional[ExtractionProvider]:
     """The configured provider, or None when its credentials are missing
     (extraction is then disabled, as before). `provider` is
     KNOWLEDGE_LLM_PROVIDER: "openai" or "gemini"; empty means gemini, the
@@ -164,5 +187,8 @@ def build_provider(provider: Optional[str] = None) -> Optional[ExtractionProvide
         if not OPENAI_API_KEY:
             logger.warning("KNOWLEDGE_LLM_PROVIDER=openai but OPENAI_API_KEY is not set.")
             return None
-        return OpenAICompatProvider(OPENAI_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL)
+        chosen_model = model if model is not None else (KNOWLEDGE_LLM_MODEL or OPENAI_MODEL)
+        chosen_effort = reasoning_effort if reasoning_effort is not None else KNOWLEDGE_REASONING_EFFORT
+        return OpenAICompatProvider(chosen_model, OPENAI_API_KEY, OPENAI_BASE_URL,
+                                    reasoning_effort=chosen_effort)
     return GeminiProvider(GEMINI_MODEL, GEMINI_API_KEY) if GEMINI_API_KEY else None

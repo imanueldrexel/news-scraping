@@ -1,0 +1,7 @@
+SYS-210  AC1 a story with no latar matched              KILLED    1 failed in 0.81s
+SYS-210  AC2 fallback not looked up (pre-fix log)       KILLED    1 failed, 1 passed in 0.76s
+SYS-210  AC2 fallback line without the date             KILLED    1 failed, 1 passed in 0.78s
+SYS-210  AC2 oldest fallen-back edition                 SURVIVED  4 passed in 0.61s
+SYS-210  AC3 no-match wording changed                   KILLED    1 failed, 2 passed in 0.75s
+SYS-210  AC3 edition wording changed                    KILLED    1 failed, 3 passed in 0.76s
+killed 5 / 6

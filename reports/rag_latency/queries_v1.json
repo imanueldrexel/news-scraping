@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "frozen": "2026-12-06",
+ "ticket": "SYS-285 (#594)",
+ "today": "2026-12-06",
+ "note": "Filters: topic (filter_rubric key), days (the reader's N-day chip). Never edit; a new set is queries_v2.json.",
+ "queries": [
+  {
+   "query": "Kenapa rupiah melemah pekan ini?"
+  },
+  {
+   "query": "Bagaimana kinerja IHSG pekan ini?",
+   "topic": "markets",
+   "days": 7
+  },
+  {
+   "query": "Apa kata OJK soal kredit perbankan?"
+  },
+  {
+   "query": "Apa isi RUU Ketenagakerjaan yang baru disahkan?"
+  },
+  {
+   "query": "Bagaimana harga minyak dunia terbaru?",
+   "topic": "commodities_energy"
+  },
+  {
+   "query": "Apa perkembangan kasus korupsi yang ditangani KPK minggu ini?",
+   "days": 7
+  },
+  {
+   "query": "Di mana terjadi banjir atau longsor dalam sepekan terakhir?",
+   "topic": "disaster_accident",
+   "days": 7
+  },
+  {
+   "query": "Apa keputusan Bank Indonesia soal suku bunga terbaru?"
+  },
+  {
+   "query": "Bagaimana perkembangan konflik Iran terbaru?",
+   "topic": "international"
+  },
+  {
+   "query": "Apa keputusan Bank Indonesia soal BI-Rate?"
+  },
+  {
+   "query": "Apa itu Danantara?"
+  },
+  {
+   "query": "Berapa harga emas Antam hari ini?"
+  },
+  {
+   "query": "Siapa Menteri Keuangan sekarang?"
+  },
+  {
+   "query": "Apa yang dilakukan BI?"
+  },
+  {
+   "query": "Siapa pemimpin Danantara?"
+  },
+  {
+   "query": "Apa keputusan BI terbaru soal suku bunga?"
+  },
+  {
+   "query": "Apa itu Danantara dan siapa pemimpinnya?"
+  },
+  {
+   "query": "Siapa yang dipanggil KPK pekan ini dan kasusnya tentang apa?"
+  },
+  {
+   "query": "Siapa itu Houthi?"
+  },
+  {
+   "query": "Berapa kerugian negara dalam kasus korupsi tol MBZ?"
+  },
+  {
+   "query": "Berapa harga buyback emas Antam hari ini?"
+  },
+  {
+   "query": "Bagaimana nantinya nasib karyawan Sritex?"
+  },
+  {
+   "query": "Bagaimana kasus korupsi Pertamina?"
+  },
+  {
+   "query": "Apa yang sebenarnya terjadi pada Garuda Indonesia?"
+  },
+  {
+   "query": "Apa target pertumbuhan kredit perbankan tahun depan menurut OJK?"
+  },
+  {
+   "query": "Apa sebetulnya masalah utang Waskita Karya?"
+  },
+  {
+   "query": "Apa kabar Sritex?"
+  },
+  {
+   "query": "Apa itu Ombudsman?"
+  },
+  {
+   "query": "Apa itu Garuda Indonesia dan siapa direkturnya?"
+  },
+  {
+   "query": "Kenapa Garuda merugi?"
+  },
+  {
+   "query": "Sritex ujung-ujungnya bangkrut?"
+  },
+  {
+   "query": "Berapa dividen yang dibagikan emiten perbankan tahun ini?"
+  },
+  {
+   "query": "Bagaimana perkembangan hilirisasi nikel dan smelter?"
+  },
+  {
+   "query": "Berapa produksi batubara nasional tahun ini?"
+  },
+  {
+   "query": "Apa kebijakan tarif impor terbaru pemerintah?"
+  },
+  {
+   "query": "Bagaimana kondisi defisit APBN?"
+  },
+  {
+   "query": "Berapa subsidi listrik PLN tahun depan?"
+  },
+  {
+   "query": "Apa rencana akuisisi dan merger perbankan?"
+  },
+  {
+   "query": "Bagaimana restrukturisasi utang BUMN karya?"
+  },
+  {
+   "query": "Berapa cadangan devisa Indonesia bulan lalu?"
+  },
+  {
+   "query": "Apakah Indonesia terancam resesi?"
+  },
+  {
+   "query": "Bagaimana penerbitan sukuk dan obligasi pemerintah?"
+  },
+  {
+   "query": "Bagaimana kebijakan moneter dan fiskal tahun depan?"
+  },
+  {
+   "query": "Apa sanksi OJK untuk perusahaan fintech?"
+  },
+  {
+   "query": "Bagaimana kinerja saham Telkom?",
+   "topic": "markets"
+  },
+  {
+   "query": "Berapa laba Bank Mandiri dan BRI?"
+  },
+  {
+   "query": "Bagaimana proyek pelabuhan dan bandara baru?"
+  },
+  {
+   "query": "Bagaimana penjualan properti dan otomotif?"
+  },
+  {
+   "query": "Apa kabar industri asuransi?",
+   "days": 30
+  },
+  {
+   "query": "Bagaimana kinerja Antam dan Indofood?",
+   "days": 30
+  }
+ ]
+}

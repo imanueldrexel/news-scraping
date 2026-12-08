@@ -9,6 +9,9 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from newscrawler.infrastructure.datasource.dataflow.model.news_details_model import (
     NewsDetailsModel,
 )
+from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_chunk_data_source import (
+    enqueue_chunks,
+)
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.table import (
     ChunksTable,
     NewsArticlesTable,
@@ -180,6 +183,13 @@ class SQLAlchemyArticleDataSource:
                     ),
                     {"ids": committed_sitemap_ids},
                 )
+                # SYS-300: a chunk reconciled before its article existed carries no topic in Qdrant;
+                # queue the sitemap's chunks in the article's transaction so the next reconcile adds it.
+                enqueue_chunks(session, session.execute(
+                    text(f"SELECT {ChunksTable.chunk_id.name}, {ChunksTable.chunk_level.name} "
+                         f"FROM {ChunksTable.__tablename__} WHERE {ChunksTable.sitemap_id.name} = ANY(:ids)"),
+                    {"ids": committed_sitemap_ids},
+                ).fetchall())
             session.commit()
 
         if skipped_existing:

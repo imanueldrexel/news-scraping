@@ -150,13 +150,20 @@ def main(argv=None) -> int:
 
 def _dry_run() -> int:
     from newscrawler.core.constants import (
-        KNOWLEDGE_DAILY_COST_LIMIT_USD, KNOWLEDGE_LLM_PROVIDER, KNOWLEDGE_MAX_PER_RUN, KNOWLEDGE_WORKERS)
-    from newscrawler.core.peak_hours import is_peak, next_off_peak
+        GEMINI_MODEL, KNOWLEDGE_DAILY_COST_LIMIT_USD, KNOWLEDGE_LLM_MODEL, KNOWLEDGE_LLM_PROVIDER,
+        KNOWLEDGE_MAX_PER_RUN, KNOWLEDGE_REASONING_EFFORT, KNOWLEDGE_WORKERS, OPENAI_MODEL)
+    from newscrawler.core.peak_hours import has_peak_pricing, is_peak, next_off_peak
     now = datetime.now(timezone.utc)
-    logger.info("[dry-run] provider=%s workers=%d max_per_run=%d daily_cost_limit=$%.2f",
-                KNOWLEDGE_LLM_PROVIDER or "gemini", KNOWLEDGE_WORKERS, KNOWLEDGE_MAX_PER_RUN, KNOWLEDGE_DAILY_COST_LIMIT_USD)
-    logger.info("[dry-run] peak window now: %s%s", is_peak(now),
-                "" if not is_peak(now) else " (off-peak from %s UTC)" % next_off_peak(now).strftime("%Y-%m-%d %H:%M"))
+    provider = KNOWLEDGE_LLM_PROVIDER or "gemini"
+    model = (KNOWLEDGE_LLM_MODEL or OPENAI_MODEL) if provider == "openai" else GEMINI_MODEL
+    logger.info("[dry-run] provider=%s model=%s reasoning_effort=%s workers=%d max_per_run=%d daily_cost_limit=$%.2f",
+                provider, model, KNOWLEDGE_REASONING_EFFORT if provider == "openai" else "default",
+                KNOWLEDGE_WORKERS, KNOWLEDGE_MAX_PER_RUN, KNOWLEDGE_DAILY_COST_LIMIT_USD)
+    if provider == "openai" and not has_peak_pricing(model):
+        logger.info("[dry-run] peak window: none (%s flat rate)", model)
+    else:
+        logger.info("[dry-run] peak window now: %s%s", is_peak(now),
+                    "" if not is_peak(now) else " (off-peak from %s UTC)" % next_off_peak(now).strftime("%Y-%m-%d %H:%M"))
     return 0
 
 
@@ -176,9 +183,50 @@ def _run(log_path) -> int:
     with client.get_session() as session:
         after = pending_count(session)
     line = summary_line(result, before, after)
+    built = build_comentions()
+    line += " · co-mentions %s" % ("rebuilt" if built else "FAILED (crawl_log task=comentions)")
+    timeline = build_timeline()
+    line += " · timeline %s" % ("built" if timeline else "FAILED (crawl_log task=timeline)")
+    lexemes = build_fts_lexeme_df()
+    line += " · lexeme df %s" % ("rebuilt" if lexemes else "FAILED (crawl_log task=fts_lexeme_df)")
     logger.info("SUMMARY: %s", line)
     _notify(line + (" · log %s" % log_path if log_path else ""))
-    return 1 if is_failure(result) else 0
+    if not lexemes:
+        return 1
+    return 1 if is_failure(result) or not built or not timeline else 0
+
+
+def build_comentions() -> bool:
+    """SYS-228: the co-mention table after the night's mentions, in its own process (this one holds the pipeline)."""
+    import subprocess
+    done = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "scripts", "build_comentions.py")],
+                          cwd=REPO_ROOT, capture_output=True, text=True)
+    for out in (done.stdout, done.stderr):
+        for line in out.splitlines():
+            logger.info("[comentions] %s", line)
+    return done.returncode == 0
+
+
+def build_timeline() -> bool:
+    """SYS-259: the timeline's vectors, copy groups and atoms (no model call), in its own process: it loads the encoder."""
+    import subprocess
+    done = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "scripts", "build_timeline.py")],
+                          cwd=REPO_ROOT, capture_output=True, text=True)
+    for out in (done.stdout, done.stderr):
+        for line in out.splitlines():
+            logger.info("[timeline] %s", line)
+    return done.returncode == 0
+
+
+def build_fts_lexeme_df() -> bool:
+    """SYS-284: rebuild the nightly L2 lexeme df table (`fts_lexeme_df`) in its own SQL-only process."""
+    import subprocess
+    done = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "scripts", "build_fts_lexeme_df.py")],
+                          cwd=REPO_ROOT, capture_output=True, text=True)
+    for out in (done.stdout, done.stderr):
+        for line in out.splitlines():
+            logger.info("[fts_lexeme_df] %s", line)
+    return done.returncode == 0
 
 
 def _notify(message: str) -> None:

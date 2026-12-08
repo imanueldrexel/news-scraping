@@ -1,0 +1,5 @@
+residual tickers: [(163, 0)]
+rows on them: [(447,)]
+sample listed: []
+sample unlisted: [('0293.HK', 8267, 'Cathay Pacific', 9), ('0293.HK', 434147, 'Cathay Pacific Airways', 1), ('1398.HK', 110982, 'ICBC', 9), ('1398.HK', 71253, 'Industrial and Commercial Bank of China', 5), ('1398.HK', 72500, 'Industrial and Commercial Bank of China (ICBC)', 3), ('2238.HK', 104433, 'Guangzhou Automobile Group (GAC)', 3), ('2238.HK', 62586, 'Guangzhou Automobile Group Co.', 2), ('AAPL', 9662, 'Apple Inc', 13), ('AAPL', 61528, 'Apple Maps', 6), ('AAPL', 178451, 'Apple App Store', 6)]
+residual rows created after batch start: [(0,)]

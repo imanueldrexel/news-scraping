@@ -3,6 +3,7 @@ from datetime import date
 
 from typing import List, Tuple, Dict
 
+from newscrawler.core.importance_filter import SOURCE_SOFT_LEAVES
 from newscrawler.core.page_loader.headless_page_loader import HeadlessPageLoader
 from newscrawler.domain.entities.extraction.url_data import URL
 from newscrawler.domain.entities.extraction.website_name import WebsiteName
@@ -18,6 +19,10 @@ logger.setLevel(logging.INFO)
 
 
 class LiputanEnamCrawler(Crawler):
+    # Soft leaves no vocabulary word reaches (evidence on the set's definition).
+    SOFT_BRANCH_DENY = SOURCE_SOFT_LEAVES["LIPUTAN6"]
+    _NEWS_LEAF_RE = re.compile(r"^https://www\.liputan6\.com/([a-z0-9-]+)/sitemap-news\.xml$")
+
     def __init__(self):
         super(LiputanEnamCrawler, self).__init__()
         self.website_name = WebsiteName.LIPUTAN6.value
@@ -25,18 +30,18 @@ class LiputanEnamCrawler(Crawler):
 
     @staticmethod
     def _get_branches(soup) -> Dict[str, str]:
-        # SRC-05 (#16): the live index moved from <section>/sitemap_news.xml
-        # (28 entries) to <section>/sitemap.xml; the old "sitemap_news" in link
-        # filter matched nothing, so every run parsed 0 branches. Keep bisnis
-        # (finance-relevant) -- see DBT-04 for widening to the other 27.
+        """Every hard-news section's news leaf (SRC-77). The index lists
+        <section>/sitemap-news.xml (SRC-69) plus -archive.xml, which is not a news
+        feed and never matches. A soft section is skipped by name; `re.match` and
+        skip on no match, so a <loc> is never keyed by its URL."""
         branches = {}
         for sitemap in soup.find_all("sitemap"):
             link = sitemap.find("loc")
             if not link:
                 continue
             link = link.get_text(" ").strip()
-            match = re.match(r"https://www\.liputan6\.com/(\w+)/sitemap\.xml$", link)
-            if match and match.group(1) == "bisnis":
+            match = LiputanEnamCrawler._NEWS_LEAF_RE.match(link)
+            if match and not LiputanEnamCrawler.is_soft_branch(match.group(1)):
                 branches[match.group(1)] = link
         return branches
 

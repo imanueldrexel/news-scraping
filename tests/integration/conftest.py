@@ -129,3 +129,29 @@ def _clean_test_db_at_session_start():
     finally:
         conn.close()
     yield
+
+
+# SYS-118 (#295): merge_entities.py repairs tickers held by several entities, the state entities_ticker_uq
+# forbids. Its tests build that state, so they run with the index dropped and get it back afterwards.
+WITHOUT_TICKER_INDEX = {"test_sys117_acceptance", "test_sys215_acceptance"}
+
+
+@pytest.fixture(autouse=True)
+def _without_ticker_index(request):
+    if psycopg2 is None or request.module.__name__.rsplit(".", 1)[-1] not in WITHOUT_TICKER_INDEX:
+        yield
+        return
+    conn = psycopg2.connect(host=os.environ["POSTGRES_DB_HOST"], port=int(os.environ["POSTGRES_DB_PORT"]),
+                            user=os.environ["POSTGRES_DB_USER"], password=os.environ["POSTGRES_DB_PASS"],
+                            dbname=os.environ["POSTGRES_DB_NAME"])
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DROP INDEX IF EXISTS entities_ticker_uq")
+        conn.commit()
+        yield
+        with conn.cursor() as cur:
+            cur.execute(open(os.path.join(REPO_ROOT, "scripts", "migrate_entities_ticker_uq.sql"),
+                             encoding="utf-8").read())
+        conn.commit()
+    finally:
+        conn.close()

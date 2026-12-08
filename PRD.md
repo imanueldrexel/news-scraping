@@ -91,17 +91,17 @@ There is no output layer. The data sits in PostgreSQL and FAISS but is not acces
 - Build a structured knowledge base of entities (Person, Organization, Location) and their news mentions, focused on Indonesian emiten and capital market actors
 - Produce a daily markdown digest suitable for ingestion by the openclaw bot
 - Provide a simple web UI for RAG-based question answering over the news corpus
+- Link knowledge-base entities to each other (KSEI ownership, typed links stated in the news) and read daily IDX prices from the owner's price database, to list listed companies exposed to news their price has not reflected; the newsletter uses the links too (owner 2026-10-10/11; tracker #315, spec `.10x/specs/2026-10-11-entity-links-design.md`, ADR-009). Candidates to check only: no recommendations, orders or automated trading
 
 ### Non-Goals (MVP)
 
 - Real-time or streaming crawl (twice-daily batch is sufficient)
-- Relationship/graph extraction between entities (post-MVP)
 - Multi-language support beyond Bahasa Indonesia and English
 - User authentication or multi-user access control on the RAG UI
 - Mobile app or push notifications
 - Email delivery of newsletters (markdown file only for now)
 - Fine-tuned LLM for Indonesian financial domain (use general models)
-- IDX price data integration (news only)
+- Intraday prices, a copy of the price data in this database, or a drawn network graph (entity links read daily bars only)
 
 ---
 

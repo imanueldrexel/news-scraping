@@ -1,0 +1,1520 @@
+{
+  "seed": 20261206,
+  "max_event_id": 27430,
+  "strata_targets": {
+    "singleton": 40,
+    "small_2_4": 60,
+    "multi_cc1": 100,
+    "multi_low_share": 60,
+    "multi_high_share": 40
+  },
+  "strata_population": {
+    "singleton": 16651,
+    "small_2_4": 11462,
+    "multi_cc1": 7113,
+    "multi_low_share": 2820,
+    "multi_high_share": 3300
+  },
+  "keys": [
+    {
+      "entity_id": 49,
+      "event_id": 20494,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 2205,
+      "event_id": 249,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 2219,
+      "event_id": 6601,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 7197,
+      "event_id": 7050,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 8884,
+      "event_id": 6896,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 9067,
+      "event_id": 4790,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 9575,
+      "event_id": 19832,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 10162,
+      "event_id": 20716,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 20218,
+      "event_id": 18543,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 34616,
+      "event_id": 26193,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 42256,
+      "event_id": 6501,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 51606,
+      "event_id": 27082,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 70721,
+      "event_id": 12881,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 85553,
+      "event_id": 14851,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 90057,
+      "event_id": 15385,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 90058,
+      "event_id": 15385,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 93334,
+      "event_id": 12376,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 93879,
+      "event_id": 6344,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 119291,
+      "event_id": 17268,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 137348,
+      "event_id": 18463,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 185940,
+      "event_id": 2823,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 186175,
+      "event_id": 15686,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 199066,
+      "event_id": 240,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 282164,
+      "event_id": 18823,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 374115,
+      "event_id": 4288,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 395941,
+      "event_id": 26394,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 447908,
+      "event_id": 19703,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 460800,
+      "event_id": 19686,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 538616,
+      "event_id": 21721,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 551774,
+      "event_id": 9724,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 627241,
+      "event_id": 3627,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 627843,
+      "event_id": 11573,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 634544,
+      "event_id": 354,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 635925,
+      "event_id": 218,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 708475,
+      "event_id": 7396,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 742522,
+      "event_id": 9186,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 750322,
+      "event_id": 9549,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 769071,
+      "event_id": 17144,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 787712,
+      "event_id": 26251,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 799627,
+      "event_id": 26567,
+      "stratum": "singleton"
+    },
+    {
+      "entity_id": 418,
+      "event_id": 14472,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 422,
+      "event_id": 15839,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 946,
+      "event_id": 12388,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 1126,
+      "event_id": 8307,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 1308,
+      "event_id": 17325,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 2372,
+      "event_id": 7130,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 2554,
+      "event_id": 14449,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 2688,
+      "event_id": 25717,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 6546,
+      "event_id": 19948,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 6906,
+      "event_id": 1285,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 7058,
+      "event_id": 13659,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 7621,
+      "event_id": 23747,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 8001,
+      "event_id": 23889,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 8623,
+      "event_id": 9174,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 11783,
+      "event_id": 15001,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 12532,
+      "event_id": 6241,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 12532,
+      "event_id": 10450,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 19256,
+      "event_id": 25495,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 28842,
+      "event_id": 20412,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 31590,
+      "event_id": 13265,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 34866,
+      "event_id": 9237,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 36653,
+      "event_id": 14131,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 40761,
+      "event_id": 19545,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 45596,
+      "event_id": 14123,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 49828,
+      "event_id": 13207,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 50418,
+      "event_id": 13355,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 51112,
+      "event_id": 21956,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 82470,
+      "event_id": 15035,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 87138,
+      "event_id": 25944,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 95822,
+      "event_id": 15229,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 101488,
+      "event_id": 9164,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 118750,
+      "event_id": 804,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 136626,
+      "event_id": 13888,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 144367,
+      "event_id": 14536,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 151180,
+      "event_id": 16287,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 162742,
+      "event_id": 26688,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 179646,
+      "event_id": 10720,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 209856,
+      "event_id": 13604,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 236864,
+      "event_id": 16706,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 243120,
+      "event_id": 26705,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 260160,
+      "event_id": 1457,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 296116,
+      "event_id": 17631,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 301098,
+      "event_id": 5360,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 307014,
+      "event_id": 25310,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 391525,
+      "event_id": 7085,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 446674,
+      "event_id": 15881,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 459862,
+      "event_id": 11592,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 471895,
+      "event_id": 6551,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 506691,
+      "event_id": 19041,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 511532,
+      "event_id": 19124,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 608225,
+      "event_id": 13639,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 625020,
+      "event_id": 21956,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 635334,
+      "event_id": 1030,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 690384,
+      "event_id": 2978,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 702387,
+      "event_id": 7488,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 707461,
+      "event_id": 7394,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 707927,
+      "event_id": 6942,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 712052,
+      "event_id": 6196,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 773545,
+      "event_id": 17375,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 788298,
+      "event_id": 18165,
+      "stratum": "small_2_4"
+    },
+    {
+      "entity_id": 4,
+      "event_id": 20350,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 21,
+      "event_id": 5375,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 42,
+      "event_id": 5699,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 1108,
+      "event_id": 10997,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 1481,
+      "event_id": 5692,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 1680,
+      "event_id": 14778,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 1903,
+      "event_id": 11734,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 1982,
+      "event_id": 11560,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 2540,
+      "event_id": 13971,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 3211,
+      "event_id": 12879,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 3710,
+      "event_id": 10953,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 4574,
+      "event_id": 11216,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 4717,
+      "event_id": 21562,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 5054,
+      "event_id": 12733,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 5427,
+      "event_id": 24338,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 5438,
+      "event_id": 20413,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 5922,
+      "event_id": 14120,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 6462,
+      "event_id": 12657,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 6912,
+      "event_id": 18826,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 7901,
+      "event_id": 11064,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 8302,
+      "event_id": 26144,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 9017,
+      "event_id": 20413,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 17912,
+      "event_id": 25399,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 19186,
+      "event_id": 8721,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 21493,
+      "event_id": 11015,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 22153,
+      "event_id": 14455,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 32430,
+      "event_id": 12817,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 38000,
+      "event_id": 22451,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 44771,
+      "event_id": 20833,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 46267,
+      "event_id": 20046,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 48315,
+      "event_id": 22325,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 54902,
+      "event_id": 13252,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 59503,
+      "event_id": 11216,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 67965,
+      "event_id": 11636,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 69909,
+      "event_id": 12141,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 84290,
+      "event_id": 21447,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 84518,
+      "event_id": 18912,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 85748,
+      "event_id": 18524,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 86146,
+      "event_id": 10995,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 87255,
+      "event_id": 14030,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 87548,
+      "event_id": 14969,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 90704,
+      "event_id": 16352,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 95709,
+      "event_id": 20157,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 97012,
+      "event_id": 1263,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 102246,
+      "event_id": 13309,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 110202,
+      "event_id": 18881,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 117445,
+      "event_id": 5842,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 118384,
+      "event_id": 14455,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 125499,
+      "event_id": 11124,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 125870,
+      "event_id": 15470,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 126990,
+      "event_id": 14060,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 130034,
+      "event_id": 22433,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 140519,
+      "event_id": 13309,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 148254,
+      "event_id": 12475,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 154946,
+      "event_id": 18084,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 156940,
+      "event_id": 11692,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 165038,
+      "event_id": 6059,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 168872,
+      "event_id": 11040,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 172436,
+      "event_id": 17765,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 178408,
+      "event_id": 5878,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 181576,
+      "event_id": 14060,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 196915,
+      "event_id": 11043,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 198846,
+      "event_id": 21619,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 199700,
+      "event_id": 5697,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 202653,
+      "event_id": 26038,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 205593,
+      "event_id": 15103,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 259918,
+      "event_id": 14060,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 284972,
+      "event_id": 18392,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 288077,
+      "event_id": 14060,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 307375,
+      "event_id": 14342,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 310602,
+      "event_id": 11644,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 311123,
+      "event_id": 26202,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 347558,
+      "event_id": 20758,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 391879,
+      "event_id": 11015,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 406162,
+      "event_id": 14778,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 446373,
+      "event_id": 12851,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 474355,
+      "event_id": 7036,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 485187,
+      "event_id": 20699,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 507505,
+      "event_id": 20546,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 525190,
+      "event_id": 5699,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 535515,
+      "event_id": 14060,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 537397,
+      "event_id": 19490,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 545985,
+      "event_id": 12851,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 559457,
+      "event_id": 14485,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 595772,
+      "event_id": 14665,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 599694,
+      "event_id": 13588,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 613893,
+      "event_id": 11692,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 618779,
+      "event_id": 11634,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 621388,
+      "event_id": 11625,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 621416,
+      "event_id": 10989,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 626501,
+      "event_id": 11074,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 635736,
+      "event_id": 6131,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 637993,
+      "event_id": 11010,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 640518,
+      "event_id": 10953,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 645555,
+      "event_id": 22712,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 690381,
+      "event_id": 6800,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 702302,
+      "event_id": 5445,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 708921,
+      "event_id": 15842,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 711694,
+      "event_id": 5993,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 786405,
+      "event_id": 26408,
+      "stratum": "multi_cc1"
+    },
+    {
+      "entity_id": 302,
+      "event_id": 7986,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 542,
+      "event_id": 11070,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 666,
+      "event_id": 5687,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 1005,
+      "event_id": 11169,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 1065,
+      "event_id": 11117,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 1213,
+      "event_id": 11117,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 1259,
+      "event_id": 18606,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 1710,
+      "event_id": 14060,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 1903,
+      "event_id": 14778,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 2298,
+      "event_id": 13655,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 2466,
+      "event_id": 11216,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 2965,
+      "event_id": 11030,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 3420,
+      "event_id": 11015,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 3510,
+      "event_id": 12657,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 5686,
+      "event_id": 13215,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 6086,
+      "event_id": 5782,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 6533,
+      "event_id": 14984,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 7017,
+      "event_id": 5993,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 18543,
+      "event_id": 11216,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 19715,
+      "event_id": 14969,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 22412,
+      "event_id": 11595,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 22533,
+      "event_id": 21156,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 28754,
+      "event_id": 18524,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 34341,
+      "event_id": 20413,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 36860,
+      "event_id": 18524,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 37237,
+      "event_id": 19245,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 38902,
+      "event_id": 11043,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 38904,
+      "event_id": 14706,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 39818,
+      "event_id": 14239,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 51291,
+      "event_id": 14060,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 52376,
+      "event_id": 20161,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 59630,
+      "event_id": 12749,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 68816,
+      "event_id": 14665,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 76745,
+      "event_id": 14731,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 80104,
+      "event_id": 11814,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 82667,
+      "event_id": 20413,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 82910,
+      "event_id": 6356,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 87080,
+      "event_id": 14030,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 124435,
+      "event_id": 11043,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 171462,
+      "event_id": 11636,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 202677,
+      "event_id": 14342,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 218274,
+      "event_id": 14431,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 220000,
+      "event_id": 12141,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 392135,
+      "event_id": 19245,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 506991,
+      "event_id": 21735,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 509536,
+      "event_id": 10953,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 532544,
+      "event_id": 14060,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 549446,
+      "event_id": 11636,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 557439,
+      "event_id": 14515,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 576427,
+      "event_id": 11667,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 588875,
+      "event_id": 11213,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 600604,
+      "event_id": 14060,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 601741,
+      "event_id": 14060,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 609812,
+      "event_id": 11636,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 616140,
+      "event_id": 11018,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 644597,
+      "event_id": 5703,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 689258,
+      "event_id": 5667,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 689995,
+      "event_id": 6356,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 712662,
+      "event_id": 5993,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 713023,
+      "event_id": 5679,
+      "stratum": "multi_low_share"
+    },
+    {
+      "entity_id": 1,
+      "event_id": 18427,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 418,
+      "event_id": 15960,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 603,
+      "event_id": 20384,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 615,
+      "event_id": 14405,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 668,
+      "event_id": 19972,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 1193,
+      "event_id": 14471,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 2289,
+      "event_id": 12641,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 2705,
+      "event_id": 18878,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 3024,
+      "event_id": 20674,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 3710,
+      "event_id": 16835,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 4353,
+      "event_id": 11887,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 5018,
+      "event_id": 15107,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 6024,
+      "event_id": 18122,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 8091,
+      "event_id": 19474,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 18211,
+      "event_id": 6280,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 19579,
+      "event_id": 7711,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 26257,
+      "event_id": 13378,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 27682,
+      "event_id": 6898,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 41456,
+      "event_id": 19518,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 84321,
+      "event_id": 22433,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 84768,
+      "event_id": 8211,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 86233,
+      "event_id": 19490,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 88439,
+      "event_id": 11598,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 100829,
+      "event_id": 14964,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 103004,
+      "event_id": 25269,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 107635,
+      "event_id": 7805,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 136386,
+      "event_id": 16962,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 146374,
+      "event_id": 8706,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 222265,
+      "event_id": 25728,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 341967,
+      "event_id": 1574,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 382790,
+      "event_id": 25781,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 447844,
+      "event_id": 5644,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 541048,
+      "event_id": 13749,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 572331,
+      "event_id": 12930,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 580204,
+      "event_id": 14227,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 590087,
+      "event_id": 15497,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 689557,
+      "event_id": 1369,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 710596,
+      "event_id": 6054,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 748753,
+      "event_id": 9523,
+      "stratum": "multi_high_share"
+    },
+    {
+      "entity_id": 773276,
+      "event_id": 17601,
+      "stratum": "multi_high_share"
+    }
+  ]
+}

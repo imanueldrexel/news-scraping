@@ -1,5 +1,5 @@
 import logging
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import List, Optional
 
 from sqlalchemy import text
@@ -46,6 +46,40 @@ class SQLAlchemyNewsletterDataSource:
             }
             for row in rows
         ]
+
+    def get_recent_editions(self, before: date, days: int) -> List[dict]:
+        """SYS-151: [{"day", "stories"}] of the `days` newsletter_digests rows before `before` whose
+        `_edition` holds stories (written by the arcs, SYS-149), newest first."""
+        sql = text("""
+            SELECT digest_date, categories -> '_edition' -> 'stories' AS stories
+            FROM newsletter_digests
+            WHERE digest_date < :before AND digest_date >= :since
+              AND jsonb_typeof(categories -> '_edition' -> 'stories') = 'array'
+            ORDER BY digest_date DESC
+        """)
+        with self.client.get_session() as session:
+            rows = session.execute(sql, {"before": before, "since": before - timedelta(days=days)}).fetchall()
+        return [{"day": row.digest_date, "stories": row.stories} for row in rows]
+
+    def get_group_news_rows(self, since: date, until: date) -> dict:
+        """SYS-135: the latest KSEI as_of's edges (holder, issuer, stake_pct, holder_kind, holder name), the
+        issuers' tickers, and the distinct (sitemap_id, issuer) pairs of mentions posted since..until."""
+        with self.client.get_session() as session:
+            edges = [tuple(row) for row in session.execute(text("""
+                SELECT r.subject_id, r.object_id, r.stake_pct::float, r.holder_kind, h.name
+                FROM entity_relations r JOIN entities h ON h.entity_id = r.subject_id
+                WHERE r.source = 'ksei'
+                  AND r.as_of = (SELECT max(as_of) FROM entity_relations WHERE source = 'ksei')
+            """))]
+            issuers = sorted({e[1] for e in edges})
+            tickers = {row.entity_id: row.ticker for row in session.execute(text(
+                "SELECT entity_id, ticker FROM entities WHERE entity_id = ANY(:ids) AND ticker IS NOT NULL"),
+                {"ids": issuers})}
+            mentions = [tuple(row) for row in session.execute(text("""
+                SELECT DISTINCT sitemap_id, entity_id FROM entity_mentions
+                WHERE entity_id = ANY(:ids) AND posted_at BETWEEN :since AND :until
+            """), {"ids": sorted(tickers), "since": since, "until": until})]
+        return {"edges": edges, "tickers": tickers, "mentions": mentions}
 
     def get_timeline_rows(self, sitemap_ids) -> dict:
         """SYS-147 (#337): {sitemap_id: {headline, source, posted_at, l1_text}}

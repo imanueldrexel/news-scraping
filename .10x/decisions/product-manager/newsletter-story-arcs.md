@@ -289,3 +289,51 @@ Indexes run on: today's articles are 0..n-1, the timeline n..n+m-1, so `terkait`
 ## 2026-11-14: owner decisions on QA 2026-11-11's open questions
 - **Contrast words in the repair: added (SYS-204 #462).** Kendati / kendatipun / sebaliknya / hanya saja / biarpun join ADR-033's never-drop contrast list. Why: a longer safeguard list means fewer repairs, never a false fact, and a cut "Kendati demikian ..." makes an arc more one-sided than its sources. ADR-031's freeze covers fact-gate lists, not this safeguard list. Cost: a few more arcs fall back to their summary.
 - **Hedged completion backing a stated end: ticketed (SYS-206 #464, P2).** "diperkirakan selesai pada X" in a source must not back "diselesaikan pada X" in the prose. This is the hedged twin of SYS-201 (#455, negated end), and the two are best fixed together. Allowed under ADR-031: the risk is in arc output's fact backing, it is not a corpus-only synonym.
+
+## 2026-11-15: owner decision on SYS-152 (#342) AC1 and AC4
+- **AC4:** the "arcs accepted after retry >= 90%" line is retired (it was already replaced on 2026-11-10, ADR-033). AC4 now reads: 0 unattributed causes in the hand-check, the `kutipan` exact-match count reported, and the arc rate reported with no target. Measured: 0 unattributed, 46/46 quotes verbatim, 63% live (38/60), 65% replay (13/20). The 90% would have meant loosening the sebab gate, which is ruled out.
+- **AC1:** OMC is refused, by owner decision 2026-10-17 (ADR-019, strict per half). It is not "kept".
+- QA can close #342. `NEWSLETTER_ARCS` stays 0; turning it on is a separate decision tied to SYS-150 (#340).
+
+
+## 2026-11-15 (later): owner decision, arcs go live soon; SYS-196 held behind a live watch
+- **Arcs go live soon** (owner). Order: SYS-151 (#341, story memory) lands and QA passes, then `NEWSLETTER_ARCS=1`, tied to SYS-150's repetition share (#340). Without story memory a story featured on consecutive days retells its back-story.
+- **ADR-031 stays** (owner chose option 2). The fact-gate word lists remain frozen. SYS-196 (#426) is **held, not closed**. Release it only when, in the 2 weeks after the flag is on, QA's reading of the live arc editions finds either (a) a false fact that got past a gate through an unlisted word, or (b) the live misses stay high (QA reports the count). Until then no spec approval, ADR, gold labelling or spot-check is spent.
+- Cost accepted: a false fact can reach a reader inside those 2 weeks. Mitigation: QA reads every arc edition in the window and files any miss as a defect; the flag goes back to 0 on a confirmed false fact.
+- **SYS-151 criteria** (derived from its Done-when, no change in meaning): replay repetition share <= 30% on 10-08..10-12 or a fresh consecutive window; no new unattributed fact and no more gate refusals than the same replay without memory (the old 90% arc-precision line is retired, ADR-033); unit tests for matching and the repeat guard, mutants killed.
+- Paid replay: the dev says the cost first if the SumoPod balance cannot cover it.
+
+## 2026-11-15 (later): SYS-89 (#250) scope, edition repeats
+- Applies to the live 5-minute edition, independent of arcs. Deterministic check against the previous edition's shown stories (`_edition`), no schema change, no paid replay.
+- AC1: on the stored 10-03 and 10-04 editions no top story repeats the previous edition's top story unless it carries a new fact (a number or event the earlier edition lacks).
+- AC2: at most 3 of 24 Sekilas lines repeat the previous edition's.
+- AC3: a story with a genuinely new number is not hidden (SYS-86's false-hide risk).
+- Out of scope: the arcs path, SYS-151.
+
+## 2026-11-15 (night): owner decision, QA reads the live arc editions
+- **QA reads every live arc edition** in the 2 weeks after `NEWSLETTER_ARCS=1`. The owner does not. QA files each miss as a defect and reports the live-miss count for the SYS-196 trigger.
+- Still open: whether any single confirmed false fact sends the flag back to 0 (PM recommends yes, per the 2026-11-10 "no false fact" aim).
+- **Decided (owner, same night): any single confirmed false fact in a live arc edition sets `NEWSLETTER_ARCS` back to 0.** Dev fixes the cause and QA clears the flag to go back on. Cost accepted: arcs can pause for a day or two per miss.
+
+## 2026-11-17: owner decision, SYS-151 (#341) AC1 same-story signal
+**Problem:** a returning reader should get "what changed since the last edition" on a running story. Memory linked the Gibran story on 1 of 4 days, so the back-story repeated.
+**Evidence** (EXPERIMENTS.md 2026-11-17, both entries, $0): `find_thread` keeps one article per past day. AC1 matched on `terkait_ids`, at most 6 of a 100-544-article cluster. Over the 8 largest stories a day, 11-10..13 (32 stories): **terkait_ids linked 6, the whole cluster linked 19**, with 0 clear wrong links and 1 borderline (same Gibran saga, a different sub-thread: MPR plenary -> 8-fraction impeachment). The unmatched stories were new ones.
+**Decisions (owner, 2026-11-17):**
+- **AC1 changed:** memory matches a past story when today's timeline holds any article id of that story's cluster, stored in `_edition.stories` as `cluster_ids` (no schema change). The red tests of 5d31083 stay, and dev adds new `test_ac1_*`.
+- **AC4 kept as written until the replay.** The replay reports raw refusals **and** fallbacks (stories left without an arc) side by side. The owner then decides whether the refusal line should count fallbacks: with about 3x more links, the `repeat` guard fires more even when a retry fixes it.
+**Declined:** keep AC1 as written (likely a third FAIL); match on yesterday's `alur_ids` (unmeasurable for free, and it never fires after a no-back-story arc).
+**Risk:** a saga split into several clusters a day can link a sub-thread to its sibling. The prompt then shows a near story's latar, and the arc may skip a fact or be refused `repeat`. Watch it in the replay's hand check.
+**Next:** dev builds new AC1 + the per-sentence guard (AC2 changed 2026-11-16), then the 11-09..13 `--seed 2` replay (~$0.75, cost stated first). QA round 3 of 3.
+
+## 2026-11-17 (later): owner decision, SYS-151 (#341) AC4 after QA round 3 (NEEDS-DECISION)
+**Problem:** AC4 failed as written on the 11-09..13 replay: refusals were 26 with memory vs 20 without, repetition could not be measured with memory (0 comparable sentences), and attribution was never hand-checked (B2 #483). Round 3 was the cap. Memory gates `NEWSLETTER_ARCS=1`.
+**Evidence, read as the reader** (metrics.json, $0): the edition is the same with or without memory, with 12 vs 12 arcs built and 8 vs 8 fallbacks. Where memory engaged (4 of 16 stories), 2 fell back as `repeat`, so the reader got the plain summary instead of yesterday's back-story: the intended outcome, at the price of ~6 extra calls (cents). The baseline repeated 1 of 11 comparable sentences (9%), so this window has little repetition for memory to cut. A 4th replay would likely show the same, because the `date`/`sebab` gates refuse most arcs and memory needs yesterday's built latar to engage.
+**Decision (owner, 2026-11-17): "memory works" means no harm.** AC4 changed:
+- fallbacks, not raw refusals: 8 vs 8, met;
+- 0 unattributed facts in the memory run's 12 arcs, by QA's free hand-check (`handcheck.csv` `attributed`);
+- the repetition share leaves SYS-151 and is measured by QA on the live arc editions during the 2-week watch. Over 30% returns the flag to the owner. (It cannot gate SYS-151: SYS-151's pass is what starts that watch.)
+**Declined:** another paid replay to prove memory cuts repetition (~$0.70, likely null again); waiving AC4 with no hand-check (skips the one free safety check, the clause tied to the one-false-fact rule).
+**Success criteria:** the hand-check shows 0 unattributed facts, then QA closes #483 and #341, and the arcs flag can go on. Live watch: the repetition share is reported with the miss count.
+**Risk:** n = 12 arcs is small for attribution, which the 2-week live watch backs up, as does the one-false-fact rule (flag to 0). If memory never engages live, it costs only a few extra calls, and the live repetition share shows whether that matters.
+**Next:** QA re-checks the changed AC4 (round 3 continues, no new round). If the live repetition measure needs code, dev files it with /write-ticket before writing it.
+

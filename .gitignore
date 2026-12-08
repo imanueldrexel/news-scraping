@@ -37,6 +37,11 @@ MANIFEST
 pip-log.txt
 pip-delete-this-directory.txt
 
+# OPS-68/69: verification evidence and the TLC jar cache (kept local, cited by path in tickets)
+reports/verify-web/
+.claude/skills/verify-index-queue/.tools/
+.claude/skills/verify-index-queue/.runs/
+
 # Unit test / coverage reports
 htmlcov/
 .tox/
@@ -148,6 +153,7 @@ package/*
 # Generated data: FAISS indexes, health reports, newsletter digests
 /NEWS_L1/
 /NEWS_L2/
+/EVENT_VEC/
 # SYS-53: each index's save lock (index_generation.save_lock)
 /NEWS_L1.lock
 /NEWS_L2.lock
@@ -168,9 +174,13 @@ package/*
 # OPS-27: scheduled-crawl run logs; OPS-26: the scheduled crawl's run lock
 /logs/
 /.scheduled_crawl.lock
+/timeline_off.flag
 
 # SYS-199 arm B (ADR-028): GPU training venv and fine-tuned weights stay local
 /venv-train/
 /models/
 /data/indonli/
 .claude/state/
+
+# SYS-121: KSEI > 1% holder files (monthly downloads, inputs to scripts/ingest_ksei_ownership.py)
+/data/ksei/

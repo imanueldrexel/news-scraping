@@ -17,21 +17,19 @@ from newscrawler.infrastructure.datasource.scrapers.antara_news.antara_news_craw
 
 
 class TestAntaraNewsGetBranches:
-    def test_restricted_to_ekonomi_feeds(self):
+    def test_the_ekonomi_news_feeds_are_branches_keyed_by_slug(self):
+        # SRC-76 (#574) superseded the ekonomi-only list: every hard-news feed is a branch.
         branches = AntaraNewsCrawler._get_branches(None)
-        assert branches == {
-            "Ekonomi": "https://www.antaranews.com/rss/ekonomi.xml",
-            "Finansial": "https://www.antaranews.com/rss/ekonomi-finansial.xml",
-            "Bisnis": "https://www.antaranews.com/rss/ekonomi-bisnis.xml",
-            "Bursa": "https://www.antaranews.com/rss/ekonomi-bursa.xml",
-        }
+        assert branches["ekonomi-finansial"] == "https://www.antaranews.com/rss/ekonomi-finansial.xml"
+        assert branches["ekonomi-bisnis"] == "https://www.antaranews.com/rss/ekonomi-bisnis.xml"
+        assert branches["ekonomi-bursa"] == "https://www.antaranews.com/rss/ekonomi-bursa.xml"
 
     def test_dead_bumn_feed_and_offtopic_feeds_excluded(self):
         branches = AntaraNewsCrawler._get_branches(None)
-        assert "BUMNUntukNegeri" not in branches
-        assert "Olahraga" not in branches
-        assert "Hiburan" not in branches
-        assert "Lifestyle" not in branches
+        assert "ekonomi-bumn-untuk-negeri" not in branches
+        assert "olahraga" not in branches
+        assert "hiburan" not in branches
+        assert "lifestyle" not in branches
 
 
 class TestAntaraNewsUrlIsLivenessProbeOnRealHost:

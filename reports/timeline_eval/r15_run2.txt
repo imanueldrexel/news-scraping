@@ -1,0 +1,40 @@
+12 both-mixed moments, 12 pure control moments of 3+ articles
+resuming with $0.0503 already spent
+AC1: extracting 88 articles (prompt 3acf1d6e09; 2 replies reused from SYS-269's runs)
+AC1: 88/88 replies parse; 285 mentions listed, 5 dropped as not verbatim, 280 kept
+     2 replies [413790, 425031] that SYS-269's parser refuses (a role other than primary | background) are read with the role unchecked
+  mixed        4 articles, 9 mentions, 7 groups ([2, 2, 1, 1, 1, 1, 1]), 18 pairs asked -> split
+  mixed        4 articles, 17 mentions, 11 groups ([4, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1]), 42 pairs asked -> split
+  mixed        4 articles, 19 mentions, 10 groups ([4, 4, 3, 2, 1, 1, 1, 1, 1, 1]), 31 pairs asked -> split
+  mixed        3 articles, 7 mentions, 5 groups ([2, 2, 1, 1, 1]), 7 pairs asked -> split
+  mixed        3 articles, 13 mentions, 12 groups ([2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), 41 pairs asked -> split
+  mixed        4 articles, 10 mentions, 4 groups ([4, 3, 2, 1]), 8 pairs asked -> split
+  mixed        4 articles, 13 mentions, 7 groups ([4, 3, 2, 1, 1, 1, 1]), 18 pairs asked -> split
+  mixed        4 articles, 9 mentions, 6 groups ([3, 2, 1, 1, 1, 1]), 13 pairs asked -> split
+  mixed        4 articles, 10 mentions, 7 groups ([4, 1, 1, 1, 1, 1, 1]), 14 pairs asked -> split
+  mixed        4 articles, 17 mentions, 11 groups ([3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1]), 40 pairs asked -> split
+  mixed        3 articles, 11 mentions, 9 groups ([2, 2, 1, 1, 1, 1, 1, 1, 1]), 27 pairs asked -> split
+  mixed        4 articles, 9 mentions, 6 groups ([3, 2, 1, 1, 1, 1]), 11 pairs asked -> split
+  pure_control 4 articles, 9 mentions, 4 groups ([4, 2, 2, 1]), 7 pairs asked -> split
+  pure_control 4 articles, 18 mentions, 11 groups ([4, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1]), 34 pairs asked -> split
+  pure_control 3 articles, 4 mentions, 2 groups ([3, 1]), 2 pairs asked -> split
+  pure_control 4 articles, 13 mentions, 9 groups ([3, 2, 2, 1, 1, 1, 1, 1, 1]), 29 pairs asked -> split
+  pure_control 4 articles, 8 mentions, 3 groups ([3, 3, 2]), 6 pairs asked -> split
+  pure_control 3 articles, 9 mentions, 6 groups ([3, 2, 1, 1, 1, 1]), 7 pairs asked -> split
+  pure_control 4 articles, 20 mentions, 14 groups ([3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), 67 pairs asked -> split
+  pure_control 3 articles, 9 mentions, 4 groups ([3, 3, 2, 1]), 9 pairs asked -> split
+  pure_control 3 articles, 9 mentions, 6 groups ([3, 2, 1, 1, 1, 1]), 11 pairs asked -> split
+  pure_control 4 articles, 8 mentions, 4 groups ([4, 2, 1, 1]), 6 pairs asked -> split
+  pure_control 4 articles, 14 mentions, 9 groups ([4, 3, 1, 1, 1, 1, 1, 1, 1]), 24 pairs asked -> split
+  pure_control 3 articles, 15 mentions, 9 groups ([3, 3, 2, 2, 1, 1, 1, 1, 1]), 19 pairs asked -> split
+AC3: grading 63 groups of >= 2 mentions (of 63, seed 20261205)
+judging 2 uncached of 63 items (8 workers)...
+  progress: 63/63 (63 judged, 0 unjudged, spend $0.0002)
+AC3: mixed        30 groups graded, pure share 16/30 (0.533); 12/12 original moments split, 0 joined, 0 without a mention (info, not gating: 10 have >= 2 groups of >= 2 mentions, 0 have one group)
+AC3: pure_control 33 groups graded, pure share 27/33 (0.818); 12/12 original moments split, 0 joined, 0 without a mention (info, not gating: 11 have >= 2 groups of >= 2 mentions, 0 have one group)
+AC3: pooled pure share 43/63 (0.683); mixed split 12/12 (>= 9), control joined 0/12 (>= 9)
+INCONCLUSIVE
+AC4: extractor $0.000092 + pair judge $0.000365 per article on this input (18 new pair calls this run; the pair dollars are those of every run) = $0.1846 + $0.7297 = $0.9143 for 2000 articles a day against $0.50 (the existing judge ~$0.12 on top of the extractor: $0.3046); pairs asked only inside the 24 moments
+OVER
+spend $0.0517 of <= $0.50 over every run (extractor $0.0079, pair $0.0321, panel $0.0117); usage eval: only; wrote C:\Users\bdrex\Documents\Personal\news-scraping 2\reports\timeline_eval\r15_mention_moments_dev_b.json
+exit=0

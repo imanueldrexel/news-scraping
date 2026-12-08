@@ -197,4 +197,225 @@ ENTITY_SEED_DATA = [
         "entity_type": "ORGANIZATION", "subtype": "international", "ticker": None,
         "aliases": ["Bank Dunia", "World Bank"],
     },
+    # ── Bilingual Locations (SYS-248) ───────────────────────────────────────
+    {
+        "canonical_name": "Amerika Serikat",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["United States", "United States of America", "US", "USA", "AS", "Amerika Serikat"],
+    },
+    {
+        "canonical_name": "Singapura",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Singapore", "Singapura"],
+    },
+    {
+        "canonical_name": "Jepang",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Japan", "Jepang"],
+    },
+    {
+        "canonical_name": "Rusia",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Russia", "Rusia"],
+    },
+    {
+        "canonical_name": "Ukraina",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Ukraine", "Ukraina"],
+    },
+    {
+        "canonical_name": "Asia Tenggara",
+        "entity_type": "LOCATION", "subtype": "region", "ticker": None,
+        "aliases": ["Southeast Asia", "Asia Tenggara"],
+    },
+    {
+        "canonical_name": "Prancis",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["France", "Prancis"],
+    },
+    {
+        "canonical_name": "Jerman",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Germany", "Jerman"],
+    },
+    {
+        "canonical_name": "Inggris",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["United Kingdom", "UK", "Britain", "Great Britain", "Inggris"],
+    },
+    {
+        "canonical_name": "Korea Selatan",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["South Korea", "Korea Selatan"],
+    },
+    {
+        "canonical_name": "Korea Utara",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["North Korea", "Korea Utara"],
+    },
+    {
+        "canonical_name": "Norwegia",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Norway", "Norwegia"],
+    },
+    {
+        "canonical_name": "Swedia",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Sweden", "Swedia"],
+    },
+    {
+        "canonical_name": "Turki",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Turkey", "Turkiye", "Turki"],
+    },
+    {
+        "canonical_name": "Meksiko",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Mexico", "Meksiko"],
+    },
+    {
+        "canonical_name": "Belanda",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Netherlands", "The Netherlands", "Holland", "Belanda"],
+    },
+    {
+        "canonical_name": "Italia",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Italy", "Italia"],
+    },
+    {
+        "canonical_name": "Spanyol",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Spain", "Spanyol"],
+    },
+    {
+        "canonical_name": "Swiss",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Switzerland", "Swiss"],
+    },
+    {
+        "canonical_name": "Belgia",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Belgium", "Belgia"],
+    },
+    {
+        "canonical_name": "Polandia",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Poland", "Polandia"],
+    },
+    {
+        "canonical_name": "Yunani",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Greece", "Yunani"],
+    },
+    {
+        "canonical_name": "Mesir",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Egypt", "Mesir"],
+    },
+    {
+        "canonical_name": "Arab Saudi",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Saudi Arabia", "Arab Saudi"],
+    },
+    {
+        "canonical_name": "Uni Emirat Arab",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["United Arab Emirates", "UAE", "Uni Emirat Arab"],
+    },
+    {
+        "canonical_name": "Timur Tengah",
+        "entity_type": "LOCATION", "subtype": "region", "ticker": None,
+        "aliases": ["Middle East", "Timur Tengah"],
+    },
+    {
+        "canonical_name": "Eropa",
+        "entity_type": "LOCATION", "subtype": "region", "ticker": None,
+        "aliases": ["Europe", "Eropa"],
+    },
+    {
+        "canonical_name": "Samudra Pasifik",
+        "entity_type": "LOCATION", "subtype": "region", "ticker": None,
+        "aliases": ["Pacific Ocean", "Samudra Pasifik"],
+    },
+    {
+        "canonical_name": "Kamboja",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Cambodia", "Kamboja"],
+    },
+    {
+        "canonical_name": "Filipina",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Philippines", "Filipina"],
+    },
+    {
+        "canonical_name": "Selandia Baru",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["New Zealand", "Selandia Baru"],
+    },
+    {
+        "canonical_name": "Afrika Selatan",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["South Africa", "Afrika Selatan"],
+    },
+    {
+        "canonical_name": "Brasil",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Brazil", "Brasil"],
+    },
+    {
+        "canonical_name": "Kanada",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Canada", "Kanada"],
+    },
+    {
+        "canonical_name": "Palestina",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Palestine", "Palestina"],
+    },
+    {
+        "canonical_name": "Jalur Gaza",
+        "entity_type": "LOCATION", "subtype": "region", "ticker": None,
+        "aliases": ["Gaza Strip", "Jalur Gaza"],
+    },
+    {
+        "canonical_name": "Tepi Barat",
+        "entity_type": "LOCATION", "subtype": "region", "ticker": None,
+        "aliases": ["West Bank", "Tepi Barat"],
+    },
+    {
+        "canonical_name": "Irak",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Iraq", "Irak"],
+    },
+    {
+        "canonical_name": "Suriah",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Syria", "Suriah"],
+    },
+    {
+        "canonical_name": "Yordania",
+        "entity_type": "LOCATION", "subtype": "country", "ticker": None,
+        "aliases": ["Jordan", "Yordania"],
+    },
+    {
+        "canonical_name": "Teheran",
+        "entity_type": "LOCATION", "subtype": "city", "ticker": None,
+        "aliases": ["Tehran", "Teheran"],
+    },
+    {
+        "canonical_name": "Moskow",
+        "entity_type": "LOCATION", "subtype": "city", "ticker": None,
+        "aliases": ["Moscow", "Moskow"],
+    },
+    {
+        "canonical_name": "Kairo",
+        "entity_type": "LOCATION", "subtype": "city", "ticker": None,
+        "aliases": ["Cairo", "Kairo"],
+    },
+    {
+        "canonical_name": "Jenewa",
+        "entity_type": "LOCATION", "subtype": "city", "ticker": None,
+        "aliases": ["Geneva", "Jenewa"],
+    },
 ]

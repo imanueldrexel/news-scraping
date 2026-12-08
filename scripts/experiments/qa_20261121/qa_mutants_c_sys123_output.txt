@@ -1,0 +1,14 @@
+SYS-123  AC1 refusal threshold 19                       KILLED    1 failed in 0.52s
+SYS-123  AC1 no refusal                                 KILLED    1 failed in 0.52s
+SYS-123  AC1 no recall rows                             KILLED    1 failed, 1 passed in 0.52s
+SYS-123  AC1 gated quota not drawn first                SURVIVED  9 passed in 0.47s
+SYS-123  AC2 gated min 0.75                             KILLED    1 failed, 5 passed in 0.60s
+SYS-123  AC2 overall min 0.83                           KILLED    1 failed, 7 passed in 0.65s
+SYS-123  AC2 gated compare <=                           KILLED    1 failed, 4 passed in 0.59s
+SYS-123  AC2 blank verdict skipped                      KILLED    1 failed, 8 passed in 0.64s
+SYS-123  AC1 no fold (customer_of kept)                 KILLED    1 failed, 1 passed in 0.50s
+SYS-123  AC1 fold without the swap                      KILLED    1 failed, 2 passed in 0.54s
+SYS-123  AC1/AC2 customer_of still gated                KILLED    1 failed, 1 passed in 0.49s
+SYS-123  AC2 lender_to not gated                        KILLED    1 failed in 0.47s
+SYS-123  AC1 fold in sample only, recall text unfolded  SURVIVED  9 passed in 0.47s
+killed 11 / 13

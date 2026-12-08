@@ -16,6 +16,7 @@ import argparse
 import concurrent.futures as cf
 import os
 import sys
+from urllib.parse import urlsplit
 
 import requests
 
@@ -33,7 +34,9 @@ def probe(name, url, header_sets):
     for hdr in header_sets:
         try:
             r = requests.get(url, headers=hdr, timeout=(10, 20), allow_redirects=True)
-            row.append(f"{r.status_code} {len(r.content) // 1024}KB {r.headers.get('content-type', '')[:20]}")
+            # cf-mitigated tells a Cloudflare challenge apart from a plain 403 (SRC-72)
+            row.append(f"{r.status_code} {len(r.content) // 1024}KB {r.headers.get('content-type', '')[:20]} "
+                       f"cf-mitigated={r.headers.get('cf-mitigated', '-')}")
         except Exception as e:
             row.append(f"EXC {type(e).__name__}")
     return row
@@ -50,13 +53,16 @@ def main():
     if args.only:
         wanted = {w.strip().upper() for w in args.only.split(",")}
         targets = [t for t in targets if t[0] in wanted]
+    # robots.txt of each sitemap's host too: a challenge there blocks every route (SRC-72)
+    robots = {(name, "{0.scheme}://{0.netloc}/robots.txt".format(urlsplit(url))) for name, url in targets}
+    targets += sorted(robots)
 
     with cf.ThreadPoolExecutor(8) as ex:
         rows = list(ex.map(lambda t: probe(t[0], t[1], (default, modern)), targets))
 
-    print(f"{'SOURCE':14} {'URL':56} {'DEFAULT-UA':28} MODERN-UA")
+    print(f"{'SOURCE':14} {'URL':56} {'DEFAULT-UA':52} MODERN-UA")
     for r in sorted(rows):
-        print(f"{r[0]:14} {r[1]:56} {r[2]:28} {r[3]}")
+        print(f"{r[0]:14} {r[1]:56} {r[2]:52} {r[3]}")
     differs = [r[0] for r in rows if r[2].split()[0] != r[3].split()[0]]
     print(f"\nUA changes the status code for: {', '.join(differs) if differs else 'none'}")
 

@@ -1,0 +1,1265 @@
+{
+ "floor_mentions": 222,
+ "sets": {
+  "dev1": {
+   "seed": 20261123,
+   "anchors": [
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 2837,
+     "name": "Bobby Nasution",
+     "mentions": 610
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 8853,
+     "name": "Suhartoyo",
+     "mentions": 403
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 4574,
+     "name": "Supratman Andi Agtas",
+     "mentions": 297
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 19590,
+     "name": "Nusron Wahid",
+     "mentions": 791
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 87254,
+     "name": "Yaqut Cholil Qoumas",
+     "mentions": 374
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 2418,
+     "name": "Hery Gunardi",
+     "mentions": 241
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 82908,
+     "name": "Febrie Adriansyah",
+     "mentions": 559
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 664,
+     "name": "Juda Agung",
+     "mentions": 358
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 10158,
+     "name": "Raffi Ahmad",
+     "mentions": 287
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 21284,
+     "name": "Habiburokhman",
+     "mentions": 754
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 8077,
+     "name": "Kementerian Imigrasi dan Pemasyarakatan",
+     "mentions": 1201
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 668,
+     "name": "TransJakarta",
+     "mentions": 562
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 1781,
+     "name": "Stockbit",
+     "mentions": 325
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 1039,
+     "name": "BPBD",
+     "mentions": 1096
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 4129,
+     "name": "Satpol PP",
+     "mentions": 593
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 3024,
+     "name": "Truth Social",
+     "mentions": 361
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 426,
+     "name": "Kementerian Perindustrian",
+     "mentions": 1831
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 1678,
+     "name": "Institut Teknologi Bandung",
+     "mentions": 474
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 84146,
+     "name": "Hamas",
+     "mentions": 353
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 29981,
+     "name": "AFP",
+     "mentions": 887
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 630,
+     "name": "PT Telkom Indonesia (Persero) Tbk",
+     "mentions": 1340
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 4317,
+     "name": "Garuda Indonesia",
+     "mentions": 544
+    },
+    {
+     "group": "listed",
+     "band": 2,
+     "entity_id": 2391,
+     "name": "Bank BJB",
+     "mentions": 284
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 1,
+     "name": "Bank Central Asia",
+     "mentions": 1943
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 784,
+     "name": "PT Petrindo Jaya Kreasi Tbk",
+     "mentions": 554
+    }
+   ]
+  },
+  "dev2": {
+   "seed": 20261124,
+   "anchors": [
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 84321,
+     "name": "Johnny Eddizon Isir",
+     "mentions": 572
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 48147,
+     "name": "Hasto Kristiyanto",
+     "mentions": 413
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 1111,
+     "name": "Lukman F. Laisa",
+     "mentions": 252
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 23452,
+     "name": "Budi Prasetyo",
+     "mentions": 1701
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 125163,
+     "name": "Ahrie Sonta Nasution",
+     "mentions": 362
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 28904,
+     "name": "Jusuf Kalla",
+     "mentions": 256
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 1920,
+     "name": "Hashim Djojohadikusumo",
+     "mentions": 699
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 118619,
+     "name": "Ahrie Sonta",
+     "mentions": 386
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 2061,
+     "name": "Muhammad Qodari",
+     "mentions": 313
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 38,
+     "name": "Prabowo Subianto",
+     "mentions": 21829
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 606,
+     "name": "The Fed",
+     "mentions": 1382
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 2446,
+     "name": "SKK Migas",
+     "mentions": 472
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 82316,
+     "name": "Polres Metro Jakarta Barat",
+     "mentions": 251
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 570,
+     "name": "Logam Mulia",
+     "mentions": 953
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 836,
+     "name": "Pemerintah Indonesia",
+     "mentions": 747
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 82751,
+     "name": "Polres Metro Jakarta Timur",
+     "mentions": 236
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 2466,
+     "name": "DPD RI",
+     "mentions": 886
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 1982,
+     "name": "MNC Sekuritas",
+     "mentions": 445
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 19098,
+     "name": "puskesmas",
+     "mentions": 255
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 287,
+     "name": "Kementerian Komunikasi dan Digital",
+     "mentions": 1525
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 296,
+     "name": "PT Bayan Resources Tbk",
+     "mentions": 589
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 2793,
+     "name": "PT Semen Indonesia (Persero) Tbk",
+     "mentions": 326
+    },
+    {
+     "group": "listed",
+     "band": 2,
+     "entity_id": 953,
+     "name": "PT Bank CIMB Niaga Tbk",
+     "mentions": 233
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 6,
+     "name": "Astra International",
+     "mentions": 811
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 22,
+     "name": "Bukit Asam",
+     "mentions": 373
+    }
+   ]
+  },
+  "ho1": {
+   "seed": 20261125,
+   "anchors": [
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 33102,
+     "name": "A",
+     "mentions": 528
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 82618,
+     "name": "Tifauzia Tyassuma",
+     "mentions": 480
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 4573,
+     "name": "Rosan Perkasa Roeslani",
+     "mentions": 235
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 1122,
+     "name": "Gibran Rakabuming Raka",
+     "mentions": 8886
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 7901,
+     "name": "Gibran",
+     "mentions": 473
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 8846,
+     "name": "Darmawan Prasodjo",
+     "mentions": 238
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 1171,
+     "name": "Ibrahim Assuaibi",
+     "mentions": 997
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 595,
+     "name": "Kevin Warsh",
+     "mentions": 327
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 3445,
+     "name": "Dadan Hindayana",
+     "mentions": 283
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 615,
+     "name": "Sudaryono",
+     "mentions": 823
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 699,
+     "name": "Badan Nasional Penanggulangan Bencana",
+     "mentions": 2573
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 915,
+     "name": "Uni Eropa",
+     "mentions": 383
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 82470,
+     "name": "Brimob",
+     "mentions": 331
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 1108,
+     "name": "Kementerian Agama",
+     "mentions": 1187
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 1006,
+     "name": "Komite Stabilitas Sistem Keuangan",
+     "mentions": 454
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 81411,
+     "name": "Tim SAR Gabungan",
+     "mentions": 231
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 603,
+     "name": "Kementerian Perumahan dan Kawasan Permukiman (PKP)",
+     "mentions": 759
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 38003,
+     "name": "Komisi XIII DPR RI",
+     "mentions": 647
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 11559,
+     "name": "FlyDubai",
+     "mentions": 237
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 28,
+     "name": "Bank Indonesia",
+     "mentions": 6963
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 20,
+     "name": "Aneka Tambang",
+     "mentions": 3590
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 2893,
+     "name": "PT Indosat Tbk",
+     "mentions": 384
+    },
+    {
+     "group": "listed",
+     "band": 2,
+     "entity_id": 11,
+     "name": "Indofood Sukses Makmur",
+     "mentions": 236
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 1213,
+     "name": "PT Bank Tabungan Negara (Persero) Tbk",
+     "mentions": 820
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 3359,
+     "name": "PT Perusahaan Gas Negara Tbk",
+     "mentions": 436
+    }
+   ]
+  },
+  "ho2": {
+   "seed": 20261126,
+   "anchors": [
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 35794,
+     "name": "Megawati Soekarnoputri",
+     "mentions": 796
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 289,
+     "name": "Andi Syamsuddin Arsyad",
+     "mentions": 331
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 86495,
+     "name": "Trunoyudo Wisnu Andiko",
+     "mentions": 317
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 45429,
+     "name": "S",
+     "mentions": 816
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 57210,
+     "name": "Ganjar Pranowo",
+     "mentions": 335
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 1031,
+     "name": "Yuliot Tanjung",
+     "mentions": 254
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 717,
+     "name": "Bahlil Lahadalia",
+     "mentions": 3446
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 3312,
+     "name": "Rocky Gerung",
+     "mentions": 400
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 2099,
+     "name": "Laode Sulaeman",
+     "mentions": 301
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 6737,
+     "name": "Saifullah Yusuf",
+     "mentions": 677
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 766,
+     "name": "Komisi Pemberantasan Korupsi",
+     "mentions": 4615
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 353,
+     "name": "Apple",
+     "mentions": 537
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 84674,
+     "name": "Partai Ummat",
+     "mentions": 343
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 30,
+     "name": "Bursa Efek Indonesia",
+     "mentions": 5947
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 36,
+     "name": "International Monetary Fund",
+     "mentions": 552
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 371,
+     "name": "Saudi Aramco",
+     "mentions": 335
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 359,
+     "name": "Bloomberg",
+     "mentions": 1155
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 321,
+     "name": "Badan Pangan Nasional (Bapanas)",
+     "mentions": 719
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 9436,
+     "name": "Polrestabes Surabaya",
+     "mentions": 326
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 427,
+     "name": "Kabinet Merah Putih",
+     "mentions": 842
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 2161,
+     "name": "PT Barito Renewables Energy Tbk",
+     "mentions": 594
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 2003,
+     "name": "PT Bumi Resources Minerals Tbk",
+     "mentions": 449
+    },
+    {
+     "group": "listed",
+     "band": 2,
+     "entity_id": 364,
+     "name": "PT Pertamina Geothermal Energy Tbk",
+     "mentions": 236
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 3,
+     "name": "Bank Mandiri",
+     "mentions": 2007
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 2794,
+     "name": "PT Timah Tbk",
+     "mentions": 417
+    }
+   ]
+  },
+  "ho3": {
+   "seed": 20261127,
+   "anchors": [
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 1411,
+     "name": "Suyudi Ario Seto",
+     "mentions": 2916
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 4492,
+     "name": "Marco Rubio",
+     "mentions": 397
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 689,
+     "name": "Yusuf Rendy Manilet",
+     "mentions": 284
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 48933,
+     "name": "Mahfud MD",
+     "mentions": 593
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 5695,
+     "name": "Soekarno",
+     "mentions": 358
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 84671,
+     "name": "Bonatua Silalahi",
+     "mentions": 228
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 7068,
+     "name": "Xi Jinping",
+     "mentions": 1073
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 125505,
+     "name": "Slamet Uliandi",
+     "mentions": 441
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 1989,
+     "name": "Andra Soni",
+     "mentions": 311
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 806,
+     "name": "Dony Oskaria",
+     "mentions": 921
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 1291,
+     "name": "Kementerian Koordinator Bidang Perekonomian",
+     "mentions": 1512
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 1009,
+     "name": "Galeri 24",
+     "mentions": 403
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 4718,
+     "name": "BUMN",
+     "mentions": 226
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 609,
+     "name": "Kementerian Perhubungan",
+     "mentions": 1623
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 22437,
+     "name": "Gedung Putih",
+     "mentions": 394
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 1943,
+     "name": "Amazon",
+     "mentions": 290
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 2372,
+     "name": "BPJS Kesehatan",
+     "mentions": 829
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 4353,
+     "name": "Komisi XI DPR RI",
+     "mentions": 532
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 84641,
+     "name": "Polrestabes Medan",
+     "mentions": 230
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 1730,
+     "name": "Direktorat Jenderal Bea dan Cukai",
+     "mentions": 947
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 4,
+     "name": "Bank Negara Indonesia",
+     "mentions": 1327
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 402,
+     "name": "PT Adaro Andalan Indonesia Tbk",
+     "mentions": 323
+    },
+    {
+     "group": "listed",
+     "band": 2,
+     "entity_id": 1040,
+     "name": "NASA",
+     "mentions": 253
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 1370,
+     "name": "PT Jasa Marga (Persero) Tbk",
+     "mentions": 530
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 21,
+     "name": "Vale Indonesia",
+     "mentions": 292
+    }
+   ]
+  },
+  "ho4": {
+   "seed": 20261128,
+   "anchors": [
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 4680,
+     "name": "Ahmad Luthfi",
+     "mentions": 735
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 72399,
+     "name": "Kristomei Sianturi",
+     "mentions": 323
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 37548,
+     "name": "Sontang Coin Manurung",
+     "mentions": 240
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 621,
+     "name": "Prabowo",
+     "mentions": 1685
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 423,
+     "name": "Agus Gumiwang Kartasasmita",
+     "mentions": 430
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 37552,
+     "name": "Muhammad Fakhry",
+     "mentions": 310
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 896,
+     "name": "Purbaya Yudhi Sadewa",
+     "mentions": 2008
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 1056,
+     "name": "Said Abdullah",
+     "mentions": 362
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 2386,
+     "name": "M Nafan Aji Gusta",
+     "mentions": 257
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 907,
+     "name": "Donald Trump",
+     "mentions": 6334
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 82653,
+     "name": "Partai Solidaritas Indonesia",
+     "mentions": 1266
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 4653,
+     "name": "Badan Pemeriksa Keuangan",
+     "mentions": 719
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 4244,
+     "name": "DPRD Jawa Tengah",
+     "mentions": 224
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 542,
+     "name": "Pemerintah Provinsi Jawa Barat",
+     "mentions": 1043
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 3032,
+     "name": "Bulog",
+     "mentions": 402
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 3988,
+     "name": "INDODAX",
+     "mentions": 302
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 10140,
+     "name": "TNI Angkatan Laut",
+     "mentions": 828
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 1034,
+     "name": "Manggala Agni",
+     "mentions": 399
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 85532,
+     "name": "Projo",
+     "mentions": 238
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 7542,
+     "name": "Badan Riset dan Inovasi Nasional (BRIN)",
+     "mentions": 736
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 403,
+     "name": "PT Bumi Resources Tbk",
+     "mentions": 517
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 1468,
+     "name": "PT Chandra Asri Pacific Tbk",
+     "mentions": 439
+    },
+    {
+     "group": "listed",
+     "band": 2,
+     "entity_id": 2988,
+     "name": "PT Solusi Sinergi Digital Tbk",
+     "mentions": 256
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 18,
+     "name": "Summarecon Agung",
+     "mentions": 627
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 567,
+     "name": "PT Bank Danamon Indonesia Tbk",
+     "mentions": 281
+    }
+   ]
+  },
+  "ho5": {
+   "seed": 20261129,
+   "anchors": [
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 1005,
+     "name": "Suahasil Nazara",
+     "mentions": 2743
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 22989,
+     "name": "Refly Harun",
+     "mentions": 351
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 628,
+     "name": "Nanang Hendarno",
+     "mentions": 236
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 17963,
+     "name": "Jensen Huang",
+     "mentions": 729
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 4389,
+     "name": "Susilo Bambang Yudhoyono",
+     "mentions": 477
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 482289,
+     "name": "Alice Huang",
+     "mentions": 273
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 38445,
+     "name": "Roy Suryo",
+     "mentions": 840
+    },
+    {
+     "group": "person",
+     "band": 1,
+     "entity_id": 88240,
+     "name": "M",
+     "mentions": 344
+    },
+    {
+     "group": "person",
+     "band": 2,
+     "entity_id": 2594,
+     "name": "Prajogo Pangestu",
+     "mentions": 235
+    },
+    {
+     "group": "person",
+     "band": 0,
+     "entity_id": 4238,
+     "name": "Sugiono",
+     "mentions": 1125
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 2558,
+     "name": "PAN",
+     "mentions": 965
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 2849,
+     "name": "BP BUMN",
+     "mentions": 378
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 8625,
+     "name": "Partai Buruh",
+     "mentions": 348
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 35,
+     "name": "Perusahaan Listrik Negara",
+     "mentions": 1924
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 4539,
+     "name": "Al Jazeera",
+     "mentions": 469
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 48402,
+     "name": "Polda Sumut",
+     "mentions": 233
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 1137,
+     "name": "Kementerian Perdagangan",
+     "mentions": 1038
+    },
+    {
+     "group": "organisation",
+     "band": 1,
+     "entity_id": 7197,
+     "name": "Gaikindo",
+     "mentions": 662
+    },
+    {
+     "group": "organisation",
+     "band": 2,
+     "entity_id": 1066,
+     "name": "Trading Economics",
+     "mentions": 350
+    },
+    {
+     "group": "organisation",
+     "band": 0,
+     "entity_id": 34,
+     "name": "Lembaga Penjamin Simpanan",
+     "mentions": 964
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 312,
+     "name": "PT Bank Syariah Indonesia Tbk",
+     "mentions": 968
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 2518,
+     "name": "PT United Tractors Tbk",
+     "mentions": 290
+    },
+    {
+     "group": "listed",
+     "band": 2,
+     "entity_id": 779,
+     "name": "PT Alamtri Resources Indonesia Tbk",
+     "mentions": 222
+    },
+    {
+     "group": "listed",
+     "band": 0,
+     "entity_id": 659,
+     "name": "PT Bank Rakyat Indonesia (Persero) Tbk",
+     "mentions": 2960
+    },
+    {
+     "group": "listed",
+     "band": 1,
+     "entity_id": 41456,
+     "name": "NATO",
+     "mentions": 449
+    }
+   ]
+  }
+ }
+}

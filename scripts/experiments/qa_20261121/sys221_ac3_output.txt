@@ -1,0 +1,2 @@
+2026-11-21 04:56:18,698 INFO Nothing to do -- all 23 known migrations are recorded.
+('newsaggregator', 255816, 0, 0, 0)

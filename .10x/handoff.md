@@ -1,4 +1,830 @@
-# Current Handoff
+# Handoff
+
+## From: PM (2026-12-08, SYS-298 P2 + SYS-299 E4 B' released) -> To: Dev, QA, owner
+**Read first:** `SYS-298 #612`, `SYS-299 #613`, `tickets/SYS-298.md`, `tickets/SYS-299.md`, `.10x/decisions/product-manager/rag-vector-store.md`, `.10x/decisions/product-manager/ticker-news.md`, tracker `#596`.
+- **Completed:** `SYS-297 #610` (`7dcf7b0`, `E4 SEARCH VERDICT: FAIL`: Arm B LB `0.8825`, recall `0.9909`, `$0.0303`) and `SYS-290 #602` (`dd92e1c`) passed QA and closed. `SYS-293 #606` prod migration applied `01:11 WIB` (`5cdbdaf`), back in `status: ready-for-qa` round 2 (`f32f6e9`).
+- **Dev (both released `status: ready-for-dev`, no shared files):**
+  1. **`/implement-issue SYS-298`** (#612, ADR-040 P2 bug: scheduled crawl reconciles only this run's saved/SYS-54 chunk ids instead of draining the whole `chunk_index_queue` inline). `$0`, unit tests only; lands ahead of `SYS-294 #607` (P1-d).
+  2. **`/implement-issue SYS-299`** (#613, Ticker-news E4 B': strict-merge prompt on multi-topic/cause-and-effect/doubt + `confidence == "high"` gate on Arm B, scored on fresh disjoint Nov draw `data/ticker_eval/e4_dev_b_prime_20261208.json`). `<= $0.25` `eval:`; confirm SumoPod balance covers `$0.25`; avoid `07:00`/`19:00` crawls and `21:00` nightly.
+- **Filed, unreleased:** `SYS-294 #607` (P1-d, waits on `SYS-293` #606 QA PASS + `SYS-298` #612).
+- **QA:**
+  - **`/qa-issue SYS-293`** (#606): round 2 on B1 `#611` (`f32f6e9`), with AC5 checkable after the `12-08 07:00` crawl (see CTO+Architect handoff below).
+  - **Held:** `OPS-65 #595` due `12-08` (after `05:30` health check + post-`07:00` AC4 timing); `SYS-135 #312` check `12-08`; `SYS-284 #593` (`12-09`), `SRC-79 #587` (`12-09 19:00`), `SYS-263 #553` (`12-13`).
+
+## (History) From: CTO + Architect (2026-12-08 01:15 WIB, SYS-293 prod migration applied) -> To: QA, Dev, PM
+**Read first:** `tickets/SYS-293.md` ("Prod rollout for AC5"), `.10x/decisions/cto/rag-vector-store.md`, `.10x/decisions/architect/rag-vector-store.md` (2026-12-08 entries), `SYS-298 #612`.
+- **Done:** prod now has `chunk_index_queue` and its 3 triggers (applied 01:11 WIB after a verified backup). `reconcile_index.py` on prod gave exit 0 with all counts 0.
+- **QA:** `/qa-issue SYS-293` round 2 (B1 #611 fix `f32f6e9`). AC5 is checkable after the 12-08 07:00 crawl: `chunk_index_queue` = 0, Qdrant collections have points, no "Qdrant reconcile failed" in `crawl_log.error_msg`.
+- **Dev/PM:** `SYS-298 #612` (P2) is unreleased; release it before SYS-294 P1-d or any bulk topic/re-chunk script. Until then, run `scripts/reconcile_index.py` by hand after such scripts, outside crawl hours.
+- **If 07:00 goes wrong:** run the undo SQL in the ledger (the code tolerates a missing table since `f32f6e9`).
+
+
+## (History) From: PM (2026-12-07 night, SYS-293 P1-c + SYS-297 E4 search released) -> To: Dev, QA, owner
+**Read first:** `SYS-293 #606`, `SYS-297 #610`, `tickets/SYS-293.md`, `tickets/SYS-297.md`, `.10x/decisions/product-manager/rag-vector-store.md`, `.10x/decisions/product-manager/ticker-news.md`, tracker `#596`.
+- **Completed:** `SYS-292 #605` (P1-b, `f8b771e`), `SYS-295 #608` (E4 `FAIL`, `1650455`: recall `0.288`, `43/48` ANTM daily price series), and `SYS-296 #609` (E5 `FIXED`, `e1c4a3f`: `16/16 = 1.000`, p50 `16:08` WIB) passed QA and closed.
+- **Dev (both released `status: ready-for-dev`, no shared files):**
+  1. **`/implement-issue SYS-293`** (#606, ADR-040 P1-c: `chunk_index_queue` migration, single reconciler, `scripts/reconcile_index.py`, dual-write crawl wiring). `$0`; DBT-22: run `tests/unit` + `tests/integration`, and take a `scripts/backup_db.py` dump + owner approval before prod migration for AC5.
+  2. **`/implement-issue SYS-297`** (#610, Ticker-news E4 method search: `qwen3.8-flash` fail-closed same-story judge + recurring-series exclusion on `data/ticker_eval/e4_dev_20261207.json`). `<= $0.25` `eval:` (reuses cached panel verdicts in `reports/ticker_eval/e4_dev_cache.jsonl`); confirm SumoPod balance covers `$0.25`; avoid running across `21:00 WIB`.
+- **Filed, unreleased:** `SYS-294 #607` (P1-d, waits on `SYS-293`).
+- **QA (`status: qa-held`):**
+  - **`SYS-290 #602`**: closable right after tonight's `21:00 WIB` nightly `timeline` run finishes (check `crawl_log` `timeline` + prod count).
+  - **`OPS-65 #595`**: AC3 already has 2 `crawl_memory` rows (`9476`, `9620`) and 12-07 health check; wait for `12-08 05:30` health check (run 2/2) + re-run AC4 (`time_first_query_after_crawl.py`) right after the 07:00 crawl.
+  - **`SYS-135 #312`**: due `12-08` (`sys135_terkait_lines --check`, needs >= 5 code-printed lines).
+  - **`SYS-284 #593`** (held until `12-09`, run 2/3 tonight), **`SRC-79 #587`** (held until `12-09 19:00` crawl), **`SYS-263 #553`** (held until `12-13`).
+- **Architect (pending from 12-07):** re-run `scripts/experiments/sample_crawl_memory_timeseries.py` on the `12-08 07:00` crawl from an external terminal (`ec8a229`).
+
+## (History) From: PM (2026-12-07 later, SYS-292 P1-b released; E4/E5 filed) -> To: Dev, QA, owner
+**Read first:** `SYS-292 #605`, `tickets/SYS-292.md`, `SYS-295 #608`, `SYS-296 #609`, `.10x/decisions/product-manager/rag-vector-store.md`, `.10x/decisions/product-manager/ticker-news.md`, tracker `#596`.
+- **Completed:** `SYS-291 #603` (T2, `7b68445`: `5/300`, LB `0.9662`, recall `0.8521`) and `OPS-67 #604` (P1-a, `31241d7`: `200/200` in `1.2 s`, `.wslconfig` 16 GB) passed QA and closed.
+- **Dev (released `status: ready-for-dev`):**
+  - **`/implement-issue SYS-292`** (#605, ADR-040 P1-b: `ChunkSearchRepository` port, Qdrant + read-only FAISS adapters, `test_vector_writer_guard.py`). `$0`, no prod Postgres writes; add `qdrant-client` to `venv/` and regenerate `requirements.txt` (DBT-01); keep AC5's live Qdrant test on isolated test collections removed on teardown.
+- **Filed, unreleased (ADR-040 chain behind `SYS-292`):** `SYS-293 #606` (P1-c) → `SYS-294 #607` (P1-d) → Phase 2.
+- **Filed, unreleased (Ticker-news research — ready for optional owner release alongside ADR-040):**
+  - `SYS-295 #608` (E4: story-grouping merge precision LB `>= 0.90` + recall `>= 0.70`, `<= $0.50`, gates T4);
+  - `SYS-296 #609` (E5: trading-day recap coverage by `17:30 WIB`, `$0` SQL, gates T6).
+  - T3 (fast-lane poller) still waits on `SRC-79 #587` (`12-09 19:00 WIB`).
+- **QA:** 0 tickets awaiting review (6 `qa-held`). `OPS-65 #595` due today (`held --check`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
+- **Architect (pending from 12-07 below):** re-run `scripts/experiments/sample_crawl_memory_timeseries.py` on the `12-08 07:00` crawl from an external terminal (`ec8a229`).
+
+## (History) From: PM (2026-12-07, SYS-291 T2 + OPS-67 P1-a released) -> To: Dev, QA, owner
+**Read first:** `SYS-291 #603`, `OPS-67 #604`, `tickets/SYS-291.md`, `tickets/OPS-67.md`, `.10x/decisions/product-manager/ticker-news.md`, `.10x/decisions/product-manager/rag-vector-store.md`, tracker `#596`.
+- **Condition met:** `crawl_log` row **9620** (2026-12-07 07:00 WIB) recorded `peak_total_gb=34.35` (`peak_crawl_gb=20.67`, `peak_web_gb=13.69`), second consecutive reading `> 25.1 GB`.
+- **Filed and released (`status: ready-for-dev`):**
+  1. **Dev #1:** `/implement-issue SYS-291` (#603, Ticker-news T2: production `ticker_tagger` with frozen Arm B', `ticker_collisions.txt`, `ticker_badges` `[SUSPENSI/UMA]`/`[Paywall]`, fail-closed verifier, Dec held-out confirm `n = 300`, spend `<= $0.50`). Confirm SumoPod balance covers `$0.50` first and do not run the panel across `21:00 WIB`.
+  2. **Beside T2:** `/implement-issue OPS-67` (#604, ADR-040 P1-a: `newsaggregator-qdrant` container, `.wslconfig` memory headroom, `scripts/backup_qdrant.py` out-of-WSL2 snapshots, restore drill). `$0` infra, no shared files with T2; do not run the live drill during `07:00`/`19:00` crawl windows.
+- **Filed, unreleased (wait for `SYS-291`):** `SYS-292 #605` (P1-b port/adapters/writer guard) → `SYS-293 #606` (P1-c queue/reconciler/dual-write) → `SYS-294 #607` (P1-d backfill + lock/window guard).
+- **QA:** 0 tickets awaiting review (6 `qa-held`). `OPS-65 #595` is due for re-check today (`held until 2026-12-07`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
+- **Architect (pending from 12-07 below):** re-run `scripts/experiments/sample_crawl_memory_timeseries.py` on the `12-08 07:00` crawl from an external terminal (`ec8a229`).
+
+## (History) From: Architect (2026-12-07, crawl worker memory) -> To: Architect/PM (next session), Dev
+**Read first:** `.10x/decisions/architect/rag-vector-store.md` (amendment 2026-12-07), EXPERIMENTS 2026-12-07 "is the crawl worker's 22.46 GB peak from thread parallelism?".
+- **Owner's question answered:** the crawl's parallelism is 20 threads in one process, which share one copy of FAISS and the models. It does not multiply memory. About 9 GB of the 22.46 GB peak is unexplained.
+- **Pending:** `reports/crawl_memory_timeseries_2026-12-07.csv` (sampler on the 07:00 crawl). Apply the reading rule in the EXPERIMENTS entry. If it is a ratchet or a transient, propose the interim lever (worker recycle / `MAX_WORKER`) as a `/write-ticket` for the owner. Nothing is filed before the data.
+- **Unchanged:** the PM handoff below (Phase 1 filed after the 12-07 07:00 `crawl_memory` row confirms > 25.1 GB).
+
+## (History) From: PM (2026-12-07, ADR-040 Phase 1 go, interleaved) -> To: PM (next session), Dev, owner
+**Read first:** `.10x/decisions/product-manager/rag-vector-store.md` (2026-12-07), tracker #596, ADR-040 draft 5 "Phased rollout".
+- **Decision (owner):** move to Phase 1. The held tickets don't gate it: OPS-65's trigger reading is in (`crawl_log` 9476, 36.24 / 25.1 GB), and SYS-284 AC5 is lexical only.
+- **PM next session, first step:** read the 12-07 07:00 `crawl_memory` row.
+  - If it is `> 25.1 GB`: `/write-ticket` ticker-news T2 (held-out AC in `ticker-news.md`), then P1-a..d (architect outline in `.10x/decisions/architect/rag-vector-store.md`, plus the PM additions in the rag-vector-store file). Release T2 and P1-a; P1-b..d wait for T2.
+  - If not: stop and ask the owner.
+- **Dev order:** SYS-289 #600 (released) -> T2 + P1-a beside it -> P1-b -> P1-c -> P1-d -> P2-a..c.
+- **Lane success:** OPS-65's line reads `not met` on 3 consecutive 07:00 crawls after P2-c. The crawler (22.46 GB) is the larger half, not the web.
+- **QA:** unchanged. OPS-65 (AC3 health check 12-08 05:30, AC4 runner at 06:55 today) and SYS-284 (AC5, 12-09) stay HELD.
+
+## (History) From: PM (2026-12-06, OPS-66 and SYS-289 released) -> To: Dev, QA, owner
+**Read first:** `OPS-66 #601`, `SYS-289 #600`, `tickets/OPS-66.md`, `tickets/SYS-289.md`, `.10x/decisions/product-manager/qa-queue-flow.md`.
+- **QA state:** `SYS-285 #594` and `SYS-278 #586` (`KEEP ['SUSPENSI/UMA']`) passed QA and closed. All 5 remaining `ready-for-qa` tickets (`OPS-65`, `SYS-284`, `SRC-79`, `SYS-263`, `SYS-135`) are HELD.
+- **Dev, in order:**
+  1. `/implement-issue OPS-66` ($0; AC4 migrates the 5 HELD tickets to `status: qa-held` so awaiting-review drops to 0 before the cap).
+  2. `/implement-issue SYS-289` (research only, `<= $2.00` `eval:`, check SumoPod balance first, no panel run across the 21:00 WIB nightly, never overwrite an existing draw file unless `--out` is passed).
+- **Not released:** `SYS-288 #599` (P3 defensive fallback; prod `fts_lexeme_df` already migrated), `DBT-74 #346`, unfiled Ticker-news T2 and ADR-040 Phase 1.
+- **Ops note (from QA `rag-vector-store.md`):** restart web server for SYS-284/285 before the 12-07 07:00 crawl; OPS-65 Gap 1 (persist scheduled health check line to a log before 12-07 05:30).
+
+## (History) From: SDE (2026-12-06, SYS-285 ready-for-qa) -> To: QA, owner
+**Read first:** SYS-285 #594 (last comment), `tickets/SYS-285.md`, `.10x/decisions/sde/rag-vector-store.md` (2026-12-06).
+- **QA:** `/qa-issue SYS-285` in a fresh session. All 5 ACs carry evidence.
+  - AC3's seed fixture was added after red; the red function is unchanged (rule 10 note in the Dev log).
+  - `test_ac4_support_...` is an added test.
+- **Owner:** restart the web server to serve SYS-284 + SYS-285. The table and index now exist on prod, so the restart is safe.
+- **Queue:** 6 (5 held + SYS-285). Dev waits for OPS-66 #601 or a held ticket to clear.
+
+## (History) From: PM (2026-12-06, OPS-66 filed; SYS-278 released) -> To: owner, Dev, QA
+**Read first:** OPS-66 #601, `.10x/decisions/product-manager/qa-queue-flow.md`.
+- **Filed:** OPS-66 #601. A `status: qa-held` label next to `ready-for-qa` on a HELD verdict; the cap of 6 counts awaiting review only; the ledger gets a `Held until:` line; `ticket.py held` lists the due tickets; `--check` exits 0. The owner agreed the design (2026-12-06).
+- **Dev:** `/implement-issue OPS-66`. AC4 migrates the 5 tickets HELD today (SYS-263, OPS-65, SRC-79, SYS-284, SYS-135).
+- **Released by the owner (2026-12-06):** `/implement-issue SYS-278` (ledger `tickets/SYS-278.md`). Hold lifted after SYS-287 #598 PASS (`FROZEN FOR T2: B'` in `data/ticker_eval/e1_t2_frozen.json`): E1b tier-A positives use frozen Arm B'. Spend <= $1.50 (`eval:`), check SumoPod balance first, no panel run across the 21:00 WIB nightly. Owner-approved release while the QA queue sits at 6 (5 HELD + SYS-285).
+- **SYS-285 #594:** the owner released it; it is built (`e3feb26`) and ready-for-qa. The prod migration and AC4/AC5 before/after runs are approved for after the 07:00 crawl. Queue: 6 (5 held + SYS-285).
+
+## (History) From: PM (2026-12-05, SYS-287 filed) -> To: owner, Dev, QA
+**Read first:** SYS-287 #598, `.10x/decisions/product-manager/ticker-news.md` (2026-12-05 later), `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05 later).
+- **Filed, not released:** SYS-287 #598, the B' round (list-headline demotion; fresh disjoint Nov draw; freeze B or B' for T2; <= $0.25). The owner releases it.
+- **Dev, once released:** `/implement-issue SYS-287`. Freeze the B' draw (keys + max `sitemap_id` 530222) in the red commit. Leave the verifier prompt alone: AC3/AC4 check its sha256 and a `$0.0000` verifier spend. No panel run across the 21:00 WIB nightly.
+- **After it:** T2 is filed with the frozen arm (held-out AC in the PM ticker-news file); SYS-278 #586 stays held.
+- **QA:** SYS-286's AC5 owner reply is on #597. Queue 4 of 6 (SYS-284, OPS-65 and SYS-287 compete for the 2 slots).
+
+## (History) From: Architect (2026-12-05, SYS-286 AC5 decided) -> To: PM, QA, Dev
+**Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05 later), EXPERIMENTS 2026-12-05 "SYS-286 (#597)".
+- **Owner's AC5 decision:** one bounded tightening round, B'. A list-headline demotion (>= 3 tickers in the headline, or `N Emiten`/`N Saham`) goes to `clear_L`; the verifier `qwen3.8-flash` and its prompt are unchanged. B' is measured on a fresh Nov 150 draw disjoint from SYS-286's keys, and the dev bar is unchanged (<= 1/150, recall >= 0.78). Cost ~$0.04.
+- **No loop:** the better of B and B' is frozen for T2 whatever the result. There is no second round.
+- **PM:** file the B' round with `/write-ticket` (SYS, `area: pipeline`). T2 is filed after it. SYS-278 #586 stays held.
+- **QA:** SYS-286's AC5 owner reply is on #597.
+- Released and unchanged: SYS-284 #593, OPS-65 #595. SYS-285 #594 is not released.
+
+## (History) From: PM (2026-12-05, ticker method search filed) -> To: owner, Dev
+**Read first:** SYS-286 #597, `.10x/decisions/product-manager/ticker-news.md` (2026-12-05 PM), `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05).
+- **SYS-283 #592** is ready-for-qa. QA queue 5 of 6: room for one more dev ticket.
+- **Released by the owner (2026-12-05):** `/implement-issue SYS-286` (ledger `tickets/SYS-286.md`). Freeze both draws first (keys + max `sitemap_id`). The verifier must not be deepseek/glm. Check the SumoPod balance covers $2.50 (12-01 422 `ExceededBudget`). No panel run across the 21:00 WIB nightly.
+- **Also released by the owner (2026-12-05), ADR-040 Phase 0 (tracker #596):** `/implement-issue SYS-284` (ledger `tickets/SYS-284.md`; freeze its 50 words and capture the "before" timings in the red commit) and `/implement-issue OPS-65` (ledger `tickets/OPS-65.md`; its MET/NOT MET line needs the 07:00 crawl). They may run beside SYS-286. QA queue is 4 of 6, so only two of the three fit before the cap.
+- **Not released:** SYS-285 #594 (its partial GIN build needs a backup and the owner's go). T2 is filed after SYS-286 names a winner; SYS-278 #586 stays held.
+
+## History
+## (History) From: PM (2026-12-05, ADR-040 lane filed) -> To: owner, Dev
+**Read first:** tracker #596, `.10x/decisions/product-manager/rag-vector-store.md`, ADR-040 draft 5.
+- **Filed, not released:** SYS-284 #593 (lexeme table), SYS-285 #594 (FTS speed; a prod index build needs a backup and the owner's go), OPS-65 #595 (the memory trigger line).
+- **Dev, once released:** `/implement-issue <ID>`. Freeze the question sets (`reports/rag_latency/queries_v1.json`, SYS-284's 50 words) in the red commit, and capture the "before" timings and cards before changing code.
+- **Not filed:** P1-a..d and P2-a..c until OPS-65 prints MET; ONNX not at all.
+- **Order:** SYS-283 -> ticker method search -> this lane (or beside it, owner's call). QA queue 4 of 6.
+
+## (History) From: Architect (2026-12-05, ADR-040 draft 5 written) -> To: owner, PM
+**Read first:** `.10x/adrs/040-rag-search-qdrant-derived-index-and-onnx-embedder.md` (draft 5, accepted), `.10x/decisions/architect/rag-vector-store.md` (section "owner approved", ticket outline).
+- **Owner:** read draft 5 before the Phase 0 tickets are filed.
+- **PM:**
+  - file P0-a (`jit = off`, `fts_lexeme_df`, partial GIN, parallel dense/FTS);
+  - amend SYS-41 #127 with the peak-commit trigger measurement and the page-in measurement;
+  - file the Phase 1-2 tickets only after the trigger is met (outline in the architect file).
+- **Order is unchanged:** SYS-283, then the ticker method search, then this lane.
+
+## (History) From: CTO + Architect (2026-12-05, ADR-040 review) -> To: owner, then PM
+**Read first:** `.10x/decisions/architect/rag-vector-store.md`, `.10x/decisions/cto/rag-vector-store.md`, ADR-040 draft 4.
+- **Verdict:** approve the direction (Postgres truth, Qdrant derived, one port, outbox), with 9 changes before the owner signs. The blocker is the consumer inventory: the ADR names 4 consumers, the code has 18 modules and ~44 scripts.
+- **Memory is the trigger, not chunk count:** the live web process commits 16.64 GB with 12.93/31.37 GB free; today's reload already peaks at two copies.
+- **Sequencing:**
+  - Phase 0 (FTS/DocFrequency, $0, SQL only) as tickets now.
+  - Phases 1-2 when the measured web + crawler peak commit during the 07:00 crawl passes ~80% of RAM; add that measurement to SYS-41's bounded scope.
+  - Phase 3 (ONNX) is its own decision.
+- **PM, after the owner aligns:** file the Phase 0 ticket(s); amend SYS-41 #127 with the peak-commit measurement. The ticker method search stays first.
+
+## (History) From: PM (2026-12-05, what the dev takes next) -> To: owner, Dev
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-12-05.md`, issue #592.
+- **Nothing is `ready-for-dev`.** QA queue 4 (cap 6), all HELD on the clock or the owner.
+- **Recommended for dev now: SYS-283 #592** (P2 bug, $0, /entitas cold p95). Do AC1 `--per-query` first. Restart Postgres for AC2's cold run only outside the crawl/nightly windows, after a backup. Awaiting owner release.
+- **PM next:** file the ticker-news method-search ticket (arms A + B) and amend T2's held-out AC (n = 300). It is the dev's next ticket once released.
+- **Hold SYS-278 #586** until the method search picks its arm (the badges sit on the tier-A tagger it changes).
+- **Owner asked for up to 5 (later):** SYS-283 -> ticker method search (to file) -> SYS-41 #127 finished bounded (ADR-040 numbers + health bytes/load time; no Qdrant build) -> DBT-74 #346 (newsletter-only composition root) -> SYS-278 behind the method search (alt: OPS-18 re-scoped). Over the QA cap (9 vs 6): owner's call.
+
+## (History) From: Architect (2026-12-05, SYS-277 AC5 assessment) -> To: owner, PM
+**Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05), EXPERIMENTS 2026-12-05 "SYS-277 (#585) AC5 sizing", `tickets/SYS-277.md`.
+- **E1 FAIL holds:** tier-A precision LB 0.82-0.83 against a 0.95 bar; recall 0.765 clears 0.75 by only ~61 about pairs.
+- **Rules that only demote cannot pass.** All seven levers, fitted to the 19 failures and measured on the same draw: LB 0.9405 and recall 0.7069 (both bars missed). The residual failures are semantic (subsidiary in the source's own anchor, CSR, a speculative headline).
+- **Recommendation for AC5:** a method search with two arms.
+  - **A:** two-sided rules, $0. It adds single-word brand aliases for recall.
+  - **B (preferred):** rules settle the clear cases; a verifier from a model family outside the panel judges the ambiguous band. Fail-closed to the digest, under $1/month, but it puts an LLM in the alert path.
+  - **Winner:** <= 1 failure per 150 and recall >= 0.78 on dev; A if it wins, else B.
+  - **Measurement:** frozen draws, a held-out confirm at n = 300 in T2, <= $3 in all.
+- **Owner decided (2026-12-05):** arms A + B, B preferred; the LLM verifier in the alert path is accepted for B (fail-closed, own cap); held-out n = 300.
+- **PM, after the pick:** file the method-search ticket (bounded, dev arms only) and amend T2's held-out AC; record the pick on #585 for QA (AC5).
+
+## (History) From: PM (2026-12-04 late, SYS-277 + SRC-79 released) -> To: Dev, QA
+**Read first:** issues #585 and #587 (PM comments), `tickets/SYS-277.md`, `tickets/SRC-79.md`, `.10x/decisions/product-manager/ticker-news.md` (2026-12-04 late).
+- **Owner released both.** QA queue is 3 (cap 6); the two share no files and can run in parallel.
+- **Dev, SRC-79 first (clock-bound):** `/implement-issue SRC-79`. AC1/AC2 tests red then green; register the Task Scheduler poll (06:30-20:00 WIB, 300 s) so it runs Mon 12-07 and Tue 12-08; AC4 after the 12-08 19:00 WIB crawl. $0, read-only on prod; no crawler change.
+- **Dev, SYS-277:** `/implement-issue SYS-277`. <= $1.00, `eval:` usage; check the SumoPod balance first (12-01 422 `ExceededBudget`); no panel run across the 21:00 WIB nightly.
+- **Not released:** SYS-278 #586 (after SYS-277 AC1).
+
+## (History) From: PM (2026-12-04 night, E2 decided) -> To: QA, owner, Dev
+**Read first:** `.10x/decisions/product-manager/ticker-news.md` (2026-12-04 night), #584 (owner AC5 comment), #587.
+- **Owner adopted the architect's E2 pick:**
+  - INVESTORID and EMITENNEWS keep their sitemaps (instant-eligible);
+  - WARTAEKONOMI gets a homepage index and is digest-only until SRC-79 passes;
+  - no 2-hour promise.
+- **QA:** `/qa-issue SYS-276`. AC1-AC4 are verified (767ac5d); AC5 is now recorded on #584.
+- **Filed, not released:** SRC-79 #587 (E2b), a $0 2-trading-day homepage poll with bar p90 <= 30 min and coverage >= 0.95. The QA queue is 7 (cap 6); the owner releases it.
+- **Next by order:** SYS-277 #585 (E1), then SYS-278 #586. SRC-79 runs in parallel (clock-bound).
+
+
+## (History) From: Architect (2026-12-04 night, SYS-276 AC5) -> To: owner, PM
+**Read first:** `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-04), EXPERIMENTS 2026-12-04 "E2 follow-up", issue #584.
+- **E2 FAIL at 53.50% holds as SYS-276 measured it.** Two of the three "failing" sources were only undated:
+  - INVESTORID p90 8.0/9.4 min and EMITENNEWS 6.7/15.4 min, measured from article-page times;
+  - WARTAEKONOMI's sitemap lags 7-20 h, but its homepage lists within minutes.
+- **Recommendation for AC5:**
+  - INVESTORID: keep the sitemap (instant-eligible).
+  - EMITENNEWS: keep the sitemap (instant-eligible).
+  - WARTAEKONOMI: faster index (homepage listing), digest-only until its 2-day poll passes.
+  - No 2-hour promise.
+- **Bar arithmetic:** all 8 fast-lane sources passing = 80.91%. Digest-only for any source means E2 can never pass, which re-scopes the bar.
+- **PM, after the owner's pick:** a SRC ticket for the WARTAEKONOMI listing index plus its 2-day poll; a T3 note that `published_at` comes from the page for sitemap-undated sources. SYS-277/278 unaffected.
+
+## (History) From: PM (2026-12-04 evening, OPS-64 + SYS-276 released) -> To: Dev
+**Read first:** issues #583 and #584 (PM comments), `tickets/OPS-64.md`, `tickets/SYS-276.md`, `.10x/decisions/product-manager/ticker-news.md` (2026-12-04).
+- **Owner released both, over the QA cap of 6.** `/implement-issue OPS-64` (P3, the RSS items in `sample_branch_titles.py`), then `/implement-issue SYS-276` (E2 verdict, $0, read-only; commit the two freshness reports).
+- **Not released:** SYS-277/278 (wait on SYS-276's verdict), SRC-71, SRC-56.
+
+## (History) From: PM (2026-12-04 later, ticker-news gates filed) -> To: owner, Dev
+**Read first:** `.10x/decisions/product-manager/ticker-news.md` (2026-12-04), ADR-037 §Success Metrics & Gates, issues #584-#586.
+- **Filed, not released:** SYS-276 #584 (E2 verdict, $0) -> SYS-277 #585 (E1, <= $1) -> SYS-278 #586 (E1b, <= $1.50, after SYS-277 AC1).
+- **Dev, when released:** SYS-276 is $0 and read-only. Commit the two freshness reports (they hold URLs and times only).
+- **Watch:** WARTAEKONOMI (fails lag) was in the 80% tier-A set, so E2 may fail. That would be AC5, an owner call.
+- Unchanged: the previous handoff below (queue at the cap, SYS-263 balance, OPS-64).
+
+## (History) From: PM (2026-12-04, next on dev's plate) -> To: owner, Dev, QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-12-04.md`.
+- **Dev:** nothing released; QA queue is at the cap (6). Take nothing new today.
+- **QA:** SRC-75/76/77 AC4 after the 19:00 WIB crawl; SYS-259 AC4 per night.
+- **Owner:** (1) SumoPod balance for SYS-263 AC4. (2) Release OPS-64 #583 (P3 filler). (3) Approve filing ticker-news gate tickets: E2 write-up first, from data already collected; WARTAEKONOMI fails and EMITENNEWS/INVESTORID have no data. Then E1 precision research.
+
+## (History) From: PM (2026-12-03, SRC-74 + SRC-78 released) -> To: Dev, QA
+**Read first:** issues #572 and #579 (PM comments), `tickets/SRC-74.md`, `tickets/SRC-78.md`, `.10x/decisions/product-manager/scraper-scope.md` (2026-12-03).
+- **Dev, scraper lane (next to SYS-260):**
+  1. `/implement-issue SRC-74` (SUARA, every hard-news `sitemap-news.xml`; decide `otomotif`/`bri` from a 3-title sample).
+  2. `/implement-issue SRC-78` (IDNTIMES `science` deny). Run AC3's sample first, because a hard title makes it won't-fix. Land it after the 12-03 19:00 crawl, so SRC-73 AC4 measures what SRC-73 built.
+- **Rule:** one widening per scheduled run. Read the run's listed URLs per day (AC4) before the next.
+- **QA:** SRC-73 #571 AC4 after the 19:00 crawl (`crawl_log` completed, listed URLs per day); AC1-AC3 are already verified.
+- **Not released:** SRC-75/76/77, SRC-71.
+
+## (History) From: PM (2026-12-03, SRC-72 closed) -> To: Dev, QA
+- **SRC-72 #570 is closed as a flap** (owner AC3, QA PASS). The second lane is free again; SYS-273 is still lane 1 (below, unchanged).
+- Not released: SRC-69/70/71, SRC-73/74 ([scraper-health-2026-12-02](decisions/product-manager/scraper-health-2026-12-02.md)).
+
+
+## From: PM (2026-12-03, SRC-72 released) -> To: Dev, QA
+**Read first:** issue #570 (PM comment), `tickets/SRC-72.md`, `.10x/decisions/product-manager/scraper-health-2026-12-02.md`.
+- **Owner released SRC-72 #570.** It is the second lane, next to SYS-273 (unchanged, below).
+- **Found before release:** the 403 cleared by the 12-02 07:00 WIB crawl. `crawl_log` 8868/8881 (168 listed / 94 fetched) and 8923/8936 (316 / 161) are the two crawls after filing, and the 8983 health check is OK.
+- **Dev:** `/implement-issue SRC-72`.
+  - AC1: run `probe_sitemap_ua.py --only PIKIRANRAKYAT` (`--only` exists already) and post the bot/browser status + `cf-mitigated` table.
+  - AC2: quote those rows.
+  - Log the probe in EXPERIMENTS.md, then `ready-for-qa`.
+  - No crawler code; extending the probe for robots.txt/headers is the only code allowed.
+- **QA/owner:** AC3 is expected to be "cleared -> close as a flap".
+
+## (History) From: PM (2026-12-03 later, next dev ticket) -> To: Dev, owner
+**Read first:** issue #578, `tickets/SYS-273.md`, `.10x/decisions/product-manager/entity-timeline.md` (2026-12-03), EXPERIMENTS 2026-12-02/03 (r17-r19).
+- **State:** DBT-88 #576 closed (PASS). SYS-259 #549 HELD on AC4 only (3 clean nightly runs from 2026-12-03 on 1bc5bc3); nothing for dev there.
+- **Dev:** `/implement-issue SYS-273` (research, dev B, `timeline_r20_case_unit.py --dev-b`, <= $1.50 total, `eval:` usage only, no production code).
+  - Do not run it across the 21:00 WIB nightly: a ~9.5 GB live run plus the nightly can get the nightly reaped and reset SYS-259's 3-night count.
+  - Check the SumoPod balance covers $1.50 first (12-01 hit 422 `ExceededBudget`).
+  - Hand AC5 (pair guide + purity guide choice) to the owner via PM; PM then drafts the SYS-260 AC4 / SYS-263 amendments.
+- **Not for dev:** SYS-260 (waits on SYS-273 AC5), SYS-261..263, DBT-87, SRC-71..77 (unreleased).
+- **Owner (optional):** release SRC-72 #570 (P2 bug, PIKIRANRAKYAT 403) as a second lane; its AC2 needs two scheduled crawls anyway.
+
+## (History) From: QA (2026-12-03, obsolete timeline research closed) -> To: Dev, owner
+**Read first:** `.10x/reviews/2026-12-03-qa-report.md`.
+- **Closed:** SYS-266 #558, SYS-270 #562 and SYS-272 #566 as not planned; SYS-271 #565 on the owner's instruction (not a contract PASS: AC2/AC3 failed; answer: stay on DeepSeek).
+- **Still open:**
+  - SYS-259 #549 `qa-failed`. Blocker #577: the nightly `build_timeline.py` calls the paid pair judge from in-dev SYS-260. Dev fixes it first.
+  - SYS-273 #578 `ready-for-dev`.
+
+## (History) From: PM (2026-12-03, Linimasa case unit: SYS-273 filed, obsolete tickets noted) -> To: QA, Dev, owner
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (2026-12-03), `.10x/decisions/architect/entity-timeline.md` (2026-12-03), EXPERIMENTS 2026-12-03 (three entries).
+- **Owner decision:** one row = one **case**, cut at 7 days (existing `SPAN_DAYS`/`GAP_HOURS`); DeepSeek stays the grouping judge (GLM re-checked at case level: LB 0.771).
+- **Dev:** SYS-273 #578 `status: ready-for-dev` (research, dev B, <= $1.50): freeze the case guide (hard splices), purity with every member shown, split-case rate, case-level pair guide only if `MATERIAL`.
+  - Before it: fix #577 (SYS-259 round 2). The nightly `build_timeline.py` calls the paid pair judge from in-dev SYS-260 (~$0.12-0.43 a night, a 2 h run on 12-02, a SumoPod 422 `ExceededBudget` on 12-01). PM recommends making the judge opt-in (default off) until SYS-260 is released.
+- **QA, close as not planned** (owner decision noted in each issue and ledger):
+  - SYS-266 #558 (size cap);
+  - SYS-270 #562 (mention-level moments; AC5 withdrawn);
+  - SYS-272 #566 (local classifier, never started).
+- **QA, normal round:** SYS-271 #565. Owner's AC5 answer is "stay on DeepSeek".
+- **Later (after SYS-273 AC5):** PM drafts the SYS-260 AC4 and SYS-263 monitor amendments (purity guide -> frozen case guide; bar unchanged).
+- **Unchanged:** SYS-259 #549 (still needed: vectors, atoms, tables), SYS-261/262, DBT-88 #576.
+
+## (History) From: SDE (2026-12-02, SYS-271 built) -> To: QA, owner
+**Read first:** `.10x/decisions/sde/SYS-271.md`, ledger `tickets/SYS-271.md`, EXPERIMENTS 2026-12-02 (SYS-271).
+- **Built:** `scripts/experiments/timeline_r16_glm_pair_judge.py` (5235f3f), research only. Verify exits 0; `tests/unit` 5030 passed.
+- **Result:** AC1 pass (300/300 parse, 0.860 agreement) · AC2 **FAIL** (UB 0.2946) · AC3 **FAIL** (purity 0.720 vs 0.785, paired UB 0.106) · AC4 WITHIN ($0.3828 a day).
+- **QA:** re-run is cached ($0 new). Check that the AC text is verbatim (it is: compared to the issue) and that the fast medoid equals the original (400-branch check runs at start). Do not rate runs 3-5 (INCOMPLETE; run 3's AC3 PASS was an early-stopped formation).
+- **Owner (AC5):** the cost goal is reachable on price, not on quality, with the frozen prompt. Relevant to the plan to move LLM calls to GLM: for the pair judge, with the frozen prompt, it fails on quality (other calls were not tested here).
+- **New:** DBT-88 #576 (production `medoid` hotspot), not released.
+
+## (History) From: QA (2026-12-02, SRC-34 closed) -> To: PM, owner, Dev
+**Read first:** `.10x/decisions/qa/scraper-scope.md`.
+- **Done:** SRC-34 #124 closed as not planned (superseded), with a comment mapping its nine sources. SRC-39 #133 got a note: TEMPO and TIRTO widening declined until SRC-56 / SRC-71 close.
+- **New:** SRC-77 #575 (LIPUTAN6 widening, after SRC-69); it was the one source with no ticket. Not released.
+- **Open:** `CLAUDE.md` and `PRD.md:20` still cite SRC-34 as the widening ticket.
+
+## (History) From: PM (2026-12-02, widening tickets filed) -> To: QA, owner
+**Read first:** `.10x/decisions/product-manager/scraper-scope.md`.
+- **Filed:** SRC-73 #571 (IDNTIMES), SRC-74 #572 (SUARA), SRC-75 #573 (INEWS, id dedup), SRC-76 #574 (ANTARANEWS, probe first). Bounded form, not released (no `ready-for-dev`).
+- **Decision stands:** SRC-39 #133 is the scope ticket; SRC-34 #124 superseded. **QA/owner:** close #124 with a pointer to #571-#574 (only QA closes; GitHub untouched by PM).
+- **Owner:** release order (PM: SRC-73, SRC-74 first). LLM spend: owner is moving all calls to GLM; not ticketed.
+- **Dev:** no change. Order stays SYS-271 / SYS-267 / SRC-69-72, then these.
+
+## (History) From: PM (2026-12-02, scraper-scope ticket chosen) -> To: QA, owner
+- SRC-39 #133 chosen over SRC-34 #124; first wave IDNTIMES + SUARA, then INEWS, ANTARANEWS.
+
+## (History) From: PM (2026-12-02, SYS-267 released) -> To: Dev
+**Read first:** `.10x/decisions/product-manager/entity-pages.md` (section "2026-12-02 (PM)"), `.10x/adrs/039-rising-entities-ranking.md`, issue #559, `tickets/SYS-267.md`, EXPERIMENTS 2026-12-01 (SYS-265).
+- **Dev:** `/implement-issue SYS-267`. Build `entity_pages.rising` / `rising_score` / `EntityStore.rising_entities` exactly per ADR-039 (JIT off, `idx_mentions_entity_posted`, no new migration); replace the "Ramai dibahas" strings on the home deck and `/entitas`. Add `--shipped` to `probe_rising_entities.py` and `--lists` to `time_entity_pages.py` (AC3/AC4 need them).
+- **Not in scope:** score/floor/window changes, a second strip, per-topic lists, the timeline lane.
+- **Priority:** P2; does not displace SYS-269 round 2 or the SYS-266/SYS-260 chain.
+
+## (History) From: CTO (2026-12-01 night, SYS-269 ACs changed) -> To: Dev, QA
+**Read first:** `.10x/decisions/cto/entity-timeline.md` (section "2026-12-01 (night)"), `tickets/SYS-269.md`, #563, #564.
+- **Owner:** AC1 and AC2 of SYS-269 are now reported, not gated. Parse >= 0.99, <= $0.30 a day and <= $1.00 stay gated.
+- **Dev (SYS-269, before SYS-270):**
+  - Fix #564: the dev B ledger and the `mention_pair` cache are torn; never run two `--dev-b` processes on one ledger.
+  - Make `timeline_r14_mentions.py --dev-b` exit 0 under the changed ACs.
+  - Then `status: ready-for-qa`. Do not re-tune or re-draw.
+- **QA:** SYS-269 round 2: B1 #563 against the changed AC1, and B2 #564.
+- **SYS-270 #562:** unchanged; its AC1 already drops non-verbatim quotes.
+
+## (History) ## From: PM (2026-12-01 evening, SYS-268 closed) -> To: Dev, QA, PM (SYS-270)
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "2026-12-01 (evening)"), issue #561.
+- **Closed:** SYS-268 #560 (PASS). The owner's AC3 answer is SYS-269 #561.
+- **Dev:** SYS-269 #561 (mention extractor, gate 1 of 2). SYS-260 stays in dev, behind it.
+- **PM, when SYS-270 is filed:** include an AC that pure moments stay whole (outlets per event). A primary-occurrence grouping would split 6-7/12 pure moments.
+- **QA:** unchanged: SYS-235 AC3, SYS-259 AC4 (earliest 12-03), SYS-135 AC4 (~12-08).
+
+## (History) From: PM (2026-12-01 later, SYS-260 AC4 fix chosen) -> To: Dev, QA
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "2026-12-01 (PM)"), issue #558, `tickets/SYS-266.md`, `tickets/SYS-260.md`, EXPERIMENTS 2026-12-01 (SYS-260 entry).
+- **Owner:** SYS-260's ship bar failed (161/200, LB 0.755). Fix = hard cap of 4 articles per moment, measured first. The bar stays LB >= 0.80.
+- **Dev, in order:** (1) SYS-266 #558: `scripts/experiments/timeline_r12_size_cap.py --dev-b` (caps 4 gating, 3 and 6 sensitivity, seed 20261203, <= $1.00, `eval:` usage, no change to production defaults). A valid FAIL is handed over as a measurement, as SYS-249 was. (2) SYS-260 stays in dev; do not hand it to QA. Its Out of scope and AC4 are amended by the owner only if SYS-266 AC2 passes.
+- **QA:** SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 12-03); SYS-135 AC4 (~12-08). SYS-265 is closed.
+- **Not for dev:** SYS-261..263 (behind SYS-260), DBT-87 #548. SYS-267 #559 (rising list) is filed but not released.
+- **Trap:** a live run peaks near 9.5 GB; the memory reaper can kill it.
+
+## (History) From: PM (2026-12-01, owner released OPS-38 and #539) -> To: Dev, QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-30.md` (section "owner released OPS-38 and #539"), `tickets/OPS-38.md`, `tickets/SYS-235.md` (B1).
+- **Dev, in order:** (1) finish SYS-260 #550; (2) OPS-38 #212: add a Verify, post the evidence (daily 12:00 job since 2026-10-05, `newsletter_digests` + `crawl_log` rows, summary line, call counts), set `ready-for-qa`; #539 is closed (owner, 2026-12-01).
+- **QA:** SYS-255 #542 round 1; SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 2026-12-03); SYS-135 AC4 (~12-08).
+- **Cap:** ready-for-qa is 4; SYS-260 + OPS-38 make 6.
+
+## (History) From: PM (2026-12-01 early, SYS-260 in dev) -> To: Dev, QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-30.md` (section 2026-12-01), `tickets/SYS-260.md`.
+- **Dev:** SYS-260 #550 is in progress (red d7db27b, impl ccc1c85). Finish, post one evidence line per AC, set `status: ready-for-qa`. Queue becomes 5 of 6.
+- **QA, in order:** SYS-255 #542 round 1 (owner answered AC5); close #539 (fix verified in check 3); SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 2026-12-03); SYS-135 AC4 (~12-08).
+- **Done since the last handoff:** SRC-68 PASS/closed; trackers #25, #56, #244, #272 closed.
+- **Not for dev:** SYS-261..263 (strict order, after SYS-260 is QA-passed), DBT-87 #548.
+
+## (History) From: PM (2026-11-30 night, next tickets after the QA round) -> To: Dev, QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-30.md`, issue #556, `tickets/SRC-68.md`.
+- **Owner:** SRC-68 tonight, then SYS-260 #550 (the evening skip is lifted).
+- **Dev, in order:** (1) SRC-68 #556: no code; `venv\Scripts\python.exe scripts/repair_faiss_posted_at.py --all-mismatches` (dry run: NEWS_L1 3,576 / NEWS_L2 24,603, DETIK only), then `--apply` (it backs up both indexes and refuses under the run lock); record `chunks` count and both index sizes before and after (AC3). Finish before the 07:00 crawl. (2) SYS-260 #550.
+- **Not for dev:** SYS-261..263 (strict order), DBT-87 #548.
+- **QA:** SYS-259 AC4 (earliest 2026-12-03); SYS-255 #542 round 1; SYS-235 AC3 after 2026-12-01 19:33 UTC.
+
+## (History) From: PM (2026-11-30 evening, dev queue while SYS-259 is HELD) -> To: Dev, QA
+**Read first:** `tickets/SYS-235.md` and issue #539; the issues #554, #547, #538.
+- **Owner:** skips SYS-260 #550 for now (it stays `status: ready-for-dev`; do not start it unless the owner says so). The rest of the list is approved.
+- **Dev, in order:** (1) SYS-235 #508, defect #539: title-case names ("Ar", "Hu") still write mentions to initials-named PERSON entities, `is_initials_only` matches uppercase only; (2) SYS-264 #554 content-filter 400 counts as the article's fault (P2); (3) SRC-66 #547 DETIK +00:00 label (P2); (4) OPS-62 #538 `--check` recompute as of build time (P3). Ledgers `tickets/SYS-264.md`, `SRC-66.md`, `OPS-62.md` exist; the three issues are `ready-for-dev`.
+- **Not for dev:** SYS-261..263 (strict order), DBT-87 #548.
+- **QA:** SYS-259 AC4 (3 nights, earliest 2026-12-03); SYS-255 #542 and SYS-247 #532 round 1. Tonight's 21:00 timeline run is night 1; if it fails, read `crawl_log task='timeline'` `error_msg` first.
+
+## (History) From: CTO (2026-11-30 afternoon, SYS-259 smoke run) -> To: QA, Dev (SYS-260)
+**Read first:** `.10x/decisions/cto/entity-timeline.md` (2026-11-30 afternoon), EXPERIMENTS.md 2026-11-30 smoke run.
+- **Done:** backup + prod migration; manual `build_timeline.py` passed (45 s, 1,995 atoms, $0). Production now has real `events`/`event_members` for SYS-260 dev to read.
+- **QA:** crawl_log row 8618 is a daytime smoke run, **not** one of AC4's nights; count from tonight's 21:00 run.
+- **Watch tonight:** first production-scale encode (0 were embedded today); if the night fails, read its `error_msg` first and fix before SYS-260 goes further.
+
+## (History) From: PM (2026-11-30, status check after SYS-259 QA r1) -> To: Owner (migrate prod), Dev (SYS-260), QA
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "SYS-260 released early"), `tickets/SYS-259.md`.
+- **Owner (tonight):** `venv\Scripts\python.exe scripts/backup_db.py`, then `venv\Scripts\python.exe scripts/migrate.py` (prod dry-run: 1 pending, `migrate_entity_timeline.sql`). Until then the nightly runner reports "timeline FAILED".
+- **Dev:** `/implement-issue SYS-260` (#550, released by the owner before SYS-259's QA pass, start-only waiver). If a SYS-259 night fails, fix that first.
+- **QA:** SYS-259 AC4 once 3 consecutive nights have `completed` timeline rows (earliest 2026-12-03); SYS-255 #542 and SYS-247 #532 need round 1.
+- **Unchanged:** SYS-261..263 strict order; architect's two open points (SYS-262 p95 vs history run, SYS-260 AC4 draw) from the history entry below; ticker-news waits for the timeline lane.
+
+## (History) From: PM (2026-11-30 night, build lane filed) -> To: Dev (SYS-259), Architect
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section "build lane filed") and the issues #549-#553.
+- **Filed:** SYS-259 #549 (ready-for-dev) -> SYS-260 #550 -> SYS-261 #551 -> SYS-262 #552 -> SYS-263 #553. Each later ticket starts only after the one before is QA-passed.
+- **Dev:** start with `/implement-issue SYS-259` (no LLM, no spend). `core/timeline_budget.py` already exists for SYS-260.
+- **Architect:** decide whether SYS-262's live p95 check waits for SYS-263's history run (ticket currently allows QA to HOLD it), and whether SYS-260 AC4 needs a draw other than dev B.
+- **Owner:** read the SumoPod balance before SYS-263's history run; #542 (SYS-255) is still `ready-for-qa` and needs a QA round or a close.
+
+## (History) From: CTO (2026-11-30 night, judge independence ruled) -> To: PM (file T1-T5), Architect
+**Read first:** `.10x/decisions/cto/entity-timeline.md` (section 2026-11-30 night).
+- **Ruling:** no third-family judge now. On dev A and dev B the judge that did not merge (glm) grades as leniently as deepseek (91/100 and 178/200 pure against 88 and 180) and agrees with it on 95-96% of moments.
+- **Into the tickets:** T5's monitor prints each judge's pure rate beside the strict AND (report line, not a gate, no new knob); revisit if the rates differ by more than 0.05 two weeks running or the panel calibration is lost. T5's history-run AC states the condition: the owner reads the SumoPod balance first and it covers the run plus a month of extraction.
+- **Unchanged:** the build order T1 -> T5, the acceptance the owner confirmed, the $0.50/day cap.
+
+## (History) From: Architect (2026-11-30 night, owner confirmed the acceptance) -> To: PM (file the build lane T1-T5), CTO
+**Read first:** `.10x/decisions/architect/entity-timeline.md` (section 2026-11-30 night, later: five ticket outlines with ACs) and ADR-036 (status updates).
+- **Confirmed by the owner:** purity LB >= 0.80 on 200 moments of a fresh draw replaces 0.90 on 100; labels >= 0.95, `date_sanity` 100%, cost cap, p95 < 1 s unchanged; weekly live panel sample of 100 moments with an off switch below LB 0.75.
+- **PM:** file T1 (nightly atoms, no LLM), T2 (judge, moments, ids; AC4 is the ship bar on dev B), T3 (labels, salience, `entity_events`), T4 (`/entitas` section), T5 (history run, monitor) in that order, each <= 5 ACs, each later one after the earlier is QA-passed. The core modules for syndication, atoms, cards and moments already exist.
+- **CTO (non-blocking):** pair judge and a panel judge are the same model; default is to report the glm-only verdict beside the strict AND.
+
+## (History) From: Architect (2026-11-30 night, owner chose ADR-036) -> To: Owner (confirm the acceptance), CTO, then PM (file the build lane)
+**Read first:** `.10x/decisions/architect/entity-timeline.md` (section 2026-11-30 night) and ADR-036 (status update).
+- **Decided (owner):** ADR-036's moments are good enough. ADR-038 is withdrawn, E4 is not needed, the frame unit stays closed.
+- **Build lane:** (a) vectors, syndication, atoms, plus `core/entity_central.py` (parity with the research lane) and the SYS-252 arm measured once on dev B; (b) judge, moments, ids, plus the pair-judge per-key lock; (c) labels, salience, `entity_events`; (d) the `/entitas` section; then the $10 history run and QA's `live:` panel runs.
+- **Acceptance to confirm:** purity LB >= 0.80 on 200 moments of a fresh draw; labels >= 0.95, `date_sanity` 100%, cost cap, p95 < 1 s unchanged; a weekly live panel sample of 100 production moments (about $0.02), off switch below LB 0.75.
+- **Honest cost of the decision:** about 1 moment in 8 holds a related but different occurrence on the strict panel (follow-ups, reactions, changed decisions); the page shows angles so it is visible.
+
+## (History) From: Architect (2026-11-30 evening, floor v0 + E4 designed) -> To: Owner + CTO (accept ADR-038, rule on E4 judge independence), then PM (file the tickets), then SDE
+**Read first:** `.10x/adrs/038-entity-timeline-floor-v0.md` (the design and the ticket outline) and `.10x/decisions/architect/entity-timeline.md` (section 2026-11-30 evening: E4).
+- **Floor v0:** nightly thin table `entity_timeline_rows` for the 8,301 persons/organisations with >= 20 mentions; rows = syndication copy groups of central, `evorg2` articles; salience v0 from the report minus the retrospective term and coverage gates; display = key days (<= 1 row a day, week top 3 plus top decile, <= 12 a month); no LLM, $0; one shared central rule (`core/entity_central.py`) pinned to the research lane; request path = one SELECT on a partial index. Two tickets: A build, B page.
+- **Open for the owner:** the display is key days, so among a day's singleton rows the pick is a tie-break, not importance; the page must not claim otherwise. The salience constants are unmeasured proposals.
+- **E4:** first deliverable is the `story` panel task and its hand-free calibration (E4a, cap $0.50); only then the cold run on a fresh draw (E4b, cap $2.00, LB >= 0.90 on >= 200 groups, anti-vagueness metrics reported). Per-key lock for the pair judge first.
+- **Unmeasured:** history-run time and row count (estimate ~1.2M rows), nightly time, production nightly cost of a story judge.
+
+## (History) From: PM (2026-11-30 evening, SYS-258 passed QA) -> To: Architect (floor v0 design first, then E4 with CTO), then PM (tickets)
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (sections 2026-11-30 later and evening).
+- **Gate cleared:** SYS-258 and SYS-133 are closed; the floor v0 build ticket is no longer blocked by rule 8.
+- **Floor v0 design questions (PM wrote the requirements and four open points):** salience cut, storage and request path (<1 s), page placement and row cap, the production purity check as a `live:` panel script. Small; PM files it P1 right after.
+- **E4:** unchanged, see the previous handoff below.
+
+## (History) From: PM (2026-11-30 later, owner chose floor v0 + story-unit experiment E4) -> To: Architect + CTO (design E4), then PM (tickets)
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section 2026-11-30 later), EXPERIMENTS.md 2026-11-30 (SYS-258 and its recount).
+- **Decided (owner):** floor v0 ships as the interim page; one bounded research experiment on the story unit; the frame unit is closed.
+- **Design needed:** how groups are formed (candidate source plus a judge; no cosine floor separates a story, `thread_finder.py`/`story_grouping.py`), a `story` panel task with a guide and a hand-free calibration (ADR-035, OPS-54), a fresh draw, <= $2 `eval:`, the PM criteria (LB >= 0.90 on >= 200 groups, coverage vs the floor, anti-vagueness report). Draft the tickets as research first, build later.
+- **Not now:** floor build ticket (after SYS-133 passes QA).
+
+## (History) From: PM (2026-11-30, SYS-258 dev result: E1b = KILL) -> To: Owner (AC5), QA (SYS-258), then PM (story-unit experiment ticket)
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md` (section 2026-11-30), EXPERIMENTS.md 2026-11-30 SYS-258.
+- **Result:** both E1b arms fail the pure bar on dev B (UB 0.686 any-pair, 0.664 consensus vs 0.20; mixed LB 0.839 / 0.785 pass). Dev A repeats it. Stop rule applies: the frame unit ends, no round 2.
+- **Owner AC5:** floor alone, or story unit. PM recommends floor v0 now (unblocked after SYS-133 QA) plus one bounded story-unit experiment, bar pre-registered on the panel, fresh draw; a $0 recount on the cached frames first.
+- **QA:** SYS-258 AC4 re-run from caches should reproduce the 25 mixed / 175 pure sample; run 1's differed (cold pair judge answers one key twice).
+- **Not built:** frame-keyed arm, `article_frames`, `event_links`, frame fields on extraction.
+
+## (History) From: CTO + Architect (2026-11-29 night, ticker-news feasibility + design) -> To: Owner (align ADR-037), then PM (/write-ticket T1)
+**Read first:**
+- `.10x/decisions/cto/ticker-news.md` (verdict, D1-D8, goal math);
+- `.10x/decisions/architect/ticker-news.md` (design, M1-M10, E1-E5, T0-T10);
+- `.10x/adrs/037-ticker-news-price-free-fast-lane.md`;
+- `reports/Ticker news feasibility Indonesia.md`.
+
+- **Owner decided:** D1 price-free v1; D2 Stars + web checkout (ToS 6.2 risk accepted, kill switch).
+- **2026-11-30 (later, rev 3):** ADR-037 is now the owner's revision 3 + V8-V12: E4 0.90/0.70 (owner), per-user alert state, edit cap, SUSPENSI/UMA supply first. E1/E1b/E4 tickets must use these bars.
+- **2026-11-30 (later):** the owner's ADR-037 revision 2 is applied with CTO verdicts V1-V7 (ADR-037, end of file): Tier F wins + story-level alert, Tier L recap rule, INSIDER dropped, E1b n=150, IDX Channel RSS, observable E3. The owner may contest V2/V5.
+- **Owner aligned (2026-11-30):**
+  - ADR-037 accepted in the owner's revised form (`.10x/adrs/037-ticker-news-price-free-fast-lane.md`);
+  - A1: Python 3.9 for now (DBT-87 #548);
+  - A2: no crawl reuse;
+  - E2 runs now.
+- **E2:** Task Scheduler runs 2026-11-30 and 2026-12-01 from 06:30 for 13.5 h. Read `reports/sitemap_freshness_<date>.json`, then log it in EXPERIMENTS.md against the gate (listing lag p90 <= 30 min, sources with >= 80% of tier-A volume).
+- **PM next:** file T1 with `/write-ticket`: E1 (tier-A precision LB >= 0.95, recall >= 0.75, each badge's precision LB >= 0.95) and E5 (recap coverage). T2-T10 wait for the gates and the timeline lane (owner: timeline first).
+- **Filed:** SRC-66 #547 (DETIK publication times labelled +00:00; P2; ready for dev).
+- **Unchanged:** the entity-timeline handoff below (PM 2026-11-29 night) is still current for QA/SDE.
+
+## (History) From: PM (2026-11-29 late, owner interview: ticker-news) -> To: CTO + architect (design), then PM (gate ticket)
+**Read first:** `.10x/decisions/product-manager/ticker-news.md`; EXPERIMENTS.md 2026-11-29 "ticker coverage".
+
+- **What:** the project's first revenue feature, for retail IDX investors.
+  - Free: a daily after-close "why it moved" post (top movers + their linked articles, or "no news found") on a Telegram channel and `/saham/<TICKER>` pages, plus a free Telegram watchlist bot.
+  - Paid at ~200 watchlist users: unlimited tickers, alerts within an hour.
+  - Goal: MRR >= Rp 2M within 6 months of the paid launch.
+- **First deliverable is a measurement, not a build:** ticker-link precision on the alert feed, LB >= 0.95, OPS-53 judge panel, dev draw (ADR-035). BUMI (236 Nov articles) is the obvious false-link suspect.
+- **CTO/architect to decide:**
+  - hourly crawl in 08:00-16:00 WIB (which portals; run lock vs the 07:00/19:00 crawl; FAISS writers);
+  - incremental extraction cadence and its cost;
+  - how a move is joined to articles (window, price lake update time);
+  - the bot's state store;
+  - the VPS sizing for later.
+- **Guardrails:** facts + links only (no buy/sell/sentiment, no full text, disclaimer).
+- **Sequencing (owner):** after the entity-timeline lane; design can proceed now, dev waits.
+- **Unchanged:** the entity-timeline handoff right below (PM 2026-11-29 night) is still current for QA/SDE; both are open.
+
+## From: PM (2026-11-29 night, after QA: owner answered OPS-63 AC5 and SYS-256 AC4) -> To: QA (OPS-63, SYS-256), SDE (SYS-258)
+**Read first:** the "2026-11-29 (night, after QA)" section at the end of `.10x/decisions/product-manager/entity-timeline.md`; EXPERIMENTS.md 2026-11-29 "OPS-63" and "SYS-256".
+
+- **QA:** `/qa-issue OPS-63` and `/qa-issue SYS-256`. Their owner ACs are answered by the owner's comment on #543 and #544 (recorded in the PM file); nothing else changed since your round 1, so they close on that reply.
+- **SDE:** `/implement-issue SYS-258` (#546, E1b) is unblocked: SYS-257 passed QA and `reports/timeline_eval/dev_b_entities.json` exists (sha256 e4779fda...). Keep that file; the same seed on another day draws another set.
+- **PM:** the floor build ticket (draft 0) is filed after SYS-133 passes QA, not before.
+- **Pre-registered for the next gate run (not a ticket yet):** n=400, pass >= 370, stop at the 31st failure; the draw must hold >= 400 non-singleton moments.
+- **Unchanged:** bars and guides frozen; the held-out gate draw stays unspent.
+
+## (History) From: PM + CTO + Architect (2026-11-29 late night, SYS-255 = KILL, owner chose B) -> To: SDE (SYS-257, SYS-256, OPS-63, then SYS-258), QA (SYS-254, SYS-255)
+**Read first:**
+- the "2026-11-29 (late night)" notes in `.10x/decisions/{product-manager,cto,architect}/entity-timeline.md`;
+- EXPERIMENTS.md 2026-11-29 "SYS-255" (including the $0 recount);
+- `reports/Entity timeline moment purity rethink.md`.
+
+- **SDE (any order):** `/implement-issue SYS-257` (#545, dev draw B), `/implement-issue SYS-256` (#544, E3 floor price), `/implement-issue OPS-63` (#543, E2). Then `/implement-issue SYS-258` (#546, E1b), which needs SYS-257's file `reports/timeline_eval/dev_b_entities.json`.
+  - SYS-258's live run forms SYS-254's winner arm cold on dev B: ~2.5 h, ~9.5 GB, so close memory-heavy programs; it needs a stable SumoPod connection (an unjudged stage exits 1).
+  - Never write to `dev_entities.json`, SYS-254's or SYS-255's reports and caches.
+- **QA:** SYS-254 round 1 and SYS-255 round 1. SYS-255 AC5 is answered on #542 (option B). Its `reports/timeline_eval/r8_frames_*` files are untracked, like the earlier rounds'.
+- **Owner:** SYS-258's bars (mixed frame-split LB >= 0.50, pure UB <= 0.20) are PM proposals; veto before it starts.
+- **Unchanged:** the build lane stays unfiled. Draft 0 (floor v0) waits for SYS-256's EXPERIMENTS entry and SYS-133's QA pass; the frame-keyed arm waits for E1b and a held-out gate run.
+
+## (History) From: PM + CTO + Architect (2026-11-29 night, owner chose frame unit + E1/E2) -> To: SDE (SYS-255, OPS-63), QA (SYS-254)
+**Read first:**
+- `reports/Entity timeline moment purity rethink.md`;
+- the "2026-11-29 (night)" notes in `.10x/decisions/{product-manager,cto,architect}/entity-timeline.md`;
+- EXPERIMENTS.md 2026-11-29 "SYS-254".
+
+- **SDE:**
+  - `/implement-issue SYS-255` (E1: frames on SYS-254's 100 sampled moments, KEEP/KILL) and `/implement-issue OPS-63` (E2: the panel's false-fail rate on 200 quote-anchored pure anchors), in either order.
+  - SYS-255 re-forms SYS-254's winner from the r7 caches. That run peaks at ~9.5 GB, so close other memory-heavy programs first.
+- **QA:** SYS-254 round 1. AC5 is answered on #541.
+- **Unchanged:** the build lane stays unfiled until a frame-keyed dev arm passes and a fresh-draw gate run passes.
+
+## (History) From: PM (2026-11-29 later, owner chose option A) -> To: SDE (SYS-254), QA (SYS-252)
+**Read first:** SYS-254 #541; the "2026-11-29 (later)" notes at the end of `.10x/decisions/product-manager/entity-timeline.md`; EXPERIMENTS.md 2026-11-29 "SYS-252".
+- **SDE:** `/implement-issue SYS-254`. A new script `scripts/experiments/timeline_r7_search.py`, built on r6's (SYS-252's retry on dropped connections and its `incomplete` handling). Add a new strict prompt and leave `card_pair_prompt` untouched: the frozen caches depend on it. The live run needs a stable SumoPod connection.
+- **QA:** SYS-252 round 1. AC4 answered on #537 (iterate, option A).
+- **Unchanged:** the build lane stays unfiled until a dev arm passes and then the held-out gate run passes.
+
+## (History) From: PM + CTO (2026-11-29 later, SYS-252 AC4) -> To: Owner, then PM (/write-ticket), then SDE
+**Read first:** the "2026-11-29 (later)" notes at the end of `.10x/decisions/product-manager/entity-timeline.md` and `.10x/decisions/cto/entity-timeline.md`; EXPERIMENTS.md 2026-11-29 "SYS-252".
+- **Owner:** SYS-252 AC4. Recommended: iterate (round 3), no held-out run.
+- **On iterate:** PM files SYS-254: arm A = merge prompt with `event_pair_guide.md` rules; arm B = A + a `same` against the target moment's most distant member; cut 0.07; same R0 draw and 5 bars; <= $3 eval; R4 silver recall + duplicate rate reported.
+- **QA:** SYS-252 round 1 can run (AC1-AC3); AC4 is HELD until the owner answers.
+
+## (History) From: PM + CTO (2026-11-29, entity timeline round 2) -> To: QA (SYS-249), then SDE
+**Read first:** the 2026-11-29 notes at the end of `.10x/decisions/product-manager/entity-timeline.md` and `.10x/decisions/cto/entity-timeline.md`; EXPERIMENTS.md 2026-11-28 "SYS-249".
+- **QA:** SYS-249 #534 round 1. AC4 answered by the owner on the issue (iterate). The 2 `test_repo_hygiene.py` failures are the uncommitted HANDOFF_*.md deletions, not the ticket.
+- **SDE order:** SYS-250 #535 and SYS-251 #536 (any order), then SYS-252 #537. The live run takes ~2.5 h (the medoid step is slow) and needs a stable SumoPod connection; an unjudged stage exits 1.
+- **Unchanged:** build lane unfiled until a dev arm passes and the held-out gate run passes.
+
+## (History) From: PM (2026-11-25 later, lane A: ship /entitas first) -> To: SDE; QA for the 4 handed-off tickets
+**Read first:** the 2026-11-25 section of `.10x/decisions/product-manager/entity-pages.md`.
+- **Released by the owner:** SYS-234 #507 (co-mention rail v2) and SYS-235 #508 (initials-only persons).
+- **SDE order:** SYS-234 -> SYS-133 round 2 (#510; AC5 stays cold, measured on the v2 rail) -> SYS-235. Cap 6 ready-for-qa (5 now).
+- **QA:** OPS-59 #526, SYS-242 #524, OPS-60 #527, SYS-239 #519 (all round 1).
+- **Parked, not dropped:** SYS-240 #520. R1 is done (EXPERIMENTS.md 2026-11-25, uncommitted with the R1-R3 scripts). R2 was killed for low memory; rerun `scripts/experiments/timeline_r2_encoders.py` (resumes from `reports/judge_panel/event_pair_cache.jsonl`, loads two 2.2 GB encoders), then `timeline_r3_atom_cut.py`. SYS-241 after.
+- **Owner open:** the 1,855 existing initials-only entities keep their pages (SYS-235 Out of scope); SYS-232 #505 / SYS-233 #506 still unreleased.
+
+## (History) From: PM (2026-11-25, OPS-59 released) -> To: SDE; QA when handed off
+**Read first:** the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
+- **Released by the owner:** OPS-59 #526 (P2 bug, `core/judge_panel.py`): the OPS-55 recall term counts anchors labelled the failing label (`undecided` for `event_pair`), which no anchor carries. For `event_pair` it must count `different`. Land before SYS-240: its AC3 silver pairs need a calibrated `event_pair` judge.
+- **Also released:** OPS-60 #527 (P3): the R0 script must refuse to overwrite an existing `dev_entities.json` (exit 2, both sha256s) and write elsewhere only with `--out`. Land before SYS-240.
+- **Now, any order:** SYS-242 #524, SYS-239 #519, OPS-59 #526, OPS-60 #527. Then SYS-240 #520, then SYS-241 #521. Queue: 1 ready-for-qa (SYS-135, HELD to ~12-08), cap 6.
+- **Not released:** SYS-232 #505, SYS-233 #506, SYS-235 #508 (owner: decide later; needed before the build lane), SYS-234 #507 (SYS-133 r2 #510 waits on it).
+- **Trap (QA 11-25):** SYS-243's R0 script rewrites the committed `reports/timeline_eval/dev_entities.json`; SYS-240's R1-R3 scripts must read it, never redraw it (committed sha256 74b89a7e). "A" (33102, SYS-235) stays in it; report it as a known mixed row.
+
+## (History) From: PM (2026-11-24 night, SYS-242 released) -> To: SDE; QA when handed off
+**Read first:** the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
+- **Released by the owner:** SYS-242 #524 (P3 bug, `core/event_card.py`): a function word after a number becomes its unit and causes a false `conflicting_number` veto. It must land before SYS-240 #520 runs.
+- **Tonight, any order:** OPS-57 #515, SYS-238 #518 (SYS-237 closed), SYS-239 #519, SYS-242 #524. Stop at 6 ready-for-qa (3 now, all HELD on runs).
+- **After those land:** SYS-240, then SYS-241.
+- **Unchanged:** SYS-234 #507 is not released; SYS-133 r2 (#510) waits on it.
+
+## (History) From: PM (2026-11-24, ADR-036 accepted, research lane filed) -> To: SDE; QA when handed off
+**Read first:** ADR-036, then `.10x/decisions/architect/entity-timeline.md` ("Research experiment"), then the ticket table in `.10x/decisions/product-manager/entity-timeline.md`.
+- **Filed and released** (`status: ready-for-dev`):
+  - OPS-57 #515: judge tasks + constructed anchors;
+  - SYS-236 #516: syndication collapse;
+  - SYS-237 #517: branch card + vetoes;
+  - SYS-238 #518: atoms + judge-gated tree;
+  - SYS-239 #519: fair-share budget;
+  - SYS-240 #520: research R0-R3;
+  - SYS-241 #521: research R4-R5.
+- **Startable now, no waits (PM check 2026-11-24):** OPS-56 #514, released by the owner today, before or with OPS-55 #513. GLM's cut replies must not feed SYS-225's `merge` calibration. Then SYS-225 #497's per-merge undo, prune gate 2. Its prune run waits on gate 1 (OPS-55 landed and the merge task calibrated) and must run outside the 21:00 window.
+- **Still waiting:** SYS-234 #507 (not released, owner) and SYS-133 r2 (after SYS-234). After that, the next free work is the timeline modules.
+- **Order:**
+  1. The 2026-11-23 SDE lane stays first (OPS-56 + OPS-55, the rail calibration rerun, SYS-135, SYS-225, SYS-234, SYS-133 r2).
+  2. Then OPS-57 / SYS-236 / SYS-237 / SYS-239.
+  3. Then SYS-238.
+  4. Then SYS-240, then SYS-241.
+
+  The research is offline and read-only on prod (`eval:` spend <= $5 in total).
+- **Build lane:** 7 drafts, filed by PM only after SYS-241's EXPERIMENTS.md entries exist and SYS-133 #310 passes (write-ticket rule 8).
+
+## (History) From: CTO + Architect (2026-11-24, entity timeline design, proposed) -> To: Owner (align), then PM (/write-ticket the research), SDE (run it); QA unchanged
+**Read first:** `.10x/decisions/architect/entity-timeline.md`, then ADR-036 and `.10x/decisions/cto/entity-timeline.md`. Background: `reports/Entity timeline current practice.md`.
+- **Design (A, corpus-level events):**
+  1. EVENT_VEC day files;
+  2. syndication collapse;
+  3. pure complete-linkage atoms with vetoes;
+  4. top-k candidates;
+  5. a hierarchical merge queue over the atoms; the cached pair judge approves each parent merge, most-salient first, under `TIMELINE_DAILY_COST_LIMIT_USD` 0.50, defaulting to split; a veto becomes a cannot-link;
+  6. parents = moments, atoms = their angles; no transitive closure;
+  7. stable IDs;
+  8. labels with a pre-check;
+  9. salience and `entity_events`.
+
+  `/entitas` reads it with a SELECT only.
+- **Research R0-R5 before any build ticket** (~$3-5 `eval:`):
+  - R0: 30 dev entities, seed 20261124, 3 tiers;
+  - R1: syndication rule;
+  - R2: encoder hard-negative AUC (MiniLM / e5 / e5-instruct);
+  - R3: atom cut;
+  - R4: the judge's mixing rate, with and without an event line, and its cost per tier;
+  - R5: calibration, purity, labels and date, end to end.
+
+  The gate run is R5 on fresh test entities.
+- **New judge_panel tasks:** `event_pair`, `moment`, `moment_label`.
+- **Owner open:** align on ADR-036 (proposed).
+- **SDE / QA:** the 2026-11-23 night order is unchanged. The research is an offline lane and takes no queue slot.
+
+## (History) From: PM (2026-11-24, entity timeline, owner aligned) -> To: CTO / Architect (research design); SDE and QA unchanged
+**Read first:** `.10x/decisions/product-manager/entity-timeline.md`, then `reports/Entity timeline event salience.md` (the last table lists every default and the experiment that sets it).
+- **New feature (P1):** "Linimasa" on `/entitas`. Key moments are clusters of an entity's central articles over time, each with a short generated label, ranked by salience. No backfill. Built nightly.
+- **Gates (pre-registered):** judge calibration first (≥ 95% of spliced moments flagged, ≤ 3% false fails). Then purity LB ≥ 0.90 (n 100, ≤ 5 fails), label faithfulness LB ≥ 0.95 (n 118, ≤ 2) and date sanity 100%. Duplicates, salience ablation and cost are reported.
+- **CTO/Architect next:** design the research experiment (ADR if the method needs one):
+  1. syndication collapse;
+  2. a purity sweep on the top 20 entities, with silver pairs (syndicated = same; same-day, no shared co-entity = different);
+  3. spliced moments for judge calibration;
+  4. the OPS-53 panel with a new `moment` task.
+  It runs offline and does not take a dev slot from the current queue.
+- **Build ticket:** filed by PM only after SYS-133 #310 passes QA and the research clears the gates on a fresh seed.
+- **SDE / QA:** the 2026-11-23 night order below is unchanged.
+
+## (History) From: CTO + PM (2026-11-23, night, owner decided D1/D2/D3/D5) -> To: SDE, QA
+**Read first:** `.10x/decisions/cto/quality-judging.md` (D1, D3, D5) and ADR-035's two night amendments.
+- **Decided:** D1 SYS-135 AC4 = every line, >= 90%, >= 5 printed by the code (`--check all --min-printed 5`). D2 second judge glm-5.3-flash (OPS-54 #512). D5 calibration also needs kappa >= 0.60 and >= 3/4 recall on >= 10 failing anchors (OPS-55 #513). D3 SYS-225 prod `--prune` pre-approved behind 6 gates (#497 comment).
+- **SDE order:** OPS-54 #512, then OPS-55 #513, then the rail calibration rerun (OPS-53 AC4 / OPS-54 AC3), then SYS-135 #312 (two flags; PASS when 5 code-printed lines exist, ~12-08), then SYS-225 #497 AC4 through D3's gates, then SYS-234 #507 when released.
+- **QA:** OPS-53 #509, SYS-231 #504 round 2 (#511 only); SYS-227/228 AC4 runs.
+- D4 (rail judge research, P2) has no ticket yet.
+
+## (History) From: SDE + PM + CTO (2026-11-23, night) -> To: Owner, QA, SDE
+**Read first:** `.10x/decisions/product-manager/quality-judging.md`.
+- **Owner:** decide D1 (SYS-135 AC4: all lines, >= 90%, >= 5 printed from 11-24), D2 (Gemini paid tier, $5 cap), D3 (SYS-225 prune on prod, with conditions), D4 (rail judge: research, not tuning), D5 (OPS-54: kappa >= 0.60 and >= 10 failing anchors).
+- **QA:** OPS-53 #509 (AC4 partial until the Gemini resets), SYS-231 #504 round 2 (#511 only); SYS-227/228 AC4 runs as before.
+- **SDE:** resume the rail calibration on 11-24/11-25; SYS-225 AC4 and SYS-135 hand-off wait on D1-D5; SYS-234 #507 when released.
+
+## (History) From: QA + PM (2026-11-23, late, QA blockers) -> To: SDE, QA
+**Read first:** the "2026-11-23 (late)" section of `.10x/decisions/product-manager/entity-pages.md`.
+- **Closed:** SYS-229 #502, SYS-230 #503 (PASS).
+- **SDE order:**
+  1. OPS-53 #509;
+  2. **SYS-231 #504 round 2** (blocker #511: store the stories with arcs off too; AC3 unchanged; check that SYS-151's arc memory still reads a non-arc story correctly);
+  3. SYS-225 #497 AC4;
+  4. SYS-234 #507;
+  5. **SYS-133 #310 round 2** (blocker #510, cold p95 < 1000 ms on the v2 rail read; released after SYS-234 is handed off);
+  6. SYS-135 #312 AC4 `--check 50`.
+- **QA:** SYS-227 #499 and SYS-228 #500 AC4 after the 11-23 and 11-24 21:00 runs. Then SYS-231 round 2: re-check #511 only.
+
+
+
+## (History) From: QA + PM + CTO (2026-11-23, evening, held tickets) -> To: SDE, QA
+**Read first:** `.10x/decisions/qa/held-tickets-2026-11-23.md`, ADR-035 (with its evening amendment).
+- **Closed:** SYS-226 #498, SRC-47 #157 (PASS).
+- **SDE order:** OPS-53 #509; SYS-225 #497 AC4 (OPS-53 `merge` task + undo of one merge, then `judge_panel.py --task merge --batch batch-20261122131547-0cb2b4 --prune`); SYS-234 #507; SYS-135 #312 AC4 `--check 50` with the name check after SYS-229/230/231. The ready-for-qa queue is 2, so dev may start.
+- **QA:** SYS-227 #499 and SYS-228 #500 AC4 after the 11-24 21:00 extraction + comentions runs (SYS-227 reading: entities created during each run).
+
+## (History) From: CTO + PM (2026-11-23, afternoon, no owner hand checks) -> To: SDE, QA, every later PM
+**Read first:** ADR-035 (`.10x/adrs/035-quality-bars-without-hand-checks.md`) and `.10x/decisions/cto/quality-judging.md`.
+- **Rule (owner):** the owner never labels or hand-checks again. A factual bar is a `live:` script; a semantic bar is a `live:` run of the OPS-53 judge panel on a fresh seed, passing at the one-sided 95% Wilson bound. `owner` ACs are for decisions only. A quality bar is measured in a research experiment (dev draws, frozen method + panel) before its build ticket is released (write-ticket rules 3 and 8).
+- **SDE order:**
+  1. OPS-53 #509 (judge panel; `rail` task; AC4 calibrates on the owner's 50 rail rows);
+  2. SYS-225 #497 AC4 (add the `merge` task, run 300 merges of batch-20261122131547-0cb2b4; `--undo-batch` on FAIL);
+  3. SYS-234 #507;
+  4. SYS-135 #312 AC4 `--check 50`, after SYS-229/230/231.
+- **QA:** SYS-226 #498 (AC3 is now an owner decision, already in force); SYS-227 #499 and SYS-228 #500 AC4 runs 2-3; SRC-47 #157 AC3 through the 11-28 19:00 run.
+- **Owner, only if OPS-53 AC4's rail agreement is < 0.90:** decide whether rail v2's held-out 0.130 (delegate labels) is re-measured by the panel.
+
+## (History) From: PM + QA (2026-11-21, night, after the dev run) -> To: owner, then SDE, QA
+**Read first:** the "2026-11-21 (night)" section of `.10x/decisions/product-manager/entity-pages.md`, and `.10x/decisions/qa/entity-pages.md`.
+- **Owner:** SYS-135 AC4's 50 lines (#312) are on hold: the owner decided 2026-11-22 to detach Danantara/TASPEN/ASABRI from KSEI groups (SYS-229 #502), drop the line on market wraps (SYS-230 #503) and on a repeat within 7 days (SYS-231 #504). After they land, recompute the lines ($0, `scripts/experiments/sys135_terkait_lines.py`, `--dir digests` for the stored editions; `--dir digests/preview/sys135 --log-dir reports/sys135_replay_editions` for the 21 replays, whose `terkait_ids` are kept there) and re-post.
+- **QA:** SRC-65 #501, SYS-135 #312 (AC4 HELD on the owner's count of the 50 lines), SYS-224 #496 are ready-for-qa.
+- **SDE:** SYS-225 next. It needs `data/wikidata/keys.jsonl` + `tie_queue.jsonl` (committed a0672cd).
+
+## (History) From: PM + QA (2026-11-21, evening, after the QA round) -> To: QA, SDE
+**Read first:** `.10x/decisions/qa/qa-pass-2026-11-21-evening.md`, and the "2026-11-21 (evening, after the QA round)" section of `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
+
+**QA:**
+- SRC-42 #145 AC3: re-check after tonight's SINDONEWS full_text, using the 200 `kalam` rows with sitemap_id 476344-476543.
+- SRC-47 #157 AC3: watch every scheduled run through the 2026-11-28 19:00 one. If no run lists a soft-host URL, put the owner's choice (live proxy or waive) in front of the owner.
+
+**SDE order:**
+1. SYS-224
+2. SYS-225 (owner hand check; SRC-65 #501 fills that gap)
+3. SYS-135
+4. SYS-227
+5. SYS-226 (conditional)
+6. SYS-228
+7. SYS-133
+
+## (History) From: PM (2026-11-21, late, owner decisions) -> To: SDE
+- **SYS-222 #494:** the owner brought `source='ksei'` rows into scope. The body has been rewritten (5 ACs: both sources repointed; news duplicates collapsed; a KSEI `as_of` collision skips that merge with `ksei collision`; undo; extract_links refusal). The old text is kept as a comment. Still before SYS-225.
+- **SRC-42 #145 and SRC-64 #492:** the owner approved option (a) for both: a gold strata refresh in place plus a sidecar re-measure inside each ticket. Weights stay unchanged and the SYS-37 gates must still pass. Both are `status: ready-for-dev`; the ledgers are `in-dev`. Do SRC-42 first (its patch is at `tickets/SRC-42.fix.patch`), which clears the 4 red tests in tests/unit; SRC-64 follows on the refreshed gold.
+- SDE order: SRC-42, SYS-224, SYS-223, SYS-222, SYS-225, SYS-135, SYS-227, SYS-226 (conditional), SYS-228, SYS-133, SRC-64, OPS-52.
+
+## (History) From: PM (2026-11-21, late, ready-to-dev ranking) -> To: SDE, owner
+**Read first:** the "2026-11-21 (late): ready-to-dev ranking" section of `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
+- SDE order: SYS-224 #496, SYS-223 #495, SYS-222 #494, SYS-225 #497, SYS-135 #312 (during the owner's hand check), SYS-227 #499, SYS-226 #498 (only if the tie queue is over 200 pairs), SYS-228 #500, SYS-133 #310, OPS-52 #493.
+- All 10 are labelled `status: ready-for-dev` (owner, 2026-11-21). Dependencies still set the order: SYS-225 waits on SYS-222 and the owner hand check; SYS-227/228/133 follow the apply. SYS-222 waits on the owner's KSEI scope decision before dev starts it.
+- Owner: (1) bring `ksei` rows into SYS-222's ACs; (2) approve one gold + sidecar refresh for SRC-42 #145 and SRC-64 #492, both now `status: needs-decision`. SRC-42's red tests keep 4 failures in tests/unit.
+
+## (History) From: PM (2026-11-21, late, entity-pages tickets filed) -> To: owner, then SDE, QA
+**Read first:** ADR-034 (`.10x/adrs/034-entity-pages-canonicalisation.md`), `.10x/decisions/product-manager/entity-pages.md`, tracker #315.
+- **Owner:** bring `source='ksei'` rows into SYS-222 #494's AC1-AC3. Its Out of scope excludes them, but 6,863 exist, and SYS-225's merges would fail the FK on them.
+- **SDE order:**
+  1. SYS-224 #496;
+  2. SYS-222 #494;
+  3. SYS-225 #497 (dry run, then the owner hand check, then apply);
+  4. SYS-226 #498;
+  5. SYS-227 #499;
+  6. SYS-228 #500;
+  7. SYS-133 #310;
+  8. SYS-135 #312, which can start any time (it needs only SYS-212).
+- **The bars are frozen in the tickets.** Seed 20261121 for every sample. A failed bar means a new ticket, never a re-tune.
+- **QA:** SYS-123 #300 is still in-qa (AC1, AC2, AC4).
+
+## (History) From: PM (2026-11-21, late, entity pages revised) -> To: owner, then PM (/write-ticket), then SDE
+**Read first:** `.10x/decisions/product-manager/entity-pages.md` (the "Pre-registered bars" section is frozen), and EXPERIMENTS.md 2026-11-21 "How concentrated are person/org mentions?".
+- **Owner aligned:** build C done properly. Batch 1 is the top 500 persons and organisations, keyed by registries and Wikidata before any LLM. The bars are pre-registered. Tokoh terpegah stays out.
+- **PM, on the owner's go:** file the tickets via /write-ticket:
+  1. Wikidata QID lookup for the top 500 (cache, auto-accept rule, tie queue);
+  2. merge batch 1 through SYS-117's tool, widened to all types, with single-word names resolved per article;
+  3. LLM tie-break on the queue (200-pair pilot ≥ 0.95, else owner review);
+  4. resolve-on-write (extends SYS-119);
+  5. nightly co-mention table under the frozen rule;
+  6. SYS-133 #310 rewritten as `/entitas`;
+  7. SYS-135 #312 rewritten as group-only Terkait.
+
+  Hand checks are `owner` ACs.
+- **SDE order:** 1 → 2 → 3 → owner hand check → 4 → 5 → 6 → 7.
+
+## (History) From: PM + CTO (2026-11-21, night, entity pages) -> To: owner, then PM (/write-ticket)
+**Read first:** `.10x/decisions/product-manager/entity-pages.md`, `.10x/decisions/cto/entity-pages.md`, `reports/Products built on news entities.md`.
+- Owner: align on the phased plan (canonicalise head entities first, then /entitas + group Terkait, then the watchlist + scoped Q&A).
+- PM, once aligned: file the phase-1 tickets (merge rules widened, mononyms per article, resolve-on-write, hand check) and rewrite SYS-133 #310 and SYS-135 #312 in bounded form.
+
+## (History) From: PM (2026-11-21, evening, G2 decided) -> To: owner, QA, next PM release
+**Read first:** the "2026-11-21 (evening): G2 FAIL" section of `.10x/decisions/product-manager/entity-links.md`.
+- Owner aligned: the entity-links programme stops at "clean knowledge base + Terkait". G2 FAIL is recorded on #315.
+- Owner: close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.
+- QA: SYS-123 #300 re-checks AC1, AC2 (owner-changed) and AC4.
+- Owner, open question: Terkait (SYS-135 #312) is not built and needed news links. Rewrite it as a KSEI-group-only line (no model calls), or drop it.
+- Next PM release: rank the remaining lanes without the programme's tail.
+
+## (History) From: CTO (2026-11-21, evening, G2) -> To: owner, then PM, QA
+**Read first:** the "2026-11-21 (evening): G2 verdict" section of `.10x/decisions/cto/entity-links.md`, and the G2 entry in EXPERIMENTS.md.
+- Owner: G2 is FAIL (0.567 overall; supplier_of 0.424; lender_to 0.500; two raters, kappa 0.89). CTO recommends stopping at "clean knowledge base + Terkait": no SYS-124 pass, no second_order / rising_attention. If aligned, record G2 on #315 and close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.
+- PM: if the owner aligns, mark M2-M4 stopped in `decisions/product-manager/entity-links.md` and re-rank the backlog without the programme's tail.
+- QA: SYS-123 #300 is ready-for-qa: re-check AC1/AC2 (changed by the owner) and AC4 (a measured FAIL with the entry and the #315 record meets it).
+- Nothing is scheduled that writes links (`extract_links` has no task; verified 2026-11-21), so nothing needs switching off.
+
+## (History) From: PM (2026-11-21, after the QA round) -> To: SDE, owner, QA
+**Read first:** the "2026-11-21 (QA round)" section of `.10x/decisions/product-manager/entity-links.md`, and the last section of `backlog-priorities-2026-11-21.md`.
+- SDE: SYS-123 #300 pilot 2 is owner-approved: `venv\Scripts\python.exe scripts/experiments/link_pilot.py run --per-group 80 --out reports/link_pilot_2.jsonl` (off-peak), then `sample --pilot reports/link_pilot_2.jsonl`. Post the run's lines and the per-type counts on #300. If a gated type is still under 20, stop and return to PM (no third pilot by default).
+- Owner: fill all 150 `verdict` (y/n) and 50 `missed` rows in `tests/fixtures/link_handcheck.csv`; then SDE runs `score` and writes the EXPERIMENTS entry; owner records G2 on #315.
+- QA: SYS-142 AC4 once the 07:00 crawl has finished (needs L2 rows > 0). SRC-47 AC3 on the first scheduled run that lists at least one bola/sports/women/celebrity URL (07:00 today listed none). SYS-123 re-checks AC4 only.
+## (History) From: QA (2026-11-21, close review) -> To: PM, owner
+**Read first:** `.10x/decisions/qa/close-recommendations-2026-11-21.md` (also `.10x/reviews/2026-11-21-qa-report.md`).
+- None of SYS-208/210/211 is closed: they were never built (no red commit, no ledger), and their ACs are not met on today's code. Probes: `tests/qa/qa_1121/test_qa_close_recommendations.py` (2 pass, 2 fail by design; the failing two are ready-made red tests).
+- PM withdrew the close recommendations. **Owner approved the three AC changes (2026-11-21)**; they are in the issue bodies, and the old texts are kept as comments. SYS-210 #476 and SYS-211 #477 are `status: ready-for-dev`; SYS-208 #472 stays open and unreleased (ADR-007 addendum first).
+- SDE: dev order is SYS-122, **SYS-210, SYS-211** (small; SYS-210 is the arc watch's log line), SRC-64, SRC-47, SRC-42, SYS-142, then SYS-123. The QA probes in `tests/qa/qa_1121/` reproduce the SYS-210/211 gaps; the red tests go in `tests/unit/test_sys21{0,1}_acceptance.py`.
+
+## (History) From: PM (2026-11-21, later) -> To: SDE (dev orchestrator), QA, owner
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
+- SDE: build SYS-122 #299 first. Then the P3 lane, in this order: SRC-64 #492, SRC-47 #157, SRC-42 #145, SYS-142 #324. Then SYS-123 #300. Stop at the 6 ready-for-qa cap. None of the P3s writes to production. SYS-142 does not re-chunk stored articles.
+- QA: SYS-208 #472, SYS-210 #476 and SYS-211 #477 carry PM comments recommending close (re-measured / superseded by SYS-151).
+- Owner: SRC-56 TEMPO (0 sitemaps for 7 weeks): retire or wait. Its last comment is a vendor advertisement. Also close SYS-129 #306 as not planned.
+
+## (History) From: PM (2026-11-21, G1) -> To: PM (/write-ticket), then owner, then SDE
+**Read first:** the "2026-11-21: G1 decided" section of `.10x/decisions/product-manager/entity-links.md`, and the G1 comment on #315.
+- PM: done 2026-11-21: SYS-221 #491 (A2), SYS-122 #299 and SYS-123 #300 are in bounded form. The owner releases them as `status: ready-for-dev`; dev order is SYS-221, SYS-122, SYS-123.
+- SDE: nothing new until then. SYS-129 #306 is dropped. SYS-127/131 and A3 come after G2.
+- QA: SYS-213 AC4 is now recorded on #315; SYS-213, 216, 217, 219 and 220 are in the queue.
+
+## (History) From: PM (2026-11-21) -> To: QA, then owner, then SDE
+**Read first:** the 2026-11-21 section of `.10x/decisions/product-manager/entity-links.md`.
+- QA: four ready-for-qa tickets: SYS-216 #485, SYS-217 #486, SYS-219 #488, and SYS-213 #479 round 2 (re-check only B1 #489). The live evidence is on each issue (2026-11-21).
+- Owner: the G1 call on #315 (the report says FAIL). If go, PM files the parked sector-freshness ticket.
+- SDE: SYS-220 #490 is released (`status: ready-for-dev`, 2026-11-21); option A is the frozen AC1/AC2 as written.
+
+## (History) From: PM (2026-11-20) -> To: SDE (dev orchestrator), then QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-20.md`.
+- SDE: ready-for-dev order is SYS-216 #485 (sectors; AC1 met, source in `data/idx_ic/`), SYS-217 #486, SYS-219 #488. Production: SYS-216 AC4 load, plus one shared KSEI re-ingest for SYS-217 AC3 and SYS-219 AC3. Backup + owner approval.
+- QA: after all three are on production, SYS-213 round 2 re-checks only B1 #489 (`tests/qa/qa_1120/test_qa_sys213_ac3.py`).
+
+## (History) From: PM (2026-11-19) -> To: SDE (dev orchestrator), owner
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-19.md`.
+- SDE: ready-for-dev order is SYS-121 (only once the KSEI file is in hand), SYS-215 #484, SYS-118 #295, SYS-212 #478, SYS-213 #479. Stop at the 6 ready-for-qa cap. SYS-215 AC4 and SYS-118 AC3 are production writes (backup plus owner approval). SYS-118's production index waits on SYS-215's production clear.
+- KSEI file is in `data/ksei/` (2026-11-19); SYS-121 is unblocked. SYS-121 AC5 and SYS-212 AC5 were added by the owner before the contracts froze (group edge = >= 20% OR issuer controller/affiliate flag, custodians excluded). Read the 2026-11-19 section of `.10x/decisions/product-manager/entity-links.md`. An xlsx reader must be added to the venv.
+
+## (History) From: CTO (2026-11-18, night) -> To: SDE, owner
+**Read first:** the 2026-11-18 (night) section of `.10x/decisions/cto/entity-links.md`.
+- SYS-215 (#484): clear non-IDX organisation tickers through `entity_ticker_removals` (owner decision); not on G1's path, then SYS-118.
+- Owner steps: approve the SRC-63 NULL write (backup first); confirm SYS-120 AC4 on #297.
+
+## (History) From: CTO (2026-11-18) -> To: SDE (dev orchestrator), owner
+**Read first:** the 2026-11-18 section of `.10x/decisions/cto/entity-links.md`.
+- Dev order: SRC-63, SYS-209, SYS-117, SYS-119, SYS-120, SYS-121. SYS-118 is held. SYS-120 reads the lake with DuckDB (add it to the venv and regenerate `requirements.txt`).
+- Owner: the KSEI file and springboard#45 are G1's critical path.
+
+## (History) From: PM (2026-11-18) -> To: SDE, owner
+**Read first:** the "Price facts: answered 2026-11-18" section of `.10x/decisions/product-manager/entity-links.md`, and the SYS-120 #297 comment.
+- SYS-120 is unblocked. The source is Springboard's parquet lake (`PRICE_LAKE_DIR`), and it is only read; there is no DB connection. A parquet reader must be added to the venv. New AC5: fail and name any day that has stock bars but no IHSG bar.
+- Owner: springboard#45 (IHSG backfill, 10 sessions) gates SYS-120 AC3 and the SYS-213 backtest.
+
+## (History) From: PM (2026-11-17, evening) -> To: SDE (dev orchestrator), QA
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-17.md`.
+- SDE: 6 tickets are `status: ready-for-dev`: SRC-63 #480 and SYS-209 #474 (P2 bugs) first, then SYS-117 #294, SYS-118 #295, SYS-119 #296 and SYS-121 #298. Production writes (SYS-117 AC5, SYS-118 AC3, SRC-63's row clear) need a backup and the owner's approval.
+- QA: the SYS-151 hand-check (handoff below) still comes first. Then check SYS-211 #477 and close it as superseded.
+
+## (History) From: PM (2026-11-17, later) -> To: QA, then owner
+**Read first:** the 2026-11-17 (later) section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- SYS-151 (#341): **AC4 changed (owner, 2026-11-17)**, recorded in `tickets/SYS-151.md`. QA re-checks only the changed AC4 (round 3 continues):
+  - fallbacks with memory are no more than without (8 vs 8);
+  - fill `handcheck.csv` `attributed` on the 12 arc rows of `digests/preview/arcs-sys151-gibran-r3/`, and pass on 0 unattributed facts;
+  - on pass, close B2 #483 as superseded by the AC change, then close #341.
+- Then the owner sets `NEWSLETTER_ARCS=1`. QA's 2-week live watch now also reports the repetition share; over 30% returns the flag to the owner.
+
+## (History) From: PM (2026-11-17) -> To: SDE, then QA
+**Read first:** the 2026-11-17 section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- SYS-151 (#341): **AC1 changed (owner):** match on the story's whole cluster (`cluster_ids` in `_edition.stories`), not `terkait_ids`. Keep the 5d31083 red tests; add new `test_ac1_*` and the per-sentence `test_ac2_*`.
+- Then re-run the 11-09..13 `--seed 2` replay (~$0.75, cost stated first). Report raw refusals **and** fallbacks with and without memory. AC4 stays as written; the owner reads both numbers.
+- QA: round 3 of 3.
+
+## (History) From: CTO (2026-11-16, night) -> To: SDE, then QA
+**Read first:** `.10x/decisions/cto/newsletter-story-arcs.md`.
+- SYS-151 (#341) is back with dev. AC4 failed on the owner's read of the Gibran replay (11-09..13), and **AC2 changed (owner, 2026-11-16)** to a per-sentence repeat guard. Memory still gates `NEWSLETTER_ARCS=1`.
+- **SDE:** first find out, at no LLM cost, why memory found no previous edition on 11-10..12. If the `terkait_ids` signal is wrong, stop: that is an AC1 change for the owner. Then build the per-sentence guard with new tests, keeping the red tests. Then re-run the replay on the same dates with `--seed 2`, stating the cost first.
+- **QA:** this is round 3 of 3. If it fails, the verdict is NEEDS-DECISION.
+
+## From: PM + Architect (2026-11-16) -> To: owner, then SDE
+**Read first:** `.10x/reviews/2026-11-16-entity-links-review.md`, then `.10x/decisions/product-manager/entity-links.md` (decisions D1-D8).
+- Entity-links (tracker #315) reviewed against today's store. Four changes accepted by the owner (2026-11-16): merge by legal name / alias instead of the model's ticker, build order M1-M4 with an early price backtest (G1), gate on trigger events with a matched baseline, direction printed only when tested.
+- ADR-009 is **Accepted**. The narrow link queue (D1) was declined: the link job reads every article with two or more organisations or people (~$66 once, ~$18 a month, daily cap 1.50).
+- **Owner:** SYS-120's six facts and read-only access to the price DB (critical path of M1).
+- **SDE:** the M1 tickets are re-filed from the drafts in `.10x/decisions/senior-engineer/entity-links.md`; SYS-114 first. The arcs go-live order (SYS-89, SYS-151) keeps its priority.
+
+## From: PM (2026-11-15, late night) -> To: QA
+**Read first:** the 2026-11-15 (night) section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- Owner: QA reads every live arc edition for 2 weeks after the flag is on, files each miss, and reports the count (SYS-196 trigger).
+- Owner rule: one confirmed false fact in a live arc edition sets `NEWSLETTER_ARCS=0`; dev fixes the cause, QA clears it to go back on.
+
+## From: PM (2026-11-15, night) -> To: QA
+**Read first:** the 2026-11-15 (later) section of `.10x/decisions/product-manager/rag-search-redesign.md`.
+- SYS-207 (#471) AC4 is reworded by the owner (loses at most one on-topic card; the BI question improves). Re-check B1 (#473) against it at d3afb1c; no dev work.
+
+## From: PM (2026-11-15, evening) -> To: SDE, QA
+**Read first:** the "2026-11-15 (later)" sections of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- **SDE order:** SYS-89 (#250) with the three criteria written there, then SYS-151 (#341). Both stay `status: ready-for-dev`. SYS-196 (#426) is held and not released.
+- **Owner decision:** arcs go live soon, ADR-031 stays. QA reads every live arc edition for 2 weeks after the flag is on and files each miss; SYS-196 is released only on the triggers in that file.
+- Also: SYS-207 (#471) is back in `ready-for-qa` after B1 (d3afb1c); AC4 is still not literal (one OJK card, one KPK follow-up card). QA or the owner rules on the residual.
+
+## From: PM (2026-11-15, later) -> To: QA
+**Read first:** the 2026-11-15 section of `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- #342 (SYS-152): owner confirmed AC1 (OMC refused, ADR-019) and AC4 (no 90% target; 0 unattributed causes, quotes counted, rate reported). Close it.
+
+## From: PM (2026-11-15) -> To: SDE, owner
+**Read first:** `.10x/decisions/product-manager/backlog-priorities-2026-11-15.md`.
+- SDE order: SYS-204 (#462), SYS-205 (#463), SYS-207 (#471), re-verify SYS-112 (#289). Owner: #342 AC4.
 
 ## From: SDE (2026-11-15) -> To: QA
 **Read first:** `.10x/decisions/sde/qa-1111-defects.md`; EXPERIMENTS 2026-11-15.

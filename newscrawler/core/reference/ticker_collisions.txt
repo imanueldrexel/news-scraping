@@ -1,0 +1,30 @@
+# built by scripts/build_ticker_collisions.py: active IDX tickers in uppercase in >= 10
+# non-finance-topic articles without finance context, posted_at 20261001..20261031
+# (59195 articles read; the list only grows). Regenerate, never edit by hand.
+AKSI
+AMAN
+ASPI
+ASRI
+BALI
+BIMA
+BNBA
+CASA
+CITY
+CSIS
+DATA
+JAWA
+JAYA
+KBRI
+KONI
+KOTA
+LIVE
+MICE
+NASA
+NATO
+NICE
+NUSA
+PADA
+PSSI
+PTSP
+SATU
+SEMA

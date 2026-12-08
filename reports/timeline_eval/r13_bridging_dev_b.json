@@ -1,0 +1,1797 @@
+{
+  "seed": 20261204,
+  "source": "r12_size_cap_dev_b.json",
+  "counts": {
+    "mixed": {
+      "single_occurrence": 2,
+      "bridged": 8,
+      "disjoint": 2
+    },
+    "pure_control": {
+      "bridged": 6,
+      "single_occurrence": 6
+    }
+  },
+  "bridged_mixed": 8,
+  "bridged_control": 6,
+  "verdict": "INCONCLUSIVE",
+  "spend_usd": 0.011279,
+  "failures": [],
+  "complete": true,
+  "moments": [
+    {
+      "group": "mixed",
+      "key": "sys260|4bfdaa1dc6179784",
+      "n_articles": 4,
+      "class": "single_occurrence",
+      "n_occurrences": 6,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Pramono announces adding 100 free private schools, total 253"
+        },
+        {
+          "id": "E2",
+          "what": "Earlier stages: 103 free schools, then 50 added"
+        },
+        {
+          "id": "E3",
+          "what": "Details and budget to be agreed with DPRD Jakarta"
+        },
+        {
+          "id": "E4",
+          "what": "Program follows Constitutional Court ruling on free education"
+        },
+        {
+          "id": "E5",
+          "what": "Expansion to madrasah and pesantren if APBD allows"
+        },
+        {
+          "id": "E6",
+          "what": "DPRD member Ghozi Zulazmi comments on program"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 420931,
+          "headline": "Pramono Tambah Sekolah Swasta Gratis di Jakarta, Totalnya Jadi 253",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 421473,
+          "headline": "Sekolah Swasta Gratis di Jakarta Ditambah 100 pada Juli 2027, Total Jadi 253",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 423344,
+          "headline": "DKI Jakarta Tambah 150 Sekolah Swasta Gratis, Total Kini Jadi 253",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3"
+          ]
+        },
+        {
+          "sitemap_id": 425031,
+          "headline": "Sekolah Swasta Gratis di Jakarta Bakal Nambah 100, Total Jadi 253 Sekolah",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|99b4ee3e72f6fc7c",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 12,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Houthi missile/drone attack on Riyadh airport Saturday kills 12, injures 309"
+        },
+        {
+          "id": "E2",
+          "what": "Second Houthi strike on Riyadh airport Sunday kills one, injures 11"
+        },
+        {
+          "id": "E3",
+          "what": "Saudi aviation authority halts flights and redirects traffic after attack"
+        },
+        {
+          "id": "E4",
+          "what": "US and UK issue travel warnings to citizens in Saudi Arabia"
+        },
+        {
+          "id": "E5",
+          "what": "Saudi warplanes bomb Houthi positions across Yemen over past week"
+        },
+        {
+          "id": "E6",
+          "what": "Houthis seized Sanaa from Yemeni government in September 2014"
+        },
+        {
+          "id": "E7",
+          "what": "Saudi-led coalition intervened militarily in Yemen in 2015"
+        },
+        {
+          "id": "E8",
+          "what": "Houthis seized strategic territory and effectively control Bab el-Mandeb in September 2026"
+        },
+        {
+          "id": "E9",
+          "what": "Saudi-backed Yemeni government forces launch operation to retake Houthi-held areas"
+        },
+        {
+          "id": "E10",
+          "what": "Houthis launched new military campaign against Saudi kingdom in September 2026"
+        },
+        {
+          "id": "E11",
+          "what": "Houthis targeted Israel and suspected Israel-linked ships since Gaza war began October 2023"
+        },
+        {
+          "id": "E12",
+          "what": "Houthis captured Red Sea coast in lightning offensive last month"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 259856,
+          "headline": "Mengapa Pertahanan Canggih Arab Saudi Kebobolan Rudal Houthi?",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E10",
+            "E11",
+            "E12"
+          ]
+        },
+        {
+          "sitemap_id": 263772,
+          "headline": "Berani Serang Arab Saudi, Militer Houthi Punya Drone Hingga Rudal Balistik",
+          "primary": "E1",
+          "also": [
+            "E6",
+            "E7"
+          ]
+        },
+        {
+          "sitemap_id": 264610,
+          "headline": "Houthi Punya Rudal Balistik hingga Drone, Seberapa Kuat Militernya?",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E6",
+            "E7"
+          ]
+        },
+        {
+          "sitemap_id": 265898,
+          "headline": "Mengapa Houthi Terus Serang Bandara Riyadh dan Saudi Sulit Cegat Rudalnya?",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E8",
+            "E9"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|a41e2c13cdcbd6eb",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 6,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Saudi coalition intercepts Houthi ballistic missile aimed at Khamis Mushait"
+        },
+        {
+          "id": "E2",
+          "what": "Civil Defense issues and cancels danger warning for Abha"
+        },
+        {
+          "id": "E3",
+          "what": "Houthi projectile hits King Khalid Airport Terminal 4, injuring 11, killing one"
+        },
+        {
+          "id": "E4",
+          "what": "Earlier airport attack kills 12-13 and injures over 300"
+        },
+        {
+          "id": "E5",
+          "what": "Houthi missiles target Riyadh; Saudi intercepts and issues warning"
+        },
+        {
+          "id": "E6",
+          "what": "Saudi coalition intercepts two more Houthi missiles at Khamis Mushait"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 259844,
+          "headline": "Koalisi Saudi Cegat Rudal Balistik Houthi Usai Serangan ke Bandara Riyadh",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 262729,
+          "headline": "Houthi Kembali Serang Arab Saudi, Rudal Balistik Berhasil Dicegat",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 265021,
+          "headline": "Arab Saudi Cegat 3 Rudal Houthi Targetkan Riyadh dan Khamis Mushait",
+          "primary": "E5",
+          "also": [
+            "E1",
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 267624,
+          "headline": "Arab Saudi Cegat Tiga Rudal Balistik Houthi yang Mengarah ke Riyadh dan Khamis Mushait",
+          "primary": "E5",
+          "also": [
+            "E1",
+            "E6"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|54e517ce4770cc37",
+      "n_articles": 3,
+      "class": "single_occurrence",
+      "n_occurrences": 8,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Megawati speech at PPSN 2026, Sekolah Partai PDIP"
+        },
+        {
+          "id": "E2",
+          "what": "Megawati cites 4.4 million hectares burned 2019-2025"
+        },
+        {
+          "id": "E3",
+          "what": "Megawati calls forest fires 'ecological murder'"
+        },
+        {
+          "id": "E4",
+          "what": "Megawati recalls her forest moratorium and Manggala Agni policies"
+        },
+        {
+          "id": "E5",
+          "what": "Megawati warns of oil palm dominance threatening orangutans"
+        },
+        {
+          "id": "E6",
+          "what": "Megawati says Listyo Sigit should have been replaced"
+        },
+        {
+          "id": "E7",
+          "what": "Megawati criticizes PDIP cadres for lacking courage"
+        },
+        {
+          "id": "E8",
+          "what": "Megawati recalls 2001 disaster agency formation"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 410843,
+          "headline": "Megawati Soroti Karhutla 4,4 Juta Hektare pada 2019-2025, Minta Tata Ruang Diperhatikan",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4",
+            "E8"
+          ]
+        },
+        {
+          "sitemap_id": 412912,
+          "headline": "Megawati Singgung 4,4 Juta Hektare Hutan Terbakar dalam 6 Tahun: Ini Pembunuhan Ekologis",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 413189,
+          "headline": "Pesan Megawati di Sekolah Partai PDIP",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|1a05dd764b739c24",
+      "n_articles": 3,
+      "class": "bridged",
+      "n_occurrences": 11,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Saudi Arabia plans major military offensive against Houthis, including Bab al-Mandab"
+        },
+        {
+          "id": "E2",
+          "what": "Saudi considers two attack scenarios: limited coastal or broad multi-front operation"
+        },
+        {
+          "id": "E3",
+          "what": "Saudi defense minister Prince Khalid briefed US's Hegseth, requested air support"
+        },
+        {
+          "id": "E4",
+          "what": "US declines Saudi request to join operation with airstrikes"
+        },
+        {
+          "id": "E5",
+          "what": "Trump nearly ordered strike on Houthis last week but postponed"
+        },
+        {
+          "id": "E6",
+          "what": "Yemeni government forces claim securing Bab al-Mandab after retaking strategic points"
+        },
+        {
+          "id": "E7",
+          "what": "Giants Brigade and National Shield forces besiege Houthis in Dhubab"
+        },
+        {
+          "id": "E8",
+          "what": "Houthi media denies government forces' progress claims in Dhubab"
+        },
+        {
+          "id": "E9",
+          "what": "Saudi-led coalition jets destroyed over 300 strategic targets supporting offensive"
+        },
+        {
+          "id": "E10",
+          "what": "Yemen's Presidential Leadership Council chairman Rashad al-Alimi announced offensives"
+        },
+        {
+          "id": "E11",
+          "what": "Houthis reportedly cut road access in Dhubab area"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 221381,
+          "headline": "Saudi Siapkan Serangan Besar Lawan Houthi, AS Menahan Diri Lagi",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 223263,
+          "headline": "Arab Saudi Siapkan Operasi Militer Lawan Houthi, Selat Bab el-Mandeb Jadi Target",
+          "primary": "E2",
+          "also": [
+            "E1"
+          ]
+        },
+        {
+          "sitemap_id": 232974,
+          "headline": "Kepung Houthi di Dhubab, Pasukan Yaman Klaim Amankan Selat Bab al-Mandab",
+          "primary": "E6",
+          "also": [
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E1"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|d0ad571176af2a4b",
+      "n_articles": 4,
+      "class": "disjoint",
+      "n_occurrences": 4,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Prabowo proposes Sugiono and Amran as cawapres candidates to MPR"
+        },
+        {
+          "id": "E2",
+          "what": "Amran's Kalibata house busy after his name proposed"
+        },
+        {
+          "id": "E3",
+          "what": "Sugiono's Widya Chandra house quiet day after proposal"
+        },
+        {
+          "id": "E4",
+          "what": "Gibran Rakabuming resigns as vice president"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 485676,
+          "headline": "Suasana Rumah Amran Usai Namanya Diusulkan Jadi Cawapres",
+          "primary": "E2",
+          "also": [
+            "E1"
+          ]
+        },
+        {
+          "sitemap_id": 485835,
+          "headline": "Situasi Terkini Rumah Amran di Jaksel usai Namanya Masuk Kandidat Cawapres Prabowo",
+          "primary": "E2",
+          "also": [
+            "E1"
+          ]
+        },
+        {
+          "sitemap_id": 486440,
+          "headline": "Rumah Sugiono Sepi Seusai Diusulkan Prabowo Jadi Kandidat Cawapres",
+          "primary": "E3",
+          "also": [
+            "E1",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 488116,
+          "headline": "Prabowo Usulkan Sugiono Jadi Cawapres, Begini Suasana Kediamannya",
+          "primary": "E3",
+          "also": [
+            "E1"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|aafcaa80cbe1b00f",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 6,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Saudi-led coalition airstrike kills 17 telecom workers in Hodeida"
+        },
+        {
+          "id": "E2",
+          "what": "Saudi coalition intercepts ballistic missile toward Red Sea coast"
+        },
+        {
+          "id": "E3",
+          "what": "Houthi media releases video of seized weapons warehouse near Mocha"
+        },
+        {
+          "id": "E4",
+          "what": "Saudi coalition orders evacuation of Hodeida port"
+        },
+        {
+          "id": "E5",
+          "what": "Saudi-led coalition strikes Hodeida port and airport"
+        },
+        {
+          "id": "E6",
+          "what": "Houthi threatens to attack all Saudi Red Sea ports, including Jeddah"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 484805,
+          "headline": "17 Orang Tewas dalam Serangan Saudi di Hodeida Yaman",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3"
+          ]
+        },
+        {
+          "sitemap_id": 491496,
+          "headline": "Pasukan Koalisi Pimpinan Arab Saudi Serang Pelabuhan Hodeidah di Yaman",
+          "primary": "E5",
+          "also": [
+            "E4",
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 493037,
+          "headline": "Houthi Ancam Bombardir Seluruh Pelabuhan Arab Saudi di Sepanjang Laut Merah",
+          "primary": "E6",
+          "also": [
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 493510,
+          "headline": "Arab Saudi Serang Pelabuhan Hodeida di Yaman, Houthi Ancam Balas Targetkan Jeddah",
+          "primary": "E5",
+          "also": [
+            "E4",
+            "E6"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|a981b6358010127e",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 5,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Mentan Amran visits PIAT UGM Yogyakarta"
+        },
+        {
+          "id": "E2",
+          "what": "Rp7.7 billion funds given for Gamagora 7 and soybean"
+        },
+        {
+          "id": "E3",
+          "what": "Amran gives public lecture at UGM Faculty of Agriculture"
+        },
+        {
+          "id": "E4",
+          "what": "Meeting between Amran and UGM in June 2026"
+        },
+        {
+          "id": "E5",
+          "what": "Amran challenges UGM students to produce agricultural innovations"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 275190,
+          "headline": "Kementan-PIAT UGM kerja sama kembangkan padi Gamagora 7 dan Saekedelai",
+          "primary": "E1",
+          "also": [
+            "E2"
+          ]
+        },
+        {
+          "sitemap_id": 280420,
+          "headline": "Mentan Amran Gandeng UGM, Siapkan Anggaran dan Dorong Riset untuk Swasembada Pangan",
+          "primary": "E3",
+          "also": [
+            "E1",
+            "E2",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 280431,
+          "headline": "Mentan Amran Sambangi PIAT UGM, Apresiasi Riset Padi Gamagora dan Kedelai Lokal untuk Ketahanan Pangan",
+          "primary": "E1",
+          "also": [
+            "E2"
+          ]
+        },
+        {
+          "sitemap_id": 284748,
+          "headline": "Mentan Amran Tantang Mahasiswa UGM Hasilkan Inovasi Pertanian",
+          "primary": "E5",
+          "also": [
+            "E3"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|34321a827971db86",
+      "n_articles": 4,
+      "class": "disjoint",
+      "n_occurrences": 7,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "KJMU Tahap II 2026 disbursement delayed from 30 October schedule"
+        },
+        {
+          "id": "E2",
+          "what": "Chico Hakim announces KJMU Tahap II to start 6 November 2026"
+        },
+        {
+          "id": "E3",
+          "what": "Pramono Anung details six reasons for KJMU disbursement delay"
+        },
+        {
+          "id": "E4",
+          "what": "Pemprov DKI disburses KJMU/KJP Plus gradually to 36,295 recipients from 3 November"
+        },
+        {
+          "id": "E5",
+          "what": "12,462 KJMU recipients set under Pergub No. 20/2026, Rp112.158 billion budget"
+        },
+        {
+          "id": "E6",
+          "what": "23,833 KJP Plus Tahap II Gelombang II recipients set, Rp52.518 billion budget"
+        },
+        {
+          "id": "E7",
+          "what": "KJMU self-registration held 30 September-11 October 2026"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 337101,
+          "headline": "Penjelasan Resmi Pemprov DKI Jakarta, KJMU Tahap II 2026 Cair Tanggal Ini",
+          "primary": "E2",
+          "also": [
+            "E1"
+          ]
+        },
+        {
+          "sitemap_id": 347199,
+          "headline": "Pemprov DKI: Beasiswa KJMU Disalurkan Bertahap Mulai 3 November",
+          "primary": "E4",
+          "also": [
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 348441,
+          "headline": "6 Alasan Pencairan KJMU Tahap II Tahun 2026 Tertunda",
+          "primary": "E3",
+          "also": [
+            "E1"
+          ]
+        },
+        {
+          "sitemap_id": 349951,
+          "headline": "Ditanya soal Penyaluran KJMU dan KJP Plus Lanjutan, Chico Hakim sebut Pemprov DKI Sudah Salurkan ke 36.295 Penerima",
+          "primary": "E4",
+          "also": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|11e684cdf0ae937f",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 5,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "PGEO Q3 2026 results: net profit US$126.62M, up 21.45%"
+        },
+        {
+          "id": "E2",
+          "what": "PGEO targets free float 12.5% March 2027, 15% 2028"
+        },
+        {
+          "id": "E3",
+          "what": "PGEO open to dividend payout above 50% of profit"
+        },
+        {
+          "id": "E4",
+          "what": "PGEO targets 1 GW own-operation geothermal capacity by 2028"
+        },
+        {
+          "id": "E5",
+          "what": "OJK plans phased minimum free float reform to 15%"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 346594,
+          "headline": "PGE bidik porsi saham beredar di publik naik jadi 15 persen pada 2028",
+          "primary": "E2",
+          "also": [
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 346680,
+          "headline": "PGEO Bidik Free Float 15 Persen dan Kapasitas Panas Bumi 1 GW",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 355568,
+          "headline": "Kinerja Laba Melesat, PGEO Buka Peluang Bagi Dividen di Atas 50%",
+          "primary": "E3",
+          "also": [
+            "E1"
+          ]
+        },
+        {
+          "sitemap_id": 352745,
+          "headline": "Laba Pgeo September 2026 Naik 2145 Kejar Kapasitas 1 Gw Pada 2028",
+          "primary": "E1",
+          "also": [
+            "E4"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|5613346c502d74d2",
+      "n_articles": 3,
+      "class": "bridged",
+      "n_occurrences": 11,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Houthi claim seven missile/drone strikes on Saudi cities, Oct 24"
+        },
+        {
+          "id": "E2",
+          "what": "Saudi-led coalition retaliates with airstrikes on Houthi-held areas"
+        },
+        {
+          "id": "E3",
+          "what": "Houthi claim ballistic missile attack on Riyadh's King Khalid airport"
+        },
+        {
+          "id": "E4",
+          "what": "Houthi claim drone strikes on East-West pipeline pump stations"
+        },
+        {
+          "id": "E5",
+          "what": "Saudi civil defense issues danger warning for Riyadh region"
+        },
+        {
+          "id": "E6",
+          "what": "Saudi coalition says Houthi missile toward Riyadh intercepted"
+        },
+        {
+          "id": "E7",
+          "what": "Houthi claim missile strike on Ras Tanura oil refinery, Oct 27"
+        },
+        {
+          "id": "E8",
+          "what": "Houthi claim ballistic missile strike on Saudi Defense Ministry in Riyadh"
+        },
+        {
+          "id": "E9",
+          "what": "Saudi air defenses shoot down missiles over Riyadh and Eastern Province"
+        },
+        {
+          "id": "E10",
+          "what": "Explosions and warning messages reported in Riyadh, Oct 27"
+        },
+        {
+          "id": "E11",
+          "what": "Analyst Aisha Kusumasomantri comments on Houthi asymmetric strategy"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 324742,
+          "headline": "Houthi Serang Bandara hingga Kilang Minyak Saudi, Vision 2030 Terancam",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E11"
+          ]
+        },
+        {
+          "sitemap_id": 328261,
+          "headline": "Houthi Klaim Serang Jalur Pipa Minyak Arab Saudi, Stasiun Pompa Jadi Sasaran",
+          "primary": "E3",
+          "also": [
+            "E4",
+            "E5",
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 430729,
+          "headline": "Houthi Klaim Serang Kilang Minyak Terbesar Arab Saudi",
+          "primary": "E7",
+          "also": [
+            "E8",
+            "E9",
+            "E10",
+            "E3"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "mixed",
+      "key": "sys260|5388afac880e4241",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 6,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "MPR verification team meeting splits 36 members into three working groups"
+        },
+        {
+          "id": "E2",
+          "what": "Pokja II plans court visits to check criminal and bankruptcy records"
+        },
+        {
+          "id": "E3",
+          "what": "Verification team to visit Police HQ, Finance Ministry, KPK, RSPAD from Nov 25"
+        },
+        {
+          "id": "E4",
+          "what": "Prabowo's cawapres nomination letter received by MPR leadership Nov 23"
+        },
+        {
+          "id": "E5",
+          "what": "Plenary meeting set for Nov 30 to decide candidates' document fulfillment"
+        },
+        {
+          "id": "E6",
+          "what": "Pokja 3 accompanies Amran and Sugiono at RSPAD health tests Nov 26"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 489209,
+          "headline": "Tim Verifikasi MPR akan Datangi Tiga Pengadilan Cek Catatan Pidana dan Kepailitan Dua Cawapres",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3"
+          ]
+        },
+        {
+          "sitemap_id": 489231,
+          "headline": "Tim Verifikasi Cawapres MPR Sambangi Mabes Polri hingga KPK Mulai Besok",
+          "primary": "E1",
+          "also": [
+            "E3",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 490129,
+          "headline": "MPR Bentuk 3 Pokja untuk Verifikasi Syarat Cawapres Sugiono dan Amran Sulaiman",
+          "primary": "E1",
+          "also": [
+            "E2"
+          ]
+        },
+        {
+          "sitemap_id": 497230,
+          "headline": "MPR Putuskan Kelengkapan Syarat Cawapres Amran-Sugiono pada Senin Mendatang",
+          "primary": "E5",
+          "also": [
+            "E6",
+            "E1"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|ce11129c57357362",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 6,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Bahlil opens TEI 2026 in ICE BSD, Tangerang"
+        },
+        {
+          "id": "E2",
+          "what": "Bahlil declares Indonesia will stop raw material exports"
+        },
+        {
+          "id": "E3",
+          "what": "Bahlil presents hilirisasi roadmap targeting US$618B by 2040"
+        },
+        {
+          "id": "E4",
+          "what": "Bahlil urges concrete trade deals and market access expansion"
+        },
+        {
+          "id": "E5",
+          "what": "Nickel export value cited rising from US$3.3B to over US$40B"
+        },
+        {
+          "id": "E6",
+          "what": "Government previously halted nickel ore exports"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 270159,
+          "headline": "Menko Bahlil Tegaskan Ambisi RI Tak Bakal Ekspor Bahan Mentah",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3",
+            "E5",
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 270183,
+          "headline": "Bahlil Dorong Ekspor Bernilai Tambah Tinggi lewat Hilirisasi SDA RI",
+          "primary": "E4",
+          "also": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "sitemap_id": 271630,
+          "headline": "Di Depan Buyer Asing, Bahlil Tegaskan RI Tak Lagi Ekspor Bahan Mentah",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3",
+            "E5",
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 273247,
+          "headline": "Menko Bahlil Sebut Hilirisasi Jadi Kunci Tingkatkan Nilai Tambah Sumber Daya Alam Indonesia hingga Ekonomi Nasional",
+          "primary": "E4",
+          "also": [
+            "E1",
+            "E2"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|89fdc9e3f1cb8033",
+      "n_articles": 4,
+      "class": "single_occurrence",
+      "n_occurrences": 10,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Houthi missile attack on Riyadh airport kills 13"
+        },
+        {
+          "id": "E2",
+          "what": "Saudi Arabia launched major offensive backing Yemeni government forces"
+        },
+        {
+          "id": "E3",
+          "what": "Houthis vow painful escalation targeting Saudi vital infrastructure"
+        },
+        {
+          "id": "E4",
+          "what": "Sunday attack kills one, injures 11 in Saudi Arabia"
+        },
+        {
+          "id": "E5",
+          "what": "Saudi authorities close airport after attacks"
+        },
+        {
+          "id": "E6",
+          "what": "Etihad Airways cancels all Riyadh flights, suspends Dammam/Jeddah"
+        },
+        {
+          "id": "E7",
+          "what": "Gulf Air cancels all Riyadh flights until Saturday"
+        },
+        {
+          "id": "E8",
+          "what": "Houthis warn worst attacks still to come"
+        },
+        {
+          "id": "E9",
+          "what": "Ali Shihabi says threat must be dealt with permanently"
+        },
+        {
+          "id": "E10",
+          "what": "Experts cite gaps in Saudi air defense, depleting interceptors"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 262287,
+          "headline": "Arab Saudi Hadapi Pilihan Sangat Sulit dalam Perang Melawan Houthi",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3"
+          ]
+        },
+        {
+          "sitemap_id": 263957,
+          "headline": "Dilema Arab Saudi Pascaserangan Bandara Riyadh oleh Houthi",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E9"
+          ]
+        },
+        {
+          "sitemap_id": 269581,
+          "headline": "Arab Saudi Mencekam, Serangan Houthi Ganggu Penerbangan, Bagaimana Nasib Jamaah Umrah?",
+          "primary": "E1",
+          "also": [
+            "E4",
+            "E5",
+            "E6",
+            "E7"
+          ]
+        },
+        {
+          "sitemap_id": 278644,
+          "headline": "Serangan Houthi Makin Intens, Arab Saudi Hadapi Masalah Besar",
+          "primary": "E1",
+          "also": [
+            "E3",
+            "E8",
+            "E10"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|00fa82c25a913ada",
+      "n_articles": 3,
+      "class": "bridged",
+      "n_occurrences": 6,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Maruarar Sirait visits Bahlil Lahadalia at ESDM office"
+        },
+        {
+          "id": "E2",
+          "what": "Bahlil announces PLTS-jargas concept for housing areas"
+        },
+        {
+          "id": "E3",
+          "what": "Ara names pilot regions: Maluku Utara, Tangerang, Bekasi, Meikarta"
+        },
+        {
+          "id": "E4",
+          "what": "Meikarta to use Lippo's 30-hectare land grant, Danantara financing"
+        },
+        {
+          "id": "E5",
+          "what": "Prabowo and Ara reviewed Maluku Utara industrial investment"
+        },
+        {
+          "id": "E6",
+          "what": "Government still preparing regulations and studies for concept"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 246518,
+          "headline": "Menteri Ara Tiba-Tiba Sambangi Kantor Bahlil, Ada Apa?",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 252616,
+          "headline": "Proyek 3 Juta Rumah Prabowo Bakal Difasilitasi PLTS-Jargas",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 252420,
+          "headline": "Bocoran Pertemuan Dua Menteri Prabowo di Kementerian ESDM",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4",
+            "E6"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|5e4de0da181315b3",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 7,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Prabowo submits Amran and Sugiono as cawapres to MPR"
+        },
+        {
+          "id": "E2",
+          "what": "MPR announces cawapres health test for Nov 26 at RSPAD"
+        },
+        {
+          "id": "E3",
+          "what": "Gibran resigns as vice president, submits letters"
+        },
+        {
+          "id": "E4",
+          "what": "MPR joint meeting requests Prabowo propose two cawapres names"
+        },
+        {
+          "id": "E5",
+          "what": "MPR verification team formed with 36 members"
+        },
+        {
+          "id": "E6",
+          "what": "Verification team cancels school ijazah checks, moves to Kemendikdasmen"
+        },
+        {
+          "id": "E7",
+          "what": "Amran and Sugiono undergo health examination at RSPAD"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 485219,
+          "headline": "MPR: Tes Kesehatan Cawapres Amran-Sugiono Digelar 26 November di RSPAD",
+          "primary": "E2",
+          "also": [
+            "E1"
+          ]
+        },
+        {
+          "sitemap_id": 485895,
+          "headline": "Calon Wapres Sugiono dan Amran Sulaiman Akan Jalani Tes Kesehatan di RSPAD Kamis 26 November 2026",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3",
+            "E4",
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 491412,
+          "headline": "Amran dan Sugiono Dijadwalkan Jalani Tes Kesehatan di RSPAD Kamis Lusa",
+          "primary": "E2",
+          "also": [
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 494625,
+          "headline": "Amran-Sugiono Jalani Tes Kesehatan di RSPAD Pagi Ini",
+          "primary": "E7",
+          "also": [
+            "E2"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|0ee27c6ebbd53b0d",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 5,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Houthi missile attack on Riyadh's King Khalid airport"
+        },
+        {
+          "id": "E2",
+          "what": "Kemenhaj statement: no Indonesian umrah pilgrims harmed"
+        },
+        {
+          "id": "E3",
+          "what": "Kemenhaj advisory: pilgrims stay calm, focus worship"
+        },
+        {
+          "id": "E4",
+          "what": "Kemenhaj instructs PPIU travel agencies to prioritize safety"
+        },
+        {
+          "id": "E5",
+          "what": "Kemenhaj coordination with Foreign Ministry and KBRI Riyadh"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 264914,
+          "headline": "Kemenhaj: Tak Ada Jemaah RI Jadi Korban Serangan Houthi di Riyadh",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3",
+            "E4",
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 266978,
+          "headline": "Houthi Serang Bandara Riyadh, Kemenhaj Minta Jemaah Umrah Tetap Tenang dan Fokus Ibadah",
+          "primary": "E3",
+          "also": [
+            "E1",
+            "E2",
+            "E4",
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 267832,
+          "headline": "Serangan Rudal Houthi di Riyadh, 37 Jemaah Umrah Indonesia Dipastikan Selamat",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 269502,
+          "headline": "Houthi Serang Bandara Riyadh, Kemenhaj: Tak Ada Jemaah Umrah Jadi Korban",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3",
+            "E5"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|2eb6d2eb3d74f539",
+      "n_articles": 3,
+      "class": "single_occurrence",
+      "n_occurrences": 6,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Yuliot says PLN submitted 173 million ton 2027 coal need"
+        },
+        {
+          "id": "E2",
+          "what": "Yuliot speaks at DPD Committee II working meeting in Jakarta"
+        },
+        {
+          "id": "E3",
+          "what": "ESDM, Minerba, PLN held coordination meeting on coal supply"
+        },
+        {
+          "id": "E4",
+          "what": "2026 coal need for PLN and private plants about 142 million tons"
+        },
+        {
+          "id": "E5",
+          "what": "Government prepared 2026 DMO coal supply around 215 million tons"
+        },
+        {
+          "id": "E6",
+          "what": "Yuliot stresses matching coal calorie specs to plant needs"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 411136,
+          "headline": "ESDM: PLN Sudah Setor Kebutuhan Batu Bara 2027, Tembus 173 Juta Ton!",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4",
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 411280,
+          "headline": "Pembangkit Listrik Butuh 173 Juta Ton Batu Bara!",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 413790,
+          "headline": "Kebutuhan Batu Bara PLN Tembus 173 Juta Ton pada 2027, ESDM Antisipasi Pasokan Seret",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E6"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|d9802b09b0dab853",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 8,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "SMA Negeri 5 Bone head explains 'Amran' name on diploma"
+        },
+        {
+          "id": "E2",
+          "what": "MPR verifies Amran's diploma and name change documents"
+        },
+        {
+          "id": "E3",
+          "what": "PN Makassar explains 2022 name-change ruling for Amran"
+        },
+        {
+          "id": "E4",
+          "what": "MPR declares Amran's SMA diploma valid"
+        },
+        {
+          "id": "E5",
+          "what": "MPR verifiers plan cross-confirmation visit to PN Makassar"
+        },
+        {
+          "id": "E6",
+          "what": "PN Makassar says no notice received of MPR visit"
+        },
+        {
+          "id": "E7",
+          "what": "1997 superior adds 'Andi Amran' to promotion letter"
+        },
+        {
+          "id": "E8",
+          "what": "2000 mandor namesake case leads to Amran's mutation"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 496132,
+          "headline": "Kepala Sekolah Ungkap Alasan Nama Amran Tertulis di Ijazah SMA",
+          "primary": "E1",
+          "also": [
+            "E2"
+          ]
+        },
+        {
+          "sitemap_id": 497600,
+          "headline": "PN Makassar Jelaskan Soal Penetapan Nama Andi Amran Sulaiman, Ada Bukti Silsilah Raja Bone",
+          "primary": "E3",
+          "also": [
+            "E2",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 498545,
+          "headline": "PN Makassar Belum Terima Konfirmasi Verifikasi Perubahan Nama Amran",
+          "primary": "E6",
+          "also": [
+            "E1",
+            "E2",
+            "E3",
+            "E5"
+          ]
+        },
+        {
+          "sitemap_id": 506542,
+          "headline": "MPR Tegaskan Ijazah SMA Amran Sah, Begini Awal Mula Perubahan Nama di Ijazah-Silsilah Keluarganya",
+          "primary": "E4",
+          "also": [
+            "E1",
+            "E2",
+            "E3",
+            "E7",
+            "E8"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|253b9cc79416c39a",
+      "n_articles": 3,
+      "class": "single_occurrence",
+      "n_occurrences": 3,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Meutya and Bahlil urge synchronized AI/data center and energy planning"
+        },
+        {
+          "id": "E2",
+          "what": "Bahlil estimates 20 gigawatt additional data center power need"
+        },
+        {
+          "id": "E3",
+          "what": "Bahlil says government will require foreign investors partner local businesses"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 303726,
+          "headline": "Butuh 20 Gw Pemerintah Sinkronkan Data Center Dan Pasokan Energi",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3"
+          ]
+        },
+        {
+          "sitemap_id": 305500,
+          "headline": "Indonesia Aligns AI and Energy, Promotes Local Investment",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3"
+          ]
+        },
+        {
+          "sitemap_id": 305501,
+          "headline": "Pemerintah Siapkan Sinkronisasi Energi dan AI, Investasi Pusat Data Wajib Libatkan Pengusaha Lokal",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|131d89d19efe4574",
+      "n_articles": 3,
+      "class": "single_occurrence",
+      "n_occurrences": 5,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Bahlil says reshuffle is President's prerogative, denies knowing Simon rumor"
+        },
+        {
+          "id": "E2",
+          "what": "Bahlil inaugurated as Coordinating Minister of Hilirisasi and Energy Transition, concurrently ESDM Minister"
+        },
+        {
+          "id": "E3",
+          "what": "Rumor that Pertamina CEO Simon Aloysius Mantiri will become ESDM Minister"
+        },
+        {
+          "id": "E4",
+          "what": "Darmawan Prasodjo dismissed as PLN CEO"
+        },
+        {
+          "id": "E5",
+          "what": "Bahlil says he still holds ESDM post by President's order"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 279361,
+          "headline": "Isu Reshuffle Menguat, Bahlil Tegaskan Jabatan Menteri ESDM Hak Prerogatif Presiden",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3"
+          ]
+        },
+        {
+          "sitemap_id": 280506,
+          "headline": "Simon Aloysius Mantiri Dikabarkan Jadi Menteri ESDM, Ini Kata Bahlil",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 291839,
+          "headline": "Berembus Kabar Simon Aloysius Bakal Jadi Menteri ESDM, Bahlil: Reshuffle Hak Prerogratif Presiden",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E5"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|94d2dfafdc43ac92",
+      "n_articles": 4,
+      "class": "single_occurrence",
+      "n_occurrences": 9,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Bahlil says he takes only one salary despite dual posts"
+        },
+        {
+          "id": "E2",
+          "what": "Kemenko Hilirisasi operations funded from ESDM ministry budget"
+        },
+        {
+          "id": "E3",
+          "what": "Bahlil says he routinely donates salary and operational funds"
+        },
+        {
+          "id": "E4",
+          "what": "Two presidential decrees issued for Bahlil's dual appointment"
+        },
+        {
+          "id": "E5",
+          "what": "Kemenko Hilirisasi formed to speed Prabowo's hilirisasi, energy transition targets"
+        },
+        {
+          "id": "E6",
+          "what": "Kemenko Hilirisasi office temporarily uses ESDM facilities"
+        },
+        {
+          "id": "E7",
+          "what": "Bahlil says ministry scope under Kemenko not fully fixed"
+        },
+        {
+          "id": "E8",
+          "what": "ESDM and Investment/Hilirisasi ministries confirmed under Kemenko coordination"
+        },
+        {
+          "id": "E9",
+          "what": "Bahlil speaks at Investor Daily Summit 2026 in Jakarta"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 236178,
+          "headline": "Jadi Menko Hilirisasi & Menteri ESDM, Bahlil: Gajinya Cuma Satu!",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E9"
+          ]
+        },
+        {
+          "sitemap_id": 237534,
+          "headline": "Rangkap Jabatan Menko dan Menteri ESDM, Bahlil: Gaji Cuma Satu",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E4",
+            "E7",
+            "E8",
+            "E9"
+          ]
+        },
+        {
+          "sitemap_id": 239301,
+          "headline": "Menko Bahlil Rangkap Dua Jabatan, Tapi Sebut Hanya Terima Satu Gaji agar Tidak Boros Anggaran",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E3",
+            "E5",
+            "E6",
+            "E9"
+          ]
+        },
+        {
+          "sitemap_id": 244564,
+          "headline": "Bahlil Bantah soal Pemborosan Usai Dikasi Dua Jabatan: Gajinya Cuma...",
+          "primary": "E1",
+          "also": [
+            "E2",
+            "E4",
+            "E7",
+            "E8",
+            "E9"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|f293d003ed277b89",
+      "n_articles": 4,
+      "class": "bridged",
+      "n_occurrences": 8,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Anthropic IPO raises $81.31B, largest ever, priced $83/share"
+        },
+        {
+          "id": "E2",
+          "what": "Anthropic shares debut on Nasdaq, close up 17% at $97.17"
+        },
+        {
+          "id": "E3",
+          "what": "Anthropic sets IPO price at $83 per share, ~$1.5T valuation"
+        },
+        {
+          "id": "E4",
+          "what": "Anthropic increases IPO share offering 19% to 980 million shares"
+        },
+        {
+          "id": "E5",
+          "what": "Anthropic plans $26B private placement at IPO price"
+        },
+        {
+          "id": "E6",
+          "what": "SpaceX held its IPO in June 2026, previous record"
+        },
+        {
+          "id": "E7",
+          "what": "Seven Anthropic founders each sell ~3.4M shares, ~$280M each"
+        },
+        {
+          "id": "E8",
+          "what": "Founders commit 80% of personal shares to philanthropy, non-binding"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 467118,
+          "headline": "IPO Anthropic Raup US$81,31 Miliar, Pecahkan Rekor Debut Saham SpaceX",
+          "primary": "E1",
+          "also": [
+            "E3",
+            "E4",
+            "E5",
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 468854,
+          "headline": "Cetak Rekor IPO Terbesar, Saham Anthropic Naik 17 Persen saat Debut",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3",
+            "E6"
+          ]
+        },
+        {
+          "sitemap_id": 470149,
+          "headline": "IPO Anthropic Guncang Nasdaq, Valuasi AI Tembus Rp 36.400 Triliun",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3"
+          ]
+        },
+        {
+          "sitemap_id": 475959,
+          "headline": "Tujuh Pendiri Anthropic Kantongi Rp 5 Triliun usai Perusahaannya IPO",
+          "primary": "E7",
+          "also": [
+            "E1",
+            "E3",
+            "E8"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "pure_control",
+      "key": "sys260|9e1223bb7c082da8",
+      "n_articles": 3,
+      "class": "single_occurrence",
+      "n_occurrences": 4,
+      "occurrences": [
+        {
+          "id": "E1",
+          "what": "Houthi attack on Riyadh airport"
+        },
+        {
+          "id": "E2",
+          "what": "Tito inflation coordination meeting warning"
+        },
+        {
+          "id": "E3",
+          "what": "September 2026 inflation reported at 3.28 percent"
+        },
+        {
+          "id": "E4",
+          "what": "Natural disasters in Indonesia cited as inflation factor"
+        }
+      ],
+      "articles": [
+        {
+          "sitemap_id": 262511,
+          "headline": "Mendagri Soroti Serangan Houthi di Bandara Riyadh, Peringatkan Bahaya Lonjakan Harga Minyak Dunia",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3"
+          ]
+        },
+        {
+          "sitemap_id": 262749,
+          "headline": "Mendagri: Serangan Houthi Yaman ke Bandara Riyadh Bisa Picu Kenaikan Harga Minyak Dunia",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E4"
+          ]
+        },
+        {
+          "sitemap_id": 263516,
+          "headline": "Tito Waspadai Serangan Houthi ke Arab Saudi yang Berdampak pada Harga Minyak",
+          "primary": "E2",
+          "also": [
+            "E1",
+            "E3",
+            "E4"
+          ]
+        }
+      ]
+    }
+  ]
+}

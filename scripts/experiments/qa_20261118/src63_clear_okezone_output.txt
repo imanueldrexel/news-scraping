@@ -1,0 +1,3 @@
+before: okezone with published_at = (5223, 459243) | other sources with it = 69962
+updated: 5223 | after: okezone with published_at = 0 | other sources with it = 69962 (unchanged)
+watermark: next OKEZONE crawl must add 0 rows above sitemap_id 463469

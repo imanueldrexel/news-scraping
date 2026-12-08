@@ -1,0 +1,64 @@
+{
+  "ticket": "SYS-287",
+  "arm": "B'",
+  "verifier_model": "qwen3.8-flash",
+  "verifier_prompt_sha256": "d48ac94db23b607225228e3d10ea889c84d27ebbabb096fb8000936d1b715f1f",
+  "guide_path": "data/ticker_eval/ticker_guide.md",
+  "guide_sha256": "dc825c393690a290d913c1424395647009ff73b4d0351c7225f5caab6ba51a6d",
+  "rules": {
+    "b_prime": true,
+    "list_headline_demotion": true,
+    "list_headline_min_tickers": 3,
+    "list_count_regex": "(?<![.,\\d-])\\b(?:[2-9]|[1-9]\\d+)\\s+(?:emiten|saham)\\b",
+    "flow_regex": "\\b(asing|net (?:buy|sell)|ihsg|indeks|lq45|idx80|idx30|kompas100|msci|hsc|bobot|penggerak|dikoleksi|diserok|dilepas|diborong|borong|top gainers?|top losers?|daftar|(?:\\d+|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh) saham)\\b",
+    "roundup_regex": "\\b(berita populer|terpopuler|rangkuman|populer sepekan)\\b",
+    "brand_collision_regex": "\\b(bri\\s+(?:liga\\s*1|super\\s+league|peduli|link|mo|fest|run|life|finance|insurance|multifinance|ventura|danareksa|mikro)|brilink|brimo|piala\\s+bri|liga\\s+1\\s+bri|bca\\s+(?:syariah|finance|life|insurance|sekuritas|digital|expo|multifinance|peduli)|blu\\s+by\\s+bca|bni\\s+(?:life|sekuritas|multifinance|asset|java\\s+jazz|fleksi|wondr|peduli)|btn\\s+(?:run|syariah|properti|expo)|bsi\\s+(?:maslahat|international\\s+expo|aceh|run)|telkom\\s+(?:university|akses|sigma|sat|infra|metra|edukasi|peduli)|astra\\s+(?:otoparts|agro|honda|daihatsu|isuzu|motor|infra|property|credit|life|financial|world|graphia|sedaya|international\\s+foundation)|indofood\\s+(?:cbp|agri|sukses\\s+makmur\\s+cbp|fritolay)|waskita\\s+(?:beton|toll|karya\\s+realty|precast)|summarecon\\s+(?:mall|mal|bekasi|serpong|bandung|bogor|kelapa\\s+gading|crown|emerald|makassar|karawang)|mitra\\s+bukalapak)\\b",
+    "tier_f_regex": "\\b(rekomendasi|saham pilihan|target harga|layak dikoleksi|prospek saham)\\b",
+    "recap_l_regex": "\\b(top gainers?|top losers?)\\b",
+    "exempt_l_regexes": [
+      "\\b(suspensi|suspend|disuspensi|uma|unusual market activity|digembok)\\b",
+      "\\b(rights issue|hmetd|private placement|pmthmetd|penambahan modal)\\b"
+    ],
+    "ctx_regex": "\\b(saham|emiten|tbk|perseroan|bursa|ihsg)\\b",
+    "clear_a_open_cap": 5,
+    "body_list_cap": 8,
+    "fail_closed_route": "digest",
+    "verifier_extra_body": {
+      "enable_thinking": false
+    },
+    "verifier_temperature": 0,
+    "verifier_response_format": {
+      "type": "json_object"
+    },
+    "verifier_usage_prefix": "ticker-verify:"
+  },
+  "dev_results": {
+    "seed": 20261205,
+    "max_sitemap_id": 530222,
+    "dev_bar": "MET",
+    "arm_b": {
+      "draw_path": "data/ticker_eval/e1_dev_20261205_arm_b.json",
+      "failures": 3,
+      "n_a": 150,
+      "precision": 0.98,
+      "wilson_lb": 0.9510083000753893,
+      "recall": 0.8354613760106953,
+      "recall_ci": [
+        0.7727404429188077,
+        0.8834822040894706
+      ]
+    },
+    "arm_b_prime": {
+      "draw_path": "data/ticker_eval/e1_dev_20261205_arm_b_prime.json",
+      "failures": 1,
+      "n_a": 150,
+      "precision": 0.9933333333333333,
+      "wilson_lb": 0.9706709745704462,
+      "recall": 0.8200412772454989,
+      "recall_ci": [
+        0.7561749509708942,
+        0.8700535739698718
+      ]
+    }
+  }
+}

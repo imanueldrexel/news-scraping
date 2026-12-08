@@ -1,0 +1,45 @@
+QA of OPS-56 round 1, 2026-11-24, HEAD bbdaa56 (fix 2bff33e, red a13c9a1)
+
+== AC2 command as written (cache as dev left it: 122 rows, 0 empty) ==
+> venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate
+rail: panel (deepseek-v4-flash, glm-5.3-flash) agreement 0.680 on 50 of 50 owner rows, Cohen's kappa 0.010; spend $0.0000 (eval:<model>) + 0 unpriced calls
+exit=0, stderr lines: 0, cache unchanged
+(no call was made: every row is cached)
+
+== the AC2 Given re-done in memory: the three GLM rows dropped, the three items re-asked, 3 trials ==
+> venv\Scripts\python.exe scripts/experiments/qa_20261124/ops56_fresh_rerun.py --trials 3
+cache rows 122, empty replies 0
+trial 1 ho3|Bank Negara Indonesia|Grha BNI: NoAnswer: glm-5.3-flash: reply cut at max_tokens=3000 for ho3|Bank Negara Indonesia|Grha BNI
+trial 1 ho4|Agus Gumiwang Kartasasmita|PT Ferron Par Pharmaceuticals: judged noise
+trial 1 ho3|Soekarno|Abadi Soesman: judged noise
+trial 2 ho3|Bank Negara Indonesia|Grha BNI: NoAnswer: glm-5.3-flash: reply cut at max_tokens=3000 for ho3|Bank Negara Indonesia|Grha BNI
+trial 2 ho4|Agus Gumiwang Kartasasmita|PT Ferron Par Pharmaceuticals: judged noise
+trial 2 ho3|Soekarno|Abadi Soesman: judged noise
+trial 3 ho3|Bank Negara Indonesia|Grha BNI: judged noise
+trial 3 ho4|Agus Gumiwang Kartasasmita|PT Ferron Par Pharmaceuticals: NoAnswer: glm-5.3-flash: reply cut at max_tokens=3000 for ho4|Agus Gumiwang Kartasasmita|PT Ferron Par Pharmaceuticals
+trial 3 ho3|Soekarno|Abadi Soesman: NoAnswer: glm-5.3-flash: reply cut at max_tokens=3000 for ho3|Soekarno|Abadi Soesman
+cut 4 of 9 GLM calls; spend $0.0032
+exit=1, real cache unchanged
+
+== control: two items never cut, 2 trials ==
+> venv\Scripts\python.exe scripts/experiments/qa_20261124/ops56_fresh_rerun.py --trials 2 --control
+trial 1 ho5|Gaikindo|Jongkie Sugiarto: judged ok
+trial 1 ho4|PT Solusi Sinergi Digital Tbk|Surge: judged noise
+trial 2 ho5|Gaikindo|Jongkie Sugiarto: judged ok
+trial 2 ho4|PT Solusi Sinergi Digital Tbk|Surge: judged noise
+cut 0 of 4 GLM calls; spend $0.0001
+exit=0
+
+== AC1 mutants (scratch copy, ops56_mutants.py) ==
+3 passed (baseline)
+KILLED  panel ignores cut_at (the bug): 3 failed
+KILLED  provider never sets cut_at: 3 failed
+KILLED  raise before the spend is logged: 1 failed, 2 passed
+KILLED  cache before the raise: 2 failed, 1 passed
+KILLED  reason drops the cap: 1 failed, 2 passed
+
+== round 2 (HEAD 0cd17ca) ==
+ops56_fresh_rerun.py --trials 3: cut 0 of 9 GLM calls; spend $0.0003, exit 0
+AC2 literal trial 1 (scratch copy, 119-row cache): rail: panel (deepseek-v4-flash, glm-5.3-flash) agreement 0.680 on 50 of 50 owner rows, Cohen's kappa 0.010; spend $0.0002 (eval:<model>) + 0 unpriced calls; stderr lines 0
+AC2 literal trial 2 (scratch copy, 119-row cache): rail: panel (deepseek-v4-flash, glm-5.3-flash) agreement 0.680 on 50 of 50 owner rows, Cohen's kappa 0.010; spend $0.0001 (eval:<model>) + 0 unpriced calls; stderr lines 0
+AC2 literal trial 3 (scratch copy, 119-row cache): rail: panel (deepseek-v4-flash, glm-5.3-flash) agreement 0.680 on 50 of 50 owner rows, Cohen's kappa 0.010; spend $0.0001 (eval:<model>) + 0 unpriced calls; stderr lines 0

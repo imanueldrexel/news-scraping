@@ -2,6 +2,7 @@ import logging
 import re
 from typing import List, Dict
 
+from newscrawler.core.importance_filter import SOURCE_SOFT_LEAVES
 from newscrawler.domain.entities.extraction.url_data import URL
 from newscrawler.domain.entities.extraction.website_name import WebsiteName
 from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
@@ -33,6 +34,9 @@ class IdxChannelCrawler(Crawler):
     # defensively, so that adding it later on another source's evidence cannot
     # silently take this desk with it.
     SOFT_BRANCH_EXCEPTIONS = frozenset({"foto", "infografis"})
+
+    # SRC-64 (#492): the live-stream feed is the same player pages, under a name no vocabulary word reaches.
+    SOFT_BRANCH_DENY = SOURCE_SOFT_LEAVES["IDXCHANNEL"]
 
     # SRC-46 (#156): one section path under idxchannel.com.
     _BRANCH_RE = re.compile(r"https?://(?:www\.)?idxchannel\.com/([a-z0-9-]+)/sitemap\.xml$")

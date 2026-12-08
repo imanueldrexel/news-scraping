@@ -1,0 +1,302 @@
+"""SYS-293 (#606, ADR-040 P1-c): the single reconciler that writes to Qdrant from chunk_index_queue.
+
+Only this module calls `ChunkSearchRepository.upsert`/`set_payload`/`delete`
+(guarded by tests/unit/test_vector_writer_guard.py). Never modifies `chunks.chunk_status`.
+"""
+import logging
+import os
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
+
+from sqlalchemy import text
+
+from newscrawler.core.constants import EMBEDDING_MODEL_HF, SITEMAP_MAX_FETCH_FAILURES
+from newscrawler.core.utils.hf_cache import cached_revision, resolve_model
+from newscrawler.domain.repositories.chunk_search_repository import (
+    ChunkPoint,
+    ChunkSearchRepository,
+    ChunkSearchUnavailable,
+    EncoderMismatchError,
+    EncoderRecord,
+)
+from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_chunk_data_source import (
+    QUEUE_MISSING,
+    queue_table_missing,
+)
+from newscrawler.infrastructure.repositories.chunk_search.qdrant_chunk_search_repository import (
+    QdrantChunkSearchRepository,
+)
+
+logger = logging.getLogger(__name__)
+
+QDRANT_URL = os.getenv("QDRANT_URL", "http://127.0.0.1:6333")
+DEFAULT_BATCH_SIZE = 256
+
+
+@dataclass(frozen=True)
+class ReconcileResult:
+    upserted: int = 0
+    payload_updated: int = 0
+    deleted: int = 0
+    drained: int = 0
+    remaining: int = 0
+    oldest_enqueued_at: Optional[datetime] = None
+    error: Optional[str] = None
+
+
+def build_encoder_record(model_name: str = EMBEDDING_MODEL_HF) -> EncoderRecord:
+    return EncoderRecord(
+        model=model_name,
+        revision=cached_revision(model_name) or "unknown",
+        runtime="pytorch",
+        precision="fp32",
+    )
+
+
+def build_qdrant_repository(
+    url: str = QDRANT_URL,
+    encoder: Optional[EncoderRecord] = None,
+) -> QdrantChunkSearchRepository:
+    from qdrant_client import QdrantClient
+
+    client = QdrantClient(url=url, timeout=30, check_compatibility=False)
+    return QdrantChunkSearchRepository(client, encoder or build_encoder_record())
+
+
+class _LazyEmbedder:
+    """Delays loading MiniLM until an upsert actually needs an embedding vector."""
+
+    def __init__(self, model_name: str = EMBEDDING_MODEL_HF):
+        self._model_name = model_name
+        self._fn: Optional[Callable[[List[str]], List[List[float]]]] = None
+
+    def __call__(self, texts: List[str]) -> List[List[float]]:
+        if not texts:
+            return []
+        if self._fn is None:
+            from langchain_community.embeddings import HuggingFaceEmbeddings
+
+            emb = HuggingFaceEmbeddings(
+                model_name=resolve_model(self._model_name),
+                encode_kwargs={"batch_size": 64, "normalize_embeddings": True},
+            )
+            self._fn = emb.embed_documents
+        return self._fn(texts)
+
+
+class IndexReconciler:
+    def __init__(
+        self,
+        sql_alchemy_client,
+        chunk_search: ChunkSearchRepository,
+        embed_documents: Callable[[List[str]], List[List[float]]],
+        batch_size: int = DEFAULT_BATCH_SIZE,
+    ):
+        self.sql_alchemy_client = sql_alchemy_client
+        self.chunk_search = chunk_search
+        self.embed_documents = embed_documents
+        self.batch_size = max(1, int(batch_size))
+
+    @staticmethod
+    def _is_terminal(row) -> bool:
+        return row.articles_id is None and (
+            row.crawl_status == "rejected_filter"
+            or (row.fetch_failures or 0) >= SITEMAP_MAX_FETCH_FAILURES
+        )
+
+    def queue_stats(self) -> Tuple[int, Optional[datetime]]:
+        with self.sql_alchemy_client.get_session() as session:
+            row = session.execute(
+                text("SELECT COUNT(*), MIN(enqueued_at) FROM chunk_index_queue")
+            ).fetchone()
+        if not row:
+            return 0, None
+        return int(row[0] or 0), row[1]
+
+    def _fetch_queue_batch(self, chunk_ids: Optional[Sequence[int]], limit: int) -> list:
+        with self.sql_alchemy_client.get_session() as session:
+            if chunk_ids is not None:
+                ids = [int(c) for c in chunk_ids]
+                if not ids:
+                    return []
+                return session.execute(
+                    text(
+                        "SELECT chunk_id, chunk_level, enqueued_at "
+                        "FROM chunk_index_queue "
+                        "WHERE chunk_id = ANY(:ids) "
+                        "ORDER BY enqueued_at ASC, chunk_id ASC "
+                        "LIMIT :limit"
+                    ),
+                    {"ids": ids, "limit": limit},
+                ).fetchall()
+            return session.execute(
+                text(
+                    "SELECT chunk_id, chunk_level, enqueued_at "
+                    "FROM chunk_index_queue "
+                    "ORDER BY enqueued_at ASC, chunk_id ASC "
+                    "LIMIT :limit"
+                ),
+                {"limit": limit},
+            ).fetchall()
+
+    def _load_chunk_state(self, ids: Sequence[int]) -> Dict[int, object]:
+        if not ids:
+            return {}
+        with self.sql_alchemy_client.get_session() as session:
+            rows = session.execute(
+                text(
+                    "SELECT c.chunk_id, c.sitemap_id, c.chunk_level, c.text_content, "
+                    "s.posted_at, s.sources, s.crawl_status, s.fetch_failures, "
+                    "a.articles_id, a.topic "
+                    "FROM chunks c "
+                    "JOIN sitemaps s ON s.sitemap_id = c.sitemap_id "
+                    "LEFT JOIN articles a ON a.sitemap_id = c.sitemap_id "
+                    "WHERE c.chunk_id = ANY(:ids)"
+                ),
+                {"ids": [int(c) for c in ids]},
+            ).fetchall()
+        return {int(r.chunk_id): r for r in rows}
+
+    def _delete_queue_rows(self, pairs: Sequence[Tuple[int, datetime]]) -> None:
+        if not pairs:
+            return
+        params = [{"chunk_id": int(cid), "enqueued_at": ts} for cid, ts in pairs]
+        with self.sql_alchemy_client.get_session() as session:
+            session.execute(
+                text("DELETE FROM chunk_index_queue WHERE chunk_id = :chunk_id AND enqueued_at = :enqueued_at"),
+                params,
+            )
+            session.commit()
+
+    def reconcile(
+        self,
+        chunk_ids: Optional[Sequence[int]] = None,
+        batch_size: Optional[int] = None,
+    ) -> ReconcileResult:
+        with self.sql_alchemy_client.get_session() as session:
+            if queue_table_missing(session):
+                return ReconcileResult(error=QUEUE_MISSING)
+        limit = max(1, int(batch_size or self.batch_size))
+        total_upserted = 0
+        total_payload = 0
+        total_deleted = 0
+        total_drained = 0
+        error: Optional[str] = None
+        ensured = False
+        pending_ids = list(dict.fromkeys(int(c) for c in chunk_ids)) if chunk_ids is not None else None
+
+        while True:
+            if pending_ids is not None:
+                if not pending_ids:
+                    break
+                slice_ids = pending_ids[:limit]
+                pending_ids = pending_ids[limit:]
+                queued = self._fetch_queue_batch(slice_ids, limit)
+            else:
+                queued = self._fetch_queue_batch(None, limit)
+            if not queued:
+                break
+
+            try:
+                if not ensured and hasattr(self.chunk_search, "ensure_collections"):
+                    self.chunk_search.ensure_collections()
+                    ensured = True
+
+                q_ids = [int(q.chunk_id) for q in queued]
+                states = self._load_chunk_state(q_ids)
+
+                live_by_level: Dict[int, List[Tuple[object, object]]] = {}
+                delete_by_level: Dict[int, List[Tuple[int, datetime]]] = {}
+                for q in queued:
+                    cid = int(q.chunk_id)
+                    row = states.get(cid)
+                    if row is None or self._is_terminal(row):
+                        delete_by_level.setdefault(int(q.chunk_level), []).append((cid, q.enqueued_at))
+                    else:
+                        live_by_level.setdefault(int(row.chunk_level), []).append((q, row))
+
+                ack_pairs: List[Tuple[int, datetime]] = []
+
+                for level, items in sorted(live_by_level.items()):
+                    item_ids = [int(r.chunk_id) for _, r in items]
+                    existing = self.chunk_search.vectors(level, item_ids)
+                    to_upsert = [(q, r) for q, r in items if int(r.chunk_id) not in existing]
+                    to_payload = [(q, r) for q, r in items if int(r.chunk_id) in existing]
+
+                    if to_upsert:
+                        vecs = self.embed_documents([r.text_content for _, r in to_upsert])
+                        pts = [
+                            ChunkPoint(
+                                chunk_id=int(r.chunk_id),
+                                sitemap_id=int(r.sitemap_id),
+                                posted_at=r.posted_at,
+                                topic=r.topic,
+                                source=r.sources,
+                                vector=vec,
+                            )
+                            for (_, r), vec in zip(to_upsert, vecs)
+                        ]
+                        self.chunk_search.upsert(level, pts)
+                        total_upserted += len(pts)
+                        ack_pairs.extend((int(q.chunk_id), q.enqueued_at) for q, _ in to_upsert)
+
+                    if to_payload:
+                        pts = [
+                            ChunkPoint(
+                                chunk_id=int(r.chunk_id),
+                                sitemap_id=int(r.sitemap_id),
+                                posted_at=r.posted_at,
+                                topic=r.topic,
+                                source=r.sources,
+                                vector=None,
+                            )
+                            for _, r in to_payload
+                        ]
+                        self.chunk_search.set_payload(level, pts)
+                        total_payload += len(pts)
+                        ack_pairs.extend((int(q.chunk_id), q.enqueued_at) for q, _ in to_payload)
+
+                for level, del_items in sorted(delete_by_level.items()):
+                    self.chunk_search.delete(level, [cid for cid, _ in del_items])
+                    total_deleted += len(del_items)
+                    ack_pairs.extend(del_items)
+
+            except (ChunkSearchUnavailable, EncoderMismatchError) as exc:
+                error = f"{type(exc).__name__}: {exc}"
+                logger.error("Qdrant reconcile failed (queue rows kept): %s", error)
+                break
+
+            if not ack_pairs:
+                break
+            self._delete_queue_rows(ack_pairs)
+            total_drained += len(ack_pairs)
+
+        remaining, oldest = self.queue_stats()
+        return ReconcileResult(
+            upserted=total_upserted,
+            payload_updated=total_payload,
+            deleted=total_deleted,
+            drained=total_drained,
+            remaining=remaining,
+            oldest_enqueued_at=oldest,
+            error=error,
+        )
+
+
+def build_reconciler(
+    sql_alchemy_client=None,
+    embed_documents: Optional[Callable[[List[str]], List[List[float]]]] = None,
+    url: str = QDRANT_URL,
+    batch_size: int = DEFAULT_BATCH_SIZE,
+) -> IndexReconciler:
+    if sql_alchemy_client is None:
+        from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
+
+        sql_alchemy_client = SQLAlchemyClient()
+    return IndexReconciler(
+        sql_alchemy_client=sql_alchemy_client,
+        chunk_search=build_qdrant_repository(url=url),
+        embed_documents=embed_documents or _LazyEmbedder(),
+        batch_size=batch_size,
+    )

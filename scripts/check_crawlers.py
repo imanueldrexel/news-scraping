@@ -294,6 +294,19 @@ def check_one(name: str, crawler, sample_size: int) -> dict:
             return result
         # OPS-17: freshness of the listing itself.
         newest, age_days = newest_listed_age(articles)
+        # OPS-52: one dormant finance section (OKEZONE's economy/inspirasibisnis) does not make the source
+        # stale -- it is STALE only when every finance-matching branch is.
+        if age_days is not None and age_days > HEALTH_STALE_LISTING_DAYS:
+            for other_name, other_link in branches.items():
+                if other_name == branch_name or not FINANCE_BRANCH_PATTERN.search(other_name):
+                    continue
+                other = [a for a in crawler._scrape(branch_link=other_link, branch_name=other_name) or []
+                         if not crawler.out_of_scope_reason(a.get("link"))]
+                other_newest, other_age = newest_listed_age(other)
+                if other_age is not None and other_age < age_days:
+                    newest, age_days = other_newest, other_age
+                if age_days <= HEALTH_STALE_LISTING_DAYS:
+                    break
         result["newest_listed"] = newest
         result["listing_age_days"] = age_days
 

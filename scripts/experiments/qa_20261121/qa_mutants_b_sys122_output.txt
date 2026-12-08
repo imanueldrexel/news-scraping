@@ -1,0 +1,20 @@
+SYS-122  AC1 evidence not checked                       KILLED    1 failed in 0.78s
+SYS-122  AC1 article not whitespace-normalised          KILLED    1 failed in 0.67s
+SYS-122  AC1 subject = object kept                      KILLED    1 failed in 0.67s
+SYS-122  AC1 director_of on the list                    STALE     found 0 times
+SYS-122  AC2 links_extracted not excluded               KILLED    1 failed in 1.04s
+SYS-122  AC2 one-entity articles queued                 KILLED    1 failed in 1.02s
+SYS-122  AC2 attempt cap ignored                        KILLED    1 failed in 1.00s
+SYS-122  AC2 finance-first dropped                      KILLED    1 failed in 0.96s
+SYS-122  AC2 links_extracted never set                  KILLED    1 failed in 0.99s
+SYS-122  AC2 source not news                            KILLED    1 failed in 0.97s
+SYS-122  AC3 unparseable reply not counted              KILLED    1 failed, 1 passed in 1.07s
+SYS-122  AC3 transient error counted                    KILLED    1 failed, 1 passed in 1.07s
+SYS-122  AC3 no stop after 5 in a row                   KILLED    1 failed, 2 passed in 1.14s
+SYS-122  AC4 budget ignored                             KILLED    1 failed, 3 passed, 1 warning in 1.38s
+SYS-122  AC4 note without drops                         KILLED    1 failed, 4 passed, 1 warning in 1.41s
+SYS-122  AC4 note without cost                          KILLED    1 failed, 4 passed, 1 warning in 1.38s
+SYS-122  AC4 note without tokens                        KILLED    1 failed, 4 passed, 1 warning in 1.43s
+SYS-122  AC4 usage not logged                           KILLED    1 failed, 4 passed, 1 warning in 1.40s
+killed 17 / 18
+SYS-122  AC1 director_of on the list                    KILLED    1 failed in 0.68s

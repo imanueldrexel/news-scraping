@@ -35,6 +35,7 @@ replace the index on disk is SYS-53's generation check (index_generation.py).
 """
 import json
 import os
+from contextlib import contextmanager
 from datetime import datetime, timezone
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -117,11 +118,11 @@ def _held_message(info, path) -> str:
         name = live[0].name() if live else "?"
     except Exception:
         name = "?"
-    return ("a scheduled crawl (%s, pid %s, started %s) holds %s; its worker keeps FAISS in memory and its "
+    return ("a %s (%s, pid %s, started %s) holds %s; its worker keeps FAISS in memory and its "
             "next flush would overwrite this write. Run this after the crawl ends. If no scheduled crawl is "
             "running (Task Scheduler shows the task Ready, and no python process has run_scheduled_crawl.py "
             "on its command line), the lock is stale: delete %s by hand."
-            % (name, info.get("pid"), info.get("started_at"), path, path))
+            % (info.get("purpose", "scheduled crawl"), name, info.get("pid"), info.get("started_at"), path, path))
 
 
 def refuse_foreign_writer(path=None):
@@ -182,6 +183,19 @@ class RunLock:
                 os.remove(self.path)
             except OSError:
                 pass
+
+
+@contextmanager
+def reconcile_lock(path=None):
+    """SYS-301 (ADR-040 §2): only the lock's holder runs the Qdrant reconciler. The scheduled run and its
+    worker (the holder's child) already hold it; any other caller takes it for the reconcile, and gets
+    RunLockHeld while another live process holds it."""
+    info = holder(path)
+    if info and info.get("pid") in (os.getpid(), os.getppid()):
+        yield
+        return
+    with RunLock(path, purpose="crawl reconcile"):
+        yield
 
 
 def refused_by_run_lock(log) -> bool:

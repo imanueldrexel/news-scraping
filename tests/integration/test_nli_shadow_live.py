@@ -79,7 +79,7 @@ def test_a_replayed_edition_writes_rows_and_is_byte_identical_without_nli(ds, mo
             return {"built": True}
 
     def edition():
-        cand = SimpleNamespace(id=7, cluster={"articles": [article]})
+        cand = SimpleNamespace(id=7, cluster=g.Story(articles=[article]))
         return Edition(markdown="# Rangkuman\n\nHarga beras naik karena pasokan seret.\n",
                        trace={"candidates": [cand], "arcs": [{"id": 7, "arc": arc, "timeline": []}]})
 
@@ -89,7 +89,7 @@ def test_a_replayed_edition_writes_rows_and_is_byte_identical_without_nli(ds, mo
         monkeypatch.setattr(g, "NLI_SHADOW", on)
         gen = g.NewsletterGenerator.__new__(g.NewsletterGenerator)
         gen.ds = ds
-        gen.build_edition = lambda plan: edition()
+        gen.build_edition = lambda plan, **kwargs: edition()
         folder = tmp_path / ("on" if on else "off")
         folder.mkdir()
         _, path, _ = gen._write_edition(SimpleNamespace(date=DAY), str(folder / f"{DAY}.md"))

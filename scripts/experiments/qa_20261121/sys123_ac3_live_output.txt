@@ -1,0 +1,13 @@
+database: newsaggregator  provider: deepseek-v4-flash
+  supply: 1 articles
+  contract: 1 articles
+  lender: 1 articles
+  jv: 1 articles
+  ma: 1 articles
+  subsidiary: 1 articles
+  group: 1 articles
+articles sent: 7 (+0 with no response, 0 unusable replies)
+links kept: 13; drops: none
+tokens: 6162 in / 985 out; cost: $0.0015 (not logged in api_usage_log)
+entity_relations(news) before/after: 0/0; articles links_extracted before/after: 0/0
+wrote C:\Users\bdrex\AppData\Local\Temp\claude\C--Users-bdrex-Documents-Personal-news-scraping-2\004ebae5-af3b-439c-8106-2870d2dde1ed\scratchpad\pilot_qa.jsonl

@@ -134,6 +134,10 @@ OPENAI_MODEL          = os.getenv("OPENAI_MODEL", "deepseek-v4-flash")
 # Empty means gemini, today's behaviour: the switch spends money, so it is made on
 # purpose, after the SYS-39 bake-off and the owner's confirmation on #136.
 KNOWLEDGE_LLM_PROVIDER = os.getenv("KNOWLEDGE_LLM_PROVIDER", "").strip().lower()
+# SYS-247 (#532): per-workload model/effort for knowledge extraction so it can run on
+# glm-5.3-flash while newsletter, RAG, links, and tie-break stay on OPENAI_MODEL.
+KNOWLEDGE_LLM_MODEL = os.getenv("KNOWLEDGE_LLM_MODEL", "").strip()
+KNOWLEDGE_REASONING_EFFORT = os.getenv("KNOWLEDGE_REASONING_EFFORT", "none").strip() or "none"
 KNOWLEDGE_REQUEST_TIMEOUT_S = float(os.getenv("KNOWLEDGE_REQUEST_TIMEOUT_S", 60))
 # The reply cap. The bake-off's average reply is ~310 tokens but a long article lists dozens of
 # entities; at 1,200 one in ~100 was cut mid-JSON (SYS-78). Only tokens used are billed.
@@ -162,10 +166,24 @@ KNOWLEDGE_PRICE_INPUT_OFFPEAK  = float(os.getenv("KNOWLEDGE_PRICE_INPUT_OFFPEAK"
 KNOWLEDGE_PRICE_INPUT_PEAK     = float(os.getenv("KNOWLEDGE_PRICE_INPUT_PEAK", 0.30))
 KNOWLEDGE_PRICE_OUTPUT_OFFPEAK = float(os.getenv("KNOWLEDGE_PRICE_OUTPUT_OFFPEAK", 0.60))
 KNOWLEDGE_PRICE_OUTPUT_PEAK    = float(os.getenv("KNOWLEDGE_PRICE_OUTPUT_PEAK", 1.20))
+# SYS-247 (#532): flat GLM pricing (USD per 1M tokens, no peak multiplier; OPS-54).
+GLM_PRICE_INPUT  = float(os.getenv("GLM_PRICE_INPUT", 0.015))
+GLM_PRICE_OUTPUT = float(os.getenv("GLM_PRICE_OUTPUT", 0.25))
 # SYS-19: a poison article (unparseable Gemini response, or a response whose shape
 # crashes _process_extraction) burns one Gemini call per run forever without this --
 # it's re-selected as part of the newest-first pending query every single time.
 KNOWLEDGE_EXTRACT_MAX_ATTEMPTS = int(os.getenv("KNOWLEDGE_EXTRACT_MAX_ATTEMPTS", 3))
+# SYS-122 (ADR-009): extract_links' own daily dollars, read from api_usage_log under
+# links:<model>, so the link job never eats KNOWLEDGE_DAILY_COST_LIMIT_USD. The spec's
+# ongoing estimate is ~$0.7-0.9/day; the one-time pass (SYS-124) spreads over nights.
+LINKS_DAILY_COST_LIMIT_USD = float(os.getenv("LINKS_DAILY_COST_LIMIT_USD", 1.0))
+# SYS-226 (ADR-034 §4): the entity tie-break's own daily dollars, read under kb:<model>. Its whole queue
+# is a few hundred calls (~$0.1), so the cap only stops a runaway.
+TIEBREAK_DAILY_COST_LIMIT_USD = float(os.getenv("TIEBREAK_DAILY_COST_LIMIT_USD", 0.5))
+# SYS-239 (ADR-036): the entity timeline's own daily dollars, logged under timeline:<model> (owner
+# 2026-11-24), and the share of it one entity's pairs may spend before they wait for the deferred drain.
+TIMELINE_DAILY_COST_LIMIT_USD = float(os.getenv("TIMELINE_DAILY_COST_LIMIT_USD", 0.50))
+TIMELINE_ENTITY_SHARE = float(os.getenv("TIMELINE_ENTITY_SHARE", 0.15))
 
 # ── Newsletter (Phase 3) ─────────────────────────────────────────────────────
 # SYS-40 (#126): the digest groups each topic's articles with average-linkage
@@ -259,3 +277,11 @@ RAG_QUESTION_MAX_CHARS = int(os.getenv("RAG_QUESTION_MAX_CHARS", 500))
 # SYS-102: load the embedding model and FAISS when the web app starts, so the first
 # question is not the slow one. 0 turns it off (the first request then loads them).
 RAG_WARM_AT_STARTUP = os.getenv("RAG_WARM_AT_STARTUP", "1").strip() not in ("0", "false", "no", "")
+# SYS-133 (ADR-034): the /entitas rail. "comention" reads entity_comentions (SYS-228); "same_story" lists the
+# articles of the newsletter stories the entity was in, the fallback if the co-mention rail is withdrawn.
+ENTITY_RAIL = os.getenv("ENTITY_RAIL", "comention").strip()
+# SYS-262 (ADR-036): /entitas Linimasa block; off by default until flipped by the owner after SYS-263.
+TIMELINE_ENABLED = os.getenv("TIMELINE_ENABLED", "0").strip().lower() in ("1", "true", "yes")
+
+# SYS-120 (ADR-009): the owner's price lake (Springboard's `data/clean`), only ever read.
+PRICE_LAKE_DIR = os.getenv("PRICE_LAKE_DIR", "")

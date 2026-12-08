@@ -20,7 +20,7 @@ from newscrawler.core.page_loader.requests_page_loader import RequestsPageLoader
 from newscrawler.domain.dtos.dataflow.details.news_details_dto import NewsDetailsDTO
 from newscrawler.domain.dtos.dataflow.details.site_map_dto import SitemapDTO
 from newscrawler.domain.entities.extraction.website_name import WebsiteName
-from newscrawler.domain.utils.date_time_reader import DateTimeReader
+from newscrawler.domain.utils.date_time_reader import DateTimeReader, parse_published_at
 
 logging.basicConfig()
 logger = logging.getLogger(__name__)
@@ -174,12 +174,11 @@ SOFT_BRANCH_WORDS = (
     "women", "woman", "mom", "momandkids", "cewekbanget", "nakita", "nova",
     # food / travel
     "kuliner", "sajian", "resep", "food", "travel", "wisata", "destinasi", "piknik", "travelista",
-    # religion guides (doa, tausiyah, daily reflections). NOTE (SRC-35): the
-    # SINDONEWS `kalam` and JPNN `ramadan` samples were haji operations and
-    # mudik logistics -- news by the rubric, denied by the SYS-31 category
-    # list today, so dropping the branch changes nothing observable. Recorded
-    # on the ticket for SYS-37's probe to revisit; do not "fix" it here.
-    "religi", "ramadan", "kalam",
+    # religion guides (doa, tausiyah, daily reflections). SRC-42: `kalam` and
+    # `ramadan` are not here -- SINDONEWS `kalam` and JPNN `ramadan` are haji
+    # operations and mudik logistics, so the probe decides; `ramadan` is denied
+    # only where it is soft, through SOURCE_SOFT_LEAVES.
+    "religi",
     # games / quizzes / horoscopes / fiction / photo and gadget gear
     "games", "game", "quiz", "horoskop", "zodiak", "fiction", "puisi", "gridgames",
     "fotostop", "konsultasifotografi", "konsultasigadget", "gadget",
@@ -554,6 +553,7 @@ class Crawler:
                     "headline": title,
                     "keywords": keywords,
                     "timestamp": timestamp_datetime,
+                    "published_at": self._get_published_at(url),
                     # SRC-48 (#158): prefer the article's own section when this
                     # crawler derives one and the value is usable; otherwise the
                     # branch name. The old test was `branch_name == link`, i.e.
@@ -598,6 +598,7 @@ class Crawler:
                 Crawler._derive_headline_from_url(articles_data.get("link"))
             data_field_dict["keywords"] = articles_data.get("keywords")
             data_field_dict["timestamp"] = articles_data.get("timestamp")
+            data_field_dict["published_at"] = articles_data.get("published_at")
             data_field_dict["category"] = articles_data.get("category")
             data_field_dict["link"] = articles_data.get("link")
             data_field_dict["sources"] = articles_data.get("sources")
@@ -644,6 +645,13 @@ class Crawler:
             # (the latter independently avoiding this exact bug, the former with an
             # explicit comment about it).
             return date_time_reader.convert_date(timestamp_string)
+
+    @staticmethod
+    def _get_published_at(news_soup):
+        """SYS-114: the time of day of news:publication_date; <lastmod> is not a publication
+        time, and an override that does not call this leaves published_at None."""
+        element = news_soup.find("news:publication_date")
+        return parse_published_at(element.get_text(" ").strip()) if element else None
 
     @staticmethod
     def _get_title(news_soup, news_title_element_name: str = "news:title") -> str:

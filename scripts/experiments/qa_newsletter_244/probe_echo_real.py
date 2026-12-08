@@ -10,6 +10,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, REPO)
 from newscrawler.core import newsletter_edition as ne
+from newscrawler.core.newsletter_generator import Story
 from newscrawler.core.story_summary import StorySummary
 
 ROOT = os.path.join(REPO, "digests", "preview", "replay")
@@ -30,7 +31,7 @@ def stories(path):
 
 def cand(cid, s, sekilas=None):
     st = StorySummary(s["judul"], s["inti"], [], "", sekilas or " ".join(s["inti"].split()[:15]), [0], [])
-    return ne.Candidate(cid, "x", {"story": st, "sources": [], "links": []})
+    return ne.Candidate(cid, "x", Story(summary=st, outlets=[], links=[]))
 
 
 total_flag = total_pairs = 0

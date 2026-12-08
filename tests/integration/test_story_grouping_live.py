@@ -33,7 +33,7 @@ def test_one_incident_is_one_story_and_unrelated_cases_stay_apart(path):
     summarizer = build_summarizer()
     if summarizer is None:
         pytest.skip("no summarizer configured")
-    clusters = [{"articles": [{"headline": h} for h in c["headlines"]]} for c in fixture["clusters"]]
+    clusters = [ng.Story(articles=[{"headline": h} for h in c["headlines"]]) for c in fixture["clusters"]]
     answers = [sorted(sorted(g) for g in group_clusters(summarizer, clusters)) for _ in range(3)]
     assert answers[0] == answers[1] == answers[2], f"the grouping is not stable: {answers}"
     group_of = {i: n for n, g in enumerate(answers[0]) for i in g}

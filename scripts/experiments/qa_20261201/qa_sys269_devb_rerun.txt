@@ -1,0 +1,21 @@
+left out 226 dev B articles that are also dev A's
+dev_b: 9116 central articles with a body, 200 sampled (seed 20261205), prompt 3acf1d6e09
+resuming with $0.2756 already spent
+AC1: 200/200 replies parse (1.000, bar >= 0.99); 621/634 quotes verbatim (0.979, bar >= 0.98); mentions per article p50 3.0, p95 6.0
+     cost $0.000092 per article (1351 in, 289 out tokens) = $0.1850 for 2000 articles a day (bar <= $0.30)
+634 mentions, 943 within-article pairs; grading 200 mentions and 200 pairs
+anchors: headline_vs_lead 30, other_entity 15, same_entity_far 15, swap_actor 10, swap_article 10, swap_number 10, verified 30
+mention: panel agreement 1.000 on 60 anchor rows, kappa 1.000, wrong found 30 of 30, recall 1.000: calibrated [constructed-anchored]
+  constructed swap_article wrong found 10 of 10, recall 1.000 [constructed-anchored]
+  constructed swap_actor wrong found 10 of 10, recall 1.000 [constructed-anchored]
+  constructed swap_number wrong found 10 of 10, recall 1.000 [constructed-anchored]
+AC2: 187/200 real (0.935), one-sided 95% Wilson lower bound 0.900, bar >= 0.9
+judging 149 uncached of 260 items (8 workers)...
+  progress: 200/260 (200 judged, 0 unjudged, spend $0.0086)
+  progress: 260/260 (260 judged, 0 unjudged, spend $0.0138)
+mention_pair: panel agreement 0.967 on 60 anchor rows, kappa 0.935, different found 30 of 30, recall 1.000: calibrated [constructed-anchored]
+  constructed same_entity_far different found 15 of 15, recall 1.000 [constructed-anchored]
+  constructed other_entity different found 15 of 15, recall 1.000 [constructed-anchored]
+AC3: 11/200 same (0.055), one-sided 95% Wilson upper bound 0.088, bar <= 0.1; not unanimously different 22/200
+spend $0.2894 over every run (<= $1.00); usage eval: only; wrote C:\Users\bdrex\AppData\Local\Temp\claude\fe284c9b046c6f65\e4410a3d-04f7-4ca8-8217-3517d32b60a1\scratchpad\tree\reports\timeline_eval\r14_mentions_dev_b.json
+FAIL

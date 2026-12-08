@@ -1,0 +1,10 @@
+database: newsaggregator  overlap = 20  since = 2026-11-21
+L2 rows: 10,620 (10,620 on articles)
+rows under 40 words after another row: 0
+overlap tails (< 20 new words): 0, of which on articles: 0 = 0.00% of served L2 rows; articles affected: 0
+new words per served tail: {'1-5': 0, '6-10': 0, '11-19': 0}
+database: newsaggregator  overlap = 20  since = 2026-11-20
+L2 rows: 43,165 (43,165 on articles)
+rows under 40 words after another row: 1,586
+overlap tails (< 20 new words): 1,586, of which on articles: 1,586 = 3.67% of served L2 rows; articles affected: 1,382
+new words per served tail: {'1-5': 630, '6-10': 444, '11-19': 512}

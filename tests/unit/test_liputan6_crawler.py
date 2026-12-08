@@ -1,5 +1,6 @@
 """SRC-05 (#16): liputan6.com's index moved from <section>/sitemap_news.xml to
 <section>/sitemap.xml; the old "sitemap_news" in link filter matched nothing.
+SRC-69 (#567): it moved again, to <section>/sitemap-news.xml (the fixture below is that shape).
 Also: article pages 404 with ?page=all appended (unlike most other outlets),
 and _get_reporter_from_text (SRC-25, #105) was a bare `pass` (implicit None).
 """
@@ -11,28 +12,31 @@ from newscrawler.infrastructure.datasource.scrapers.liputan_enam.liputan_enam_cr
 
 _INDEX_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap><loc>https://www.liputan6.com/news/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://www.liputan6.com/bisnis/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://www.liputan6.com/showbiz/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://www.liputan6.com/bola/sitemap.xml</loc></sitemap>
+  <sitemap><loc>https://www.liputan6.com/news/sitemap-news.xml</loc></sitemap>
+  <sitemap><loc>https://www.liputan6.com/bisnis/sitemap-news.xml</loc></sitemap>
+  <sitemap><loc>https://www.liputan6.com/showbiz/sitemap-news.xml</loc></sitemap>
+  <sitemap><loc>https://www.liputan6.com/bola/sitemap-news.xml</loc></sitemap>
 </sitemapindex>"""
 
 
 class TestLiputan6GetBranches:
-    def test_matches_the_new_section_sitemap_xml_format(self):
+    def test_matches_the_section_sitemap_news_xml_format(self):
+        # SRC-77 (#575) superseded the bisnis-only list: every hard-news section is a branch.
         soup = BeautifulSoup(_INDEX_XML, "html.parser")
         branches = LiputanEnamCrawler._get_branches(soup)
-        assert branches == {"bisnis": "https://www.liputan6.com/bisnis/sitemap.xml"}
+        assert branches == {
+            "news": "https://www.liputan6.com/news/sitemap-news.xml",
+            "bisnis": "https://www.liputan6.com/bisnis/sitemap-news.xml",
+        }
 
     def test_old_sitemap_news_format_would_have_matched_nothing(self):
         # Regression check: none of these entries contain "sitemap_news" --
         # the old filter's premise no longer holds on the live index.
         assert "sitemap_news" not in _INDEX_XML
 
-    def test_other_sections_excluded(self):
+    def test_soft_sections_excluded(self):
         soup = BeautifulSoup(_INDEX_XML, "html.parser")
         branches = LiputanEnamCrawler._get_branches(soup)
-        assert "news" not in branches
         assert "showbiz" not in branches
         assert "bola" not in branches
 

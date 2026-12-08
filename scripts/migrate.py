@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
 OPS-05: run every scripts/migrate_*.sql not yet recorded in schema_migrations, in
-the documented order (CLAUDE.md's "Schema migrations" list), so "run once, in this
+the order of MIGRATIONS below (the one list; OPS-71), so "run once, in this
 order on a fresh DB" is executed by code instead of by memory. Records each applied
 file in a schema_migrations(name, applied_at) table so a second run is a no-op.
 
 Usage:
     python scripts/migrate.py                  # apply every unrecorded migration
     python scripts/migrate.py --dry-run         # show what would be applied, change nothing
+    python scripts/migrate.py --prod            # production (newsaggregator): needs a backup_db.py
+                                                 # dump newer than 6 h and the owner's go (DBT-22)
     python scripts/migrate.py --seed-existing   # record every listed migration as already
                                                  # applied WITHOUT running its SQL
 
@@ -41,7 +43,7 @@ logger.setLevel(logging.INFO)
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Documented order -- keep in sync with CLAUDE.md's "Schema migrations" list.
+# The one list of migrations, in the order they apply (OPS-71: CLAUDE.md no longer repeats it).
 MIGRATIONS = [
     "migrate_phase1.sql",
     "migrate_articles_columns.sql",
@@ -62,6 +64,16 @@ MIGRATIONS = [
     "migrate_api_usage_tokens.sql",
     "migrate_entity_mentions_indexes.sql",
     "migrate_nli_shadow.sql",
+    "migrate_sitemaps_published_at.sql",
+    "migrate_entity_links_a1.sql",
+    "migrate_entities_ticker_uq.sql",
+    "migrate_entity_links_a2.sql",
+    "migrate_entity_comentions.sql",
+    "migrate_entity_mentions_entity_posted.sql",
+    "migrate_entity_timeline.sql",
+    "migrate_fts_lexeme_df.sql",
+    "migrate_chunks_fts_l2_index.sql",
+    "migrate_chunk_index_queue.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the
@@ -74,6 +86,44 @@ MIGRATIONS = [
 #   the base schema. Running it now would fail (posted_at is already an int, not a
 #   timestamp, so the USING cast has nothing to convert from).
 IGNORED_MIGRATIONS = {"migrate_posted_at.sql"}
+
+
+PROD_DB = "newsaggregator"
+BACKUP_MAX_AGE_H = 6.0
+
+
+def newest_backup_age_hours():
+    sys.path.insert(0, SCRIPTS_DIR)
+    import backup_db
+    return backup_db.newest_dump_age_hours()
+
+
+def prod_refusal(dbname, prod, backup_age_hours):
+    """DBT-22: why migrating this database must not go ahead, or None."""
+    if dbname != PROD_DB:
+        return None
+    if not prod:
+        return (f"DBT-22: {PROD_DB} is production. Back it up (venv\\Scripts\\python.exe scripts/backup_db.py), "
+                "get the owner's go, then re-run with --prod. Nothing was changed.")
+    if backup_age_hours is None or backup_age_hours > BACKUP_MAX_AGE_H:
+        newest = "none" if backup_age_hours is None else f"{backup_age_hours:.1f} h old"
+        return (f"DBT-22: --prod needs a scripts/backup_db.py dump newer than {BACKUP_MAX_AGE_H:g} h "
+                f"(newest: {newest}). Run venv\\Scripts\\python.exe scripts/backup_db.py first. Nothing was changed.")
+    return None
+
+
+def _dbname(conn):
+    try:
+        return conn.get_dsn_parameters().get("dbname")
+    except Exception:
+        return None
+
+
+def _refuse_unless_allowed(conn, prod):
+    if _dbname(conn) == PROD_DB:
+        reason = prod_refusal(PROD_DB, prod, newest_backup_age_hours() if prod else None)
+        if reason:
+            raise SystemExit(reason)
 
 
 def _connect():
@@ -103,11 +153,13 @@ def _already_applied(conn) -> set:
         return {row[0] for row in cur.fetchall()}
 
 
-def apply_pending(conn, seed_existing: bool = False) -> list:
+def apply_pending(conn, seed_existing: bool = False, prod: bool = False) -> list:
     """Apply (or, with seed_existing, only record) every listed migration the
     database has not recorded, in order, one commit each. Returns the names.
     The integration suite's session fixture calls this on newsaggregator_test
-    (DBT-22), so a new migration reaches the test DB without a manual step."""
+    (DBT-22), so a new migration reaches the test DB without a manual step.
+    On production it refuses unless prod and a fresh dump (OPS-74)."""
+    _refuse_unless_allowed(conn, prod)
     _ensure_schema_migrations_table(conn)
     applied = _already_applied(conn)
     pending = [m for m in MIGRATIONS if m not in applied]
@@ -129,11 +181,15 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="Show what would be applied, change nothing")
     parser.add_argument("--seed-existing", action="store_true",
                         help="Record every unrecorded migration as already applied WITHOUT running its SQL")
+    parser.add_argument("--prod", action="store_true",
+                        help=f"Allow {PROD_DB}: needs a backup_db.py dump newer than {BACKUP_MAX_AGE_H:g} h (DBT-22)")
     args = parser.parse_args()
 
     conn = _connect()
     conn.autocommit = False
     try:
+        if not args.dry_run:
+            _refuse_unless_allowed(conn, args.prod)
         _ensure_schema_migrations_table(conn)
         applied = _already_applied(conn)
 
@@ -156,7 +212,7 @@ def main() -> int:
             logger.info("[dry-run] Not applying anything.")
             return 0
 
-        apply_pending(conn, seed_existing=args.seed_existing)
+        apply_pending(conn, seed_existing=args.seed_existing, prod=args.prod)
 
         logger.info("Done.")
         return 0

@@ -3,6 +3,17 @@
 **Feature slug:** `entity-links`. **Status:** brainstorm approved section by section by the owner on 2026-10-10/11. Revised 2026-10-12 with an exact merge undo, the link-job pilot before the full pass, and the order of production writes. Awaiting the owner's review of this document.
 **Evidence:** EXPERIMENTS.md "2026-10-11 — entity-links design: what the stored corpus can support".
 
+## Revision 2026-11-16 (owner's answers to D1-D8)
+ADR-009 (`.10x/adrs/009-entity-links.md`, Accepted) supersedes this document where they differ. The differences:
+- **Merge rule:** by legal name or a reviewed alias from the official list, organisations only; a model-written ticker on any other name is removed. Not by ticker. No person merge in v1.
+- **Build order:** M1 anchor + KSEI + prices + `group_divergence` backtest (gate G1), M2 news links, M3 co-mentions and `/sinyal`, M4 the gate. Plan: `.10x/decisions/engineering-manager/entity-links.md`.
+- **Gate:** counts trigger events, not candidates; the baseline is matched on not-reacted; one primary window per detector (5 / 5 / 20 trading days). The 1.2x, n >= 50 and p < 0.0125 stay.
+- **Direction:** printed only when the hint beats 50% on forward signals (one-sided binomial p < 0.05).
+- **Link types:** no board types in v1; each link carries a state (berjalan / rencana / berakhir); well-backed means two distinct evidence sentences or a KSEI row.
+- **Migrations:** three small ones (A1, A2, A3), each applied when its milestone needs it.
+- **Pilot:** 150 links, with at least 20 each of supplier / customer / lender and an 80% floor per type.
+- **Unchanged (the owner declined the change):** the link job's queue is every extracted article with two or more organisations or people.
+
 ## Goal
 Link entities in the knowledge base to each other, using the news and IDX's official ownership data, so the owner can find **listed companies exposed to a piece of news that their price has not reflected yet**. The same links also make the newsletter's stories richer.
 
@@ -72,8 +83,9 @@ Link entities in the knowledge base to each other, using the news and IDX's offi
   - `bars(tickers, start, end) -> {ticker: [(date, close, volume, value?)]}`
   - `index_bars("IHSG", start, end)`
   - `trading_days(start, end)`
-- The production implementation reads the owner's database with a read-only connection from `PRICES_DB_*` env vars. Tests use an in-memory fake.
-- The trading calendar is the set of days that have an IHSG bar.
+- The production implementation (`LakePriceSource`) reads the owner's price project, Springboard's parquet lake (`Stock Signal 2.0/data/clean/<TICKER>.JK/<year>.parquet`, IHSG in `_idx_JKSE`), from `PRICE_LAKE_DIR`. It only reads files; it never writes them. Tests use an in-memory fake. (2026-11-18: there is no database server.)
+- The trading calendar is the set of days that have an IHSG bar. A session where stocks traded but IHSG has no bar is a gap: the source names it and the run fails, and it never invents an IHSG value. The fix belongs in the lake (springboard DATA-05 #45; owner 2026-11-18: 10 such sessions since 2026-09-18).
+- Returns use `adj_c` (split- and dividend-adjusted). An open is scaled by that day's `adj_c / c`.
 - Nothing is copied into `newsaggregator`, except the snapshot each signal keeps.
 
 ### 3a. KSEI ingest (monthly)
@@ -230,11 +242,14 @@ Batch B can't run before the merge: today's duplicates (BBCA ×5) would make the
 - **Bake-off:** link precision ≥ 85% on the 100-link hand check of the pilot, before the full pass and before anything shows links.
 
 ## Inputs from the owner
-- Price database access (host, database, read-only user).
-- Whether prices are **split/rights-adjusted**. The design needs adjusted prices; if they're raw, an adjustment step is added before §5 is built.
-- Whether volume and/or traded value exist (the `illiquid` flag).
-- Whether suspension or special-board status exists (those flags).
-- Whether the price project already computes market-relative returns or signals (reuse rather than rebuild).
+The price facts were answered on 2026-11-18 (SYS-120 #297, comment; EXPERIMENTS.md 2026-11-18):
+- **Access:** the parquet lake, read from disk. No host, database or user.
+- **Adjusted:** split-adjusted OHLC and volume; `adj_c` is dividend-adjusted too. Rights issues not verified (53 `scale_break` bars remain in the lake).
+- **Volume / value:** `v` in shares on every bar. Traded value only in the flow table `data/flow/v1`, from 2020-01-02, which lags when IDX refuses (it ended 2026-11-11 on 11-18). `illiquid` uses value where it exists, else `v x c`.
+- **Suspension / special board:** no daily history. The FCA board appears only in weekly snapshots since 2026; suspension is not recorded. `suspended` is not computed, and `special_board` only from the snapshot dates (the page says so).
+- **Market-relative:** not reused. Springboard's `rs_*` are model features tied to its feature version; §5 computes its own returns.
+- **Open:** stored on every bar.
+- **Survivorship:** the lake holds only today's listed tickers, so the `group_divergence` backtest report carries this as a caveat.
 - Approval of each production write in "Production writes and their order": migrations A, the step-1 merge, migrations B, and the one-time `extract_links` pass (~$20, after the pilot).
 
 ## Risks

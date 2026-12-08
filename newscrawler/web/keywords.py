@@ -167,14 +167,36 @@ class DocFrequency:
             known = {w: self._lookup(w) for w in words}
         missing = [w for w in words if known[w] is None]
         if missing:
-            counts = self._count(missing)
-            with self._lock:
-                # SYS-108 (#278): a 0 means "not in the corpus yet", not "a typo forever": a new
-                # name is asked about before the crawl that brings its articles. It is counted
-                # again on the next question (a word that occurs nowhere is a cheap count).
-                self._counted.update({w: n for w, n in counts.items() if n > 0})
-            known.update(counts)
+            table_hits = self._lookup_table(missing)
+            if table_hits:
+                with self._lock:
+                    self._counted.update({w: n for w, n in table_hits.items() if n > 0})
+                known.update(table_hits)
+            still_missing = [w for w in missing if w not in table_hits]
+            if still_missing:
+                counts = self._count(still_missing)
+                with self._lock:
+                    # SYS-108 (#278): a 0 means "not in the corpus yet", not "a typo forever": a new
+                    # name is asked about before the crawl that brings its articles. It is counted
+                    # again on the next question (a word that occurs nowhere is a cheap count).
+                    self._counted.update({w: n for w, n in counts.items() if n > 0})
+                known.update(counts)
         return known
+
+    def _lookup_table(self, words: Sequence[str]) -> Dict[str, float]:
+        """SYS-284: read precomputed nightly L2 lexeme document frequencies capped at COUNT_CAP_DF."""
+        total = self._total
+        if total <= 0 or not words:
+            return {}
+        cap = max(1, int(total * COUNT_CAP_DF))
+        keys = [w.replace("'", "").replace("\\", "") for w in words]
+        with self.client.get_session() as session:
+            rows = session.execute(
+                text("SELECT word, ndoc FROM fts_lexeme_df WHERE word = ANY(:words)"),
+                {"words": list(dict.fromkeys(keys))},
+            ).fetchall()
+        by_word = {r[0]: int(r[1]) for r in rows}
+        return {w: min(by_word[k], cap) / total for w, k in zip(words, keys) if k in by_word}
 
     def _lookup(self, word: str) -> Optional[float]:
         if word in self._common:

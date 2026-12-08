@@ -25,14 +25,17 @@
 | `NEWSLETTER_ARCS` | `0` | SYS-149 (tracker #336, ADR-016): `1` tells the 5-minute edition's 3-4 top stories as pure-prose arcs (today first, then the back-story from NEWS_L1, a scheduled agenda only) under the 3-4-story editor policy; `0` is today's edition byte for byte. Turned on by the owner only after the SYS-150 blind A/B (`scripts/experiments/replay_story_arcs.py`). The operator's Telegram line then shows `arcs n/m` |
 | `ARC_LOOKBACK_DAYS` / `ARC_FLOOR` / `ARC_FETCH_K` / `ARC_MAX_ITEMS` | `30` / `0.70` / `3000` / `12` | SYS-147: the arcs' thread finder -- NEWS_L1 neighbours of a story's centroid in the days before its date, at or over the cosine floor (wide on purpose: the arc writer decides membership), one per day, at most this many days (the earliest always kept) |
 | `NEWSLETTER_MAX_CLUSTERS_PER_STORY` | `2` | SYS-67: a section shows at most this many clusters of one story (a scandal covered from many angles used to fill 5 of 8 slots). The summarizer is asked once per section — before the summaries — which of the section's best 2× `NEWSLETTER_MAX_CLUSTERS_PER_TOPIC` clusters are the same story; the rest join "…dan N berita lainnya". `0` turns it off. A failed grouping shows that section as ranked and the footer says `pengelompokan cerita gagal di N bagian` |
-| `KNOWLEDGE_LLM_PROVIDER` | empty (= `gemini`) | SYS-39 (#125, ADR-003): `openai` extracts on the OpenAI-compatible endpoint (SumoPod DeepSeek, `OPENAI_*`), `gemini` on Gemini. Empty keeps Gemini: the switch spends money, so it is made on purpose after the bake-off |
+| `KNOWLEDGE_LLM_PROVIDER` | empty (= `gemini`) | SYS-39 (#125, ADR-003): `openai` extracts on the OpenAI-compatible endpoint (`OPENAI_API_KEY`/`OPENAI_BASE_URL`), `gemini` on Gemini. Empty keeps Gemini: the switch spends money, so it is made on purpose after the bake-off |
+| `KNOWLEDGE_LLM_MODEL` | *(empty → `OPENAI_MODEL`)* | SYS-247 (#532): per-workload extraction model override (e.g. `glm-5.3-flash`) while newsletter, RAG, links, and tie-break stay on `OPENAI_MODEL` |
+| `KNOWLEDGE_REASONING_EFFORT` | `none` | SYS-247 (#532): `reasoning_effort` passed by `build_provider()` for `extract_knowledge` (`low` for `glm-5.3-flash`, `none` for `deepseek-v4-flash`); newsletter/RAG stay on `none` |
 | `KNOWLEDGE_BATCH_SIZE` | `50` | Pending articles one extraction query fetches. A run keeps fetching until the queue is empty (it used to be the whole run) |
 | `KNOWLEDGE_MAX_PER_RUN` | `6000` | Articles one `task=extract_knowledge` run may try (a normal day is ~4,000) |
 | `KNOWLEDGE_WORKERS` | `4` | Provider calls in flight during extraction (ADR-004; 1 = serial). Bake-off: 4 workers, 0 errors, ~55 min per 4,000 articles. Lower it if `crawl_log` ever shows rate-limit failures |
 | `KNOWLEDGE_DAILY_COST_LIMIT_USD` | `5.0` | Priced provider: the run stops before the next call once the day's `api_usage_log.cost_usd` for the model reaches this. A normal day is ~$1.3 off-peak, so this is a runaway guard; raise it for the one backlog run (~$27) |
 | `KNOWLEDGE_MAX_CONSECUTIVE_ERRORS` | `5` | Failed calls in a row after which the run stops (the provider is down) |
-| `KNOWLEDGE_ALLOW_PEAK` | unset | `true` lets a run start or continue inside SumoPod's peak window (UTC weekdays 01:00-04:00 and 06:00-10:00, double price) |
-| `KNOWLEDGE_PRICE_INPUT_OFFPEAK` / `_PEAK`, `KNOWLEDGE_PRICE_OUTPUT_OFFPEAK` / `_PEAK` | `0.15` / `0.30`, `0.60` / `1.20` | USD per 1M tokens (owner, 2026-10-04); update when the price list changes |
+| `KNOWLEDGE_ALLOW_PEAK` | unset | `true` lets a run start or continue inside SumoPod's peak window (UTC weekdays 01:00-04:00 and 06:00-10:00, double price for DeepSeek; ignored for flat-rate GLM models) |
+| `KNOWLEDGE_PRICE_INPUT_OFFPEAK` / `_PEAK`, `KNOWLEDGE_PRICE_OUTPUT_OFFPEAK` / `_PEAK` | `0.15` / `0.30`, `0.60` / `1.20` | USD per 1M tokens for DeepSeek (owner, 2026-10-04); update when the price list changes |
+| `GLM_PRICE_INPUT` / `GLM_PRICE_OUTPUT` | `0.015` / `0.25` | SYS-247 (#532): flat USD per 1M tokens for `glm-*` models (no peak multiplier) |
 | `KNOWLEDGE_MAX_OUTPUT_TOKENS` | `3000` | Reply cap of the OpenAI-compatible provider (SYS-78: at 1,200 about 1 article in 100 was cut mid-JSON, failed to parse on every retry and was dropped after 3 attempts). Only tokens used are billed; a cut reply logs `the reply was cut at max_tokens=` |
 | `KNOWLEDGE_REQUEST_TIMEOUT_S` | `60` | Per-call timeout of the OpenAI-compatible provider |
 | `EMBEDDING_MODEL_HF` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Embedding model |
@@ -49,13 +52,20 @@
 | `RAG_TOP_K` | `5` | Articles (source cards) behind one search answer |
 | `RAG_MIN_SEMANTIC_SCORE` | `0.55` | The cosine similarity a paragraph needs to be a source. SYS-110 (#284): 0.55 is the old 0.60 on the scale `search_l2` used to report (`1 - d²/2` of FAISS's squared distance); the same hits pass |
 | `RAG_LLM_PROVIDER` | `openai` | SYS-98 (#267, ADR-005): who writes the search page's answers. `openai` = SumoPod DeepSeek (`OPENAI_*`; owner decision 2026-10-07), `gemini` = Gemini (20/day free tier), empty = the newsletter's rule. A forced provider without its key: the page shows articles with "Ringkasan AI sedang tidak tersedia", never the other provider |
+| `LINKS_DAILY_COST_LIMIT_USD` | `1.0` | SYS-122: `extract_links`' own spend per day, read from `api_usage_log` under `links:<model>` (never the extraction's key). The spec estimates ~$0.7-0.9/day ongoing; the one-time pass (SYS-124) spreads over nights under it |
+| `TIEBREAK_DAILY_COST_LIMIT_USD` | `0.5` | SYS-226: `scripts/tiebreak_entities.py`'s own spend per day, read from `api_usage_log` under `kb:<model>`. At the cap no call is made and the rest of the queue goes to the owner review file. The 200-pair pilot cost $0.017 |
+| `TIMELINE_DAILY_COST_LIMIT_USD` | `0.50` | SYS-239 (ADR-036): the entity timeline's own spend per day (judge and labels), logged under `timeline:<model>`. At the cap no call is made; the rest stays split and the next night resumes |
+| `TIMELINE_ENTITY_SHARE` | `0.15` | SYS-239: a pair is judged while any of its gate entities (central PERSON/ORG with a timeline) has spent under this share of the cap; otherwise it waits for the deferred drain (`core/timeline_budget.py`) |
 | `RAG_DAILY_COST_LIMIT_USD` | `1.0` | SYS-98: the page's own spend per day, read from `api_usage_log` under `web:<model>` (never the extraction's key, so search never eats `KNOWLEDGE_DAILY_COST_LIMIT_USD`). ~$0.001 per answer; at the cap the page shows articles only until midnight |
+| `PRICE_LAKE_DIR` | _(none)_ | SYS-120: the owner's price lake, Springboard's `data/clean` folder (`<TICKER>.JK/<year>.parquet`, IHSG in `_idx_JKSE`). Read-only; no price copy is kept here. `scripts/experiments/probe_price_source.py` checks it |
 | `RAG_ANSWER_TIMEOUT_S` / `RAG_ANSWER_MAX_TOKENS` | `30` / `600` | SYS-98: per-answer timeout and output bound (OpenAI-compatible provider) |
 | `RAG_REWRITE_TIMEOUT_S` / `RAG_REWRITE_MAX_TOKENS` | `6` / `80` | SYS-104 (ADR-010): a follow-up question is rewritten into a standalone one by one `RAG_LLM_PROVIDER` call before its cards are retrieved (measured 0.9-2.9 s, ~$0.0001 each, counted under `web:<model>` and `RAG_DAILY_COST_LIMIT_USD`). One attempt: no SDK retry, no wait on a 429. Past the timeout, on any error or an unusable reply, the follow-up falls back: a back-reference (`-nya`, *dia/mereka/beliau/tersebut*) is retrieved with the thread, anything else on its own words. The `rag follow-up rewrite=llm|kept|fallback-thread|fallback-own` log line names which |
 | `RAG_FILTERED_K` | `200` | SYS-92/SYS-100: paragraphs the semantic search fetches when a topic / portal / date filter is set, before filtering on the database's metadata (the keyword search filters in SQL) |
 | `RAG_MIN_KEYWORD_COVERAGE` | `0.6` | SYS-103 (#273, ADR-006): a keyword hit below `RAG_MIN_SEMANTIC_SCORE` is still a source when it covers this share of the question's IDF-weighted words (0..1). Every candidate is scored on both signals (ADR-007); the log's `keyword_only=` counts the sources only the keyword half found. The words' document frequencies come from `pg_stats` (common words) and exact counts (rare words), cached per process for 24 h |
 | `RAG_QUESTION_MAX_CHARS` | `500` | Longest question the page accepts |
 | `RAG_WARM_AT_STARTUP` | `1` | SYS-102: load MiniLM and both FAISS indexes when the web app starts (a background thread; the log says `RAG warm-up done in Ns`). `0` = load on the first question |
+| `WEB_DB_WAIT_TIMEOUT_S` | `120` | OPS-61: seconds `scripts/run_web_server.py` waits for Postgres (`SELECT 1`) on cold boot before logging an error and exiting `1` |
+| `WEB_LOG_DIR` | `logs/` | OPS-61: directory where `scripts/run_web_server.py` writes rotating logs (`web_server.log`, 5 MB × 5 backups) |
 | `SITEMAP_RECRAWL_COOLDOWN_DAYS` | `7` | Days before a sitemap with no `articles` row is offered to the article crawl again |
 | `SITEMAP_MAX_FETCH_FAILURES` | `3` | SYS-09: runs that produced no article for a sitemap before `load_all_sitemaps` stops offering it; undo with `scripts/reset_fetch_failures.py` |
 | `SITEMAP_SOURCE_FAILURE_RATIO` | `1.0` | OPS-15: the fraction of a run's attempted sitemaps that must fail before the run is considered source-wide (`1.0` = only when every one failed). Both this **and** `SITEMAP_SOURCE_FAILURE_MIN` must be met |
@@ -82,6 +92,7 @@
 | `SCHEDULE_FAILED_STARTS_BEFORE_STOP` | `2` | OPS-32: after this many sources in a row whose worker could not be built, the run stops. The remaining sources are not started, and the summary says `STOPPED: the crawler could not start N times in a row (<reason>)` |
 | `TELEGRAM_OUTBOX` | `logs/telegram_outbox.jsonl` | OPS-32: alerts that could not be sent (network, 429, 5xx) after two retries. The next send delivers them first, marked `[delayed; queued <time>]`. The newest 20 are kept |
 | `DB_BACKUP_KEEP` / `DB_BACKUP_MAX_AGE_HOURS` / `DB_CONTAINER` / `DB_BACKUP_DIR` | `14` / `48` / *(auto)* / `backups/pg_dump` | OPS-23: dumps retained; the age at which the 05:30 health check alerts; the container to dump from (default: the one running container publishing `POSTGRES_DB_PORT`); where dumps go |
+| `QDRANT_BACKUP_MAX_AGE_HOURS` | `48` | OPS-67: `scripts/backup_qdrant.py --check` exits 1 when a collection's newest snapshot in `backups/qdrant/` is older than this |
 | `SCHEDULE_FULL_TEXT_WEBSITES` | *(unset = all)* | OPS-19: limits which scheduled sources get `task=full_text`. Was the gate for "no full_text until SYS-37"; SYS-37 landed 2026-09-22, so it is now the way to stage a source in listing-only |
 | `SCHEDULE_ZERO_SAVE_RUNS` / `SCHEDULE_ZERO_SAVE_WITHIN_DAYS` | `3` / `7` | OPS-19: a source whose last N `full_text` runs **within that window** all saved 0 articles is named in the summary. The window matters — without it the check fires on history (WARTAEKONOMI's last three runs were 2026-06-01, all zero, while it holds 2,695 articles) |
 | `HEALTH_SAMPLE_MIN_AGE_HOURS` | `24` | OPS-30: the health check samples listed entries at least this old first (then the rest). EMITENNEWS lists unpublished posts, dated today and tomorrow, at the head of its sitemap; they soft-404 until they publish |
@@ -109,6 +120,12 @@ Extracts pending articles, finance topics first (then newest), until the queue i
 
 `scripts/migrate_api_usage_tokens.sql` was applied to `newsaggregator` on 2026-10-04 (owner-approved, after a verified `backup_db.py` dump `newsaggregator_20261004T133211Z.dump`); the usage insert names its three new columns. Run it on a weekend, or after 10:00 UTC on a weekday (17:00 WIB), when the price is off-peak; the 19:00 WIB crawl ends well before the next peak block. Not scheduled yet (owner's go).
 
+
+### Link extraction (SYS-122, entity links M2)
+```powershell
+venv\Scripts\python.exe scripts/extract_links.py --limit 300   # or process_event({"task": "extract_links"}, None)
+```
+Sends each extracted article holding >= 2 distinct ORGANIZATION/PERSON entities (`links_extracted = false`, `links_extract_attempts` below `KNOWLEDGE_EXTRACT_MAX_ATTEMPTS`; finance topics first, then newest) with its numbered entity list to the extraction provider, and writes the links that pass `validate_links` to `entity_relations` (`source='news'`). Same stops as extract_knowledge: the peak window, `LINKS_DAILY_COST_LIMIT_USD`, `KNOWLEDGE_MAX_CONSECUTIVE_ERRORS` failed calls in a row; a call with no response never counts against the article. The `crawl_log` row (task `extract_links`) notes `N/M articles linked; tokens, $; K links kept; dropped: <reason>: n; stopped: <reason>`. Not scheduled (OPS-48).
 ### Newsletter generation (Phase 3)
 ```python
 lambda_handler.process_event({"task": "newsletter"}, None)
@@ -159,6 +176,48 @@ uvicorn newscrawler.web.app:app --port 8000
 
 The UI loads NEWS_L1/NEWS_L2 at start-up (`RAG_WARM_AT_STARTUP`). The crawler (another process) saves them after every source. Before a query, at most every `FAISS_RELOAD_CHECK_S` seconds (default 30), the UI compares the files' generation with the one it loaded and reloads a level that changed, so no restart is needed after a crawl (DBT-16, #51). `/api/health` shows both sides: `faiss_docs` is on disk, and `faiss_in_memory` (`loaded_at`, `docs`) is what this process searches. They differ only until the next query after a save.
 
+#### Auto-start & Remote Access over Tailscale (OPS-61)
+
+`scripts/run_web_server.py` is the unattended launcher for the web UI:
+- Polls Postgres (`SELECT 1` on `POSTGRES_DB_HOST`:`POSTGRES_DB_PORT`) up to `WEB_DB_WAIT_TIMEOUT_S` (default `120` s) so cold boots do not race Docker Desktop; if Postgres stays unreachable past the timeout, it logs the error and exits `1` without launching `uvicorn`.
+- Writes rotating logs (`5 MB`, `5` backups) to `<WEB_LOG_DIR>/web_server.log` (default `logs/web_server.log`), capturing launcher and `uvicorn` output.
+- Launches single-worker `uvicorn` (`newscrawler.web.app:app`) bound to `127.0.0.1:8000` with `RAG_WARM_AT_STARTUP=1` and returns `uvicorn`'s exit code.
+
+**Windows Task Scheduler (on-login auto-start):** register **"NewsAggregator Web Server"** to start at logon with `MultipleInstances=IgnoreNew` (so a re-login never spawns a second server), automatic restart on failure (`-RestartCount 3`, `-RestartInterval` 1 minute), battery flags (`-AllowStartIfOnBatteries`, `-DontStopIfGoingOnBatteries`), and no execution time limit:
+
+```powershell
+$repo = "<repo>"
+$action = New-ScheduledTaskAction `
+    -Execute "$repo\venv\Scripts\python.exe" `
+    -Argument "$repo\scripts\run_web_server.py" `
+    -WorkingDirectory $repo
+$trigger = New-ScheduledTaskTrigger -AtLogOn
+$settings = New-ScheduledTaskSettingsSet `
+    -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+    -MultipleInstances IgnoreNew `
+    -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) `
+    -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
+Register-ScheduledTask -TaskName "NewsAggregator Web Server" `
+    -Action $action -Trigger $trigger -Settings $settings
+```
+
+Inspect or stop it with:
+
+```powershell
+Get-ScheduledTask -TaskName "NewsAggregator Web Server" | Get-ScheduledTaskInfo
+Stop-ScheduledTask -TaskName "NewsAggregator Web Server"
+Disable-ScheduledTask -TaskName "NewsAggregator Web Server"
+```
+
+**Private remote access over Tailscale (`tailscale serve`):** keep `uvicorn` bound strictly to `127.0.0.1:8000` (never `0.0.0.0`) and publish it only to your private tailnet over HTTPS:
+
+```powershell
+tailscale serve --bg 8000
+tailscale serve status
+```
+
+`tailscale serve --bg 8000` persists across reboots and proxies `https://<machine>.<tailnet>.ts.net` to `http://127.0.0.1:8000` for devices signed into your tailnet (verify with `/api/health`). To disable remote proxying, run `tailscale serve reset`. Never expose this app publicly with `tailscale funnel`.
+
 ### Knowledge Base CLI query (Phase 2)
 ```bash
 python -m newscrawler.tools.kb_query --ticker BBCA --days 30
@@ -204,12 +263,31 @@ Last run 2026-09-25 on `newsaggregator_20260925T140752Z.dump`: `pg_restore` rc 0
 5. `docker restart newsaggregator-postgres`, then restart Docker Desktop itself. The container must come back **without** a manual start. `venv\Scripts\python.exe scripts\migrate.py` must report nothing to apply.
 6. After a week of clean runs, `docker rm docker-news-aggregator-postgres-local-1` and `docker volume rm a3ebbe69…`. That is the only step that cannot be undone.
 
+## Qdrant: container, snapshots, restore (OPS-67, ADR-040)
+
+**Container.** `newsaggregator-qdrant` (`qdrant/qdrant:v1.20.3`) is in the same `docker/docker-compose.yaml`; `docker compose -f docker/docker-compose.yaml up -d qdrant` starts it without touching Postgres. Its HTTP API is bound to `127.0.0.1:6333` only. The data is the named volume `newsaggregator_qdrant` at `/qdrant/storage`, on WSL2 ext4, never a Windows bind mount (ADR-040 D1). It is a derived index: Postgres stays the source of truth. Until P1-d backfills `news_l1`/`news_l2` it holds no project data.
+
+**WSL2 memory cap.** `%USERPROFILE%\.wslconfig` holds `[wsl2]` / `memory=16GB` (owner 2026-12-07). That is today's default of half the 31.4 GB made explicit: room for Postgres's page cache and Qdrant's ~1.5 GB (~6 GB at 10M chunks). Revisit it when P1-d backfills. Measured with Qdrant up and no crawl: Docker VM `MemTotal` 15.6 GiB, host free RAM 7.5 of 31.4 GB (2026-12-07 16:06 WIB).
+- Changing the cap needs a VM restart. Do it outside the 07:00/19:00 crawls:
+  1. `docker compose -f docker/docker-compose.yaml stop`, so Postgres shuts down cleanly;
+  2. `wsl --shutdown`;
+  3. `docker desktop start`;
+  4. `docker compose -f docker/docker-compose.yaml up -d`, because a container you stopped by hand stays stopped under `unless-stopped`.
+- Do not use `docker desktop stop`. On 2026-12-07 it killed Postgres, which started with "database system was not properly shut down; automatic recovery in progress". It recovered in 30 ms, but the shutdown was not clean.
+
+**Snapshots.** `venv\Scripts\python.exe scripts\backup_qdrant.py [--collections news_l1,news_l2]` asks Qdrant for a snapshot of each collection, streams it to `backups/qdrant/<collection>_<UTC stamp>.snapshot.partial` on the Windows disk, refuses an empty file, renames it to `.snapshot`, and deletes the copy inside the container. Only after every collection has a verified snapshot does it keep the newest 7 per collection. A failure exits 1 and prunes nothing. `--check` exits 1 when a collection's newest snapshot is missing or older than `QDRANT_BACKUP_MAX_AGE_HOURS` (default 48). The daily task and the health-check alert are not registered yet: they start once P1-d populates the collections.
+
+**Restore.** `venv\Scripts\python.exe scripts\backup_qdrant.py --restore backups\qdrant\<collection>_<stamp>.snapshot` uploads the file and recovers the collection named in the file name (`priority=snapshot`). If no snapshot is usable, the fallback is a full re-embed from Postgres (ADR-040; P1-d measures how long that takes).
+
+**Restore drill.** `venv\Scripts\python.exe scripts\backup_qdrant.py --drill` runs on a throwaway collection, never during a crawl (it refuses while `.scheduled_crawl.lock` is held). It seeds 200 points, snapshots them to `backups/qdrant/`, drops the collection, restores it from the Windows file, checks the point count and payloads, then deletes the collection and the file. It prints `RESTORE DRILL: PASS` only when that check passes, the named volume is mounted and `.wslconfig` has a memory cap. First run, 2026-12-07 16:06 WIB: PASS in 0.8 s (a 284 KB snapshot).
+
 ---
 
 ## Recommended Schedule (Windows Task Scheduler)
 
 | Time (WIB) | Task | Command |
 |---|---|---|
+| At logon | Web UI server (OPS-61) | `scripts/run_web_server.py` — registered as **"NewsAggregator Web Server"**; waits for Postgres, logs to `logs/web_server.log`, runs single-worker uvicorn on `127.0.0.1:8000`; see "Auto-start & Remote Access over Tailscale (OPS-61)" |
 | 05:00 | Database backup (OPS-23) | `scripts/backup_db.py` — registered as **"NewsAggregator DB Backup"**, see "Database: container, backup, restore" |
 | 05:30 | Crawler health check (OPS-01) | `scripts/run_scheduled_health_check.py` — registered, see below |
 | every 15 min | DB liveness (OPS-36) | `scripts/db_liveness.py` — registered 2026-10-04 as **"NewsAggregator DB Liveness"**; see "DB liveness (OPS-36)" |
@@ -218,6 +296,7 @@ Last run 2026-09-25 on `newsaggregator_20260925T140752Z.dump`: `pg_restore` rc 0
 | 21:00 | Knowledge extraction (SYS-39, OPS-20) | `scripts/run_scheduled_extraction.py --wait-for-crawl 90` — registered 2026-10-04 as **"NewsAggregator Knowledge Extraction"**; off-peak, 8 h limit; see "Scheduled knowledge extraction" |
 | 12:00 | Newsletter (OPS-38) | `scripts/run_scheduled_newsletter.py` — digests the previous day; registered 2026-10-04 as **"NewsAggregator Newsletter"** (owner decision), first run 2026-10-05 12:00; see "Scheduled newsletter (OPS-38)" |
 | 19:00 | Evening crawl (OPS-19) | `scripts/run_scheduled_crawl.py` — registered as **"NewsAggregator Scheduled Crawl (evening)"** |
+| 7th of each month, 09:00 | KSEI file reminder (SYS-121) | `scripts/notify_telegram.py "Monthly reminder ..."` -- registered 2026-11-19 as **"NewsAggregator KSEI Download Reminder"** (owner asked). It sends a Telegram message to download the month's KSEI > 1% holder file into `data/ksei/` (gitignored; keep every month) and ingest it: `venv\Scripts\python.exe scripts/ingest_ksei_ownership.py data/ksei/<file>.xlsx` (a dry run: the report), then the same with `--apply`. The download is manual (SYS-121 Out of scope). StartWhenAvailable, so a missed 7th fires at the next boot. Test run 2026-11-19 21:41: LastTaskResult 0. |
 
 ### Scheduled knowledge extraction (SYS-39, OPS-20) — registered 2026-10-04
 
@@ -228,6 +307,7 @@ Last run 2026-09-25 on `newsaggregator_20260925T140752Z.dump`: `pg_restore` rc 0
 - **Backlog:** 84,606 articles; about 4 nights at the limits above. `KNOWLEDGE_DAILY_COST_LIMIT_USD=8` in `.env` is sized for those nights (~$27 in all, the owner's figure); **lower it to 3 once `pending` in the Telegram line stops falling by thousands** (a normal day costs ~$1.3, so $3 is a runaway guard).
 - **First real run (2026-10-04 21:31 WIB, by hand):** 30-article smoke test $0.0097, then a 6,000-article run at $0.327 per 1,000, finance topics first; the KB went from 54 entities / 32 mentions to thousands (`kb_query --ticker ANTM --days 30`: 33 mentions across 17 portals).
 - **Watch:** `crawl_log` rows `task='extract_knowledge'` (`article_count` and the note), `api_usage_log` (`cost_usd` per day), the parse-failure warnings in the run log (SYS-78 raised the reply cap to 3,000 tokens), and `pending` falling.
+- **Co-mentions (SYS-228):** after the extraction, the job runs `scripts/build_comentions.py` in its own process. It rebuilds `entity_comentions` from the last 90 days of `entity_mentions`: pairs with ≥ 3 articles and ≥ 2 outlets, NPMI, and no LOCATION in ≥ 5% of the articles. It writes a `crawl_log` row `task='comentions'`, and the Telegram line ends with `co-mentions rebuilt` or `co-mentions FAILED`; a failure makes the job exit 1. Measured 2026-11-22: ~460k pairs, ~40 s, ~370 MB. By hand: `venv\Scripts\python.exe scripts/build_comentions.py`.
 - **Pause it:** `Disable-ScheduledTask -TaskName "NewsAggregator Knowledge Extraction"`. To change provider: `KNOWLEDGE_LLM_PROVIDER` in `.env` (empty = Gemini, held to 20 calls a day).
 
 ### Repairing stored article bodies (SYS-73)

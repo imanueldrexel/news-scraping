@@ -1,0 +1,4970 @@
+{
+  "rows": 200,
+  "strict_pure": 161,
+  "case_pure": 186,
+  "strict_lb": 0.755,
+  "case_lb": 0.8942,
+  "transitions": {
+    "mixed->pure": 30,
+    "pure->pure": 156,
+    "pure->mixed": 5,
+    "mixed->mixed": 9
+  },
+  "by_size": {
+    "2": [
+      78,
+      79,
+      83
+    ],
+    "3-4": [
+      39,
+      46,
+      50
+    ],
+    "5-9": [
+      28,
+      37,
+      40
+    ],
+    "10+": [
+      16,
+      24,
+      27
+    ]
+  },
+  "case_judge_pure_rates": {
+    "deepseek-v4-flash": 0.975,
+    "glm-5.3-flash": 0.94
+  },
+  "unjudged": [],
+  "stopped": null,
+  "panel_spent_session": 0.036701,
+  "moments": [
+    {
+      "sids": [
+        337101,
+        347199,
+        348441,
+        349951
+      ],
+      "n": 4,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-01 Penjelasan Resmi Pemprov DKI Jakarta, KJMU Tahap II 2026 Cair Tanggal Ini",
+        "2026-11-03 6 Alasan Pencairan KJMU Tahap II Tahun 2026 Tertunda",
+        "2026-11-03 Ditanya soal Penyaluran KJMU dan KJP Plus Lanjutan, Chico Hakim sebut Pemprov DKI Sudah Salurkan ke 36.295 Penerima",
+        "2026-11-04 Pemprov DKI: Beasiswa KJMU Disalurkan Bertahap Mulai 3 November"
+      ]
+    },
+    {
+      "sids": [
+        225839,
+        234247
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kementerian ESDM",
+      "headlines": [
+        "2026-10-04 Impor BBM RI Hilang 25%, Pemerintah Kini Hunting ke Negara Lain",
+        "2026-10-04 Lelang BBM Sepi Peminat, Pemerintah Cari Alternatif dengan Harga Lebih Mahal"
+      ]
+    },
+    {
+      "sids": [
+        324976,
+        325511,
+        325942,
+        327366,
+        327851,
+        328288,
+        344941
+      ],
+      "n": 7,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-25 Bahlil Tindak Tegas Perusahaan Perkebunan Asing yang Juga Menambang",
+        "2026-10-25 Bahlil Ungkap Dugaan Perusahaan Asing Lakukan Penambangan di Kebun Sawit",
+        "2026-10-25 Bahlil Ungkap Dugaan Perusahaan Asing Lakukan Penambangan Kelapa Sawit",
+        "2026-10-25 Bahlil Beberkan Dugaan Perusahaan Asing Menambang di Kebun Sawit",
+        "2026-10-26 Perusahaan Sawit Diduga Garap Tambang Ilegal, Menteri Bahlil Turun Tangan",
+        "2026-10-26 Bahlil Ungkap Dugaan Aktivitas Tambang di Perkebunan Sawit, Sejumlah Perusahaan Diperiksa",
+        "2026-10-26 Terungkap! Ada Perusahaan Asing Buka Tambang di Lahan Sawit"
+      ]
+    },
+    {
+      "sids": [
+        213800,
+        215141,
+        230247
+      ],
+      "n": 3,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-10-01 Dicopot sebagai Menko PMK, Pratikno: Tunggu Berita Berikutnya...",
+        "2026-10-01 Profil Pratikno: Lepas Menko PMK, Jabat Ketua Wantimpres",
+        "2026-10-04 Momen Sertijab Menko PMK dari Pratikno ke Sugiono, Dihadiri Sederet Menteri Kabinet Merah Putih"
+      ]
+    },
+    {
+      "sids": [
+        248213,
+        248477,
+        254660
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-10-08 Amran Sikat 102 Mafia Pangan, Eks Direktur Kementan Dipenjara",
+        "2026-10-08 Amran Ungkap 102 Tersangka Mafia Pangan, Eks Direktur Kementan Dipenjara",
+        "2026-10-09 Komitmen Amran Berantas Mafia Pangan"
+      ]
+    },
+    {
+      "sids": [
+        494643,
+        501195
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-25 Masuk Tahap Lelang, PLN Siap Eksekusi Proyek PLTS 100 GW",
+        "2026-11-26 Pemerintah Butuh Rp1.140 Triliun untuk Kembangkan PLTS 100 GWp"
+      ]
+    },
+    {
+      "sids": [
+        336720,
+        338679,
+        405673
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-01 Amran Sebut Jika Indonesia Setop Ekspor Sawit, Negara Lain Bisa Kiamat",
+        "2026-11-02 Mentan Sebut Negara Lain Bisa Kiamat jika Indonesia Setop Ekspor Sawit",
+        "2026-11-05 4 Fakta Indonesia Setop Ekspor Sawit, Negara Lain Kiamat"
+      ]
+    },
+    {
+      "sids": [
+        355591,
+        355593
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-11-03 Buntut Kasus Penyadapan Presiden, Wamenhaj Ungkap Arahan Mengejutkan Prabowo ke Jajaran Kabinet",
+        "2026-11-03 Dahnil Simanjuntak Bongkar Sindiran Prabowo ke Orang-orang Kabinet, Disebut Seolah Pujian"
+      ]
+    },
+    {
+      "sids": [
+        246757,
+        253059
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-10-08 Amran Sebut Telur Bakal Wajib Jadi Menu MBG Tiga Kali Sepekan",
+        "2026-10-08 Amran Minta MBG Pakai Menu Telur Tiga Kali Sepekan Buat Jaga Harga"
+      ]
+    },
+    {
+      "sids": [
+        328737,
+        328828,
+        344340
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Reuters",
+      "headlines": [
+        "2026-11-01 Penarikan Dana di Binance Melonjak Seusai Diretas",
+        "2026-11-02 Dibobol Hacker Rp114 Triliun, Nasabah Binance Ramai-Ramai Tarik Dana Rp65,9 Triliun",
+        "2026-11-02 Peretasan Bursa Kripto Picu Volatilitas, Investor Diminta Tenang"
+      ]
+    },
+    {
+      "sids": [
+        435893,
+        436834
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-12 Sehari Usai Ultimatum Pramono, Senayan City Pastikan Siap Ikut Atasi Macet Asia Afrika",
+        "2026-11-13 Diancam Pramono Tutup Akses Bila Tak Bikin Jalan Baru, Senayan City Bilang Gini"
+      ]
+    },
+    {
+      "sids": [
+        402757,
+        403809,
+        403873,
+        404297,
+        405045,
+        405667,
+        406408,
+        439478
+      ],
+      "n": 8,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Badan Pusat Statistik",
+      "headlines": [
+        "2026-11-06 Jasa Marga dan BPS Perkuat Integrasi Data untuk Dukung Analisis Ekonomi dan Transportasi",
+        "2026-11-06 Jasa Marga dan BPS Integrasikan Data untuk Memperkuat Analisis Ekonomi & Transportasi",
+        "2026-11-06 Data Lalu Lintas Tol Bakal Dipakai untuk Mengukur Aktivitas Ekonomi Daerah",
+        "2026-11-07 BPS Manfaatkan Data Lalu Lintas Tol Jasa Marga untuk Analisis Pertumbuhan Ekonomi",
+        "2026-11-07 Jasa Marga dan BPS Perkuat Integrasi Data untuk Dukung Analisis Ekonomi dan Transportasi",
+        "2026-11-07 Jasa Marga (JSMR) dan BPS Integrasikan Data Transportasi dan Ekonomi",
+        "2026-11-07 BPS-Jasa Marga Integrasi Data, 70% Arus Tol Kini Tercatat Statistik",
+        "2026-11-09 Jasa Marga dan BPS Kerja Sama Dukung Analisis Ekonomi dan Transportasi"
+      ]
+    },
+    {
+      "sids": [
+        352035,
+        352041,
+        355821,
+        357663,
+        394885,
+        401226
+      ],
+      "n": 6,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-04 Bertemu PLN, Bappisus Sebut Kapasitas Listrik RI Bakal Meningkat 81 GW",
+        "2026-11-04 PLN dan Bappisus Adakan Pertemuan, Ini yang Dibahas",
+        "2026-11-04 PLN Minta Masyarakat Tak Perlu Khawatir Soal Pasokan Listrik",
+        "2026-11-05 Video: PLN dan Bappisus Adakan Pertemuan, Ini yang Dibahas",
+        "2026-11-05 Sinergi Bappisus RI dan PLN Dorong Penguatan Keandalan Listrik Nasional",
+        "2026-11-06 BAPPISUS Minta PLN Perkuat Keandalan Listrik dan Tekan Pemadaman hingga Nol"
+      ]
+    },
+    {
+      "sids": [
+        454638,
+        455140,
+        455259,
+        456869,
+        457779,
+        458028,
+        458125,
+        458397,
+        458892,
+        459607,
+        459629,
+        460106,
+        460536,
+        460540,
+        461417,
+        461421,
+        462205,
+        462210,
+        462211,
+        463130,
+        463251,
+        463311,
+        463346,
+        463678,
+        463771
+      ],
+      "n": 25,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-17 Bahlil Tetapkan Wilayah Perairan Ujung Kulon Banten Masuk Peta Usaha Pertambangan",
+        "2026-11-17 Perairan Sekitar TN Ujung Kulon Jadi Wilayah Usaha Pertambangan",
+        "2026-11-17 Usai Badak Jawa Mau Direlokasi, Kini Bahlil Tetapkan Perairan Ujung Kulon Jadi Wilayah Usaha Tambang",
+        "2026-11-17 ESDM Ternyata Sudah Tetapkan Ujung Kulon Jadi Wilayah Tambang Sejak Februari",
+        "2026-11-17 Ujung Kulon Ditetapkan WUP, Pemkab Pandeglang Minta Dikaji Ulang",
+        "2026-11-17 Desak Bahlil Segera Cabut Kepmen Pertambangan di Kawasan TNUK, Anggota Komisi XII : Jangan Rusak Habitat Badak Jawa",
+        "2026-11-17 Perairan TNUK Masuk WUP, ESDM: Belum Bisa Ditambang",
+        "2026-11-17 Wacana Pemindahan Badak Jawa Dicurigai Terkait Tambang, Nama Bahlil dan Hashim Ikut Disorot"
+      ]
+    },
+    {
+      "sids": [
+        231165,
+        236629,
+        243344,
+        251275,
+        253322
+      ],
+      "n": 5,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-10-05 TPA Sarimukti di Ambang Penuh, Pemprov Jabar Siapkan Pemadatan Sampah",
+        "2026-10-06 Napas Pendek TPA Sarimukti, Menghitung Hari Menuju Penuh",
+        "2026-10-07 TPA Sarimukti Penuh Akhir 2026, Pemprov Jabar Siapkan Strategi Hulu-Hilir",
+        "2026-10-08 TPA Sarimukti Terancam Penuh, 1.000 Ton Sampah Bakal Diolah Jadi Solar",
+        "2026-10-08 1.000 Ton Sampah Lama Sarimukti Bakal Diolah Jadi Solar, Pemprov Jabar Gandeng TNI"
+      ]
+    },
+    {
+      "sids": [
+        408718,
+        409040,
+        410531,
+        410549,
+        410874
+      ],
+      "n": 5,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-11-08 Menkes Sebut Indonesia Negara dengan Tingkat Kejadian Bencana Tertinggi Dunia",
+        "2026-11-08 Prabowo Panggil Menteri-menteri ke Istana, Ada Apa?",
+        "2026-11-08 Daftar Menteri yang Dipanggil Presiden ke Istana, Prabowo Bahas Strategi Hadapi Natal dan Tahun Baru",
+        "2026-11-08 Prabowo Gelar Rapat Bahas Persiapan Antisipasi Musim Hujan, Libur Natal dan Tahun Baru 2027",
+        "2026-11-09 Prabowo Panggil Sejumlah Menteri ke Istana, Bahas Kesiapan Nataru hingga Antisipasi Bencana"
+      ]
+    },
+    {
+      "sids": [
+        502651,
+        504318
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-27 Status Tanggap Darurat Kabupaten Bandung, Pemkab Minta Bantuan ke BNPB dan Gubernur",
+        "2026-11-27 Anggaran Darurat Tersisa Rp1 Miliar, Pemkab Bandung Minta Bantuan BNPB Tangani Bencana"
+      ]
+    },
+    {
+      "sids": [
+        467599,
+        470602
+      ],
+      "n": 2,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Reuters",
+      "headlines": [
+        "2026-11-19 Trump Temui Xi Jinping di Tengah Agenda KTT APEC, Bahas soal Tarif dan Selat Hormuz",
+        "2026-11-20 Usai Bertemu Xi dan Putin, Trump Akui Pembatasan Senjata Nuklir Sulit Dicapai"
+      ]
+    },
+    {
+      "sids": [
+        329481,
+        329596,
+        330901,
+        339044,
+        340870,
+        342944
+      ],
+      "n": 6,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-01 Bahlil Targetkan Setoran Tambang ke Negara Tembus Rp160 Triliun",
+        "2026-11-01 Bahlil Targetkan PNBP Sektor Minerba Tahun Ini Tembus Rp165 T",
+        "2026-11-02 Bahlil: Kendalikan Produksi Batu Bara, Dongkrak Harga & Penerimaan",
+        "2026-11-02 Bahlil Kendalikan Produksi Batu Bara Lewat RKAB, Harga Bisa Tembus 154 Dolar AS",
+        "2026-11-02 Bahlil Kejar PNBP Minerba 2026 Tembus Rp165 Triliun, Tapi Ingatkan Jangan Seperti Orang Kelaparan!",
+        "2026-11-03 Bahlil Kendalikan Produksi Batu Bara RI: Nggak Dijual Murah Barang Kita"
+      ]
+    },
+    {
+      "sids": [
+        411136,
+        411280,
+        413790
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-08 ESDM: PLN Sudah Setor Kebutuhan Batu Bara 2027, Tembus 173 Juta Ton!",
+        "2026-11-09 Pembangkit Listrik Butuh 173 Juta Ton Batu Bara!",
+        "2026-11-09 Kebutuhan Batu Bara PLN Tembus 173 Juta Ton pada 2027, ESDM Antisipasi Pasokan Seret"
+      ]
+    },
+    {
+      "sids": [
+        214083,
+        214444,
+        215994,
+        216767,
+        217289,
+        217638,
+        218133,
+        221335
+      ],
+      "n": 8,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-01 Ini Permintaan Khusus Pengusaha ke Menteri Perindustrian Baru Prabowo",
+        "2026-10-01 Sarmuji Kasih Sinyal Kemenperin Bakal di Bawah Koordinasi Bahlil",
+        "2026-10-01 Kemenperin Bakal di Bawah Koordinasi Kemenko Pimpinan Bahlil",
+        "2026-10-01 ARF: Sinergi Menko Bahlil dan Menteri Sarmuji Terjemahkan Visi Presiden",
+        "2026-10-01 Sarmuji Sebut Kemenperin Bakal Berada di Bawah Koordinasi Bahlil",
+        "2026-10-01 Koordinasi Sebagian Menteri Teknis Bakal Pindah dari Airlangga ke Bahlil",
+        "2026-10-02 Menko Bahlil dan Menperin diyakini dapat terjemahkan visi Presiden",
+        "2026-10-02 Bahlil soal Sekjen Golkar Jadi Menperin: Akan Mundur dari DPR"
+      ]
+    },
+    {
+      "sids": [
+        508026,
+        509873
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-28 Ketua KKWA Buka Silsilah Andi Amran, Sentil Margarito Kamis: Jangan Campuri Urusan Kerajaan Bugis",
+        "2026-11-28 Polemik Gelar Andi, KKWA Beberkan Bukti Andi Amran dari Garis Keturunan Raja Bone"
+      ]
+    },
+    {
+      "sids": [
+        460197,
+        461260,
+        461465,
+        461469,
+        462063,
+        462097,
+        463026,
+        463085,
+        463904,
+        467346,
+        468375,
+        468376,
+        468402,
+        477005
+      ],
+      "n": 14,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Komisi XIII DPR RI",
+      "headlines": [
+        "2026-11-18 Politikus Gerindra Minta Istana Sterilkan Ring 1 Prabowo dari \"Pengkhianat\"",
+        "2026-11-18 Gerindra Minta Istana Steril dari 'Orang-Orang' Listyo Sigit",
+        "2026-11-18 Gerindra Khawatir Ada Kebijakan Prabowo yang Kena Sabotase Listyo Sigit",
+        "2026-11-18 Gerindra Desak Orang Dekat Eks Kapolri Listyo Sigit Disingkirkan dari Istana",
+        "2026-11-18 Waka Komisi XIII Minta Kebijakan Prabowo Disisir, Khawatir Sabotase yang Untungkan Kelompok Listyo",
+        "2026-11-18 DPR Minta Orang Listyo di Lingkaran Prabowo Dibersihkan",
+        "2026-11-18 Istana Sterilkan Lingkaran Dekat Presiden Prabowo Usai Kasus Penyadapan",
+        "2026-11-18 Istana 'Bersih-bersih' Lingkar Inti Presiden Prabowo Pasca Kasus Penyadapan"
+      ]
+    },
+    {
+      "sids": [
+        328571,
+        331614,
+        335732
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "DPRD",
+      "headlines": [
+        "2026-11-02 Gerindra Pecat 3 Anggota DPRD yang Ditangkap Saat Pesta Narkoba",
+        "2026-11-02 3 Anggota DPRD di Jatim yang Terjerat Narkoba Dipecat!",
+        "2026-11-02 Gerindra Pecat 3 Anggota DPRD yang Tertangkap Pesta Narkoba di Jatim"
+      ]
+    },
+    {
+      "sids": [
+        281077,
+        281223,
+        282840,
+        288034,
+        288660,
+        289023
+      ],
+      "n": 6,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-15 Bandara Riyadh Ditutup Efek Dirudal, Ini Perintah Menhub ke Maskapai",
+        "2026-10-15 Menhub Imbau Maskapai Penuhi Hak Penumpang Imbas Bandara Riyadh Tutup",
+        "2026-10-15 Bandara Riyadh Ditutup, Menhub Imbau Maskapai Penuhi Hak Penumpang Terdampak",
+        "2026-10-16 Penerbangan ke Riyadh Terganggu, Menhub Dorong Maskapai Penuhi Hak Penumpang",
+        "2026-10-16 Bandara Riyadh Ditutup akibat Serangan Houthi, Menhub Imbau Maskapai Penuhi Hak Penumpang",
+        "2026-10-16 Menhub Dudy Minta Maskapai Penuhi Hak Penumpang, Imbas Bandara Riyadh Ditutup akibat Serangan Houthi"
+      ]
+    },
+    {
+      "sids": [
+        468933,
+        469499,
+        471307,
+        471312,
+        471909
+      ],
+      "n": 5,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-19 Menteri LH Ancam Tak Terbitkan Persetujuan Lingkungan Jika Ada Tambang di Perairan Ujung Kulon",
+        "2026-11-19 Surati Bahlil, Menteri LH Minta Perairan Sekitar Ujung Kulon Dikeluarkan dari Status Wilayah Tambang",
+        "2026-11-19 ARF Tanggapi Jumhur: Jangan Bangun Kesan Pemerintah Tak Berkoordinasi",
+        "2026-11-19 Abdul Rahman Farisi Soroti Sikap Menteri Jumhur, Singgung Soal Koordinasi",
+        "2026-11-20 Menteri LH Tak Izinkan Antam Menambang di TNUK"
+      ]
+    },
+    {
+      "sids": [
+        346597,
+        346604,
+        346680,
+        346748,
+        347172,
+        347614,
+        348569,
+        351302,
+        352051,
+        352057,
+        352745,
+        355568
+      ],
+      "n": 12,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "PT Pertamina Geothermal Energy Tbk",
+      "headlines": [
+        "2026-11-03 PGE catatkan rekor produksi energi tertinggi sebesar 4.113 GWh",
+        "2026-11-03 PGE siap bawa Indonesia jadi raja panas bumi dunia",
+        "2026-11-03 PGEO Bidik Free Float 15 Persen dan Kapasitas Panas Bumi 1 GW",
+        "2026-11-03 Produksi Cetak Rekor, PGEO Kebut Proyek Panas Bumi 105 MW",
+        "2026-11-03 12 Proyek Jadi Prioritas, Pertamina Geothermal (PGEO) Optimistis Capai Kapasitas 1 GW di 2028",
+        "2026-11-03 PGE (PGEO) Pacu Ekspansi Panas Bumi, Bidik Kapasitas 1 GW pada 2028",
+        "2026-11-03 Indonesia Incar Posisi Nomor Satu Produsen Panas Bumi Dunia, Geser AS",
+        "2026-11-04 RI Mau Salip AS Jadi Produsen Panas Bumi Terbesar Dunia, Begini Rencananya"
+      ]
+    },
+    {
+      "sids": [
+        276857,
+        279375,
+        285475
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-10-14 Gunungkidul Siapkan 8.500 Hektare Lahan Jagung untuk Dukung Pembangunan Pabrik Bioetanol",
+        "2026-10-14 Berkunjung ke Gunungkidul, Mentan Amran Bawa Bantuan Bibit dan Alsintan",
+        "2026-10-15 Gunungkidul Disiapkan Jadi Calon Lokasi Pembangunan Pabrik Bioetanol"
+      ]
+    },
+    {
+      "sids": [
+        281209,
+        281307,
+        282226,
+        284074,
+        287069,
+        288178,
+        288342,
+        288508,
+        290230,
+        290547,
+        290557,
+        291413,
+        291715,
+        292282,
+        310177,
+        311483
+      ],
+      "n": 16,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-15 Saudi Tuduh Iran Kompori Houthi Serang Riyadh",
+        "2026-10-15 Arab Saudi Tuding Iran Memanas-manasi Houthi dalam Konflik Yaman",
+        "2026-10-15 Berkali-kali Serang Arab Saudi, Seberapa Kuat Persenjataan Houthi Yaman?",
+        "2026-10-15 Arab Saudi Sebut Iran Dalang di Balik Serangan Houthi",
+        "2026-10-16 Iran Bantah Tuduhan Arab Saudi terkait Eskalasi Serangan Houthi",
+        "2026-10-16 Iran Tegaskan Tak Terlibat dalam Gelombang Serangan Houthi ke Arab Saudi",
+        "2026-10-16 Mesir Siap Bela Arab Saudi di Tengah Serangan Houthi, Parlemen Gelar Sidang",
+        "2026-10-17 Arab Saudi Cegat 4 Drone Houthi di Langit Riyadh"
+      ]
+    },
+    {
+      "sids": [
+        334637,
+        338034,
+        338530
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-11-01 Sekjen PBB Kecam Kematian Staf Kedua dalam Tahanan Houthi di Yaman",
+        "2026-11-01 Staf PBB Tewas Usai Ditahan Houthi Lebih dari 2 Tahun",
+        "2026-11-02 Sekjen PBB Kecam Pembunuhan Stafnya oleh Milisi Sekutu Iran"
+      ]
+    },
+    {
+      "sids": [
+        261012,
+        270630,
+        272052,
+        272545,
+        280661,
+        287853
+      ],
+      "n": 6,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-11 Kenapa Arab Saudi Kewalahan Bendung Serangan Houthi?",
+        "2026-10-13 Punya Pertahanan Berlapis, Mengapa Arab Saudi Masih Kebobolan Serangan Houthi?",
+        "2026-10-13 Anggaran Militer Arab Saudi Capai Rp 1.486 Triliun, tapi Kenapa Sulit Bendung Serangan Houthi?",
+        "2026-10-14 Pertahanan Miliaran Dolar AS, Kenapa Saudi Masih Bisa Dibobol Houthi?",
+        "2026-10-15 Punya Anggaran Militer Tembus Rp1.486 Triliun, Arab Saudi Masih Saja Keteteran Hadapi Houthi!",
+        "2026-10-16 4 Blunder Arab Saudi di Perang Yaman Berujung Petaka, Pengamat: Riyahd Kewalahan Lawan Houthi"
+      ]
+    },
+    {
+      "sids": [
+        228262,
+        242201,
+        245999
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Komisi XIII DPR RI",
+      "headlines": [
+        "2026-10-04 Pakar Hukum Dukung Literasi Jadi Pertimbangan Remisi Warga Binaan",
+        "2026-10-07 Pakar Dukung Gagasan Literasi Jadi Indikator Pengurangan Masa Tahanan Warga Binaan",
+        "2026-10-07 Pakar Hukum Dorong Kemampuan Baca-Tulis Bisa Jadi Indikator Pengurangan Masa Tahanan"
+      ]
+    },
+    {
+      "sids": [
+        215470,
+        215900,
+        217878
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Kota Bandung",
+      "headlines": [
+        "2026-10-01 Kolam Retensi Kini Dipenuhi Bangunan, Pemkot Bandung Butuh Rp 800 Tangani Banjir",
+        "2026-10-01 Tangani Banjir Bandung, Pemkot Butuh Rp 800 Miliar untuk Bangun Kolam Retensi",
+        "2026-10-01 Bandung Butuh Rp 800 Miliar untuk Atasi Banjir, Farhan Minta Bantuan Pusat"
+      ]
+    },
+    {
+      "sids": [
+        508724,
+        509792,
+        510055,
+        511777,
+        513702,
+        515199,
+        515431
+      ],
+      "n": 7,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-11-28 Serangan Houthi Berlanjut, Pakistan dan Turki Tegaskan Komitmen Bela Arab Saudi",
+        "2026-11-28 Houthi Terus Menarget Arab Saudi, Aliansi Mekkah Rapatkan Barisan",
+        "2026-11-29 Pakistan Kerahkan Pasukan Militer Bantu Arab Saudi Hadapi Houthi",
+        "2026-11-29 Di Tengah Ancaman Houthi, Pakistan Kerahkan Pasukan ke Arab Saudi",
+        "2026-11-30 Pakistan Kerahkan Pasukan ke Saudi di tengah Gempuran Houthi, Bagaimana Dampaknya?",
+        "2026-11-30 Pakistan Turun Tangan Lindungi Arab Saudi, Kirim 100 Tentara Hadapi Houthi",
+        "2026-11-30 Pakistan Kerahkan Pasukan ke Saudi di Tengah Ancaman Houthi"
+      ]
+    },
+    {
+      "sids": [
+        253835,
+        253934,
+        256578
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Anthropic",
+      "headlines": [
+        "2026-10-09 AI Bertindak Gila, Ajukan 20 Visa hingga Lapor Pembunuhan Palsu",
+        "2026-10-09 AI Anthropic Bikin Geger, Kirim Laporan Pembunuhan Palsu ke Polisi",
+        "2026-10-10 AI Ini Bikin Heboh, Bikin Laporan Palsu Pembunuhan ke Polisi"
+      ]
+    },
+    {
+      "sids": [
+        422833,
+        436002,
+        439132,
+        441374,
+        443902
+      ],
+      "n": 5,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-10 Pegawai PLN Diduga Hilang di Kalimalang, Tim SAR Diterjunkan",
+        "2026-11-10 Teknisi Listrik Tenggelam di Sungai Kalimalang, Brimob Polda Metro Bantu Cari",
+        "2026-11-12 Petugas Instalasi Tenggelam di Kalimalang, PLN Pantau Pencarian",
+        "2026-11-12 Pekerja Proyek yang Tenggelam di Kalimalang Bekasi Ditemukan Tewas, Tersangkut Eceng Gondok",
+        "2026-11-14 Pegawai PLN Tenggelam di Kalimalang Ditemukan Meninggal Dunia"
+      ]
+    },
+    {
+      "sids": [
+        465104,
+        466365
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-19 PLN Ungkap Indikasi Penyebab Listrik Padam di Bandara Ngurah Rai Bali",
+        "2026-11-19 Ini Penyebab Listrik di Bandara Bali Padam Sejam, Empat Penerbangan Terdampak"
+      ]
+    },
+    {
+      "sids": [
+        302816,
+        303872
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-10-20 Presiden Prabowo: Saya Tidak Takut MSCI",
+        "2026-10-20 Prabowo: Kita Tidak Takut MSCI"
+      ]
+    },
+    {
+      "sids": [
+        481904,
+        484142,
+        491208
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-23 Bahlil Ungkap 3 Fokus Kemenko Hilirisasi dan Energi, Cadangan BBM 60 Hari",
+        "2026-11-23 Pemerintah Perkuat Koordinasi Percepat Hilirisasi- Dorong Transisi Energi",
+        "2026-11-24 Bahlil Naikkan Cadangan BBM Jadi 60 Hari dan 9.000 Desa Dialiri Listrik pada 2030"
+      ]
+    },
+    {
+      "sids": [
+        458498,
+        461738
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-17 Pemprov Jabar Bakal Lebur 7 Pasang OPD, Efektif Mulai 2027",
+        "2026-11-18 Dedi Mulyadi Pangkas OPD Pemprov Jabar dari 38 Jadi 31, Ini 7 Dinas dan Badan yang Dilebur"
+      ]
+    },
+    {
+      "sids": [
+        268233,
+        268236
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-12 Anggawira Berharap Proyek Hilirisasi Menko Bahlil segera Berproduksi",
+        "2026-10-12 Anggawira Apresiasi Gaya Kepemimpinan Bahlil yang Berorientasi Hasil"
+      ]
+    },
+    {
+      "sids": [
+        467955,
+        469104,
+        469182,
+        469464,
+        470484,
+        470953,
+        471141,
+        473457,
+        479525
+      ],
+      "n": 9,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-11-19 Serangan Houthi Hantam Riyadh, Gedung Dana Kekayaan Arab Saudi Rusak",
+        "2026-11-19 Gedung Pencakar Langit Tertinggi di Riyadh Terkena Serangan Houthi",
+        "2026-11-19 Houthi Serang Gedung Tertinggi di Riyadh, Pusat Dana Kekayaan Arab Saudi",
+        "2026-11-19 Serangan Houthi Hantam Gedung Pencakar Langit Tertinggi di Riyadh, Timbulkan Kerusakan",
+        "2026-11-19 Balas Dendam, Rudal Jelajah Houthi Hantam Gedung Pencakar Langit Arab Saudi",
+        "2026-11-20 Houthi Serang Gedung Tertinggi Saudi PIF Tower di Riyadh",
+        "2026-11-20 Serangan Houthi Hantam Gedung Tertinggi di Riyadh Arab Saudi",
+        "2026-11-20 Gedung Tertinggi di Riyadh Dihantam Rudal, Jendela Hancur-Besi Fasad Bengkok"
+      ]
+    },
+    {
+      "sids": [
+        485472,
+        491915,
+        500307
+      ],
+      "n": 3,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Reuters",
+      "headlines": [
+        "2026-11-23 Nvidia Kembali Angkat Jensen Huang Jadi CEO, Saham Melonjak 31%",
+        "2026-11-25 Kembali Pimpin Nvidia, Jensen Huang Akui Langgar Kode Etik",
+        "2026-11-25 Nvidia Bangkit Berkat Comeback Jensen Huang, Saham Anthropic dalam Ancaman"
+      ]
+    },
+    {
+      "sids": [
+        481385,
+        481903,
+        489416
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-23 Bahlil Targetkan Program Pasang Baru Listrik Gratis Naik Jadi 400.000",
+        "2026-11-23 ESDM Targetkan 400 Ribu Rumah Tangga Dapat Listrik Gratis 2027",
+        "2026-11-23 Bahlil Targetkan Program Pasang Baru Listrik Gratis Naik Jadi 400.000 di 2027"
+      ]
+    },
+    {
+      "sids": [
+        268944,
+        269040,
+        269160,
+        269372,
+        269728,
+        280191
+      ],
+      "n": 6,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-12 Arab Saudi Disebut Bombardir Fasilitas Minyak di Yaman, Warga Panik Antre BBM",
+        "2026-10-12 Houthi Ancam Serang Fasilitas Aramco dan Bandara di Arab Saudi",
+        "2026-10-12 Houthi Ancam Serang Aramco dan Bandara Riyadh jika Arab Saudi Bombardir Sanaa",
+        "2026-10-13 Fasilitas Minyaknya Diserang Saudi, Houthi Akan Serang 2 Kilang Minyak Riyadh",
+        "2026-10-13 Houthi Ancam Bombardir Kilang Minyak Aramco dan Bandara di Arab Saudi",
+        "2026-10-14 Arab Saudi Tuding Houthi Targetkan Puluhan Bandara, Fasilitas Minyak dan Pelabuhan"
+      ]
+    },
+    {
+      "sids": [
+        473270,
+        473288,
+        481601,
+        496829
+      ],
+      "n": 4,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-20 PLN Mobilisasi Pembiayaan Hijau USD 2,94 Miliar hingga Realisasi Proyek EBT, Perkuat Portofolio Energi Bersih di COP31",
+        "2026-11-20 PLN tandatangani enam kontrak jual beli listrik di COP31",
+        "2026-11-23 Top! PLN Amankan Pembiayaan Hijau Rp53,6 T dari Lembaga Keuangan Dunia",
+        "2026-11-25 Raih 6 Kontrak Listrik Pln Kantongi Pendanaan Usd294 Miliar"
+      ]
+    },
+    {
+      "sids": [
+        425218,
+        428383
+      ],
+      "n": 2,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-11 Boiler PLTU Jeneponto Bocor, Target Perbaikan Rampung Pekan Ini",
+        "2026-11-11 PLN percepat pemeliharaan PLTU Jeneponto 125 MW"
+      ]
+    },
+    {
+      "sids": [
+        505090,
+        505093
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-27 Diguncang Isu Munaslub, Elite Golkar Tegaskan Siap Lindungi Bahlil dengan Cara Apa Pun",
+        "2026-11-27 Diterpa Isu Munaslub, Elite Golkar Yakin Prabowo Bakal Lindungi Bahlil"
+      ]
+    },
+    {
+      "sids": [
+        414255,
+        417373
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-11-10 Saudi Bombandir Yaman, Gedung Perusahaan Minyak Porak-poranda",
+        "2026-11-10 Arab Saudi Hancurkan Fasilitas Produksi Komponen Rudal di Yaman"
+      ]
+    },
+    {
+      "sids": [
+        346085,
+        346157,
+        346200,
+        346953,
+        347918,
+        355503,
+        355505,
+        355508,
+        355526,
+        401179,
+        401188,
+        402504
+      ],
+      "n": 12,
+      "strict": "mixed",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Megawati Soekarnoputri",
+      "headlines": [
+        "2026-11-03 Saat Megawati Blak-blakan Dirinya Disadap...",
+        "2026-11-03 Sebelum Prabowo, Megawati Klaim Sering Disadap, Ini Ceritanya",
+        "2026-11-03 Listyo Sigit Dkk Sadap Presiden-Tokoh Politik, NasDem: Kita Ikuti Perkembangannya",
+        "2026-11-03 Komisi III: Kasus Penyadapan ke Presiden Tak Cukup Pakai KUHP & UU ITE",
+        "2026-11-03 Rudal NasDem Minta Aktor Intelektual di Balik Penyadapan Presiden Diusut",
+        "2026-11-04 SBY, Megawati Diduga Ikut Disadap, Kenapa Jokowi Tidak? Tersangka Ada Orang Dekat Gibran Ternyata",
+        "2026-11-04 Bocor! Daftar 43 Tokoh Diduga Jadi Target Penyadapan: Ada Prabowo, SBY hingga Megawati",
+        "2026-11-04 2024 Megawati Pernah Minta Listyo Sigit Insaf, Kini Eks Kapolri Malah Terseret Kasus Penyadapan"
+      ]
+    },
+    {
+      "sids": [
+        289165,
+        292504
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-17 Khawatir Serangan Houthi, Gedung Ikonik di Arab Saudi Terapkan WFH",
+        "2026-10-19 Houthi Mengancam, Arab Saudi Wajibkan Karyawan Gedung Pencakar Langit WFH"
+      ]
+    },
+    {
+      "sids": [
+        334697,
+        335720,
+        337396
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-02 Lagi, Prabowo Panggil Gubernur BI dan Menteri-menteri Ekonomi ke Istana",
+        "2026-11-02 Prabowo Panggil Menkeu hingga Gubernur BI Jelang Rapat KSSK",
+        "2026-11-03 Presiden Prabowo Mendadak Panggil Menteri dan Pejabat ke Istana"
+      ]
+    },
+    {
+      "sids": [
+        397257,
+        405224
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-05 DKI Ajukan Penetapan Kebun Raya Mangrove ke Pemerintah Pusat",
+        "2026-11-07 Kamal Muara Disiapkan Jadi Kawasan Rekreasi dan Edukasi Baru di Utara Jakarta"
+      ]
+    },
+    {
+      "sids": [
+        242210,
+        245494,
+        246317,
+        246362
+      ],
+      "n": 4,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-07 Prabowo Bertolak ke Halmahera Tengah, Luncurkan Hilirisasi Senilai Rp180 Triliun",
+        "2026-10-08 Serba-serbi Prabowo di Groundbreaking Hilirisasi Nikel",
+        "2026-10-08 Menko Bahlil dampingi Presiden lepas ekspor perdana banterai EV",
+        "2026-10-08 Ekspor Perdana Baterai EV, Hilirisasi Rp 180 Triliun Dimulai"
+      ]
+    },
+    {
+      "sids": [
+        321277,
+        322032,
+        322080,
+        322155,
+        322200,
+        322850,
+        322949,
+        323129,
+        323894,
+        323897,
+        324306,
+        324354,
+        324365,
+        325237,
+        325428,
+        325435,
+        326129,
+        326130,
+        327226,
+        328255,
+        328266,
+        328272
+      ],
+      "n": 22,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-24 Houthi Serang Bandara Riyadh hingga Fasilitas Minyak Arab Saudi, Timur Tengah Memanas",
+        "2026-10-24 Arab Saudi Cegat Rudal Jelajah Houthi yang Mengarah ke Khamis Mushait",
+        "2026-10-24 Arab Saudi Kembali Buka Bandara Meski Houthi Tembakan Drone & Rudal",
+        "2026-10-24 Riyadh Kembali Diguncang 3 Kali Ledakan, Saudi Tangkal Serangan Rudal",
+        "2026-10-24 Houthi Warning Bandara Riyadh Tak Aman, Tetap Jadi Target Serangan",
+        "2026-10-24 Riyadh Belum Aman dari Serangan Houthi, Pagi-pagi Sudah 3 Ledakan",
+        "2026-10-24 Koalisi Saudi Cegat 10 Rudal Houthi, Ledakan Terdengar di Riyadh",
+        "2026-10-24 Ledakan Kembali Guncang Riyadh"
+      ]
+    },
+    {
+      "sids": [
+        317364,
+        319436,
+        319799,
+        320461,
+        320492,
+        321487
+      ],
+      "n": 6,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-23 Menko Bahlil perintahkan ESDM berpihak pada kepentingan rakyat",
+        "2026-10-23 Bahlil: Pengelolaan Energi dan Tambang untuk Kepentingan Rakyat",
+        "2026-10-23 Bahlil Minta Jajaran ESDM Berpihak ke Rakyat, Bukan Kepentingan Pengusaha",
+        "2026-10-23 Menteri ESDM Minta Pegawai Prioritaskan Rakyat Dibanding Pengusaha",
+        "2026-10-23 Bahlil Minta Jajaran ESDM Utamakan Kepentingan Rakyat dalam Kebijakan Tambang dan Energi",
+        "2026-10-23 Upacara Hari Jadi Pertambangan ke-81, Bahlil Sampaikan Pesan Penting untuk Birokrasi ESDM"
+      ]
+    },
+    {
+      "sids": [
+        208675,
+        208676,
+        208677,
+        212249,
+        212312,
+        212522,
+        212664,
+        213706,
+        213793,
+        213796,
+        213946,
+        214077,
+        214147,
+        214152,
+        214174,
+        214443,
+        214490,
+        214625,
+        214646,
+        214669,
+        214949,
+        215013,
+        215117,
+        215208,
+        215219,
+        215543,
+        215609,
+        215760,
+        215792,
+        216032,
+        216490,
+        216610,
+        216702,
+        216822,
+        216829,
+        216840,
+        216842,
+        216900,
+        217055,
+        217245,
+        217246,
+        217247,
+        218158,
+        218986,
+        219152,
+        219201,
+        219262,
+        219513,
+        219664,
+        219666,
+        220136,
+        220312,
+        221013,
+        221648,
+        221831,
+        222385,
+        223444,
+        223562,
+        223571,
+        223612,
+        223615,
+        223619,
+        224019,
+        224366,
+        224702,
+        224830,
+        226583,
+        230579,
+        231112,
+        231590,
+        235475,
+        235631,
+        239028
+      ],
+      "n": 73,
+      "strict": "mixed",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-01 Bahlil Ungkap Alasan Prabowo Bentuk Kemenko Hilirisasi dan Transisi Energi",
+        "2026-10-01 Bahlil Dapat Jabatan Baru, Ditanya Target 3 Bulan Jawab Begini",
+        "2026-10-01 Rangkap Jabatan Jadi Menko, Bahlil: Panggilan Pengabdian Pada Ibu Pertiwi",
+        "2026-10-01 Daftar Lengkap Kabinet Prabowo Usai Reshuffle 1 Oktober 2026",
+        "2026-10-01 Prabowo Reshuffle Menteri Ekonomi, Ini Susunan Terbaru",
+        "2026-10-01 Rangkap Jabatan Jadi Menko Hilirisasi dan Transisi Energi, Bahlil: Saya Kerja Setiap Hari",
+        "2026-10-01 Partai Ummat Puji Langkah Prabowo Merombak Kabinet demi Perubahan Baik",
+        "2026-10-01 Bahlil Dapat Jabatan Baru dari Prabowo: Saya Kerja, Berpikir, Kerja, Berpikir"
+      ]
+    },
+    {
+      "sids": [
+        436203,
+        441699
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-12 Konser Guns N’ Roses dan BTS di Jakarta, Pramono: Kami Memberi Dukungan Penuh",
+        "2026-11-12 Penonton Konser BTS dan Guns N' Roses tak Perlu Khawatir, Transportasi Umum Jakarta Siaga sampai Selesai"
+      ]
+    },
+    {
+      "sids": [
+        470485,
+        471274,
+        471871,
+        472128,
+        472473,
+        473956,
+        475500,
+        475572,
+        478952,
+        481261,
+        490944
+      ],
+      "n": 11,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-20 Tok! UMP Jakarta 2027 Naik 7,1% Jadi Rp 6,13 Juta",
+        "2026-11-20 Pramono Tetapkan UMP Jakarta 2027 Rp6,1 Juta",
+        "2026-11-20 UMP Jakarta 2027 Naik 7,1 Persen, Jadi Rp 6,13 Juta",
+        "2026-11-20 UMP Jakarta 2027 Tembus Rp6,13 Juta, Naik Rp407 Ribu dari 2026, Cek Perbandingannya UMP 2025",
+        "2026-11-20 Pramono Bakal Tindak Tegas Pengusaha Tak Ikuti Kenaikan UMP DKI 2027",
+        "2026-11-20 UMP Jakarta Naik, Perusahaan yang Kesulitan Perlu Didampingi Pemprov",
+        "2026-11-20 Penjelasan Lengkap Pramono soal Kenaikan UMP DKI 2027, Simak",
+        "2026-11-21 Pramono Bakal Tindak Perusahaan yang Tak Terapkan UMP Jakarta 2027"
+      ]
+    },
+    {
+      "sids": [
+        314068,
+        314228,
+        314240,
+        314372,
+        316077,
+        316498,
+        316574,
+        317019,
+        318655,
+        320466,
+        323005
+      ],
+      "n": 11,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-22 Kilang Balikpapan 99% Siap Beroperasi, Stok BBM Nasional Aman",
+        "2026-10-22 Bahlil: RDMP Balikpapan Hampir Rampung, Siap Perkuat Pasokan BBM RI",
+        "2026-10-22 Pemerintah dan Pertamina Pastikan Kesiapan Kilang RDMP Balikpapan",
+        "2026-10-22 Proyek Kilang Raksasa Balikpapan Segera Rampung, Penuhi 25% Kebutuhan BBM",
+        "2026-10-22 Kilang Balikpapan Rampung 99%, Bahlil Pastikan Stok BBM Aman",
+        "2026-10-22 Kilang Balikpapan Sudah 99%, Stok BBM Nasional Dipastikan Aman",
+        "2026-10-22 Pemerintah dan Pertamina Bersinergi Perkuat Kilang RDMP Balikpapan",
+        "2026-10-22 Kilang Balikpapan 99 Persen Rampung, Bahlil Pastikan Stok BBM Nasional Aman"
+      ]
+    },
+    {
+      "sids": [
+        442308,
+        445977,
+        452062
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-13 Pemprov Jabar lelang pembongkaran Teras Cihampelas lewat daring",
+        "2026-11-14 Lelang Pembongkaran Teras Cihampelas Dibuka, Ini Jadwal dan Ketentuan bagi Peserta",
+        "2026-11-16 Pemprov Jabar Mulai Lelang Pembongkaran Teras Cihampelas, Penawaran Ditutup 26 November 2026"
+      ]
+    },
+    {
+      "sids": [
+        260231,
+        260234,
+        260879,
+        260887,
+        261138,
+        261238,
+        262381,
+        262762,
+        262893,
+        262916,
+        263055,
+        263292,
+        263394,
+        263831,
+        264040,
+        264182,
+        264605,
+        264743,
+        274822
+      ],
+      "n": 19,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-11 Medco Medc Dan Pertamina Kkks Sumur Rakyat Di Aceh Cek Tugasnya",
+        "2026-10-11 Legalisasi Sumur Rakyat Pertamina Beli Minyak Warga 80 Harga Icp",
+        "2026-10-11 Bahlil Izinkan Sumur Minyak Rakyat di Aceh, Pertamina dan Medco Jadi Pembeli",
+        "2026-10-11 Bahlil Izinkan Minyak Sumur Rakyat Aceh Dijual ke Medco dan Pertamina",
+        "2026-10-11 Bahlil Ungkap Sumur Rakyat di Aceh Siap Diserap Medco dan Pertamina",
+        "2026-10-11 Bahlil Setuju Penjualan Minyak Sumur Rakyat Aceh ke Pertamina dan Medco",
+        "2026-10-11 Menteri ESDM Klaim Telah Teken Izin Sumur Rakyat di Aceh",
+        "2026-10-11 Bahlil Restui Penjualan Minyak Hasil Sumur Rakyat Aceh, Ini Perusahaan yang Membelinya"
+      ]
+    },
+    {
+      "sids": [
+        284380,
+        285940
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-16 Indonesia Didorong Pimpin ASEAN Redam Konflik Houthi-Arab Saudi",
+        "2026-10-16 Konflik Houthi-Arab Saudi, RI Didorong Desak OKI Gelar Sidang Darurat"
+      ]
+    },
+    {
+      "sids": [
+        507086,
+        507497,
+        508150,
+        509006,
+        509991,
+        510246,
+        512738
+      ],
+      "n": 7,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-27 Mentan Amran Targetkan Indonesia Setop Impor Basmati dan Japonica dalam 2 Tahun",
+        "2026-11-27 Mentan Amran Pacu Produksi Beras Khusus di Dalam Negeri : Tak Ada Lagi Alasan Impor!",
+        "2026-11-28 Amran Siapkan Lahan 10.000 Ha buat Produksi Beras Basmati",
+        "2026-11-28 Mentan lirik potensi Kabupaten Bekasi kembangkan beras basmati",
+        "2026-11-29 Amran Targetkan RI Swasembada Beras Basmati cs 2 Tahun Lagi",
+        "2026-11-29 Mentan Amran pacu produksi beras khusus di dalam negeri, tekan impor",
+        "2026-11-29 Mentan Lirik Potensi Kabupaten Bekasi Jadi Sentra Produksi Beras Basmati"
+      ]
+    },
+    {
+      "sids": [
+        259400,
+        259403,
+        261119,
+        261226,
+        263056,
+        263291,
+        264180,
+        264755,
+        264761,
+        275757,
+        278212,
+        279260,
+        280044,
+        280177,
+        281098,
+        287817
+      ],
+      "n": 16,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-11 Pemerintah Petakan Pasokan Tebu hingga Singkong untuk Program Bioetanol E50",
+        "2026-10-11 Kembangkan BBM Etanol, Bahlil Petakan Bahan Baku di Jawa hingga Papua",
+        "2026-10-11 Bahlil Petakan Bahan Baku untuk Bahan Bakar Etanol E10-E50, Ini Wilayahnya",
+        "2026-10-11 Genjot E50, Bahlil Petakan Kebun Bioetanol di Jawa-Papua",
+        "2026-10-11 Bahlil Kejar Mandatori Etanol E50, Ogah RI Bergantung Impor",
+        "2026-10-11 BBM Wajib Campur Etanol di 2027, Bahlil Ajak Pengusaha Mulai Tanam Singkong",
+        "2026-10-11 Bensin Wajib Campur Etanol 10% Mulai 2027, Bahlil Ajak Pengusaha Tanam Singkong",
+        "2026-10-12 50% Bensin RI dari Luar Negeri, Begini Strategi Bahlil Kurangi Impor"
+      ]
+    },
+    {
+      "sids": [
+        443303,
+        444188
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-14 Satya Hangga Kunjungi PLN Jatim, Ada Rencana Pengembangan PLTS 1.000 MW",
+        "2026-11-14 Perkuat Pasokan Listrik, PLTS Kapasitas 1.000 MW Disiapkan di Jawa Timur"
+      ]
+    },
+    {
+      "sids": [
+        232171,
+        234351
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Reuters",
+      "headlines": [
+        "2026-10-05 Dulu Dipakai CIA, Sekarang Lokasi di Laos Ini Jadi Fasilitas Militer China",
+        "2026-10-05 China & Tetangga RI Bikin Pangkalan Militer Baru, Jet Terlihat Satelit"
+      ]
+    },
+    {
+      "sids": [
+        503631,
+        504008,
+        509007
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-27 Mentan Targetkan Pabrik Pakan Ternak Beroperasi Juni 2027",
+        "2026-11-27 Tekan Biaya, Mentan Amran Target Pabrik Pakan Beroperasi Juni 2027",
+        "2026-11-28 Mentan memperkuat industri pakan jamin usaha peternak rakyat"
+      ]
+    },
+    {
+      "sids": [
+        458815,
+        459111,
+        459950,
+        461392,
+        461429,
+        462588
+      ],
+      "n": 6,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kementerian ESDM",
+      "headlines": [
+        "2026-11-17 Pegang Pesan Megawati, Bonnie Tolak Pemindahan Badak Ujung Kulon ke Alas Purwo",
+        "2026-11-17 Pigai soal Ide Hashim Pindahkan Badak Jawa: Harus Terukur-Pertimbangan Matang",
+        "2026-11-18 Kementerian ESDM Buka Suara soal Polemik Badak Jawa di Ujung Kulon",
+        "2026-11-18 Rieke Diah Pitaloka: Badak Jawa Punya Hak untuk Tidak Dipindahkan dari Habitat Aslinya",
+        "2026-11-18 Ingat Pesan Megawati, Anggota DPR dari Banten Tolak Pemindahan Badak Jawa",
+        "2026-11-18 Rieke Diah Pitaloka: Jangan Rusak Habitat Badak Jawa!"
+      ]
+    },
+    {
+      "sids": [
+        455223,
+        455942,
+        459276,
+        459445,
+        460061,
+        462098,
+        464000,
+        470828,
+        479183
+      ],
+      "n": 9,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-17 Kisah Pria Tumbuh di Desa Tanpa Listrik Kini Pimpin PLN",
+        "2026-11-17 Benahi Gangguan hingga Pengaduan Pelanggan, Ini Prioritas Suroso Memimpin PLN",
+        "2026-11-17 Mengenal Perjalanan Karier Suroso Isnandar dan Kontribusinya di Sektor Energi",
+        "2026-11-17 Dari Insinyur hingga Direktur Utama PLN, Perjalanan Suroso Isnandar & Tantangan Transformasi Energi Nasional",
+        "2026-11-18 Dari Insinyur Ketenagalistrikan, Ini Rekam Jejak Dirut PLN Suroso",
+        "2026-11-18 Profil Suroso Isnandar, Dirut Baru PLN dengan Karier Tiga Dekade",
+        "2026-11-18 Suroso Isnandar Pimpin PLN, Keandalan Listrik Jadi Prioritas Utama",
+        "2026-11-20 Profil Suroso Isnandar, Doktor ITB yang Kini Jadi Dirut PLN"
+      ]
+    },
+    {
+      "sids": [
+        510642,
+        514652
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-28 North Australian Cattle Company Datangkan 1.100 Sapi Perah",
+        "2026-11-30 NACC Datangkan 1.100 Ekor Sapi Perah ke Jawa Timur"
+      ]
+    },
+    {
+      "sids": [
+        396592,
+        396848,
+        397041,
+        401336,
+        401340,
+        401341,
+        401342,
+        401434,
+        401444,
+        401445,
+        401482,
+        401484,
+        401489,
+        401490,
+        401492,
+        401665,
+        401815,
+        401827,
+        401831,
+        401833,
+        401835,
+        401961,
+        401963,
+        401967,
+        401968,
+        401969,
+        402026,
+        402030,
+        402032,
+        402359,
+        402376,
+        402378,
+        402424,
+        402426,
+        402658,
+        402729,
+        402731,
+        402732,
+        402828,
+        402846,
+        402867,
+        402869,
+        403006,
+        403007,
+        403040,
+        403046,
+        403051,
+        403052,
+        403062,
+        403174,
+        403179,
+        403759,
+        403820,
+        404174,
+        404258,
+        404316,
+        404375,
+        404729,
+        405110,
+        406020,
+        406050,
+        406063,
+        406195,
+        406196,
+        406301,
+        406304,
+        406307,
+        406309,
+        406310,
+        406331,
+        407288,
+        407402,
+        407819,
+        407910,
+        407911,
+        408097,
+        408103,
+        408309,
+        410078,
+        410080,
+        410355,
+        410557,
+        410592,
+        413818,
+        413896,
+        414038,
+        417338,
+        418179,
+        418486,
+        418792,
+        418995,
+        418996,
+        418997,
+        422926,
+        423865,
+        423935,
+        424287,
+        424288,
+        439221,
+        439300,
+        439441
+      ],
+      "n": 101,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-05 Sekjen Golkar Bantah Bahlil Terlibat Kasus Penyadapan Presiden Prabowo",
+        "2026-11-05 Mencuat Tudingan Bahlil Terlibat Penyadapan Presiden, Golkar Membantah hingga Singgung Insiden Fitnah Penganiayaan",
+        "2026-11-05 Skandal Penyadapan Prabowo Seret Nama Baru, Chusnul Chotimah Senggol Dua Ketum Partai Ini!",
+        "2026-11-06 Bahlil Sebut Ada Upaya Melemahkan Golkar lewat Isu Penyadapan",
+        "2026-11-06 Geram Difitnah, Bahlil Minta Rapat Ketum Parpol dan Jenderal Dibuka",
+        "2026-11-06 Dituding Terlibat Penyadapan Prabowo, Bahlil Ancam Tempuh Jalur Hukum",
+        "2026-11-06 Ikut Disadap Listyo Sigit Cs, Bahlil: Ini Bisa Berdampak Sistemik",
+        "2026-11-06 Omongan Lengkap Bahlil Soal Penyadapan: Sentil Senior-Ancam Somasi"
+      ]
+    },
+    {
+      "sids": [
+        269348,
+        269430
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kementerian ESDM",
+      "headlines": [
+        "2026-10-12 Pusat Belum Kirim Surat, Kementerian ESDM Jelaskan Status Geothermal Ciremai di Depan Warga Kuningan",
+        "2026-10-12 Buntut Isu Geothermal Gunung Ciremai, Pemkab dan Tokoh Kuningan Suarakan Soal Ini ke ESDM RI"
+      ]
+    },
+    {
+      "sids": [
+        213419,
+        215601,
+        217355,
+        217356
+      ],
+      "n": 4,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-10-01 Prabowo Lantik Sejumlah Pejabat untuk Sisa Masa Jabatan 2024–2029",
+        "2026-10-01 Pernah Didepak Purbaya, Luky Alfirman Kembali ke Kemenkeu sebagai Wamenkeu",
+        "2026-10-02 8 Wakil Menteri Baru Dilantik! Prabowo Perkuat Kabinet Merah Putih",
+        "2026-10-02 Resmi Dirombak! Ini Daftar Menteri dan Kepala Badan Baru Kabinet Prabowo"
+      ]
+    },
+    {
+      "sids": [
+        246835,
+        256024,
+        256058,
+        256655,
+        257371,
+        257404,
+        257418,
+        258165,
+        258334,
+        258389,
+        259004,
+        259056,
+        259070,
+        259650,
+        259657,
+        259761,
+        259840,
+        259843,
+        260967,
+        260978,
+        261010,
+        261470,
+        261579,
+        262287,
+        262398,
+        262422,
+        262431,
+        262850,
+        263017,
+        263070,
+        263957,
+        264263,
+        264620,
+        265007,
+        265015,
+        265018,
+        265901,
+        266239,
+        266622,
+        266953,
+        266974,
+        267212,
+        267620,
+        267635,
+        267655,
+        267913,
+        268304,
+        268339,
+        268766,
+        269568,
+        274783,
+        274928,
+        274942,
+        275272,
+        278644
+      ],
+      "n": 55,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-08 AS Minta Warganya Waspada Usai Houthi Serang Bandara Riyadh",
+        "2026-10-09 Ada Ledakan di Bandara Riyadh, Saudi, Wisatawan Dievakuasi",
+        "2026-10-10 Serangan Houthi di Bandara Arab Saudi Tewaskan 12 Orang, Penerbangan Dibatalkan",
+        "2026-10-10 Houthi Ancam Serang Bandara Arab Saudi, Usai Serangan di Riyadh Tewaskan 12 Orang",
+        "2026-10-10 Houthi Peringatkan Jangan Pakai Bandara di Saudi Usai Serangan di Bandara Riyadh",
+        "2026-10-10 Bandara Riyadh Diserang Houthi, Ini Deretan Bandara Utama di Arab Saudi",
+        "2026-10-10 Houthi Peringatkan Penumpang dan Maskapai Hindari Bandara Arab Saudi, Disebut Jadi Target Serangan",
+        "2026-10-10 Houthi Perbarui Peringatan untuk Bandara Saudi Usai Serangan Mematikan di Riyadh"
+      ]
+    },
+    {
+      "sids": [
+        247566,
+        251711,
+        255017,
+        255707,
+        255709,
+        256363,
+        256517,
+        257618,
+        257702,
+        258390,
+        258410,
+        258414,
+        258704,
+        258766,
+        258823,
+        259584,
+        259845,
+        259848,
+        260124,
+        260355,
+        260611,
+        261150,
+        261498,
+        262303,
+        262304,
+        262421,
+        262753,
+        262984,
+        263067,
+        263510,
+        263515,
+        263680,
+        263694,
+        263695,
+        264261,
+        264937,
+        265310,
+        267007,
+        268305,
+        268943,
+        269578,
+        270244,
+        272561,
+        273373,
+        278246
+      ],
+      "n": 45,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-08 Terikat Pakta Mekkah, Ini Respons Pakistan Saat Saudi Diserang Houthi",
+        "2026-10-08 Pakistan Kutuk Serangan Houthi terhadap Arab Saudi, Tegaskan Kembali Komitmen Pakta Pertahanan Mekah",
+        "2026-10-09 Prancis dan Negara Arab Kecam Serangan Houthi ke Saudi",
+        "2026-10-10 Operasional Bandara Riyadh Disetop Sementara Buntut Serangan Houthi",
+        "2026-10-10 Houthi Kembali Serang Bandara Riyadh, Puluhan Orang Terluka",
+        "2026-10-10 Bandara Internasional Riyadh Diserang Lagi, Puluhan Orang Terluka dan Penerbangan Lumpuh",
+        "2026-10-10 Bandara Riyadh Diserang, AS Pertimbangkan Intervensi Konflik Iran-Houthi",
+        "2026-10-10 Proyektil Diduga Milik Houthi Jatuh Dekat Bandara King Fahd Setelah Serangan di Riyadh"
+      ]
+    },
+    {
+      "sids": [
+        292244,
+        296699,
+        296709,
+        297386,
+        299741,
+        302387,
+        302464,
+        302519,
+        307484,
+        308423,
+        315807,
+        317398,
+        324379,
+        324967,
+        327302
+      ],
+      "n": 15,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-18 Stok BBM Pertalite RI 16-18 Hari, Pertamax Cs Masih di Atas 20 Hari",
+        "2026-10-18 Bahlil Pastikan Cadangan BBM Subsidi Cukup untuk 18 Hari",
+        "2026-10-18 Bahlil Jamin Stok BBM di Bali Aman, Kapal Distribusi Ditambah 4 Kapal,",
+        "2026-10-19 Stok Pertalite 16-18 Hari, Berapa Batas Minimum Cadangan BBM Nasional?",
+        "2026-10-19 Ubah Jalur Distribusi, Bahlil Jamin Stok BBM Nasional Aman",
+        "2026-10-20 Bahlil Pastikan Stok BBM Nasional Aman, Pertalite Tersedia hingga 18 Hari",
+        "2026-10-20 Bahlil Pastikan Stok BBM Nasional Aman, Pertalite Bertahan 16-18 Hari",
+        "2026-10-20 Stok BBM Nasional Masih Aman, Begini Kata Bahlil"
+      ]
+    },
+    {
+      "sids": [
+        253486,
+        259897,
+        262890,
+        263087,
+        264208,
+        265326,
+        269998,
+        274187
+      ],
+      "n": 8,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-08 Pemerintah Klaim B50 Tekan Impor Solar, Devisa Rp170 Triliun Berputar di Dalam Negeri",
+        "2026-10-11 Bahlil Sentil Perusahaan Bakrie soal Impor Solar: Mau Aku Coret, tapi Kawan",
+        "2026-10-11 Sentil Grup Bakrie di Depan Anindya soal Impor Solar, Bahlil: Kawan Ini Tidak Paham-Paham Juga!",
+        "2026-10-12 Bahlil Sindir Bakrie di Depan Muka: Kawan Ini Tidak Paham-paham Juga",
+        "2026-10-12 Sentil Perusahaan Bakrie soal Impor Solar di Depan Anindya,  Bahlil: Mau Dicoret, Kawan Lagi",
+        "2026-10-12 Bahlil Sindir Bakrie yang Masih Ajukan Impor Solar",
+        "2026-10-12 Bahlil: Solar Kita Tidak Lagi Impor, Terkecuali Perusahaannya Pak...",
+        "2026-10-13 Di Depan Anindya, Bahlil Sindir Bakrie yang Masih Impor Solar"
+      ]
+    },
+    {
+      "sids": [
+        452054,
+        458137
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Badan Pusat Statistik",
+      "headlines": [
+        "2026-11-16 Sekjen Kemendagri Minta TPID Perkuat Sinergi dengan BPS hingga Satgas Pangan Polri untuk Jaga Harga",
+        "2026-11-17 Kemendagri Minta TPID Jangan Cuma Rapat, Pengawasan Harga Harus Turun ke Lapangan"
+      ]
+    },
+    {
+      "sids": [
+        312263,
+        313873,
+        314019,
+        314023,
+        314370,
+        314797,
+        315982,
+        316592,
+        317020,
+        318490,
+        318531,
+        318539,
+        318774,
+        323003,
+        323035
+      ],
+      "n": 15,
+      "strict": "mixed",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-21 El Nino Ternyata Bisa Ganggu Penyaluran BBM, Kok Bisa?",
+        "2026-10-22 Pemerintah Endus Penyalahgunaan BBM Subsidi oleh Industri",
+        "2026-10-22 Bahlil Ungkap Banyak Mobil Tambang & Perkebunan Antre BBM Subsidi",
+        "2026-10-22 400.000 Liter Lebih BBM RI Diselewengkan, Bahlil Buka Suara",
+        "2026-10-22 Bahlil Ungkap Masih Ada Truk Tambang Antre BBM Subsidi",
+        "2026-10-22 Bahlil Akui Truk Tambang dan Perkebunan Masih Antre BBM Subsidi di Kalimantan",
+        "2026-10-22 Menko Bahlil Ungkap Indikasi Penyalahgunaan BBM Subsidi oleh Industri",
+        "2026-10-22 Krisis Pendangkalan Sungai Kapuas, Pemerintah Akali Jalur Distribusi BBM di Kalbar"
+      ]
+    },
+    {
+      "sids": [
+        259543,
+        268252
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-10-11 Intip Dalam Pasar Relokasi Pedagang Barito-Penjual Hamster Bikin Miris",
+        "2026-10-12 Sentra Fauna dan Kuliner Lenteng Agung Sepi Pengunjung"
+      ]
+    },
+    {
+      "sids": [
+        325974,
+        327143,
+        327408,
+        327415,
+        338521
+      ],
+      "n": 5,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-10-25 Pemprov DKI dan Pemkot Bekasi Teken Pembaruan TPST Bantargebang, Dana Kompensasi Capai Rp362 Miliar",
+        "2026-10-25 DKI-Bekasi Perpanjang Kerja Sama Bantargebang, Sampah Lama Jadi Tantangan",
+        "2026-10-25 Setelah Lima Tahun Pembahasan, Kesepakatan Sampah Jakarta-Bekasi Dicapai",
+        "2026-10-25 DKI Jakarta Kembangkan RDF dan Pengolahan Sampah Jadi Listrik, Bantargebang Tetap Dikelola Bersama",
+        "2026-10-25 DKI Jakarta dan Pemkot Bekasi Perbarui Kerja Sama TPST Bantargebang, Kompensasi Rp362 Miliar"
+      ]
+    },
+    {
+      "sids": [
+        460693,
+        461581,
+        466695
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-18 Penjelasan PLN soal Listrik Byarpet di Banjarharjo Brebes",
+        "2026-11-18 Layanan PLN Tak Stabil Tiga Bulan, Warga Banjarharjo Brebes Mengeluh",
+        "2026-11-19 Tegangan Listrik Banjarharjo Brebes Anjlok Dikeluhkan Warga, Ini Penjelasan dan Solusi PLN"
+      ]
+    },
+    {
+      "sids": [
+        406340,
+        407904,
+        418873
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-07 Pemprov Jabar atur izin perumahan sesuai risiko bencana dan tata ruang",
+        "2026-11-08 Izin Pembangunan Perumahan di Jabar Tak Diberikan Jika Masuk Lokasi Rawan Banjir dan Longsor",
+        "2026-11-10 Dedi Mulyadi Belum Kasih Izin Bangun Rumah Baru di Jabar"
+      ]
+    },
+    {
+      "sids": [
+        503592,
+        511314,
+        515035
+      ],
+      "n": 3,
+      "strict": "mixed",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Pemerintah Kota Bandung",
+      "headlines": [
+        "2026-11-27 Langkah Darurat Pengurangan Sampah TPA Sarimukti Bandung, Farhan Genjot Pemilahan hingga Pengolahan Mandiri",
+        "2026-11-29 TPST Tegallega Bandung Ditargetkan Beroperasi Februari 2027, 30 Ton Sampah per Hari Diolah Jadi RDF",
+        "2026-11-30 TPST Tegalega Dibenahi, Pemkot Bandung Siapkan Pengolahan 30 Ton Sampah Jadi Bahan Bakar"
+      ]
+    },
+    {
+      "sids": [
+        254592,
+        254595
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Reuters",
+      "headlines": [
+        "2026-10-09 Taiwan Tolak Tunduk ke China, Lai Ching-te Tegaskan Komitmen Pertahanan",
+        "2026-10-09 Taiwan Tegaskan Tak Akan Korbankan Kebebasan di Tengah Tekanan China"
+      ]
+    },
+    {
+      "sids": [
+        478449,
+        480603,
+        484620
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-22 Presiden Prabowo Bakal Kumpulkan Ketum Parpol Bahas Nama Cawapres",
+        "2026-11-22 Bahlil Ungkap Partai Koalisi Bakal Bertemu Prabowo Hari Ini Bahas Cawapres",
+        "2026-11-22 Konon, Prabowo Segera Bertemu Ketum Partai Bahas Nama Cawapres"
+      ]
+    },
+    {
+      "sids": [
+        490490,
+        494283
+      ],
+      "n": 2,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-24 Pupuk Indonesia Bakal Lepas Bisnis Kebun ke PTPN dan Pembangkit ke PLN",
+        "2026-11-25 Pupuk Indonesia Siap Lepas PLTU Mamuju ke PLN di 2027"
+      ]
+    },
+    {
+      "sids": [
+        247478,
+        251938
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-08 Houthi Serang Bandara Arab Saudi, Kemenhaj Diminta Siaga Pantau Jemaah Umrah",
+        "2026-10-08 Houthi Klaim Serang Bandara Riyadh, Bagaimana Kondisi Penerbangan Umrah Jemaah Indonesia?"
+      ]
+    },
+    {
+      "sids": [
+        345318,
+        345349,
+        345356,
+        345366
+      ],
+      "n": 4,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-10-26 Pramono Temui Menkeu Suahasil Nazara Hari Ini, Bahas Rencana Obligasi",
+        "2026-10-27 Suahasil Bakal Temui Pramono, Bahas soal Obligasi?",
+        "2026-10-27 Pramono Temui Menkeu Suahasil di Balai Kota, Bahas DBH hingga Obligasi",
+        "2026-10-28 DBH DKI Jakarta Segera Final, Pramono: Tunggu PMK Kemenkeu"
+      ]
+    },
+    {
+      "sids": [
+        324901,
+        324975,
+        325164,
+        327113,
+        330971,
+        343192,
+        344932,
+        399734
+      ],
+      "n": 8,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-25 Bahlil: Pengembangan nuklir untuk pacu ketahanan energi",
+        "2026-10-25 Rencana Pengembangan Pembangkit Nuklir di Batam Masih Dikaji",
+        "2026-10-25 Bahlil Ungkap RI Mau Bangun Pembangkit Nuklir di Kepulauan Riau",
+        "2026-10-25 Pemerintah Buka Opsi Pembangunan PLTN di Batam",
+        "2026-10-25 Bahlil Ungkap Lokasi PLTN: Batam-Halmahera",
+        "2026-10-26 Bahlil Buka Opsi Bangun PLTN di Batam, Ini Alasannya",
+        "2026-10-26 Ogah Diatur Negara Lain, Bahlil Buka Opsi RI Bangun PLTN di Dekat Singapura: Mau Taruh di Mana pun, Apa Urusannya?",
+        "2026-10-28 Dukung Rencana PLTN di Batam, Gubernur Kepri: Kalau Aman, Kenapa Tidak?"
+      ]
+    },
+    {
+      "sids": [
+        484679,
+        491763
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-23 Bahlil Pastikan Kontrak Ekspor Gas Indonesia ke Singapura Tetap Normal",
+        "2026-11-23 Bahlil Sebut Ada Pihak Yang 'Genit' Soal Indonesia Pangkas Aliran Gas ke Singapura"
+      ]
+    },
+    {
+      "sids": [
+        486893,
+        488790
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-24 Pedagang Keluhkan Sanksi Jual Beras hingga Telur di Atas HET, Ini Kata Amran",
+        "2026-11-24 Amran Jawab Kekhawatiran Pedagang soal Sanksi HET Beras hingga Rp1,5 M"
+      ]
+    },
+    {
+      "sids": [
+        463492,
+        471375
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-18 PLN perketat pengamanan kabel bawah laut penyalur listrik ke Bali",
+        "2026-11-20 Kabel Bawah Laut Selat Bali Terancam Jangkar Kapal, PLN dan TNI AL Bergerak"
+      ]
+    },
+    {
+      "sids": [
+        486864,
+        491499
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-11-24 Houthi Klaim Sita Gudang Senjata Terbesar Koalisi Saudi di Mokha",
+        "2026-11-24 Houthi Klaim Sita Persediaan Senjata Pasukan Koalisi Arab Saudi dalam Jumlah Besar di Mokha"
+      ]
+    },
+    {
+      "sids": [
+        457196,
+        458034
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-17 Wagub Jabar Dorong Penguatan Layanan Kesehatan Primer, Target Stunting Turun Jadi 12 Persen",
+        "2026-11-17 Wagub Erwan Bidik Stunting Jabar Turun ke 12 Persen, Ini Strategi yang Disiapkan"
+      ]
+    },
+    {
+      "sids": [
+        419363,
+        419367,
+        419381,
+        419392,
+        419401,
+        419980,
+        425805
+      ],
+      "n": 7,
+      "strict": "pure",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-10 PLN Bisa Tekan Pemakaian BBM Pembangkit Listrik Sampai 4 Juta KL",
+        "2026-11-10 Mau Bangun PLTS 100 GW, RI Butuh Biaya Rp 963,23 Triliun",
+        "2026-11-10 Ada PLTS 100 GW, 50% Kompor LPG RI Bisa Diganti ke Kompor Induksi!",
+        "2026-11-10 Pakai PLTS 100 GW, PLN Bisa Tekan Konsumsi BBM-Layani Data Center",
+        "2026-11-10 RI Luncurkan Proyek 100 GWp PLTS, Begini Upaya PLN Mewujudkannya",
+        "2026-11-11 Proyek PLTS 100 GW RI Dilirik China, Investasinya Tembus Rp 1.140 T",
+        "2026-11-12 Kejar Target PLTS 100 GWp pada 2029, Jaringan Listrik dan Tata Kelola Wajib Dibenahi"
+      ]
+    },
+    {
+      "sids": [
+        470633,
+        472010
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-20 Pengurus HIPMI 2026-2029 Dilantik, Bahlil-Erick Thohir Masuk Barisan",
+        "2026-11-20 HIPMI Lantik Pengurus Baru 2026-2029, Bahlil dan Erick Thohir Masuk Dewan Kehormatan"
+      ]
+    },
+    {
+      "sids": [
+        323714,
+        323758
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-10-24 Pramono Beri Peringatan Keras untuk ASN Pemprov DKI: Telat Dilarang Ikut Rapat",
+        "2026-10-24 Siap-siap! ASN Jakarta yang Suka Telat Tak Boleh Ikut Rapat, Budaya Korporat Diperketat"
+      ]
+    },
+    {
+      "sids": [
+        246368,
+        247854
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-10-08 Pemerintah Anggarkan Rp 5 Triliun untuk Lengkapi Gudang Bulog",
+        "2026-10-08 Pemerintah Siapkan Rp 5 Triliun untuk Bangun 100 Gudang Bulog"
+      ]
+    },
+    {
+      "sids": [
+        481600,
+        481656
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-11-23 'Kombo Maut' Iran-Houthi Serbu Saudi-Bahrain, Tembak Rudal ke 2 Tanker",
+        "2026-11-23 Video: Iran-Houthi Serbu Saudi-Bahrain, Tembak Rudal ke 2 Tanker"
+      ]
+    },
+    {
+      "sids": [
+        280784,
+        281100,
+        281838,
+        282171,
+        283210,
+        283557,
+        284707,
+        285501,
+        285804
+      ],
+      "n": 9,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-10-15 Prabowo Kumpulkan Menteri di Istana Bogor Malam Ini, Ada Apa?",
+        "2026-10-15 Prabowo akan Kumpulkan Kabinet Merah Putih di Istana Bogor Nanti Malam",
+        "2026-10-15 Prabowo Bakal Pimpin Rapat Kabinet di Istana Bogor Malam Ini",
+        "2026-10-15 Prabowo Gelar Rapat Kabinet di Bogor Malam Ini, Agendanya Monitoring Program Asta Cita",
+        "2026-10-15 Prabowo Akan Pimpin Rapat Kabinet di Istana Bogor Malam Ini, Bahas Implementasi Asta Cita",
+        "2026-10-15 Prabowo Pimpin Rapat Kabinet di Istana Bogor Malam Ini, Semua Menteri-Wamen Akan Hadir",
+        "2026-10-15 Prabowo Gelar Rapat Kabinet di Istana Bogor Jelang Dua Tahun Pemerintahan",
+        "2026-10-15 Prabowo Gelar Rapat Kabinet di Istana Bogor, Ini yang Dibahas"
+      ]
+    },
+    {
+      "sids": [
+        340845,
+        348410,
+        350317,
+        350679
+      ],
+      "n": 4,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-02 Viral di Medsos Tagihan Listrik Naik, PLN Pastikan Tarif Sama",
+        "2026-11-03 Warganet Keluhkan Tagihan Listrik Naik hingga Dua Kali Lipat, Ini Jawaban PLN",
+        "2026-11-03 Viral Tagihan Listrik Mendadak Mahal, PLN Bantah Ada Kenaikan",
+        "2026-11-03 Ramai Warga RI Mengeluh Tagihan Listrik Tiba-tiba Melonjak, PLN Beri Penjelasan"
+      ]
+    },
+    {
+      "sids": [
+        506630,
+        508080,
+        508999
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-11-27 Kapolri Suyudi Luncurkan Blue Policing di Batam, Polri dan KKP Perkuat Pengamanan Laut",
+        "2026-11-27 Mendagri Hadiri Peluncuran Dua Program Polri untuk Berdayakan Masyarakat Pesisir di Batam",
+        "2026-11-28 Kapolri Suyudi Luncurkan Blue Policing, Minta Masyarakat Pesisir Aktif Terlibat"
+      ]
+    },
+    {
+      "sids": [
+        437294,
+        441229
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Anthropic",
+      "headlines": [
+        "2026-11-12 Microsoft 365 Sempat Lumpuh, Outlook dan Teams Mulai Pulih Bertahap",
+        "2026-11-12 Update: Gangguan Layanan Microsoft 365, Jutaan Pengguna Masih Terdampak"
+      ]
+    },
+    {
+      "sids": [
+        297405,
+        297602,
+        297913,
+        303052,
+        305788,
+        306573
+      ],
+      "n": 6,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-10-19 Jaga Keandalan Listrik Sulawesi, PLN Tambah Pembangkit 50 MW di Sigi Sulteng",
+        "2026-10-19 Jaga Keandalan, PLN Tambah Pembangkit Diesel 50 MW di Sigi Sulteng",
+        "2026-10-19 PLN Tambah Pembangkit 50 MW di Sigi Sulteng",
+        "2026-10-19 Jaga Keandalan Listrik Sulawesi, PLN Tambah Pembangkit 50 MW di Sigi Sulteng",
+        "2026-10-19 Kemarau Tekan Produksi PLTA, PLN Tambah Pembangkit 50 MW di Sigi",
+        "2026-10-20 Video: PLN Tambah Pembangkit 50 MW di Sigi, Sulteng"
+      ]
+    },
+    {
+      "sids": [
+        461479,
+        463608,
+        464680,
+        465800,
+        465904,
+        465965,
+        467927,
+        468144,
+        469907,
+        469984
+      ],
+      "n": 10,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-11-18 Grace Natalie Tegaskan PSI Dukung Pemerintahan Prabowo meski Tak Ada Kader di Kabinet",
+        "2026-11-18 PSI Tegaskan Tetap Dukung Prabowo meski Tanpa Kursi di Kabinet: Koalisi Bukan soal Bagi-bagi Jabatan",
+        "2026-11-18 Grace Natalie: PSI Masih Dukung Pemerintahan Pak Prabowo",
+        "2026-11-19 Grace Natalie Angkat Bicara Soal Arah PSI: Masih Solid Dukung Pemerintahan Prabowo",
+        "2026-11-19 Kata Jokowi soal PSI Kini Tak Punya Menteri: Bisa Lebih Lincah",
+        "2026-11-19 Respons Jokowi soal PSI Tak Lagi Punya Kader di Kabinet Prabowo",
+        "2026-11-19 Tak Ada Lagi Kader PSI di Kabinet, Jokowi: Di Luar Justru Bisa Lebih Lincah",
+        "2026-11-19 PSI Tak Lagi Punya Kader di Kabinet, Ini Kata Jokowi"
+      ]
+    },
+    {
+      "sids": [
+        259390,
+        261253,
+        270159,
+        270183,
+        270186,
+        270422,
+        271630,
+        271662,
+        273171,
+        273247,
+        276230,
+        277348,
+        277724
+      ],
+      "n": 13,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-11 Hilirisasi 28 Komoditas, Pemerintah Bidik Investasi Rp 11.000 Triliun",
+        "2026-10-11 Bahlil Ungkap Ekosistem Baterai Mobil Indonesia, dari Tambang Hingga Bateral Sel",
+        "2026-10-13 Menko Bahlil Tegaskan Ambisi RI Tak Bakal Ekspor Bahan Mentah",
+        "2026-10-13 Bahlil Dorong Ekspor Bernilai Tambah Tinggi lewat Hilirisasi SDA RI",
+        "2026-10-13 Bahlil Targetkan Nilai Hilirisasi RI Capai US$ 618 Miliar pada 2040",
+        "2026-10-13 Bahlil Beberkan Masterplan, RI Bisa Dapat Rp11.065 Triliun di 2040",
+        "2026-10-13 Di Depan Buyer Asing, Bahlil Tegaskan RI Tak Lagi Ekspor Bahan Mentah",
+        "2026-10-13 Bahlil Bidik Hilirisasi SDA Tembus US$ 618 Miliar pada 2040"
+      ]
+    },
+    {
+      "sids": [
+        404453,
+        413487
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Kota Bandung",
+      "headlines": [
+        "2026-11-07 Pemkot Bandung dorong sektor ritel penggerak pengentasan kemiskinan",
+        "2026-11-08 Pemkot Bandung Dorong Sektor Ritel Jadi Penggerak Pengentasan Kemiskinan"
+      ]
+    },
+    {
+      "sids": [
+        463497,
+        466436
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-18 PLN siapkan GITET 500 kV Kalipuro perkuat pasokan listrik Bali",
+        "2026-11-19 PLN Memperkuat GI & Transmisi, Topang Pariwisata Bali dan Industri Banyuwangi"
+      ]
+    },
+    {
+      "sids": [
+        296249,
+        297063,
+        302996
+      ],
+      "n": 3,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-18 Houthi Serang Kamp Militer Yaman dengan Rudal, Lebih dari 53 Orang Tewas",
+        "2026-10-18 Serangan Paling Mematikan Houthi Hantam Pangkalan Militer Yaman: 53 Tewas dan 200 Terluka",
+        "2026-10-20 Video: Houthi Serang Kamp Militer Yaman, 58 Tewas & 200 Luka-luka"
+      ]
+    },
+    {
+      "sids": [
+        325430,
+        340418
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-25 Trio Saudi-Pakistan-Turki Dekati Iran demi Kedamaian di Timur Tengah",
+        "2026-10-26 4 Kesepakatan Hasil Pertemuan Anggota Aliansi Mekkah dan Iran, Membentuk Suasana Baru yang Positif"
+      ]
+    },
+    {
+      "sids": [
+        515055,
+        515760
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Kota Bandung",
+      "headlines": [
+        "2026-11-30 Pemulangan Jenazah PMI di Polandia Tunggu Kargo, Ahli Waris Terima Santunan Pendidikan hingga Sarjana",
+        "2026-11-30 Pemkot Bandung Fasilitasi Pemulangan Jenazah PMI dari Polandia, Dua Anak Dapat Beasiswa hingga Sarjana"
+      ]
+    },
+    {
+      "sids": [
+        221073,
+        221074,
+        221180,
+        221181,
+        221324,
+        222221,
+        222419
+      ],
+      "n": 7,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-02 Bahlil Sebut Golkar Tak Dimiliki Trah Tertentu: Siapa Pun Mau Jadi Ketum, Boleh",
+        "2026-10-03 Bahlil Lahadalia: Golkar Partai Terbuka, Sahamnya Milik Rakyat, Bukan Keluarga!",
+        "2026-10-03 Demer Sah Jadi Ketua Golkar Bali Setelah Empat Kali Tertunda, Puji Bahlil",
+        "2026-10-03 Kelakar Bahlil Usai Dicolek soal Logistik Golkar Bali untuk Pemilu 2029",
+        "2026-10-03 Lantik Pengurus Golkar Bali, Bahil: Wajah-wajah Penuh Harapan",
+        "2026-10-03 Bahlil Sesumbar Bawa 5 Menteri-2 Wamen ke Pelantikan Golkar Bali: Cetak Rekor",
+        "2026-10-04 Demer Minta Tambahan Logistik, Respons Bahlil Bikin Kader Golkar Bali Plong"
+      ]
+    },
+    {
+      "sids": [
+        230977,
+        248156
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Anthropic",
+      "headlines": [
+        "2026-10-05 Curhat di AI Claude Mau Tembak Kantor Polisi, Wanita Ini Langsung Ditangkap",
+        "2026-10-08 Wanita AS Dilaporkan Anthropic ke Polisi Gegara Kirim Chat Ancaman di Claude AI"
+      ]
+    },
+    {
+      "sids": [
+        350713,
+        351039,
+        354076
+      ],
+      "n": 3,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Megawati Soekarnoputri",
+      "headlines": [
+        "2026-11-03 Ziarah 40 Hari Guruh Soekarnoputra, Megawati Khusyuk Berdoa dan Usap Nisan Adiknya",
+        "2026-11-03 Tangis Megawati Ziarah Makam Guruh Soekarnoputra usai 40 Hari Kepergiannya",
+        "2026-11-04 Megawati Ziarah 40 Hari Wafatnya Guruh Soekarnoputra di TPU Karet Bivak"
+      ]
+    },
+    {
+      "sids": [
+        420931,
+        421473,
+        423344,
+        425031,
+        436271
+      ],
+      "n": 5,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-10 Pramono Tambah Sekolah Swasta Gratis di Jakarta, Totalnya Jadi 253",
+        "2026-11-10 Sekolah Swasta Gratis di Jakarta Ditambah 100 pada Juli 2027, Total Jadi 253",
+        "2026-11-11 DKI Jakarta Tambah 150 Sekolah Swasta Gratis, Total Kini Jadi 253",
+        "2026-11-12 Sekolah Swasta Gratis di Jakarta Bakal Nambah 100, Total Jadi 253 Sekolah",
+        "2026-11-13 Pramono Anung Pastikan Pemprov DKI Jakarta Tambah 100 Sekolah Gratis"
+      ]
+    },
+    {
+      "sids": [
+        500442,
+        501539
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-26 Hasil Tes Kesehatan Sugiono dan Amran Diumumkan 1 Desember",
+        "2026-11-26 RSPAD Serahkan Hasil Tes Kesehatan Sugiono dan Amran ke MPR, Diumumkan 1 Desember"
+      ]
+    },
+    {
+      "sids": [
+        280828,
+        281040,
+        281387,
+        282831,
+        282876,
+        283657,
+        285004,
+        287075,
+        287125,
+        287719,
+        287788,
+        289627,
+        301852,
+        316144,
+        316594,
+        321375
+      ],
+      "n": 16,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-15 Bahlil Beri Bocoran RUU Migas, DIM Rampung 90 Persen dan Siap Ke DPR",
+        "2026-10-15 DIM RUU Migas Tuntas 90%, Segera Dibahas dengan DPR",
+        "2026-10-15 Bahlil: DIM RUU Migas 90 Persen Rampung, BUK Migas Bakal Diatur PP",
+        "2026-10-15 Bahlil Sebut Pembahasan RUU Migas Rampung 90%",
+        "2026-10-15 DIM RUU Migas Hampir Rampung, BUK Migas Dipastikan Terbentuk",
+        "2026-10-15 Bahlil Sebut DIM RUU Migas Hampir Rampung, BUK Migas Diatur lewat PP",
+        "2026-10-16 Bahlil Sebut Penyusunan DIM RUU Migas Sudah 90%",
+        "2026-10-16 RUU Migas sudah 90 Persen, Badan Usaha Khusus Jadi Perhatian"
+      ]
+    },
+    {
+      "sids": [
+        352022,
+        400547,
+        401043
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-04 RI Siap Kembangkan PLTS 100 GW, Ini Kata Dirut PLN & Kepala Bappisus",
+        "2026-11-05 Investasi Energi Hijau di Indonesia Dinilai Terbuka Luas bagi Tiongkok",
+        "2026-11-06 Target PLTS 100 GWp dalam 3 Tahun, AESI Soroti Tantangan Industri dan Investasi"
+      ]
+    },
+    {
+      "sids": [
+        489128,
+        489183,
+        490321,
+        490656,
+        491561
+      ],
+      "n": 5,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-24 Verifikasi Ijazah Cawapres, MPR Panggil Kepala Sekolah Amran Sulaiman dan Sugiono ke Jakarta",
+        "2026-11-24 Verifikasi Ijazah Cawapres Amran Sulaiman dan Sugiono, MPR Panggil Kepala Sekolah ke Jakarta",
+        "2026-11-24 Ijazah SMA Amran dan Sugiono Diperiksa MPR, Kepala Sekolah Dipanggil ke Jakarta",
+        "2026-11-24 Kepala Sekolah SMA Amran Sulaiman dan Sugiono Diterbangkan ke Jakarta",
+        "2026-11-24 MPR Batal ke Sekolah Sugiono dan Amran Buat Cek Ijazah Cawapres"
+      ]
+    },
+    {
+      "sids": [
+        415727,
+        416233
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-09 Pajak Air Tanah Jadi Incaran Baru Pemprov Jabar",
+        "2026-11-09 Jabar Targetkan PAD Rp 19 Triliun pada 2027, Pajak Kendaraan dan Air Tanah Dioptimalkan"
+      ]
+    },
+    {
+      "sids": [
+        294481,
+        295443
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-10-18 Survei Adidaya Institute: AHY Jadi Menko Terbaik dalam 2 Tahun Pemerintahan Prabowo-Gibran",
+        "2026-10-18 AHY Puncaki Survei Menko Terbaik di Era Prabowo-Gibran, Ini Hasil Lengkapnya"
+      ]
+    },
+    {
+      "sids": [
+        221834,
+        224007,
+        224358
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Badan Pusat Statistik",
+      "headlines": [
+        "2026-10-03 Tekan inflasi, Bapanas tambah penugasan Bulog salurkan SPHP beras",
+        "2026-10-03 Harga Beras Naik, Bapanas Tambah SPHP & Bantuan Pangan",
+        "2026-10-03 Bapanas Tambah Penyaluran Beras Bulog 74 Ribu Ton Jaga Inflasi"
+      ]
+    },
+    {
+      "sids": [
+        331622,
+        334792,
+        335465,
+        335471,
+        336017,
+        336089,
+        341105
+      ],
+      "n": 7,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "DPRD",
+      "headlines": [
+        "2026-11-01 Bidpropam Polda Jatim Periksa 7 Anggota Polrestabes Karena Kesalahan SOP",
+        "2026-11-01 Polrestabes Surabaya Minta Tak Hubungkan Mutas dengan Kasus Penggerebekan Pesta Narkoba Anggota DPRD",
+        "2026-11-01 Tujuh Polisi Dimutasi Usai Tangkap Anggota DPRD Gerindra, ISESS Ingatkan Persepsi Publik",
+        "2026-11-01 7 Anggota Polrestabes Surabaya Dimutasi Seusai Gerebek Pesta Narkoba 3 Anggota DPRD Gerindra",
+        "2026-11-01 7 Polisi Dimutasi Usai Gerebek Pesta Narkoba 3 Anggota DPRD Gerindra",
+        "2026-11-02 5 Fakta Mutasi 7 Polisi Usai Tangkap 3 Anggota DPRD Pesta Narkoba di Surabaya",
+        "2026-11-02 Mutasi 7 Polisi Usai Gerebek Pesta Narkoba Anggota DPRD, Ini Kata Polrestabes Surabaya"
+      ]
+    },
+    {
+      "sids": [
+        413825,
+        416078
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bobby Nasution",
+      "headlines": [
+        "2026-11-09 Dongkrak Ekonomi Daerah, Bobby Nasution Usulkan KEK Kesehatan hingga Teknologi Pangan di Sumut",
+        "2026-11-09 Dorong Investasi, Gubernur Bobby Usulkan Pembentukan KEK dan Kawasan Industri di Sumut"
+      ]
+    },
+    {
+      "sids": [
+        237219,
+        239059
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Reuters",
+      "headlines": [
+        "2026-10-06 AS Ajukan Syarat untuk Akhiri Perang dengan Iran: Kurangi Pengayaan Nuklir",
+        "2026-10-06 Desakan AS ke Iran untuk Pangkas Uranium, Vance: Buat Apa hingga 60 Persen?"
+      ]
+    },
+    {
+      "sids": [
+        329995,
+        331561,
+        331579,
+        334688,
+        335735,
+        336044,
+        336084,
+        341103
+      ],
+      "n": 8,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "DPRD",
+      "headlines": [
+        "2026-11-01 7 Polisi yang Tangkap 3 Anggota DPRD Dimutasi karena Diduga Langgar SOP",
+        "2026-11-01 7 Polisi Dimutasi Usai Tangkap 3 Anggota DPRD, Ini Penjelasan Polda Jatim",
+        "2026-11-01 7 Polisi Dimutasi Usai Gerebek Pesta Narkoba 3 Anggota DPRD Gerindra, Diduga Langgar SOP",
+        "2026-11-02 Gerindra Jatim Klaim Kader Diperas Polisi, Propam Masih Periksa",
+        "2026-11-02 Gerindra Bantah Intervensi Kasus Pesta Narkoba Kader di Surabaya",
+        "2026-11-02 Nasib 7 Polisi yang Gerebek Pesta Narkoba 3 Anggota DPRD, Dimutasi dan Diperiksa Propam",
+        "2026-11-02 Daftar 7 Polisi Dimutasi usai Gerebek Pesta Narkoba 3 Anggota DPRD Gerindra: 3 Perwira dan 4 Bintara",
+        "2026-11-03 Gerindra Jatim Bantah Intervensi Kasus 3 Anggota DPRD Ditangkap karena Pesta Narkoba"
+      ]
+    },
+    {
+      "sids": [
+        311328,
+        311487,
+        311719,
+        311775,
+        312161,
+        313209,
+        313434,
+        313539,
+        316074,
+        316137,
+        318119
+      ],
+      "n": 11,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-21 Bandara dan Situs Minyak Arab Saudi Diserang, 3 Tewas, 10 Lainnya Terluka",
+        "2026-10-21 Houthi Gempur Yaman, Bandara Al-Rayyan dan Aden Jadi Sasaran Serangan",
+        "2026-10-21 Usai Hantam Markas Arab Saudi di Aden, Houthi Hujani Bandara Al Mukalla Pakai Drone Kamikaze",
+        "2026-10-21 Houthi Kembali Serang Objek Vital, Tiga Drone Hantam Bandara Internasional Riyan",
+        "2026-10-21 Serangan Houthi ke Bandara Internasional Arab Saudi Tewaskan 4 Orang",
+        "2026-10-21 Serangan Drone Houthi di Bandara King Fahd Dammam Arab Saudi Tewaskan Dua Orang",
+        "2026-10-21 Houthi Akui Serang Kementerian Arab Saudi di Riyadh, Fasilitas Aramco di Yanbu, dan 2 Bandara",
+        "2026-10-21 Usai Riyadh, Giliran Bandara Dammam Diserang Houthi, Yordania Tegaskan Dukungan untuk Arab Saudi"
+      ]
+    },
+    {
+      "sids": [
+        255693,
+        255732
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Reuters",
+      "headlines": [
+        "2026-10-09 Netflix Bakal PHK 5 Persen Karyawan",
+        "2026-10-10 Netflix Diam-diam Mau PHK Karyawan, Segini Jumlahnya"
+      ]
+    },
+    {
+      "sids": [
+        313243,
+        318697
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-10-21 Pramono Gandeng BMKG Pancing Hujan Turun di Jakarta",
+        "2026-10-22 Pemprov DKI Targetkan Hujan Turun Sabtu, Modifikasi Cuaca Disiapkan Jelang Dua Acara Besar Minggu"
+      ]
+    },
+    {
+      "sids": [
+        303146,
+        312031
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-10-20 Prabowo Sentil Pemberontakan Dibiayai Asing, Dari RMS hingga PRRI",
+        "2026-10-21 Prabowo: Bangsa-bangsa Besar Selalu Membiayai Pemberontakan dan Menghasut Perpecahan Kita"
+      ]
+    },
+    {
+      "sids": [
+        242277,
+        243269
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-07 Ekonom Sambut Positif Moratorium Industri Nikel yang Digagas Menteri Bahlil",
+        "2026-10-07 Ekonom Dukung Rencana Bahlil Moratorium Nikel Setengah Jadi"
+      ]
+    },
+    {
+      "sids": [
+        331043,
+        341716
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-10-30 Kendaraan Listrik Makin Banyak, Pemprov DKI Siapkan Pengelolaan Limbah Baterai",
+        "2026-10-30 Tren Kendaraan Listrik Meningkat, Pemprov DKI Siapkan Aturan Pengelolaan Limbah Baterai"
+      ]
+    },
+    {
+      "sids": [
+        302747,
+        302751,
+        302761,
+        302776,
+        302780,
+        302796,
+        302918,
+        302971,
+        302972,
+        303003,
+        303010,
+        303155,
+        303160,
+        303848,
+        303862,
+        303868,
+        303959,
+        304134,
+        304140,
+        304154,
+        304155,
+        304693,
+        304696,
+        304838,
+        304849,
+        304864,
+        304944,
+        305058,
+        305070,
+        305748,
+        306209,
+        306214,
+        306224,
+        306677,
+        307475,
+        307986,
+        308130,
+        308698,
+        309512,
+        311947,
+        312033,
+        313711,
+        316215,
+        317213,
+        320516
+      ],
+      "n": 45,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-10-20 Kabinet Disebut Gemuk, Prabowo Bandingkan RI dengan Eropa",
+        "2026-10-20 Prabowo ke Pemain Cadangan Kabinet: Jangan Frustrasi!",
+        "2026-10-20 Prabowo Buka Suara Soal Kritik Kabinet Gemuk",
+        "2026-10-20 Prabowo Bangga dengan Kinerja Kabinet Merah Putih",
+        "2026-10-20 Prabowo Gelar Sidang Kabinet Evaluasi 2 Tahun Pemerintahan",
+        "2026-10-20 Prabowo Gelar Sidang Kabinet Evaluasi 2 Tahun Pemerintahannya Sore Ini",
+        "2026-10-20 Prabowo: Prestasi 2 Tahun Pemerintah Perlu Kita Banggakan",
+        "2026-10-20 Prabowo: Sumber Daya Alam Ibarat Darah, Sekalinya Bocor Tidak Selamat!"
+      ]
+    },
+    {
+      "sids": [
+        303508,
+        309050
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-10-20 Asep Surya Atmaja Segera Dilantik Jadi Bupati Bekasi",
+        "2026-10-21 SK Terbit, Asep Surya Segera Dilantik Jadi Bupati Bekasi"
+      ]
+    },
+    {
+      "sids": [
+        215593,
+        220934,
+        231395
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Anthropic",
+      "headlines": [
+        "2026-10-01 Anthropic Bersiap IPO, Bidik Valuasi hingga 2 Triliun Dollar AS",
+        "2026-10-02 Anthropic Akui Risiko \"Eksistensial\" AI Dalam Prospektus IPO",
+        "2026-10-05 Anthropic akan IPO meski Rugi US$42 Miliar, Bagaimana Bisa?"
+      ]
+    },
+    {
+      "sids": [
+        465412,
+        467119,
+        470591,
+        475132,
+        475927,
+        479522,
+        480517
+      ],
+      "n": 7,
+      "strict": "mixed",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-11-19 Koalisi Saudi Tembak Drone & Gempur Peluncur Rudal Houthi di Yaman",
+        "2026-11-19 Arab Saudi Cegat Ancaman Rudal Houthi ke Riyadh, Serangan Balasan Guncang Sanaa",
+        "2026-11-20 Arab Saudi Kembali Cegat Rudal hingga Drone Houthi",
+        "2026-11-20 Houthi Kembali Bombardir Riyadh, Tiga Rudal Balistik Berhasil Dicegat",
+        "2026-11-21 Riyadh Kembali Diserang Houthi, Koalisi Saudi Cegat Tiga Rudal Balistik",
+        "2026-11-21 3 Rudal Houthi Ditembak Jatuh Saat Mengarah ke Riyadh",
+        "2026-11-22 Timur Tengah Memanas Lagi, Arab Saudi dan Bahrain Dilanda Serangan Udara"
+      ]
+    },
+    {
+      "sids": [
+        459120,
+        461729,
+        461730,
+        469887
+      ],
+      "n": 4,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-17 KDM Tertibkan 40 Tambang Ilegal di Majalengka, Siapkan 20 Hektare untuk Konservasi",
+        "2026-11-18 Pemprov Jabar Beli Lahan Bekas Tambang Ilegal, Dedi Mulyadi Alihkan Eks Penambang Jadi Penanam Pohon",
+        "2026-11-18 Tertibkan Tambang Ilegal, Dedi Mulyadi Siapkan Beli Lahannya: Yang Kecil-kecil Susah",
+        "2026-11-19 Dedi Mulyadi Bakal Ubah Lahan Tambang Ilegal Jadi Kawasan Konservasi, Warga Dilibatkan"
+      ]
+    },
+    {
+      "sids": [
+        424590,
+        441162,
+        442125,
+        446646
+      ],
+      "n": 4,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-11 Impor Migas, Pertamina-PLN Diminta Pakai Mata Uang Lokal",
+        "2026-11-12 Atasi Usd Mahal Menko Airlangga Dorong Impor Migas Pakai Yuan China",
+        "2026-11-13 Dolar Mahal, Airlangga Dorong Impor Migas Pakai Mata Uang China",
+        "2026-11-14 RI Perluas Penggunaan Yuan, Pertamina hingga PLN Didorong Transaksi Energi Pakai Mata Uang China"
+      ]
+    },
+    {
+      "sids": [
+        284381,
+        284466,
+        284467,
+        284468,
+        284701,
+        285218,
+        285679,
+        286004,
+        287112,
+        287312,
+        288688,
+        288889,
+        289733
+      ],
+      "n": 13,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-15 Saudi Klaim Houthi Serang Mekkah-Madinah: Provokasi ke Umat Islam",
+        "2026-10-15 Dubes Saudi Sebut Houthi Sengaja Incar Fasilitas Sipil & Ekonomi",
+        "2026-10-15 Gempuran Houthi Makin Sengit, Ini Pernyataan Saudi soal Layanan Umrah",
+        "2026-10-15 Dubes Arab Saudi Pastikan Negaranya Kondusif dan Aman, Serangan Drone Berhasil Digagalkan",
+        "2026-10-15 Arab Saudi Jengah atas Serangan Bertubi-tubi Houthi Yaman",
+        "2026-10-15 Serangan Houthi Digagalkan, Dubes Al Amodi Pastikan Situasi Arab Saudi Kondusif dan Aman",
+        "2026-10-16 Arab Saudi Komitmen Lindungi Jemaah Umrah di Tengah Serangan Houthi",
+        "2026-10-16 Saudi Tegaskan Siap Ambil Tindakan Lindungi Jamaah Umrah di Tengah Serangan Houthi"
+      ]
+    },
+    {
+      "sids": [
+        477592,
+        479028
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-21 Pemprov Jabar Gandeng OJK Perluas Pembiayaan Petani, Cicilan Kredit Diusulkan Per Panen",
+        "2026-11-22 Pemprov Jawa Barat Perkuat Agroforestri Kakao, Kopi, dan Kelapa"
+      ]
+    },
+    {
+      "sids": [
+        335153,
+        341741
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-29 Perbedaan Survei IPO dan Celios Terkait Kinerja Bahlil, Dedi Kasih Penjelasan Begini",
+        "2026-10-29 Menteri ESDM Bahlil Lahadalia Dinilai Berhasil Jaga Kedaulatan Energi Indonesia"
+      ]
+    },
+    {
+      "sids": [
+        413975,
+        414091,
+        415380,
+        438449,
+        441226,
+        443310,
+        444576,
+        445610
+      ],
+      "n": 8,
+      "strict": "mixed",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-09 PLN amankan pendanaan 2,9 miliar dolar AS untuk agenda transisi energi",
+        "2026-11-09 Indonesia Bawa Solusi Iklim Berskala Besar ke COP31, PLN Tunjukkan Aksi Nyata Transisi Energi Nasional",
+        "2026-11-09 Indonesia Bawa Solusi Iklim ke COP31, PLN Tunjukkan Aksi Nyata Transisi Energi Nasional",
+        "2026-11-11 Indonesia Bawa Solusi Iklim Berskala Besar ke COP31, PLN Tunjukkan Aksi Nyata Transisi Energi Nasional",
+        "2026-11-12 PLN Perkuat Kemitraan Global untuk Percepat Program PLTS 100 GW dan Industri Hijau",
+        "2026-11-14 PLN Sasar Mitra Global Percepat Program PLTS 100 GW",
+        "2026-11-14 Indonesia Bawa Solusi Iklim Berskala Besar ke COP31, PLN Tunjukkan Aksi Nyata Transisi Energi Nasional",
+        "2026-11-14 PLN Gandeng Mitra Global, Siapkan Pendanaan untuk Program PLTS 100 GW"
+      ]
+    },
+    {
+      "sids": [
+        306408,
+        306415,
+        312060
+      ],
+      "n": 3,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-20 Dua Ketum Partai Besar Diisukan Siap Gantikan Gibran Jika Kursi Wapres Kosong",
+        "2026-10-20 Heboh Isu Dua Menteri Prabowo Bermimpi Gantikan Gibran, Namanya Dibongkar!",
+        "2026-10-20 Di Tengah Ramainya Isu Gibran, Indonesia Ternyata Pernah 3 Kali Tak Punya Wapres"
+      ]
+    },
+    {
+      "sids": [
+        515349,
+        516141
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Badan Pusat Statistik",
+      "headlines": [
+        "2026-11-30 Formasi CPNS BPS 2026: Tersedia 7.285 Lowongan, Ini Rinciannya",
+        "2026-11-30 BPS Buka 7.285 Formasi CPNS 2026, Gaji Tembus Rp 9 Juta?"
+      ]
+    },
+    {
+      "sids": [
+        491800,
+        495968,
+        500238
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-25 PLN catat daftar tunggu kebutuhan listrik pusat data capai 30 GW",
+        "2026-11-25 Bos PLN Ungkap Antrean Listrik Data Center Tembus 30 GW",
+        "2026-11-26 Data Center Antre Masuk RI, Butuh Listrik Jumbo 30.000 Mega Watt"
+      ]
+    },
+    {
+      "sids": [
+        451850,
+        452205
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-16 Kementerian Lingkungan Hidup tak Setuju Pelarangan AMDK di Bawah Satu Liter Diberlakukan di DKI Jakarta",
+        "2026-11-16 AMDK Kecil Hendak Dilarang di Jakarta, IPI: Jangan Korbankan Mata Pencaharian Kami"
+      ]
+    },
+    {
+      "sids": [
+        485350,
+        489253
+      ],
+      "n": 2,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-23 UMK Kota Bandung, Farhan:  Tingkatkan Kesejahteraan Pekerja, Tak Memberatkan Pengusaha, Kita Jaga Keseimbangan",
+        "2026-11-24 UMK Kota Bandung 2027 Diusulkan Naik 7,13 Persen, Jadi Rp5,07 Juta"
+      ]
+    },
+    {
+      "sids": [
+        404480,
+        404600,
+        404659,
+        405016,
+        405313,
+        405568,
+        405581,
+        405649,
+        405949,
+        405995,
+        406159,
+        406346,
+        406380,
+        407638,
+        407715,
+        407927,
+        408695,
+        408700,
+        408703,
+        409975,
+        414606,
+        414714,
+        416688,
+        416900,
+        418224,
+        419929,
+        420875,
+        421778,
+        421822,
+        421968,
+        422776,
+        423287
+      ],
+      "n": 32,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-07 Pemerintah Ungkap 13 Tersangka Mafia Beras dari 8 Kasus dan 15 Merek",
+        "2026-11-07 Amran Ungkap 13 Tersangka Kasus Beras Fortifikasi, Libatkan 15 Merek",
+        "2026-11-07 Mentan Ungkap 13 Orang Jadi Tersangka Kasus Beras Fortifikasi Abal-abal",
+        "2026-11-07 Mentan: 13 Orang Ditetapkan Jadi Tersangka Mafia Beras dalam 8 Kasus",
+        "2026-11-07 Mentan Ungkap Pelanggaran yang Dilakukan 13 Tersangka Mafia Beras",
+        "2026-11-07 Mentan Ungkap 13 Tersangka Mafia Beras",
+        "2026-11-07 Mentan Amran Ungkap 13 Tersangka Mafia Beras dari 8 Kasus dan 15 Merek",
+        "2026-11-07 Kasus Mafia Beras: 13 Orang Jadi Tersangka dan 15 Merek Terseret"
+      ]
+    },
+    {
+      "sids": [
+        347658,
+        348854,
+        350157
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-03 Obligasi Daerah Tak Direstui Pusat, Pramono Putar Haluan ke DBH dan Pinjaman SMI",
+        "2026-11-03 Obligasi Daerah Belum Disetujui Pemerintah Pusat, Gubernur DKI Cari Alternatif Lewat DBH dan SMI",
+        "2026-11-03 Obligasi Daerah Belum Disetujui Pusat, Pramono Alihkan Pembiayaan ke PT SMI"
+      ]
+    },
+    {
+      "sids": [
+        435773,
+        437188,
+        438287,
+        438382,
+        445932,
+        452762,
+        457360
+      ],
+      "n": 7,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-12 Jurus Dedi Mulyadi Berantas Praktik Pemindahan ODGJ",
+        "2026-11-12 Pemprov Jabar Luncurkan Fitur Angkut ODGJ di Aplikasi Sapawarga",
+        "2026-11-13 Gubernur KDM Luncurkan Aplikasi Angkut ODGJ, Siap Rawat Sampai Tuntas",
+        "2026-11-13 ODGJ Tak Lagi Dipingpong, Pemprov Jabar Luncurkan Fitur Angkut ODGJ",
+        "2026-11-14 Pemprov Jabar Luncurkan Fitur Angkut ODGJ di Sapawarga, Penanganan Pasien Dipantau Real Time",
+        "2026-11-16 Dinsos Subang Edukasi Warga Soal Fitur \"Angkut ODGJ\" di Sapawarga, Catat 20 Orang Sepanjang 2026",
+        "2026-11-17 Warga Jabar Bisa Laporkan ODGJ Lewat Layanan Ini, Begini Caranya"
+      ]
+    },
+    {
+      "sids": [
+        351444,
+        351620
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-03 Kabar Duka, Kepala Bappeda DKI Jakarta Meninggal Dunia di RSUD Tarakan",
+        "2026-11-03 Kabar Duka: Kepala Bappeda DKI Jakarta Atika Nur Rahmania Meninggal Dunia, Sosok yang Dikenal Berdedikasi Tanpa Henti"
+      ]
+    },
+    {
+      "sids": [
+        408368,
+        408384
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kementerian ESDM",
+      "headlines": [
+        "2026-11-08 Ekspor SDA RI Tak Lagi Transit, Bahlil: Banyak yang Sakit Perut!",
+        "2026-11-08 Ekspor Dilarang Transit, Bahlil Ungkap Ada yang WA Bernada Mengancam"
+      ]
+    },
+    {
+      "sids": [
+        219344,
+        221946,
+        222014,
+        222200,
+        224946,
+        228722,
+        228756,
+        230057,
+        234265
+      ],
+      "n": 9,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bobby Nasution",
+      "headlines": [
+        "2026-10-03 Hadiri Diklat Laskar, Bobby Singgung Pernah Dipecat PDIP: Biarlah Saya di Gerindra",
+        "2026-10-03 Bobby Nasution Mantap Pilih Gerindra usai Dipecat PDIP",
+        "2026-10-03 Bobby Nasution: Cukup Sekali Pindah Partai, Biarlah Saya di Gerindra",
+        "2026-10-03 Bobby Tak Ingin Pindah Partai Lagi: Cukup Sekali",
+        "2026-10-04 Bobby Nasution Masih Betah di Gerindra: Cukup Sekali Pindah Partai",
+        "2026-10-04 Sikap Politik Jokowi dan Menantu Berbeda, Bobby Nasution Pilih Gerindra: Cukup Sekali",
+        "2026-10-04 Bobby Nasution Curhat soal Masa Lalunya: Cukup Sekali",
+        "2026-10-04 Bobby Nasution Tegaskan Gerindra Jadi Pelabuhan Politik Terakhir, Siap Besarkan Partai di Sumut"
+      ]
+    },
+    {
+      "sids": [
+        288269,
+        294275,
+        294479
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-10-17 Rano Karno Minta Warga Tak Panik usai Asap Karhutla Terdeteksi di Jakarta",
+        "2026-10-18 Warga Jakarta Diimbau Tetap Waspada Sebaran Asap Karhutla",
+        "2026-10-18 Pemprov DKI Imbau Warga Tak Panik Namun Tetap Waspada Terhadap Sebaran Asap Karhutla di Jakarta"
+      ]
+    },
+    {
+      "sids": [
+        459275,
+        467708,
+        469627,
+        469837
+      ],
+      "n": 4,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-17 Suroso Isnandar Bawa PLN ke Kesepakatan Karbon Raksasa, Norwegia Siap Dukung Pengembangan PLTS di Indonesia",
+        "2026-11-19 PLN dan Norwegia Kerja Sama Perdagangan Karbon, Dorong Investasi PLTS di Indonesia",
+        "2026-11-19 PLN dan Norwegia Teken Perjanjian Karbon, Target 12 Juta Ton Emisi",
+        "2026-11-19 Ukir Sejarah Baru, Indonesia-Norwegia Jalin Perjanjian Karbon Terbesar di Dunia"
+      ]
+    },
+    {
+      "sids": [
+        276096,
+        279395
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-10-14 Dapur MBG Dilarang Beli Telur Ayam dengan Harga Murah, Minimal Rp 26.500 Per Kg",
+        "2026-10-15 Mentan Sebut Ada Dapur MBG Nekat Beli Telur di Bawah Harga Acuan"
+      ]
+    },
+    {
+      "sids": [
+        220635,
+        221605
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Megawati Soekarnoputri",
+      "headlines": [
+        "2026-10-02 Kaesang Dorong Dewi Pertiwi Jadi Ruang Lahirkan Pemimpin Perempuan",
+        "2026-10-02 Saat Kaesang Puji Megawati-Puan dan Dorong Lahirnya Pemimpin Perempuan"
+      ]
+    },
+    {
+      "sids": [
+        418726,
+        419357
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-10 El Nino Ganggu Pasokan Air PLTA di Sulawesi, Ini Langkah PLN",
+        "2026-11-10 Terobosan Baru PLN Atasi Krisis Listrik Imbas El Nino di Sulawesi"
+      ]
+    },
+    {
+      "sids": [
+        291965,
+        292428,
+        294157,
+        294161,
+        295677,
+        299807
+      ],
+      "n": 6,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-10-18 Prabowo Kumpulkan Menteri Ekonomi, BI, dan OJK di Istana",
+        "2026-10-18 Prabowo Panggil Airlangga hingga Bahlil ke Istana, Bahas Apa?",
+        "2026-10-18 Prabowo Panggil Menteri Ekonomi dan Gubernur BI ke Istana, Bahas Apa?",
+        "2026-10-18 Presiden Prabowo Panggil Menteri Ekonomi dan Gubernur BI ke Istana",
+        "2026-10-18 Inflasi Pangan Tembus 5 Persen, Prabowo Minta BI Jaga Rupiah",
+        "2026-10-19 Prabowo Koordinasikan Penguatan Stabilitas Rupiah dan Pengendalian Inflasi Pangan"
+      ]
+    },
+    {
+      "sids": [
+        329558,
+        329568,
+        336644,
+        344323,
+        347544,
+        347697
+      ],
+      "n": 6,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-01 Belajar dari Batu Bara, Bahlil Siapkan Strategi Potong RKAB Nikel",
+        "2026-11-01 Harga Jatuh, Siap-Siap Bahlil Pangkas Produksi Nikel RI di 2027",
+        "2026-11-01 Bahlil Beri Sinyal Pangkas Produksi Nikel di 2027",
+        "2026-11-02 Bahlil Bakal Pangkas Lagi Produksi Nikel 2027",
+        "2026-11-03 Harga Drop Tambang Diminta Tahan Produksi Emiten Nikel Siap Siap",
+        "2026-11-03 Pasokan Nikel Berlebih, Bahlil Siapkan Pengetatan RKAB"
+      ]
+    },
+    {
+      "sids": [
+        259556,
+        259831,
+        259834,
+        259835,
+        260349,
+        261004,
+        265588,
+        266787
+      ],
+      "n": 8,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-11 Iran Akhirnya Buka Suara soal Serangan Houthi ke Arab Saudi",
+        "2026-10-11 Arab Saudi Vs Houthi Memanas, Iran Tawarkan Jadi Penengah",
+        "2026-10-11 Arab Saudi Siapkan Balasan: Serangan Houthi Kejahatan Perang!",
+        "2026-10-11 Iran Tawarkan Bantuan untuk Damaikan Arab Saudi dan Houthi",
+        "2026-10-11 Iran Prihatin dengan Perang Arab Saudi-Houthi, Siap Bantu Dialog",
+        "2026-10-12 China Khawatir Konflik Arab Saudi dan Houthi Meruncing",
+        "2026-10-12 China Kecam Keras Serangan Milisi Houthi ke Bandara Arab Saudi",
+        "2026-10-12 Diplomasi Iran di Balik Tawaran Mediasi Arab Saudi dan Houthi"
+      ]
+    },
+    {
+      "sids": [
+        482651,
+        483358
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Megawati Soekarnoputri",
+      "headlines": [
+        "2026-11-23 PDIP Serahkan Urusan Cawapres ke Prabowo, Megawati Pegang Keputusan Strategis",
+        "2026-11-23 Hasto Tegaskan PDIP Tetap di Luar Pemerintahan dan tak Ikut Campur Penentuan Cawapres di MPR"
+      ]
+    },
+    {
+      "sids": [
+        233074,
+        240620
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "DPRD",
+      "headlines": [
+        "2026-10-05 Infak Milangkala Pangandaran Makin Panas, Aktivis Soroti Bupati Citra: Jangan Sampai ASN Merasa Terpaksa",
+        "2026-10-07 Bupati Citra Pitriyami Dapat Peringatan Keras, Aktivis Jawa Barat Ancam Bawa Polemik Infak ASN ke Ranah Hukum"
+      ]
+    },
+    {
+      "sids": [
+        419187,
+        426872
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-10 Menko Pangan Puji Terobosan Mentan Amran, Harga Pupuk Berhasil Dipangkas 20%",
+        "2026-11-11 Zulkifli Hasan Puji Mentan Amran Pangkas Harga Pupuk 20 Persen"
+      ]
+    },
+    {
+      "sids": [
+        458667,
+        468177
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-17 Pemprov DKI Jakarta Akan Kaji Permintaan Sekolah SLB Digratiskan",
+        "2026-11-19 Pemprov DKI Jakarta Kaji Peluang Perluasan Program Sekolah Gratis untuk Siswa SLB"
+      ]
+    },
+    {
+      "sids": [
+        334379,
+        334914,
+        338811,
+        344783
+      ],
+      "n": 4,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-10-28 Perkuat Fondasi Infrastruktur Digital, PLN Siap Pasok Daya Andal untuk Telkom Group",
+        "2026-10-29 Perkuat Fondasi Infrastruktur Digital Indonesia, PLN Siap Pasok Daya Andal untuk Jaringan Usaha Telkom Group",
+        "2026-10-29 Perkuat Infrastruktur Digital AI-Ready, TelkomGroup Dorong Kolaborasi AI Data Center",
+        "2026-10-30 Telkom, Danantara, dan PLN Kolaborasi Kembangkan National AI Data Center Hub"
+      ]
+    },
+    {
+      "sids": [
+        261259,
+        261525
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-11 Bahlil Beberkan Strategi Genjot Energi Terbarukan Tanpa Bebani Tarif Listrik",
+        "2026-10-11 Bahlil Paparkan Strategi Transisi Energi Tanpa Bebani Tarif Listrik"
+      ]
+    },
+    {
+      "sids": [
+        301512,
+        307683
+      ],
+      "n": 2,
+      "strict": "mixed",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "mixed",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Badan Pusat Statistik",
+      "headlines": [
+        "2026-10-19 Dukung Distribusi UMKM, APM Logistics Luncurkan Layanan Ritel di Jadetabek",
+        "2026-10-20 Transaksi Daring Tumbuh 35,13%, Kebutuhan Logistik UMKM Ikut Menguat"
+      ]
+    },
+    {
+      "sids": [
+        464587,
+        465047,
+        465216,
+        466884
+      ],
+      "n": 4,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-11-18 Serapan Jagung Tembus 250 Ribu Ton, Bulog dan Bapanas Jaga Harga Petani di Seluruh Indonesia",
+        "2026-11-19 Bulog Serap 251.799 Ton Jagung untuk Jaga Harga Panen Petani",
+        "2026-11-19 Cegah Kerugian, Mentan Wajibkan Bulog Serap Jagung Petani",
+        "2026-11-19 Bulog Wajib Proaktif Serap Jagung, Amran: Petani Tidak Boleh Rugi"
+      ]
+    },
+    {
+      "sids": [
+        436057,
+        437329
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-11-12 Pramono Ingin Hapus Istilah RSUD di Jakarta, Ini Alasannya",
+        "2026-11-13 Pramono Ungkap Ingin Hapus Istilah RSUD di Jakarta, Ini Alasannya"
+      ]
+    },
+    {
+      "sids": [
+        270502,
+        272452
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Badan Pusat Statistik",
+      "headlines": [
+        "2026-10-13 BI Dorong Data PDB Syariah Diperjelas, Soroti Potensi Sukuk RI",
+        "2026-10-14 Bos BI & BPS Bisik-bisik di Acara Syariah, Ternyata Bicarakan Hal Ini!"
+      ]
+    },
+    {
+      "sids": [
+        320134,
+        323350,
+        323467
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-10-23 Erwan Setiawan Hadiri Munas IMA 2026, UMKM dan Pariwisata Jabar Didorong Naik Kelas Lewat Strategi Pemasaran",
+        "2026-10-24 Gelar Munas di Bandung, IMA Sumbang Bibit Tabebuya untuk Pemkot Bandung",
+        "2026-10-24 Munas IMA 2026 di Bandung, Erwan Setiawan Dorong UMKM Jabar Naik Kelas Lewat Strategi Pemasaran"
+      ]
+    },
+    {
+      "sids": [
+        235916,
+        235978,
+        236178,
+        236343,
+        236495,
+        237534,
+        237996,
+        238046,
+        238254,
+        238265,
+        238862,
+        239301,
+        239643,
+        242291,
+        242877,
+        244564,
+        244668
+      ],
+      "n": 17,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-06 Bahlil Tegaskan Hanya Terima Satu Gaji meski Rangkap 2 Jabatan",
+        "2026-10-06 Bahlil Ungkap Rajin Sisihkan Gaji untuk Aktivis",
+        "2026-10-06 Jadi Menko Hilirisasi & Menteri ESDM, Bahlil: Gajinya Cuma Satu!",
+        "2026-10-06 Bahlil Buka-bukaan soal Gaji Rangkap Jabatan di 2 Kementerian",
+        "2026-10-06 Rangkap 2 Jabatan Menteri, Bahlil: Gajinya Satu!",
+        "2026-10-06 Rangkap Jabatan Menko dan Menteri ESDM, Bahlil: Gaji Cuma Satu",
+        "2026-10-06 Bahlil Bicara Rangkap Jabatan: Gajinya 1 Saja, Saya Kasih ke yang Membutuhkan",
+        "2026-10-06 Bahlil Cuma Terima Gaji Satu Kali Meski Rangkap Jabatan"
+      ]
+    },
+    {
+      "sids": [
+        411277,
+        413764,
+        417090,
+        418941,
+        421316
+      ],
+      "n": 5,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-09 Bahlil Bakal Limpahkan Izin Galian C ke Daerah Bencana, Ada Apa?",
+        "2026-11-09 Izin Tambang Galian C di Wilayah Bencana Diserahkan ke Pemda",
+        "2026-11-09 Bahlil Ungkap Alasan Izin Tambang Galian C Bakal Diserahkan ke Pemda di Wilayah Bencana Sumatera",
+        "2026-11-09 Pemerintah Limpahkan Izin Galian C ke Pemkab dan Pemkot Pasca-Bencana Sumatra",
+        "2026-11-10 Untung-Rugi Peralihan Izin Galian C ke Kabupaten/Kota"
+      ]
+    },
+    {
+      "sids": [
+        244542,
+        244548
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-10-07 Soroti APBN 2027, Prof Sulfikar Prediksi Prabowo Bakal Terus Reshuffle Menteri",
+        "2026-10-07 Meski Sudah 7 Kali Reshuffle, Pakar Nilai Pemerintahan Prabowo Belum Tunjukkan Progres"
+      ]
+    },
+    {
+      "sids": [
+        475581,
+        475786,
+        477583
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-21 Atlet Selam Bekasi Tewas di Porprov Jabar, Pemprov Beri Rp 250 Juta",
+        "2026-11-21 Pemprov Jabar Beri Santunan Rp250 Juta untuk Atlet Selam Meninggal Dunia di Porprov XV",
+        "2026-11-21 Atlet Selam Bekasi Meninggal Saat Porprov Jabar 2026, Pemprov Siapkan Santunan Rp250 Juta"
+      ]
+    },
+    {
+      "sids": [
+        471922,
+        480915,
+        481674,
+        481857,
+        491671
+      ],
+      "n": 5,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Anthropic",
+      "headlines": [
+        "2026-11-20 IPO Anthropic Bikin 5.100 Karyawan Punya Saham Rp 18,2 Miliar",
+        "2026-11-22 IPO Anthropic dan Dilema Investasi AI: Silicon Valley vs Wall Street",
+        "2026-11-23 7 Orang Mendadak Berharta Rp 3.289 Triliun, Janji Bagi-Bagi 80 Persen",
+        "2026-11-23 Mendadak Kaya Raya, Ribuan Karyawan Anthropic Ramai-Ramai Resign?",
+        "2026-11-24 IPO Anthropic Bikin Karyawan Kaya Mendadak, tapi Kini Timbul Satu Kekhawatiran"
+      ]
+    },
+    {
+      "sids": [
+        279008,
+        279467
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-14 Koalisi Saudi Klaim Cegat Rudal di Madinah, Houthi Buka Suara",
+        "2026-10-14 Arab Saudi Klaim Cegat Rudal di Madinah, Houthi Bantah Lakukan Serangan"
+      ]
+    },
+    {
+      "sids": [
+        403740,
+        403983,
+        408347
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-07 Menko Bahlil Targetkan 2029 Seluruh Wilayah Maluku Teraliri Listrik",
+        "2026-11-07 Bahlil Targetkan Provinsi Maluku 100 Persen Teraliri Listrik pada 2029",
+        "2026-11-08 11.000 Desa Belum Berlistrik, Begini Target Bahlil"
+      ]
+    },
+    {
+      "sids": [
+        453529,
+        453546
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-16 Bela Bahlil, Bakumham Golkar Bikin Aduan ke Dewan Pers",
+        "2026-11-16 Golkar Laporkan Kanal YouTube yang Diduga Fitnah Bahlil ke Dewan Pers"
+      ]
+    },
+    {
+      "sids": [
+        484348,
+        488860
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Reuters",
+      "headlines": [
+        "2026-11-23 Media Asing Soroti Kebakaran Pabrik Permen di Banten, 24 Kantong Jenazah Dievakuasi",
+        "2026-11-24 Reuters hingga Al Jazeera Soroti Kebakaran Pabrik Permen Cikande, Singgung Standar K3 Indonesia"
+      ]
+    },
+    {
+      "sids": [
+        215650,
+        227354,
+        230621
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi DKI Jakarta",
+      "headlines": [
+        "2026-10-01 Pengamat Anggap Tarif Transjakarta Sudah Selayaknya Naik",
+        "2026-10-04 Tarif Transjakarta Naik 2027, Layanan dan Akses Transportasi Diminta Diperbaiki",
+        "2026-10-05 Tarif Baru Transjakarta Berlaku 2027, Begini Fakta Usulan Rp 5.000"
+      ]
+    },
+    {
+      "sids": [
+        289111,
+        290086,
+        290131,
+        290343,
+        291546,
+        291833,
+        293357,
+        313274
+      ],
+      "n": 8,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-10-17 Survei PPI: Amran, Teddy, Erick Masuk 3 Besar Pejabat Terbaik",
+        "2026-10-17 Survei PPI Ungkap Menteri Kinerja Terbaik: Teddy, Amran, hingga Erick Thohir",
+        "2026-10-17 Survei PPI: Amran, Teddy, dan Erick Thohir Menteri Berkinerja Terbaik",
+        "2026-10-17 Survei PPI: Amran Ungguli Teddy dalam Penilaian Kinerja Pejabat Pemerintahan",
+        "2026-10-17 Survei PPI: Kinerja Amran Sulaiman, Teddy Indra Wijaya, dan Erick Thohir Tertinggi",
+        "2026-10-17 Survei PPI: Amran, Teddy, dan Erick Thohir Jadi 3 Pejabat Kinerja Terbaik di Kabinet Prabowo",
+        "2026-10-18 Menpora Erick Thohir Masuk Top 3 Menteri Kinerja Terbaik Versi PPI",
+        "2026-10-21 Survei PPI Ungkap 3 Pejabat Berkinerja Terbaik di Era Prabowo, Amran di Puncak"
+      ]
+    },
+    {
+      "sids": [
+        280768,
+        280834,
+        280908,
+        280916,
+        280927,
+        280936,
+        281011,
+        281233,
+        281359,
+        281362,
+        281699,
+        281700,
+        281747,
+        281784,
+        281884,
+        282506,
+        282716,
+        282839,
+        282884,
+        283007,
+        283043,
+        283181,
+        283672,
+        283716,
+        283766,
+        284421,
+        284507,
+        284511,
+        284682,
+        284683,
+        284823,
+        284985,
+        285154,
+        285712,
+        285976,
+        286370,
+        287199,
+        287971,
+        288009,
+        288014,
+        292151,
+        292164,
+        292939,
+        292975,
+        293011,
+        294490,
+        294838,
+        295183,
+        296197,
+        297103,
+        297895,
+        299042,
+        299403,
+        300363,
+        301015,
+        301096,
+        301501,
+        302022,
+        302036,
+        306626,
+        306699,
+        306700,
+        306815,
+        306997,
+        307000,
+        307027,
+        307074,
+        307164,
+        307361,
+        307448,
+        307532,
+        308760,
+        308765,
+        308776,
+        309419,
+        310446,
+        311400,
+        313866,
+        317259,
+        317339
+      ],
+      "n": 80,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "PT Dian Swastatika Sentosa Tbk",
+      "headlines": [
+        "2026-10-15 Jadi perhatian MSCI, OJK jatuhkan denda ke DSSA, BREN dan CUAN",
+        "2026-10-15 DSSA, BREN, dan CUAN Kena Sanksi Rp 2,1 Triliun Saat IHSG Babak Belur",
+        "2026-10-15 OJK Sanksi Pihak Terkait DSSA, CUAN dan BREN, Ini Pelanggarannya",
+        "2026-10-15 Ada Pidana Pasar Modal, Saham CUAN, BREN dan DSSA Kompak ARB",
+        "2026-10-15 OJK Denda DSSA Rp1,5 Triliun, BREN Rp500 Miliar, CUAN Rp100 Miliar",
+        "2026-10-15 Ada Pelanggaran, OJK Telusuri Saham BREN, CUAN, dan DSSA",
+        "2026-10-15 OJK Denda DSSA Rp1,5 Triliun, BREN Rp500 Miliar, CUAN Rp100 Miliar",
+        "2026-10-15 DSSA, CUAN, BREN Diduga Manipulasi Pasar, OJK Denda Rp2,1 T"
+      ]
+    },
+    {
+      "sids": [
+        297759,
+        297909
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kementerian ESDM",
+      "headlines": [
+        "2026-10-19 Khofifah Sambangi Kantor Bahlil, Bahas Penguatan Distribusi BBM Jatim",
+        "2026-10-19 Antrean BBM Merembet ke Jatim, Khofifah-Emil Datangi Kantor Bahlil"
+      ]
+    },
+    {
+      "sids": [
+        510388,
+        514021
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Pemerintah Provinsi Jawa Barat",
+      "headlines": [
+        "2026-11-29 Daftar UMSK 2027 Jabar: Indramayu Melejit, Bekasi Paling Tinggi",
+        "2026-11-30 Daftar Lengkap UMSK 2027 di 20 Daerah Jawa Barat, Tertinggi Tembus Rp6,5 Juta"
+      ]
+    },
+    {
+      "sids": [
+        241581,
+        243280
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-07 Houthi Serang 2 Bandara Riyadh, Saudi Balas Gempur 82 Target di Yaman",
+        "2026-10-07 Koalisi Pimpinan Saudi Klaim Hancurkan 82 Target Militer Houthi"
+      ]
+    },
+    {
+      "sids": [
+        506795,
+        508147,
+        510564,
+        511684,
+        515504
+      ],
+      "n": 5,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-27 Antisipasi Keterbatasan Batu Bara Kalori Menengah, PLN Siapkan Coal Blending hingga Switching di 16 PLTU",
+        "2026-11-27 Ini Strategi Jaga Pasokan Batu Bara untuk Pembangkit Listrik",
+        "2026-11-28 Proyeksi Kebutuhan Batu Bara Pembangkit 2027 Capai 174 Juta Ton",
+        "2026-11-29 Pasokan Batu Bara untuk Pembangkit Listrik Hadapi Tantangan, Kebutuhan Capai 174 Juta Ton",
+        "2026-11-30 Ketimpangan Kebutuhan dan Cadangan Batu Bara Jadi Pekerjaan Rumah Sektor Listrik"
+      ]
+    },
+    {
+      "sids": [
+        319832,
+        326703
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-23 Trump Membuka Kemungkinan Operasi Militer Lain di Iran",
+        "2026-10-25 Trump Segera Putuskan Nasib Iran, Berdamai atau Kembali Menyerang"
+      ]
+    },
+    {
+      "sids": [
+        281016,
+        281022,
+        291941,
+        292296
+      ],
+      "n": 4,
+      "strict": "mixed",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-10-15 Bukan Moratorium Bijih Nikel, Bahlil Dorong Industrialisasi Nikel",
+        "2026-10-15 Bahlil Dorong Industri Penyerap Produk Hilirisasi Nikel Dibangun di RI",
+        "2026-10-18 Bahlil bidik nilai ekspor nikel tembus 50 miliar dolar AS pada 2026",
+        "2026-10-18 Bahlil Bicara Lagi Soal Moratorium Smelter Nikel, Begini Rencananya.."
+      ]
+    },
+    {
+      "sids": [
+        289230,
+        294524
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-17 Update Maskapai Batalkan Penerbangan ke Arab Saudi Per 18 Oktober",
+        "2026-10-18 Belasan Maskapai Masih Setop Penerbangan ke Arab Saudi, Ada yang Batal hingga 2027: Nasib Jemaah Umroh?"
+      ]
+    },
+    {
+      "sids": [
+        455666,
+        464280,
+        466129,
+        466847,
+        467118,
+        468664,
+        468854,
+        469150,
+        470396,
+        470655,
+        471043,
+        471151,
+        473818,
+        473875,
+        480245
+      ],
+      "n": 15,
+      "strict": "mixed",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Anthropic",
+      "headlines": [
+        "2026-11-16 Msci Perjelas Status Anthropic Usai Ipo Otomatis Masuk Indeks Utama",
+        "2026-11-18 Anthropic Tetapkan Harga IPO di US$ 83 Per Saham, Valuasi Tembus US$ 1,4 Triliun",
+        "2026-11-19 IPO Anthropic Raup US$81,31 Miliar, Pecahkan Rekor Debut Saham SpaceX",
+        "2026-11-19 Panduan IPO Anthropic: Jadwal, Harga, dan Valuasi Saham",
+        "2026-11-19 Harga IPO Anthropic Resmi 83 Dollar AS Per Saham, Setara Rp 1,51 Juta",
+        "2026-11-19 Harga IPO Anthropic Resmi US$ 83 per Saham, Nilai Pasarnya 84% PDB RI",
+        "2026-11-19 Bursa Wall Street Dibuka Menghijau, IPO Anthropic Bikin Pasar Bergairah",
+        "2026-11-19 Baru Ipo Msci Akan Tambah Anthropic Ke Indeks Utama"
+      ]
+    },
+    {
+      "sids": [
+        463540,
+        464306
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-11-18 Ledakan Terdengar di Riyadh, Koalisi Saudi Cegat Sejumlah Rudal dan Drone Houthi",
+        "2026-11-18 Ledakan Dahsyat Guncang Riyadh Arab Saudi, Houthi Klaim Serang Bandara"
+      ]
+    },
+    {
+      "sids": [
+        273082,
+        276003,
+        277470,
+        277670,
+        279444,
+        280626,
+        280633,
+        280637,
+        285341,
+        291572
+      ],
+      "n": 10,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Houthi",
+      "headlines": [
+        "2026-10-13 Jemaah Umrah Diminta Ambil Penerbangan Langsung ke Madinah atau Jeddah",
+        "2026-10-13 Saudi Dibombardir Houthi, Wamenhaj Pastikan Kondisi Jamaah Umrah RI Aman",
+        "2026-10-14 RI Belum Keluarkan Imbauan Tunda Umrah Terkait Serangan Houthi ke Arab Saudi",
+        "2026-10-14 Menhaj: Umrah dengan Penerbangan Langsung ke Madinah dan Jeddah Masih Aman",
+        "2026-10-14 Saudi Dibombardir Houthi, Wamenhaj Pastikan Kondisi Jamaah Umrah RI Aman",
+        "2026-10-14 Houthi dan Arab Saudi Memanas, Pemerintah Tegaskan Belum Ada Larangan ke Arab Saudi",
+        "2026-10-14 Arab Saudi Diguncang Serangan Houthi, Pemerintah Indonesia Beri Pesan Khusus ke Jemaah Umrah",
+        "2026-10-14 Pemerintah Imbau Jemaah Umrah Pilih Penerbangan Langsung ke Saudi"
+      ]
+    },
+    {
+      "sids": [
+        277239,
+        277250,
+        284471
+      ],
+      "n": 3,
+      "strict": "mixed",
+      "case": "mixed",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "mixed"
+      },
+      "entity": "Andi Amran Sulaiman",
+      "headlines": [
+        "2026-10-14 Mentan di UGM: Harga Pupuk Turun 20 Persen, NTP Tertinggi sejak RI Merdeka",
+        "2026-10-14 Mentan: Pupuk Subsidi Wajib Tersedia di KDMP Saat Beroperasi",
+        "2026-10-16 8.000 Kopdes Beroperasi, Amran Minta Pupuk Subsidi Langsung Tersedia"
+      ]
+    },
+    {
+      "sids": [
+        486215,
+        486711
+      ],
+      "n": 2,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Bahlil Lahadalia",
+      "headlines": [
+        "2026-11-23 Bahlil Sebut Proyek Coal to Ethanol Bakal Digarap Bakrie Grup",
+        "2026-11-24 RI-China Sulap Batu Bara Jadi Bahan Baku Bensin, Ini Pengembangnya"
+      ]
+    },
+    {
+      "sids": [
+        294147,
+        296834,
+        296928,
+        297142
+      ],
+      "n": 4,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Kabinet Merah Putih",
+      "headlines": [
+        "2026-10-18 Survei Indopol: Meutya Hafid Menteri Perempuan Paling Menonjol di Kabinet",
+        "2026-10-18 Survei Indopol: Meutya Hafid Menonjol dalam Persepsi Publik terhadap Menteri Perempuan",
+        "2026-10-18 Survei Indopol, Meutya Hafid Jadi Menteri Perempuan Paling Menonjol",
+        "2026-10-18 Survey 2 Tahun Kabinet Merah Putih: Menteri Perempuan Paling Menonjol Jatuh pada Meutya Hafid"
+      ]
+    },
+    {
+      "sids": [
+        418738,
+        419361,
+        419377
+      ],
+      "n": 3,
+      "strict": "pure",
+      "case": "pure",
+      "case_judges": {
+        "deepseek-v4-flash": "pure",
+        "glm-5.3-flash": "pure"
+      },
+      "entity": "Perusahaan Listrik Negara",
+      "headlines": [
+        "2026-11-10 PLN Ungkap Bangun PLTS 100 GW Butuh Rp957 Triliun",
+        "2026-11-10 Listrik PLTS Bisa Dipakai 24 Jam, Sudah Terbukti di Daerah RI Ini",
+        "2026-11-10 Listrik PLTS Bisa Dipakai 24 Jam, Bos PLN Blak-blakan Caranya"
+      ]
+    }
+  ]
+}

@@ -12,6 +12,10 @@ import os
 # Allow running from project root without installing the package
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env"))
+
 from newscrawler.core.alias_seed_data import ENTITY_SEED_DATA
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source import (
     SQLAlchemyKnowledgeDataSource,

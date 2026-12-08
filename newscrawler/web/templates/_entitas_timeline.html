@@ -1,0 +1,39 @@
+{#- SYS-262 (ADR-036): Linimasa moments and keyset "load more" fragment for /entitas/{id}.
+    SYS-281: a month divider opens each month once; a 1-angle moment shows its article without a click. -#}
+{% for m in timeline.moments %}
+{% if m.month %}
+<li class="timeline-month">{{ m.month }}</li>
+{% endif %}
+<li class="timeline-moment" data-event-id="{{ m.event_id }}">
+  <div class="timeline-moment-top">
+    <p class="timeline-date">{{ m.date_range }}</p>
+    <span class="timeline-counts-pill">{{ m.counts }}</span>
+  </div>
+  <p class="timeline-label">{{ m.label }}</p>
+  {% if m.angles|length == 1 %}
+  {% set a = m.angles[0] %}
+  <div class="timeline-single-source">
+    {% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}<span>{{ a.headline }}</span>{% endif %}
+    <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span>
+  </div>
+  {% elif m.angles %}
+  <details class="timeline-angles-box">
+    <summary>{{ copy.ENTITY_TIMELINE_ANGLES.format(n=copy.angka(m.angles|length)) }}</summary>
+    <ul class="entity-articles timeline-angles">
+      {% for a in m.angles %}
+      <li>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+        <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</li>
+{% endfor %}
+{% if timeline.next_url %}
+<li class="timeline-more">
+  <button type="button" class="btn btn-secondary"
+          hx-get="{{ timeline.next_url }}" hx-target="closest .timeline-more" hx-swap="outerHTML">
+    {{ copy.ENTITY_TIMELINE_MORE }}
+  </button>
+</li>
+{% endif %}

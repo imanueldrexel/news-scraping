@@ -2,6 +2,7 @@ import logging
 import re
 from typing import List, Dict
 
+from newscrawler.core.importance_filter import SOURCE_SOFT_LEAVES
 from newscrawler.domain.entities.extraction.url_data import URL
 from newscrawler.domain.entities.extraction.website_name import WebsiteName
 from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
@@ -17,6 +18,9 @@ logger.setLevel(logging.INFO)
 class MediaIndonesiaCrawler(Crawler):
     # `https://mediaindonesia.com/sitemap-<name>.xml` -> <name> (SRC-43 #146).
     _BRANCH_RE = re.compile(r"https?://[^/]+/sitemap-([a-z0-9-]+)\.xml$")
+
+    # Soft leaves no vocabulary word reaches, decided from sampled titles (SRC-42).
+    SOFT_BRANCH_DENY = SOURCE_SOFT_LEAVES["MEDIAINDONESIA"]
 
     def __init__(self):
         super(MediaIndonesiaCrawler, self).__init__()

@@ -2,7 +2,8 @@
 index -- www.inews.id's own topical sections (finance, sport, lifestyle, ...)
 plus 113 regional subdomains (bogor.inews.id, etc.). A real task=all run
 ingested 24,861 sitemaps in one crawl, 90% from those regional subdomains,
-98% of which 404 (dead mirrors). Now only the finance leaf is kept.
+98% of which 404 (dead mirrors). Regional subdomains are never branches;
+since SRC-75 (#573) every hard-news www leaf is.
 """
 from bs4 import BeautifulSoup
 
@@ -21,16 +22,18 @@ _INDEX_XML = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 class TestInewsGetBranches:
-    def test_only_finance_becomes_a_branch(self):
+    def test_the_hard_news_leaf_becomes_a_branch_keyed_by_its_path(self):
+        # SRC-75 (#573) superseded SRC-27's finance-only list: every hard-news www
+        # leaf is a branch, keyed by its path.
         soup = BeautifulSoup(_INDEX_XML, "html.parser")
         branches = INewsCrawler._get_branches(soup)
-        assert branches == {"finance": "https://www.inews.id/finance/bisnis/sitemap.xml"}
+        assert branches == {"finance/bisnis": "https://www.inews.id/finance/bisnis/sitemap.xml"}
 
-    def test_other_www_sections_are_not_branches(self):
+    def test_soft_www_sections_are_not_branches(self):
         soup = BeautifulSoup(_INDEX_XML, "html.parser")
         branches = INewsCrawler._get_branches(soup)
-        assert "sport" not in branches
-        assert "lifestyle" not in branches
+        assert "sport/all-sport" not in branches
+        assert "lifestyle/muslim" not in branches
 
     def test_regional_subdomains_are_not_branches(self):
         # These are 90% of the real index and ~98% dead (HTTP 404).

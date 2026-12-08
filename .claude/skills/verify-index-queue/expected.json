@@ -1,0 +1,22 @@
+{
+  "_comment": "What check.py must see at HEAD. facts_at_sync: the code facts at coverage.json's sync_commit. head: each invariant's result on the HEAD model; a fail names the ticket tracking it. fixed_overrides: the facts those tickets' fixes set; with them every invariant must pass.",
+  "facts_at_sync": {
+    "ChunkInsertEnqueues": true,
+    "ChunkDeleteEnqueues": true,
+    "ArticleInsertEnqueues": true,
+    "ArticleDeleteEnqueues": false,
+    "TopicUpdateEnqueues": true,
+    "PostedUpdateEnqueues": true,
+    "TerminalChangeEnqueues": false,
+    "ReenqueueAdvancesTs": true,
+    "AckMatchesEnqueuedAt": true,
+    "FetchBeforeLoad": true,
+    "SingleReconciler": true
+  },
+  "head": {
+    "NoGhostPoints": {"result": "pass"},
+    "NoMissingPoints": {"result": "pass"},
+    "PayloadMatches": {"result": "pass"}
+  },
+  "fixed_overrides": {}
+}

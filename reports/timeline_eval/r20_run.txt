@@ -1,0 +1,54 @@
+AC1: guide data/timeline_eval/moment_case_guide.md sha256 d18d8db81b11836484db2779c28b3b9b94ae71ad49d03e18db4ca0a9ad546624
+AC1: grading 300 anchors (100 pure syndicated, 100 >7d splices, 100 <=7d hard splices from 137502 dev B pairs)...
+AC1: pure copy groups called mixed 3/100 (bar <= 10/100); judges {'deepseek-v4-flash': 0, 'glm-5.3-flash': 3}
+AC1: easy splices (>7d) called mixed 95/100 (bar >= 90/100); judges {'deepseek-v4-flash': 95, 'glm-5.3-flash': 94}
+AC1: hard splices (<=7d) called mixed 95/100 (bar >= 90/100); judges {'deepseek-v4-flash': 93, 'glm-5.3-flash': 91}
+AC1 easy_splice called pure (5):
+  splice|512|282804+396268 [Dewan Ekonomi Nasional (DEN)]: 2026-10-15 Mendagri Tekankan Penguatan Sistem IT untuk Dukung Digitalisasi Perlinsos | 2026-10-16 Rapat dengan Luhut, Tito Tekankan Penguatan Sistem IT untuk Dukung Digitalisasi Perlinsos | 2026-11-05 Mendagri Dorong Pemda Percepat Registrasi Perlinsos Digital untuk Pastikan Bansos Tepat Sasaran | 2026-11-05 Pastikan Bansos Tepat Sasaran, Mendagri Dorong Pemda Percepat Registrasi Perlinsos Digital
+  splice|6234|469690+518923 [Partai Gerindra]: 2026-11-19 KDM Dukung Dasco Jadi Wapres, Dedi Mulyadi: Sosok yang Mumpuni | 2026-11-19 Dukung Dasco Jadi Wapres, KDM: Punya Kapasitas Selesaikan Persoalan Negara | 2026-12-01 Gerindra Ungkap Dasar Hukum Musyawarah Pemilihan Wapres di MPR | 2026-12-01 Habiburokhman Beberkan Sejumlah Dasar Hukum Mekanisme Pemilihan Wapres di MPR: Harus Kedepankan Musyawarah
+  splice|301|411091+452623 [Kementerian Ketenagakerjaan]: 2026-11-08 UMP 2027 Mengacu UU Baru, Ini Komponen Penentu Kenaikan Upah | 2026-11-08 Menaker Ungkap Rumus UMP 2027 Sesuai UU Baru | 2026-11-16 Mendagri Tito Minta Kepala Daerah Kawal Penetapan Upah Minimum 2027 | 2026-11-16 Mendagri Tito Minta Kepala Daerah Kawal Penetapan Upah Minimum 2027
+  splice|301|411091+477181 [Kementerian Ketenagakerjaan]: 2026-11-08 UMP 2027 Mengacu UU Baru, Ini Komponen Penentu Kenaikan Upah | 2026-11-08 Menaker Ungkap Rumus UMP 2027 Sesuai UU Baru | 2026-11-21 Daftar Komponen Hidup Layak (KHL) Acuan Upah Minimum 2027 | 2026-11-22 Kemnaker Ungkap 268 Komponen Kebutuhan Hidup Layak untuk Hitung Upah Minimum 2027
+  splice|6234|473101+518923 [Partai Gerindra]: 2026-11-20 PP Pemuda Muhammadiyah Nilai Dasco Layak Jadi Wapres, Dzul Fikar: Sosok Konsolidator Multitalenta | 2026-11-20 PP Pemuda Muhammadiyah Nilai Dasco Layak Jadi Wapres | 2026-12-01 Gerindra Ungkap Dasar Hukum Musyawarah Pemilihan Wapres di MPR | 2026-12-01 Habiburokhman Beberkan Sejumlah Dasar Hukum Mekanisme Pemilihan Wapres di MPR: Harus Kedepankan Musyawarah
+AC1 hard_splice called pure (5):
+  hard_splice|320|487646+496925 [Andi Amran Sulaiman]: 2026-11-24 Unhas Siapkan Arsip Ijazah Amran Usai Diusulkan Jadi Cawapres | 2026-11-26 Selesai Jalani Tes Kesehatan di RSPAD, Cawapres Amran-Sugiono: Lancar
+  hard_splice|320|511918+510976 [Andi Amran Sulaiman]: 2026-11-28 Amran Respons soal Hubungannya dengan Haji Isam: Semua Sepupu Saya dari Nabi Adam | 2026-11-29 Isu Dinasti Politik Disorot Usai Diusulkan Jadi Calon Wapres, Ini Kata Amran Sulaiman
+  hard_splice|717|404252+408990 [Bahlil Lahadalia]: 2026-11-06 DPP AMPI Tegaskan Soliditas, Tegak Lurus Dukung Kepemimpinan Bahlil Lahadalia di Partai Golkar | 2026-11-09 Isu Munaslub Beredar, Basri Baco Pastikan Golkar DKI Tetap Solid
+  hard_splice|320|499340+505514 [Andi Amran Sulaiman]: 2026-11-26 Mengukur Peluang Sugiono dan Amran: Antara Kedekatan Politik dan Pengalaman Kepemimpinan | 2026-11-27 Ustaz Das'ad Latif Pimpin Doa Bersama untuk Amran Sulaiman di Unhas
+  hard_splice|370|230733+264258 [Houthi]: 2026-10-05 Video: Houthi Klaim Serang Bandara dan Kilang Aramco | 2026-10-11 Imbas Serangan Houthi, Maskapai di Eropa dan Asia Batalkan Penerbangan ke Riyadh Arab Saudi
+AC1 PASS
+Replaying today's DeepSeek dev B formation from r16/r12 caches ($0)...
+Today's arm: 2438 moments (7786 judgments)
+AC2_occurrence purity (every member shown): 174/200 (0.870), one-sided 95% Wilson LB 0.8259 (bar 0.80); pool 421 unseen
+  deepseek-v4-flash: 179/200 (0.895)
+  glm-5.3-flash: 184/200 (0.920)
+  by size [pure, n]: {'2': [67, 69], '3-4': [53, 57], '5-9': [32, 40], '10+': [22, 34], '10-29': [18, 28], '30+': [4, 6]}
+AC3_occurrence split rate: 41/200 (0.205), 95% Wilson CI [0.1549, 0.2663] (one-sided LB 0.1621, UB 0.2557); 198/200 had >=1 neighbor, 519 unique unions judged
+MATERIAL
+AC4: forming dev B with data/timeline_eval/event_case_pair_guide.md (sha256 f4f4316d13b67c6a31fe72a152cb6e1ff76c81d9d63e443a72b02f21b13317de, cap $1.55)...
+  ac4_form: 100 new calls, ledger $1.2666
+  ac4_form: 200 new calls, ledger $1.2916
+  ac4_form: 300 new calls, ledger $1.3158
+  ac4_form: 400 new calls, ledger $1.3405
+  ac4_form: 500 new calls, ledger $1.3648
+AC4 formation: 2334 moments, 6623 pairs asked (511 new calls this run), $1.0472 pair spend
+AC4 cost/day (SYS-270 scaling over 7877 copy groups): $0.000133/art x 2000 = $0.2659/day (0.841 calls/art; over 9349 central rows: $0.2240/day) vs $0.50: WITHIN
+  judging 141 uncached of 200 items (8 workers)...
+  progress: 100/200 (100 judged, 0 unjudged, ledger $1.3968)
+  progress: 200/200 (200 judged, 0 unjudged, ledger $1.4691)
+AC4_case purity (every member shown): 169/200 (0.845), one-sided 95% Wilson LB 0.7983 (bar 0.80); pool 475 unseen
+  deepseek-v4-flash: 173/200 (0.865)
+  glm-5.3-flash: 179/200 (0.895)
+  by size [pure, n]: {'2': [72, 75], '3-4': [47, 51], '5-9': [24, 31], '10+': [26, 43], '10-29': [20, 29], '30+': [6, 14]}
+  judging 175 uncached of 198 items (8 workers)...
+  progress: 100/198 (100 judged, 0 unjudged, ledger $1.5135)
+  progress: 198/198 (198 judged, 0 unjudged, ledger $1.5886)
+  judging 137 uncached of 158 items (8 workers)...
+  progress: 100/158 (100 judged, 0 unjudged, ledger $1.6448)
+  progress: 158/158 (158 judged, 0 unjudged, ledger $1.6895)
+  judging 127 uncached of 146 items (8 workers)...
+  progress: 100/146 (100 judged, 0 unjudged, ledger $1.7400)
+  WARNING glm-5.3-flash content rejected on case:d18d8db81b11|split|588|sys260|a98cfa3645b3e65a: BadRequestError: Error code: 400 - {'error': {'message': "litellm.BadRequestError: OpenAIException - System detected pot
+  progress: 146/146 (146 judged, 0 unjudged, ledger $1.7712)
+AC4_case split rate: 46/200 (0.230), 95% Wilson CI [0.1771, 0.2931] (one-sided LB 0.1849, UB 0.2824); 200/200 had >=1 neighbor, 502 unique unions judged
+MATERIAL
+recommended: occurrence (purity LB 0.8259 vs 0.80); spend $1.7712 (this run $0.5292) of <= $2.00 ({'ac1': 0.096831, 'AC2_occurrence_purity': 0.056731, 'AC3_occurrence_splits': 0.16672, 'ac4_form': 1.047215, 'AC4_case_purity': 0.10161, 'AC4_case_splits': 0.30205}); usage eval: only; wrote C:\Users\bdrex\Documents\Personal\news-scraping 2\reports\timeline_eval\r20_case_unit_dev_b.json

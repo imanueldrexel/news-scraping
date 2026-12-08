@@ -34,7 +34,7 @@ and turns the rest into tickets.
     - Additions are allowed: dev adds a blocker's reproduction test.
     - A changed or deleted red test without a Dev-log note is a BLOCKER (`REG`).
 11. **No edits.** QA does not modify source or tests. It edits only `tickets/<ID>.md`, plus QA-owned files under `tests/qa/` and `scripts/experiments/qa_<date>/`.
-12. **Unverifiable now.** An AC of kind `run: N` (scheduled runs) or `owner` that cannot be checked yet gives HELD. The round is not consumed, and the ticket stays `status: ready-for-qa`.
+12. **Unverifiable now.** An AC of kind `run: N` (scheduled runs) or `owner` that cannot be checked yet gives HELD. The round is not consumed; the ticket stays `status: ready-for-qa` and also gets `status: qa-held`, so dev's cap of 6 does not count it (OPS-66).
 
 ## Verdict (the final line, exactly one)
     VERDICT: PASS
@@ -44,7 +44,7 @@ and turns the rest into tickets.
 
 | Verdict | Labels | Issue |
 |---|---|---|
-| PASS | remove `status: ready-for-qa`, add `status: qa-passed` | close it, commenting one line per AC (check → result) |
-| HELD | keep `status: ready-for-qa` | comment which AC waits for what |
-| BLOCKED | remove `status: ready-for-qa`, add `status: qa-failed` | comment listing the `[QA]` blocker numbers |
+| PASS | remove `status: ready-for-qa` and `status: qa-held`, add `status: qa-passed` | close it, commenting one line per AC (check → result) |
+| HELD | keep `status: ready-for-qa`, add `status: qa-held`; write a `Held until:` line under the ledger's Status line, `Held until: <YYYY-MM-DD> (<AC: what it waits for>)`, dated the earliest day a held AC can be checked | comment which AC waits for what |
+| BLOCKED | remove `status: ready-for-qa` and `status: qa-held`, add `status: qa-failed` | comment listing the `[QA]` blocker numbers |
 | NEEDS-DECISION | remove the status labels, add `status: needs-decision` | comment with the options |

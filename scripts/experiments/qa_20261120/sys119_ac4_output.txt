@@ -1,0 +1,8 @@
+run: [(7126, 'completed', 2146, datetime.datetime(2026, 11, 19, 14, 0, 52, 417803), datetime.datetime(2026, 11, 19, 14, 29, 40, 740589))]
+entities created during the run: [('LOCATION', 404), ('ORGANIZATION', 638), ('PERSON', 443)]
+ORG created during the run with a ticker now: [(0,)]
+QUERY 1 at run end (rebuilt): 163 shared tickers, 0 listed, 0 involving a row the run created
+QUERY 1 now: [(0,)]
+QUERY 2, created 2026-11-19 WIB: 0
+QUERY 2, created during the run: 0
+same check, KSEI ingest rows (2026-11-20): 0

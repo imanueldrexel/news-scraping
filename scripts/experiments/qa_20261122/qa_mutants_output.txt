@@ -1,0 +1,26 @@
+SRC-42   AC1 kalam back in SOFT_BRANCH_WORDS            KILLED    1 failed in 8.08s
+SRC-42   AC1 ramadan back in SOFT_BRANCH_WORDS          KILLED    1 failed, 1 passed in 8.33s
+SRC-42   AC1 ramadan back in OFFTOPIC exact             KILLED    1 failed, 3 passed in 8.49s
+SRC-42   AC1 kalam back in OFFTOPIC exact               KILLED    1 failed, 2 passed in 7.97s
+SRC-42   AC2 MEDIAINDONESIA leaf emptied                KILLED    1 failed, 4 passed in 8.44s
+SRC-42   AC2 MEDIAINDONESIA crawler deny removed        KILLED    1 failed, 4 passed in 8.31s
+SRC-42   AC2 INEWS ramadan removed                      KILLED    1 failed, 5 passed in 8.97s
+SRC-42   AC2 religi out of OFFTOPIC exact               SURVIVED  35 passed in 8.94s
+SRC-65   AC1 ramadan not in DETIK leaves                KILLED    1 failed in 8.78s
+SRC-65   AC1 DETIK crawler deny removed                 KILLED    1 failed in 8.66s
+SRC-65   AC2 ramadan back fleet-wide (exact)            KILLED    1 failed, 2 passed in 7.93s
+SYS-135  AC1 least mentioned first                      KILLED    1 failed in 0.57s
+SYS-135  AC1 no cap at 3                                KILLED    1 failed, 1 passed in 0.53s
+SYS-135  AC1 named company listed too                   KILLED    1 failed in 0.53s
+SYS-135  AC1 unlisted holder kept (no ticker filter)    SURVIVED  5 passed in 0.42s
+SYS-135  AC2 members not in the week's news             KILLED    1 failed in 0.59s
+SYS-135  AC2 any group, not the story's                 KILLED    1 failed, 2 passed in 0.55s
+SYS-135  AC3 label hard-coded                           KILLED    1 failed in 0.54s
+SYS-135  AC1 line dropped from _story                   KILLED    1 failed in 0.55s
+SYS-135  AC3 budget counted without the line            KILLED    1 failed, 3 passed in 0.55s
+SYS-224  AC2 single word accepted                       KILLED    1 failed, 2 passed in 0.45s
+SYS-224  AC2 ambiguous accepted (first)                 KILLED    1 failed, 1 passed in 0.45s
+SYS-224  AC2 kind reason -> ambiguous                   KILLED    1 failed, 4 passed in 0.46s
+SYS-224  AC1/AC2 kind ignored                           KILLED    1 failed in 0.44s
+SYS-224  AC1 aliases ignored                            KILLED    1 failed in 0.45s
+SYS-224  AC3 cache bypassed                             KILLED    1 failed in 0.47s

@@ -1,0 +1,206 @@
+{#- SYS-133 (ADR-034) / SYS-244: the cross-portal page of one person or organisation.
+    SYS-280: a 2-column dossier, Linimasa and headlines in .entity-main, activity, rail and KSEI in .entity-rail. -#}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ copy.ENTITY_PAGE_TITLE.format(name=page.entity.name) }}</title>
+<script>try{var t=localStorage.getItem("na-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/page.js" defer></script>
+</head>
+<body>
+{% include "_header.html" %}
+<main class="page">
+  <section class="entity-head surface-card" aria-labelledby="entity-name">
+    <a class="entity-breadcrumb" href="/entitas">{{ copy.ENTITY_BREADCRUMB }}</a>
+    <div class="entity-head-top">
+      <div class="entity-head-main">
+        <div class="entity-badges">
+          <span class="badge-pill">{{ copy.ENTITY_KINDS[page.entity.entity_type] }}</span>
+          {% if page.listed %}<span class="badge-pill badge-accent">{{ page.listed.ticker }}</span>{% endif %}
+          {% if page.listed and page.listed.sector != copy.ENTITY_SECTOR_NONE %}<span class="badge-pill">{{ page.listed.sector }}</span>{% endif %}
+        </div>
+        <h1 id="entity-name">{{ page.entity.name }}</h1>
+        <p class="entity-meta">
+          {{ copy.ENTITY_MENTIONS.format(n=copy.angka(page.entity.mention_count)) }}
+        </p>
+      </div>
+      <div class="entity-head-actions">
+        <a class="btn btn-primary entity-ask-btn" href="{{ ask_href }}">{{ copy.ENTITY_ASK_ABOUT.format(name=page.entity.name) }}</a>
+      </div>
+    </div>
+    <nav class="entity-jump-nav" aria-label="{{ copy.ENTITY_JUMP_LABEL }}">
+      {% if page.timeline %}<a class="jump-pill jump-pill-primary" href="#linimasa-section">{{ copy.ENTITY_TIMELINE }}</a>{% endif %}
+      <a class="jump-pill" href="#berita-section">{{ copy.ENTITY_HEADLINES }}</a>
+      <a class="jump-pill" href="#aktivitas-section">{{ copy.ENTITY_JUMP_WEEKS }}</a>
+      <a class="jump-pill" href="#rail-section">{{ copy.ENTITY_RAIL_STORIES if page.rail_mode == "same_story" else copy.ENTITY_RAIL_PAIRS }}</a>
+      {% if page.listed %}<a class="jump-pill" href="#ksei-section">{{ copy.ENTITY_KSEI }}</a>{% endif %}
+    </nav>
+  </section>
+
+  <div class="entity-dossier">
+    <div class="entity-main">
+      {% if page.timeline %}
+      <section id="linimasa-section" class="entity-section surface-card timeline-card" aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading">{{ copy.ENTITY_TIMELINE }}</h2>
+        <p class="timeline-sub">{{ copy.ENTITY_TIMELINE_SUB }}</p>
+        <ol class="timeline-list">
+          {% set timeline = page.timeline %}
+          {% include "_entitas_timeline.html" %}
+        </ol>
+      </section>
+      {% endif %}
+
+      <section id="berita-section" class="entity-section surface-card" aria-labelledby="headlines-heading">
+        <h2 id="headlines-heading">{{ copy.ENTITY_HEADLINES }}</h2>
+        {% if page.headlines %}
+        <ol class="entity-articles">
+          {% for a in page.headlines %}
+          <li>
+            {% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+            <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="empty">{{ copy.ENTITY_NO_HEADLINES }}</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="entity-rail" aria-label="{{ copy.ENTITY_RAIL_LABEL }}">
+      <section id="aktivitas-section" class="entity-section surface-card" aria-labelledby="weeks-heading">
+        <h2 id="weeks-heading">{{ copy.ENTITY_WEEKS }}</h2>
+        {#- SYS-282: the readout shows the first busiest week at rest; page.js swaps in a bar's data-readout. -#}
+        {% set peak = page.weeks | sort(attribute="count", reverse=true) | first %}
+        <p class="weeks-readout" id="weeks-readout">
+          {%- if peak.count %}{{ copy.ENTITY_WEEKS_PEAK.format(n=copy.angka(peak.count), tanggal=copy.tanggal_singkat(peak.start)) }}
+          {%- else %}{{ copy.ENTITY_WEEKS_NONE }}{% endif -%}
+        </p>
+        <ol class="weeks" id="weeks-bars">
+          {% for w in page.weeks %}
+          {% set readout = copy.ENTITY_WEEK.format(tanggal=copy.tanggal_singkat(w.start), n=copy.angka(w.count)) %}
+          <li data-week="{{ w.start.isoformat() }}" data-count="{{ w.count }}" data-readout="{{ readout }}"
+              title="{{ readout }}" tabindex="0">
+            <span class="bar" style="height: {{ w.height }}%"></span>
+            <span class="visually-hidden">{{ readout }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        <div class="weeks-axis" aria-hidden="true">
+          <span>{{ copy.tanggal_singkat(page.weeks[0].start) }}</span>
+          <span>{{ copy.tanggal_singkat(page.weeks[-1].start) }}</span>
+        </div>
+      </section>
+
+      <section id="rail-section" class="entity-section surface-card" aria-labelledby="rail-heading">
+        {% if page.rail_mode == "same_story" %}
+        <h2 id="rail-heading">{{ copy.ENTITY_RAIL_STORIES }}</h2>
+        {% if page.stories %}
+        <ol class="rail">
+          {% for s in page.stories %}
+          <li>
+            <p class="rail-name">{{ s.judul }}</p>
+            <ul class="entity-articles">
+              {% for a in s.articles %}
+              <li>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+                <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span></li>
+              {% endfor %}
+            </ul>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="empty">{{ copy.ENTITY_NO_RAIL }}</p>
+        {% endif %}
+        {% else %}
+        <h2 id="rail-heading">{{ copy.ENTITY_RAIL_PAIRS }}</h2>
+        {% if page.pairs %}
+        <ol class="rail">
+          {% for p in page.pairs %}
+          <li>
+            <p class="rail-name">
+              {% if p.linked %}<a href="/entitas/{{ p.entity_id }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}
+              <span class="rail-count">{{ copy.ENTITY_COMENTION.format(n=copy.angka(p.n)) }}</span>
+            </p>
+            {% if p.articles %}
+            <details>
+              <summary>{{ copy.ENTITY_SHARED }}</summary>
+              <ul class="entity-articles">
+                {% for a in p.articles %}
+                <li>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+                  <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span></li>
+                {% endfor %}
+              </ul>
+            </details>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="empty">{{ copy.ENTITY_NO_RAIL }}</p>
+        {% endif %}
+        {% endif %}
+      </section>
+
+      {% if page.listed %}
+      <section id="ksei-section" class="entity-section surface-card" aria-labelledby="ksei-heading">
+        <h2 id="ksei-heading">{{ copy.ENTITY_KSEI }}</h2>
+        <div class="ksei-block">
+          <div class="ksei-subhead">
+            <h3 id="sector-heading">{{ copy.ENTITY_SECTOR }}</h3>
+            <span class="badge-pill">{{ page.listed.sector }}</span>
+          </div>
+        </div>
+        <div class="ksei-block">
+          <div class="ksei-subhead">
+            <h3 id="holders-heading">{{ copy.ENTITY_HOLDERS }}</h3>
+            {% if page.listed.holders %}<span class="entity-meta">{{ copy.ENTITY_AS_OF.format(tanggal=page.listed.as_of) }}</span>{% endif %}
+          </div>
+          {% if page.listed.holders %}
+          <ul class="ksei-holders" aria-labelledby="holders-heading">
+            {% for h in page.listed.holders %}
+            <li>
+              <div class="ksei-holder-row">
+                <span class="ksei-holder-name">{{ h.name }}</span>
+                <span class="ksei-holder-pct">{{ h.stake }}</span>
+              </div>
+              <div class="ksei-bar-track" aria-hidden="true"><div class="ksei-bar-fill" style="width: {{ h.width }}%"></div></div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="empty">{{ copy.ENTITY_NO_HOLDERS }}</p>
+          {% endif %}
+        </div>
+        <div class="ksei-block">
+          <div class="ksei-subhead">
+            <h3 id="group-heading">{{ copy.ENTITY_GROUP }}</h3>
+          </div>
+          {% if page.listed.group %}
+          <ul class="ksei-group-chips" aria-labelledby="group-heading">
+            {% for g in page.listed.group %}
+            <li>
+              <a class="ksei-group-chip" href="/entitas/{{ g.entity_id }}">
+                <span>{{ g.name }}</span>
+                <span class="badge-pill badge-accent">{{ g.ticker }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="empty">{{ copy.ENTITY_NO_GROUP }}</p>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</main>
+</body>
+</html>

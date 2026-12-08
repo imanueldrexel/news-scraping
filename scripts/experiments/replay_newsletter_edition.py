@@ -75,7 +75,7 @@ def coverage(plan, edition) -> dict:
     Read from the plan and the edition's trace (DBT-75: nothing is patched)."""
     trace = edition.trace
     clusters = [c for s in plan.sections for c in s["clusters"]]
-    top6 = sorted(clusters, key=lambda c: -len(c["sources"]))[:6]
+    top6 = sorted(clusters, key=lambda c: -len(c.outlets))[:6]
     id_of = {id(c.cluster): c.id for c in trace["candidates"]}
     choice = trace["choice"]
     shown = set(choice.utama) | {s.id for s in trace["kept"]}
@@ -84,8 +84,8 @@ def coverage(plan, edition) -> dict:
         if group & shown:
             shown |= group
     covered = [c for c in top6 if id_of.get(id(c)) in shown]
-    return {"top6_portals": [len(c["sources"]) for c in top6], "covered": len(covered),
-            "missed": [c.get("story").judul if c.get("story") else c["headline"]
+    return {"top6_portals": [len(c.outlets) for c in top6], "covered": len(covered),
+            "missed": [c.summary.judul if c.summary else c.headline
                        for c in top6 if id_of.get(id(c)) not in shown]}
 
 

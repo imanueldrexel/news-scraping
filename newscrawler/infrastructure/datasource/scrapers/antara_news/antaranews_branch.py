@@ -94,6 +94,9 @@ class AntaraNewsNetwork:
         self.OtomotifReview = "https://www.antaranews.com/rss/otomotif-review.xml"
         self.WartaBumi = "https://www.antaranews.com/rss/warta-bumi.xml"
         self.RilisPers = "https://www.antaranews.com/rss/rilis-pers.xml"
+        # SRC-76: the desks' latest news across sections; politik and hukum have no news feed of their own.
+        self.Terkini = "https://www.antaranews.com/rss/terkini.xml"
+        self.TopNews = "https://www.antaranews.com/rss/top-news.xml"
 
     @staticmethod
     def get_all_url():

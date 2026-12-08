@@ -1,0 +1,25 @@
+left out 226 dev B articles that are also dev A's
+dev_b: 9116 central articles with a body, 200 sampled (seed 20261205), prompt 3acf1d6e09
+resuming with $0.2375 already spent
+AC1: 200/200 replies parse (1.000, bar >= 0.99); 621/634 quotes verbatim (0.979, reported, not gated); mentions per article p50 3.0, p95 6.0
+     cost $0.000092 per article (1351 in, 289 out tokens) = $0.1850 for 2000 articles a day (bar <= $0.30)
+634 mentions, 943 within-article pairs; grading 200 mentions and 200 pairs
+anchors: headline_vs_lead 30, other_entity 15, same_entity_far 15, swap_actor 10, swap_article 10, swap_number 10, verified 30
+judging 151 uncached of 260 items (8 workers)...
+  progress: 200/260 (200 judged, 0 unjudged, spend $0.0241)
+  progress: 260/260 (260 judged, 0 unjudged, spend $0.0381)
+mention: panel agreement 1.000 on 60 anchor rows, kappa 1.000, wrong found 30 of 30, recall 1.000: calibrated [constructed-anchored]
+  constructed swap_article wrong found 10 of 10, recall 1.000 [constructed-anchored]
+  constructed swap_actor wrong found 10 of 10, recall 1.000 [constructed-anchored]
+  constructed swap_number wrong found 10 of 10, recall 1.000 [constructed-anchored]
+AC2: 189/200 real (0.945), one-sided 95% Wilson lower bound 0.912 (reported, not gated)
+judging 149 uncached of 260 items (8 workers)...
+  progress: 200/260 (200 judged, 0 unjudged, spend $0.0085)
+  progress: 260/260 (260 judged, 0 unjudged, spend $0.0138)
+mention_pair: panel agreement 0.967 on 60 anchor rows, kappa 0.935, different found 30 of 30, recall 1.000: calibrated [constructed-anchored]
+  constructed same_entity_far different found 15 of 15, recall 1.000 [constructed-anchored]
+  constructed other_entity different found 15 of 15, recall 1.000 [constructed-anchored]
+AC3: 9/200 same (0.045), one-sided 95% Wilson upper bound 0.076, bar <= 0.1; not unanimously different 21/200
+spend $0.2893 over every run (<= $1.00); usage eval: only; wrote C:\Users\bdrex\Documents\Personal\news-scraping 2\reports\timeline_eval\r14_mentions_dev_b.json
+PASS
+exit=0

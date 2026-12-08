@@ -17,6 +17,7 @@ daily quota, or the page's own daily cap), `failed` (this call failed; retry),
 import dataclasses
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import List, Optional, Sequence
@@ -43,7 +44,7 @@ from newscrawler.core.newsletter_copy import outlet
 from newscrawler.core.peak_hours import cost_usd, is_peak
 from newscrawler.core.summarizer import QuotaExhausted, SummarizerError, build_summarizer
 from newscrawler.web import answer as answer_text
-from newscrawler.web import followup, keywords
+from newscrawler.web import abbreviations, followup, keywords
 from newscrawler.web.filters import Filters
 
 logger = logging.getLogger(__name__)
@@ -53,6 +54,7 @@ SEARCH_K = 20               # paragraphs of the keyword half
 # SYS-107 (#277): FAISS paragraphs without a filter. A daily story (gold, rupiah) has hundreds of
 # near-identical paragraphs, and the 20 most similar were an arbitrary, often week-old, slice.
 SEMANTIC_K = 100
+RERANK_POOL_K = 20          # SYS-208: opening-aboutness rerank over the top floor-passing articles
 # SYS-105 (#275): a matched paragraph shorter than this is a sign-off, a caption or a credit line,
 # never an answer; and a vector of a few words lies near every question (a "hub").
 MIN_PARAGRAPH_WORDS = 15
@@ -134,6 +136,7 @@ def card(n: int, hit: dict) -> dict:
         "topic": hit.get("topic"),
         "topic_name": copy.topic_name(hit.get("topic")),
         "snippet": snippet(hit),
+        "entities": list(hit.get("entities") or ())[:4],
     }
 
 
@@ -185,6 +188,7 @@ class QueryProcessor:
         start = time.monotonic()
         ranked, counts = self.candidates(question, filters, today, history)
         relevant = [h for h in ranked if passes_floor(h)][:RAG_TOP_K]
+        self._attach_entities(relevant)
         for n, hit in enumerate(relevant, 1):
             hit["n"] = n
         logger.info(f"rag retrieve ms={int((time.monotonic() - start) * 1000)} semantic={counts['semantic']} "
@@ -248,14 +252,91 @@ class QueryProcessor:
                 cue: Optional["keywords.RecencyCue"]):
         """Both retrievers under `filters`, merged per article, filtered, scored on both signals and
         ranked. Returns (ranked hits, {"semantic", "fts"})."""
-        semantic_hits = substantial(self.faiss_ds.search_l2(text_, k=RAG_FILTERED_K if filters.active else SEMANTIC_K))
-        fts_hits = (substantial(self._fts_search(kq, SEARCH_K, filters, today, cue is not None))
-                    if kq is not None else [])
+        embedded = abbreviations.expand(text_)     # SYS-207: the keyword query below keeps the original words
+        def search(q):
+            return substantial(self.faiss_ds.search_l2(q, k=RAG_FILTERED_K if filters.active else SEMANTIC_K))
+        # SYS-285 (ADR-040): the keyword half runs on its own connection while FAISS searches
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="rag-fts") as pool:
+            fts_future = (pool.submit(self._fts_search, kq, SEARCH_K, filters, today, cue is not None)
+                          if kq is not None else None)
+            # SYS-207: the as-typed hits stay in (replacing them cost IHSG/OJK/KPK cards); best paragraph first
+            semantic_hits = search(text_) if embedded != text_ else []
+            semantic_hits = sorted(semantic_hits + search(embedded), key=lambda h: h.get("semantic_score", 0.0),
+                                   reverse=True)
+            fts_hits = substantial(fts_future.result()) if fts_future is not None else []
         merged = self._attach_metadata(self._merge(semantic_hits, fts_hits))
         if filters.active:
             merged = self._apply_filters(merged, filters, today)
         self._complete_scores(text_, kq, merged)
-        return self._re_rank(merged, today, cue), {"semantic": len(semantic_hits), "fts": len(fts_hits)}
+        ranked = self._re_rank(merged, today, cue)
+        ranked = self._about_first(text_, kq, ranked)
+        return self._names_first(kq, ranked), {"semantic": len(semantic_hits), "fts": len(fts_hits)}
+
+    @staticmethod
+    def _is_score_list(seq, n: int) -> bool:
+        return (
+            isinstance(seq, (list, tuple))
+            and len(seq) == n
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in seq)
+        )
+
+    def _about_first(self, text_: str, kq: Optional["keywords.KeywordQuery"], ranked: List[dict]) -> List[dict]:
+        """SYS-208 (ADR-007 addendum): demote passing mentions behind articles whose opening
+        (headline or NEWS_L1 lead) is about the question, within the top RERANK_POOL_K
+        floor-passing candidates. Fails soft to `ranked` on error."""
+        pool_idx = [i for i, h in enumerate(ranked) if passes_floor(h)][:RERANK_POOL_K]
+        if len(pool_idx) < 2:
+            return ranked
+        pool = [ranked[i] for i in pool_idx]
+        expanded = abbreviations.expand(text_)
+        queries = (text_, expanded) if expanded != text_ else (text_,)
+        titles = [h.get("title") or "" for h in pool]
+        l1_texts = [h.get("l1_text") or "" for h in pool]
+        l1_ids = [h.get("l1_embedding_id") for h in pool]
+        try:
+            sem_scores = self.faiss_ds.opening_similarity(queries, titles, l1_texts, l1_ids)
+        except Exception as e:  # noqa: BLE001 -- keep the weighted-sum ranking on failure
+            logger.warning(f"Opening similarity of candidates failed: {type(e).__name__}: {e}")
+            return ranked
+        if not self._is_score_list(sem_scores, len(pool)):
+            return ranked
+        kw_scores = [0.0] * len(pool)
+        if kq is not None and getattr(kq, "words", None):
+            try:
+                got = self._title_coverage(kq, titles)
+                if self._is_score_list(got, len(pool)):
+                    kw_scores = got
+            except Exception as e:  # noqa: BLE001 -- semantic opening check still applies
+                logger.warning(f"Title coverage of candidates failed: {type(e).__name__}: {e}")
+        about, mention = [], []
+        for h, s, k in zip(pool, sem_scores, kw_scores):
+            if s >= RAG_MIN_SEMANTIC_SCORE or k >= RAG_MIN_KEYWORD_COVERAGE:
+                about.append(h)
+            else:
+                mention.append(h)
+        if not about or not mention:
+            return ranked
+        out = list(ranked)
+        for idx, h in zip(pool_idx, about + mention):
+            out[idx] = h
+        return out
+
+    def _names_first(self, kq: Optional["keywords.KeywordQuery"], ranked: List[dict]) -> List[dict]:
+        """SYS-195 (ADR-013 for the cards): for a question with names, a paragraph holding none of
+        them ranks after every one that holds one, however close its vector ('Apa itu Danantara dan
+        siapa pemimpin?': three leadership stories, semantic 0.69, above Danantara keyword hits).
+        Not dropped: the floor decides what shows. A keyword hit holds a name by construction; only
+        semantic-only hits are tested, and if the test fails the ranking stays as it was."""
+        unchecked = [h for h in ranked if h.get("origin") == SEMANTIC]
+        if kq is None or not kq.names or not unchecked:
+            return ranked
+        try:
+            held = self._holds_subject(kq, [h.get("text_content") or "" for h in unchecked])
+        except Exception as e:  # noqa: BLE001 -- the ranking stays as the weighted sum made it
+            logger.warning(f"Name test of the semantic hits failed: {type(e).__name__}: {e}")
+            return ranked
+        off = {id(h) for h, ok in zip(unchecked, held) if not ok}
+        return [h for h in ranked if id(h) not in off] + [h for h in ranked if id(h) in off]
 
     @staticmethod
     def _soft_window(cue: Optional["keywords.RecencyCue"], filters: Filters) -> Optional[Filters]:
@@ -311,6 +392,10 @@ class QueryProcessor:
         try:
             sql, params = self._fts_sql(kq, k, filters, today, recent)
             with self.client.get_session() as session:
+                # SYS-285 (ADR-040): PG 12's JIT compile cost ~145 ms per search and saved nothing
+                session.execute(text("SET LOCAL jit = off"))
+                # SYS-285: at the 4MB default a common word's bitmap goes lossy (91k rows rechecked, p95 ~500 ms)
+                session.execute(text("SET LOCAL work_mem = '64MB'"))
                 rows = session.execute(sql, params).fetchall()
             return [{"chunk_id": row.chunk_id, "text_content": row.text_content, "sitemap_id": row.sitemap_id,
                      "embedding_id": row.embedding_id, "keyword_score": float(row.keyword_score),
@@ -374,6 +459,11 @@ class QueryProcessor:
         the same `to_tsvector('simple', ...)` that `chunks.fts_vector` stores. One round trip."""
         score, _, params = self._word_tests(kq, "x.v")
         return [float(v) for v in self._per_text(score, params, texts)]
+
+    def _title_coverage(self, kq: "keywords.KeywordQuery", titles: List[str]) -> List[float]:
+        """SYS-208: headline IDF-weighted coverage of the question, computed via `_per_text`."""
+        score, _, params = self._word_tests(kq, "x.v")
+        return [float(v) for v in self._per_text(score, params, titles)]
 
     def _holds_subject(self, kq: "keywords.KeywordQuery", texts: List[str]) -> List[bool]:
         """Whether each text holds one of the question's subject words (ADR-013), by the same
@@ -451,7 +541,7 @@ class QueryProcessor:
             return hits
         sql = text("""
             SELECT s.sitemap_id, s.headline, s.link, s.sources, s.posted_at, a.topic,
-                   l1.text_content AS l1_text
+                   l1.text_content AS l1_text, l1.embedding_id AS l1_embedding_id
             FROM sitemaps s
             JOIN articles a ON a.sitemap_id = s.sitemap_id
             LEFT JOIN chunks l1 ON l1.sitemap_id = s.sitemap_id AND l1.chunk_level = 1
@@ -473,9 +563,24 @@ class QueryProcessor:
                 continue
             h.update(title=row.headline or "", link=row.link or "", source=row.sources or "",
                      posted_at=row.posted_at, posted_date=posted_date(row.posted_at), topic=row.topic,
-                     l1_text=row.l1_text or "")
+                     l1_text=row.l1_text or "", l1_embedding_id=getattr(row, "l1_embedding_id", None))
             out.append(h)
         return out
+
+    def _attach_entities(self, hits: List[dict]) -> None:
+        """SYS-244: attach up to 4 eligible person/org links to each kept source card."""
+        ids = [h["sitemap_id"] for h in hits if h.get("sitemap_id") is not None and "entities" not in h]
+        if not ids:
+            return
+        try:
+            from newscrawler.web import entity_pages
+            by_sid = entity_pages.article_entities(entity_pages.EntityStore(self.client), ids)
+        except Exception as e:  # noqa: BLE001 -- cards still render without entity chips
+            logger.warning(f"Source card entities unavailable: {type(e).__name__}: {e}")
+            return
+        for h in hits:
+            if "entities" not in h:
+                h["entities"] = by_sid.get(h.get("sitemap_id"), [])
 
     @staticmethod
     def _apply_filters(hits: List[dict], filters: Filters, today: date) -> List[dict]:

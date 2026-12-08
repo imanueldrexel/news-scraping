@@ -10,6 +10,7 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     TIMESTAMP,
+    DateTime,
     JSON,
     ForeignKey,
     UniqueConstraint,
@@ -49,6 +50,8 @@ class SitemapTable(Base):
     # in the digest JSON). Mirrored here so the ORM matches the schema;
     # SYS-40 (#126) decides whether it is written or dropped.
     cluster_id = Column(Integer, nullable=True)
+    # SYS-114: the publication instant (timestamptz); posted_at keeps only its WIB date.
+    published_at = Column(DateTime(timezone=True), nullable=True)
 
     def __init__(self, sitemap: NewsSitemapModel):
         self.headline = sitemap.headline
@@ -57,6 +60,7 @@ class SitemapTable(Base):
         self.category = sitemap.category
         self.posted_at = int(sitemap.posted_at.strftime("%Y%m%d")) if sitemap.posted_at else None
         self.keywords = sitemap.keywords
+        self.published_at = sitemap.published_at
 
 
 # Create an index on sitemap_id
@@ -88,6 +92,10 @@ class NewsArticlesTable(Base):
     # (filter_rubric.TOPICS_NEWS) and its confidence among the news classes.
     topic                      = Column(String, nullable=True)
     topic_confidence           = Column(Float, nullable=True)
+    # SYS-221 (#491): scripts/migrate_entity_links_a2.sql -- extract_links' per-article state.
+    links_extracted            = Column(Boolean, nullable=False, default=False)
+    links_extract_attempts     = Column(Integer, nullable=False, default=0)
+    last_link_error            = Column(String, nullable=True)
 
     def __init__(self, sitemap: NewsDetailsModel):
         self.sitemap_id = sitemap.sitemap_id
@@ -221,6 +229,23 @@ class NliShadowTable(Base):
     p_contradict   = Column(Float, nullable=True)
     model_revision = Column(String, nullable=True)
     created_at     = Column(TIMESTAMP, nullable=False, default=datetime.utcnow)
+
+
+class FtsLexemeDfTable(Base):
+    """SYS-284 (migrate_fts_lexeme_df.sql): nightly L2 lexeme document frequencies, rebuilt by core/fts_lexeme_df.py."""
+    __tablename__ = "fts_lexeme_df"
+
+    word = Column(String, primary_key=True)
+    ndoc = Column(Integer, nullable=False)
+
+
+class ChunkIndexQueueTable(Base):
+    """SYS-293 (migrate_chunk_index_queue.sql): outbox queue for single-writer Qdrant reconciliation."""
+    __tablename__ = "chunk_index_queue"
+
+    chunk_id = Column(BigInteger, primary_key=True, autoincrement=False)
+    chunk_level = Column(SmallInteger, nullable=False)
+    enqueued_at = Column(DateTime(timezone=True), nullable=False)
 
 
 # Columns the database owns and the ORM deliberately does not declare, and

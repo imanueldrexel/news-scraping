@@ -448,6 +448,31 @@ def over_budget(elapsed, timeout, budget=None):
     return elapsed + timeout > (RUN_BUDGET if budget is None else budget)
 
 
+def _drain_index_queue(client) -> str:
+    """SYS-293 (ADR-040 P1-c): drain chunk_index_queue under the held RunLock; never fails the crawl."""
+    try:
+        from sqlalchemy import text
+        with client.get_session() as session:
+            if not session.execute(text("SELECT to_regclass('chunk_index_queue') IS NOT NULL")).scalar():
+                return ""
+            queued = int(session.execute(text("SELECT COUNT(*) FROM chunk_index_queue")).scalar() or 0)
+        if not queued:
+            return ""
+        from newscrawler.tools.index_reconciler import build_reconciler
+        res = build_reconciler(client).reconcile()
+        logger.info(
+            "reconcile_index: upserted=%d payload_updated=%d deleted=%d drained=%d remaining=%d%s",
+            res.upserted, res.payload_updated, res.deleted, res.drained, res.remaining,
+            f" error={res.error}" if res.error else "",
+        )
+        if res.error:
+            return f"Qdrant reconcile failed ({res.remaining} queued): {res.error[:120]}"
+        return ""
+    except Exception as exc:  # noqa: BLE001 -- Qdrant/queue issue must not fail the crawl
+        logger.warning("index queue drain skipped/failed: %s: %s", type(exc).__name__, exc)
+        return f"Qdrant reconcile failed: {type(exc).__name__}"
+
+
 def summary_line(phase_results, deltas, zero_savers, skipped, extra=()):
     """OPS-19 proposal 5: the Telegram line. Numbers first, names only when there
     is something to act on. `extra`: further parts (budget, store, log path);
@@ -570,15 +595,33 @@ def _run(args, log_path=None) -> int:
             budget_note = "full_text projected %.0fs > budget %ds" % (projected, RUN_BUDGET)
             logger.warning("%s: the sources at the end of the order will be skipped this run", budget_note)
 
+    from newscrawler.tools.memory_monitor import (
+        PeakMemorySampler,
+        format_crawl_log_note,
+        is_morning_crawl,
+        record_crawl_memory,
+    )
     from newscrawler.tools.run_lock import RunLock
     phase_results = {}
     stopped, not_run = "", []
     retry_note = ""
+    mem_note = ""
+    reconcile_note = ""
+    run_started_local = datetime.now()
+    run_started_utc = datetime.now(timezone.utc)
+    sample_memory = is_morning_crawl(run_started_local) and not args.website
+    mem_report = None
     # OPS-26: held until the worker, which keeps FAISS in memory, is closed.
     with RunLock(**({"path": RUN_LOCK_PATH} if RUN_LOCK_PATH else {})):
         logger.info("building the crawler in its worker process (models + FAISS; this is the slow part)...")
         worker = _make_worker(log_path)
+        sampler = (
+            PeakMemorySampler(crawl_pid_fn=lambda: getattr(worker, "current_pid", getattr(worker, "pid", None)))
+            if sample_memory else None
+        )
         try:
+            if sampler is not None:
+                sampler.start()
             worker.start()  # a crawler that cannot start at all is main()'s "FAILED to start"
             run_started = time.monotonic()
             failed_starts = 0
@@ -637,7 +680,18 @@ def _run(args, log_path=None) -> int:
                                        "; ".join("%s: %s" % (k, v[:80]) for k, v in sorted(recovered.items())))
                 phase_results[phase] = results
         finally:
+            if sampler is not None:
+                mem_report = sampler.stop()
             worker.close()
+        reconcile_note = _drain_index_queue(client)
+    if mem_report is not None:
+        mem_note = format_crawl_log_note(mem_report)
+        logger.info("07:00 peak memory: %s", mem_note)
+        try:
+            with client.get_session() as session:
+                record_crawl_memory(session, mem_report, run_started_utc)
+        except Exception:  # noqa: BLE001 -- memory logging must not fail the crawl
+            logger.exception("crawl memory recording failed")
     if worker.spawned > 1:
         logger.warning("the crawler was rebuilt %d time(s) after a killed or dead source", worker.spawned - 1)
     if not_run:
@@ -668,7 +722,8 @@ def _run(args, log_path=None) -> int:
         store = "store check FAILED: %s: %s" % (type(e).__name__, str(e)[:200])
 
     line = summary_line(phase_results, deltas, zero_savers, skipped,
-                        extra=(stopped, budget_note, retry_note, store, "log %s" % log_path if log_path else ""))
+                        extra=(stopped, budget_note, retry_note, store, reconcile_note, mem_note,
+                               "log %s" % log_path if log_path else ""))
     logger.info("SUMMARY: %s", line)
     _notify(line)
 

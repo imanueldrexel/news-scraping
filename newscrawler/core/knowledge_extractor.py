@@ -16,15 +16,18 @@ from newscrawler.core.constants import (
     KNOWLEDGE_MAX_PER_RUN,
     KNOWLEDGE_WORKERS,
 )
+from newscrawler.core.comentions import is_initials_only
 from newscrawler.core.entity_normalizer import EntityNormalizer
+from newscrawler.core.entity_resolution import normalise_org, resolve
 from newscrawler.core.extraction_provider import (
     Completion,
     GeminiProvider,
+    ProviderContentRejected,
     ProviderQuotaExhausted,
     ProviderTransientError,
     build_provider,
 )
-from newscrawler.core.peak_hours import cost_usd, is_peak, next_off_peak
+from newscrawler.core.peak_hours import cost_usd, has_peak_pricing, is_peak, next_off_peak
 from newscrawler.infrastructure.datasource.dataflow.model.entity_model import (
     EntityMentionModel,
     EntityModel,
@@ -48,7 +51,8 @@ class ExtractionResult(int):
 
     def __new__(cls, processed: int = 0, attempted: int = 0, transient_failures: int = 0,
                 first_transient_error: Optional[str] = None, input_tokens: int = 0,
-                output_tokens: int = 0, cost_usd: float = 0.0, stopped: Optional[str] = None):
+                output_tokens: int = 0, cost_usd: float = 0.0, stopped: Optional[str] = None,
+                initials_skipped: int = 0):
         obj = super().__new__(cls, processed)
         obj.processed = int(processed)
         obj.attempted = attempted
@@ -58,6 +62,7 @@ class ExtractionResult(int):
         obj.output_tokens = output_tokens
         obj.cost_usd = cost_usd
         obj.stopped = stopped
+        obj.initials_skipped = initials_skipped
         return obj
 
     @property
@@ -69,6 +74,8 @@ class ExtractionResult(int):
         if not self.attempted and not self.stopped:
             return None
         parts = [f"{self.processed}/{self.attempted} extracted"]
+        if self.initials_skipped:
+            parts.append(f"{self.initials_skipped} initials-only skipped")
         if self.input_tokens or self.output_tokens:
             parts.append(f"{self.input_tokens} in / {self.output_tokens} out tokens, ${self.cost_usd:.4f}")
         if self.stopped:
@@ -97,13 +104,15 @@ _PROMPT_TEMPLATE = (
     '{{"persons": [{{"name": "string", "role": "string"}}],\n'
     ' "organizations": [{{"name": "string", "type": "string", "ticker": "string or null"}}],\n'
     ' "locations": [{{"name": "string", "type": "string"}}],\n'
-    ' "event_type": "string",\n'
-    ' "key_metrics": [{{"metric": "string", "value": "string"}}]}}\n'
+    ' "event_type": "string"}}\n'
     "Rules:\n"
-    "- Do not list the news outlet that published the article, or its reporters and editors, as an "
-    "organization or person (for example Kompas.com, Kontan, Detik, CNBC Indonesia, Antara, Tribunnews, "
-    "Liputan6, Beritasatu, jpnn.com), including in a byline, a dateline or a 'Baca juga' line. List an "
+    "- Do not list the news outlet that published the article, wire/news agencies, or its reporters and editors, "
+    "as an organization or person (for example Kompas.com, Kontan, Detik, detikcom, CNBC Indonesia, CNN Indonesia, "
+    "Antara, Tribunnews, Liputan6, Beritasatu, jpnn.com, Kumparan, IDN Times, Tempo, Reuters, AFP, AP, Bloomberg), "
+    "including in a byline, a dateline, a 'Baca juga' line, or a 'dilansir dari / mengutip' attribution. List an "
     "outlet only when the story is about that outlet.\n"
+    "- Do not list a person named only by initials (for example 'S', 'MF', 'A.B.').\n"
+    "- Keep location names as written in the article (do not strip prefixes such as 'Stasiun' or 'Kabupaten' when present in the text).\n"
     '- "event_type" must be exactly one of: ' + ", ".join(EVENT_TYPES) + '. Use "other" when none fits.\n\n'
     "Article:\n{article_text}"
 )
@@ -158,6 +167,7 @@ class _RunState:
     output_tokens: int = 0
     cost: float = 0.0
     stopped: Optional[str] = None
+    initials_skipped: int = 0
     seen: set = field(default_factory=set)
 
 
@@ -166,6 +176,11 @@ _FROM_CONFIG = object()   # "build the provider from the environment" (None mean
 
 class KnowledgeExtractor:
     workers = 1     # provider calls in flight; __init__ sets KNOWLEDGE_WORKERS (a test may set it directly)
+    # Organisation resolution (SYS-119): listed-company anchors, the entity that holds each ticker, and the
+    # entities by normalise_org name. None until extract_all loads them (an unlisted run resolves nothing).
+    anchors = None
+    ticker_entities = None
+    org_names = None
 
     def __init__(self, knowledge_datasource, api_key: str = None,
                  model_name: str = None, daily_limit: int = None,
@@ -201,7 +216,7 @@ class KnowledgeExtractor:
     def _stop_reason(self) -> Optional[str]:
         """Why the run must not make another call, or None. Checked before every
         article: the peak window opens and the day's budget runs out mid-run."""
-        if not self.allow_peak and is_peak(self._now()):
+        if not self.allow_peak and has_peak_pricing(self.model_name) and is_peak(self._now()):
             return (f"peak hours (UTC weekdays 01-04, 06-10; next off-peak "
                     f"{next_off_peak(self._now()):%Y-%m-%d %H:%M} UTC)")
         if self._provider.priced:
@@ -226,22 +241,31 @@ class KnowledgeExtractor:
             return ExtractionResult(0, stopped=stop)
 
         self.alias_map = self.ds.load_alias_map()
+        self.anchors = dict(self.ds.load_listed_anchors())
+        self.ticker_entities = dict(self.ds.load_ticker_entities())
+        self.org_names = {}
+        for entity_id, org_name in self.ds.load_organization_names():
+            self.org_names.setdefault(normalise_org(org_name), entity_id)
         logger.info(f"Loaded {len(self.alias_map)} aliases. Provider {self.model_name}; {self.workers} worker(s); "
                     f"up to {KNOWLEDGE_MAX_PER_RUN} articles this run, {self.batch_size} per query.")
 
         run = _RunState()
         # A transient failure leaves the article pending (OPS-09), so the next query offers it
-        # again: `run.seen` keeps one run from retrying it.
+        # again: `run.seen` keeps one run from retrying it, and the query fetches past the seen rows
+        # that can still be pending (every attempt not extracted) so they cannot end the run while
+        # unseen articles wait behind them (SYS-223).
         while not run.stopped and run.attempted < KNOWLEDGE_MAX_PER_RUN:
-            articles = [a for a in self.ds.get_articles_pending_extraction(
-                min(self.batch_size, KNOWLEDGE_MAX_PER_RUN - run.attempted)) if a["article_id"] not in run.seen]
+            want = min(self.batch_size, KNOWLEDGE_MAX_PER_RUN - run.attempted)
+            articles = [a for a in self.ds.get_articles_pending_extraction(want + run.attempted - run.processed)
+                        if a["article_id"] not in run.seen][:want]
             if not articles:
                 break
             logger.info(f"Found {len(articles)} articles pending extraction.")
             self._extract_batch(articles, run)
 
         result = ExtractionResult(run.processed, run.attempted, run.transient_failures, run.first_transient_error,
-                                  run.input_tokens, run.output_tokens, round(run.cost, 6), run.stopped)
+                                  run.input_tokens, run.output_tokens, round(run.cost, 6), run.stopped,
+                                  run.initials_skipped)
         logger.info(f"Knowledge extraction complete: {result.note() or 'nothing to do'}.")
         if result.all_calls_failed:
             logger.error(
@@ -291,6 +315,12 @@ class KnowledgeExtractor:
             logger.warning(f"Stopping knowledge extraction after {run.processed} extractions this run: "
                            f"{run.stopped}; every further call today will fail the same way.")
             return
+        except ProviderContentRejected as e:
+            # SYS-264: the provider answered and refused this article's text, as it will on every retry:
+            # an attempt against the article (SYS-19), not a sign of an outage.
+            logger.warning(f"Article {article_id}: refused by the provider's content filter: {e}")
+            self.ds.record_extraction_failure(article_id, f"content filter: {e}")
+            return
         except ProviderTransientError as e:
             # OPS-09 (#63): we never got a response to evaluate, so this has nothing to do with
             # this article's content -- leave knowledge_extract_attempts and today's API call
@@ -312,7 +342,7 @@ class KnowledgeExtractor:
 
         # Increment regardless of parse success (the API call was made and got a response --
         # this is the boundary ProviderTransientError sits outside of).
-        call_cost = (cost_usd(completion.input_tokens, completion.output_tokens, peak)
+        call_cost = (cost_usd(completion.input_tokens, completion.output_tokens, peak, model=self.model_name)
                      if self._provider.priced else 0.0)
         run.input_tokens += completion.input_tokens
         run.output_tokens += completion.output_tokens
@@ -339,10 +369,11 @@ class KnowledgeExtractor:
             # article stays knowledge_extracted=0 (which would double-count them via
             # upsert_entity's mention_count += 1 on the next attempt).
             with self.ds.atomic_extraction_session() as session:
-                self._process_extraction(extraction, article_meta, session)
+                skipped = self._process_extraction(extraction, article_meta, session)
                 self.ds.mark_article_extracted(article_id, session=session)
                 session.commit()
             run.processed += 1
+            run.initials_skipped += skipped
             logger.debug(f"Processed article {article_id}")
         except Exception as e:
             # A deterministic, content-specific failure (malformed entity shape, a DB constraint
@@ -362,30 +393,30 @@ class KnowledgeExtractor:
 
     # ── Extraction processing ────────────────────────────────────────────────
 
-    def _process_extraction(self, extraction: dict, article_meta: dict, session) -> None:
+    def _process_extraction(self, extraction: dict, article_meta: dict, session) -> int:
         event_type   = normalize_event_type(extraction.get("event_type"))
         article_text = article_meta["extracted_text"]
 
-        for person in self._valid_dicts(extraction.get("persons")):
-            name = person.get("name", "").strip()
+        names = [p.get("name", "").strip() for p in self._valid_dicts(extraction.get("persons"))]
+        full_names = [n for n in names if len(self.normalizer.normalize(n).split()) > 1]
+        initials_skipped = 0
+        for name in names:
             if not name:
                 continue
-            entity_id = self._resolve_or_upsert(
-                name, "PERSON", subtype=None, ticker=None,
-                session=session,
-            )
+            if is_initials_only(name):      # SYS-235: never create a global PERSON entity for initials
+                initials_skipped += 1
+                continue
+            entity_id = self._resolve_person(name, full_names, session)
+            if entity_id is None:
+                initials_skipped += 1
+                continue
             self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
 
         for org in self._valid_dicts(extraction.get("organizations")):
             name = org.get("name", "").strip()
             if not name:
                 continue
-            entity_id = self._resolve_or_upsert(
-                name, "ORGANIZATION",
-                subtype=self._infer_subtype(org),
-                ticker=org.get("ticker") or None,
-                session=session,
-            )
+            entity_id = self._resolve_org(name, org, session)
             self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
 
         for loc in self._valid_dicts(extraction.get("locations")):
@@ -397,6 +428,7 @@ class KnowledgeExtractor:
                 session=session,
             )
             self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
+        return initials_skipped
 
     @staticmethod
     def _valid_dicts(items) -> list:
@@ -430,6 +462,47 @@ class KnowledgeExtractor:
         )
         entity_id = self.ds.upsert_entity(model, session=session)
         self.alias_map[normalized] = entity_id
+        return entity_id
+
+    def _resolve_person(self, name: str, full_names: list, session) -> Optional[int]:
+        """A person's entity id (ADR-034 §6). A single-word name takes the full-name entity of its article that
+        contains it when there is exactly one: "Prabowo" is also Listyo Sigit Prabowo's. Otherwise its own, or
+        None for a 1-3 letter name in any case ("Ar", "Hu"), which is initials (SYS-235)."""
+        word = self.normalizer.normalize(name)
+        if len(word.split()) == 1:
+            holders = {self._resolve_or_upsert(full, "PERSON", subtype=None, ticker=None, session=session)
+                       for full in full_names if word in self.normalizer.normalize(full).split()}
+            if len(holders) == 1:
+                return holders.pop()
+        if is_initials_only(name.upper()):  # SYS-235: a lone "Ar"/"May" no full name holds is initials in title case
+            return None
+        return self._resolve_or_upsert(name, "PERSON", subtype=None, ticker=None, session=session)
+
+    def _resolve_org(self, name: str, org: dict, session) -> int:
+        """An organisation's entity id (SYS-119, ADR-009): an alias row; else the entity of the ticker its name
+        earns from the anchors (`resolve`: the model's own ticker earns nothing); else the entity with the same
+        normalise_org name; else a new one, with the ticker only if the name earned it."""
+        entity_id = self.normalizer.resolve_alias(name, self.alias_map)
+        if entity_id:
+            return entity_id
+        ticker = resolve(name, org.get("ticker"), self.anchors or {}).ticker
+        key = normalise_org(name)
+        entity_id = (self.ticker_entities or {}).get(ticker) if ticker else (self.org_names or {}).get(key)
+        if entity_id:
+            return entity_id
+        normalized = self.normalizer.normalize(name)
+        entity_id = self.ds.upsert_entity(EntityModel(
+            name=name, normalized_name=normalized, entity_type="ORGANIZATION",
+            subtype=self._infer_subtype({**org, "ticker": ticker}), ticker=ticker), session=session)
+        self.alias_map[normalized] = entity_id
+        if self.org_names is None:
+            self.org_names = {}
+        if key:
+            self.org_names.setdefault(key, entity_id)
+        if ticker:
+            if self.ticker_entities is None:
+                self.ticker_entities = {}
+            self.ticker_entities.setdefault(ticker, entity_id)
         return entity_id
 
     def _insert_mention(self, entity_id: int, article_meta: dict,

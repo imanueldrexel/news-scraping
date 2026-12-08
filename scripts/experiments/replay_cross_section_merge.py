@@ -27,7 +27,7 @@ from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlch
 
 def close_pairs(sections, index_of, vectors):
     """[(topic_a, topic_b, distance)] for every pair of shown clusters in different sections at/under the cut."""
-    shown = [(s["topic"], [index_of[a["sitemap_id"]] for a in c["articles"]]) for s in sections for c in s["clusters"]]
+    shown = [(s["topic"], [index_of[a["sitemap_id"]] for a in c.articles]) for s in sections for c in s["clusters"]]
     unit = np.asarray(vectors, dtype=float)
     unit = unit / np.linalg.norm(unit, axis=1, keepdims=True)
     out = []

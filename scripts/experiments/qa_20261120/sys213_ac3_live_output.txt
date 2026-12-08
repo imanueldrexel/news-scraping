@@ -1,0 +1,1 @@
+refused: listed_companies.sector is empty for all 944 companies; the matched baseline is same-sector

@@ -1,0 +1,4 @@
+      20 ORGANIZATION Aneka Tambang                            run 3:   135.6 ms
+search 'kpk': 35.7 ms
+pages: 33, p95 323.2 ms (budget 1000), max 351.4 ms; FAISS loaded: False
+PASS

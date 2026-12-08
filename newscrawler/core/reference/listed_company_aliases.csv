@@ -1,0 +1,3064 @@
+# built by scripts/experiments/build_listed_aliases.py from idx_listed_companies.csv and the owner's review 2026-11-17-listed-alias-seed.csv: legal (also the full IDX profile name) and ticker aliases per company, kept rows as short.
+alias,ticker,kind
+Adaro Andalan Indonesia Tbk.,AADI,legal
+AADI,AADI,ticker
+AADI.JK,AADI,ticker
+Adaro Andalan,AADI,short
+Astra Agro Lestari Tbk.,AALI,legal
+AALI,AALI,ticker
+AALI.JK,AALI,ticker
+Astra Agro,AALI,short
+Mahaka Media Tbk.,ABBA,legal
+ABBA,ABBA,ticker
+ABBA.JK,ABBA,ticker
+Asuransi Bina Dana Arta Tbk.,ABDA,legal
+ABDA,ABDA,ticker
+ABDA.JK,ABDA,ticker
+ABM Investama Tbk.,ABMM,legal
+ABMM,ABMM,ticker
+ABMM.JK,ABMM,ticker
+Aspirasi Hidup Indonesia Tbk.,ACES,legal
+ACES,ACES,ticker
+ACES.JK,ACES,ticker
+Samcro Hyosung Adilestari Tbk.,ACRO,legal
+ACRO,ACRO,ticker
+ACRO.JK,ACRO,ticker
+Acset Indonusa Tbk.,ACST,legal
+ACST,ACST,ticker
+ACST.JK,ACST,ticker
+Adhi Commuter Properti Tbk.,ADCP,legal
+ADCP,ADCP,ticker
+ADCP.JK,ADCP,ticker
+Akasha Wira International Tbk.,ADES,legal
+ADES,ADES,ticker
+ADES.JK,ADES,ticker
+Adhi Karya (Persero) Tbk.,ADHI,legal
+ADHI,ADHI,ticker
+ADHI.JK,ADHI,ticker
+Adira Dinamika Multi Finance T,ADMF,legal
+ADMF,ADMF,ticker
+ADMF.JK,ADMF,ticker
+PT Adira Dinamika Multi Finance Tbk,ADMF,short
+Polychem Indonesia Tbk,ADMG,legal
+ADMG,ADMG,ticker
+ADMG.JK,ADMG,ticker
+Alamtri Minerals Indonesia Tbk,ADMR,legal
+ADMR,ADMR,ticker
+ADMR.JK,ADMR,ticker
+PT Adaro Minerals Indonesia Tbk,ADMR,short
+Alamtri Minerals,ADMR,short
+Alamtri Resources Indonesia Tb,ADRO,legal
+ADRO,ADRO,ticker
+ADRO.JK,ADRO,ticker
+PT Alamtri Resources Indonesia Tbk,ADRO,short
+Adaro Energy,ADRO,short
+Alamtri Resources,ADRO,short
+Anugerah Spareparts Sejahtera,AEGS,legal
+AEGS,AEGS,ticker
+AEGS.JK,AEGS,ticker
+Asia Sejahtera Mina Tbk.,AGAR,legal
+AGAR,AGAR,ticker
+AGAR.JK,AGAR,ticker
+Samator Indo Gas Tbk.,AGII,legal
+AGII,AGII,ticker
+AGII.JK,AGII,ticker
+PT Aneka Gas Industri Tbk.,AGII,legal
+Bank Raya Indonesia Tbk.,AGRO,legal
+AGRO,AGRO,ticker
+AGRO.JK,AGRO,ticker
+Bank IBK Indonesia Tbk.,AGRS,legal
+AGRS,AGRS,ticker
+AGRS.JK,AGRS,ticker
+Asuransi Harta Aman Pratama Tb,AHAP,legal
+AHAP,AHAP,ticker
+AHAP.JK,AHAP,ticker
+PT Asuransi Harta Aman Pratama Tbk,AHAP,short
+Artha Mahiya Investama Tbk.,AIMS,legal
+AIMS,AIMS,ticker
+AIMS.JK,AIMS,ticker
+FKS Food Sejahtera Tbk.,AISA,legal
+AISA,AISA,ticker
+AISA.JK,AISA,ticker
+Anugerah Kagum Karya Utama Tbk,AKKU,legal
+AKKU,AKKU,ticker
+AKKU.JK,AKKU,ticker
+Argha Karya Prima Industry Tbk,AKPI,legal
+AKPI,AKPI,ticker
+AKPI.JK,AKPI,ticker
+PT Argha Karya Prima Ind. Tbk,AKPI,short
+AKR Corporindo Tbk.,AKRA,legal
+AKRA,AKRA,ticker
+AKRA.JK,AKRA,ticker
+Mineral Sumberdaya Mandiri Tbk,AKSI,legal
+AKSI,AKSI,ticker
+AKSI.JK,AKSI,ticker
+Alkindo Naratama Tbk.,ALDO,legal
+ALDO,ALDO,ticker
+ALDO.JK,ALDO,ticker
+Ancara Logistics Indonesia Tbk,ALII,legal
+ALII,ALII,ticker
+ALII.JK,ALII,ticker
+Alakasa Industrindo Tbk,ALKA,legal
+ALKA,ALKA,ticker
+ALKA.JK,ALKA,ticker
+Alumindo Light Metal Industry,ALMI,legal
+ALMI,ALMI,ticker
+ALMI.JK,ALMI,ticker
+Tri Banyan Tirta Tbk.,ALTO,legal
+ALTO,ALTO,ticker
+ALTO.JK,ALTO,ticker
+Asuransi Multi Artha Guna Tbk.,AMAG,legal
+AMAG,AMAG,ticker
+AMAG.JK,AMAG,ticker
+Makmur Berkah Amanda Tbk.,AMAN,legal
+AMAN,AMAN,ticker
+AMAN.JK,AMAN,ticker
+Bank Amar Indonesia Tbk.,AMAR,legal
+AMAR,AMAR,ticker
+AMAR.JK,AMAR,ticker
+Asahimas Flat Glass Tbk.,AMFG,legal
+AMFG,AMFG,ticker
+AMFG.JK,AMFG,ticker
+Ateliers Mecaniques D Indonesi,AMIN,legal
+AMIN,AMIN,ticker
+AMIN.JK,AMIN,ticker
+PT Ateliers Mecaniques D Indonesie Tbk.,AMIN,legal
+Amman Mineral Internasional Tb,AMMN,legal
+AMMN,AMMN,ticker
+AMMN.JK,AMMN,ticker
+PT Amman Mineral Internasional Tbk,AMMN,short
+Amman Mineral,AMMN,short
+PT Amman Mineral International,AMMN,short
+Agung Menjangan Mas Tbk.,AMMS,legal
+AMMS,AMMS,ticker
+AMMS.JK,AMMS,ticker
+Ashmore Asset Management Indon,AMOR,legal
+AMOR,AMOR,ticker
+AMOR.JK,AMOR,ticker
+PT Ashmore Asset Management Indonesia Tbk,AMOR,short
+Sumber Alfaria Trijaya Tbk.,AMRT,legal
+AMRT,AMRT,ticker
+AMRT.JK,AMRT,ticker
+Andira Agro Tbk.,ANDI,legal
+ANDI,ANDI,ticker
+ANDI.JK,ANDI,ticker
+Austindo Nusantara Jaya Tbk.,ANJT,legal
+ANJT,ANJT,ticker
+ANJT.JK,ANJT,ticker
+ANTAM (Persero) Tbk.,ANTM,legal
+ANTM,ANTM,ticker
+ANTM.JK,ANTM,ticker
+Aneka Tambang,ANTM,short
+PT Aneka Tambang (Antam) Tbk,ANTM,short
+PT Aneka Tambang (Antam) Logam Mulia,ANTM,short
+ANTAM Logam Mulia,ANTM,short
+PT Aneka Tambang Tbk (ANTM),ANTM,short
+Apexindo Pratama Duta Tbk.,APEX,legal
+APEX,APEX,ticker
+APEX.JK,APEX,ticker
+Pacific Strategic Financial Tb,APIC,legal
+APIC,APIC,ticker
+APIC.JK,APIC,ticker
+PT Pacific Strategic Financial Tbk.,APIC,short
+Arita Prima Indonesia Tbk.,APII,legal
+APII,APII,ticker
+APII.JK,APII,ticker
+Asiaplast Industries Tbk.,APLI,legal
+APLI,APLI,ticker
+APLI.JK,APLI,ticker
+Agung Podomoro Land Tbk.,APLN,legal
+APLN,APLN,ticker
+APLN.JK,APLN,ticker
+Archi Indonesia Tbk.,ARCI,legal
+ARCI,ARCI,ticker
+ARCI.JK,ARCI,ticker
+Dunia Virtual Online Tbk.,AREA,legal
+AREA,AREA,ticker
+AREA.JK,AREA,ticker
+Argo Pantes Tbk,ARGO,legal
+ARGO,ARGO,ticker
+ARGO.JK,ARGO,ticker
+Atlas Resources Tbk.,ARII,legal
+ARII,ARII,ticker
+ARII.JK,ARII,ticker
+Arkha Jayanti Persada Tbk.,ARKA,legal
+ARKA,ARKA,ticker
+ARKA.JK,ARKA,ticker
+Arkora Hydro Tbk.,ARKO,legal
+ARKO,ARKO,ticker
+ARKO.JK,ARKO,ticker
+Armidian Karyatama Tbk.,ARMY,legal
+ARMY,ARMY,ticker
+ARMY.JK,ARMY,ticker
+Arwana Citramulia Tbk.,ARNA,legal
+ARNA,ARNA,ticker
+ARNA.JK,ARNA,ticker
+Arthavest Tbk,ARTA,legal
+ARTA,ARTA,ticker
+ARTA.JK,ARTA,ticker
+Ratu Prabu Energi Tbk,ARTI,legal
+ARTI,ARTI,ticker
+ARTI.JK,ARTI,ticker
+Bank Jago Tbk.,ARTO,legal
+ARTO,ARTO,ticker
+ARTO.JK,ARTO,ticker
+Asuransi Bintang Tbk.,ASBI,legal
+ASBI,ASBI,ticker
+ASBI.JK,ASBI,ticker
+Asuransi Dayin Mitra Tbk.,ASDM,legal
+ASDM,ASDM,ticker
+ASDM.JK,ASDM,ticker
+Astra Graphia Tbk.,ASGR,legal
+ASGR,ASGR,ticker
+ASGR.JK,ASGR,ticker
+Cilacap Samudera Fishing Indus,ASHA,legal
+ASHA,ASHA,ticker
+ASHA.JK,ASHA,ticker
+PT Cilacap Samudera Fishing Industry Tbk,ASHA,legal
+Astra International Tbk.,ASII,legal
+ASII,ASII,ticker
+ASII.JK,ASII,ticker
+Astra,ASII,short
+Asuransi Jasa Tania Tbk.,ASJT,legal
+ASJT,ASJT,ticker
+ASJT.JK,ASJT,ticker
+Autopedia Sukses Lestari Tbk.,ASLC,legal
+ASLC,ASLC,ticker
+ASLC.JK,ASLC,ticker
+Asri Karya Lestari Tbk.,ASLI,legal
+ASLI,ASLI,ticker
+ASLI.JK,ASLI,ticker
+Asuransi Maximus Graha Persada,ASMI,legal
+ASMI,ASMI,ticker
+ASMI.JK,ASMI,ticker
+Andalan Sakti Primaindo Tbk.,ASPI,legal
+ASPI,ASPI,ticker
+ASPI.JK,ASPI,ticker
+Asia Pramulia Tbk.,ASPR,legal
+ASPR,ASPR,ticker
+ASPR.JK,ASPR,ticker
+Alam Sutera Realty Tbk.,ASRI,legal
+ASRI,ASRI,ticker
+ASRI.JK,ASRI,ticker
+Asuransi Ramayana Tbk.,ASRM,legal
+ASRM,ASRM,ticker
+ASRM.JK,ASRM,ticker
+Adi Sarana Armada Tbk.,ASSA,legal
+ASSA,ASSA,ticker
+ASSA.JK,ASSA,ticker
+Trimitra Prawara Goldland Tbk.,ATAP,legal
+ATAP,ATAP,ticker
+ATAP.JK,ATAP,ticker
+Anabatic Technologies Tbk.,ATIC,legal
+ATIC,ATIC,ticker
+ATIC.JK,ATIC,ticker
+Atlantis Subsea Indonesia Tbk.,ATLA,legal
+ATLA,ATLA,ticker
+ATLA.JK,ATLA,ticker
+Astra Otoparts Tbk.,AUTO,legal
+AUTO,AUTO,ticker
+AUTO.JK,AUTO,ticker
+Avia Avian Tbk.,AVIA,legal
+AVIA,AVIA,ticker
+AVIA.JK,AVIA,ticker
+Avian Brands,AVIA,short
+Era Digital Media Tbk.,AWAN,legal
+AWAN,AWAN,ticker
+AWAN.JK,AWAN,ticker
+Tera Data Indonusa Tbk.,AXIO,legal
+AXIO,AXIO,ticker
+AXIO.JK,AXIO,ticker
+Janu Putra Sejahtera Tbk.,AYAM,legal
+AYAM,AYAM,ticker
+AYAM.JK,AYAM,ticker
+Arkayana Lestari Grup Tbk.,AYLS,legal
+AYLS,AYLS,ticker
+AYLS.JK,AYLS,ticker
+PT Agro Yasa Lestari Tbk.,AYLS,short
+Bank MNC Internasional Tbk.,BABP,legal
+BABP,BABP,ticker
+BABP.JK,BABP,ticker
+PT Bank MNC Internasional Tbk (MNC Bank),BABP,short
+PT MNC Bank Internasional Tbk,BABP,short
+Bank MNC,BABP,short
+PT Bank MNC International Tbk,BABP,short
+Multitrend Indo Tbk.,BABY,legal
+BABY,BABY,ticker
+BABY.JK,BABY,ticker
+Bank Capital Indonesia Tbk.,BACA,legal
+BACA,BACA,ticker
+BACA.JK,BACA,ticker
+Bach Multi Global Tbk.,BACH,legal
+BACH,BACH,ticker
+BACH.JK,BACH,ticker
+Bersama Mencapai Puncak Tbk.,BAIK,legal
+BAIK,BAIK,ticker
+BAIK.JK,BAIK,ticker
+Saranacentral Bajatama Tbk.,BAJA,legal
+BAJA,BAJA,ticker
+BAJA.JK,BAJA,ticker
+Bali Towerindo Sentra Tbk.,BALI,legal
+BALI,BALI,ticker
+BALI.JK,BALI,ticker
+Bank Aladin Syariah Tbk.,BANK,legal
+BANK,BANK,ticker
+BANK.JK,BANK,ticker
+Bekasi Asri Pemula Tbk.,BAPA,legal
+BAPA,BAPA,ticker
+BAPA.JK,BAPA,ticker
+Bhakti Agung Propertindo Tbk.,BAPI,legal
+BAPI,BAPI,ticker
+BAPI.JK,BAPI,ticker
+Sepatu Bata Tbk.,BATA,legal
+BATA,BATA,ticker
+BATA.JK,BATA,ticker
+Benteng Api Technic Tbk.,BATR,legal
+BATR,BATR,ticker
+BATR.JK,BATR,ticker
+Mitra Angkasa Sejahtera Tbk.,BAUT,legal
+BAUT,BAUT,ticker
+BAUT.JK,BAUT,ticker
+Bayu Buana Tbk,BAYU,legal
+BAYU,BAYU,ticker
+BAYU.JK,BAYU,ticker
+Bank Central Asia Tbk.,BBCA,legal
+BBCA,BBCA,ticker
+BBCA.JK,BBCA,ticker
+Bank Central Asia (BCA),BBCA,short
+Bank Central Asia (BBCA),BBCA,short
+BCA,BBCA,short
+Bank BCA,BBCA,short
+Allo Bank Indonesia Tbk.,BBHI,legal
+BBHI,BBHI,ticker
+BBHI.JK,BBHI,ticker
+Bank KB Indonesia Tbk.,BBKP,legal
+BBKP,BBKP,ticker
+BBKP.JK,BBKP,ticker
+Bank Bukopin,BBKP,short
+Buana Finance Tbk.,BBLD,legal
+BBLD,BBLD,ticker
+BBLD.JK,BBLD,ticker
+Bank Mestika Dharma Tbk.,BBMD,legal
+BBMD,BBMD,ticker
+BBMD.JK,BBMD,ticker
+Bank Negara Indonesia (Persero,BBNI,legal
+BBNI,BBNI,ticker
+BBNI.JK,BBNI,ticker
+Bank Negara Indonesia (BNI),BBNI,short
+BNI 46,BBNI,short
+BNI,BBNI,short
+Bank BNI,BBNI,short
+Bank Rakyat Indonesia (Persero,BBRI,legal
+BBRI,BBRI,ticker
+BBRI.JK,BBRI,ticker
+Bank Rakyat Indonesia (BRI),BBRI,short
+Bank Rakyat Indonesia (BBRI),BBRI,short
+BRI,BBRI,short
+Pelayaran Nasional Bina Buana,BBRM,legal
+BBRM,BBRM,ticker
+BBRM.JK,BBRM,ticker
+Pelayaran Nasional Bina Buana Raya Tbk,BBRM,legal
+Krom Bank Indonesia Tbk.,BBSI,legal
+BBSI,BBSI,ticker
+BBSI.JK,BBSI,ticker
+Bumi Benowo Sukses Sejahtera T,BBSS,legal
+BBSS,BBSS,ticker
+BBSS.JK,BBSS,ticker
+PT Bumi Benowo Sukses Sejahtera Tbk,BBSS,short
+Bank Tabungan Negara (Persero),BBTN,legal
+BBTN,BBTN,ticker
+BBTN.JK,BBTN,ticker
+Bank Tabungan Negara (BTN),BBTN,short
+BTN,BBTN,short
+Bank BTN,BBTN,short
+Bank Neo Commerce Tbk.,BBYB,legal
+BBYB,BBYB,ticker
+BBYB.JK,BBYB,ticker
+MNC Kapital Indonesia Tbk.,BCAP,legal
+BCAP,BCAP,ticker
+BCAP.JK,BCAP,ticker
+Bank JTrust Indonesia Tbk.,BCIC,legal
+BCIC,BCIC,ticker
+BCIC.JK,BCIC,ticker
+PT Bank J Trust Indonesia Tbk,BCIC,short
+Bumi Citra Permai Tbk.,BCIP,legal
+BCIP,BCIP,ticker
+BCIP.JK,BCIP,ticker
+Berdikari Pondasi Perkasa Tbk.,BDKR,legal
+BDKR,BDKR,ticker
+BDKR.JK,BDKR,ticker
+Bank Danamon Indonesia Tbk.,BDMN,legal
+BDMN,BDMN,ticker
+BDMN.JK,BDMN,ticker
+Bank Danamon,BDMN,short
+Berkah Beton Sadaya Tbk.,BEBS,legal
+BEBS,BEBS,ticker
+BEBS.JK,BEBS,ticker
+Estika Tata Tiara Tbk.,BEEF,legal
+BEEF,BEEF,ticker
+BEEF.JK,BEEF,ticker
+Jobubu Jarum Minahasa Tbk.,BEER,legal
+BEER,BEER,ticker
+BEER.JK,BEER,ticker
+Bank Pembangunan Daerah Banten,BEKS,legal
+BEKS,BEKS,ticker
+BEKS.JK,BEKS,ticker
+Global Digital Niaga Tbk.,BELI,legal
+BELI,BELI,ticker
+BELI.JK,BELI,ticker
+Trisula Textile Industries Tbk,BELL,legal
+BELL,BELL,ticker
+BELL.JK,BELL,ticker
+Batulicin Nusantara Maritim Tb,BESS,legal
+BESS,BESS,ticker
+BESS.JK,BESS,ticker
+PT Batulicin Nusantara Maritim Tbk,BESS,short
+Bekasi Fajar Industrial Estate,BEST,legal
+BEST,BEST,ticker
+BEST.JK,BEST,ticker
+BFI Finance  Indonesia Tbk.,BFIN,legal
+BFIN,BFIN,ticker
+BFIN.JK,BFIN,ticker
+BFI Finance,BFIN,short
+Bank Ganesha Tbk.,BGTG,legal
+BGTG,BGTG,ticker
+BGTG.JK,BGTG,ticker
+Bhakti Multi Artha Tbk.,BHAT,legal
+BHAT,BHAT,ticker
+BHAT.JK,BHAT,ticker
+MNC Asia Holding Tbk.,BHIT,legal
+BHIT,BHIT,ticker
+BHIT.JK,BHIT,ticker
+Binakarya Jaya Abadi Tbk.,BIKA,legal
+BIKA,BIKA,ticker
+BIKA.JK,BIKA,ticker
+Bhineka Inovasi Ketahanan Ener,BIKE,legal
+BIKE,BIKE,ticker
+BIKE.JK,BIKE,ticker
+PT Bhineka Inovasi Ketahanan Energi Tbk,BIKE,short
+PT Bhinneka Inovasi Ketahanan Energi Tbk,BIKE,short
+Primarindo Asia Infrastructure,BIMA,legal
+BIMA,BIMA,ticker
+BIMA.JK,BIMA,ticker
+Bank Ina Perdana Tbk.,BINA,legal
+BINA,BINA,ticker
+BINA.JK,BINA,ticker
+Perma Plasindo Tbk.,BINO,legal
+BINO,BINO,ticker
+BINO.JK,BINO,ticker
+Astrindo Nusantara Infrastrukt,BIPI,legal
+BIPI,BIPI,ticker
+BIPI.JK,BIPI,ticker
+PT Astrindo Nusantara Infrastruktur Tbk.,BIPI,short
+Bhuwanatala Indah Permai Tbk.,BIPP,legal
+BIPP,BIPP,ticker
+BIPP.JK,BIPP,ticker
+Blue Bird Tbk.,BIRD,legal
+BIRD,BIRD,ticker
+BIRD.JK,BIRD,ticker
+BISI International Tbk.,BISI,legal
+BISI,BISI,ticker
+BISI.JK,BISI,ticker
+Bank Pembangunan Daerah Jawa B,BJBR,legal
+BJBR,BJBR,ticker
+BJBR.JK,BJBR,ticker
+Bank BJB,BJBR,short
+PT Bank Pembangunan Daerah Jawa Barat dan Banten Tbk,BJBR,short
+Bank Pembangunan Daerah Jawa T,BJTM,legal
+BJTM,BJTM,ticker
+BJTM.JK,BJTM,ticker
+Bank Pembangunan Daerah Jawa Timur Tbk,BJTM,legal
+Bukit Darmo Property Tbk,BKDP,legal
+BKDP,BKDP,ticker
+BKDP.JK,BKDP,ticker
+Sentul City Tbk.,BKSL,legal
+BKSL,BKSL,ticker
+BKSL.JK,BKSL,ticker
+Bank QNB Indonesia Tbk.,BKSW,legal
+BKSW,BKSW,ticker
+BKSW.JK,BKSW,ticker
+Superior Prima Sukses Tbk.,BLES,legal
+BLES,BLES,ticker
+BLES.JK,BLES,ticker
+Trimitra Trans Persada Tbk.,BLOG,legal
+BLOG,BLOG,ticker
+BLOG.JK,BLOG,ticker
+Berlian Laju Tanker Tbk,BLTA,legal
+BLTA,BLTA,ticker
+BLTA.JK,BLTA,ticker
+Graha Layar Prima Tbk.,BLTZ,legal
+BLTZ,BLTZ,ticker
+BLTZ.JK,BLTZ,ticker
+Berkah Prima Perkasa Tbk.,BLUE,legal
+BLUE,BLUE,ticker
+BLUE.JK,BLUE,ticker
+Bank Kasikorn Indonesia Tbk.,BMAS,legal
+BMAS,BMAS,ticker
+BMAS.JK,BMAS,ticker
+PT Bank Maspion Indonesia Tbk,BMAS,short
+Lavender Bina Cendikia Tbk.,BMBL,legal
+BMBL,BMBL,ticker
+BMBL.JK,BMBL,ticker
+Bundamedik Tbk.,BMHS,legal
+BMHS,BMHS,ticker
+BMHS.JK,BMHS,ticker
+Bank Mandiri (Persero) Tbk.,BMRI,legal
+BMRI,BMRI,ticker
+BMRI.JK,BMRI,ticker
+Bank Mandiri (BMRI),BMRI,short
+Bintang Mitra Semestaraya Tbk,BMSR,legal
+BMSR,BMSR,ticker
+BMSR.JK,BMSR,ticker
+Global Mediacom Tbk.,BMTR,legal
+BMTR,BMTR,ticker
+BMTR.JK,BMTR,ticker
+Bank Bumi Arta Tbk.,BNBA,legal
+BNBA,BNBA,ticker
+BNBA.JK,BNBA,ticker
+Bakrie & Brothers Tbk,BNBR,legal
+BNBR,BNBR,ticker
+BNBR.JK,BNBR,ticker
+Bank CIMB Niaga Tbk.,BNGA,legal
+BNGA,BNGA,ticker
+BNGA.JK,BNGA,ticker
+CIMB Niaga,BNGA,short
+Bank Maybank Indonesia Tbk.,BNII,legal
+BNII,BNII,ticker
+BNII.JK,BNII,ticker
+Maybank Indonesia,BNII,short
+Bank Permata Tbk.,BNLI,legal
+BNLI,BNLI,ticker
+BNLI.JK,BNLI,ticker
+Newport Marine Services Tbk.,BOAT,legal
+BOAT,BOAT,ticker
+BOAT.JK,BOAT,ticker
+Formosa Ingredient Factory Tbk,BOBA,legal
+BOBA,BOBA,ticker
+BOBA.JK,BOBA,ticker
+Apollo Global Interactive Tbk.,BOGA,legal
+BOGA,BOGA,ticker
+BOGA.JK,BOGA,ticker
+Bali Bintang Sejahtera Tbk.,BOLA,legal
+BOLA,BOLA,ticker
+BOLA.JK,BOLA,ticker
+Garuda Metalindo Tbk.,BOLT,legal
+BOLT,BOLT,ticker
+BOLT.JK,BOLT,ticker
+Borneo Olah Sarana Sukses Tbk.,BOSS,legal
+BOSS,BOSS,ticker
+BOSS.JK,BOSS,ticker
+Woori Finance Indonesia Tbk.,BPFI,legal
+BPFI,BPFI,ticker
+BPFI.JK,BPFI,ticker
+Batavia Prosperindo Internasio,BPII,legal
+BPII,BPII,ticker
+BPII.JK,BPII,ticker
+PT Batavia Prosperindo Internasional Tbk,BPII,short
+Batavia Prosperindo Trans Tbk.,BPTR,legal
+BPTR,BPTR,ticker
+BPTR.JK,BPTR,ticker
+Indo Kordsa Tbk.,BRAM,legal
+BRAM,BRAM,ticker
+BRAM.JK,BRAM,ticker
+Barito Renewables Energy Tbk.,BREN,legal
+BREN,BREN,ticker
+BREN.JK,BREN,ticker
+Bank Syariah Indonesia (Perser,BRIS,legal
+BRIS,BRIS,ticker
+BRIS.JK,BRIS,ticker
+PT Bank Syariah Indonesia (Persero) Tbk,BRIS,short
+BSI,BRIS,short
+PT Bank Syariah Indonesia (Persero) Tbk (BSI),BRIS,short
+Bumi Resources Minerals Tbk.,BRMS,legal
+BRMS,BRMS,ticker
+BRMS.JK,BRMS,ticker
+Berlina Tbk.,BRNA,legal
+BRNA,BRNA,ticker
+BRNA.JK,BRNA,ticker
+Barito Pacific Tbk.,BRPT,legal
+BRPT,BRPT,ticker
+BRPT.JK,BRPT,ticker
+Raja Roti Cemerlang Tbk.,BRRC,legal
+BRRC,BRRC,ticker
+BRRC.JK,BRRC,ticker
+Wulandari Bangun Laksana Tbk.,BSBK,legal
+BSBK,BSBK,ticker
+BSBK.JK,BSBK,ticker
+Bumi Serpong Damai Tbk.,BSDE,legal
+BSDE,BSDE,ticker
+BSDE.JK,BSDE,ticker
+Bank Sinarmas Tbk.,BSIM,legal
+BSIM,BSIM,ticker
+BSIM.JK,BSIM,ticker
+Bintang Samudera Mandiri Lines,BSML,legal
+BSML,BSML,ticker
+BSML.JK,BSML,ticker
+Baramulti Suksessarana Tbk.,BSSR,legal
+BSSR,BSSR,ticker
+BSSR.JK,BSSR,ticker
+Bank Of India Indonesia Tbk.,BSWD,legal
+BSWD,BSWD,ticker
+BSWD.JK,BSWD,ticker
+Bumi Teknokultura Unggul Tbk,BTEK,legal
+BTEK,BTEK,ticker
+BTEK.JK,BTEK,ticker
+Bakrie Telecom Tbk.,BTEL,legal
+BTEL,BTEL,ticker
+BTEL.JK,BTEL,ticker
+Betonjaya Manunggal Tbk.,BTON,legal
+BTON,BTON,ticker
+BTON.JK,BTON,ticker
+Bank SMBC Indonesia Tbk.,BTPN,legal
+BTPN,BTPN,ticker
+BTPN.JK,BTPN,ticker
+Bank BTPN Syariah Tbk.,BTPS,legal
+BTPS,BTPS,ticker
+BTPS.JK,BTPS,ticker
+BTPN Syariah,BTPS,short
+Segar Kumala Indonesia Tbk.,BUAH,legal
+BUAH,BUAH,ticker
+BUAH.JK,BUAH,ticker
+Budi Starch & Sweetener Tbk.,BUDI,legal
+BUDI,BUDI,ticker
+BUDI.JK,BUDI,ticker
+Bukalapak.com Tbk.,BUKA,legal
+BUKA,BUKA,ticker
+BUKA.JK,BUKA,ticker
+Bukalapak,BUKA,short
+Bukaka Teknik Utama Tbk.,BUKK,legal
+BUKK,BUKK,ticker
+BUKK.JK,BUKK,ticker
+Buana Lintas Lautan Tbk.,BULL,legal
+BULL,BULL,ticker
+BULL.JK,BULL,ticker
+Bumi Resources Tbk.,BUMI,legal
+BUMI,BUMI,ticker
+BUMI.JK,BUMI,ticker
+Bukit Uluwatu Villa Tbk.,BUVA,legal
+BUVA,BUVA,ticker
+BUVA.JK,BUVA,ticker
+Bank Victoria International Tb,BVIC,legal
+BVIC,BVIC,ticker
+BVIC.JK,BVIC,ticker
+PT Bank Victoria International Tbk,BVIC,short
+Eagle High Plantations Tbk.,BWPT,legal
+BWPT,BWPT,ticker
+BWPT.JK,BWPT,ticker
+Bayan Resources Tbk.,BYAN,legal
+BYAN,BYAN,ticker
+BYAN.JK,BYAN,ticker
+Cahayaputra Asa Keramik Tbk.,CAKK,legal
+CAKK,CAKK,ticker
+CAKK.JK,CAKK,ticker
+Campina Ice Cream Industry Tbk,CAMP,legal
+CAMP,CAMP,ticker
+CAMP.JK,CAMP,ticker
+Capitol Nusantara Indonesia Tb,CANI,legal
+CANI,CANI,ticker
+CANI.JK,CANI,ticker
+PT Capitol Nusantara Indonesia Tbk.,CANI,legal
+Metro Healthcare Indonesia Tbk,CARE,legal
+CARE,CARE,ticker
+CARE.JK,CARE,ticker
+Industri dan Perdagangan Bintr,CARS,legal
+CARS,CARS,ticker
+CARS.JK,CARS,ticker
+PT Industri dan Perdagangan Bintraco Dharma Tbk,CARS,legal
+Capital Financial Indonesia Tb,CASA,legal
+CASA,CASA,ticker
+CASA.JK,CASA,ticker
+PT Capital Financial Indonesia Tbk,CASA,short
+Cashlez Worldwide Indonesia Tb,CASH,legal
+CASH,CASH,ticker
+CASH.JK,CASH,ticker
+PT Cashlez Worldwide Indonesia Tbk,CASH,short
+Cahaya Aero Services Tbk.,CASS,legal
+CASS,CASS,ticker
+CASS.JK,CASS,ticker
+Bangun Kosambi Sukses Tbk.,CBDK,legal
+CBDK,CBDK,ticker
+CBDK.JK,CBDK,ticker
+Cahaya Bintang Medan Tbk.,CBMF,legal
+CBMF,CBMF,ticker
+CBMF.JK,CBMF,ticker
+Citra Buana Prasida Tbk.,CBPE,legal
+CBPE,CBPE,ticker
+CBPE.JK,CBPE,ticker
+Cakra Buana Resources Energi T,CBRE,legal
+CBRE,CBRE,ticker
+CBRE.JK,CBRE,ticker
+PT Cakra Buana Resources Energi Tbk,CBRE,short
+Citra Borneo Utama Tbk.,CBUT,legal
+CBUT,CBUT,ticker
+CBUT.JK,CBUT,ticker
+Communication Cable Systems In,CCSI,legal
+CCSI,CCSI,ticker
+CCSI.JK,CCSI,ticker
+PT Communication Cable Systems Indonesia Tbk,CCSI,short
+Chandra Daya Investasi Tbk.,CDIA,legal
+CDIA,CDIA,ticker
+CDIA.JK,CDIA,ticker
+Wilmar Cahaya Indonesia Tbk.,CEKA,legal
+CEKA,CEKA,ticker
+CEKA.JK,CEKA,ticker
+Centratama Telekomunikasi Indo,CENT,legal
+CENT,CENT,ticker
+CENT.JK,CENT,ticker
+PT Centratama Telekomunikasi Indonesia Tbk,CENT,short
+Clipan Finance Indonesia Tbk.,CFIN,legal
+CFIN,CFIN,ticker
+CFIN.JK,CFIN,ticker
+Citra Nusantara Gemilang Tbk.,CGAS,legal
+CGAS,CGAS,ticker
+CGAS.JK,CGAS,ticker
+Diastika Biotekindo Tbk.,CHEK,legal
+CHEK,CHEK,ticker
+CHEK.JK,CHEK,ticker
+Chemstar Indonesia Tbk.,CHEM,legal
+CHEM,CHEM,ticker
+CHEM.JK,CHEM,ticker
+Pelita Teknologi Global Tbk.,CHIP,legal
+CHIP,CHIP,ticker
+CHIP.JK,CHIP,ticker
+Chitose Internasional Tbk.,CINT,legal
+CINT,CINT,ticker
+CINT.JK,CINT,ticker
+Cita Mineral Investindo Tbk.,CITA,legal
+CITA,CITA,ticker
+CITA.JK,CITA,ticker
+Natura City Developments Tbk.,CITY,legal
+CITY,CITY,ticker
+CITY.JK,CITY,ticker
+Citra Putra Realty Tbk.,CLAY,legal
+CLAY,CLAY,ticker
+CLAY.JK,CLAY,ticker
+Sariguna Primatirta Tbk.,CLEO,legal
+CLEO,CLEO,ticker
+CLEO.JK,CLEO,ticker
+Colorpak Indonesia Tbk.,CLPI,legal
+CLPI,CLPI,ticker
+CLPI.JK,CLPI,ticker
+Citra Marga Nusaphala Persada,CMNP,legal
+CMNP,CMNP,ticker
+CMNP.JK,CMNP,ticker
+Cemindo Gemilang Tbk.,CMNT,legal
+CMNT,CMNT,ticker
+CMNT.JK,CMNT,ticker
+AirAsia Indonesia Tbk.,CMPP,legal
+CMPP,CMPP,ticker
+CMPP.JK,CMPP,ticker
+Cisarua Mountain Dairy Tbk.,CMRY,legal
+CMRY,CMRY,ticker
+CMRY.JK,CMRY,ticker
+PT Cisarua Mountain Dairy Tbk (Cimory),CMRY,short
+Cimory,CMRY,short
+Exploitasi Energi Indonesia Tb,CNKO,legal
+CNKO,CNKO,ticker
+CNKO.JK,CNKO,ticker
+Exploitasi Energi Indonesia Tbk,CNKO,legal
+Nusantara Sejahtera Raya Tbk.,CNMA,legal
+CNMA,CNMA,ticker
+CNMA.JK,CNMA,ticker
+Cinema XXI,CNMA,short
+Black Diamond Resources Tbk.,COAL,legal
+COAL,COAL,ticker
+COAL.JK,COAL,ticker
+Wahana Interfood Nusantara Tbk,COCO,legal
+COCO,COCO,ticker
+COCO.JK,COCO,ticker
+Indokripto Koin Semesta Tbk.,COIN,legal
+COIN,COIN,ticker
+COIN.JK,COIN,ticker
+Charoen Pokphand Indonesia Tbk,CPIN,legal
+CPIN,CPIN,ticker
+CPIN.JK,CPIN,ticker
+PT Charoen Pokphand,CPIN,short
+Capri Nusa Satu Properti Tbk.,CPRI,legal
+CPRI,CPRI,ticker
+CPRI.JK,CPRI,ticker
+Central Proteina Prima Tbk.,CPRO,legal
+CPRO,CPRO,ticker
+CPRO.JK,CPRO,ticker
+Toba Surimi Industries Tbk.,CRAB,legal
+CRAB,CRAB,ticker
+CRAB.JK,CRAB,ticker
+Carsurin Tbk.,CRSN,legal
+CRSN,CRSN,ticker
+CRSN.JK,CRSN,ticker
+Catur Sentosa Adiprana Tbk.,CSAP,legal
+CSAP,CSAP,ticker
+CSAP.JK,CSAP,ticker
+Cahayasakti Investindo Sukses,CSIS,legal
+CSIS,CSIS,ticker
+CSIS.JK,CSIS,ticker
+Cipta Selera Murni Tbk.,CSMI,legal
+CSMI,CSMI,ticker
+CSMI.JK,CSMI,ticker
+Cisadane Sawit Raya Tbk.,CSRA,legal
+CSRA,CSRA,ticker
+CSRA.JK,CSRA,ticker
+Citra Tubindo Tbk.,CTBN,legal
+CTBN,CTBN,ticker
+CTBN.JK,CTBN,ticker
+Ciputra Development Tbk.,CTRA,legal
+CTRA,CTRA,ticker
+CTRA.JK,CTRA,ticker
+Citatah Tbk.,CTTH,legal
+CTTH,CTTH,ticker
+CTTH.JK,CTTH,ticker
+Petrindo Jaya Kreasi Tbk.,CUAN,legal
+CUAN,CUAN,ticker
+CUAN.JK,CUAN,ticker
+ITSEC Asia Tbk.,CYBR,legal
+CYBR,CYBR,ticker
+CYBR.JK,CYBR,ticker
+Daaz Bara Lestari Tbk.,DAAZ,legal
+DAAZ,DAAZ,ticker
+DAAZ.JK,DAAZ,ticker
+Diamond Citra Propertindo Tbk.,DADA,legal
+DADA,DADA,ticker
+DADA.JK,DADA,ticker
+Duta Anggada Realty Tbk.,DART,legal
+DART,DART,ticker
+DART.JK,DART,ticker
+Remala Abadi Tbk.,DATA,legal
+DATA,DATA,ticker
+DATA.JK,DATA,ticker
+Duta Intidaya Tbk.,DAYA,legal
+DAYA,DAYA,ticker
+DAYA.JK,DAYA,ticker
+DCI Indonesia Tbk.,DCII,legal
+DCII,DCII,ticker
+DCII.JK,DCII,ticker
+Dewata Freightinternational Tb,DEAL,legal
+DEAL,DEAL,ticker
+DEAL.JK,DEAL,ticker
+PT Dewata Freightinternational Tbk,DEAL,short
+Danasupra Erapacific Tbk.,DEFI,legal
+DEFI,DEFI,ticker
+DEFI.JK,DEFI,ticker
+Caturkarda Depo Bangunan Tbk.,DEPO,legal
+DEPO,DEPO,ticker
+DEPO.JK,DEPO,ticker
+Darma Henwa Tbk,DEWA,legal
+DEWA,DEWA,ticker
+DEWA.JK,DEWA,ticker
+Dewi Shri Farmindo Tbk.,DEWI,legal
+DEWI,DEWI,ticker
+DEWI.JK,DEWI,ticker
+Dafam Property Indonesia Tbk.,DFAM,legal
+DFAM,DFAM,ticker
+DFAM.JK,DFAM,ticker
+Nusa Konstruksi Enjiniring Tbk,DGIK,legal
+DGIK,DGIK,ticker
+DGIK.JK,DGIK,ticker
+Diagnos Laboratorium Utama Tbk,DGNS,legal
+DGNS,DGNS,ticker
+DGNS.JK,DGNS,ticker
+Delta Giri Wacana Tbk.,DGWG,legal
+DGWG,DGWG,ticker
+DGWG.JK,DGWG,ticker
+Arkadia Digital Media Tbk.,DIGI,legal
+DIGI,DIGI,ticker
+DIGI.JK,DIGI,ticker
+Intiland Development Tbk.,DILD,legal
+DILD,DILD,ticker
+DILD.JK,DILD,ticker
+Intiland,DILD,short
+Distribusi Voucher Nusantara T,DIVA,legal
+DIVA,DIVA,ticker
+DIVA.JK,DIVA,ticker
+PT Distribusi Voucher Nusantara Tbk,DIVA,legal
+Central Omega Resources Tbk.,DKFT,legal
+DKFT,DKFT,ticker
+DKFT.JK,DKFT,ticker
+Cipta Sarana Medika Tbk.,DKHH,legal
+DKHH,DKHH,ticker
+DKHH.JK,DKHH,ticker
+Delta Djakarta Tbk.,DLTA,legal
+DLTA,DLTA,ticker
+DLTA.JK,DLTA,ticker
+Puradelta Lestari Tbk.,DMAS,legal
+DMAS,DMAS,ticker
+DMAS.JK,DMAS,ticker
+Digital Mediatama Maxima Tbk.,DMMX,legal
+DMMX,DMMX,ticker
+DMMX.JK,DMMX,ticker
+Diamond Food Indonesia Tbk.,DMND,legal
+DMND,DMND,ticker
+DMND.JK,DMND,ticker
+Bank Oke Indonesia Tbk.,DNAR,legal
+DNAR,DNAR,ticker
+DNAR.JK,DNAR,ticker
+Indoritel Makmur Internasional,DNET,legal
+DNET,DNET,ticker
+DNET.JK,DNET,ticker
+BUMA Internasional Grup Tbk.,DOID,legal
+DOID,DOID,ticker
+DOID.JK,DOID,ticker
+Era Media Sejahtera Tbk.,DOOH,legal
+DOOH,DOOH,ticker
+DOOH.JK,DOOH,ticker
+PT Nexora Energy Infrastructure Tbk,DOOH,short
+Era Media,DOOH,short
+Global Sukses Digital Tbk.,DOSS,legal
+DOSS,DOSS,ticker
+DOSS.JK,DOSS,ticker
+Duta Pertiwi Nusantara Tbk.,DPNS,legal
+DPNS,DPNS,ticker
+DPNS.JK,DPNS,ticker
+Dua Putra Utama Makmur Tbk.,DPUM,legal
+DPUM,DPUM,ticker
+DPUM.JK,DPUM,ticker
+Dharma Polimetal Tbk.,DRMA,legal
+DRMA,DRMA,ticker
+DRMA.JK,DRMA,ticker
+Dharma Samudera Fishing Indust,DSFI,legal
+DSFI,DSFI,ticker
+DSFI.JK,DSFI,ticker
+Dharma Samudera Fishing Industries,DSFI,short
+Dharma Samudera Fishing Ind. Tbk,DSFI,legal
+Dharma Satya Nusantara Tbk.,DSNG,legal
+DSNG,DSNG,ticker
+DSNG.JK,DSNG,ticker
+Dharma Satya,DSNG,short
+Dian Swastatika Sentosa Tbk,DSSA,legal
+DSSA,DSSA,ticker
+DSSA.JK,DSSA,ticker
+Dian Swastatika,DSSA,short
+Duta Pertiwi Tbk,DUTI,legal
+DUTI,DUTI,ticker
+DUTI.JK,DUTI,ticker
+Darya-Varia Laboratoria Tbk.,DVLA,legal
+DVLA,DVLA,ticker
+DVLA.JK,DVLA,ticker
+Dwi Guna Laksana Tbk.,DWGL,legal
+DWGL,DWGL,ticker
+DWGL.JK,DWGL,ticker
+Dyandra Media International Tb,DYAN,legal
+DYAN,DYAN,ticker
+DYAN.JK,DYAN,ticker
+PT Dyandra Media International Tbk,DYAN,short
+Eastparc Hotel Tbk.,EAST,legal
+EAST,EAST,ticker
+EAST.JK,EAST,ticker
+Electronic City Indonesia Tbk.,ECII,legal
+ECII,ECII,ticker
+ECII.JK,ECII,ticker
+Indointernet Tbk.,EDGE,legal
+EDGE,EDGE,ticker
+EDGE.JK,EDGE,ticker
+Ekadharma International Tbk.,EKAD,legal
+EKAD,EKAD,ticker
+EKAD.JK,EKAD,ticker
+Data Sinergitama Jaya Tbk.,ELIT,legal
+ELIT,ELIT,ticker
+ELIT.JK,ELIT,ticker
+Pelayaran Nasional Ekalya Purn,ELPI,legal
+ELPI,ELPI,ticker
+ELPI.JK,ELPI,ticker
+PT Pelayaran Nasional Ekalya Purnamasari Tbk,ELPI,short
+Elnusa Tbk.,ELSA,legal
+ELSA,ELSA,ticker
+ELSA.JK,ELSA,ticker
+Bakrieland Development Tbk.,ELTY,legal
+ELTY,ELTY,ticker
+ELTY.JK,ELTY,ticker
+Merdeka Gold Resources Tbk.,EMAS,legal
+EMAS,EMAS,ticker
+EMAS.JK,EMAS,ticker
+Merdeka Gold,EMAS,short
+Megapolitan Developments Tbk.,EMDE,legal
+EMDE,EMDE,ticker
+EMDE.JK,EMDE,ticker
+Esa Medika Mandiri Tbk.,EMMI,legal
+EMMI,EMMI,ticker
+EMMI.JK,EMMI,ticker
+Elang Mahkota Teknologi Tbk.,EMTK,legal
+EMTK,EMTK,ticker
+EMTK.JK,EMTK,ticker
+Champ Resto Indonesia Tbk.,ENAK,legal
+ENAK,ENAK,ticker
+ENAK.JK,ENAK,ticker
+Energi Mega Persada Tbk.,ENRG,legal
+ENRG,ENRG,ticker
+ENRG.JK,ENRG,ticker
+Morenzo Abadi Perkasa Tbk.,ENZO,legal
+ENZO,ENZO,ticker
+ENZO.JK,ENZO,ticker
+Megalestari Epack Sentosaraya,EPAC,legal
+EPAC,EPAC,ticker
+EPAC.JK,EPAC,ticker
+Enseval Putera Megatrading Tbk,EPMT,legal
+EPMT,EPMT,ticker
+EPMT.JK,EPMT,ticker
+Erajaya Swasembada Tbk.,ERAA,legal
+ERAA,ERAA,ticker
+ERAA.JK,ERAA,ticker
+Erajaya,ERAA,short
+Sinar Eka Selaras Tbk.,ERAL,legal
+ERAL,ERAL,ticker
+ERAL.JK,ERAL,ticker
+Eratex Djaja Tbk.,ERTX,legal
+ERTX,ERTX,ticker
+ERTX.JK,ERTX,ticker
+Sinergi Inti Plastindo Tbk.,ESIP,legal
+ESIP,ESIP,ticker
+ESIP.JK,ESIP,ticker
+ESSA Industries Indonesia Tbk.,ESSA,legal
+ESSA,ESSA,ticker
+ESSA.JK,ESSA,ticker
+Essa Industries,ESSA,short
+Esta Multi Usaha Tbk.,ESTA,legal
+ESTA,ESTA,ticker
+ESTA.JK,ESTA,ticker
+Ever Shine Tex Tbk.,ESTI,legal
+ESTI,ESTI,ticker
+ESTI.JK,ESTI,ticker
+Ever Shine Textile Industry Tbk,ESTI,legal
+Eterindo Wahanatama Tbk,ETWA,legal
+ETWA,ETWA,ticker
+ETWA.JK,ETWA,ticker
+Estee Gold Feet Tbk.,EURO,legal
+EURO,EURO,ticker
+EURO.JK,EURO,ticker
+XLSMART Telecom Sejahtera Tbk.,EXCL,legal
+EXCL,EXCL,ticker
+EXCL.JK,EXCL,ticker
+PT XL Smart Telecom Sejahtera Tbk,EXCL,short
+PT XL Axiata Tbk,EXCL,short
+XLSmart Telecom,EXCL,short
+FAP Agri Tbk.,FAPA,legal
+FAPA,FAPA,ticker
+FAPA.JK,FAPA,ticker
+Fast Food Indonesia Tbk.,FAST,legal
+FAST,FAST,ticker
+FAST.JK,FAST,ticker
+Fajar Surya Wisesa Tbk.,FASW,legal
+FASW,FASW,ticker
+FASW.JK,FASW,ticker
+MD Entertainment Tbk.,FILM,legal
+FILM,FILM,ticker
+FILM.JK,FILM,ticker
+PT MD Intertainment Tbk,FILM,short
+PT MD Pictures Tbk.,FILM,short
+Fimperkasa Utama Tbk.,FIMP,legal
+FIMP,FIMP,ticker
+FIMP.JK,FIMP,ticker
+Alfa Energi Investama Tbk.,FIRE,legal
+FIRE,FIRE,ticker
+FIRE.JK,FIRE,ticker
+FKS Multi Agro Tbk.,FISH,legal
+FISH,FISH,ticker
+FISH.JK,FISH,ticker
+Fortune Resources Investment T,FITT,legal
+FITT,FITT,ticker
+FITT.JK,FITT,ticker
+PT Hotel Fitra International Tbk,FITT,short
+PT Fortune Resources Investment Tbk,FITT,legal
+Falmaco Nonwoven Industri Tbk.,FLMC,legal
+FLMC,FLMC,ticker
+FLMC.JK,FLMC,ticker
+Fortune Mate Indonesia Tbk,FMII,legal
+FMII,FMII,ticker
+FMII.JK,FMII,ticker
+Multi Garam Utama Tbk.,FOLK,legal
+FOLK,FOLK,ticker
+FOLK.JK,FOLK,ticker
+Sentra Food Indonesia Tbk.,FOOD,legal
+FOOD,FOOD,ticker
+FOOD.JK,FOOD,ticker
+Fore Kopi Indonesia Tbk.,FORE,legal
+FORE,FORE,ticker
+FORE.JK,FORE,ticker
+Fortune Indonesia Tbk,FORU,legal
+FORU,FORU,ticker
+FORU.JK,FORU,ticker
+Lotte Chemical Titan Tbk.,FPNI,legal
+FPNI,FPNI,ticker
+FPNI.JK,FPNI,ticker
+Fuji Finance Indonesia Tbk.,FUJI,legal
+FUJI,FUJI,ticker
+FUJI.JK,FUJI,ticker
+Futura Energi Global Tbk.,FUTR,legal
+FUTR,FUTR,ticker
+FUTR.JK,FUTR,ticker
+Wijaya Cahaya Timber Tbk.,FWCT,legal
+FWCT,FWCT,ticker
+FWCT.JK,FWCT,ticker
+Aksara Global Development Tbk.,GAMA,legal
+GAMA,GAMA,ticker
+GAMA.JK,GAMA,ticker
+Gunawan Dianjaya Steel Tbk.,GDST,legal
+GDST,GDST,ticker
+GDST.JK,GDST,ticker
+Goodyear Indonesia Tbk.,GDYR,legal
+GDYR,GDYR,ticker
+GDYR.JK,GDYR,ticker
+Gema Grahasarana Tbk.,GEMA,legal
+GEMA,GEMA,ticker
+GEMA.JK,GEMA,ticker
+Golden Energy Mines Tbk.,GEMS,legal
+GEMS,GEMS,ticker
+GEMS.JK,GEMS,ticker
+Gudang Garam Tbk.,GGRM,legal
+GGRM,GGRM,ticker
+GGRM.JK,GGRM,ticker
+Gunung Raja Paksi Tbk.,GGRP,legal
+GGRP,GGRP,ticker
+GGRP.JK,GGRP,ticker
+Gihon Telekomunikasi Indonesia,GHON,legal
+GHON,GHON,ticker
+GHON.JK,GHON,ticker
+Garuda Indonesia (Persero) Tbk,GIAA,legal
+GIAA,GIAA,ticker
+GIAA.JK,GIAA,ticker
+Garuda Indonesia Group,GIAA,short
+Gajah Tunggal Tbk.,GJTL,legal
+GJTL,GJTL,ticker
+GJTL.JK,GJTL,ticker
+Globe Kita Terang Tbk.,GLOB,legal
+GLOB,GLOB,ticker
+GLOB.JK,GLOB,ticker
+Galva Technologies Tbk.,GLVA,legal
+GLVA,GLVA,ticker
+GLVA.JK,GLVA,ticker
+Garuda Maintenance Facility Ae,GMFI,legal
+GMFI,GMFI,ticker
+GMFI.JK,GMFI,ticker
+PT Garuda Maintenance Facility Aero Asia Tbk,GMFI,short
+GMF Aero Asia,GMFI,short
+PT Garuda Maintenance Facility Aero Asia Tbk (GMF),GMFI,short
+Gowa Makassar Tourism Developm,GMTD,legal
+GMTD,GMTD,ticker
+GMTD.JK,GMTD,ticker
+PT Gowa Makassar Tourism Development Tbk,GMTD,short
+Visi Telekomunikasi Infrastruk,GOLD,legal
+GOLD,GOLD,ticker
+GOLD.JK,GOLD,ticker
+PT Visi Telekomunikasi Infrastruktur Tbk.,GOLD,legal
+Intra Golflink Resorts Tbk.,GOLF,legal
+GOLF,GOLF,ticker
+GOLF.JK,GOLF,ticker
+Garudafood Putra Putri Jaya Tb,GOOD,legal
+GOOD,GOOD,ticker
+GOOD.JK,GOOD,ticker
+PT Garudafood Putra Putri Jaya Tbk,GOOD,short
+GoTo Gojek Tokopedia Tbk.,GOTO,legal
+GOTO,GOTO,ticker
+GOTO.JK,GOTO,ticker
+Goto Group,GOTO,short
+Gojek,GOTO,short
+Perdana Gapuraprima Tbk.,GPRA,legal
+GPRA,GPRA,ticker
+GPRA.JK,GPRA,ticker
+Perdana Gapura Prima Tbk,GPRA,legal
+Geoprima Solusi Tbk.,GPSO,legal
+GPSO,GPSO,ticker
+GPSO.JK,GPSO,ticker
+Ingria Pratama Capitalindo Tbk,GRIA,legal
+GRIA,GRIA,ticker
+GRIA.JK,GRIA,ticker
+Griptha Putra Persada Tbk.,GRPH,legal
+GRPH,GRPH,ticker
+GRPH.JK,GRPH,ticker
+Graha Prima Mentari Tbk.,GRPM,legal
+GRPM,GRPM,ticker
+GRPM.JK,GRPM,ticker
+Equity Development Investment,GSMF,legal
+GSMF,GSMF,ticker
+GSMF.JK,GSMF,ticker
+Garda Tujuh Buana Tbk,GTBO,legal
+GTBO,GTBO,ticker
+GTBO.JK,GTBO,ticker
+Grahaprima Suksesmandiri Tbk.,GTRA,legal
+GTRA,GTRA,ticker
+GTRA.JK,GTRA,ticker
+GTS Internasional Tbk.,GTSI,legal
+GTSI,GTSI,ticker
+GTSI.JK,GTSI,ticker
+Aman Agrindo Tbk.,GULA,legal
+GULA,GULA,ticker
+GULA.JK,GULA,ticker
+Gunanusa Eramandiri Tbk.,GUNA,legal
+GUNA,GUNA,ticker
+GUNA.JK,GUNA,ticker
+Greenwood Sejahtera Tbk.,GWSA,legal
+GWSA,GWSA,ticker
+GWSA.JK,GWSA,ticker
+Gozco Plantations Tbk.,GZCO,legal
+GZCO,GZCO,ticker
+GZCO.JK,GZCO,ticker
+Himalaya Energi Perkasa Tbk.,HADE,legal
+HADE,HADE,ticker
+HADE.JK,HADE,ticker
+Hasnur Internasional Shipping,HAIS,legal
+HAIS,HAIS,ticker
+HAIS.JK,HAIS,ticker
+Arsy Buana Travelindo Tbk.,HAJJ,legal
+HAJJ,HAJJ,ticker
+HAJJ.JK,HAJJ,ticker
+Haloni Jane Tbk.,HALO,legal
+HALO,HALO,ticker
+HALO.JK,HALO,ticker
+Habco Trans Maritima Tbk.,HATM,legal
+HATM,HATM,ticker
+HATM.JK,HATM,ticker
+Minahasa Membangun Hebat Tbk.,HBAT,legal
+HBAT,HBAT,ticker
+HBAT.JK,HBAT,ticker
+Radana Bhaskara Finance Tbk.,HDFA,legal
+HDFA,HDFA,ticker
+HDFA.JK,HDFA,ticker
+Hensel Davest Indonesia Tbk.,HDIT,legal
+HDIT,HDIT,ticker
+HDIT.JK,HDIT,ticker
+Medikaloka Hermina Tbk.,HEAL,legal
+HEAL,HEAL,ticker
+HEAL.JK,HEAL,ticker
+Jaya Trishindo Tbk.,HELI,legal
+HELI,HELI,ticker
+HELI.JK,HELI,ticker
+DFI Retail Nusantara Tbk.,HERO,legal
+HERO,HERO,ticker
+HERO.JK,HERO,ticker
+Hexindo Adiperkasa Tbk.,HEXA,legal
+HEXA,HEXA,ticker
+HEXA.JK,HEXA,ticker
+Hero Global Investment Tbk.,HGII,legal
+HGII,HGII,ticker
+HGII.JK,HGII,ticker
+Hillcon Tbk.,HILL,legal
+HILL,HILL,ticker
+HILL.JK,HILL,ticker
+Humpuss Intermoda Transportasi,HITS,legal
+HITS,HITS,ticker
+HITS.JK,HITS,ticker
+HK Metals Utama Tbk.,HKMU,legal
+HKMU,HKMU,ticker
+HKMU.JK,HKMU,ticker
+H.M. Sampoerna Tbk.,HMSP,legal
+HMSP,HMSP,ticker
+HMSP.JK,HMSP,ticker
+PT HM Sampoerna Tbk,HMSP,short
+PT Hanjaya Mandala Sampoerna Tbk,HMSP,short
+Buyung Poetra Sembada Tbk.,HOKI,legal
+HOKI,HOKI,ticker
+HOKI.JK,HOKI,ticker
+Hotel Mandarine Regency Tbk.,HOME,legal
+HOME,HOME,ticker
+HOME.JK,HOME,ticker
+Grand House Mulia Tbk.,HOMI,legal
+HOMI,HOMI,ticker
+HOMI.JK,HOMI,ticker
+Harapan Duta Pertiwi Tbk.,HOPE,legal
+HOPE,HOPE,ticker
+HOPE.JK,HOPE,ticker
+Saraswati Griya Lestari Tbk.,HOTL,legal
+HOTL,HOTL,ticker
+HOTL.JK,HOTL,ticker
+Menteng Heritage Realty Tbk.,HRME,legal
+HRME,HRME,ticker
+HRME.JK,HRME,ticker
+Hartadinata Abadi Tbk.,HRTA,legal
+HRTA,HRTA,ticker
+HRTA.JK,HRTA,ticker
+Harum Energy Tbk.,HRUM,legal
+HRUM,HRUM,ticker
+HRUM.JK,HRUM,ticker
+Humpuss Maritim Internasional,HUMI,legal
+HUMI,HUMI,ticker
+HUMI.JK,HUMI,ticker
+Ecocare Indo Pasifik Tbk.,HYGN,legal
+HYGN,HYGN,ticker
+HYGN.JK,HYGN,ticker
+Karya Pacific Energy Tbk.,IATA,legal
+IATA,IATA,ticker
+IATA.JK,IATA,ticker
+PT MNC Energy Investments Tbk,IATA,short
+Intan Baru Prana Tbk.,IBFN,legal
+IBFN,IBFN,ticker
+IBFN.JK,IBFN,ticker
+Indo Boga Sukses Tbk.,IBOS,legal
+IBOS,IBOS,ticker
+IBOS.JK,IBOS,ticker
+Inti Bangun Sejahtera Tbk.,IBST,legal
+IBST,IBST,ticker
+IBST.JK,IBST,ticker
+Indofood CBP Sukses Makmur Tbk,ICBP,legal
+ICBP,ICBP,ticker
+ICBP.JK,ICBP,ticker
+Indofood CBP,ICBP,short
+Island Concepts Indonesia Tbk.,ICON,legal
+ICON,ICON,ticker
+ICON.JK,ICON,ticker
+Idea Indonesia Akademi Tbk.,IDEA,legal
+IDEA,IDEA,ticker
+IDEA.JK,IDEA,ticker
+Indonesia Pondasi Raya Tbk.,IDPR,legal
+IDPR,IDPR,ticker
+IDPR.JK,IDPR,ticker
+Indonesia Fibreboard Industry,IFII,legal
+IFII,IFII,ticker
+IFII.JK,IFII,ticker
+Ifishdeco Tbk.,IFSH,legal
+IFSH,IFSH,ticker
+IFSH.JK,IFSH,ticker
+Champion Pacific Indonesia Tbk,IGAR,legal
+IGAR,IGAR,ticker
+IGAR.JK,IGAR,ticker
+Inti Agri Resources Tbk,IIKP,legal
+IIKP,IIKP,ticker
+IIKP.JK,IIKP,ticker
+Intikeramik Alamasri Industri,IKAI,legal
+IKAI,IKAI,ticker
+IKAI.JK,IKAI,ticker
+Era Mandiri Cemerlang Tbk.,IKAN,legal
+IKAN,IKAN,ticker
+IKAN.JK,IKAN,ticker
+Sumi Indo Kabel Tbk.,IKBI,legal
+IKBI,IKBI,ticker
+IKBI.JK,IKBI,ticker
+Ikapharmindo Putramas Tbk.,IKPM,legal
+IKPM,IKPM,ticker
+IKPM.JK,IKPM,ticker
+Indomobil Sukses Internasional,IMAS,legal
+IMAS,IMAS,ticker
+IMAS.JK,IMAS,ticker
+Indomobil Multi Jasa Tbk.,IMJS,legal
+IMJS,IMJS,ticker
+IMJS.JK,IMJS,ticker
+Impack Pratama Industri Tbk.,IMPC,legal
+IMPC,IMPC,ticker
+IMPC.JK,IMPC,ticker
+Indofarma Tbk.,INAF,legal
+INAF,INAF,ticker
+INAF.JK,INAF,ticker
+Indal Aluminium Industry Tbk.,INAI,legal
+INAI,INAI,ticker
+INAI.JK,INAI,ticker
+Indo Komoditi Korpora Tbk.,INCF,legal
+INCF,INCF,ticker
+INCF.JK,INCF,ticker
+Intanwijaya Internasional Tbk,INCI,legal
+INCI,INCI,ticker
+INCI.JK,INCI,ticker
+Vale Indonesia Tbk.,INCO,legal
+INCO,INCO,ticker
+INCO.JK,INCO,ticker
+Indofood Sukses Makmur Tbk.,INDF,legal
+INDF,INDF,ticker
+INDF.JK,INDF,ticker
+Indofood,INDF,short
+Royalindo Investa Wijaya Tbk.,INDO,legal
+INDO,INDO,ticker
+INDO.JK,INDO,ticker
+Indo-Rama Synthetics Tbk.,INDR,legal
+INDR,INDR,ticker
+INDR.JK,INDR,ticker
+Indospring Tbk.,INDS,legal
+INDS,INDS,ticker
+INDS.JK,INDS,ticker
+Tanah Laut Tbk,INDX,legal
+INDX,INDX,ticker
+INDX.JK,INDX,ticker
+Indika Energy Tbk.,INDY,legal
+INDY,INDY,ticker
+INDY.JK,INDY,ticker
+Sinergi Inti Andalan Prima Tbk,INET,legal
+INET,INET,ticker
+INET.JK,INET,ticker
+Sinergi Inti Andalan,INET,short
+Indah Kiat Pulp & Paper Tbk.,INKP,legal
+INKP,INKP,ticker
+INKP.JK,INKP,ticker
+Inocycle Technology Group Tbk.,INOV,legal
+INOV,INOV,ticker
+INOV.JK,INOV,ticker
+Bank Artha Graha Internasional,INPC,legal
+INPC,INPC,ticker
+INPC.JK,INPC,ticker
+Indonesian Paradise Property T,INPP,legal
+INPP,INPP,ticker
+INPP.JK,INPP,ticker
+PT Indonesian Paradise Property Tbk,INPP,short
+Indah Prakasa Sentosa Tbk.,INPS,legal
+INPS,INPS,ticker
+INPS.JK,INPS,ticker
+Toba Pulp Lestari Tbk.,INRU,legal
+INRU,INRU,ticker
+INRU.JK,INRU,ticker
+Intraco Penta Tbk.,INTA,legal
+INTA,INTA,ticker
+INTA.JK,INTA,ticker
+Inter Delta Tbk,INTD,legal
+INTD,INTD,ticker
+INTD.JK,INTD,ticker
+Indocement Tunggal Prakarsa Tb,INTP,legal
+INTP,INTP,ticker
+INTP.JK,INTP,ticker
+PT Indocement Tunggal Prakarsa Tbk,INTP,short
+Indocement,INTP,short
+Sumber Sinergi Makmur Tbk.,IOTF,legal
+IOTF,IOTF,ticker
+IOTF.JK,IOTF,ticker
+Era Graharealty Tbk.,IPAC,legal
+IPAC,IPAC,ticker
+IPAC.JK,IPAC,ticker
+Indonesia Kendaraan Terminal T,IPCC,legal
+IPCC,IPCC,ticker
+IPCC.JK,IPCC,ticker
+PT Indonesia Kendaraan Terminal Tbk,IPCC,short
+Jasa Armada Indonesia Tbk.,IPCM,legal
+IPCM,IPCM,ticker
+IPCM.JK,IPCM,ticker
+Indopoly Swakarsa Industry Tbk,IPOL,legal
+IPOL,IPOL,ticker
+IPOL.JK,IPOL,ticker
+Indo Pureco Pratama Tbk.,IPPE,legal
+IPPE,IPPE,ticker
+IPPE.JK,IPPE,ticker
+MNC Vision Networks Tbk.,IPTV,legal
+IPTV,IPTV,ticker
+IPTV.JK,IPTV,ticker
+MNC Vision,IPTV,short
+Itama Ranoraya Tbk.,IRRA,legal
+IRRA,IRRA,ticker
+IRRA.JK,IRRA,ticker
+Folago Global Nusantara Tbk.,IRSX,legal
+IRSX,IRSX,ticker
+IRSX.JK,IRSX,ticker
+Isra Presisi Indonesia Tbk.,ISAP,legal
+ISAP,ISAP,ticker
+ISAP.JK,ISAP,ticker
+Indosat Tbk.,ISAT,legal
+ISAT,ISAT,ticker
+ISAT.JK,ISAT,ticker
+PT Indosat Ooredoo Hutchison Tbk,ISAT,short
+Indo American Seafoods Tbk.,ISEA,legal
+ISEA,ISEA,ticker
+ISEA.JK,ISEA,ticker
+Steel Pipe Industry of Indones,ISSP,legal
+ISSP,ISSP,ticker
+ISSP.JK,ISSP,ticker
+PT Steel Pipe Industry of Indonesia Tbk,ISSP,short
+Indonesian Tobacco Tbk.,ITIC,legal
+ITIC,ITIC,ticker
+ITIC.JK,ITIC,ticker
+Sumber Energi Andalan Tbk.,ITMA,legal
+ITMA,ITMA,ticker
+ITMA.JK,ITMA,ticker
+Indo Tambangraya Megah Tbk.,ITMG,legal
+ITMG,ITMG,ticker
+ITMG.JK,ITMG,ticker
+Jhonlin Agro Raya Tbk.,JARR,legal
+JARR,JARR,ticker
+JARR.JK,JARR,ticker
+Jasnita Telekomindo Tbk.,JAST,legal
+JAST,JAST,ticker
+JAST.JK,JAST,ticker
+Informasi Teknologi Indonesia,JATI,legal
+JATI,JATI,ticker
+JATI.JK,JATI,ticker
+Jaya Agra Wattie Tbk.,JAWA,legal
+JAWA,JAWA,ticker
+JAWA.JK,JAWA,ticker
+Armada Berjaya Trans Tbk.,JAYA,legal
+JAYA,JAYA,ticker
+JAYA.JK,JAYA,ticker
+Jembo Cable Company Tbk.,JECC,legal
+JECC,JECC,ticker
+JECC.JK,JECC,ticker
+Nitrasanata Dharma Tbk.,JECX,legal
+JECX,JECX,ticker
+JECX.JK,JECX,ticker
+Niramas Utama Tbk.,JELI,legal
+JELI,JELI,ticker
+JELI.JK,JELI,ticker
+Graha Andrasentra Propertindo,JGLE,legal
+JGLE,JGLE,ticker
+JGLE.JK,JGLE,ticker
+Jakarta International Hotels &,JIHD,legal
+JIHD,JIHD,ticker
+JIHD.JK,JIHD,ticker
+Jakarta International Hotels & Development Tbk,JIHD,legal
+Jaya Konstruksi Manggala Prata,JKON,legal
+JKON,JKON,ticker
+JKON.JK,JKON,ticker
+Jaya Konstruksi Manggala Pratama Tbk,JKON,legal
+Asuransi Jiwa Syariah Jasa Mit,JMAS,legal
+JMAS,JMAS,ticker
+JMAS.JK,JMAS,ticker
+PT Asuransi Jiwa Syariah Jasa Mitra Abadi Tbk,JMAS,short
+Japfa Comfeed Indonesia Tbk.,JPFA,legal
+JPFA,JPFA,ticker
+JPFA.JK,JPFA,ticker
+Japfa Comfeed,JPFA,short
+Japfa,JPFA,short
+Jaya Real Property Tbk.,JRPT,legal
+JRPT,JRPT,ticker
+JRPT.JK,JRPT,ticker
+Sky Energy Indonesia Tbk.,JSKY,legal
+JSKY,JSKY,ticker
+JSKY.JK,JSKY,ticker
+Jasa Marga (Persero) Tbk.,JSMR,legal
+JSMR,JSMR,ticker
+JSMR.JK,JSMR,ticker
+Jakarta Setiabudi Internasiona,JSPT,legal
+JSPT,JSPT,ticker
+JSPT.JK,JSPT,ticker
+Jakarta Setiabudi Internasional Tbk,JSPT,legal
+Jasuindo Tiga Perkasa Tbk.,JTPE,legal
+JTPE,JTPE,ticker
+JTPE.JK,JTPE,ticker
+Kimia Farma (Persero) Tbk.,KAEF,legal
+KAEF,KAEF,ticker
+KAEF.JK,KAEF,ticker
+Jantra Grupo Indonesia Tbk.,KAQI,legal
+KAQI,KAQI,ticker
+KAQI.JK,KAQI,ticker
+Meratus Jasa Prima Tbk.,KARW,legal
+KARW,KARW,ticker
+KARW.JK,KARW,ticker
+Darmi Bersaudara Tbk.,KAYU,legal
+KAYU,KAYU,ticker
+KAYU.JK,KAYU,ticker
+Karya Bersama Anugerah Tbk.,KBAG,legal
+KBAG,KBAG,ticker
+KBAG.JK,KBAG,ticker
+KMI Wire & Cable Tbk.,KBLI,legal
+KBLI,KBLI,ticker
+KBLI.JK,KBLI,ticker
+KMI Wire and Cable Tbk,KBLI,legal
+Kabelindo Murni Tbk.,KBLM,legal
+KBLM,KBLM,ticker
+KBLM.JK,KBLM,ticker
+First Media Tbk.,KBLV,legal
+KBLV,KBLV,ticker
+KBLV.JK,KBLV,ticker
+Kertas Basuki Rachmat Indonesi,KBRI,legal
+KBRI,KBRI,ticker
+KBRI.JK,KBRI,ticker
+Kertas Basuki Rachmat Indonesia Tbk,KBRI,legal
+Kedawung Setia Industrial Tbk.,KDSI,legal
+KDSI,KDSI,ticker
+KDSI.JK,KDSI,ticker
+Puri Sentul Permai Tbk.,KDTN,legal
+KDTN,KDTN,ticker
+KDTN.JK,KDTN,ticker
+Kencana Energi Lestari Tbk.,KEEN,legal
+KEEN,KEEN,ticker
+KEEN.JK,KEEN,ticker
+Mulia Boga Raya Tbk.,KEJU,legal
+KEJU,KEJU,ticker
+KEJU.JK,KEJU,ticker
+Ketrosden Triasmitra Tbk.,KETR,legal
+KETR,KETR,ticker
+KETR.JK,KETR,ticker
+Keramika Indonesia Assosiasi T,KIAS,legal
+KIAS,KIAS,ticker
+KIAS.JK,KIAS,ticker
+Keramika Indonesia Assosiasi Tbk,KIAS,legal
+Kedaung Indah Can Tbk,KICI,legal
+KICI,KICI,ticker
+KICI.JK,KICI,ticker
+Kawasan Industri Jababeka Tbk.,KIJA,legal
+KIJA,KIJA,ticker
+KIJA.JK,KIJA,ticker
+PT Jababeka Tbk,KIJA,short
+Hoffmen Cleanindo Tbk.,KING,legal
+KING,KING,ticker
+KING.JK,KING,ticker
+Kino Indonesia Tbk.,KINO,legal
+KINO,KINO,ticker
+KINO.JK,KINO,ticker
+Kioson Komersial Indonesia Tbk,KIOS,legal
+KIOS,KIOS,ticker
+KIOS.JK,KIOS,ticker
+Krida Jaringan Nusantara Tbk.,KJEN,legal
+KJEN,KJEN,ticker
+KJEN.JK,KJEN,ticker
+Kusuma Kemindo Sentosa Tbk.,KKES,legal
+KKES,KKES,ticker
+KKES.JK,KKES,ticker
+Resource Alam Indonesia Tbk.,KKGI,legal
+KKGI,KKGI,ticker
+KKGI.JK,KKGI,ticker
+Pelayaran Kurnia Lautan Semest,KLAS,legal
+KLAS,KLAS,ticker
+KLAS.JK,KLAS,ticker
+PT Pelayaran Kurnia Lautan Semesta Tbk,KLAS,legal
+Kalbe Farma Tbk.,KLBF,legal
+KLBF,KLBF,ticker
+KLBF.JK,KLBF,ticker
+Kalbe,KLBF,short
+Klinko Karya Imaji Tbk.,KLIN,legal
+KLIN,KLIN,ticker
+KLIN.JK,KLIN,ticker
+Kurniamitra Duta Sentosa Tbk.,KMDS,legal
+KMDS,KMDS,ticker
+KMDS.JK,KMDS,ticker
+Kirana Megatara Tbk.,KMTR,legal
+KMTR,KMTR,ticker
+KMTR.JK,KMTR,ticker
+Kobexindo Tractors Tbk.,KOBX,legal
+KOBX,KOBX,ticker
+KOBX.JK,KOBX,ticker
+Kokoh Exa Nusantara Tbk.,KOCI,legal
+KOCI,KOCI,ticker
+KOCI.JK,KOCI,ticker
+Kokoh Inti Arebama Tbk,KOIN,legal
+KOIN,KOIN,ticker
+KOIN.JK,KOIN,ticker
+Koka Indonesia Tbk.,KOKA,legal
+KOKA,KOKA,ticker
+KOKA.JK,KOKA,ticker
+Perdana Bangun Pusaka Tbk,KONI,legal
+KONI,KONI,ticker
+KONI.JK,KONI,ticker
+Mitra Energi Persada Tbk.,KOPI,legal
+KOPI,KOPI,ticker
+KOPI.JK,KOPI,ticker
+DMS Propertindo Tbk.,KOTA,legal
+KOTA,KOTA,ticker
+KOTA.JK,KOTA,ticker
+MNC Tourism Indonesia Tbk.,KPIG,legal
+KPIG,KPIG,ticker
+KPIG.JK,KPIG,ticker
+MNC Tourism,KPIG,short
+Krakatau Steel (Persero) Tbk.,KRAS,legal
+KRAS,KRAS,ticker
+KRAS.JK,KRAS,ticker
+Quantum Clovera Investama Tbk.,KREN,legal
+KREN,KREN,ticker
+KREN.JK,KREN,ticker
+Bangun Karya Perkasa Jaya Tbk.,KRYA,legal
+KRYA,KRYA,ticker
+KRYA.JK,KRYA,ticker
+Kentanix Supra International T,KSIX,legal
+KSIX,KSIX,ticker
+KSIX.JK,KSIX,ticker
+PT Kentanix Supra International Tbk,KSIX,short
+Ace Oldfields Tbk.,KUAS,legal
+KUAS,KUAS,ticker
+KUAS.JK,KUAS,ticker
+Green Power Group Tbk.,LABA,legal
+LABA,LABA,ticker
+LABA.JK,LABA,ticker
+UBC Medical Indonesia Tbk.,LABS,legal
+LABS,LABS,ticker
+LABS.JK,LABS,ticker
+Jasa Berdikari Logistics Tbk.,LAJU,legal
+LAJU,LAJU,ticker
+LAJU.JK,LAJU,ticker
+Trimitra Propertindo Tbk.,LAND,legal
+LAND,LAND,ticker
+LAND.JK,LAND,ticker
+JSI Sinergi Internasional Tbk.,LAPD,legal
+LAPD,LAPD,ticker
+LAPD.JK,LAPD,ticker
+PT Leyand International Tbk,LAPD,short
+LCK Global Kedaton Tbk.,LCKM,legal
+LCKM,LCKM,ticker
+LCKM.JK,LCKM,ticker
+Logindo Samudramakmur Tbk.,LEAD,legal
+LEAD,LEAD,ticker
+LEAD.JK,LEAD,ticker
+Imago Mulia Persada Tbk.,LFLO,legal
+LFLO,LFLO,ticker
+LFLO.JK,LFLO,ticker
+MSIG Life Insurance Indonesia,LIFE,legal
+LIFE,LIFE,ticker
+LIFE.JK,LIFE,ticker
+Link Net Tbk.,LINK,legal
+LINK,LINK,ticker
+LINK.JK,LINK,ticker
+Lion Metal Works Tbk.,LION,legal
+LION,LION,ticker
+LION.JK,LION,ticker
+Homeco Victoria Makmur Tbk.,LIVE,legal
+LIVE,LIVE,ticker
+LIVE.JK,LIVE,ticker
+Lupromax Pelumas Indonesia Tbk,LMAX,legal
+LMAX,LMAX,ticker
+LMAX.JK,LMAX,ticker
+Langgeng Makmur Industri Tbk.,LMPI,legal
+LMPI,LMPI,ticker
+LMPI.JK,LMPI,ticker
+Lionmesh Prima Tbk.,LMSH,legal
+LMSH,LMSH,ticker
+LMSH.JK,LMSH,ticker
+Logisticsplus International Tb,LOPI,legal
+LOPI,LOPI,ticker
+LOPI.JK,LOPI,ticker
+PT Logisticsplus International Tbk.,LOPI,short
+Lippo Cikarang Tbk,LPCK,legal
+LPCK,LPCK,ticker
+LPCK.JK,LPCK,ticker
+Lippo General Insurance Tbk.,LPGI,legal
+LPGI,LPGI,ticker
+LPGI.JK,LPGI,ticker
+Multi Prima Sejahtera Tbk,LPIN,legal
+LPIN,LPIN,ticker
+LPIN.JK,LPIN,ticker
+Lippo Karawaci Tbk.,LPKR,legal
+LPKR,LPKR,ticker
+LPKR.JK,LPKR,ticker
+Star Pacific Tbk,LPLI,legal
+LPLI,LPLI,ticker
+LPLI.JK,LPLI,ticker
+MDS Retailing Tbk.,LPPF,legal
+LPPF,LPPF,ticker
+LPPF.JK,LPPF,ticker
+Lenox Pasifik Investama Tbk.,LPPS,legal
+LPPS,LPPS,ticker
+LPPS.JK,LPPS,ticker
+Eka Sari Lorena Transport Tbk.,LRNA,legal
+LRNA,LRNA,ticker
+LRNA.JK,LRNA,ticker
+PP London Sumatra Indonesia Tb,LSIP,legal
+LSIP,LSIP,ticker
+LSIP.JK,LSIP,ticker
+PT PP London Sumatra Indonesia Tbk,LSIP,short
+Lautan Luas Tbk.,LTLS,legal
+LTLS,LTLS,ticker
+LTLS.JK,LTLS,ticker
+Sentral Mitra Informatika Tbk.,LUCK,legal
+LUCK,LUCK,ticker
+LUCK.JK,LUCK,ticker
+Lima Dua Lima Tiga Tbk.,LUCY,legal
+LUCY,LUCY,ticker
+LUCY.JK,LUCY,ticker
+Multi Agro Gemilang Plantation,MAGP,legal
+MAGP,MAGP,ticker
+MAGP.JK,MAGP,ticker
+Mandiri Herindo Adiperkasa Tbk,MAHA,legal
+MAHA,MAHA,ticker
+MAHA.JK,MAHA,ticker
+Malindo Feedmill Tbk.,MAIN,legal
+MAIN,MAIN,ticker
+MAIN.JK,MAIN,ticker
+Manggung Polahraya Tbk.,MANG,legal
+MANG,MANG,ticker
+MANG.JK,MANG,ticker
+Map Aktif Adiperkasa Tbk.,MAPA,legal
+MAPA,MAPA,ticker
+MAPA.JK,MAPA,ticker
+Map Aktif,MAPA,short
+MAP Boga Adiperkasa Tbk.,MAPB,legal
+MAPB,MAPB,ticker
+MAPB.JK,MAPB,ticker
+Mitra Adiperkasa Tbk.,MAPI,legal
+MAPI,MAPI,ticker
+MAPI.JK,MAPI,ticker
+Mahaka Radio Integra Tbk.,MARI,legal
+MARI,MARI,ticker
+MARI.JK,MARI,ticker
+Mark Dynamics Indonesia Tbk.,MARK,legal
+MARK,MARK,ticker
+MARK.JK,MARK,ticker
+Bank Multiarta Sentosa Tbk.,MASB,legal
+MASB,MASB,ticker
+MASB.JK,MASB,ticker
+Maxindo Karya Anugerah Tbk.,MAXI,legal
+MAXI,MAXI,ticker
+MAXI.JK,MAXI,ticker
+Bank Mayapada Internasional Tb,MAYA,legal
+MAYA,MAYA,ticker
+MAYA.JK,MAYA,ticker
+PT Bank Mayapada Internasional Tbk,MAYA,short
+Mitrabara Adiperdana Tbk.,MBAP,legal
+MBAP,MBAP,ticker
+MBAP.JK,MBAP,ticker
+Merdeka Battery Materials Tbk.,MBMA,legal
+MBMA,MBMA,ticker
+MBMA.JK,MBMA,ticker
+Merdeka Battery,MBMA,short
+Mitrabahtera Segara Sejati Tbk,MBSS,legal
+MBSS,MBSS,ticker
+MBSS.JK,MBSS,ticker
+Martina Berto Tbk.,MBTO,legal
+MBTO,MBTO,ticker
+MBTO.JK,MBTO,ticker
+M Cash Integrasi Tbk.,MCAS,legal
+MCAS,MCAS,ticker
+MCAS.JK,MCAS,ticker
+Prima Andalan Mandiri Tbk.,MCOL,legal
+MCOL,MCOL,ticker
+MCOL.JK,MCOL,ticker
+Bank China Construction Bank I,MCOR,legal
+MCOR,MCOR,ticker
+MCOR.JK,MCOR,ticker
+PT Bank China Construction Bank Indonesia Tbk,MCOR,short
+Intermedia Capital Tbk.,MDIA,legal
+MDIA,MDIA,ticker
+MDIA.JK,MDIA,ticker
+Daya Intiguna Yasa Tbk.,MDIY,legal
+MDIY,MDIY,ticker
+MDIY.JK,MDIY,ticker
+Merdeka Copper Gold Tbk.,MDKA,legal
+MDKA,MDKA,ticker
+MDKA.JK,MDKA,ticker
+Emdeki Utama Tbk.,MDKI,legal
+MDKI,MDKI,ticker
+MDKI.JK,MDKI,ticker
+Medela Potentia Tbk.,MDLA,legal
+MDLA,MDLA,ticker
+MDLA.JK,MDLA,ticker
+Modernland Realty Tbk.,MDLN,legal
+MDLN,MDLN,ticker
+MDLN.JK,MDLN,ticker
+Modern Internasional Tbk.,MDRN,legal
+MDRN,MDRN,ticker
+MDRN.JK,MDRN,ticker
+Medco Energi Internasional Tbk,MEDC,legal
+MEDC,MEDC,ticker
+MEDC.JK,MEDC,ticker
+Medco Energi,MEDC,short
+Medco,MEDC,short
+Hetzer Medical Indonesia Tbk.,MEDS,legal
+MEDS,MEDS,ticker
+MEDS.JK,MEDS,ticker
+Bank Mega Tbk.,MEGA,legal
+MEGA,MEGA,ticker
+MEGA.JK,MEGA,ticker
+Harta Djaya Karya Tbk.,MEJA,legal
+MEJA,MEJA,ticker
+MEJA.JK,MEJA,ticker
+Menn Teknologi Indonesia Tbk.,MENN,legal
+MENN,MENN,ticker
+MENN.JK,MENN,ticker
+Merry Riana Edukasi Tbk.,MERI,legal
+MERI,MERI,ticker
+MERI.JK,MERI,ticker
+Merck Tbk.,MERK,legal
+MERK,MERK,ticker
+MERK.JK,MERK,ticker
+Nusantara Infrastructure Tbk.,META,legal
+META,META,ticker
+META.JK,META,ticker
+Multifiling Mitra Indonesia Tb,MFMI,legal
+MFMI,MFMI,ticker
+MFMI.JK,MFMI,ticker
+Multifiling Mitra Indonesia Tbk,MFMI,legal
+NexAI Digital Infrastruktur Tb,MGLV,legal
+MGLV,MGLV,ticker
+MGLV.JK,MGLV,ticker
+PT NexAI Digital Infrastruktur Tbk.,MGLV,short
+PT Panca Anugrah Wisesa Tbk,MGLV,short
+NexAI Digital,MGLV,short
+Magna Investama Mandiri Tbk.,MGNA,legal
+MGNA,MGNA,ticker
+MGNA.JK,MGNA,ticker
+Mahkota Group Tbk.,MGRO,legal
+MGRO,MGRO,ticker
+MGRO.JK,MGRO,ticker
+Multi Hanna Kreasindo Tbk.,MHKI,legal
+MHKI,MHKI,ticker
+MHKI.JK,MHKI,ticker
+Multi Indocitra Tbk.,MICE,legal
+MICE,MICE,ticker
+MICE.JK,MICE,ticker
+Midi Utama Indonesia Tbk.,MIDI,legal
+MIDI,MIDI,ticker
+MIDI.JK,MIDI,ticker
+Mitra Keluarga Karyasehat Tbk.,MIKA,legal
+MIKA,MIKA,ticker
+MIKA.JK,MIKA,ticker
+Sanurhasta Mitra Tbk.,MINA,legal
+MINA,MINA,ticker
+MINA.JK,MINA,ticker
+Sinar Terang Mandiri Tbk.,MINE,legal
+MINE,MINE,ticker
+MINE.JK,MINE,ticker
+Mitra International Resources,MIRA,legal
+MIRA,MIRA,ticker
+MIRA.JK,MIRA,ticker
+Mitra Investindo Tbk.,MITI,legal
+MITI,MITI,ticker
+MITI.JK,MITI,ticker
+Multikarya Asia Pasifik Raya T,MKAP,legal
+MKAP,MKAP,ticker
+MKAP.JK,MKAP,ticker
+PT Multikarya Asia Pasifik Raya Tbk,MKAP,legal
+Mitra Komunikasi Nusantara Tbk,MKNT,legal
+MKNT,MKNT,ticker
+MKNT.JK,MKNT,ticker
+PT Remitra Global International Tbk,MKNT,legal
+Metropolitan Kentjana Tbk.,MKPI,legal
+MKPI,MKPI,ticker
+MKPI.JK,MKPI,ticker
+Menthobi Karyatama Raya Tbk.,MKTR,legal
+MKTR,MKTR,ticker
+MKTR.JK,MKTR,ticker
+Multi Bintang Indonesia Tbk.,MLBI,legal
+MLBI,MLBI,ticker
+MLBI.JK,MLBI,ticker
+Mulia Industrindo Tbk,MLIA,legal
+MLIA,MLIA,ticker
+MLIA.JK,MLIA,ticker
+Multipolar Tbk.,MLPL,legal
+MLPL,MLPL,ticker
+MLPL.JK,MLPL,ticker
+Multipolar Technology Tbk.,MLPT,legal
+MLPT,MLPT,ticker
+MLPT.JK,MLPT,ticker
+Multi Medika Internasional Tbk,MMIX,legal
+MMIX,MMIX,ticker
+MMIX.JK,MMIX,ticker
+Mega Manunggal Property Tbk.,MMLP,legal
+MMLP,MMLP,ticker
+MMLP.JK,MMLP,ticker
+Media Nusantara Citra Tbk.,MNCN,legal
+MNCN,MNCN,ticker
+MNCN.JK,MNCN,ticker
+Madusari Murni Indah Tbk.,MOLI,legal
+MOLI,MOLI,ticker
+MOLI.JK,MOLI,ticker
+Ekamas Mora Republik Tbk.,MORA,legal
+MORA,MORA,ticker
+MORA.JK,MORA,ticker
+PT Mora Telematika Indonesia Tbk,MORA,short
+Mitra Pedagang Indonesia Tbk.,MPIX,legal
+MPIX,MPIX,ticker
+MPIX.JK,MPIX,ticker
+Mitra Pinasthika Mustika Tbk.,MPMX,legal
+MPMX,MPMX,ticker
+MPMX.JK,MPMX,ticker
+Megapower Makmur Tbk.,MPOW,legal
+MPOW,MPOW,ticker
+MPOW.JK,MPOW,ticker
+Matahari Putra Prima Tbk.,MPPA,legal
+MPPA,MPPA,ticker
+MPPA.JK,MPPA,ticker
+Maha Properti Indonesia Tbk.,MPRO,legal
+MPRO,MPRO,ticker
+MPRO.JK,MPRO,ticker
+MPX Logistics International Tb,MPXL,legal
+MPXL,MPXL,ticker
+MPXL.JK,MPXL,ticker
+PT MPX Logistics International Tbk,MPXL,short
+Mustika Ratu Tbk.,MRAT,legal
+MRAT,MRAT,ticker
+MRAT.JK,MRAT,ticker
+Maskapai Reasuransi Indonesia,MREI,legal
+MREI,MREI,ticker
+MREI.JK,MREI,ticker
+Multisarana Intan Eduka Tbk.,MSIE,legal
+MSIE,MSIE,ticker
+MSIE.JK,MSIE,ticker
+MNC Digital Entertainment Tbk.,MSIN,legal
+MSIN,MSIN,ticker
+MSIN.JK,MSIN,ticker
+MNC Digital,MSIN,short
+Multi Spunindo Jaya Tbk.,MSJA,legal
+MSJA,MSJA,ticker
+MSJA.JK,MSJA,ticker
+MNC Sky Vision Tbk.,MSKY,legal
+MSKY,MSKY,ticker
+MSKY.JK,MSKY,ticker
+Mastersystem Infotama Tbk.,MSTI,legal
+MSTI,MSTI,ticker
+MSTI.JK,MSTI,ticker
+Metrodata Electronics Tbk.,MTDL,legal
+MTDL,MTDL,ticker
+MTDL.JK,MTDL,ticker
+Dayamitra Telekomunikasi Tbk.,MTEL,legal
+MTEL,MTEL,ticker
+MTEL.JK,MTEL,ticker
+Mitratel,MTEL,short
+PT Dayamitra Telekomunikasi Tbk (Mitratel),MTEL,short
+Capitalinc Investment Tbk.,MTFN,legal
+MTFN,MTFN,ticker
+MTFN.JK,MTFN,ticker
+Metropolitan Land Tbk.,MTLA,legal
+MTLA,MTLA,ticker
+MTLA.JK,MTLA,ticker
+Murni Sadar Tbk.,MTMH,legal
+MTMH,MTMH,ticker
+MTMH.JK,MTMH,ticker
+Meta Epsi Tbk.,MTPS,legal
+MTPS,MTPS,ticker
+MTPS.JK,MTPS,ticker
+Metro Realty Tbk.,MTSM,legal
+MTSM,MTSM,ticker
+MTSM.JK,MTSM,ticker
+Malacca Trust Wuwungan Insuran,MTWI,legal
+MTWI,MTWI,ticker
+MTWI.JK,MTWI,ticker
+PT Malacca Trust Wuwungan Insurance Tbk.,MTWI,legal
+Mutuagung Lestari Tbk.,MUTU,legal
+MUTU,MUTU,ticker
+MUTU.JK,MUTU,ticker
+Samindo Resources Tbk.,MYOH,legal
+MYOH,MYOH,ticker
+MYOH.JK,MYOH,ticker
+Mayora Indah Tbk.,MYOR,legal
+MYOR,MYOR,ticker
+MYOR.JK,MYOR,ticker
+Asia Pacific Investama Tbk.,MYTX,legal
+MYTX,MYTX,ticker
+MYTX.JK,MYTX,ticker
+Adiwarna Anugerah Abadi Tbk.,NAIK,legal
+NAIK,NAIK,ticker
+NAIK.JK,NAIK,ticker
+Nanotech Indonesia Global Tbk.,NANO,legal
+NANO,NANO,ticker
+NANO.JK,NANO,ticker
+Andalan Perkasa Abadi Tbk.,NASA,legal
+NASA,NASA,ticker
+NASA.JK,NASA,ticker
+Wahana Inti Makmur Tbk.,NASI,legal
+NASI,NASI,ticker
+NASI.JK,NASI,ticker
+Olympus Strategic Indonesia Tb,NATO,legal
+NATO,NATO,ticker
+NATO.JK,NATO,ticker
+PT Olympus Strategic Indonesia Tbk,NATO,short
+Hassana Boga Sejahtera Tbk.,NAYZ,legal
+NAYZ,NAYZ,ticker
+NAYZ.JK,NAYZ,ticker
+Trimegah Bangun Persada Tbk.,NCKL,legal
+NCKL,NCKL,ticker
+NCKL.JK,NCKL,ticker
+Pelayaran Nelly Dwi Putri Tbk.,NELY,legal
+NELY,NELY,ticker
+NELY.JK,NELY,ticker
+Esta Indonesia Tbk.,NEST,legal
+NEST,NEST,ticker
+NEST.JK,NEST,ticker
+MDTV Media Technologies Tbk.,NETV,legal
+NETV,NETV,ticker
+NETV.JK,NETV,ticker
+NFC Indonesia Tbk.,NFCX,legal
+NFCX,NFCX,ticker
+NFCX.JK,NFCX,ticker
+Adhi Kartiko Pratama Tbk.,NICE,legal
+NICE,NICE,ticker
+NICE.JK,NICE,ticker
+Charnic Capital Tbk.,NICK,legal
+NICK,NICK,ticker
+NICK.JK,NICK,ticker
+PAM Mineral Tbk.,NICL,legal
+NICL,NICL,ticker
+NICL.JK,NICL,ticker
+Pelat Timah Nusantara Tbk.,NIKL,legal
+NIKL,NIKL,ticker
+NIKL.JK,NIKL,ticker
+Techno9 Indonesia Tbk.,NINE,legal
+NINE,NINE,ticker
+NINE.JK,NINE,ticker
+City Retail Developments Tbk.,NIRO,legal
+NIRO,NIRO,ticker
+NIRO.JK,NIRO,ticker
+Bank OCBC NISP Tbk.,NISP,legal
+NISP,NISP,ticker
+NISP.JK,NISP,ticker
+OCBC NISP,NISP,short
+Bank Nationalnobu Tbk.,NOBU,legal
+NOBU,NOBU,ticker
+NOBU.JK,NOBU,ticker
+Nusa Palapa Gemilang Tbk.,NPGF,legal
+NPGF,NPGF,ticker
+NPGF.JK,NPGF,ticker
+Nusa Raya Cipta Tbk.,NRCA,legal
+NRCA,NRCA,ticker
+NRCA.JK,NRCA,ticker
+Nusantara Sawit Sejahtera Tbk.,NSSS,legal
+NSSS,NSSS,ticker
+NSSS.JK,NSSS,ticker
+Nusatama Berkah Tbk.,NTBK,legal
+NTBK,NTBK,ticker
+NTBK.JK,NTBK,ticker
+Sinergi Megah Internusa Tbk.,NUSA,legal
+NUSA,NUSA,ticker
+NUSA.JK,NUSA,ticker
+Nusantara Almazia Tbk.,NZIA,legal
+NZIA,NZIA,ticker
+NZIA.JK,NZIA,ticker
+Maharaksa Biru Energi Tbk.,OASA,legal
+OASA,OASA,ticker
+OASA.JK,OASA,ticker
+Brigit Biofarmaka Teknologi Tb,OBAT,legal
+OBAT,OBAT,ticker
+OBAT.JK,OBAT,ticker
+PT Brigit Biofarmaka Teknologi Tbk,OBAT,short
+OBM Drilchem Tbk.,OBMD,legal
+OBMD,OBMD,ticker
+OBMD.JK,OBMD,ticker
+Onix Capital Tbk.,OCAP,legal
+OCAP,OCAP,ticker
+OCAP.JK,OCAP,ticker
+Indo Oil Perkasa Tbk.,OILS,legal
+OILS,OILS,ticker
+OILS.JK,OILS,ticker
+Ancora Indonesia Resources Tbk,OKAS,legal
+OKAS,OKAS,ticker
+OKAS.JK,OKAS,ticker
+Atlas Nexus Group Tbk.,OLIV,legal
+OLIV,OLIV,ticker
+OLIV.JK,OLIV,ticker
+Jayamas Medica Industri Tbk.,OMED,legal
+OMED,OMED,ticker
+OMED.JK,OMED,ticker
+Indonesia Prima Property Tbk,OMRE,legal
+OMRE,OMRE,ticker
+OMRE.JK,OMRE,ticker
+Optima Prima Metal Sinergi Tbk,OPMS,legal
+OPMS,OPMS,ticker
+OPMS.JK,OPMS,ticker
+Abadi Nusantara Hijau Investam,PACK,legal
+PACK,PACK,ticker
+PACK.JK,PACK,ticker
+PT Abadi Nusantara Hijau Investama Tbk,PACK,short
+PT. Solusi Kemasan Digital Tbk.,PACK,short
+Personel Alih Daya Tbk.,PADA,legal
+PADA,PADA,ticker
+PADA.JK,PADA,ticker
+Minna Padi Investama Sekuritas,PADI,legal
+PADI,PADI,ticker
+PADI.JK,PADI,ticker
+Provident Investasi Bersama Tb,PALM,legal
+PALM,PALM,ticker
+PALM.JK,PALM,ticker
+PT Provident Investasi Bersama Tbk,PALM,legal
+Bima Sakti Pertiwi Tbk.,PAMG,legal
+PAMG,PAMG,ticker
+PAMG.JK,PAMG,ticker
+Pantai Indah Kapuk Dua Tbk.,PANI,legal
+PANI,PANI,ticker
+PANI.JK,PANI,ticker
+Panorama Sentrawisata Tbk.,PANR,legal
+PANR,PANR,ticker
+PANR.JK,PANR,ticker
+Panin Sekuritas Tbk.,PANS,legal
+PANS,PANS,ticker
+PANS.JK,PANS,ticker
+Cipta Perdana Lancar Tbk.,PART,legal
+PART,PART,ticker
+PART.JK,PART,ticker
+Panca Budi Idaman Tbk.,PBID,legal
+PBID,PBID,ticker
+PBID.JK,PBID,ticker
+Pan Brothers Tbk.,PBRX,legal
+PBRX,PBRX,ticker
+PBRX.JK,PBRX,ticker
+Paramita Bangun Sarana Tbk.,PBSA,legal
+PBSA,PBSA,ticker
+PBSA.JK,PBSA,ticker
+Prima Cakrawala Abadi Tbk.,PCAR,legal
+PCAR,PCAR,ticker
+PCAR.JK,PCAR,ticker
+Destinasi Tirta Nusantara Tbk,PDES,legal
+PDES,PDES,ticker
+PDES.JK,PDES,ticker
+Primadaya Plastisindo Tbk.,PDPP,legal
+PDPP,PDPP,ticker
+PDPP.JK,PDPP,ticker
+Panca Global Kapital Tbk.,PEGE,legal
+PEGE,PEGE,ticker
+PEGE.JK,PEGE,ticker
+Phapros Tbk.,PEHA,legal
+PEHA,PEHA,ticker
+PEHA.JK,PEHA,ticker
+Penta Valent Tbk.,PEVE,legal
+PEVE,PEVE,ticker
+PEVE.JK,PEVE,ticker
+Perusahaan Gas Negara (Persero,PGAS,legal
+PGAS,PGAS,ticker
+PGAS.JK,PGAS,ticker
+PGN,PGAS,short
+PT Perusahaan Gas Negara (PGN),PGAS,short
+Pertamina Geothermal Energy Tb,PGEO,legal
+PGEO,PGEO,ticker
+PGEO.JK,PGEO,ticker
+PT Pertamina Geothermal Energy Tbk,PGEO,short
+Bahtera Bumi Raya Tbk.,PGJO,legal
+PGJO,PGJO,ticker
+PGJO.JK,PGJO,ticker
+Pembangunan Graha Lestari Inda,PGLI,legal
+PGLI,PGLI,ticker
+PGLI.JK,PGLI,ticker
+PT Pembangunan Graha Lestari Indah Tbk,PGLI,short
+Pradiksi Gunatama Tbk.,PGUN,legal
+PGUN,PGUN,ticker
+PGUN.JK,PGUN,ticker
+Pelangi Indah Canindo Tbk,PICO,legal
+PICO,PICO,ticker
+PICO.JK,PICO,ticker
+Oxala Energy International Tbk,PIPA,legal
+PIPA,PIPA,ticker
+PIPA.JK,PIPA,ticker
+PT Multi Makmur Lemindo Tbk,PIPA,short
+Pembangunan Jaya Ancol Tbk.,PJAA,legal
+PJAA,PJAA,ticker
+PJAA.JK,PJAA,ticker
+Pelayaran Jaya Hidup Baru Tbk.,PJHB,legal
+PJHB,PJHB,ticker
+PJHB.JK,PJHB,ticker
+Paragon Karya Perkasa Tbk.,PKPK,legal
+PKPK,PKPK,ticker
+PKPK.JK,PKPK,ticker
+Planet Properindo Jaya Tbk.,PLAN,legal
+PLAN,PLAN,ticker
+PLAN.JK,PLAN,ticker
+Plaza Indonesia Realty Tbk.,PLIN,legal
+PLIN,PLIN,ticker
+PLIN.JK,PLIN,ticker
+Putra Mandiri Jembar Tbk.,PMJS,legal
+PMJS,PMJS,ticker
+PMJS.JK,PMJS,ticker
+Panca Mitra Multiperdana Tbk.,PMMP,legal
+PMMP,PMMP,ticker
+PMMP.JK,PMMP,ticker
+Prima Multi Usaha Indonesia Tb,PMUI,legal
+PMUI,PMUI,ticker
+PMUI.JK,PMUI,ticker
+PT Prima Multi Usaha Indonesia Tbk,PMUI,legal
+Bank Pan Indonesia Tbk,PNBN,legal
+PNBN,PNBN,ticker
+PNBN.JK,PNBN,ticker
+Panin Bank,PNBN,short
+Bank Panin Dubai Syariah Tbk.,PNBS,legal
+PNBS,PNBS,ticker
+PNBS.JK,PNBS,ticker
+AEP Pinago Plantations Tbk.,PNGO,legal
+PNGO,PNGO,ticker
+PNGO.JK,PNGO,ticker
+Paninvest Tbk.,PNIN,legal
+PNIN,PNIN,ticker
+PNIN.JK,PNIN,ticker
+Panin Financial Tbk.,PNLF,legal
+PNLF,PNLF,ticker
+PNLF.JK,PNLF,ticker
+Pudjiadi & Sons Tbk.,PNSE,legal
+PNSE,PNSE,ticker
+PNSE.JK,PNSE,ticker
+Pool Advista Finance Tbk.,POLA,legal
+POLA,POLA,ticker
+POLA.JK,POLA,ticker
+Pollux Hotels Group Tbk.,POLI,legal
+POLI,POLI,ticker
+POLI.JK,POLI,ticker
+Pollux Properties Indonesia Tb,POLL,legal
+POLL,POLL,ticker
+POLL.JK,POLL,ticker
+PT Pollux Properties Indonesia Tbk,POLL,short
+PT Pollux Properti Indonesia Tbk,POLL,short
+Golden Flower Tbk.,POLU,legal
+POLU,POLU,ticker
+POLU.JK,POLU,ticker
+Asia Pacific Fibers Tbk,POLY,legal
+POLY,POLY,ticker
+POLY.JK,POLY,ticker
+Pool Advista Indonesia Tbk.,POOL,legal
+POOL,POOL,ticker
+POOL.JK,POOL,ticker
+Nusantara Pelabuhan Handal Tbk,PORT,legal
+PORT,PORT,ticker
+PORT.JK,PORT,ticker
+Bliss Properti Indonesia Tbk.,POSA,legal
+POSA,POSA,ticker
+POSA.JK,POSA,ticker
+Cikarang Listrindo Tbk.,POWR,legal
+POWR,POWR,ticker
+POWR.JK,POWR,ticker
+Prima Globalindo Logistik Tbk.,PPGL,legal
+PPGL,PPGL,ticker
+PPGL.JK,PPGL,ticker
+PP Presisi Tbk.,PPRE,legal
+PPRE,PPRE,ticker
+PPRE.JK,PPRE,ticker
+Paperocks Indonesia Tbk.,PPRI,legal
+PPRI,PPRI,ticker
+PPRI.JK,PPRI,ticker
+PP Properti Tbk.,PPRO,legal
+PPRO,PPRO,ticker
+PPRO.JK,PPRO,ticker
+Famon Awal Bros Sedaya Tbk.,PRAY,legal
+PRAY,PRAY,ticker
+PRAY.JK,PRAY,ticker
+Prodia Widyahusada Tbk.,PRDA,legal
+PRDA,PRDA,ticker
+PRDA.JK,PRDA,ticker
+Prodia Diagnostic Line Tbk.,PRDL,legal
+PRDL,PRDL,ticker
+PRDL.JK,PRDL,ticker
+Royal Prima Tbk.,PRIM,legal
+PRIM,PRIM,ticker
+PRIM.JK,PRIM,ticker
+J Resources Asia Pasifik Tbk.,PSAB,legal
+PSAB,PSAB,ticker
+PSAB.JK,PSAB,ticker
+Pancaran Samudera Transport Tb,PSAT,legal
+PSAT,PSAT,ticker
+PSAT.JK,PSAT,ticker
+PT Pancaran Samudera Transport Tbk,PSAT,legal
+Prasidha Aneka Niaga Tbk,PSDN,legal
+PSDN,PSDN,ticker
+PSDN.JK,PSDN,ticker
+Palma Serasih Tbk.,PSGO,legal
+PSGO,PSGO,ticker
+PSGO.JK,PSGO,ticker
+Red Planet Indonesia Tbk.,PSKT,legal
+PSKT,PSKT,ticker
+PSKT.JK,PSKT,ticker
+IMC Pelita Logistik Tbk.,PSSI,legal
+PSSI,PSSI,ticker
+PSSI.JK,PSSI,ticker
+Bukit Asam (Persero) Tbk.,PTBA,legal
+PTBA,PTBA,ticker
+PTBA.JK,PTBA,ticker
+PT Bukit Asam Tbk (PTBA),PTBA,short
+Djasa Ubersakti Tbk.,PTDU,legal
+PTDU,PTDU,ticker
+PTDU.JK,PTDU,ticker
+Indo Straits Tbk.,PTIS,legal
+PTIS,PTIS,ticker
+PTIS.JK,PTIS,ticker
+Mitra Pack Tbk.,PTMP,legal
+PTMP,PTMP,ticker
+PTMP.JK,PTMP,ticker
+Master Print Tbk.,PTMR,legal
+PTMR,PTMR,ticker
+PTMR.JK,PTMR,ticker
+PP (Persero) Tbk.,PTPP,legal
+PTPP,PTPP,ticker
+PTPP.JK,PTPP,ticker
+PT Pembangunan Perumahan (Persero) Tbk,PTPP,short
+Pulau Subur Tbk.,PTPS,legal
+PTPS,PTPS,ticker
+PTPS.JK,PTPS,ticker
+Pratama Widya Tbk.,PTPW,legal
+PTPW,PTPW,ticker
+PTPW.JK,PTPW,ticker
+Petrosea Tbk.,PTRO,legal
+PTRO,PTRO,ticker
+PTRO.JK,PTRO,ticker
+Sat Nusapersada Tbk,PTSN,legal
+PTSN,PTSN,ticker
+PTSN.JK,PTSN,ticker
+Pioneerindo Gourmet Internatio,PTSP,legal
+PTSP,PTSP,ticker
+PTSP.JK,PTSP,ticker
+PT Pioneerindo Gourmet International Tbk,PTSP,short
+Pudjiadi Prestige Tbk.,PUDP,legal
+PUDP,PUDP,ticker
+PUDP.JK,PUDP,ticker
+Putra Rajawali Kencana Tbk.,PURA,legal
+PURA,PURA,ticker
+PURA.JK,PURA,ticker
+Trinitan Metals and Minerals T,PURE,legal
+PURE,PURE,ticker
+PURE.JK,PURE,ticker
+PT Trinitan Metals and Minerals Tbk,PURE,legal
+Puri Global Sukses Tbk.,PURI,legal
+PURI,PURI,ticker
+PURI.JK,PURI,ticker
+Pakuwon Jati Tbk.,PWON,legal
+PWON,PWON,ticker
+PWON.JK,PWON,ticker
+Pakuwon,PWON,short
+Pyridam Farma Tbk,PYFA,legal
+PYFA,PYFA,ticker
+PYFA.JK,PYFA,ticker
+Sarimelati Kencana Tbk.,PZZA,legal
+PZZA,PZZA,ticker
+PZZA.JK,PZZA,ticker
+Tripar Multivision Plus Tbk.,RAAM,legal
+RAAM,RAAM,ticker
+RAAM.JK,RAAM,ticker
+Sari Kreasi Boga Tbk.,RAFI,legal
+RAFI,RAFI,ticker
+RAFI.JK,RAFI,ticker
+Rukun Raharja Tbk.,RAJA,legal
+RAJA,RAJA,ticker
+RAJA.JK,RAJA,ticker
+Ramayana Lestari Sentosa Tbk.,RALS,legal
+RALS,RALS,ticker
+RALS.JK,RALS,ticker
+Supra Boga Lestari Tbk.,RANC,legal
+RANC,RANC,ticker
+RANC.JK,RANC,ticker
+Rans Entertainmen Indonesia Tb,RANS,legal
+RANS,RANS,ticker
+RANS.JK,RANS,ticker
+PT Rans Entertainmen Indonesia Tbk,RANS,short
+PT RANS Entertainment Indonesia Tbk,RANS,short
+Raharja Energi Cepu Tbk.,RATU,legal
+RATU,RATU,ticker
+RATU.JK,RATU,ticker
+Ristia Bintang Mahkotasejati T,RBMS,legal
+RBMS,RBMS,ticker
+RBMS.JK,RBMS,ticker
+Ristia Bintang Mahkotasejati Tbk,RBMS,legal
+Utama Radar Cahaya Tbk.,RCCC,legal
+RCCC,RCCC,ticker
+RCCC.JK,RCCC,ticker
+Roda Vivatex Tbk,RDTX,legal
+RDTX,RDTX,ticker
+RDTX.JK,RDTX,ticker
+Repower Asia Indonesia Tbk.,REAL,legal
+REAL,REAL,ticker
+REAL.JK,REAL,ticker
+Graha Mitra Asia Tbk.,RELF,legal
+RELF,RELF,ticker
+RELF.JK,RELF,ticker
+Reliance Sekuritas Indonesia T,RELI,legal
+RELI,RELI,ticker
+RELI.JK,RELI,ticker
+Reliance Sekuritas Indonesia Tbk,RELI,legal
+Kian Santang Muliatama Tbk.,RGAS,legal
+RGAS,RGAS,ticker
+RGAS.JK,RGAS,ticker
+Ricky Putra Globalindo Tbk,RICY,legal
+RICY,RICY,ticker
+RICY.JK,RICY,ticker
+Rig Tenders Indonesia Tbk.,RIGS,legal
+RIGS,RIGS,ticker
+RIGS.JK,RIGS,ticker
+Rig Tenders Tbk,RIGS,legal
+Rimo International Lestari Tbk,RIMO,legal
+RIMO,RIMO,ticker
+RIMO.JK,RIMO,ticker
+Jaya Sukses Makmur Sentosa Tbk,RISE,legal
+RISE,RISE,ticker
+RISE.JK,RISE,ticker
+Abadi Lestari Indonesia Tbk.,RLCO,legal
+RLCO,RLCO,ticker
+RLCO.JK,RLCO,ticker
+RMK Energy Tbk.,RMKE,legal
+RMKE,RMKE,ticker
+RMKE.JK,RMKE,ticker
+Royaltama Mulia Kontraktorindo,RMKO,legal
+RMKO,RMKO,ticker
+RMKO.JK,RMKO,ticker
+Rockfields Properti Indonesia,ROCK,legal
+ROCK,ROCK,ticker
+ROCK.JK,ROCK,ticker
+Pikko Land Development Tbk.,RODA,legal
+RODA,RODA,ticker
+RODA.JK,RODA,ticker
+Aracord Nusantara Group Tbk.,RONY,legal
+RONY,RONY,ticker
+RONY.JK,RONY,ticker
+Nippon Indosari Corpindo Tbk.,ROTI,legal
+ROTI,ROTI,ticker
+ROTI.JK,ROTI,ticker
+Charlie Hospital Semarang Tbk.,RSCH,legal
+RSCH,RSCH,ticker
+RSCH.JK,RSCH,ticker
+Kedoya Adyaraya Tbk.,RSGK,legal
+RSGK,RSGK,ticker
+RSGK.JK,RSGK,ticker
+Radiant Utama Interinsco Tbk.,RUIS,legal
+RUIS,RUIS,ticker
+RUIS.JK,RUIS,ticker
+Global Sukses Solusi Tbk.,RUNS,legal
+RUNS,RUNS,ticker
+RUNS.JK,RUNS,ticker
+Steady Safe Tbk,SAFE,legal
+SAFE,SAFE,ticker
+SAFE.JK,SAFE,ticker
+Saptausaha Gemilangindah Tbk.,SAGE,legal
+SAGE,SAGE,ticker
+SAGE.JK,SAGE,ticker
+Sarana Meditama Metropolitan T,SAME,legal
+SAME,SAME,ticker
+SAME.JK,SAME,ticker
+PT Sarana Meditama Metropolitan Tbk,SAME,short
+Sarana Meditama,SAME,short
+Saraswanti Anugerah Makmur Tbk,SAMF,legal
+SAMF,SAMF,ticker
+SAMF.JK,SAMF,ticker
+Satria Antaran Prima Tbk.,SAPX,legal
+SAPX,SAPX,ticker
+SAPX.JK,SAPX,ticker
+Kota Satu Properti Tbk.,SATU,legal
+SATU,SATU,ticker
+SATU.JK,SATU,ticker
+Surya Biru Murni Acetylene Tbk,SBMA,legal
+SBMA,SBMA,ticker
+SBMA.JK,SBMA,ticker
+Supreme Cable Manufacturing &,SCCO,legal
+SCCO,SCCO,ticker
+SCCO.JK,SCCO,ticker
+PT Supreme Cable Manufacturing & Commerce Tbk,SCCO,legal
+Surya Citra Media Tbk.,SCMA,legal
+SCMA,SCMA,ticker
+SCMA.JK,SCMA,ticker
+Selaras Citra Nusantara Perkas,SCNP,legal
+SCNP,SCNP,ticker
+SCNP.JK,SCNP,ticker
+PT Selaras Citra Nusantara Perkasa Tbk,SCNP,legal
+Organon Pharma Indonesia Tbk.,SCPI,legal
+SCPI,SCPI,ticker
+SCPI.JK,SCPI,ticker
+Sidomulyo Selaras Tbk.,SDMU,legal
+SDMU,SDMU,ticker
+SDMU.JK,SDMU,ticker
+Millennium Pharmacon Internati,SDPC,legal
+SDPC,SDPC,ticker
+SDPC.JK,SDPC,ticker
+Millennium Pharmacon International Tbk,SDPC,legal
+Bank Woori Saudara Indonesia 1,SDRA,legal
+SDRA,SDRA,ticker
+SDRA.JK,SDRA,ticker
+PT Bank Woori Saudara Indonesia 1906 Tbk,SDRA,legal
+Semacom Integrated Tbk.,SEMA,legal
+SEMA,SEMA,ticker
+SEMA.JK,SEMA,ticker
+Surya Fajar Capital Tbk.,SFAN,legal
+SFAN,SFAN,ticker
+SFAN.JK,SFAN,ticker
+Sumber Global Energy Tbk.,SGER,legal
+SGER,SGER,ticker
+SGER.JK,SGER,ticker
+Prime Agri Resources Tbk.,SGRO,legal
+SGRO,SGRO,ticker
+SGRO.JK,SGRO,ticker
+PT Sampoerna Agro Tbk,SGRO,short
+Hotel Sahid Jaya International,SHID,legal
+SHID,SHID,ticker
+SHID.JK,SHID,ticker
+Hotel Sahid Jaya Tbk,SHID,legal
+Sillo Maritime Perdana Tbk.,SHIP,legal
+SHIP,SHIP,ticker
+SHIP.JK,SHIP,ticker
+Sigma Energy Compressindo Tbk.,SICO,legal
+SICO,SICO,ticker
+SICO.JK,SICO,ticker
+Industri Jamu dan Farmasi Sido,SIDO,legal
+SIDO,SIDO,ticker
+SIDO.JK,SIDO,ticker
+PT Industri Jamu dan Farmasi Sido Muncul Tbk,SIDO,short
+Siloam International Hospitals,SILO,legal
+SILO,SILO,ticker
+SILO.JK,SILO,ticker
+Siloam Hospitals,SILO,short
+Siwani Makmur Tbk,SIMA,legal
+SIMA,SIMA,ticker
+SIMA.JK,SIMA,ticker
+Salim Ivomas Pratama Tbk.,SIMP,legal
+SIMP,SIMP,ticker
+SIMP.JK,SIMP,ticker
+Singaraja Putra Tbk.,SINI,legal
+SINI,SINI,ticker
+SINI.JK,SINI,ticker
+Sreeya Sewu Indonesia Tbk.,SIPD,legal
+SIPD,SIPD,ticker
+SIPD.JK,SIPD,ticker
+Sekar Bumi Tbk.,SKBM,legal
+SKBM,SKBM,ticker
+SKBM.JK,SKBM,ticker
+Sekar Laut Tbk.,SKLT,legal
+SKLT,SKLT,ticker
+SKLT.JK,SKLT,ticker
+Superkrane Mitra Utama Tbk.,SKRN,legal
+SKRN,SKRN,ticker
+SKRN.JK,SKRN,ticker
+Gaya Abadi Sempurna Tbk.,SLIS,legal
+SLIS,SLIS,ticker
+SLIS.JK,SLIS,ticker
+Sinar Mas Agro Resources and T,SMAR,legal
+SMAR,SMAR,ticker
+SMAR.JK,SMAR,ticker
+PT Sinar Mas Agro Resources and Technology Tbk,SMAR,short
+Semen Baturaja (Persero) Tbk.,SMBR,legal
+SMBR,SMBR,ticker
+SMBR.JK,SMBR,ticker
+Solusi Bangun Indonesia Tbk.,SMCB,legal
+SMCB,SMCB,ticker
+SMCB.JK,SMCB,ticker
+Suryamas Dutamakmur Tbk.,SMDM,legal
+SMDM,SMDM,ticker
+SMDM.JK,SMDM,ticker
+Samudera Indonesia  Tbk.,SMDR,legal
+SMDR,SMDR,ticker
+SMDR.JK,SMDR,ticker
+Sumber Mineral Global Abadi Tb,SMGA,legal
+SMGA,SMGA,ticker
+SMGA.JK,SMGA,ticker
+PT Sumber Mineral Global Abadi Tbk,SMGA,legal
+Semen Indonesia (Persero) Tbk.,SMGR,legal
+SMGR,SMGR,ticker
+SMGR.JK,SMGR,ticker
+Sarana Mitra Luas Tbk.,SMIL,legal
+SMIL,SMIL,ticker
+SMIL.JK,SMIL,ticker
+Satyamitra Kemas Lestari Tbk.,SMKL,legal
+SMKL,SMKL,ticker
+SMKL.JK,SMKL,ticker
+Sumber Mas Konstruksi Tbk.,SMKM,legal
+SMKM,SMKM,ticker
+SMKM.JK,SMKM,ticker
+Sinergi Multi Lestarindo Tbk.,SMLE,legal
+SMLE,SMLE,ticker
+SMLE.JK,SMLE,ticker
+Sinarmas Multiartha Tbk.,SMMA,legal
+SMMA,SMMA,ticker
+SMMA.JK,SMMA,ticker
+PT Sinar Mas Multiartha Tbk,SMMA,short
+Golden Eagle Energy Tbk.,SMMT,legal
+SMMT,SMMT,ticker
+SMMT.JK,SMMT,ticker
+Summarecon Agung Tbk.,SMRA,legal
+SMRA,SMRA,ticker
+SMRA.JK,SMRA,ticker
+PT Summarecon Tbk,SMRA,short
+SMR Utama Tbk.,SMRU,legal
+SMRU,SMRU,ticker
+SMRU.JK,SMRU,ticker
+Selamat Sempurna Tbk.,SMSM,legal
+SMSM,SMSM,ticker
+SMSM.JK,SMSM,ticker
+Sunter Lakeside Hotel Tbk.,SNLK,legal
+SNLK,SNLK,ticker
+SNLK.JK,SNLK,ticker
+Soechi Lines Tbk.,SOCI,legal
+SOCI,SOCI,ticker
+SOCI.JK,SOCI,ticker
+Solusi Environment Asia Tbk.,SOFA,legal
+SOFA,SOFA,ticker
+SOFA.JK,SOFA,ticker
+Soho Global Health Tbk.,SOHO,legal
+SOHO,SOHO,ticker
+SOHO.JK,SOHO,ticker
+Xolare RCR Energy Tbk.,SOLA,legal
+SOLA,SOLA,ticker
+SOLA.JK,SOLA,ticker
+Sona Topas Tourism Industry Tb,SONA,legal
+SONA,SONA,ticker
+SONA.JK,SONA,ticker
+PT Sona Topas Tourism Industry Tbk,SONA,short
+ALSOK Indonesia Services Tbk.,SOSS,legal
+SOSS,SOSS,ticker
+SOSS.JK,SOSS,ticker
+Satria Mega Kencana Tbk.,SOTS,legal
+SOTS,SOTS,ticker
+SOTS.JK,SOTS,ticker
+Mitra Tirta Buwana Tbk.,SOUL,legal
+SOUL,SOUL,ticker
+SOUL.JK,SOUL,ticker
+Suparma Tbk.,SPMA,legal
+SPMA,SPMA,ticker
+SPMA.JK,SPMA,ticker
+Soraya Berjaya Indonesia Tbk.,SPRE,legal
+SPRE,SPRE,ticker
+SPRE.JK,SPRE,ticker
+Surya Pertiwi Tbk.,SPTO,legal
+SPTO,SPTO,ticker
+SPTO.JK,SPTO,ticker
+Wilton Makmur Indonesia Tbk.,SQMI,legal
+SQMI,SQMI,ticker
+SQMI.JK,SQMI,ticker
+Sejahteraraya Anugrahjaya Tbk.,SRAJ,legal
+SRAJ,SRAJ,ticker
+SRAJ.JK,SRAJ,ticker
+Indo Acidatama Tbk,SRSN,legal
+SRSN,SRSN,ticker
+SRSN.JK,SRSN,ticker
+Saratoga Investama Sedaya Tbk.,SRTG,legal
+SRTG,SRTG,ticker
+SRTG.JK,SRTG,ticker
+Saratoga,SRTG,short
+Surya Semesta Internusa Tbk.,SSIA,legal
+SSIA,SSIA,ticker
+SSIA.JK,SSIA,ticker
+Sawit Sumbermas Sarana Tbk.,SSMS,legal
+SSMS,SSMS,ticker
+SSMS.JK,SSMS,ticker
+Sunson Textile Manufacture Tbk,SSTM,legal
+SSTM,SSTM,ticker
+SSTM.JK,SSTM,ticker
+Sunson Textile Manufacturer Tbk,SSTM,legal
+Sumber Tani Agung Resources Tb,STAA,legal
+STAA,STAA,ticker
+STAA.JK,STAA,ticker
+PT Sumber Tani Agung Resources Tbk,STAA,short
+Calculus Global Ventures Tbk.,STAR,legal
+STAR,STAR,ticker
+STAR.JK,STAR,ticker
+PT Buana Artha Anugerah Tbk.,STAR,legal
+Lovina Beach Brewery Tbk.,STRK,legal
+STRK,STRK,ticker
+STRK.JK,STRK,ticker
+Siantar Top Tbk.,STTP,legal
+STTP,STTP,ticker
+STTP.JK,STTP,ticker
+SLJ Global Tbk.,SULI,legal
+SULI,SULI,ticker
+SULI.JK,SULI,ticker
+Sunindo Pratama Tbk.,SUNI,legal
+SUNI,SUNI,ticker
+SUNI.JK,SUNI,ticker
+Super Bank Indonesia Tbk.,SUPA,legal
+SUPA,SUPA,ticker
+SUPA.JK,SUPA,ticker
+Superbank,SUPA,short
+Solusi Tunas Pratama Tbk.,SUPR,legal
+SUPR,SUPR,ticker
+SUPR.JK,SUPR,ticker
+Super Energy Tbk.,SURE,legal
+SURE,SURE,ticker
+SURE.JK,SURE,ticker
+Maja Agung Latexindo Tbk.,SURI,legal
+SURI,SURI,ticker
+SURI.JK,SURI,ticker
+Sriwahana Adityakarta Tbk.,SWAT,legal
+SWAT,SWAT,ticker
+SWAT.JK,SWAT,ticker
+Saraswanti Indoland Developmen,SWID,legal
+SWID,SWID,ticker
+SWID.JK,SWID,ticker
+PT Saraswanti Indoland Development Tbk,SWID,legal
+Tunas Alfin Tbk.,TALF,legal
+TALF,TALF,ticker
+TALF.JK,TALF,ticker
+Lancartama Sejati Tbk.,TAMA,legal
+TAMA,TAMA,ticker
+TAMA.JK,TAMA,ticker
+Pelayaran Tamarin Samudra Tbk.,TAMU,legal
+TAMU,TAMU,ticker
+TAMU.JK,TAMU,ticker
+Triputra Agro Persada Tbk.,TAPG,legal
+TAPG,TAPG,ticker
+TAPG.JK,TAPG,ticker
+Triputra Agro,TAPG,short
+Agung Semesta Sejahtera Tbk.,TARA,legal
+TARA,TARA,ticker
+TARA.JK,TARA,ticker
+Express Transindo Utama Tbk.,TAXI,legal
+TAXI,TAXI,ticker
+TAXI.JK,TAXI,ticker
+Jaya Swarasa Agung Tbk.,TAYS,legal
+TAYS,TAYS,ticker
+TAYS.JK,TAYS,ticker
+Tower Bersama Infrastructure T,TBIG,legal
+TBIG,TBIG,ticker
+TBIG.JK,TBIG,ticker
+PT Tower Bersama Infrastructure Tbk,TBIG,short
+Tower Bersama,TBIG,short
+Tunas Baru Lampung Tbk.,TBLA,legal
+TBLA,TBLA,ticker
+TBLA.JK,TBLA,ticker
+Tembaga Mulia Semanan Tbk.,TBMS,legal
+TBMS,TBMS,ticker
+TBMS.JK,TBMS,ticker
+Mandom Indonesia Tbk.,TCID,legal
+TCID,TCID,ticker
+TCID.JK,TCID,ticker
+Transcoal Pacific Tbk.,TCPI,legal
+TCPI,TCPI,ticker
+TCPI.JK,TCPI,ticker
+Dana Brata Luhur Tbk.,TEBE,legal
+TEBE,TEBE,ticker
+TEBE.JK,TEBE,ticker
+Indosterling Technomedia Tbk.,TECH,legal
+TECH,TECH,ticker
+TECH.JK,TECH,ticker
+Telefast Indonesia Tbk.,TFAS,legal
+TFAS,TFAS,ticker
+TFAS.JK,TFAS,ticker
+Tifico Fiber Indonesia Tbk.,TFCO,legal
+TFCO,TFCO,ticker
+TFCO.JK,TFCO,ticker
+Tigaraksa Satria Tbk.,TGKA,legal
+TGKA,TGKA,ticker
+TGKA.JK,TGKA,ticker
+Terregra Asia Energy Tbk.,TGRA,legal
+TGRA,TGRA,ticker
+TGRA.JK,TGRA,ticker
+Platinum Wahab Nusantara Tbk.,TGUK,legal
+TGUK,TGUK,ticker
+TGUK.JK,TGUK,ticker
+KDB Tifa Finance Tbk.,TIFA,legal
+TIFA,TIFA,ticker
+TIFA.JK,TIFA,ticker
+TIMAH (Persero) Tbk.,TINS,legal
+TINS,TINS,ticker
+TINS.JK,TINS,ticker
+Tira Austenite Tbk,TIRA,legal
+TIRA,TIRA,ticker
+TIRA.JK,TIRA,ticker
+Tirta Mahakam Resources Tbk,TIRT,legal
+TIRT,TIRT,ticker
+TIRT.JK,TIRT,ticker
+Pabrik Kertas Tjiwi Kimia Tbk.,TKIM,legal
+TKIM,TKIM,ticker
+TKIM.JK,TKIM,ticker
+Teladan Prima Agro Tbk.,TLDN,legal
+TLDN,TLDN,ticker
+TLDN.JK,TLDN,ticker
+Telkom Indonesia (Persero) Tbk,TLKM,legal
+TLKM,TLKM,ticker
+TLKM.JK,TLKM,ticker
+PT Telekomunikasi Indonesia (Persero) Tbk.,TLKM,short
+Telkom,TLKM,short
+Temas Tbk.,TMAS,legal
+TMAS,TMAS,ticker
+TMAS.JK,TMAS,ticker
+Tempo Intimedia Tbk.,TMPO,legal
+TMPO,TMPO,ticker
+TMPO.JK,TMPO,ticker
+PT Tempo Inti Media Tbk,TMPO,short
+Trimuda Nuansa Citra Tbk.,TNCA,legal
+TNCA,TNCA,ticker
+TNCA.JK,TNCA,ticker
+TBS Energi Utama Tbk.,TOBA,legal
+TOBA,TOBA,ticker
+TOBA.JK,TOBA,ticker
+Rohartindo Nusantara Luas Tbk.,TOOL,legal
+TOOL,TOOL,ticker
+TOOL.JK,TOOL,ticker
+Totalindo Eka Persada Tbk.,TOPS,legal
+TOPS,TOPS,ticker
+TOPS.JK,TOPS,ticker
+Topindo Solusi Komunika Tbk.,TOSK,legal
+TOSK,TOSK,ticker
+TOSK.JK,TOSK,ticker
+Total Bangun Persada Tbk.,TOTL,legal
+TOTL,TOTL,ticker
+TOTL.JK,TOTL,ticker
+Surya Toto Indonesia Tbk.,TOTO,legal
+TOTO,TOTO,ticker
+TOTO.JK,TOTO,ticker
+Sarana Menara Nusantara Tbk.,TOWR,legal
+TOWR,TOWR,ticker
+TOWR.JK,TOWR,ticker
+Chandra Asri Pacific Tbk.,TPIA,legal
+TPIA,TPIA,ticker
+TPIA.JK,TPIA,ticker
+Trans Power Marine Tbk.,TPMA,legal
+TPMA,TPMA,ticker
+TPMA.JK,TPMA,ticker
+Trada Alam Minera Tbk.,TRAM,legal
+TRAM,TRAM,ticker
+TRAM.JK,TRAM,ticker
+Cerestar Indonesia Tbk.,TRGU,legal
+TRGU,TRGU,ticker
+TRGU.JK,TRGU,ticker
+Trimegah Sekuritas Indonesia T,TRIM,legal
+TRIM,TRIM,ticker
+TRIM.JK,TRIM,ticker
+PT Trimegah Sekuritas Indonesia Tbk,TRIM,legal
+Perintis Triniti Properti Tbk.,TRIN,legal
+TRIN,TRIN,ticker
+TRIN.JK,TRIN,ticker
+Trikomsel Oke Tbk.,TRIO,legal
+TRIO,TRIO,ticker
+TRIO.JK,TRIO,ticker
+Trisula International Tbk.,TRIS,legal
+TRIS,TRIS,ticker
+TRIS.JK,TRIS,ticker
+Transkon Jaya Tbk.,TRJA,legal
+TRJA,TRJA,ticker
+TRJA.JK,TRJA,ticker
+Teknologi Karya Digital Nusa T,TRON,legal
+TRON,TRON,ticker
+TRON.JK,TRON,ticker
+PT Teknologi Karya Digital Nusa Tbk,TRON,short
+Trias Sentosa Tbk.,TRST,legal
+TRST,TRST,ticker
+TRST.JK,TRST,ticker
+Triniti Dinamik Tbk.,TRUE,legal
+TRUE,TRUE,ticker
+TRUE.JK,TRUE,ticker
+Guna Timur Raya Tbk.,TRUK,legal
+TRUK,TRUK,ticker
+TRUK.JK,TRUK,ticker
+Trust Finance Indonesia Tbk,TRUS,legal
+TRUS,TRUS,ticker
+TRUS.JK,TRUS,ticker
+Tempo Scan Pacific Tbk.,TSPC,legal
+TSPC,TSPC,ticker
+TSPC.JK,TSPC,ticker
+Asuransi Tugu Pratama Indonesi,TUGU,legal
+TUGU,TUGU,ticker
+TUGU.JK,TUGU,ticker
+PT Asuransi Tugu Pratama Indonesia Tbk,TUGU,short
+King Tire Indonesia Tbk.,TYRE,legal
+TYRE,TYRE,ticker
+TYRE.JK,TYRE,ticker
+Pakuan Tbk.,UANG,legal
+UANG,UANG,ticker
+UANG.JK,UANG,ticker
+Uni-Charm Indonesia Tbk.,UCID,legal
+UCID,UCID,ticker
+UCID.JK,UCID,ticker
+Agro Bahari Nusantara Tbk.,UDNG,legal
+UDNG,UDNG,ticker
+UDNG.JK,UDNG,ticker
+Damai Sejahtera Abadi Tbk.,UFOE,legal
+UFOE,UFOE,ticker
+UFOE.JK,UFOE,ticker
+Ultrajaya Milk Industry & Trad,ULTJ,legal
+ULTJ,ULTJ,ticker
+ULTJ.JK,ULTJ,ticker
+PT Ultrajaya Milk Industry & Trading Company Tbk,ULTJ,short
+PT Ultra Jaya Milk Industry & Trading Company Tbk,ULTJ,short
+PT Ultrajaya Milk Industry Tbk,ULTJ,short
+PT Ultrajaya Milk Industry & Trading Co Tbk,ULTJ,short
+Ultrajaya,ULTJ,short
+Unggul Indah Cahaya Tbk.,UNIC,legal
+UNIC,UNIC,ticker
+UNIC.JK,UNIC,ticker
+Ulima Nitra Tbk.,UNIQ,legal
+UNIQ,UNIQ,ticker
+UNIQ.JK,UNIQ,ticker
+Bakrie Sumatera Plantations Tb,UNSP,legal
+UNSP,UNSP,ticker
+UNSP.JK,UNSP,ticker
+PT Bakrie Sumatera Plantations Tbk,UNSP,short
+Terang Dunia Internusa Tbk.,UNTD,legal
+UNTD,UNTD,ticker
+UNTD.JK,UNTD,ticker
+United Tractors Tbk.,UNTR,legal
+UNTR,UNTR,ticker
+UNTR.JK,UNTR,ticker
+Unilever Indonesia Tbk.,UNVR,legal
+UNVR,UNVR,ticker
+UNVR.JK,UNVR,ticker
+Urban Jakarta Propertindo Tbk.,URBN,legal
+URBN,URBN,ticker
+URBN.JK,URBN,ticker
+Trimegah Karya Pratama Tbk.,UVCR,legal
+UVCR,UVCR,ticker
+UVCR.JK,UVCR,ticker
+Ultra Voucher,UVCR,short
+Vastland Indonesia Tbk.,VAST,legal
+VAST,VAST,ticker
+VAST.JK,VAST,ticker
+Verona Indah Pictures Tbk.,VERN,legal
+VERN,VERN,ticker
+VERN.JK,VERN,ticker
+Victoria Care Indonesia Tbk.,VICI,legal
+VICI,VICI,ticker
+VICI.JK,VICI,ticker
+Victoria Investama Tbk.,VICO,legal
+VICO,VICO,ticker
+VICO.JK,VICO,ticker
+Victoria Insurance Tbk.,VINS,legal
+VINS,VINS,ticker
+VINS.JK,VINS,ticker
+Satu Visi Putra Tbk.,VISI,legal
+VISI,VISI,ticker
+VISI.JK,VISI,ticker
+Visi Media Asia Tbk.,VIVA,legal
+VIVA,VIVA,ticker
+VIVA.JK,VIVA,ticker
+VKTR Teknologi Mobilitas Tbk.,VKTR,legal
+VKTR,VKTR,ticker
+VKTR.JK,VKTR,ticker
+Voksel Electric Tbk.,VOKS,legal
+VOKS,VOKS,ticker
+VOKS.JK,VOKS,ticker
+Mizuho Leasing Indonesia Tbk.,VRNA,legal
+VRNA,VRNA,ticker
+VRNA.JK,VRNA,ticker
+Venteny Fortuna International,VTNY,legal
+VTNY,VTNY,ticker
+VTNY.JK,VTNY,ticker
+Wahana Pronatural Tbk.,WAPO,legal
+WAPO,WAPO,ticker
+WAPO.JK,WAPO,ticker
+BSA Logistics Indonesia Tbk.,WBSA,legal
+WBSA,WBSA,ticker
+WBSA.JK,WBSA,ticker
+Wijaya Karya Bangunan Gedung T,WEGE,legal
+WEGE,WEGE,ticker
+WEGE.JK,WEGE,ticker
+PT Wijaya Karya Bangunan Gedung Tbk,WEGE,short
+WEHA Transportasi Indonesia Tb,WEHA,legal
+WEHA,WEHA,ticker
+WEHA.JK,WEHA,ticker
+PT WEHA Transportasi Indonesia Tbk,WEHA,legal
+Wira Global Solusi Tbk.,WGSH,legal
+WGSH,WGSH,ticker
+WGSH.JK,WGSH,ticker
+Wicaksana Overseas Internation,WICO,legal
+WICO,WICO,ticker
+WICO.JK,WICO,ticker
+Wicaksana Overseas International Tbk,WICO,legal
+Widiant Jaya Krenindo Tbk.,WIDI,legal
+WIDI,WIDI,ticker
+WIDI.JK,WIDI,ticker
+Solusi Sinergi Digital Tbk.,WIFI,legal
+WIFI,WIFI,ticker
+WIFI.JK,WIFI,ticker
+Wismilak Inti Makmur Tbk.,WIIM,legal
+WIIM,WIIM,ticker
+WIIM.JK,WIIM,ticker
+Wismilak,WIIM,short
+Wijaya Karya (Persero) Tbk.,WIKA,legal
+WIKA,WIKA,ticker
+WIKA.JK,WIKA,ticker
+PT Wijaya Karya (WIKA),WIKA,short
+Hatten Bali Tbk.,WINE,legal
+WINE,WINE,ticker
+WINE.JK,WINE,ticker
+Winner Nusantara Jaya Tbk.,WINR,legal
+WINR,WINR,ticker
+WINR.JK,WINR,ticker
+Wintermar Offshore Marine Tbk.,WINS,legal
+WINS,WINS,ticker
+WINS.JK,WINS,ticker
+WIR ASIA Tbk.,WIRG,legal
+WIRG,WIRG,ticker
+WIRG.JK,WIRG,ticker
+Widodo Makmur Perkasa Tbk.,WMPP,legal
+WMPP,WMPP,ticker
+WMPP.JK,WMPP,ticker
+Widodo Makmur Unggas Tbk.,WMUU,legal
+WMUU,WMUU,ticker
+WMUU.JK,WMUU,ticker
+Wahana Ottomitra Multiartha Tb,WOMF,legal
+WOMF,WOMF,ticker
+WOMF.JK,WOMF,ticker
+PT Wahana Ottomitra Multiartha Tbk,WOMF,short
+Integra Indocabinet Tbk.,WOOD,legal
+WOOD,WOOD,ticker
+WOOD.JK,WOOD,ticker
+Ginting Jaya Energi Tbk.,WOWS,legal
+WOWS,WOWS,ticker
+WOWS.JK,WOWS,ticker
+Waskita Beton Precast Tbk.,WSBP,legal
+WSBP,WSBP,ticker
+WSBP.JK,WSBP,ticker
+Waskita Karya (Persero) Tbk.,WSKT,legal
+WSKT,WSKT,ticker
+WSKT.JK,WSKT,ticker
+Waskita,WSKT,short
+Wijaya Karya Beton Tbk.,WTON,legal
+WTON,WTON,ticker
+WTON.JK,WTON,ticker
+Yelooo Integra Datanet Tbk.,YELO,legal
+YELO,YELO,ticker
+YELO.JK,YELO,ticker
+Asuransi Digital Bersama Tbk.,YOII,legal
+YOII,YOII,ticker
+YOII.JK,YOII,ticker
+Yanaprima Hastapersada Tbk,YPAS,legal
+YPAS,YPAS,ticker
+YPAS.JK,YPAS,ticker
+Yulie Sekuritas Indonesia Tbk.,YULE,legal
+YULE,YULE,ticker
+YULE.JK,YULE,ticker
+Yupi Indo Jelly Gum Tbk.,YUPI,legal
+YUPI,YUPI,ticker
+YUPI.JK,YUPI,ticker
+Bersama Zatta Jaya Tbk.,ZATA,legal
+ZATA,ZATA,ticker
+ZATA.JK,ZATA,ticker
+Dosni Roha Indonesia Tbk.,ZBRA,legal
+ZBRA,ZBRA,ticker
+ZBRA.JK,ZBRA,ticker
+Kapuas Prima Coal Tbk.,ZINC,legal
+ZINC,ZINC,ticker
+ZINC.JK,ZINC,ticker
+Mega Perintis Tbk.,ZONE,legal
+ZONE,ZONE,ticker
+ZONE.JK,ZONE,ticker
+Zyrexindo Mandiri Buana Tbk.,ZYRX,legal
+ZYRX,ZYRX,ticker
+ZYRX.JK,ZYRX,ticker

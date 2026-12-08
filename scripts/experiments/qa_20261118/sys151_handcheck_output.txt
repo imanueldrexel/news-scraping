@@ -1,0 +1,45 @@
+== 2026-11-09 IHSG ditutup menguat 0,46% ke 5.073,77 | articles found: 3 / 4
+   ok | Penguatan IHSG kali ini adalah technical rebound setelah koreksi tajam beberapa pekan terakhir, menurut Head o
+   ok | Koreksi itu terlihat sejak awal Oktober ketika IHSG berada di 6.093,75, lalu berangsur turun hingga ke 4.919,7
+   MISSING['5.073,77'] | Dari titik itu indeks berbalik naik ke 5.030,26, dan kini berlanjut ke 5.073,77.
+   ok | Pengumuman hasil review MSCI pada 11 November mendatang.
+== 2026-11-09 Laba BRI Rp48,2 Triliun, Kredit Tumbuh 14,5% | articles found: 2 / 3
+   ok | Rilis kinerja kuartal III ini melanjutkan tren laba perbankan yang tumbuh di tengah ekspansi kredit.
+   ok | Akhir Oktober, KUR BRI Januari-Agustus 2026 tercatat Rp144,59 triliun menjangkau 2,76 juta debitur UMKM.
+== 2026-11-09 Raja Juli, Isyana, dan Giring Mundur dari PSI | articles found: 1 / 2
+   ok | Ketiganya adalah pejabat di pemerintahan Prabowo-Gibran: Raja Juli sebagai Menteri Kehutanan, Giring sebagai W
+   ok | Raja Juli menyebut ia ingin full time membantu Prabowo, sementara Giring mengaku sudah tidak sejalan dengan se
+   ok | Sebelumnya, pada akhir Oktober, PSI sempat menepis omongan soal kader yang ingin menjadikan Jokowi ketua umum.
+== 2026-11-09 OJK minta bank siaga penuh hadapi ancaman serangan siber | articles found: 2 / 3
+   ok | Kewaspadaan ini menyusul insiden keamanan siber yang menimpa bursa kripto global Binance pekan lalu, yang menu
+   ok | Sebelumnya, pada pertengahan Oktober, Direktur Pelaksana IMF Kristalina Georgieva juga meminta regulator dan p
+   ok | Kini OJK meminta bank siaga penuh merespons peningkatan serangan siber.
+== 2026-11-10 Rupiah Ditutup Menguat ke Rp18.062 per Dolar AS | articles found: 4 / 5
+   ok | Penguatan hari ini berbalik dari posisi kemarin yang masih di Rp18.085 per dolar AS.
+   ok | Sejak pertengahan Oktober, rupiah sempat menembus Rp18.000 dan bertahan di atas level itu pada akhir Oktober, 
+== 2026-11-11 BEI Perluas Daftar HSC dari 83 Jadi 383 Saham | articles found: 5 / 6
+   ok | Perluasan ini melanjutkan kebijakan BEI yang sejak pertengahan Oktober menyiapkan pengeluaran saham HSC dari I
+   ok | Saat itu BEI menyebut 80 saham HSC dengan bobot gabungan sekitar 18 persen terhadap IHSG akan dikeluarkan, dan
+   ok | Daftar HSC lalu bertambah menjadi 83 emiten per 9 November, sebelum metodologi diubah dan jumlahnya melonjak m
+   ok | BEI menargetkan 300 saham itu keluar dari perhitungan IHSG pada Jumat (13/11/2026).
+== 2026-11-11 Harga Emas Antam Anjlok Rp30.000 ke Rp2.530.000 per Gram | articles found: 5 / 6
+   ok | Penurunan ini membalik penguatan kemarin, saat harga emas Antam naik Rp15.000 ke Rp2.560.000 per gram.
+== 2026-11-11 Kredit program 2027 ditetapkan Rp394 triliun, KUR naik | articles found: 5 / 6
+   ok | Penetapan plafon 2027 ini melanjutkan rangkaian pembahasan kredit program yang sejak akhir Oktober diarahkan k
+   ok | Saat itu Airlangga menyebut target kredit produktif Rp400 triliun untuk 2027, dan Prabowo meresmikan Dewan Nas
+   ok | Realisasi kredit program sendiri telah mencapai Rp294,6 triliun hingga 27 Oktober 2026, melampaui penyaluran s
+   ok | Untuk KPP, Airlangga membuka opsi menaikkan alokasi pada semester II-2027.
+== 2026-11-12 IHSG melonjak 2,66% ke 5.250,90 di tengah gejolak politik | articles found: 4 / 5
+   ok | Lonjakan ini memperpanjang pembalikan arah IHSG setelah sempat tertekan ke 4.860,94 pada sesi I awal November.
+   ok | Indeks kemudian bangkit ke 5.030,26 pada Kamis (5/11/2026), berlanjut ke 5.050,43 akhir pekan lalu, dan menemb
+   MISSING['135,87', '392,52', '5.250,90', '11,09'] | Kini indeks bertambah 135,87 poin lagi ke 5.250,90, level tertinggi harinya, dengan volume 392,52 juta lot sen
+== 2026-11-12 Gibran Serahkan Surat Mundur ke MPR, Posisi Wapres Kosong | articles found: 4 / 5
+   ok | Pengunduran diri Gibran mengakhiri desakan yang menguat sejak putusan Mahkamah Agung menyatakan surat keterang
+   ok | Desakan itu datang dari Ketua Fraksi PAN MPR Syarifuddin Sudding, yang meminta Gibran legawa mundur, hingga an
+   ok | Sebelumnya, Gibran disebut mengajukan pengunduran diri kepada Prabowo pada Selasa (10/11), dan surat itu dikab
+== 2026-11-13 DJP kejar Rp500 triliun pajak dalam dua bulan terakhir | articles found: 4 / 4
+   ok | Penghitungan ulang ini melanjutkan upaya DJP yang sejak pertengahan Oktober menagih piutang pajak Rp39,6 trili
+   ok | Sebelumnya, pada akhir Oktober, pemerintah menyiapkan pemungutan pajak digital oleh Shopee dan GoTo mulai 9 No
+   ok | Kini kekurangan yang harus ditutup tinggal sekitar Rp500 triliun.
+== 2026-11-13 Gangguan Microsoft 365 Meluas Lebih dari 12 Jam | articles found: 0 / 1
+   ok | 

@@ -171,6 +171,12 @@ class SourceWorker:
     def alive(self):
         return self._proc is not None and self._proc.is_alive()
 
+    @property
+    def current_pid(self):
+        if self._proc is not None and self._proc.is_alive():
+            return self._proc.pid
+        return self.pid
+
     def start(self):
         """Spawn a child and wait until it has built the crawler."""
         if self.alive:

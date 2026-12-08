@@ -44,9 +44,10 @@ class TestSplitWithOverlap:
     def test_SO02_one_over_max_two_chunks(self):
         words = [f"w{i}" for i in range(MAX_T + 1)]
         chunks = _split_with_overlap(" ".join(words), MAX_T, OVERLAP)
+        # SYS-142: not [450, 51] (1 new word) -- the two windows share the rest.
         assert len(chunks) == 2
-        assert chunks[0] == " ".join(words[:MAX_T])
-        assert chunks[1] == " ".join(words[MAX_T - OVERLAP:])
+        assert chunks[0] == " ".join(words[:251])
+        assert chunks[1] == " ".join(words[201:])
 
     def test_SO03_900_words_three_chunks(self):
         chunks = _split_with_overlap(make_words(900), MAX_T, OVERLAP)
@@ -61,7 +62,7 @@ class TestSplitWithOverlap:
     def test_SO04_overlap_words_match(self):
         words = [f"w{i}" for i in range(MAX_T + 1)]
         chunks = _split_with_overlap(" ".join(words), MAX_T, OVERLAP)
-        tail_c1 = chunks[0].split()[MAX_T - OVERLAP:]
+        tail_c1 = chunks[0].split()[-OVERLAP:]
         head_c2 = chunks[1].split()[:OVERLAP]
         assert tail_c1 == head_c2
 

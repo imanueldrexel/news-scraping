@@ -1,7 +1,9 @@
 import re
 import logging
-from typing import List, Dict
+from typing import List, Dict, Optional
+from urllib.parse import urlparse
 
+from newscrawler.core.importance_filter import SOURCE_SOFT_LEAVES
 from newscrawler.domain.entities.extraction.url_data import URL
 from newscrawler.domain.entities.extraction.website_name import WebsiteName
 from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
@@ -15,6 +17,7 @@ class MerdekaCrawler(Crawler):
     # DBT-05 (#24): this source's site selector had been dead for months (trafilatura
     # produced every saved article); trafilatura is its extractor by design.
     PRIMARY_EXTRACTOR = "trafilatura"
+    SOFT_BRANCH_DENY = SOURCE_SOFT_LEAVES["MERDEKA"]
 
     def __init__(self):
         super(MerdekaCrawler, self).__init__()
@@ -23,17 +26,25 @@ class MerdekaCrawler(Crawler):
 
     @staticmethod
     def _get_branches(soup) -> Dict[str, str]:
-        # SRC-15 (#93): used to hand the index URL itself to _scrape as the
-        # only branch -- _scrape looks for <url> elements, an index has
-        # <sitemap> elements, so it always found 0 links. Has nothing to do
-        # with the site changing; parse the index properly and keep uang (the
-        # finance section) -- see DBT-04 for widening to the other 12.
+        # SRC-70 (#568): the index no longer lists /uang/sitemap.xml; it lists one
+        # mixed /sitemap-news.xml (every section) plus <section>/sitemap-archive.xml
+        # back-catalogues, which are not crawled. The section is each URL's first
+        # path segment (_get_branch_name_from_url); out_of_scope_reason drops soft ones.
         branches = {}
         for sitemap in soup.find_all("sitemap"):
             loc = sitemap.find("loc")
-            if loc and "/uang/sitemap.xml" in loc.get_text(" ").strip():
-                branches["uang"] = loc.get_text(" ").strip()
+            link = loc.get_text(" ").strip() if loc else ""
+            if re.match(r"https://www\.merdeka\.com/sitemap-news\.xml$", link):
+                branches["news"] = link
         return branches
+
+    def out_of_scope_reason(self, link: Optional[str]) -> Optional[str]:
+        # SRC-70: the mixed feed lists the soft verticals next to the news desks, and
+        # a branch name cannot say which (SRC-60 shape).
+        section = urlparse(link or "").path.strip("/").split("/")[0].lower()
+        if self.is_soft_branch(section):
+            return f"soft section: {section}"
+        return None
 
     def _get_reporter_from_text(self, soup) -> List[str]:
         reporters = []

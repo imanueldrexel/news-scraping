@@ -1,0 +1,45 @@
+{#- SYS-133 / SYS-244: /entitas, live search and rising list for persons and organisations. -#}
+{% from "_entitas_results.html" import entity_chips %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ copy.ENTITY_SEARCH_TITLE }}</title>
+<script>try{var t=localStorage.getItem("na-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/page.js" defer></script>
+</head>
+<body>
+{% include "_header.html" %}
+<main class="page">
+  <section class="hero hero-entity" aria-labelledby="entity-heading">
+    <h1 id="entity-heading">{{ copy.ENTITY_HEADING }}</h1>
+    <p class="hero-sub">{{ copy.ENTITY_SUBTITLE }}</p>
+    <form class="search entity-search" action="/entitas" method="get" role="search">
+      <div class="command-shell">
+        <div class="search-row">
+          <label class="visually-hidden" for="entity-q">{{ copy.ENTITY_SEARCH_LABEL }}</label>
+          <input type="text" name="q" id="entity-q" value="{{ q }}" placeholder="{{ copy.ENTITY_SEARCH_PLACEHOLDER }}"
+                 required autocomplete="off"
+                 hx-get="/entitas" hx-trigger="input changed delay:250ms, search" hx-include="#entity-jenis"
+                 hx-target="#entity-results-box" hx-swap="innerHTML" hx-push-url="true">
+          <button type="submit" class="btn btn-primary">{{ copy.ENTITY_SEARCH }}</button>
+        </div>
+        <div class="entity-filter-bar">
+          {{ entity_chips(jenis or "", false) }}
+        </div>
+      </div>
+    </form>
+    {% if notice %}<p class="form-notice" role="alert">{{ notice }}</p>{% endif %}
+  </section>
+
+  <div id="entity-results-box" aria-live="polite">
+    {% include "_entitas_results.html" %}
+  </div>
+</main>
+</body>
+</html>

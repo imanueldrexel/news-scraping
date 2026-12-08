@@ -3,17 +3,25 @@
     exists; its href is built from the turn id and the card number, never from the model's text. -#}
 {% macro render(items) %}{% for s in items %}{% if s.kind == "cite" %}<a class="cite" href="#src-{{ turn_id }}-{{ s.n }}" aria-label="{{ copy.CITE_LABEL.format(n=s.n) }}">{{ s.text }}</a>{% else %}{{ s.text }}{% endif %}{% endfor %}{% endmacro %}
 {% if result.status == "ok" %}
-<div class="answer-body">
-  {% for block in result.blocks %}
-  {% if block.kind == "ul" %}
-  <ul>{% for item in block.items %}<li>{{ render(item) }}</li>{% endfor %}</ul>
-  {% else %}
-  <p>{{ render(block.items[0]) }}</p>
-  {% endif %}
-  {% endfor %}
+<div class="answer-card">
+  <div class="answer-body">
+    {% for block in result.blocks %}
+    {% if block.kind == "ul" %}
+    <ul>{% for item in block.items %}<li>{{ render(item) }}</li>{% endfor %}</ul>
+    {% else %}
+    <p>{{ render(block.items[0]) }}</p>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% if result.unverified %}<p class="notice" role="note">{{ copy.UNVERIFIED }}</p>{% endif %}
+  <div class="answer-footer">
+    <p class="disclosure">{{ copy.DISCLOSURE }}</p>
+    <button type="button" class="btn btn-quiet btn-sm copy-btn" data-copy-answer
+            data-copy-label="{{ copy.COPY_ANSWER }}" data-copied-label="{{ copy.COPIED_ANSWER }}">
+      {{ copy.COPY_ANSWER }}
+    </button>
+  </div>
 </div>
-{% if result.unverified %}<p class="notice" role="note">{{ copy.UNVERIFIED }}</p>{% endif %}
-<p class="disclosure">{{ copy.DISCLOSURE }}</p>
 {% elif result.status == "unavailable" %}
 <div class="notice" role="status"><p>{{ copy.UNAVAILABLE }}</p></div>
 {% elif result.status == "failed" %}

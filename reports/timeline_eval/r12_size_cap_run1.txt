@@ -1,0 +1,26 @@
+loading dev B (central rows with an L1 vector, as SYS-258)...
+C:\Users\bdrex\Documents\Personal\news-scraping 2\scripts\experiments\timeline_eval.py:206: LangChainDeprecationWarning: The class `HuggingFaceEmbeddings` was deprecated in LangChain 0.2.2 and will be removed in 1.0. An updated version of the class exists in the :class:`~langchain-huggingface package and should be used instead. To use it run `pip install -U :class:`~langchain-huggingface` and import as `from :class:`~langchain_huggingface import HuggingFaceEmbeddings``.
+  emb = HuggingFaceEmbeddings(model_name=resolve_model(EMBEDDING_MODEL_HF),
+resuming with 0 cached pair verdicts, $0.0000 already spent
+dev B: 9278 central rows, 8074 after evorg2, 7847 copy groups, 7847 atoms (largest atom 1 articles)
+cap 4: forming moments (judge $0.0000 of $0.85)...
+  3608 moments, 1847 non-singleton, largest 4, 4902 judgments, 4902 new calls, $0.4983, 67.8% of central articles in a non-singleton moment
+cap 3: forming moments (judge $0.4983 of $0.85)...
+  4083 moments, 2224 non-singleton, largest 3, 4288 judgments, 1133 new calls, $0.1143, 66.6% of central articles in a non-singleton moment
+cap 6: forming moments (judge $0.6126 of $0.85)...
+  3169 moments, 1493 non-singleton, largest 6, 5526 judgments, 1724 new calls, $0.1785, 68.7% of central articles in a non-singleton moment
+cap 4: grading 200 of 1847 non-singleton moments (seed 20261203)...
+  cap 4: strict-AND pure 163/200, one-sided Wilson 95% LB 0.7657
+    deepseek-v4-flash: pure rate 0.865
+    glm-5.3-flash: pure rate 0.890
+cap 3: grading 100 of 2224 non-singleton moments (seed 20261203)...
+  cap 3: strict-AND pure 87/100, one-sided Wilson 95% LB 0.8048 (sensitivity, not gating)
+    deepseek-v4-flash: pure rate 0.920
+    glm-5.3-flash: pure rate 0.910
+cap 6: grading 100 of 1493 non-singleton moments (seed 20261203)...
+  cap 6: strict-AND pure 82/100, one-sided Wilson 95% LB 0.7486 (sensitivity, not gating)
+    deepseek-v4-flash: pure rate 0.860
+    glm-5.3-flash: pure rate 0.890
+spend $0.8449 of <= $1.00 over every run (judge $0.7912, panel $0.0538); usage eval: only; wrote C:\Users\bdrex\Documents\Personal\news-scraping 2\reports\timeline_eval\r12_size_cap_dev_b.json
+FAIL
+EXIT=1

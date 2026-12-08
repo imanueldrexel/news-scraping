@@ -138,6 +138,7 @@ WHY_IT_MATTERS = "Mengapa penting:"
 REPORTED_BY = "Diberitakan {n} portal"
 READ_AT = "Baca di {outlet} →"
 RELATED = "Artikel terkait:"
+GROUP_TERKAIT = "Terkait (satu grup usaha):"     # SYS-135: other listed members of the story's KSEI owner group
 MORE_IN_SECTION = "…dan {n} berita lainnya di bagian ini."   # full digest only
 FOOTER = ("Disarikan dari {articles} artikel di {outlets} portal. "
           "Ringkasan ditulis AI dan bisa keliru; cek artikel aslinya untuk detail.")

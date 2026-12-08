@@ -1,0 +1,21 @@
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:IDXCHANNEL: dropped 4 soft branch(es) before listing (SRC-35): ecotainment, idxc-live, idxtainment, video
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:IDXCHANNEL: dropped 4 soft branch(es) before listing (SRC-35): ecotainment, idxc-live, idxtainment, video
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape market-news on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape the-founder on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape foto on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape economics on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape banking on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape syariah on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape milenomic on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape inspirator on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape economia on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape news on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape technology on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape market-stock on IDXCHANNEL
+INFO:newscrawler.infrastructure.datasource.scrapers.crawler:Scrape infografis on IDXCHANNEL
+IDXCHANNEL       LEAK     branches=  17 kept=  13 soft=  4 archive=   0 listed_urls=  1028
+                 LEAK by url    : {'foto-1': 100}
+                   url:foto-1 -> https://www.idxchannel.com/foto-1/foto/menelusuri-jejak-sejarah-di-museum-rumah-mt-haryono?page=all
+
+1 source(s): 1028 URL(s) would be listed, 100 of them from a dropped section
+wrote C:/Users/bdrex/AppData/Local/Temp/claude/C--Users-bdrex-Documents-Personal-news-scraping-2/87a332bc-ff78-4b01-bb75-312068b6c6e7/scratchpad/idx_scope.json

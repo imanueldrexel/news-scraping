@@ -52,3 +52,7 @@
 
 ## Dependencies
 - ADR-006 (anchors, names, the `simple` tokenizer), ADR-012 decisions 1 (minus its lead rule) and 2.
+
+## Addendum (SYS-195, 2026-11-15): the same test on the cards
+
+For a question with names (`KeywordQuery.names`), a semantic-only paragraph that holds none of them now ranks after every paragraph that holds one (`QueryProcessor._names_first`, after the weighted sum). It is demoted, not dropped: the floor still decides what shows. Keyword hits hold a name by construction and are not tested. A failing test leaves the ranking as the sum made it. Measured on production: 'Apa itu Danantara dan siapa pemimpin?' 2/5 -> 5/5 Danantara cards; Sritex and Garuda unchanged (EXPERIMENTS.md 2026-11-15).

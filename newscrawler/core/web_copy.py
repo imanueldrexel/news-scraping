@@ -15,6 +15,11 @@ from typing import Optional
 from newscrawler.core import newsletter_copy as nc
 
 # ── Page, hero, search ──────────────────────────────────────────────────────
+BRAND = "NewsAggregator"
+NAV_LABEL = "Navigasi utama"
+THEME_TOGGLE = "Ganti tema terang atau gelap"
+THEME_LIGHT = "Terang"
+THEME_DARK = "Gelap"
 PAGE_TITLE = "Tanya Berita · NewsAggregator"
 TITLE = "Tanya Berita"
 HERO_HEADING = "Tanyakan apa saja tentang berita Indonesia hari ini."
@@ -30,6 +35,9 @@ EXAMPLES = (
     "Bagaimana kinerja IHSG pekan ini?",
     "Apa kata OJK soal kredit perbankan?",
 )
+RISING_HEADING = "Naik daun pekan ini"     # SYS-267: home deck and the /entitas default list
+TRENDING_BROWSE = "Jelajahi semua entitas →"
+TRENDING_EMPTY = "Belum ada data tokoh atau lembaga untuk ditampilkan."
 QUESTION_TOO_LONG = "Pertanyaan terlalu panjang; maksimal {n} karakter."
 QUESTION_EMPTY = "Tulis pertanyaan Anda dulu."
 
@@ -58,6 +66,9 @@ DISCLOSURE = "Disusun AI dari artikel sumber dan bisa keliru. Cek sumbernya untu
 SOURCES_HEADER = "Berdasarkan {n} artikel"
 READ_AT = nc.READ_AT                              # "Baca di {outlet} →", as in the newsletter
 CITE_LABEL = "Sumber {n}"
+CARD_ENTITIES_LABEL = "Entitas terkait"
+COPY_ANSWER = "Salin jawaban"
+COPIED_ANSWER = "Tersalin"
 FOLLOWUP_LABEL = "Tanya lanjutan tentang topik ini…"
 NEW_QUESTION = "Pertanyaan baru"
 
@@ -76,6 +87,77 @@ UNVERIFIED = "Sebagian angka belum terverifikasi; cek sumbernya."
 EXPIRED = "Pertanyaan ini sudah kedaluwarsa. Ajukan lagi untuk melihat jawabannya."
 
 
+# ── Entity pages (SYS-133, ADR-034) ─────────────────────────────────────────
+ENTITY_PAGE_TITLE = "{name} · Entitas · NewsAggregator"
+ENTITY_SEARCH_TITLE = "Entitas · NewsAggregator"
+ENTITY_TITLE = "Entitas"
+ENTITY_HEADING = "Ikuti tokoh dan lembaga beserta linimasa peristiwanya di semua portal berita."
+ENTITY_SUBTITLE = ("Cari tokoh atau lembaga untuk melihat rekam jejak peristiwa, frekuensi pemberitaan, "
+                   "dan siapa yang sering muncul bersamanya.")
+ENTITY_FILTER_LABEL = "Saring jenis entitas"    # SYS-279: the Semua/Tokoh/Lembaga chips
+ENTITY_FILTER_ALL = "Semua"
+ENTITY_COUNT = "{n} entitas"
+ENTITY_SEARCH_LABEL = "Nama tokoh atau lembaga"
+ENTITY_SEARCH_PLACEHOLDER = "Contoh: KPK, Sri Mulyani, OJK"
+ENTITY_SEARCH = "Cari"
+ENTITY_RESULTS = "Hasil untuk “{q}”"
+ENTITY_NO_RESULTS = "Tidak ada tokoh atau lembaga yang cocok dengan “{q}”."
+ENTITY_KINDS = {"PERSON": "Tokoh", "ORGANIZATION": "Lembaga"}
+ENTITY_MENTIONS = "disebut di {n} artikel"
+ENTITY_WEEKS = "Artikel per pekan, 26 pekan terakhir"
+ENTITY_WEEK = "Pekan {tanggal}: {n} artikel"
+ENTITY_WEEKS_PEAK = "Puncak: {n} artikel (pekan {tanggal})"   # SYS-282: the readout at rest
+ENTITY_WEEKS_NONE = "Belum ada artikel dalam 26 pekan terakhir."
+ENTITY_HEADLINES = "Berita terbaru"
+ENTITY_NO_HEADLINES = "Belum ada berita yang menyebutnya di judul atau dua paragraf pertama."
+ENTITY_RAIL_PAIRS = "Sering muncul bersama"
+ENTITY_COMENTION = "muncul bersama di {n} artikel"
+ENTITY_SHARED = "Lihat artikelnya"
+ENTITY_RAIL_STORIES = "Dalam cerita yang sama"
+ENTITY_NO_RAIL = "Belum cukup artikel untuk ditampilkan."
+ENTITY_HOLDERS = "Pemegang saham di atas 1% (KSEI)"
+ENTITY_AS_OF = "per {tanggal}"
+ENTITY_NO_HOLDERS = "Belum ada data kepemilikan."
+ENTITY_GROUP = "Satu grup usaha"
+ENTITY_NO_GROUP = "Tidak tercatat dalam grup usaha."
+ENTITY_SECTOR = "Sektor"
+ENTITY_SECTOR_NONE = "Belum tercatat"
+ENTITY_NOT_FOUND = "Halaman ini tidak ditemukan."
+ENTITY_BACK = "Cari tokoh atau lembaga lain"
+ENTITY_BREADCRUMB = "← Semua entitas"         # SYS-280: the dossier masthead
+ENTITY_JUMP_LABEL = "Bagian halaman entitas"
+ENTITY_JUMP_WEEKS = "Aktivitas 26 pekan"
+ENTITY_RAIL_LABEL = "Aktivitas dan jejaring entitas"
+ENTITY_KSEI = "Profil emiten (KSEI)"
+ENTITY_ASK_ABOUT = "Tanyakan tentang {name}"
+ENTITY_ASK_QUESTION = "Apa perkembangan terbaru tentang {name}?"
+# ── Entity timeline (SYS-262, ADR-036) ──────────────────────────────────────
+ENTITY_TIMELINE = "Linimasa"
+ENTITY_TIMELINE_SUB = "Rekam jejak peristiwa lintas portal"
+ENTITY_TIMELINE_COUNTS = "{articles} artikel · {portals} portal"
+ENTITY_TIMELINE_ANGLES = "Lihat {n} sudut pandang"
+ENTITY_TIMELINE_MORE = "Muat lebih banyak"
+# IDX-IC sector letters as listed_companies stores them (newscrawler/core/reference/idx_listed_sectors.csv).
+SECTOR_NAMES = {
+    "A": "Energi", "B": "Barang Baku", "C": "Perindustrian", "D": "Barang Konsumen Primer",
+    "E": "Barang Konsumen Non-Primer", "F": "Kesehatan", "G": "Keuangan", "H": "Properti & Real Estat",
+    "I": "Teknologi", "J": "Infrastruktur", "K": "Transportasi & Logistik",
+}
+
+
+def persen(value: float) -> str:
+    """55.25 -> '55,25%', 6.1 -> '6,1%'."""
+    return f"{value:.2f}".rstrip("0").rstrip(".").replace(".", ",") + "%"
+
+
+def sector_name(code: Optional[str]) -> str:
+    """The reader's name of an IDX-IC sector letter; ENTITY_SECTOR_NONE when none is stored. An unknown
+    letter raises: the store and this table disagree."""
+    if not code:
+        return ENTITY_SECTOR_NONE
+    return SECTOR_NAMES[code]
+
+
 def angka(n: int) -> str:
     return nc.angka(n)
 
@@ -83,6 +165,26 @@ def angka(n: int) -> str:
 def tanggal_singkat(d: date) -> str:
     """'5 Okt 2026': inside a sentence or a filter chip, where the weekday is noise."""
     return f"{d.day} {nc.MONTHS_SHORT[d.month - 1]} {d.year}"
+
+
+def bulan_tahun(d: date) -> str:
+    """'Desember 2026': a Linimasa month divider (SYS-281)."""
+    return f"{nc.MONTHS[d.month - 1]} {d.year}"
+
+
+def rentang_tanggal(first: Optional[date], last: Optional[date], fallback: Optional[date] = None) -> str:
+    """Compact Indonesian date range for a timeline moment ('1 Des 2026', '1–3 Des 2026', etc.)."""
+    start = first or fallback
+    end = last or fallback
+    if start is None:
+        return ""
+    if end is None or start == end:
+        return tanggal_singkat(start)
+    if start.year == end.year and start.month == end.month:
+        return f"{start.day}–{end.day} {nc.MONTHS_SHORT[end.month - 1]} {end.year}"
+    if start.year == end.year:
+        return f"{start.day} {nc.MONTHS_SHORT[start.month - 1]} – {end.day} {nc.MONTHS_SHORT[end.month - 1]} {end.year}"
+    return f"{tanggal_singkat(start)} – {tanggal_singkat(end)}"
 
 
 def tanggal_kartu(d: Optional[date]) -> str:

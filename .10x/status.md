@@ -1,4 +1,486 @@
+## 2026-12-08: PM, SYS-298 and SYS-299 released
+- [x] QA + Dev: `SYS-297 #610` PASS/closed (`7dcf7b0`, `E4 SEARCH VERDICT: FAIL`: Arm B LB `0.8825`, recall `0.9909`); `SYS-290 #602` PASS/closed (`dd92e1c`).
+- [x] PM + Owner: released `SYS-298 #612` (P2, `status: ready-for-dev`, ledger `tickets/SYS-298.md`) ahead of `SYS-294 #607`; filed & released `SYS-299 #613` (E4 B', `status: ready-for-dev`, ledger `tickets/SYS-299.md`); updated tracker `#596`.
+- [ ] Dev: `/implement-issue SYS-298` (#612, `$0`, unit tests only, keep `test_save_chunk_data.py`/`test_mark_attempted_wiring.py`/`test_sys293_acceptance.py` green) and `/implement-issue SYS-299` (#613, E4 B', `<= $0.25` `eval:`, fresh disjoint Nov draw, avoid `07:00`/`19:00` crawls and `21:00` nightly).
+- [ ] QA: `/qa-issue SYS-293` (#606, round 2 B1 `#611` + `12-08 07:00` crawl AC5); `OPS-65 #595` due today (`12-08`); `SYS-135 #312` check due `12-08`.
+## 2026-12-07 (night): PM, SYS-292/295/296 PASS; SYS-293 and SYS-297 released
+- [x] QA + Dev: `SYS-292 #605` (P1-b, `f8b771e`), `SYS-295 #608` (E4 `FAIL`, `1650455`), and `SYS-296 #609` (E5 `FIXED`, `e1c4a3f`) PASS/closed.
+- [x] PM + Owner: released `SYS-293 #606` (P1-c, `status: ready-for-dev`, ledger `tickets/SYS-293.md`); filed & released `SYS-297 #610` (E4 method search, `status: ready-for-dev`, ledger `tickets/SYS-297.md`); updated tracker `#596`.
+- [x] Dev: `/implement-issue SYS-293` (#606, P1-c, `$0`, run `tests/unit` + `tests/integration`, backup + owner approval before prod migration) and `/implement-issue SYS-297` (#610, E4 method search, `<= $0.25` `eval:` reusing `e4_dev_cache.jsonl`, no panel run across `21:00 WIB`).
+- [x] QA: `SYS-290 #602` closable right after tonight's `21:00 WIB` nightly `timeline` run finishes; `OPS-65 #595` after `12-08 05:30` health check; `SYS-135 #312` check due `12-08`.
+## 2026-12-08 01:15 WIB: CTO + Architect, SYS-293 prod migration applied
+- [x] Dev: SYS-293 round 2 (B1 #611) fixed in `f32f6e9`, back to `status: ready-for-qa`.
+- [x] CTO + Architect + Owner: backup `newsaggregator_20261207T180809Z.dump` (1245.6 MB), then `migrate_chunk_index_queue.sql` applied to prod at 01:11 WIB; post-state clean; undo SQL in `tickets/SYS-293.md`.
+- [x] Architect: filed SYS-298 #612 (P2: the crawl drains the whole queue inline).
+- [ ] QA: SYS-293 round 2 (B1), and AC5 on the 12-08 07:00 crawl (queue 0, Qdrant points, no reconcile-failure note).
+
+## 2026-12-07 (later): PM, SYS-291 + OPS-67 PASS; SYS-292 released, E4/E5 filed
+- [x] QA + Dev: `SYS-291 #603` (T2, `7b68445`) and `OPS-67 #604` (P1-a, `31241d7`) PASS/closed.
+- [x] PM + Owner: released `SYS-292 #605` (P1-b, `status: ready-for-dev`, ledger `tickets/SYS-292.md`); filed `SYS-295 #608` (E4) and `SYS-296 #609` (E5) unreleased; updated tracker `#596`.
+- [x] Dev: `/implement-issue SYS-292` (#605, `$0`, add `qdrant-client` + regenerate `requirements.txt`, isolated test collections only).
+- [x] Owner (optional parallel): release `SYS-295 #608` (E4, `<= $0.50`) and/or `SYS-296 #609` (E5, `$0` SQL) beside `SYS-292`.
+- [ ] QA: `OPS-65 #595` due today (`held --check`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
+## 2026-12-07: PM, T2 + ADR-040 Phase 1 filed; SYS-291 and OPS-67 released
+- [x] PM: `crawl_log` row 9620 (12-07 07:00 WIB) confirmed `peak_total_gb=34.35` (`> 25.1 GB`). Filed `SYS-291 #603` (T2), `OPS-67 #604` (P1-a), `SYS-292 #605` (P1-b), `SYS-293 #606` (P1-c), `SYS-294 #607` (P1-d); updated tracker #596.
+- [x] Owner: released `SYS-291 #603` (T2) and `OPS-67 #604` (P1-a) (`status: ready-for-dev`, ledgers `tickets/SYS-291.md`, `tickets/OPS-67.md`). QA queue: 0 awaiting review (6 `qa-held`).
+- [x] Dev: `/implement-issue SYS-291` (first; confirm SumoPod `$0.50` balance, no panel run across `21:00 WIB`) and `/implement-issue OPS-67` beside it ($0 infra; no live drill during `07:00`/`19:00` crawl windows). `SYS-292..294` remain unreleased until T2.
+- [ ] QA: `OPS-65 #595` due today (`held --check`); `SYS-290 #602` waits on tonight's `21:00 WIB` timeline run.
+## 2026-12-07: Architect, crawl worker memory (owner hypothesis: parallelism)
+- [x] Architect: 22.46 GB is one process with 20 shared-heap threads; ~13 GB resident, ~9 GB unexplained; "20 copies" ruled out (`.10x/decisions/architect/rag-vector-store.md` amendment 2026-12-07). ADR-040 plan unchanged.
+- [ ] Architect: read `reports/crawl_memory_timeseries_2026-12-07.csv` against the 12-07 07:00 crawl log; fill in the EXPERIMENTS result (transient / ratchet / resident) and name the interim lever.
+## 2026-12-07: PM, ADR-040 Phase 1 go (interleaved with T2)
+- [x] PM: trigger read on prod: `crawl_memory` 9476 peak 36.24 / 25.1 GB (MET); SYS-284 AC5 run 1/3 (row 9535). The held ACs do not gate Phase 1 (`.10x/decisions/product-manager/rag-vector-store.md` 2026-12-07).
+- [x] Owner: Phase 1 interleaved: SYS-289 -> T2 with P1-a beside -> P1-b..d -> P2.
+- [x] PM: after the 12-07 07:00 `crawl_memory` row shows > 25.1 GB, `/write-ticket` T2 and P1-a..d (P1-a gets the `.wslconfig` room AC; P1-d gets the lock/window refusal); check off tracker #596. Under 25.1 GB: stop and ask the owner.
+- [x] Dev: OPS-66 #601 PASS/closed (`15d2994`). SYS-289 #600 is the next dev ticket.
+## 2026-12-06: PM, QA queue flow
+- [x] PM: OPS-66 #601 filed (`status: qa-held`; the cap counts awaiting review only). Owner agreed.
+- [x] Dev: SYS-285 #594 built (`e3feb26`), ready-for-qa.
+- [x] Dev: SYS-285 prod migration (08:36) + work_mem 64MB (owner option 1): AC4 367.5/370.6 ms, AC5 16/16; ready-for-qa (`d01cc13`). QA PASS/closed (`c766cce`).
+- [x] Owner: released SYS-278 #586 (`status: ready-for-dev`, ledger `tickets/SYS-278.md`, using frozen Arm B' from SYS-287).
+- [x] SDE + QA: SYS-278 #586 QA PASS/closed (`f34550c`; `KEEP ['SUSPENSI/UMA']` at LB 0.9527).
+- [x] Owner: released OPS-66 #601 and SYS-289 #600 (`status: ready-for-dev`, ledgers `tickets/OPS-66.md`, `tickets/SYS-289.md`).
+- [ ] Dev order: 1. `/implement-issue OPS-66` ($0, clears the 5 HELD tickets off the cap) -> 2. `/implement-issue SYS-289` (<= $2.00 `eval:`; check SumoPod balance; no panel run across 21:00 WIB).
+## 2026-12-05: Architect, SYS-286 AC5 decided
+- [x] Architect: AC5 assessment. Arm B is 3/150, LB 0.951; T2 pass odds ~0.69 as-is against ~0.94 at 1/150 (`.10x/decisions/architect/ticker-news.md` amendment 2026-12-05 later).
+- [x] Owner: one bounded tightening round B' (list-headline demotion, verifier unchanged, fresh disjoint Nov draw), then the better of B/B' is frozen for T2, with no second round.
+- [x] PM: B' filed as SYS-287 #598 (not released).
+- [ ] Owner: release SYS-287. Dev: `/implement-issue SYS-287`; then PM files T2.
+## 2026-12-05: PM, ticker method search filed
+- [x] PM: SYS-286 #597 filed (not released); T2 held-out AC (n = 300) recorded in `.10x/decisions/product-manager/ticker-news.md`; SYS-278 #586 noted as held.
+- [x] SYS-283 #592 is ready-for-qa (QA queue 5 of 6).
+- [x] Owner: released SYS-286 #597 (`status: ready-for-dev`, ledger `tickets/SYS-286.md`).
+- [x] Owner: released SYS-284 #593 and OPS-65 #595 (`status: ready-for-dev`, ledgers `tickets/SYS-284.md`, `tickets/OPS-65.md`). SYS-285 #594 stays unreleased.
+- [ ] SDE: `/implement-issue SYS-286`, `/implement-issue SYS-284`, `/implement-issue OPS-65` (QA queue 4 of 6: two more fit before the cap).
+## 2026-12-05: CTO + architect, ADR-040 review
+- [x] Architect: draft 4 reviewed against the code; 9 changes (`.10x/decisions/architect/rag-vector-store.md`). Live web commit 16.64 GB, free RAM 12.93/31.37 GB.
+- [x] CTO: approve re-sequenced: Phase 0 now, Phases 1-2 by memory trigger, Phase 3 split (`.10x/decisions/cto/rag-vector-store.md`).
+- [x] Owner: approved the 9 changes, Phase 0 now, the memory trigger, the Phase 3 split.
+- [x] Architect: ADR-040 draft 5 written (accepted); ticket outline in `.10x/decisions/architect/rag-vector-store.md`.
+- [x] PM: tracker #596; SYS-284 #593, SYS-285 #594, OPS-65 #595 filed (not released); SYS-41 #127 cross-linked (`.10x/decisions/product-manager/rag-vector-store.md`).
+- [ ] Owner: read draft 5; release SYS-284/285/OPS-65 when wanted.
+## 2026-12-05: PM, what the dev takes next
+- [x] PM: nothing `ready-for-dev`; QA queue 4, all HELD. Recommended SYS-283 #592 now; ticker method-search ticket next (to be filed); SYS-278 held until the arm is picked (`.10x/decisions/product-manager/backlog-priorities-2026-12-05.md`).
+- [ ] Owner: release SYS-283 #592; approve filing the method-search ticket.
+## 2026-12-05: QA round 0 + architect, SYS-277 AC5 assessment
+- [x] QA: SRC-79 #587 HELD (AC3 polls 12-07/12-08, AC4 after the 12-09 19:00 crawl); SYS-277 #585 HELD (AC5 owner). AC1-AC4 verified, 14/14 mutants killed.
+- [x] Architect: E1 FAIL sized ($0). Demotion-only rules cannot pass (in-sample stack: LB 0.9405, recall 0.7069). Options A/B/C in `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05); B preferred (rules + out-of-family verifier on the ambiguous band, fail-closed).
+- [x] Owner: AC5 on #585 = arms A + B, B preferred (LLM verifier in the alert path accepted for B, fail-closed); held-out n = 300.
+- [ ] PM (after the owner's pick): a method-search ticket (dev arms, <= $3) and T2's held-out confirm; SYS-278 release.
+## 2026-12-04 (late): owner released SYS-277 and SRC-79
+- [x] Owner: SYS-277 #585 and SRC-79 #587 `status: ready-for-dev`; ledgers `tickets/SYS-277.md`, `tickets/SRC-79.md`. QA queue 3 (SYS-135, SYS-259, SYS-263).
+- [ ] SDE: `/implement-issue SRC-79` (AC1/AC2, then schedule the poll for 12-07/12-08) and `/implement-issue SYS-277` (<= $1; check SumoPod balance first).
+- [ ] SYS-278 #586: not released until SYS-277 AC1 lands.
+
+## 2026-12-04 (night): architect, SYS-276 AC5 recommendation
+- [x] QA: OPS-64 #583 PASS/closed; SYS-276 #584 HELD on AC5 only (E2 FAIL, 53.50%).
+- [x] Architect: E2 follow-up probe ($0). INVESTORID and EMITENNEWS are undated, not slow (page time p90 8.0/9.4 and 6.7/15.4 min). WARTAEKONOMI's homepage lists within minutes. Recommendation in `.10x/decisions/architect/ticker-news.md` (2026-12-04).
+- [x] Owner: AC5 on #584 = architect's pick (recorded on #584 by PM). Pick: INVESTORID and EMITENNEWS keep their sitemaps (instant-eligible); WARTAEKONOMI gets a faster index (homepage listing), digest-only until a 2-day poll passes. No 2-hour promise.
+- [x] PM: SRC-79 #587 filed (E2b WARTAEKONOMI homepage, 2-day poll, $0); T3 page-`published_at` requirement recorded in `.10x/decisions/product-manager/ticker-news.md`.
+- [x] QA: SYS-276 #584 PASS/closed (75d6214); SRC-75/76/77 PASS/closed.
+- [x] Owner: released SRC-79 #587 and SYS-277 #585 (QA queue now 3).
+
+## 2026-12-04 (evening): owner released OPS-64 and SYS-276
+- [x] Owner: OPS-64 #583 and SYS-276 #584 `status: ready-for-dev`; ledgers `tickets/OPS-64.md`, `tickets/SYS-276.md` (release over the QA cap of 6 is the owner's call).
+- [ ] SDE: `/implement-issue OPS-64`, `/implement-issue SYS-276` ($0, read-only).
+
+## 2026-12-04 (later): PM, ticker-news gate tickets filed
+- [x] PM: SYS-276 #584 (E2), SYS-277 #585 (E1), SYS-278 #586 (E1b) filed in bounded form (`.10x/decisions/product-manager/ticker-news.md`).
+- [ ] Owner: release order (PM: SYS-276 -> SYS-277 -> SYS-278) once the QA queue drops below 6.
+
+## 2026-12-04: PM, what's next for dev
+- [x] PM: nothing `ready-for-dev`; QA queue 6 (cap), all HELD (SRC-75/76/77 on the 19:00 crawl, SYS-259 nights, SYS-135 ~12-08, SYS-263 owner balance) (`.10x/decisions/product-manager/backlog-priorities-2026-12-04.md`).
+- [ ] Owner: SumoPod balance for SYS-263 AC4; release OPS-64 #583 and/or approve ticker-news E2/E1 gate tickets.
+- [ ] PM (on approval): file the E2 write-up and E1 gate tickets.
+
+## 2026-12-03 (late): PM, SRC-74 and SRC-78 released
+- [x] QA: SRC-73 #571 HELD on AC4 (19:00 crawl); AC1-AC3 verified (2013edf).
+- [x] Owner: SRC-74 #572 and SRC-78 #579 released (`ready-for-dev`, ledgers created).
+- [ ] SDE: `/implement-issue SRC-74`, then `/implement-issue SRC-78` (land after the 12-03 19:00 crawl; AC3 sample first).
+- [ ] QA: SRC-73 AC4 after the 19:00 crawl.
+
+## 2026-12-03 (late): SRC-72 closed as a flap
+- [x] SDE: SRC-72 AC1 probe + EXPERIMENTS entry (6e04c76); QA HELD on AC3 (8d25447).
+- [x] Owner: AC3 "close as a flap"; QA round 1 PASS, #570 closed. QA queue 3 (SYS-259, SYS-235, SYS-135).
+
+## 2026-12-03 (later): PM, next dev ticket
+- [x] QA: DBT-88 #576 PASS/closed; SYS-259 #549 re-check HELD (AC4: 3 clean nights from the 12-03 nightly, on 1bc5bc3).
+- [x] PM: dev next = SYS-273 #578 (`ready-for-dev`); QA queue 3 (SYS-259, SYS-235, SYS-135), under the cap of 6.
+- [ ] SDE: `/implement-issue SYS-273` (dev B, <= $1.50, `eval:` usage); no run across the 21:00 nightly.
+- [x] Owner: SRC-72 #570 released (`ready-for-dev`, ledger created); 403 already cleared on 12-02.
+- [ ] SDE: `/implement-issue SRC-72` (AC1 probe + EXPERIMENTS entry; quote crawl_log 8868/8923 for AC2).
+
+## 2026-12-02 (midday): SDE, SYS-271 built and handed to QA
+
+## 2026-12-03: PM, SYS-273 filed; obsolete timeline tickets noted for QA
+- [x] PM: SYS-273 #578 filed + `ready-for-dev` (ledger `tickets/SYS-273.md`).
+- [x] PM: obsolete notes on SYS-266 #558, SYS-270 #562, SYS-272 #566 (issue comments + ledgers); SYS-271 #565 AC5 answer noted.
+- [x] QA: #558/#562/#566 closed not planned; SYS-271 #565 closed on owner instruction (AC2/AC3 FAIL, AC5 stay on DeepSeek).
+- [ ] Dev: #577 (SYS-259 round 2, nightly judge opt-in) then SYS-273.
+
+## 2026-12-03: architect, case-unit research reviewed
+- [x] Architect: A approved with one addition, a fragmentation measure (under-merge) next to purity; a case-level pair prompt arm only if fragmentation is material (`.10x/decisions/architect/entity-timeline.md`).
+- [ ] Owner: confirm amended A; then PM files one research ticket (purity + fragmentation, est. ~$1-1.5 incl. a cold formation of the fresh draw; ~$2.5 with the prompt arm).
+
+## 2026-12-03: PM, Linimasa row unit decided
+- [x] Owner: row = one case, cut at 7 days (existing SPAN_DAYS/GAP_HOURS); no linking in v1 (`.10x/decisions/product-manager/entity-timeline.md`).
+- [ ] Owner: approve the case-guide research ticket, then the SYS-260 AC4 rulebook swap.
+- [ ] Hold (not close): SYS-266, SYS-269/270/271/272 (only needed under the happening unit).
+- [x] SDE: SYS-271 #565 `status: ready-for-qa` (5235f3f). Verify exit 0; `tests/unit` 5030 passed. AC1/AC4 pass; **AC2/AC3 FAIL** (GLM mixes 35/150 of DeepSeek's `different`; purity 0.720 vs 0.785).
+- [x] SDE: DBT-88 #576 filed (production `event_card.medoid` O(n^2 d); not started, not released).
+- [ ] Owner: AC5 (do not switch the pair judge to GLM on this evidence; new research or stay on DeepSeek). SYS-270 AC5 waits on SYS-271 AC4 WITHIN, which holds on cost but not on quality.
+- [ ] QA: `/qa-issue SYS-271`.
+- [x] SDE: explainer page of the mention-level design (SYS-269/270 results, two real moments, cost) published as a private artifact "Mention-level moments"; source `reports/mention_level_design.html` (untracked).
+
+## 2026-12-02 (later): PM, three scraper tickets filed from the health report
+- [x] PM: SRC-69 #567 (LIPUTAN6), SRC-70 #568 (MERDEKA), SRC-71 #569 (TIRTO) filed, not released (`.10x/decisions/product-manager/scraper-health-2026-12-02.md`).
+- [x] PM: SRC-72 #570 (PIKIRANRAKYAT 403, P2) filed at the owner's request, not released.
+- [ ] Owner: release order (dev is on SYS-271); SRC-72's AC2 needs the next two crawls (07:00 and 19:00 on 12-02 at the earliest).
+- [x] QA: SYS-267 #559 PASS/closed (a8cd483).
+
+## 2026-12-02: PM, SYS-267 released
+- [x] PM: SYS-267 #559 `status: ready-for-dev`, ledger `tickets/SYS-267.md`, ADR-039 accepted.
+- [ ] SDE: `/implement-issue SYS-267` (P2, web lane; after SYS-269 round 2 if dev is single-threaded).
+
+## 2026-12-01 (night): CTO, SYS-269 ACs changed (owner)
+- [x] QA r1 SYS-269 #561 BLOCKED (4d0c1c5): B1 #563 (AC1 verbatim), B2 #564 (Verify crash, concurrent runs).
+- [x] Owner via CTO: AC1/AC2 reported, not gated (ledger `AC1/AC2 changed (owner, 2026-12-01)`).
+- [ ] SDE: fix #564; Verify exit follows changed ACs; `status: ready-for-qa`.
+- [ ] QA: SYS-269 round 2 (B1 against changed AC1, B2).
+
+## 2026-12-01 (evening): PM, SYS-268 closed
+- [x] QA: SYS-268 #560 PASS/closed (e7ffb37); owner's AC3 answer = SYS-269 #561 filed.
+- [ ] SDE: SYS-269 #561 in progress (`timeline_r14_mentions.py`, dev A tuning, then dev B once).
+- [ ] PM: when SYS-270 is written, add the "pure moments stay whole" AC (EXPERIMENTS 2026-12-01 re-score).
+- [ ] Owner (optional): cap 3 at 200 on a fresh seed (~$0.03), not filed.
+
+## 2026-12-01 (later): PM, SYS-260 AC4 fix chosen (owner)
+- [x] SYS-265 #557 QA PASS (568147a): rising-entities probe + ADR-039; build ticket not filed yet.
+- [x] Owner: SYS-260 fix = cap moment size at 4, measured first.
+- [x] PM: filed SYS-266 #558 (`status: ready-for-dev`, ledger `tickets/SYS-266.md`); comment on #550.
+- [ ] SDE: `/implement-issue SYS-266` (timeline_r12_size_cap.py, <= $1); then SYS-260 amended by the owner if AC2 passes.
+- [ ] QA: SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 12-03); SYS-135 AC4 (~12-08).
+- [x] PM: filed SYS-267 #559 (rising list build, not released; owner releases when dev has room).
+- [ ] PM later: ticker-news T1 after E2 is read (12-02).
+
+## 2026-12-01: PM, owner released OPS-38 and #539
+- [x] PM: OPS-38 #212 and #539 `status: ready-for-dev`; `tickets/OPS-38.md` created.
+- [x] Owner: #539 closed directly (fix aa7dd72 verified by QA check 3).
+- [ ] SDE: OPS-38 (evidence + Verify, then ready-for-qa) after SYS-260.
+
+## 2026-12-01 (early): PM, SYS-260 in dev
+- [x] Owner: SYS-260 #550 is in dev (red d7db27b, impl ccc1c85).
+- [x] QA: SRC-68 #556 PASS/closed (56320cc).
+- [x] PM: closed finished trackers #25, #56, #244, #272 (owner request); #336 and #315 stay open.
+- [ ] SDE: finish SYS-260, evidence per AC, `status: ready-for-qa`.
+- [ ] QA: SYS-255 #542 round 1; close #539; SYS-235 AC3 after 2026-12-01 19:33 UTC; SYS-259 AC4 (earliest 2026-12-03); SYS-135 AC4 (~12-08).
+- [ ] Later: OPS-38 #212 evidence + ready-for-qa when the queue has room.
+
+## 2026-11-30 (night): PM, next tickets after the QA round
+- [x] QA: SYS-264, SRC-66, OPS-62, SRC-67 PASS/closed; SRC-66 apply done (crawl_log 8675); DETIK mention mismatch 0.
+- [x] Owner: SRC-68 tonight, then SYS-260 (skip lifted).
+- [x] PM: SRC-68 #556 `status: ready-for-dev`, `tickets/SRC-68.md` created.
+- [ ] SDE: `/implement-issue SRC-68` tonight (before the 07:00 crawl), then `/implement-issue SYS-260`.
+- [ ] QA: SYS-259 AC4 (earliest 2026-12-03); SYS-255 #542 round 1; SYS-235 AC3 after 2026-12-01 19:33 UTC.
+
+## 2026-11-30 (evening): PM, dev queue while SYS-259 AC4 is HELD
+- [x] PM: dev queue answered: ready-for-qa is 3 of the 6 cap; owner **skips SYS-260 #550** for now (stays `ready-for-dev`, not started), accepts the rest.
+- [x] PM: labelled `status: ready-for-dev` and ran `ticket.py init`: SYS-264 #554, SRC-66 #547, OPS-62 #538.
+- [ ] SDE order: SYS-235 defect #539 (qa-failed, blocker; title-case initials) -> SYS-264 #554 (P2) -> SRC-66 #547 (P2) -> OPS-62 #538 (P3).
+- [ ] Not for dev: SYS-261..263 (strict order), DBT-87 #548 (venv upgrade, quiet window).
+- [ ] QA: SYS-259 AC4 after 3 nights (earliest 2026-12-03); SYS-255 #542, SYS-247 #532.
+
+## 2026-11-30 (afternoon): CTO, SYS-259 smoke run on production
+- [x] Owner aligned: run `build_timeline.py` once now instead of waiting for the night.
+- [x] Run: exit 0, 45 s, 3,150 articles / 3,098 groups / 1,995 atoms, 0 `timeline:` usage (crawl_log 8618, not an AC4 night).
+- [ ] Tonight 21:00: first AC4 night; first production-scale encode (peak memory unmeasured).
+
+## 2026-11-30 (PM status check): SYS-260 released early (owner)
+- [x] QA: SYS-259 #549 round 1 HELD (AC4: 3 nights); AC1-AC3 pass.
+- [x] Owner: option A: migrate production tonight + release SYS-260 now (start-only waiver).
+- [x] PM: SYS-260 #550 `status: ready-for-dev`, waiver comment on the issue; `migrate.py --dry-run` on prod: 1 pending (`migrate_entity_timeline.sql`).
+- [x] Backup `newsaggregator_20261130T054516Z.dump` (1,076.6 MB, --check OK) + `migrate.py` applied `migrate_entity_timeline.sql` on `newsaggregator` (2026-11-30 12:47 WIB, at the owner's request); four tables present, empty; 26/26 recorded. First timeline night: 21:00 tonight.
+- [ ] SDE: `/implement-issue SYS-260`.
+- [ ] QA: SYS-259 AC4 after 3 consecutive nights (earliest 2026-12-03); SYS-255 #542, SYS-247 #532 round 1.
+
+## 2026-11-30 (later): CTO + architect + PM, ADR-037 revision 2 researched
+- [x] Checked the owner's revision 2 against the corpus (probe_tier_rules.py), Wilson math, an RSS probe and the web; verdicts V1-V7 in ADR-037; EXPERIMENTS.md 2026-11-30.
+- [x] Accepted: Tier L refinement (+ recap rule), RSS where verified, p95 SLO, 2% target. Declined: badge-over-F precedence. Corrected: E1b n=150 (INSIDER dropped), E3 bar, R1 competitor facts.
+- [x] Owner confirmed V2; V5 and E2 noted (2026-11-30).
+- [x] Owner's revision 3 compared with the accepted ADR-037 (CTO + architect): V8-V12 recorded; E4 0.90/0.70 by owner decision; SUSPENSI/UMA scope set.
+- [ ] E2 runs today and tomorrow from 06:30 (Task Scheduler).
+
+## 2026-11-29 (night): CTO + architect, ticker-news feasibility and design
+- [x] Deep research: `reports/Ticker news feasibility Indonesia.md` (regulation, data rights, payments, competitors/market, channels/hosting).
+- [x] Measurements (EXPERIMENTS.md 2026-11-29, 1/4-4/4):
+  - LLM ticker links are mentions;
+  - 68-103 headline-anchored articles/day;
+  - 49% of movers have no news;
+  - ~20 h lag today;
+  - a listing pass costs 10-25 s.
+- [x] Owner: D1 price-free v1; D2 Stars + web checkout.
+- [x] Filed SRC-66 #547 (DETIK labels WIB as +00:00; P2).
+- [x] Wrote `cto/ticker-news.md`, `architect/ticker-news.md`, ADR-037 (proposed).
+- [x] Owner 2026-11-30: ADR-037 accepted in a revised form; A1 Python 3.9 (filed DBT-87 #548); A2 no crawl reuse; E2 approved to run now.
+- [x] E2 scheduled: Task Scheduler, 2026-11-30 and 2026-12-01, 06:30-20:00 WIB.
+- [ ] After E2: log the result in EXPERIMENTS.md and compare it with the gate (listing lag p90 <= 30 min).
+- [ ] PM: file T1 (research E1 incl. recall + badges, E5) with /write-ticket; T2-T10 wait for the gates and the timeline lane.
+
+## 2026-11-29 (late): PM, owner interview on a revenue feature
+- [x] PM: interviewed the owner (11 questions); aligned on `ticker-news` scope B (`.10x/decisions/product-manager/ticker-news.md`).
+- [x] PM: measured November ticker coverage (733 tickers with >= 1 linked article, ~325/day); logged in EXPERIMENTS.md.
+- [ ] CTO + architect: design the ticker-news lane (precision gate experiment first, then hourly crawl, why-it-moved post, watchlist bot).
+- [ ] PM: file the gate experiment ticket after the design; build tickets only after the gate passes.
+- [ ] Owner: price point, payment provider/entity, product name (before the paid launch).
+- Sequencing (owner): the entity-timeline lane goes first; ticker-news dev starts after it.
+
+## 2026-11-29 (late night): PM + CTO + architect, entity timeline after SYS-255
+- [x] SDE: SYS-255 #542 ready-for-qa (b539ce5): E1 = KILL for the v1 rule (12/13 mixed, 74/87 pure frame-split), $0.08.
+- [x] PM: $0 recount on the cached frames (pair-level conflict 68% in pure moments); logged in EXPERIMENTS.md.
+- [x] Owner: SYS-255 AC5 = option B (comment on #542).
+- [x] PM: filed SYS-256 #544 (E3 floor price), SYS-257 #545 (dev draw B), SYS-258 #546 (E1b), `status: ready-for-dev`; design in `architect/entity-timeline.md`.
+- [ ] QA: SYS-254 and SYS-255 round 1 (SYS-255 AC5 answered).
+- [ ] SDE: SYS-257, SYS-256, OPS-63 (any order), then SYS-258. Cap 6 ready-for-qa.
+- [ ] Owner: may veto SYS-258's proposed bars (mixed LB >= 0.50, pure UB <= 0.20) before it starts.
+- [ ] PM: draft 0 (floor v0 build) filed after SYS-256's EXPERIMENTS entry and SYS-133 QA pass.
+
+## 2026-11-29 (night): PM + CTO + architect, entity timeline after SYS-254
+- [x] SDE: SYS-254 #541 ready-for-qa (bb1dbee): purity 87/100 FAIL, labels 115/118 FAIL, calibration/date PASS.
+- [x] Deep research: `reports/Entity timeline moment purity rethink.md` (the moment unit is the problem; the gate cut is 95/100; the panel's false-fail rate on real moments is unmeasured).
+- [x] Owner: SYS-254 AC5 = frame unit + E1/E2 (comment on #541).
+- [x] PM: filed SYS-255 #542 (E1) and OPS-63 #543 (E2), `status: ready-for-dev`.
+- [ ] QA: SYS-254 round 1.
+- [ ] SDE: SYS-255 and OPS-63 (either order; each <= $1 eval).
+- [ ] Architect: update the ADR-036 text when E1 reports.
+
+## 2026-11-29 (later): PM + CTO, SYS-252 AC4
+- [x] SYS-252 #537 dev r1 done: purity 87/100 FAIL (LB 0.805), label_support 117/118 PASS, calibration/date PASS.
+- [x] PM+CTO: root cause = merge prompt looser than the panel's purity rubric; AC4 recommendation = iterate (round 3), no held-out run.
+- [x] Owner: SYS-252 AC4 = iterate, option A (comment on #537).
+- [x] PM: filed SYS-254 #541 (`status: ready-for-dev`).
+- [ ] QA: SYS-252 round 1 (AC4 answered).
+- [ ] SDE: SYS-254 #541 (`/implement-issue SYS-254`).
+
+## 2026-11-29: PM + CTO, entity timeline after SYS-249
+- [x] SYS-249 #534 ready-for-qa (dev FAIL, valid measurement); owner AC4: iterate round 2 (comment on #534).
+- [x] PM: filed SYS-250 #535 (central-only, bug P2), SYS-251 #536 (label pre-check, bug P3), SYS-252 #537 (round 2, needs both).
+- [ ] QA: SYS-249 round 1.
+- [ ] SDE: SYS-250 and SYS-251 (any order), then SYS-252. Cap 6 ready-for-qa.
+
+## 2026-11-25 (later): PM status check, lane A -- ship /entitas first (owner)
+- [x] Dev run: OPS-59, SYS-242, OPS-60, SYS-239 ready-for-qa (queue 5 with SYS-135). SYS-240 R1 done (minhash chosen, 84/100 pure); R2 killed for low memory (~470 judge answers cached); R3 not run.
+- [x] Owner: lane A. SYS-234 #507 and SYS-235 #508 released (`status: ready-for-dev`).
+- [ ] QA: OPS-59 #526, SYS-242 #524, OPS-60 #527, SYS-239 #519.
+- [ ] SDE: SYS-234 #507, then SYS-133 round 2 (#510, AC5 cold on the v2 rail), then SYS-235 #508. Stop at 6 ready-for-qa.
+- [ ] SDE (when memory allows): rerun SYS-240 R2 (resumes from the cache) and R3, then SYS-241.
+- [ ] Owner: cleanup of the 1,855 existing initials-only PERSON entities (separate decision); SYS-232/233 before the timeline build lane.
+
+## 2026-11-25: PM status check, OPS-59 released (owner)
+- [x] QA 11-25: SYS-227, SYS-228, OPS-57, SYS-238, SYS-243 PASS (closed). SYS-135 HELD on AC4 (~2026-12-08). Queue: 1.
+- [x] Owner: OPS-59 #526 released (`status: ready-for-dev`), before SYS-240. SYS-232/233/235 kept unreleased.
+- [x] Owner: dev draw frozen; OPS-60 #527 (R0 script refuses to overwrite `dev_entities.json`, `--out` for scratch runs) filed and released.
+- [ ] SDE: SYS-242 #524, SYS-239 #519, OPS-59 #526, OPS-60 #527 (any order), then SYS-240 #520, then SYS-241 #521. Stop at 6 ready-for-qa.
+- [ ] Owner: release SYS-232/233/235 before the timeline build lane is filed; SYS-234 #507 still unreleased (SYS-133 r2 waits on it).
+
+## 2026-11-24 (night): PM status check, SYS-242 released (owner)
+- [x] Closed today: SYS-225, OPS-55, OPS-56, OPS-58, SYS-236, SYS-237. QA queue 3 (SYS-227/228/135, all HELD on runs).
+- [x] Owner: SYS-242 #524 released (`status: ready-for-dev`); before SYS-240 runs.
+- [ ] SDE tonight: OPS-57 #515, SYS-238 #518, SYS-239 #519, SYS-242 #524 (stop when the ready-for-qa queue reaches 6). SYS-240/241 after those land.
+- [ ] PM: SYS-232/233/235 (entity bugs) get a slot before the timeline build lane is filed (no bug carryover).
+
+## 2026-11-24 (evening): CTO, SYS-225 AC4 after gate 1 failed (owner decided D6)
+- [x] QA: SYS-225 not run (status was needs-decision). Gate 1 failed (merge task agreement 0.889, kappa 0.418, recall 9/13).
+- [x] Owner: D6 approved. SYS-225 AC4 = undo the 3 known-wrong merges (`--undo-merged`, D3 gates 3-6), ready-for-dev; OPS-58 #523 constructed merge anchors filed, ready-for-dev.
+- [ ] SDE: SYS-225 `--undo-merged` + prod run (backup, dry run posted, outside 21:00, AC5); then OPS-58 before any batch 2 ticket.
+
+## 2026-11-24 (later): CTO + architect, entity timeline design (proposed)
+- [x] Research 2 (current practice 2024-2026): `reports/Entity timeline current practice.md`. It overturns report 1's clustering core: the judge decides merges, atoms are complete linkage.
+- [x] Owner: one moment per real-world occurrence; `TIMELINE_DAILY_COST_LIMIT_USD` 0.50 + $10 one-off history.
+- [x] Design: `.10x/decisions/architect/entity-timeline.md`, ADR-036 (proposed), `.10x/decisions/cto/entity-timeline.md`. Measured: extraction $1.45/day of 1.50; 7,142 entities >= 20 mentions; Prabowo 243/day.
+- [x] Owner: ADR-036 amended. Moments are formed hierarchically: the tree proposes each parent merge, the judge approves it; parents = moments, atoms = angles. The top-k + medoid method becomes R4's comparison arm.
+- [x] External review (`adr_036_architecture_review_r4_evaluation_protocol.md`). Adopted (owner):
+  - branch card, sliding 72 h gap with a 7-day span cap;
+  - card-vs-lead arm (replaces the LLM event line), flip-rate rule (< 3% drops the reverse pass);
+  - veto recall loss, per-entity 15% cap, a $0 budget replay at $0.25/$0.50/$1.00, the burst-day slice.
+
+  Deferred: the 65/35 two-bucket pool. The gates are unchanged (Wilson).
+- [x] Guardrails spec (`adr_036_implementation_guardrails_fair_share_budget_branch_card_builder.md`) adopted with 5 changes (owner):
+  - a round-based proposal frontier;
+  - a PERSON/ORG gate set;
+  - the mega-entity loophole measured, not fixed;
+  - card facts matched by entity_id / number value / absolute date;
+  - card-level branch vetoes.
+
+  Telemetry counters added.
+- [x] Owner: ADR-036 approved (accepted).
+- [x] PM: research lane filed and released (`status: ready-for-dev`): OPS-57 #515, SYS-236 #516, SYS-237 #517, SYS-238 #518, SYS-239 #519, SYS-240 #520 (R0-R3, <= $1), SYS-241 #521 (R4-R5, <= $4).
+- [ ] SDE: OPS-57 / SYS-236 / SYS-237 / SYS-239, then SYS-238, then SYS-240 and SYS-241. Offline lane; the 2026-11-23 SDE order stays first. The ready-for-qa limit (6) still applies.
+- [ ] PM: file the build lane (7 drafts in `product-manager/entity-timeline.md`) after SYS-241 lands and SYS-133 #310 passes.
+
+## 2026-11-24: PM interview, entity timeline (owner aligned)
+- [x] PM: owner interviewed; goal is a "Linimasa" of key moments on /entitas (`.10x/decisions/product-manager/entity-timeline.md`). Sugiono probe: the archive really starts ~2026-09; no backfill in v1 (EXPERIMENTS.md 2026-11-24).
+- [x] Research: `reports/Entity timeline event salience.md` (salience formula, four-signal clustering, gates with Wilson sample sizes, no Indonesian benchmark).
+- [ ] CTO/architect: design the research experiment (syndication collapse, purity sweep on the top 20 entities, spliced-moment judge calibration). Offline, alongside the queue.
+- [ ] PM: file the build ticket after SYS-133 #310 passes QA and the research meets the gates.
+
+## 2026-11-23 (night): dev run + PM/CTO proposal (awaiting owner)
+- [x] Dev: SYS-231 r2 (693d05d) and OPS-53 (3303a3d) ready-for-qa. SYS-135 --check built (19021fe): 10 of 50 lines exist. OPS-53 AC4 partial: rail agreement 0.522 on 23/50, Gemini free tier 20/day.
+- [x] Owner: D2 decided (glm-5.3-flash, OPS-54 #512, released). CTO proposal for D1/D5/D3 in `.10x/decisions/cto/quality-judging.md`.
+- [x] Owner: D1, D3, D5 approved as written (SYS-135 AC4 changed; OPS-55 #513 filed and released; SYS-225 prune pre-approved behind 6 gates), recorded in `.10x/decisions/product-manager/quality-judging.md` (SYS-135 N, Gemini paid tier, SYS-225 prune approval, rail research, OPS-54 kappa floor).
+- [ ] Dev: resume `judge_panel.py --task rail --calibrate` after the 11-24 and 11-25 Gemini resets.
+
+## 2026-11-23 (late): QA run + PM on the blockers (owner decided)
+- [x] QA: SYS-229 #502 and SYS-230 #503 PASS (closed). SYS-227/228 HELD (AC4 1 of 3). SYS-133 BLOCKED by #510 (AC5 cold p95 1807.8 ms). SYS-231 BLOCKED by #511 (AC3 arcs off).
+- [x] Owner: SYS-231 released for round 2 (#511, AC3 unchanged). SYS-133 #510 held until SYS-234 is handed off; AC5 stays cold.
+- [ ] SDE order: OPS-53 #509, then SYS-231 round 2 (small; before SYS-135's `--check`), SYS-225 AC4, SYS-234 #507, then SYS-133 round 2 (#510), then SYS-135 AC4.
+- [ ] QA: SYS-227/228 AC4 after the 11-23 and 11-24 21:00 runs.
+
+## 2026-11-23 (evening): held tickets (QA + PM + CTO, owner decided)
+- [x] SYS-226 #498 PASS, closed. SRC-47 #157 PASS, closed (AC3 -> replay, 575/575).
+- [x] AC changes: SYS-225 AC4 judge every merge + per-merge undo; SYS-135 AC4 + name check. Both ready-for-dev.
+- [ ] QA: SYS-227/228 AC4 after the 11-24 21:00 runs. Queue: 2.
+- [ ] SDE: OPS-53 #509 -> SYS-225 (merge task, per-merge undo, --prune) -> SYS-234 #507; SYS-135 after SYS-229/230/231.
+
+## 2026-11-23 (afternoon): no owner hand checks (CTO + PM, owner aligned)
+- [x] QA run: all 6 HELD, 0 blockers (ledger commits 68a5f7f..2aa1010).
+- [x] Owner: no hand checks; research before the build (ADR-035, `decisions/cto/quality-judging.md`). write-ticket rules 3 and 8.
+- [x] OPS-53 #509 filed and released (judge panel). AC changes: SYS-135 AC4, SYS-225 AC4 (both back to ready-for-dev); SYS-226 AC3, SYS-228 AC5 decided.
+- [ ] SDE order: OPS-53, then SYS-225's merge task + 300-merge run, then SYS-234 #507; SYS-135 `--check` after SYS-229/230/231.
+- [ ] QA: SYS-226 (AC3 decided), SYS-227/228 AC4 runs 2-3 (11-23, 11-24 21:00), SRC-47 AC3 through 11-28 19:00.
+
+## 2026-11-23: PM status check (entity pages)
+- [x] Rail v2 held-out PASS 156/1,202 = 0.130 (9e7ee77). Owner re-label (3307d40) reverted at the owner's request (a34dabf); 0.130 stands.
+- [x] SYS-225 merge batch 1 applied on production (261/274 groups); SYS-224 closed.
+- [ ] QA queue at 6 (SYS-225/226/227/228, SYS-135, SRC-47): dev starts nothing new until QA reviews.
+- [ ] SYS-228 AC4: run 1 of 3 (2026-11-22); runs 2-3 are the nightly builds after 11-23 and 11-24 extraction.
+- [ ] Dev after QA: SYS-234 #507 (rail v2 build), then SYS-133 #310; SYS-229/230/231 (Terkait fixes) ready-for-dev; SYS-232/233/235 unreleased.
+- [ ] Research next: SYS-226 tie-break (437 pairs parked after the 0.875 pilot), same process as the rail.
+
+## 2026-11-21 (night): dev run + PM/QA decisions
+- [x] Dev: SRC-65, SYS-135, SYS-224 handed off (ready-for-qa queue 5: #501, #312, #496, #157, #145).
+- [x] Owner: SYS-224 resume now (done), SYS-135 label "Terkait (satu grup usaha):" (done).
+- [ ] Owner: SYS-135 AC4 source. ~1 line per edition, so 50 lines need ~50 replayed days (est. $1.5-3); options: hybrid / full replay / wait for live.
+- [ ] SDE next: SYS-225 (the queue reaches 6 with it).
+## 2026-11-21 (evening): QA round + owner decisions
+- [x] QA: SRC-64, OPS-52, SYS-222, SYS-223 PASS (closed). SRC-42 and SRC-47 HELD on run ACs. SRC-65 #501 filed.
+- [x] Owner: SRC-47 AC3 time-boxed to the 11-28 19:00 run. SRC-65 released as P3 filler.
+- [ ] QA: SRC-42 AC3 after tonight's SINDONEWS full_text; SRC-47 AC3 on any run through 11-28 that lists a soft-host URL.
+- [ ] SDE: SYS-224 first; SRC-65 during the SYS-225 hand check.
+## 2026-11-21 (late): entity pages -- owner aligned on C done properly
+- [x] Owner aligned. Reviewer points accepted: batch 1 = top 500, registries/Wikidata before the LLM, rail bar pre-registered, tokoh terpegah separate.
+- [x] Concentration measured: top 500 persons+orgs hold 0.328 of their mentions; hubs are 4 locations >= 5% of articles (EXPERIMENTS.md 2026-11-21).
+- [x] PM plan revised and bars frozen (`decisions/product-manager/entity-pages.md`); CTO Wikidata and batch-size rows revised.
+- [x] PM: filed SYS-224..228 (#496-#500) and rewrote SYS-133 #310 and SYS-135 #312. ADR-034 written. Closed 15 stopped entity-links tickets as not planned; tracker #315 rewritten.
+- [ ] Owner: bring KSEI rows into SYS-222 #494's scope, since it blocks SYS-225.
+- [ ] SDE: SYS-224 first.
+## 2026-11-21 (night): entity pages after G2
+- [x] PM + CTO: deep research done (`reports/Products built on news entities.md`); fragmentation measured (EXPERIMENTS.md 2026-11-21).
+- [x] PM/CTO: phased plan written (decisions/product-manager/entity-pages.md, decisions/cto/entity-pages.md).
+- [x] Owner aligned 2026-11-21 late (above).
+## 2026-11-21 (evening): G2 hand check done -- FAIL
+- [x] Owner: 150 verdicts + 50 recall filled. SDE: `score` -> overall 0.567, supplier_of 0.424, lender_to 0.500 (G2: FAIL); EXPERIMENTS entry 0b29b9d; posted on #300. Claude's second read: 142/150 agree (kappa 0.89).
+- [x] CTO: stop at "clean knowledge base + Terkait"; no SYS-124 (`decisions/cto/entity-links.md`, 2026-11-21 evening). **Owner aligned.**
+- [x] PM: decision noted (`decisions/product-manager/entity-links.md`, 2026-11-21 evening); G2 recorded on #315.
+- [ ] Owner: close SYS-124 #301, SYS-127 #304, SYS-131 #308, SYS-129 #306 as not planned.
+- [ ] QA: SYS-123 re-checks AC1, AC2 (changed) and AC4.
+## 2026-11-21 (QA round + PM on the holds)
+- [x] QA: SYS-122, SYS-210, SYS-211 PASS (closed). SRC-47, SYS-123, SYS-142 HELD (no round consumed).
+- [x] Owner: SYS-123 pilot 2 approved (`run --per-group 80`, ~$0.13); owner fills all 150 verdicts personally.
+- [x] SDE: run SYS-123 pilot 2 off-peak, then `sample --pilot reports/link_pilot_2.jsonl`.
+- [x] Owner: fill the hand check (150 `verdict`, 50 `missed`); then `score`, EXPERIMENTS entry. G2 on #315 still open.
+- [ ] QA: SYS-142 AC4 after the 07:00 crawl finishes; SRC-47 AC3 on the first run that lists a soft-host URL.
+## 2026-11-21 (later): PM, which tickets to release
+- [x] QA 11-21: SYS-213/216/217/219/220/221 closed; the ready-for-qa queue is empty.
+- [x] PM: SYS-208 re-measured at $0 (2 of 3 on-topic, so AC2 holds without code); SYS-210/211 found superseded by SYS-151. Comments ask QA to close all three.
+- [x] Owner released the P3 lane: SRC-64 #492 (new, split from SRC-47), SRC-47 #157 (OKEZONE only), SRC-42 #145, SYS-142 #324, all rewritten in bounded form (`decisions/product-manager/backlog-priorities-2026-11-21.md`).
+- [x] ~~QA: close SYS-208, SYS-210, SYS-211~~ QA reviewed: none closes. 2 of 4 clause probes fail and the SYS-208 class reproduces (BI-rate question); PM withdrew (`decisions/qa/close-recommendations-2026-11-21.md`).
+- [x] Owner approved the AC changes (2026-11-21): SYS-211 (retry names the sentence), SYS-210 (skip pinned + named log reason), SYS-208 (AC2 on the BI question, df=0 nonsense string). SYS-210/211 released; SYS-208 open, unreleased.
+- [ ] Dev order: SYS-122, SYS-210, SYS-211, SRC-64, SRC-47, SRC-42, SYS-142, then SYS-123.
+- [ ] Owner: SRC-56 TEMPO (retire or wait); close SYS-129 #306.
+
+## 2026-11-21: PM, after the production loads
+- [x] Dev: SYS-216, SYS-217, SYS-219 on production (backup, company + alias load, sector load, KSEI re-ingest); live ACs met.
+- [x] SYS-213 B1 clears with no code change; handed back to QA (owner). G1 report: statistic 0.979, p 0.9927, FAIL.
+- [ ] QA: SYS-216, SYS-217, SYS-219, SYS-213 (round 2, B1 #489 only).
+- [x] Owner: SYS-220 #490 released as ready-for-dev (option A). Sector freshness parked until G1.
+- [x] Owner: G1 decided on #315: FAIL; group_divergence dropped; continue to the M2 pilot (G2) only.
+- [x] PM: SYS-221 #491 (A2), SYS-122 #299, SYS-123 #300 rewritten in bounded form.
+- [x] Owner released SYS-221, SYS-122, SYS-123 (2026-11-21).
+- [x] Dev: SYS-221 built, ready-for-qa (b9b99b5); applied to production 2026-11-21 (owner-approved, backup first), AC3 met.
+- [ ] Dev: SYS-122, then SYS-123: paused, the QA queue is at 6 (SYS-213, 216, 217, 219, 220, 221).
+- [ ] Owner: close SYS-129 #306 as not planned.
+- [ ] Dev: SYS-220.
+
+## 2026-11-20: PM, next dev release
+- [x] QA 11-20: SYS-118/119/121/212/215 closed; SYS-213 qa-failed on AC3 (#489, sectors empty).
+- [x] Owner released SYS-216 #485, SYS-217 #486, SYS-219 #488 as `status: ready-for-dev` (`decisions/product-manager/backlog-priorities-2026-11-20.md`).
+- [ ] Dev: SYS-216, SYS-217, SYS-219 in that order. One prod re-ingest for SYS-217/219 AC3; SYS-216 AC4 load. Backup + owner approval.
+- [ ] QA: SYS-213 round 2 (B1 #489 only) after all three are on production; then owner G1 call.
+
+## 2026-11-19: PM, next dev release
+- [x] Owner released 4 tickets as `status: ready-for-dev`: SYS-215 #484, SYS-118 #295, SYS-212 #478, SYS-213 #479 (`decisions/product-manager/backlog-priorities-2026-11-19.md`).
+- [ ] Dev: SYS-121 (needs the KSEI file), then SYS-215, SYS-118, SYS-212, SYS-213. Stop at the 6 ready-for-qa cap.
+- [ ] Owner: the KSEI > 1% holder file (G1's critical path); approvals for the SYS-215 / SYS-118 production writes.
+- [ ] PM/QA: re-measure SYS-208 before releasing or closing it.
+- [x] Owner: KSEI file supplied (`data/ksei/`, as_of 2026-10-30); monthly Telegram reminder registered (7th, 09:00).
+- [x] Owner: group rule = >= 20% OR controller/affiliate flag, custodians excluded; SYS-121 AC5 and SYS-212 AC5 added (`decisions/product-manager/entity-links.md`).
+
+## 2026-11-18 (night): CTO, held items
+- [x] Owner: non-IDX tickers are cleared (SYS-215 #484), not merged. `decisions/cto/entity-links.md`.
+- [ ] Owner: approve the SRC-63 NULL write (fresh backup first); confirm SYS-120 AC4 on #297; springboard#45 (SYS-120 AC3).
+- [ ] QA: SYS-119 AC4 query 2 after the 21:00 run; query 1 after SYS-215 is applied.
+
+## 2026-11-16: entity-links review and plan (SYS-113 #290)
+- [x] Review against today's store: `.10x/reviews/2026-11-16-entity-links-review.md`; probes in EXPERIMENTS.md 2026-11-16.
+- [x] ADR-009 written (Proposed). Decisions: cto, product-manager, architect, staff-engineer, engineering-manager, senior-engineer `entity-links.md`. PRD section 3 updated.
+- [x] Owner answered D1-D8 (2026-11-16): yes to D2-D8, no to D1 (the link job keeps the wide queue, ~$66 + ~$18/mo). ADR-009 Accepted; spec revised.
+- [x] Tracker #315 rewritten; M1 tickets in bounded form: SYS-114..121 edited, SYS-212 #478 (groups) and SYS-213 #479 (backtest, G1) filed. M2-M4 tickets are rewritten when their milestone starts.
+- [ ] Owner: SYS-120 access + six facts.
+- [ ] Dev: SYS-114 #291 first; docs uncommitted.
+
+## 2026-11-15: SYS-152 owner decision
+- [x] Owner confirmed AC1 (OMC refused) and AC4 (90% retired, rate reported). Recorded in newsletter-story-arcs.md; commented on #342.
+- [ ] QA: close #342 on that reading.
+
+## 2026-11-15: PM backlog prioritisation
+- [x] Priorities in decisions/product-manager/backlog-priorities-2026-11-15.md.
+- [ ] Owner: #342 AC4 reading. [ ] Dev: SYS-204, SYS-205, SYS-207, re-verify SYS-112.
+
 # Project Status
+
+## 2026-11-18: CTO, order to G1
+- [x] Owner: SYS-120 released (`status: ready-for-dev`); SYS-118 held until SYS-117's production merge (commented on #295). Dev order: SRC-63, SYS-209, SYS-117, SYS-119, SYS-120, SYS-121. `decisions/cto/entity-links.md`.
+- [ ] Owner: the KSEI file (SYS-121) and the IHSG backfill (springboard#45). These, not code, set G1's date.
+
+## 2026-11-18: PM, SYS-120 price facts
+- [x] Owner pointed at `Stock Signal 2.0`, which is a parquet lake, not a DB. Six facts posted on #297. Spec, architect and PM entity-links files updated; EXPERIMENTS.md 2026-11-18.
+- [x] Owner: IHSG gaps (10 sessions) are fixed in the lake (springboard#45, widened). SYS-120 keeps AC1 and gets AC5 (fail on a gap). AC3 now checks the lake is unchanged, in place of a refused write.
+- [ ] Owner/Springboard: backfill IHSG (springboard#45). SYS-120 AC3 and the SYS-213 backtest wait on it.
+- [ ] PM/owner: release SYS-120 to dev (its unit ACs are not blocked). Recommendation: SYS-213 AC3 adds a survivorship caveat.
+
+## 2026-11-17 (evening): PM, next dev work
+- [x] Dev queue empty. Owner released 6 tickets as `status: ready-for-dev`: SRC-63 #480, SYS-209 #474, SYS-117 #294, SYS-118 #295, SYS-119 #296, SYS-121 #298 (`decisions/product-manager/backlog-priorities-2026-11-17.md`).
+- [ ] Dev: run the orchestrator. Order: the two P2 bugs, then M1 oldest first.
+- [ ] QA: SYS-211 #477, check it and close it as superseded by SYS-151's changed AC2.
+- [ ] Owner: SYS-120 price-DB access and six facts (blocks SYS-213); the KSEI file for SYS-121.
+
+## 2026-11-17 (later): PM, SYS-151 AC4 decision after QA round 3
+- [x] QA r3: SYS-114/115/116 passed and closed; SYS-151 NEEDS-DECISION (B2 #483, AC4).
+- [x] Owner: AC4 changed to "no harm": fallbacks 8 = 8, 0 unattributed facts (hand-check), repetition measured live. newsletter-story-arcs.md.
+- [ ] QA: hand-check the 12 memory arcs; on 0 unattributed, close #483 and #341.
+- [ ] Owner: `NEWSLETTER_ARCS=1` once #341 closes; QA's 2-week watch reports misses and the repetition share.
+
+## 2026-11-17: PM, SYS-151 AC1 decision
+- [x] Dev step 1 (free): `terkait_ids` overlap is the wrong same-story signal (0/3 Gibran days). Whole cluster: 19/32 top stories linked, 0 clearly wrong.
+- [x] Owner: AC1 -> `cluster_ids`; AC4 unchanged until the replay (report refusals and fallbacks). `.10x/decisions/product-manager/newsletter-story-arcs.md`.
+- [ ] Dev: SYS-151: new AC1 + per-sentence AC2 guard, then the Gibran replay (~$0.75). QA round 3/3 after.
+- [x] SYS-114 B1 #481 fixed (f97078a), ready-for-qa; AC4 waits on the next crawl.
+
+## 2026-11-16: CTO, SYS-151 story memory (owner decisions)
+- [x] Found the 11-09..13 Gibran replay (EXPERIMENTS.md 2026-11-16) that QA missed: repetition 0.333 with and without memory, refusals 29 vs 26.
+- [x] Owner: memory stays the go-live gate; AC4 read FAIL; AC2 changed to per-sentence. `.10x/decisions/cto/newsletter-story-arcs.md`.
+- [ ] Dev: SYS-151 last round (diagnose the 11-10..12 non-match for free, per-sentence guard, Gibran replay ~$0.75).
+- [ ] QA: SYS-151 round 3 of 3 on the new replay. SYS-114 is blocked on #481 (ANTARANEWS published_at).
 
 ## 2026-11-15: SDE of QA's 11-11 qa-defects
 - [x] #458 (major), #459, #460, #461 fixed; REPAIRABLE gate test added. Red 1c8c234, fix commit after it. Unit 4,416 / 5 skipped; 23/23 mutants killed; tests/qa 55 -> 32 failing, 0 new.
@@ -629,3 +1111,51 @@ Design approved by the owner. Order:
 - [~] SYS-161 #356: guard + prompt + tests + 5 mutants done; the 10-11 re-run is held until the SumoPod top-up (balance ~$0-2; the 12:00 newsletter depends on it).
 - Tests: unit 3,320 passed; QA's arc file 83/84 (one fixture issue, explained on #353); 76/76 arc mutants KILLED.
 - Ops: `KNOWLEDGE_DAILY_COST_LIMIT_USD` set 8 -> 1.5 in `.env` (owner decision for 10-15).
+
+## 2026-11-15 (evening): PM, arcs-live decision
+- [x] Owner: arcs go live soon; ADR-031 stays; SYS-196 (#426) held behind a 2-week live watch.
+- [ ] Dev: SYS-89 (#250), then SYS-151 (#341). [ ] QA: SYS-207 (#471) residual ruling.
+
+## 2026-11-29 (night, after QA): PM, owner answers on OPS-63 and SYS-256
+- [x] QA: SYS-253, SYS-254, SYS-257 PASS (closed). OPS-63 and SYS-256 held on their owner ACs.
+- [x] Owner: SYS-256 AC4 = release the floor build ticket; OPS-63 AC5 = next gate run is n=400, pass at 370, curtailed at the 31st failure.
+- [ ] QA: re-run OPS-63 and SYS-256 (AC5/AC4 answered on #543/#544). [ ] PM: file the floor build ticket after SYS-133 passes QA. [ ] SDE: SYS-258 (needs dev B file from SYS-257, now present).
+
+## 2026-11-30: PM, SYS-258 dev result
+- [x] SDE: SYS-258 built and run (3 runs, $1.24): E1b KILL for both arms; ready-for-qa (red 0b34809, work 887f01f).
+- [ ] QA: SYS-258 (re-run reproduces from caches; AC5 is the owner's). [ ] Owner: AC5, floor alone or story unit (PM recommends floor v0 + a bounded story-unit experiment). [ ] PM: $0 recount on cached v2 frames, then ticket the story-unit experiment if the owner agrees.
+
+## 2026-11-30 (later): PM, owner chose option 2 on SYS-258 AC5
+- [x] PM: $0 recount (frames give no story-grouping rule). [ ] Architect + CTO: design E4 (story unit, new `story` panel task + calibration, fresh draw, <= $2). [ ] PM: file E4 tickets after the design. [ ] PM: file the floor v0 build ticket after SYS-133 passes QA. [ ] QA: SYS-258.
+
+## 2026-11-30 (evening): PM, SYS-258 passed QA
+- [x] QA: SYS-258 PASS (closed). [x] SYS-133 closed, floor v0 gate cleared. [ ] Architect: floor v0 design (salience cut, storage, page, live purity check) -> PM files it P1. [ ] Architect + CTO: E4 design -> PM files P2.
+
+## 2026-11-30 (evening): architect, floor v0 and E4 designed
+- [x] Architect: ADR-038 floor v0 (proposed) and E4 design in `.10x/decisions/architect/entity-timeline.md`.
+- [ ] Owner + CTO: accept ADR-038 (key-day display, 8,301-entity build, salience constants are proposals); CTO rules on the pair-judge/panel independence for E4. [ ] PM: file floor tickets A (build) and B (page) P1, then E4a (STORY panel task + calibration) and E4b (cold run, fresh draw C) P2.
+
+## 2026-11-30 (night): architect, owner chose ADR-036
+- [x] Architect: ADR-038 withdrawn, E4 dropped, ADR-036 status updated, acceptance proposed (architect/entity-timeline.md, section 2026-11-30 night).
+- [ ] Owner: confirm the acceptance numbers (LB >= 0.80 on a fresh draw, labels 0.95, weekly live monitor with a 0.75 off switch). [ ] CTO: judge independence for the pair judge; history budget. [ ] PM: file the build lane (a)-(d) after confirmation, with the SYS-252 arm measured on dev B in (a).
+
+## 2026-11-30 (night, later): architect, owner confirmed the acceptance
+- [x] Owner: acceptance confirmed (LB >= 0.80 on 200 fresh moments; labels 0.95; weekly monitor, off switch at 0.75). [x] Architect: five build tickets T1-T5 outlined (architect/entity-timeline.md).
+- [ ] PM: file T1-T5 in order. [ ] CTO: pair-judge/panel independence (non-blocking; default reports glm-only beside the strict AND).
+
+## 2026-11-30 (night, later): CTO, judge independence ruled
+- [x] CTO: pair judge vs panel independence: no third-family judge now (measured: glm 91/100 and 178/200 pure against deepseek 88 and 180; agreement 95-96%). Monitor reports each judge beside the strict AND; trigger: gap > 0.05 two weeks running or calibration lost.
+- [ ] Owner: read the SumoPod balance before T5's history run (condition). [ ] PM: file T1-T5 (T5 AC2 gains the balance condition).
+
+## 2026-11-30 (night, later still): PM, build lane filed
+- [x] PM: SYS-259..263 (#549-#553) filed in order; SYS-259 `status: ready-for-dev`. No unrun ADR-036 tickets existed before.
+- [ ] Dev: `/implement-issue SYS-259`. [ ] Architect: two open items (SYS-262 live check vs history order; dev B reuse for SYS-260 AC4). [ ] QA/owner: #542 (SYS-255) still `ready-for-qa`. [ ] Owner: SumoPod balance before SYS-263 AC2.
+
+
+## 2026-12-02 (PM): scraper-scope ticket
+- [x] PM: chose SRC-39 #133 as the single scope ticket; SRC-34 #124 recommended closed as superseded (decisions/product-manager/scraper-scope.md). No GitHub change.
+- [ ] QA/owner: close SRC-34 with a pointer. [ ] Owner: extraction-budget headroom, then release the IDNTIMES/SUARA widening tickets. [ ] PM: file them via /write-ticket when released.
+- [x] PM: filed SRC-73 #571, SRC-74 #572, SRC-75 #573, SRC-76 #574 (not released). [ ] Owner: release order; GLM migration ticket?
+
+## 2026-12-02 (QA): SRC-34 closed
+- [x] SRC-34 #124 closed not-planned (superseded by SRC-39); SRC-77 #575 filed (LIPUTAN6). [ ] CLAUDE.md / PRD.md:20 still cite SRC-34.

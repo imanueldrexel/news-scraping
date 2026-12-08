@@ -1,0 +1,10 @@
+entities cols: ['entity_id', 'name', 'normalized_name', 'entity_type', 'subtype', 'ticker', 'first_seen_at', 'last_seen_at', 'mention_count', 'created_at', 'updated_at']
+crawl_log cols: ['log_id', 'website', 'task', 'status', 'article_count', 'error_msg', 'started_at', 'finished_at']
+extract runs: [(datetime.datetime(2026, 11, 18, 14, 1, 3, 387112), 'completed', '4494/4500 extracted; 4281113 in / 1431125 out tokens, $1.5008; stopped: daily cost limit reached ($1.50 of $1.50; KNOWLEDGE_DAILY_COST_LIMIT_USD)'), (datetime.datetime(2026, 11, 17, 14, 0, 59, 769845), 'completed', '4491/4500 extracted; 4284643 in / 1430349 out tokens, $1.5009; stopped: daily cost limit reached ($1.50 of $1.50; KNOWLEDGE_DAILY_COST_LIMIT_USD)'), (datetime.datetime(2026, 11, 16, 14, 0, 55, 789868), 'completed', '4550/4550 extracted; 4298483 in / 1425752 out tokens, $1.5002; stopped: daily cost limit reached ($1.50 of $1.50; KNOWLEDGE_DAILY_COST_LIMIT_USD)')]
+listed_companies ['ticker', 'legal_name', 'sector', 'listing_date', 'delisting_date', 'refreshed_at'] no timestamp
+listed_company_aliases ['normalized_alias', 'alias', 'ticker', 'kind'] no timestamp
+entities created since run start: [('LOCATION', 1171), ('ORGANIZATION', 1535), ('PERSON', 1090)]
+QUERY 2 (new today, same normalise_org as an older entity), post-merge: 0 []
+QUERY 1 (tickers on >1 entity): [(163, 0)]
+rows created by tonight's run and folded away by the merge: 0 []
+of 1685 merged-away rows in the batch

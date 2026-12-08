@@ -143,3 +143,13 @@ class TestApplyPending:
         ran = [c[0] for c in conn._executed
                if not c[0].strip().upper().startswith(("INSERT", "SELECT", "CREATE TABLE IF NOT EXISTS SCHEMA"))]
         assert ran == []
+
+
+def test_ac2_migration_a2_is_last_in_migrate_py_and_in_claude_md():
+    """SYS-221 (#491) AC2: the A2 file sits in MIGRATIONS just before its successor.
+
+    OPS-71 (#620): MIGRATIONS is the one list; CLAUDE.md no longer repeats it.
+    """
+    listed = _load().MIGRATIONS
+    # it was the newest until SYS-228's migrate_entity_comentions.sql followed it
+    assert listed.index("migrate_entity_links_a2.sql") == listed.index("migrate_entity_comentions.sql") - 1

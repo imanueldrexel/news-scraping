@@ -54,7 +54,7 @@ logger.setLevel(logging.INFO)
 OFFTOPIC_CATEGORIES_EXACT = {
     "hiburan", "fashion", "lifestyle", "olahraga", "bola", "sport", "sports",
     "kuliner", "sajian", "travel", "wisata", "destinasi", "piknik",
-    "religi", "kalam", "ramadan", "forum-mahasiswa",
+    "religi", "forum-mahasiswa",
     "entertainment", "gaya-hidup", "idxtainment", "ecotainment",
     "entertainment_life_style", "travelista", "sepak-bola", "sepakbola", "jelita",
     # SYS-34: IDNTIMES's vocabulary (poems, K-drama recaps, OOTD, kuliner).
@@ -200,6 +200,9 @@ SOURCE_SOFT_LEAVES = {
         "jogja/plesir",
         # food: "5 Coffee Shop di Senayan", "5 Resep MPASI 6 Bulan"
         "tempat-makan", "makanan-anak",
+        # SRC-65 (#501): food.detik.com/ramadan, recipes and kuliner ("Resep
+        # Dadar Gulung Isi Unti Kelapa"); listed since SRC-42 freed the name
+        "ramadan",
         # music / celebrity / pop culture: Grammy nominees, concert line-ups,
         # anime, film synopses and song lyrics filed under regional `budaya`
         "music", "pop/awards", "pop/culture", "pop/music", "pop/pensi", "pop/trending", "culture",
@@ -232,6 +235,46 @@ SOURCE_SOFT_LEAVES = {
     # --all-kept); these 11 were soft on all 3 titles. Kept as mixed or hard:
     # money, properti, global, edu, tren, cekfakta, lampung, riau,
     # sumatera-utara, sumatera-barat, sulawesi-selatan.
+    # SRC-70 (#568): MERDEKA's one mixed /sitemap-news.xml, sampled 2026-12-02
+    # (3 titles each): gaya = recipes and WhatsApp-etiquette tips, artis = Korean
+    # drama, music and film promos. `trending` (home tips) stays the probe's.
+    "MERDEKA": frozenset({"gaya", "artis"}),
+    # SRC-73 (#571): IDNTIMES widened past `business`, every live leaf sampled
+    # 2026-12-03 (3 titles each). men = serums and houseplants, life = quotes and
+    # self-help (`men`/`life` are also denied fleet-wide, SYS-34). Their news leaves
+    # are empty, so decided by their web sitemaps' 1,049/14 URLs: timmysirobot =
+    # hype/entertainment song lyrics, lokal-berdaya = IDN's own ads/partner posts.
+    # Kept: business, news, health, tech, the 12 regional `news` desks, and
+    # `automotive` -- 3 live titles were car-care listicles, but its gold rows carry
+    # Daihatsu sales and a Maserati-Huawei EV deal, so it is mixed and the probe's.
+    # SRC-78 (#579): science = animal/plant explainers and quizzes on all 13 live
+    # titles ("7 Spesies Penyu", "[QUIZ] Kucing Peliharaanmu") and all 5 gold rows;
+    # the T-Rex trackway find was ruled popular-science packaging (owner 2026-12-03).
+    "IDNTIMES": frozenset({"men", "life", "timmysirobot", "lokal-berdaya", "science"}),
+    # SRC-77 (#575): LIPUTAN6 widened past `bisnis`, every live news leaf sampled
+    # 2026-12-04. islami = fiqh, khutbah and dzikir guides ("Cara Membayar Fidyah
+    # Puasa", "Khutbah Jumat 4 Desember 2026"); citizen6 = self-help listicles ("7
+    # Faktor yang Membentuk Personal Branding", "6 Tips Mengajarkan Kepatuhan pada
+    # Anak"). Kept: news, bisnis, regional, global, cek-fakta, tekno, disabilitas and
+    # `otomotif` (Toyota/Honda hybrid and EV-sales news beside tips: the probe's).
+    "LIPUTAN6": frozenset({"islami", "citizen6"}),
+    # SRC-76 (#574): ANTARANEWS feeds sampled 2026-12-04 (20 items each). humaniora =
+    # fiqh and tips, tekno = "Apa itu rage bait?", warta-bumi = Badak Jawa facts,
+    # otomotif = car-care tips, otomotif-prototype/-review/-umum = product launches,
+    # test drives, tips. rilis-pers = press releases (empty on 14 of 16 fetches, else
+    # sponsor copy). The same explainer stream under a news-desk name (politik,
+    # hukum, ...) is AntaraNewsCrawler.NOT_NEWS_FEEDS: such a name cannot be denied here.
+    "ANTARANEWS": frozenset({
+        "humaniora", "tekno", "warta-bumi",
+        "otomotif", "otomotif-prototype", "otomotif-review", "otomotif-umum", "rilis-pers",
+    }),
+    # SRC-74 (#572): SUARA widened past `bisnis`, every live section sampled
+    # 2026-12-03. bri = BRI's sponsored channel ("Promo Spesial BRI, Nikmati Kudapan
+    # Gratis", "Dari Toko Sembako Jadi Agen BRILink", "BRI KPR Hadirkan Solusi
+    # Cicilan Aman"). Kept: news, bisnis, tekno, health, wawancara, kotaksuara and
+    # `otomotif`, which is industry coverage (VinFast buying a plant, Kemenperin
+    # e-motorbike policy, Isuzu retail sales), not hobby tips as at VIVA.
+    "SUARA": frozenset({"bri"}),
     "KOMPAS": frozenset({
         # sport named by the sport: "Hasil Bulu Tangkis Asian Games 2026"
         "badminton", "motogp",
@@ -274,6 +317,23 @@ SOURCE_SOFT_LEAVES = {
     # decides. `inews-tv/religi` is already denied by the substring rule.
     "INEWS": frozenset({
         "inews-tv/talkshow",
+        # SRC-42 (#145): 6 navigation rows; `ramadan` left the fleet list
+        "ramadan",
+        # SRC-75 (#573), sampled 2026-12-04: hobby motoring and show booths ("Cerita
+        # Musisi Ari Lesmana Hobi Riding", "Django Cafe Racer Curi Perhatian", "Ipone
+        # Boyong Teknologi Pelumas Terbaru"). `otomotif/mobil` (EV tax, battery supply
+        # chain) and `otomotif/niaga` (Gaikindo, dealer sales) are industry and stay.
+        "otomotif/motor", "otomotif/aksesoris",
+    }),
+    # SRC-42 (#145): 500 stored rows of niat tarawih, doa buka puasa and jadwal
+    # imsak. JPNN's `ramadan` is mudik logistics and stays with the probe.
+    "MEDIAINDONESIA": frozenset({
+        "ramadan",
+    }),
+    # SRC-64 (#492): `idxc-live` lists the `/idxc-live/video-1/` player pages ("IHSG Dibuka Cerah ke
+    # 8.378"): market titles over a video player, 85 saved at 502 chars on average under `video`.
+    "IDXCHANNEL": frozenset({
+        "idxc-live", "video",
     }),
     # SRC-62 (#333): investor.id's money-lab is a personal-finance guides column, the section of each
     # post-sitemap link (INVESTORID has one branch, so this is a category-level deny, settled before

@@ -10,3 +10,4 @@
 - [newsletter-story-arcs](newsletter-story-arcs.md) — one home per concern (source_check, llm_json, newsletter_copy), pure moves proven byte-identical, side effects only in generate(), read-only NEWS_L1 (ADR-016/017)
 
 - [nli-faithfulness](nli-faithfulness.md) -- patterns
+- [entity-links](entity-links.md) -- one home per rule, production-write protocol, job and test rules

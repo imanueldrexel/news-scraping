@@ -9,6 +9,7 @@ retired as dead. The service-level tests here drive the real
 Crawler.batch_crawling_details (only the page loader is scripted), because
 the skip happens inside it.
 """
+import re
 import threading
 from unittest.mock import MagicMock, patch
 
@@ -268,19 +269,46 @@ class TestRunStopsAtTheWall:
         loader = _WallLoader(served=12)
         crawler = _Crawler(loader, parallel=True)
         svc = _service(crawler, _sitemaps(200))
+        failures = _record_failures(crawler)
 
         svc.crawl_newsdetails("KUMPARAN")
 
-        repo = svc.data_flow_repo
-        assert 22 <= loader.calls <= 22 + crawler.max_worker
-        # Which ids the 12 served calls belong to depends on thread scheduling (DBT-54): the
-        # requirement is that exactly the 12 served rows were attempted, all from the part of
-        # the queue a worker pool could have reached before the trip, and nothing was struck.
-        attempted = _ids(repo.mark_sitemaps_attempted)
-        assert len(attempted) == 12 and len(set(attempted)) == 12
-        assert max(attempted) <= 22 + crawler.max_worker
-        repo.increment_fetch_failures.assert_not_called()
-        repo.record_fetch_error.assert_not_called()
+        _check_parallel_stop(loader, crawler, svc.data_flow_repo, failures)
+
+
+def _record_failures(crawler):
+    """Every batch's failures, merged, for _check_parallel_stop's message."""
+    failures, real = {}, crawler.batch_crawling_details
+
+    def spy(**kw):
+        batch = real(**kw)
+        failures.update(batch.failures)
+        return batch
+
+    crawler.batch_crawling_details = spy
+    return failures
+
+
+def _check_parallel_stop(loader, crawler, repo, failures):
+    """200 rows -> 10 batches of 20; calls 1-12 are served, then 403. "In a row" is completion
+    order (SRC-55), so a served page finishing after some batch-1 403s restarts the streak: the
+    trip lands at fetch 22..30 (20 + STREAK). After it, only fetches already in flight (one
+    worker pool) may still be sent. Which rows the 12 served calls belong to depends on thread
+    scheduling (DBT-54), so the attempted ids are checked as a set of 12 in batch 1. Nothing is
+    struck; a restart leaves batch-1 403 rows to SYS-62's cooldown stamp (SRC-80 #629), so only
+    batch-1 rows may be stamped."""
+    attempted = sorted(_ids(repo.mark_sitemaps_attempted))
+    note = repo.log_crawl_complete.call_args.kwargs["note"]
+    m = re.search(r"in a row after (\d+) fetches", note)
+    trip = int(m.group(1)) if m else None
+    why = (f"loader.calls={loader.calls} trip={trip} attempted={attempted} failures={failures!r} "
+           f"struck={repo.increment_fetch_failures.call_args_list} "
+           f"errors={repo.record_fetch_error.call_args_list} note={note!r}")
+    assert trip is not None and 22 <= trip <= 20 + STREAK, why
+    assert trip <= loader.calls <= trip + crawler.max_worker - 1, why
+    assert len(attempted) == 12 and len(set(attempted)) == 12 and max(attempted) <= 20, why
+    assert not repo.increment_fetch_failures.called, why
+    assert all(i <= 20 for i in _ids(repo.record_fetch_error)), why
 
 
 class TestCrawlerSkipsAfterTheTrip:

@@ -80,7 +80,7 @@ logger.setLevel(logging.INFO)
 
 LIMITS = {"judul": 12, "hari_ini": 60, "latar": 70, "agenda": 20, "sekilas": 15}     # accepted
 ASKED = {**LIMITS, "judul": 10, "latar": 60}                                            # what PROMPT asks
-REASONS = ("json", "length", "style", "number", "date", "sebab", "subject", "alur")
+REASONS = ("json", "length", "style", "number", "date", "sebab", "subject", "alur", "repeat")
 ALUR_MIN_EVENT_WORDS = 1
 MAX_LATAR_DATES = 2     # SYS-156: calendar dates in a latar (13 of 19 replayed latar held >= 3)
 # SYS-156: sentences of a latar that open on a date ("Pada 24/9, ...") or, since SYS-164, a relative time
@@ -90,6 +90,7 @@ MAX_DATE_OPENINGS = 1
 # SYS-164: dates and relative times (not "sejak ...") in a latar: a frame and two turning points fit. The v5
 # Karhutla latar told all four chosen items in order with four (Pekan lalu, 5/10, 8/10, Kemarin).
 MAX_LATAR_ANCHORS = 3
+LATAR_REPEAT_SHARE = 0.6    # SYS-151: a latar sentence this close to the previous edition's latar retells it
 AGENDA_REPEAT_SHARE = 0.5   # SYS-163: El-Sisi 10-10 repeated 7 of its 9 content words from the latar
 STYLE_ASK = ("tulis latar sebagai cerita: satu kalimat bingkai dan paling banyak dua titik balik, dikaitkan "
              "dengan peristiwa hari ini, dengan waktu relatif (\"awal Oktober\", \"pekan lalu\")")
@@ -256,11 +257,37 @@ def item_source(item: TimelineItem) -> str:
     return f"{item.headline}\n{item.opening}"
 
 
-def build_prompt(shown: Sequence[dict], timeline: Sequence[TimelineItem], digest_date: date) -> str:
+PREVIOUS = (
+    "\n\nEDISI SEBELUMNYA\n"
+    "Berita ini sudah tampil di edisi {tanggal}. Latar yang ditulis saat itu:\n"
+    "{latar}\n"
+    "Aturan: ceritakan apa yang berubah sejak {tanggal}; jangan ulang latar yang sudah ditulis."
+)
+
+
+def build_prompt(shown: Sequence[dict], timeline: Sequence[TimelineItem], digest_date: date,
+                 previous: Optional[tuple] = None) -> str:
+    """`previous` (SYS-151): (day, latar) of the edition that told this story before, or None."""
     n = len(shown)
     articles = "\n\n".join(f"[{i}] {article_text(a)}" for i, a in enumerate(shown))
     lines = "\n\n".join(f"[{n + k}] {timeline_text(t, digest_date)}" for k, t in enumerate(timeline)) or "(kosong)"
-    return PROMPT.format(n=n, m=len(timeline), tanggal=copy.tanggal(digest_date), articles=articles, timeline=lines)
+    prompt = PROMPT.format(n=n, m=len(timeline), tanggal=copy.tanggal(digest_date), articles=articles, timeline=lines)
+    if previous:
+        prompt += PREVIOUS.format(tanggal=copy.tanggal(previous[0]), latar=previous[1])
+    return prompt
+
+
+def repeated_sentences(latar: str, previous_latar: str) -> List[str]:
+    """SYS-151: the sentences of the latar with at least LATAR_REPEAT_SHARE of their content words in the
+    previous edition's latar. Per sentence: one retold sentence beside new ones kept the whole latar under the
+    line. SYS-211: the refusal quotes them, so the retry knows which to replace."""
+    seen = story_words.content_words(previous_latar)
+    repeated = []
+    for sentence in arc_style.sentences(latar):
+        words = story_words.content_words(sentence)
+        if words and sum(w in seen for w in words) >= LATAR_REPEAT_SHARE * len(words):
+            repeated.append(sentence)
+    return repeated
 
 
 def _text(data: dict, key: str, required: bool) -> str:
@@ -463,7 +490,7 @@ def agenda_repeats(agenda: str, latar: str, hari_ini: str) -> bool:
 
 
 def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[TimelineItem], digest_date: date,
-          lenient: bool = False) -> StoryArc:
+          lenient: bool = False, previous_latar: str = "") -> StoryArc:
     """The answer as a StoryArc, or Rejected (module docstring). `shown_texts`
     are today's articles' `guard_text`s, in prompt order; `lenient` is the retry."""
     n, m = len(shown_texts), len(timeline)
@@ -567,10 +594,15 @@ def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[
     problems = ([f"{'; '.join(style)} -- {STYLE_ASK}"] if style else []) + numbers + dates + causes
     problems += [f'artikel [{i}] tidak menyebut {", ".join(anchors)}: jika membahas peristiwa lain, pindahkan ke '
                  f'"tidak_terkait" dan jangan memakai faktanya' for i in strays]
+    repeated = repeated_sentences(latar, previous_latar) if previous_latar else []
+    if repeated:
+        quoted = "; ".join(f'"{s}"' for s in repeated)
+        problems.append(f"latar mengulang latar edisi sebelumnya ({quoted}): ganti kalimat itu dan ceritakan hanya "
+                        "apa yang berubah sejak edisi itu")
     problems += [f"cuplikan [{i}] bukan bagian dari alur peristiwa ini (\"{timeline[i - n].headline[:60]}\"): "
                  "keluarkan dari alur dan jangan memakai faktanya" for i in off]
     if problems:
-        reason = ("style" if style else "number" if numbers else "date" if dates else "sebab" if causes
+        reason = ("repeat" if repeated else "style" if style else "number" if numbers else "date" if dates else "sebab" if causes
                   else "subject" if strays else "alur")
         raise Rejected(reason, "; ".join(problems))
     positions = sorted(i - n for i in alur)
@@ -580,7 +612,7 @@ def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[
 
 REPAIRABLE = ("length", "style", "json")     # SYS-203: the refusals that are not about facts
 # A sentence that may qualify what came before it: dropping it could leave an earlier claim stronger than the source.
-_CONTRAST = re.compile(r"\b(?:namun|tetapi|tapi|meski|meskipun|walau|walaupun|padahal|sementara)\b", re.IGNORECASE)
+_CONTRAST = re.compile(r"\b(?:namun|tetapi|tapi|meski|meskipun|walau|walaupun|padahal|sementara|kendati|kendatipun|sebaliknya|hanya saja|biarpun)\b", re.IGNORECASE)
 
 
 def _qualifies(sentence: str) -> bool:
@@ -664,7 +696,7 @@ def _repaired(data: dict, n: int, m: int) -> Optional[dict]:
 
 
 def repair(answers: Sequence[str], refusals: Sequence[Rejected], shown_texts: Sequence[str],
-           timeline: Sequence[TimelineItem], digest_date: date) -> Optional[StoryArc]:
+           timeline: Sequence[TimelineItem], digest_date: date, previous_latar: str = "") -> Optional[StoryArc]:
     """SYS-203 (#457, ADR-033): the first refused answer, last first, that `_repaired` makes pass every check of
     `parse` (lenient, as the retry); None when none does. Only a REPAIRABLE refusal of an answer that is a JSON
     object is tried: a fact refusal (number, date, sebab, subject, alur) never is. No model call."""
@@ -678,7 +710,8 @@ def repair(answers: Sequence[str], refusals: Sequence[Rejected], shown_texts: Se
         if data is None:
             continue
         try:
-            arc = parse(json.dumps(data, ensure_ascii=False), shown_texts, timeline, digest_date, lenient=True)
+            arc = parse(json.dumps(data, ensure_ascii=False), shown_texts, timeline, digest_date, lenient=True,
+                        previous_latar=previous_latar)  # SYS-151: a repaired repeat is still a repeat
         except Rejected as r:
             logger.info(f"Arc repair of a {refusal.reason} refusal refused ({r})")
             continue
@@ -688,7 +721,7 @@ def repair(answers: Sequence[str], refusals: Sequence[Rejected], shown_texts: Se
 
 
 def write_arc(summarizer, shown: Sequence[dict], timeline: Sequence[TimelineItem], digest_date: date,
-              rejections: list) -> Optional[StoryArc]:
+              rejections: list, previous: Optional[tuple] = None) -> Optional[StoryArc]:
     """Ask once, and once more with the reason (lenient: strays and off-thread
     items moved out); after two refusals, `repair` (SYS-203), else None. Each
     reason is appended to `rejections`. Provider errors pass through
@@ -696,15 +729,17 @@ def write_arc(summarizer, shown: Sequence[dict], timeline: Sequence[TimelineItem
     texts = [guard_text(a) for a in shown]
 
     def check(answer: str, attempt: int) -> StoryArc:
-        return parse(answer, texts, timeline, digest_date, lenient=attempt > 0)
+        return parse(answer, texts, timeline, digest_date, lenient=attempt > 0,
+                     previous_latar=previous[1] if previous else "")
 
     try:
-        outcome = ask_json(summarizer, build_prompt(shown, timeline, digest_date), check, on_error="raise",
+        outcome = ask_json(summarizer, build_prompt(shown, timeline, digest_date, previous), check, on_error="raise",
                            label=f"Arc of {shown[0]['headline'][:80]!r}")
     except SummarizerError as e:
         rejections.extend(getattr(e, "refusals", []))
         raise
     rejections.extend(outcome.reasons)
     if outcome.value is None:
-        return repair(outcome.answers, outcome.refusals, texts, timeline, digest_date)
+        return repair(outcome.answers, outcome.refusals, texts, timeline, digest_date,
+                      previous[1] if previous else "")
     return outcome.value

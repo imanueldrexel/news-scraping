@@ -1,0 +1,13 @@
+as_of 2026-10-30: 6863 edges, 690 groups, 39 with >= 3 listed, 926 issuers grouped, 0 edge(s) removed by the split
+listed members -> groups: {1: 578, 2: 73, 3: 20, 4: 5, 5: 3, 6: 5, 7: 2, 8: 1, 10: 1, 15: 1, 30: 1}
+#1  30 listed: ADCP ADHI AGRO BBNI BBRI BBTN BMRI BRIS FIRE GIAA GMFI INAF JSMR KAEF KRAS MTEL NIKL PCAR PEHA PPRE PPRO PTPP SMBR SMCB SMGR TLKM WEGE WIKA WSKT WTON
+    unlisted holders: Aris Munandar; DJS Ketenagakerjaan Program Jaminan Hari Tua; Danantara Asset Management; Indonesia Investment Authority; KARYAWAN PEMEGANG SAHAM PT.PEMBANGUNAN (KKPSPP); KOPERASI KARYA MITRA SATYA; Mitsui & Co., Ltd.; NIPPON STEEL CORPORATION; NIPPON STEEL TRADING CORPORATION; PT ASABRI (Persero); PT Angkasa Pura Indonesia; PT Bio Farma (Persero); PT TASPEN (Persero); YAYASAN KESEJAHTERAAN KARYAWAN PEMBANGUNAN PERUMAHAN
+#2  15 listed: AADI ADMR ADRO ASLC ASSA DRMA DSNG EMAS ESSA MBMA MDKA MPMX SRTG TAPG TRIM
+    unlisted holders: AKRAYA INTERNATIONAL PT; ARIANTO OETOMO; Adaro Strategic Investments; Adi Dinamika Investindo, PT; Andrianto Oetomo; Arif Rachmat; CHANDER VINOD LAROYA; Edwin Soeryadjaya; Garibaldi Thohir; Hardi Wijaya Liong; Jany Candra; NY T P RACHMAT L R IMANTO; PT Daya Adicipta Mustika; PT Dharma Inti Anugerah; PT Krishna Kapital Investama; PT Mitra Daya Mustika; PT PRIMA PUNCAK MULIA; PT SRIVIJAYA KAPITAL; PT Suwarna Arta Mandiri; PT Trinugraha Thohir; PT Trinugraha Thohir Harmoni; PT Triputra Investindo Arya; PT UNITRAS KAPITAL INDONESIA; PT UNITRAS PERTAMA; PT. ALAM PERMAI; PT. MERDEKA ENERGI NUSANTARA; Persada Capital Investama; Sandiaga Salahuddin Uno; T PERMADI RACHMAT; TRIKIRANA INVESTINDO PRIMA PT.
+#3  10 listed: KBLV LPIN LPKR LPLI LPPF LPPS MLPL MLPT MPPA NOBU
+    unlisted holders: AURIC DIGITAL RETAIL PTE. LTD.; CONNERY ASIA LIMITED; GRAHAPUTRA MANDIRIKHARISMA, PT.; Hanwha Life Insurance Co., Ltd.; INTI ANUGERAH PRATAMA, PT; PRIMANTARA UTAMA SEJAHTERA, PT; PT. PRIMA CAKRAWALA SENTOSA; REKSA PUSPITA KARYA,PT; SIERRA INCORPORATED; TRIJAYA PUTRA MULIA, PT
+#4  8 listed: BABP BCAP BHIT BMTR IPTV KPIG MNCN MSIN
+    unlisted holders: EP - BHAKTI PANJIWIRA; HT INVESTMENT DEVELOPMENT LTD; WINFLY LTD
+#5  7 listed: BREN BRPT CDIA CUAN PTRO SINI TPIA
+    unlisted holders: Autum Prima Indonesia; BATUBARA DEVELOPMENT PTE. LTD.; Deli Indonesia Raya; Green Era Energy Pte. Ltd.; Hendrikus Yulidar Putra Karim; Kreasi Jasa Persada; PHOENIX POWER B.V.; PT Caraka Reksa Optima; Prajogo Pangestu
+consortium check: AADI -> group #2, ADRO -> group #2, SRTG -> group #2, MDKA -> group #2, TAPG -> group #2, DSNG -> group #2

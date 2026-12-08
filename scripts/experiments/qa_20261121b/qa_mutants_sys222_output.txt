@@ -1,0 +1,10 @@
+SYS-222  AC1 subject not repointed                      KILLED    1 failed in 1.98s
+SYS-222  AC1 object not repointed                       KILLED    1 failed in 1.97s
+SYS-222  AC2 news duplicates kept                       KILLED    1 failed, 1 passed in 1.34s
+SYS-222  AC2 self rows kept                             KILLED    1 failed, 1 passed in 1.29s
+SYS-222  AC2/AC4 deleted rows not in ledger             KILLED    1 failed, 1 passed in 1.37s
+SYS-222  AC3 no collision check                         KILLED    1 failed, 3 passed in 1.49s
+SYS-222  AC3 collision counted as failure               KILLED    1 failed, 3 passed in 2.69s
+SYS-222  AC4 undo does not repoint relations            KILLED    1 failed, 4 passed in 3.30s
+SYS-222  AC4 undo does not reinsert deleted             KILLED    1 failed, 4 passed in 3.48s
+SYS-222  AC5 extract_links not refused                  KILLED    1 failed, 5 passed in 3.36s

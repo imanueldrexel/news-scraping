@@ -1,0 +1,38 @@
+{
+ "what": "QA of SYS-269 (#561), 2026-12-01: --dev-b re-run at 9079cbc in a git-archive scratch tree, reading the dev's caches with the torn lines dropped (last write wins per key); gates as committed (MIN_VERBATIM 0.98).",
+ "extraction": {
+  "articles": 200,
+  "parsed": 200,
+  "parse_rate": 1.0,
+  "mentions": 634,
+  "verbatim": 621,
+  "verbatim_rate": 0.9794952681388013,
+  "mentions_p50": 3.0,
+  "mentions_p95": 6.0,
+  "usd_per_article": 9.2495625e-05,
+  "usd_per_day": 0.18499125,
+  "tokens_in_mean": 1351.125,
+  "tokens_out_mean": 288.915
+ },
+ "ac1": false,
+ "ac2": {
+  "real": 187,
+  "n": 200,
+  "lower": 0.9001234318626657,
+  "labels": {
+   "real": 187,
+   "wrong": 13
+  }
+ },
+ "ac3": {
+  "same": 11,
+  "n": 200,
+  "upper": 0.08794294402415216,
+  "not_unanimously_different": 22
+ },
+ "calibration_mention": "agreement 1.000 on 60 anchor rows, kappa 1.000, wrong found 30 of 30, recall 1.000",
+ "calibration_mention_pair": "agreement 0.967 on 60 anchor rows, kappa 0.935, different found 30 of 30, recall 1.000",
+ "spend_usd_ledger_after_qa": 0.289367,
+ "qa_new_spend_usd": 0.0519,
+ "passed_with_committed_gates": false
+}

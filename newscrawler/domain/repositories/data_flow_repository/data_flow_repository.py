@@ -77,6 +77,9 @@ class DataFlowRepository:
     def extract_knowledge(self, batch_size: Optional[int] = None) -> int:
         raise NotImplementedError
 
+    def extract_links(self, limit: Optional[int] = None) -> int:
+        raise NotImplementedError
+
     def load_entities_for_query(
         self,
         entity_name: Optional[str] = None,

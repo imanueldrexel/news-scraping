@@ -442,16 +442,16 @@ class TestTerkaitDecidesTheStory:
         assert stats["strays_demoted"] == 1 and stats["rejections"]["subject"] == 1 and stats["summarized"] == 1
 
     def test_the_editions_number_guard_reads_only_the_related_articles(self):
-        """The 60-second sentence is checked against cluster["source_text"]: an unrelated article's numbers
+        """The 60-second sentence is checked against cluster.source_text: an unrelated article's numbers
         (the FORU list's Rp163) are not a source for it."""
         texts = TestOnlyTheRelatedArticlesAreTheSource.HAJI_ISAM
         shown = [dict(_a(1, "INVESTORID", texts[0].split("\n")[0]), l1_text=texts[0].split("\n")[1]),
                  dict(_a(3, "WARTAEKONOMI", texts[1].split("\n")[0]), l1_text=texts[1].split("\n")[1])]
-        cluster = {"articles": list(shown)}
+        cluster = ng.Story(articles=list(shown))
         story = ss.StorySummary("Saham Haji Isam beragam", "Saham Haji Isam beragam.", [], "", "S.", [0], [1])
-        ng.NewsletterGenerator(MagicMock(), summarizer=None)._apply_story(cluster, shown, story)
-        assert "PACK" in cluster["source_text"] and "FORU" not in cluster["source_text"]
-        assert sc.unsupported_number("FORU turun ke Rp163", cluster["source_text"]) == "163"
+        cluster.apply(story, shown)
+        assert "PACK" in cluster.source_text and "FORU" not in cluster.source_text
+        assert sc.unsupported_number("FORU turun ke Rp163", cluster.source_text) == "163"
 
     def test_a_fallback_story_keeps_its_cluster_as_clustered(self, monkeypatch, tmp_path):
         _, text = _generate(monkeypatch, tmp_path, FakeNewsroom(story=["x", "x"]), HAJI_ISAM)

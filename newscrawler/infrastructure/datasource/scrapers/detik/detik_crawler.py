@@ -5,6 +5,7 @@ from typing import List, Dict
 from newscrawler.domain.entities.extraction.url_data import URL
 from newscrawler.domain.entities.extraction.website_name import WebsiteName
 from newscrawler.core.importance_filter import SOURCE_SOFT_LEAVES
+from newscrawler.domain.utils.date_time_reader import DateTimeReader, parse_published_at
 from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
 from newscrawler.core.utils.utils import (
     preprocess_text,
@@ -26,10 +27,31 @@ class DetikCrawler(Crawler):
     # 3 stored titles (the evidence is on the set's definition).
     SOFT_BRANCH_DENY = SOURCE_SOFT_LEAVES["DETIK"]
 
+    # SRC-66 (#547): news:publication_date is WIB wall-clock time labelled +00:00.
+    _UTC_LABEL_RE = re.compile(r"\+00:00$")
+
     def __init__(self):
         super(DetikCrawler, self).__init__()
         self.website_name = WebsiteName.DETIK.value
         self.website_url = URL.DETIK.value
+
+    @staticmethod
+    def _publication_date_as_wib(news_soup):
+        element = news_soup.find("news:publication_date")
+        if not element:
+            return None
+        return DetikCrawler._UTC_LABEL_RE.sub("+07:00", element.get_text(" ").strip())
+
+    @staticmethod
+    def _get_timestamp(news_soup, date_time_reader: DateTimeReader):
+        value = DetikCrawler._publication_date_as_wib(news_soup)
+        if value is None:
+            return Crawler._get_timestamp(news_soup, date_time_reader)
+        return date_time_reader.convert_date(value)
+
+    @staticmethod
+    def _get_published_at(news_soup):
+        return parse_published_at(DetikCrawler._publication_date_as_wib(news_soup))
 
     @staticmethod
     def _get_branches(soup) -> Dict[str, str]:

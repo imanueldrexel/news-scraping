@@ -14,7 +14,10 @@ A failed or unusable answer raises `SummarizerError`: the caller keeps the
 section as it was, and counts the failure.
 """
 import logging
-from typing import List, Optional, Sequence
+from typing import TYPE_CHECKING, List, Optional, Sequence
+
+if TYPE_CHECKING:
+    from newscrawler.core.newsletter_generator import Story
 
 from newscrawler.core.llm_json import Rejected, json_value
 from newscrawler.core.summarizer import Summarizer, SummarizerError
@@ -40,10 +43,10 @@ _PROMPT = (
 )
 
 
-def build_prompt(clusters: Sequence[dict]) -> str:
+def build_prompt(clusters: Sequence["Story"]) -> str:
     lines = []
     for i, cluster in enumerate(clusters):
-        headlines = " || ".join(a["headline"][:HEADLINE_CHARS] for a in cluster["articles"][:HEADLINES_PER_CLUSTER])
+        headlines = " || ".join(a["headline"][:HEADLINE_CHARS] for a in cluster.articles[:HEADLINES_PER_CLUSTER])
         lines.append(f"{i}: {headlines}")
     return _PROMPT.format(clusters="\n".join(lines))
 
@@ -67,7 +70,7 @@ def parse_groups(answer: str, n: int) -> Optional[List[List[int]]]:
     return [g for g in groups if g]
 
 
-def group_clusters(summarizer: Summarizer, clusters: Sequence[dict]) -> List[List[int]]:
+def group_clusters(summarizer: Summarizer, clusters: Sequence["Story"]) -> List[List[int]]:
     """Groups of cluster indexes that tell one story. Raises QuotaExhausted when
     the provider refuses, SummarizerError when the call fails or the answer is
     not a valid grouping."""
@@ -80,7 +83,7 @@ def group_clusters(summarizer: Summarizer, clusters: Sequence[dict]) -> List[Lis
     return groups
 
 
-def pick_shown(ranked: Sequence[dict], groups: Sequence[Sequence[int]], per_story: int, cap: int) -> list:
+def pick_shown(ranked: Sequence["Story"], groups: Sequence[Sequence[int]], per_story: int, cap: int) -> list:
     """`ranked` (best first) cut to `cap` clusters, taking at most `per_story`
     from each group. The order is kept; a group's later clusters make room for
     the next stories. `per_story` 0 means no limit."""

@@ -1,0 +1,181 @@
+{
+ "seed": 20261121,
+ "floor_mentions": 249,
+ "anchors": [
+  {
+   "group": "person",
+   "band": 0,
+   "entity_id": 2625,
+   "name": "Jeffrey Hendrik",
+   "mentions": 800
+  },
+  {
+   "group": "person",
+   "band": 1,
+   "entity_id": 6842,
+   "name": "Maruli Simanjuntak",
+   "mentions": 465
+  },
+  {
+   "group": "person",
+   "band": 2,
+   "entity_id": 749,
+   "name": "Ateng Hartono",
+   "mentions": 348
+  },
+  {
+   "group": "person",
+   "band": 0,
+   "entity_id": 4252,
+   "name": "Sufmi Dasco Ahmad",
+   "mentions": 1675
+  },
+  {
+   "group": "person",
+   "band": 1,
+   "entity_id": 29464,
+   "name": "Jokowi",
+   "mentions": 392
+  },
+  {
+   "group": "person",
+   "band": 2,
+   "entity_id": 397,
+   "name": "Nafan Aji Gusta",
+   "mentions": 275
+  },
+  {
+   "group": "person",
+   "band": 0,
+   "entity_id": 490,
+   "name": "Zulkifli Hasan",
+   "mentions": 1231
+  },
+  {
+   "group": "person",
+   "band": 1,
+   "entity_id": 22432,
+   "name": "Sjafrie Sjamsoeddin",
+   "mentions": 380
+  },
+  {
+   "group": "person",
+   "band": 2,
+   "entity_id": 1912,
+   "name": "Scott Bessent",
+   "mentions": 327
+  },
+  {
+   "group": "person",
+   "band": 0,
+   "entity_id": 2431,
+   "name": "Vladimir Putin",
+   "mentions": 994
+  },
+  {
+   "group": "organisation",
+   "band": 0,
+   "entity_id": 82621,
+   "name": "Pengadilan Negeri Jakarta Timur",
+   "mentions": 781
+  },
+  {
+   "group": "organisation",
+   "band": 1,
+   "entity_id": 6130,
+   "name": "Komisi II DPR RI",
+   "mentions": 480
+  },
+  {
+   "group": "organisation",
+   "band": 2,
+   "entity_id": 1259,
+   "name": "Universitas Airlangga",
+   "mentions": 291
+  },
+  {
+   "group": "organisation",
+   "band": 0,
+   "entity_id": 44,
+   "name": "PDI Perjuangan",
+   "mentions": 1368
+  },
+  {
+   "group": "organisation",
+   "band": 1,
+   "entity_id": 1244,
+   "name": "PT Kereta Api Indonesia (Persero)",
+   "mentions": 589
+  },
+  {
+   "group": "organisation",
+   "band": 2,
+   "entity_id": 3871,
+   "name": "Federal Open Market Committee",
+   "mentions": 318
+  },
+  {
+   "group": "organisation",
+   "band": 0,
+   "entity_id": 588,
+   "name": "Reuters",
+   "mentions": 1700
+  },
+  {
+   "group": "organisation",
+   "band": 1,
+   "entity_id": 1453,
+   "name": "Pemerintah Kota Bandung",
+   "mentions": 465
+  },
+  {
+   "group": "organisation",
+   "band": 2,
+   "entity_id": 57196,
+   "name": "APEC",
+   "mentions": 329
+  },
+  {
+   "group": "organisation",
+   "band": 0,
+   "entity_id": 617,
+   "name": "Badan Gizi Nasional",
+   "mentions": 1222
+  },
+  {
+   "group": "listed",
+   "band": 0,
+   "entity_id": 14,
+   "name": "GoTo Gojek Tokopedia",
+   "mentions": 1081
+  },
+  {
+   "group": "listed",
+   "band": 1,
+   "entity_id": 8182,
+   "name": "Meta",
+   "mentions": 461
+  },
+  {
+   "group": "listed",
+   "band": 2,
+   "entity_id": 15,
+   "name": "Medco Energi Internasional",
+   "mentions": 276
+  },
+  {
+   "group": "listed",
+   "band": 0,
+   "entity_id": 27,
+   "name": "Barito Pacific",
+   "mentions": 617
+  },
+  {
+   "group": "listed",
+   "band": 1,
+   "entity_id": 1885,
+   "name": "PT Amman Mineral Internasional Tbk",
+   "mentions": 541
+  }
+ ]
+}

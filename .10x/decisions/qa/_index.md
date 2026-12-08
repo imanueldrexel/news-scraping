@@ -15,6 +15,7 @@
 
 - [qa-pass-2026-11-06](qa-pass-2026-11-06.md) - 11-05/06 defect fixes: 18 closed, #440-#449 filed; owner froze the arc word lists (ADR-031) and chose a replay re-run for #425 after #440
 - [qa-pass-2026-11-08](qa-pass-2026-11-08.md) - ADR-032 word-class fixes: 8 closed, #450-#454 filed (4 regressions: common nouns as subjects, -nya nouns in movement words, place without pada, restated completion date); #331 qa-passed
+- [qa-pass-2026-11-21-evening](qa-pass-2026-11-21-evening.md) - 4 PASS (SRC-64, OPS-52, SYS-222, SYS-223), SRC-42/SRC-47 HELD on run ACs, SRC-65 #501 filed; QA input on the SRC-47 wait (0.7% rate, time box 11-28)
 
 ## Cross-cutting lessons
 - Arc gate defects need a regression or an unlisted form seen in arc output (ADR-031); a frequency in source articles alone is not a defect.
@@ -46,3 +47,11 @@
 - [qa-pass-2026-11-05-nli](qa-pass-2026-11-05-nli.md), 2026-11-05: SYS-197/198 qa-failed; #431-#439 filed, #435 closed not-a-defect (ADR-030). Seed-grouped folds for any contrastive-pair artefact check.
 - [qa-pass-2026-11-11](qa-pass-2026-11-11.md), 2026-11-11: fde6580 / SYS-202 / SYS-203 queue. Closed #450-#454, #425; filed #458-#461 (3 regressions from the fixes). qa-passed #327 #328 #338 #456; qa-failed #387 #390 #392 #457.
 - Lesson: probe a narrowing fix from the other side (what the old rule refused that the new one accepts), and test any sentence operation with abbreviations and initials.
+- [entity-links](entity-links.md) - 2026-11-19: owner gate order for SYS-215 -> SYS-118 -> SYS-121 -> SYS-212 -> SYS-216/SYS-213 (G1), with the check after each production step and the risks QA watches
+- [close-recommendations-2026-11-21](close-recommendations-2026-11-21.md) - PM asked QA to close SYS-208/210/211 unbuilt; QA ran each AC clause: 2 of 4 probes fail (SYS-211 retry names no sentence; SYS-210 log cannot tell a fallback skip from no match), SYS-208 class reproduces on the BI-rate question; PM withdrew, rescope pending owner
+- Lesson: "superseded by X" is checked clause by clause against the old ACs; a ticket about a class is not settled by its one example; run the AC's own command, not a narrower one.
+- [entity-pages](entity-pages.md) - 2026-11-21 night: QA view on SYS-224 resume, SYS-135 AC4 (near-tautological bar; extraction errors and the state group are what a hand check can catch), wording change before QA
+- [held-tickets-2026-11-23](held-tickets-2026-11-23.md) - after ADR-035: SYS-226 and SRC-47 PASS/closed; SYS-225 AC4 -> judge all + per-merge undo; SYS-135 AC4 + name check; SYS-227/228 wait for runs 2-3. Lesson: check a rewritten AC's pass probability and whether it can fail.
+- [scraper-scope](scraper-scope.md) -- 2026-12-02: SRC-34 #124 closed as superseded; SRC-77 #575 filed for the LIPUTAN6 gap
+- 2026-12-03: entity-timeline: SYS-266/270/272 closed not planned, SYS-271 closed on owner instruction; #577 blocks SYS-259 (entity-timeline.md).
+- [rag-vector-store](rag-vector-store.md) - ADR-040 Phase 0: SYS-285 PASS, SYS-284 HELD (AC5), OPS-65 HELD; OPS-65 AC3 health line is not persisted (stdout/Telegram only), AC4 needs a pre-07:00 web restart (2026-12-06)

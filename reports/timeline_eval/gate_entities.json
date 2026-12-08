@@ -1,0 +1,205 @@
+{
+  "seed": 20261209,
+  "entities": [
+    {
+      "entity_id": 818,
+      "name": "Muhammad Sarmuji",
+      "tier": "top",
+      "mentions": 1066
+    },
+    {
+      "entity_id": 840,
+      "name": "DPR RI",
+      "tier": "top",
+      "mentions": 13009
+    },
+    {
+      "entity_id": 1065,
+      "name": "Federal Reserve",
+      "tier": "top",
+      "mentions": 2001
+    },
+    {
+      "entity_id": 1171,
+      "name": "Ibrahim Assuaibi",
+      "tier": "top",
+      "mentions": 1159
+    },
+    {
+      "entity_id": 2372,
+      "name": "BPJS Kesehatan",
+      "tier": "top",
+      "mentions": 1060
+    },
+    {
+      "entity_id": 3950,
+      "name": "PKB",
+      "tier": "top",
+      "mentions": 1645
+    },
+    {
+      "entity_id": 4240,
+      "name": "Listyo Sigit Prabowo",
+      "tier": "top",
+      "mentions": 5254
+    },
+    {
+      "entity_id": 7621,
+      "name": "Kementerian Luar Negeri",
+      "tier": "top",
+      "mentions": 1235
+    },
+    {
+      "entity_id": 9780,
+      "name": "Bareskrim Polri",
+      "tier": "top",
+      "mentions": 3464
+    },
+    {
+      "entity_id": 18543,
+      "name": "Ahmad Muzani",
+      "tier": "top",
+      "mentions": 1849
+    },
+    {
+      "entity_id": 306,
+      "name": "KAI Commuter",
+      "tier": "mid",
+      "mentions": 485
+    },
+    {
+      "entity_id": 1643,
+      "name": "Maruarar Sirait",
+      "tier": "mid",
+      "mentions": 923
+    },
+    {
+      "entity_id": 2059,
+      "name": "Pratikno",
+      "tier": "mid",
+      "mentions": 555
+    },
+    {
+      "entity_id": 3029,
+      "name": "Honda",
+      "tier": "mid",
+      "mentions": 368
+    },
+    {
+      "entity_id": 38875,
+      "name": "Polda Sulawesi Selatan",
+      "tier": "mid",
+      "mentions": 298
+    },
+    {
+      "entity_id": 51470,
+      "name": "Sitti Husniah Talenrang",
+      "tier": "mid",
+      "mentions": 341
+    },
+    {
+      "entity_id": 60607,
+      "name": "ASEAN",
+      "tier": "mid",
+      "mentions": 990
+    },
+    {
+      "entity_id": 82316,
+      "name": "Polres Metro Jakarta Barat",
+      "tier": "mid",
+      "mentions": 327
+    },
+    {
+      "entity_id": 83473,
+      "name": "F",
+      "tier": "mid",
+      "mentions": 321
+    },
+    {
+      "entity_id": 95075,
+      "name": "Roy Hardi Siahaan",
+      "tier": "mid",
+      "mentions": 261
+    },
+    {
+      "entity_id": 3296,
+      "name": "KRL Commuter Line",
+      "tier": "tail",
+      "mentions": 117
+    },
+    {
+      "entity_id": 22106,
+      "name": "Satgas Penertiban Kawasan Hutan (PKH)",
+      "tier": "tail",
+      "mentions": 62
+    },
+    {
+      "entity_id": 29833,
+      "name": "Perum PERURI",
+      "tier": "tail",
+      "mentions": 33
+    },
+    {
+      "entity_id": 32483,
+      "name": "PT KAI Daop 6 Yogyakarta",
+      "tier": "tail",
+      "mentions": 28
+    },
+    {
+      "entity_id": 43110,
+      "name": "Bank of China",
+      "tier": "tail",
+      "mentions": 38
+    },
+    {
+      "entity_id": 49616,
+      "name": "Ade Mulyana",
+      "tier": "tail",
+      "mentions": 33
+    },
+    {
+      "entity_id": 60373,
+      "name": "T-Mobile",
+      "tier": "tail",
+      "mentions": 20
+    },
+    {
+      "entity_id": 72699,
+      "name": "Tri Adhianto Tjahyono",
+      "tier": "tail",
+      "mentions": 48
+    },
+    {
+      "entity_id": 109313,
+      "name": "Suratno",
+      "tier": "tail",
+      "mentions": 20
+    },
+    {
+      "entity_id": 132814,
+      "name": "Jazilul Fawaid",
+      "tier": "tail",
+      "mentions": 66
+    }
+  ],
+  "burst_windows": [
+    {
+      "entity_id": 840,
+      "peak_day": "2026-11-12",
+      "start": "2026-11-11T00:00:00+07:00",
+      "end": "2026-11-14T00:00:00+07:00"
+    },
+    {
+      "entity_id": 4240,
+      "peak_day": "2026-11-04",
+      "start": "2026-11-03T00:00:00+07:00",
+      "end": "2026-11-06T00:00:00+07:00"
+    },
+    {
+      "entity_id": 18543,
+      "peak_day": "2026-11-12",
+      "start": "2026-11-11T00:00:00+07:00",
+      "end": "2026-11-14T00:00:00+07:00"
+    }
+  ]
+}

@@ -10,3 +10,4 @@
 - [newsletter-story-arcs](newsletter-story-arcs.md) — 7 steps: DBT-72 → DBT-73 → SYS-147+DBT-74 → SYS-148 → DBT-75 → SYS-149 → SYS-150 (ship gate); ~6-7 dev sessions; P1 SYS-151/152
 
 - [nli-faithfulness](nli-faithfulness.md) -- plan 2026-10-25; arm B plan B1-B7 2026-11-04
+- [entity-links](entity-links.md) -- plan 2026-11-16: M1-M4 sequence (~29 sessions), critical path SYS-120, ticket splits

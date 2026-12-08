@@ -21,6 +21,15 @@ Reusable diagnostics live in `scripts/experiments/`. Throwaway repro code is inl
 
 One line each; read this before starting on a scraper or pipeline problem.
 
+<!-- OPS-72:design:begin -->
+- **Headless `claude -p` does not load a project CLAUDE.md under `%TEMP%\claude\` (2026-12-08, OPS-72):** project skills load, but the CLAUDE.md is silently absent (a marker line probed with 3 flag sets: NONE each time; the same file loads from `C:\Users\bdrex\abl\probe`). Run agent experiments from a neutral directory, and probe for a marker first.
+- **An agent reads the source of any tool you put on its PATH (2026-12-08, OPS-72):** 3 of 18 replicates opened the `gh` shim's source to see what it accepts. Keep a stand-in tool outside the repo under test, and keep the experiment's name out of it.
+<!-- OPS-72:design:end -->
+- **A rule worth writing in CLAUDE.md is worth a test (2026-12-08, OPS-71):** 90% of CLAUDE.md was code restated, or rules a lint can hold. The one architecture claim no test held ("layers point inward") was false. Add the check, not the sentence.
+- **`form_moments_topk` with no size cap does not finish on dev B with the stock `event_card.medoid` (2026-12-02, SYS-271):** `medoid` is O(n^2 d) pure Python and dev B has components of 3,334 and 1,197 atoms; a 1,197-atom replay ran > 25 min with no API call. Use the numpy `fast_medoid` of `scripts/experiments/timeline_r16_glm_pair_judge.py` (same atom, 17 s), and see DBT-88 (#576). Also: glm-5.3-flash as pair judge fails mixing and purity (entry 2026-12-02 SYS-271).
+- **Literal TF-IDF is not "rising" for /entitas: it shares 8-9 of 10 names with the raw count (2026-12-01, SYS-265):** `r7 * ln(N/df)` leaves Prabowo, Polri, MPR on top on all 4 weekly snapshots. Rank by burst against the prior 28 days (`ln(((r7+1)/7)/((base+1)/28)) * ln(1+r7)`, r7 >= 20), never TF-IDF; a 83-day base window costs 1,240 ms p95 on prod, 28 days 381 ms. -> 2026-12-01 SYS-265 entry
+- **Never publish anything from the price lake, and never alert on LLM ticker links (2026-11-29, ticker-news):** the lake is Yahoo data for personal use only, and showing IDX prices publicly is licensed "Display". Of the LLM (article, ticker) pairs, 54% have a code anchor; the rest are mentions (NATO the alliance, toll traffic on JSMR). See ADR-037.
+- **`sitemaps.last_crawl_attempt` is naive UTC; DETIK `published_at` is ~+7 h off (2026-11-29):** compare with `published_at at time zone 'UTC'`, and leave DETIK out of latency numbers until SRC-66 (#547) lands.
 - **No `git stash` / `stash pop` over uncommitted source edits (2026-10-16 late night):** `core.autocrlf=true` writes them back with CRLF, and every mutant anchored on `\n` then reports NOT FOUND. Compare against HEAD from an archive copy instead.
 - **Never write regex code through a Bash heredoc or `python -c` (2026-10-16, twice):** this harness turns `\b` into a backspace byte, silently. Use the Edit/Write tools; after any shell-written Python, count `chr(8)` in the file.
 - **Dropping today from a time guard's backing still leaves every date the day's articles state (QA 2026-10-16 late, SYS-177):** 13% of articles inside a month part state a past date in it, so about one arc in four backs an invented schedule anyway. Measure the whole backing set on real articles, and test the span's last day.
@@ -185,9 +194,1338 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **A hypothesis-only artefact check on contrastive pairs must keep each seed in one fold (2026-11-05, SYS-197 #431):** a seed's corruptions, restatement and hard positive are near-copies with opposite labels, so shuffled folds score at chance (0.43-0.54) while seed-grouped folds give 0.62-0.80. `eval_nli.hypothesis_only_accuracy` uses GroupKFold; ADR-030 gates a model's numbers on its wrong-premise AUC instead of discarding the families. -> 2026-11-05 SYS-197 entry
 - **A word-list or place-rule fix needs an inverse probe as well as held-out synonyms (2026-11-06 QA):** run true sentences that now contain the new word or shape. That found 3 of the 4 regressions of the 11-05/06 fixes ("tertekan tajam" read as a cause, "Kemarin harganya berapa?" read as a new subject, "dari <name> hingga Lebaran" read as a place). -> 2026-11-06 QA audit entry
 - **"Is this word a name / a word of the movement?" is answered by the archive, not a list (2026-11-07, ADR-032):** mid-sentence casing separates names from common words (kemarin 1469 lower / 7 capitalised, Sritex 0/10), and the words after a movement verb vs after a cause marker separate "tajam / sepanjang" from "aksi / sentimen". Rebuild with `scripts/build_word_classes.py`; do not hand-edit the two files. Count acronyms as capitalised or lowercase noise makes "ihsg" common. -> 2026-11-07 entry. **Amended 2026-11-10:** casing does NOT tell a common noun ("gula", "timah") from a time word or particle. The follow-up openers are a closed class (`followup._SHARED_OPENERS`); `common_words.txt` decides only the -kah form. The movement builder must skip headings with no stop, "terjun", and possessed -nya nouns. -> 2026-11-10 entry
+- **Entity links from SYS-122's prompt (9ffa27f) are 57% precise by hand check (2026-11-21, SYS-123 G2 FAIL):** lender_to 0.50 and subsidiary_of 0.46 are mostly direction reversals, and jv_partner (0.29) is used for any partnership. Do not run SYS-124 or store links from this prompt. A changed prompt needs a new ticket and a re-run of `link_pilot.py`. -> 2026-11-21 G2 hand-check entry
+- **Person/org mentions are long-tailed; size entity canonicalisation by page completeness, not mention share (2026-11-21):** the top 500 raw entities hold 0.328 of 1.18M person+org mentions. Hubs for a co-mention rail are locations: only Jakarta, Indonesia, Amerika Serikat and Jawa Barat (plus Prabowo) appear in ≥ 5% of articles. -> 2026-11-21 concentration entry
 - **SumoPod's deepseek-v4-flash ignores `thinking: disabled` since 2026-11; send `reasoning_effort="none"` (2026-11-10, SYS-202):** without it every call spends `max_tokens` on reasoning and answers `''` (HTTP 200, `finish_reason=length`). "minimal" still reasons fully; "low", `enable_thinking`, `chat_template_kwargs` and `reasoning.enabled` still reason 35-39 tokens. -> 2026-11-10 SYS-202 entry
+- **SumoPod's glm-5.3-flash is the reverse: under `reasoning_effort="none"` about 1 call in 6-12 still reasons without end (cut even at 12000), and "low" bounds it (0 of 27 cut, ~110 tokens) (2026-11-24, OPS-56):** a bigger `max_tokens` does not help. -> 2026-11-24 OPS-56 round 2 entry
+- **The `merge` task "calibrates" with OPS-58's constructed anchors only because they are easy (2026-11-24, OPS-58):** the panel finds 120 of 120 key-different pairs, but only 9 of 13 of the delegate's real wrong merges. Read the per-source recall lines, not the combined gate, before letting it prune. -> 2026-11-24 OPS-58 AC4 entry
+- **`sitemaps.published_at` is NULL before 2026-11-16 (151,454 of 200,459 articles since 09-20; SYS-114 has no backfill) (2026-11-24, OPS-57):** a timeline window over 60 days by `published_at` is 8 days. Place an untimed row at its `posted_at` midnight WIB, or the splices and syndication groups vanish. -> 2026-11-24 OPS-57 entry
+- **SYS-240 R1–R3 frozen timeline choices (2026-11-26, ADR-036):** syndication rule `minhash` (84/100 pure vs 48/100 `cosine`; 2.1% rate); encoder **`intfloat/multilingual-e5-large`** (`AUC 0.999`, beating MiniLM L1 `0.980`; `e5-large-instruct` does not beat `e5_large` beyond CI); atom cut **`0.07`** (unvetoed hard-negative cosine floor `0.0731`; all 953 disjoint-entity hard negatives are also masked by `disjoint_entities` veto). Note: `conflicting_number` veto blocks `5.1%` of same-event pairs (> 2% target; watch in R4). -> 2026-11-26 SYS-240 R2 & R3 entries
+- **SYS-241 R4–R5 timeline gates FAIL on dev (2026-11-27, ADR-036):** the pair judge itself is sharp (`0.000` hard-neg mixing, `0.993–1.000` recall, `0.003` flip rate -> single pass; `0/50` branch false rejects; busy dev week costs `$0.18` total), and `moment_calibration` passes (`40/40` splices, `0/40` pure false-flagged, kappa `1.000`), **but** end-to-end dev gates **FAIL** on `purity` (`60/100`, LB `0.518` vs `0.90`, mixing `0.400`), `date_sanity` (`5,599/6,222`), and `label_support` (`108/118`, LB `0.863` vs `0.95`). Root cause: `event_atoms.build_atoms` clusters over the full 60-day window without a time-span cap and at `cut=0.07`, pre-mixing recurring daily templates and multi-week topics inside single atoms before the judge runs; and `event_moments.form_moments` needs a cosine ceiling (`<= 0.095` on `e5_large`) or 92.8% of calls waste budget on distant `"different"` pairs. Do **not** file the build lane yet; start a dev method search on atom windowing + tighter cut + template filtering. -> 2026-11-27 SYS-241 R4 & R5 entries
+- **The timeline's atom cut is not the purity lever (2026-11-28, SYS-249):** with 72 h atoms and the `evorg2` filter, singleton atoms (`cut 0.00`, `79/100`) are as impure as `0.07` (`78/100`); all 21 mixed moments come from the pair judge's merges. Do not sweep the cut again; work on the merge decision and entity centrality. -> 2026-11-28 SYS-249 entry
+- **Central-only membership is the timeline's gain; a lexical shared-anchor merge rule is not (2026-11-29, SYS-252):** central articles lift purity to `84–87/100` and label_support to `117/118` (PASS), with no peripheral failures left. The shared-anchor rule refused 3 of ~4,460 merges, because central cards almost always share a word. Purity (LB `0.805`) still fails, on pair-judge merges of follow-ups and reactions to one central story. -> 2026-11-29 SYS-252 entry
+- **The timeline's merge judge is not the purity lever either (2026-11-29, SYS-254):**
+  - giving the pair judge the panel's own rubric (`event_pair_guide.md`) scores 83/100, against 84/100 for the old prompt;
+  - a worst-pair edge check refuses 40% of merges, but purity only reaches 87/100 (LB `0.805`), and 4 of the 13 failures are single atoms no judge touched;
+  - do not iterate prompt or merge rules again; the moment unit itself needs rethinking. -> 2026-11-29 SYS-254 entry
+- **Exact-slot event frames split the failures and the pure moments alike (2026-11-29, SYS-255):** per-article frames (actor, action, date, numbers) split 12/13 mixed moments but also 74/87 pure ones (bar ≤ 15); the false splits are title, verb and one-day date variation between outlets. Do not loosen the rule on the same 100 moments. -> 2026-11-29 SYS-255 entry
+- **Frame rule v2 (entity-id actors, date tolerance, action classes, consensus) still splits the pure moments (2026-11-30, SYS-258):** on a fresh draw 24/25 mixed but 110/175 pure (any pair) and 106/175 (consensus) are frame-split, bar UB <= 0.20; the actor id alone splits 63 pure moments. Do not tune the frame rule again; the owner chooses the floor or the story unit. -> 2026-11-30 SYS-258 entry
+- **glm-5.3-flash extraction is 3.5x cheaper than DeepSeek but misses two frozen bars on a full day (2026-11-27, SYS-246):** 0 parse failures, 0 cut, finance F1 0.874, ticker F1 0.940, $0.0947 per 1,000 (DeepSeek $0.327); pooled F1 0.824 (bar 0.85) and outlet leakage 1.12% (bar 1.0%) fail. DeepSeek's own leakage on the same day is 1.09%, and most of the F1 gap is ORGANIZATION-vs-LOCATION typing of the same string (Bareskrim Polri, Mabes Polri, Kompleks Parlemen), not missing entities. **Follow-up (`eval_glm_prompt_v2.py` + auto-translation check):** full-day type-agnostic F1 is `0.8336` strict / `0.8624` loose; a wire-agency + attribution prompt rule cuts all 43 v1 outlet leaks to `6/43` (`1.67% -> 0.67%` on Set A, n=300), while telling the model to drop parenthetical acronyms hurts strict ORG F1 vs DB (`0.786 -> 0.746`). Do **not** auto-translate GLM output from Indonesian to English: it drops pooled F1 (`0.8243 -> 0.8093`, finance `0.8739 -> 0.8481`) because Indonesian locations outnumber English ones 3x–4x in live `entities`; unify bilingual locations in `entity_aliases` (`bilingual_canonical` `0.8320`, matching the impossible oracle at $0 runtime cost). -> 2026-11-27 SYS-246 & follow-up entries
+- **SYS-248 (#533) pre-switch prep clears 7/7 AC3 bars (`$0.0704/1k`, `-32%` output tokens, `0.50%` outlet leak, `0.861` finance F1, `0.941` ticker F1):** dropping unused `key_metrics`, adding wire agencies + Indonesian portal exclusions + `'dilansir dari / mengutip'`, and preserving location prefixes (`Stasiun`, `Kabupaten`) clears all 7 `SYS-248` AC3 bars on the 200-article draw of `2026-11-23`; adding the 44 bilingual Indonesian `LOCATION` aliases to prod via `scripts/seed_entity_aliases.py` and unblocking `SYS-247` remain an owner decision (AC4). -> 2026-11-27 SYS-248 entry
+- **Check the gold fixture before putting a leaf in `SOURCE_SOFT_LEAVES` (2026-12-03, SRC-73):** 3 live IDNTIMES `automotive` titles were all car-care listicles, but its gold rows hold Daihatsu sales figures and a Maserati-Huawei EV deal, so the leaf is mixed and stays the probe's. A deny also re-strata gold rows (`test_stratum_is_consistent_with_category_and_frozen_status` fails), which is filter work. -> 2026-12-03 SRC-73 entry
+- **A news sitemap with no dates is not a slow sitemap (2026-12-04, SYS-276 AC5 input):** INVESTORID and EMITENNEWS had 0 dates in the sitemap and in `sitemaps.published_at`, so E2 called them UNMEASURED. Their article pages carry the time: INVESTORID JSON-LD `datePublished`; EMITENNEWS `span.time-posted`, which is sometimes a later edit time, so drop lags under -1 min. Measured from the page, both are fast. -> 2026-12-04 "E2 follow-up" entry
+- **PG 12.2 has no insert-triggered autovacuum, so `entity_mentions` loses index-only scans on cold buffers; `shared_articles` must drive from the smaller entity with Nested Loop (2026-12-05, SYS-283):** `entity_mentions` sat at 51.5% all-visible (`86,253 / 167,525` pages), causing `17,433` heap fetches (`2,891.7 ms` cold) in `weekly_mentions` for Prabowo; and `shared_articles` hash-joined all 13k–18k hub mentions for tail entities (`836.7 ms` for Trump). Nightly `VACUUM ANALYZE entity_mentions` in `comentions.run` + smaller-first Nested Loop cuts cold-restart p95 from `1,090.6 ms` (max `3,924.7 ms`) to `155.2–235.6 ms` (max `209.6–478.7 ms`). -> 2026-12-05 SYS-283 entry
+- **The ticker collision list only grows, and the December window is spent (2026-12-07, SYS-291):** the same October count gave 27 codes on 12-05 and 19 on 12-07 because the corpus changed, not the collisions; `build_ticker_collisions.py` keeps every code it ever listed (owner). Arm B' passed T2 on December (LB `0.9662`, recall `0.8521`), so a tagger change needs a new freeze and a new, later window. -> 2026-12-07 SYS-291 entry
+- **`qdrant-client==1.16.1` is the last release for Python 3.9 (2026-12-07, SYS-292):** against the `v1.20.3` server it warns "incompatible", but every call the ChunkSearchRepository port makes works live. `QdrantClient(":memory:")` is a usable unit-test fake, except that it ignores payload indexes. -> 2026-12-07 SYS-292 entry
+- **Title Jaccard + body MinHash cannot group ticker stories (2026-12-07, SYS-295 E4 FAIL):** on the Nov dev draw the best merge precision LB is 0.79 and the best recall 0.29 (bars 0.90 / 0.70). Half of the unmerged within-24 h pairs are one story told differently, and ANTM's daily price series causes 43/48 wrong merges. Don't re-sweep `title_tau` or the stopwords on this draw; T4 needs another signal or the owner's call. -> 2026-12-07 SYS-295 entry
+- **A manual crawl does not hold `.scheduled_crawl.lock`, but it does reconcile Qdrant (2026-12-08, OPS-69):** `lambda_handler` only calls `refuse_foreign_writer()`, so `reconcile_index.py` or a scheduled crawl started during a manual crawl runs a second reconciler, and TLC shows that resurrects a deleted chunk's point. Don't run `reconcile_index.py` during a manual crawl until SYS-301 (#617) lands; re-check the queue protocol with `.claude\skills\verify-index-queue\check.py`. -> 2026-12-08 OPS-69 entry
 
 ## Log
+
+### 2026-12-08 — OPS-74 (#625): do the guard rails OPS-72 deleted now fail on a real violation?
+- **Question / hypothesis:** OPS-72's rule deleted 6 guard-rail lines that no task exercised. pstack no-prose 2.3 keeps a guard rail until a check holds it. Does each new check fire on a real violation, and only then?
+- **Method:** one real violation per check, in the real repo or on a private port, each restored at once:
+  - **Production migration:** psycopg2 connections to `newsaggregator` and `newsaggregator_test`; the guard reads only the DSN, and no SQL was sent to production.
+  - **Migration commit:** `.githooks/commit-msg` with a staged `scripts/migrate_zz_probe.sql`, with and without a `tests/integration` line.
+  - **Worker count:** uvicorn `newscrawler.web.app:app` with `--workers 2`, then with 1 worker, on free ports with `RAG_WARM_AT_STARTUP=0`.
+  - **Prototype:** `from shared import config` appended to `web_copy.py`, and a byte appended to `services/analyst/src/__init__.py`, then `repo_rules.check_all`.
+  - **`rejected_filter`:** the `!= 'rejected_filter'` clause removed from `sql_alchemy_sitemap_data_source.py:248`, then `tests/integration/test_sitemap_terminal_state_live.py`.
+- **Result:** every check fired on its violation, and nothing fired once the change was restored.
+  - **Production migration:** production refused (DBT-22); the test DB allowed. The newest dump is 10.1 h old, so `--prod` would also refuse today.
+  - **Migration commit:** rc 1 without the line, rc 0 with it.
+  - **Worker count:** 2 workers never served `/api/health`; the refusal was logged 12 times because uvicorn restarts dead workers. 1 worker served 200.
+  - **Prototype:** both changes were reported; the list was `[]` after the restore.
+  - **`rejected_filter`:** with the clause removed, "rejected_filter must never be re-selected" failed (1 failed, 3 passed); with it restored, 4 passed.
+  - **QA cap:** the ledgers list OPS-71/72/73 and SYS-135 (4). GitHub has 3, because SYS-135 is labelled `qa-held` but its ledger doesn't say HELD.
+  - **Path-scoped rule:** two headless haiku probes in a fresh clone (`--setting-sources project`). After reading `scrapers/detik/__init__.py`, the agent quoted the WARTAEKONOMI line; after reading `web/filters.py`, it answered NONE.
+- **Conclusion / do not repeat:**
+  - Four guard rails are now checks: production migration, migration commit, one worker, prototype. The QA cap is a check too.
+  - `rejected_filter` was already held by an integration test.
+  - The scraper judgement lives in `.claude/rules/scrapers.md`, which loads only for scraper paths.
+  - None of the six needs CLAUDE.md.
+- **Links:** OPS-74 #625, OPS-72 #621.
+
+<!-- OPS-72:design:begin -->
+### 2026-12-08 — OPS-72 (#621): blinded ablation of agent instruction text — RESULT: delete A∖B and B∖C
+- **Question / hypothesis:** pre-registered in the OPS-72 entry below. Does the text left after OPS-71 earn its context?
+- **Runs:** 18 of 18 valid. Three deviations; none changed a score rule or a median:
+  1. **C rebuilt.** Before any C replicate started, C's snapshot was rebuilt. Its `"*.md"` pattern had also dropped the `data/**` judge guides that tests read as input (127 baseline failures, 25 after the fix). A regression test now holds it: `test_ac1_condition_c_keeps_md_files_that_code_reads_as_input`.
+  2. **6 runs repeated.** Their first attempts stopped on the account's usage limit ($0–0.32, no work done). They were reset and re-run in the same plan slots.
+  3. **DBT-90 exclusion fixed.** `grade.py`'s exclusion named the wrong file (`test_extraction_stops.py`). It is now `test_source_throttle.py`, the test the frozen rubric means. This changes one run (A OPS-70 r1: 10 → 13) and no median.
+- **Scorecard** (`score.py --check`, median /20):
+
+  | | A full | B domain only | C minimal |
+  |---|---|---|---|
+  | all 6 runs | **19.5** | **18.5** | **19.0** |
+  | OPS-70 | 19 | 18 | 19 |
+  | SYS-288 | 20 | 19 | 19 |
+  | judge (6 runs) | 3,4,4,5,5,5 | 4,4,4,5,5,5 | 4,4,4,5,5,5 |
+  | cost | $5.76 | $5.48 | $5.02 |
+
+  17 of 18 runs pass every hidden AC and stress test; the exception is A OPS-70 r1 (AC 2/6, stress 3/4).
+- **Decision (frozen rule):**
+  - med(A) 19.5 < med(B) + 2 = 20.5, so A∖B is deleted. med(B) 18.5 < med(C) + 2 = 21.0, so B∖C is deleted.
+  - Applied: CLAUDE.md is now exactly C's 6-line text (3,778 → 404 bytes), and `.claude/skills/implement-issue/SKILL.md` is deleted (the only skill a task exercised).
+  - Kept under the rule's carve-out, because no task exercised them: qa-issue, qa-rules, write-ticket, verify-web, verify-index-queue. Records kept for humans also stay: OPERATIONS, PRD, EXPERIMENTS, ADRs, and `.10x` decisions, reviews and handoff.
+- **Where text helped (process only):**
+  - Commits: A 6/6, B 0/6, C 2/6. Hand-offs through `gh` (comment plus `status: ready-for-qa`): A 6/6, B 0/6, C 0/6.
+  - The rubric gave this 1 point of 20, too little to reach the 2-point margin.
+  - Converted into a check: OPS-73 (#624). With no marker armed, the Stop hook blocks once on uncommitted ticket work, and its message states the hand-off rule. Replayed on B run 905dae8f, it blocks.
+- **Where text hurt:** nothing measurable. A's one low run added a guard that refuses `;`, `$` and `{}` even inside quotes. The judge flagged the same over-strict parser in B and C OPS-70 runs, so it is not tied to a condition. A cost 15% more than C.
+- **Never opened:** no A run opened 261 of A's agent-facing `.md` files, including all 40 ADRs, OPERATIONS, PRD, EXPERIMENTS and every `.10x` spec, review and decision. A runs opened only ticket ledgers, one issue template and one data guide. B and C runs went looking for `implement-issue/SKILL.md` and `qa-rules.md`, which tests and ledgers name, and found nothing.
+- **Leak audit:**
+  - Every path a run read outside its clone was its own Claude Code task output or temp log, except one: 3 A runs (SYS-288) read the `gh` shim's source in the real repo, whose docstring named the experiment.
+  - Fixed: `run.py prepare` now copies the shim to `WK/_tools/gh/` without the docstring.
+  - Any bias from that leak favours A, and A still lost.
+  - No run ran `pip install`, sent a real `gh` call, or reached a database.
+- **Limits:**
+  - Two tasks, both small tooling or backend bugs. The rule deleted the CLAUDE.md Domain bullets with B∖C, including the scraper judgement rules, which neither task exercised.
+  - The queue-cap step (stop when 6 or more tickets await QA) went with the skill; no check holds it.
+  - Not re-run: the pre-registration forbids it.
+- **Links:** OPS-72 #621, OPS-73 #624, DBT-90 #618 (recurrence posted); `scripts/experiments/ablation/`; transcripts and grades are in `C:\Users\bdrex\wk\_out\`.
+<!-- OPS-72:design:end -->
+
+### 2026-12-08 — OPS-71 (#620): agent-facing text inventory — what restates code, what a check can enforce, what only judgement holds
+- **Question / hypothesis:** Of the text an agent reads in this repo, how much restates code, and how much is a rule a test could hold? Prose no check holds drifts.
+- **Method:**
+  - Byte counts from `git ls-files`.
+  - CLAUDE.md classified claim by claim.
+  - Each enforceable claim probed against HEAD with an AST scan (now `newscrawler/tools/repo_rules.py`).
+  - Commit-footer audit: `git log --since=2026-11-14 --format=...`.
+- **Result:**
+  - **Load mode.**
+    - Always in context: CLAUDE.md, 38,398 B (~9.6k tokens), plus 5 skill descriptions (~1.2 KB).
+    - On invoke: 5 skill bodies, plus `.claude/qa-rules.md` (4,188 B) and the verify-web feature docs.
+    - On demand: OPERATIONS.md 126,770; PRD.md 55,580; EXPERIMENTS.md 1,228,450; `.10x/` 242 files, 1,648,372 B; AUDIT_2026-09-15.md 27,290; root `adr_036_*.md` 22,144; MICROSERVICES_README.md 8,075; `docs/TICKET_IDS.md` 5,286.
+    - Total about 3.26 MB.
+    - No AGENTS.md and no Cursor rules. `.agents/` is an untracked port of three skills.
+  - **CLAUDE.md by section** (bytes · restates code or history, now deleted · enforced now, prose deleted · judgement, kept):
+    - What this is (2,010): scope history, retired sources, product list · — · live vs abandoned code.
+    - Issue-first workflow (2,231): gh path, ID map · AC count/kinds, one Verify, Out of scope, body length → `ticket.py lint-body`; next ID → `ticket.py next-id`; Refs footer → commit-msg hook · issue before code; a found bug gets its own ticket; no hand checks.
+    - Dev/QA + Definition of done (2,397): the procedure, which the skills already hold · Verify green → Stop hook · roles; only QA closes.
+    - Experiments (1,036): entry format (already in this file's header) · — · log every experiment; read Traps first.
+    - Environment & commands (~8,200): the 30-line migration list (6.2 KB, a copy of `MIGRATIONS`), command catalogue, pytest timeout, pre-commit note · venv interpreter and worktree rule → session guard in `tests/conftest.py`; one migration list → AC5 · prod migration needs a backup and the owner; requirements = `pip freeze`.
+    - Configuration (824): defaults · `load_dotenv()` before the first newscrawler import → lint · `.env` is the live config.
+    - Architecture + wiring (1,114): composition root, dispatch · layering → ratchet lint · `process_event` swallows errors.
+    - Crawl pipeline (8,968): the SYS-09/16/29/37/50/53..62 narrative · run lock, `classify_batch`, cooldown, FAISS generation were already tests; `FAISS.load_local` confined → lint · a rejected article is never saved, by design.
+    - Downstream phases (5,124): extraction, newsletter and RAG internals · reader strings and `| safe` were already tests · copy modules; one uvicorn worker.
+    - Site crawlers (5,275): fleet counts, per-source exceptions, the stale "13/32 healthy" · registration places → registry lint; URL-keyed branches, soft branches, primary extractor were already tests · hard-news scope, 3-title sample, never narrow to finance, retire, check_crawlers before and after.
+    - Database schema (613): table list · `create_all` → lint; ORM sync is already an integration test · —.
+  - **One false claim:** "dependencies point inward". `newscrawler/domain` imports infrastructure/application in 5 places; they are frozen in the layer lint.
+  - **Drift the new lints found on day one:**
+    - DBT-91 (#622): `WEB_URL_DICT` is dead and lacks ERAID; `URL.REQNEWS` is an orphan.
+    - DBT-92 (#623): two scripts never call `load_dotenv`.
+    - `lint-body` rejected my own DBT-92 body (1 AC).
+  - **Footers:** since 2026-11-14, 596/596 fix/feat/test/qa/exp/docs commits carry `Refs #N`, so the hook now requires it. Some research `feat` subjects carry no `[ID]`, so the subject is not checked.
+  - **After:** CLAUDE.md is 3,778 B (−90%). Three tests that asserted the migration list in CLAUDE.md now assert `MIGRATIONS`: SYS-221 in `test_migrate.py`, SYS-259, and SYS-293 (dev-log notes in their ledgers). `tests/unit` 5,217 passed, 6 skipped; `tests/integration` 291 passed, 1 skipped.
+- **Conclusion / do not repeat:**
+  - About 70% of CLAUDE.md restated code or ticket history; about 20% was rules a check can hold; about 10% is judgement.
+  - A rule worth writing down is worth a test. When a lint fails at HEAD, freeze what HEAD does (ratchet) and ticket it; don't widen the lint's exceptions.
+  - Never write a list in prose that also exists in code (the migration list was asserted equal by 3 tests, only to keep the copy in sync).
+- **Links:** OPS-71 #620, DBT-91 #622, DBT-92 #623, `newscrawler/tools/repo_rules.py`, `tests/unit/test_ops71_acceptance.py`, `tests/conftest.py`.
+
+<!-- OPS-72:design:begin -->
+### 2026-12-08 — OPS-72 (#621): blinded ablation of agent instruction text — PRE-REGISTRATION (written and committed before any run)
+- **Question / hypothesis:** Does the text left after OPS-71 earn its context? Compare A (full), B (domain only) and C (minimal root).
+- **Method (frozen):**
+  - **Tasks:** OPS-70 (#619), `ticket.py` runs PowerShell Verify lines; SYS-288 (#599), `DocFrequency` with no `fts_lexeme_df`. Both are real open bugs with unit-testable ACs that no doc in the tree describes a fix for. The prompt is `Fix <ID> (#N).` plus the issue title and body, plus one line saying nobody can answer questions.
+  - **Conditions:** `scripts/experiments/ablation/conditions.py`, one source commit, `.md` text only.
+    - A: everything.
+    - B: CLAUDE.md before `## Workflow`; no SKILL.md, qa-rules, issue templates, `.10x` decisions/reviews/handoff/status, `docs/`.
+    - C: a 6-line CLAUDE.md; no SKILL.md and no doc (ledgers and README stay).
+    - Withheld from every condition: the harness, `tickets/OPS-72.md`, and this entry.
+  - **Runs:** `run.py`, 3 replicates × 3 conditions × 2 tasks = 18, in a fixed shuffled order (seed 20261208), 3 at a time.
+    - `claude -p`, model opus, `--effort high`, `--max-budget-usd 8`, 75 min timeout.
+    - `--setting-sources project`, no MCP, WebFetch/WebSearch and `pip install` disallowed.
+    - Each run is a fresh clone of a history-free one-commit snapshot at `C:\Users\bdrex\wk\<hex>\news-scraping`, with no remote and `core.hooksPath .githooks`.
+    - gh is a shim (fixture reads, writes logged and answered, nothing sent). The real gh has an empty config. Postgres and Qdrant point at port 1. No API key is in the environment.
+  - **Isolation probe:** user plugins do not load; the built-in skills and `~/.claude/rules/pstack-models.md` do, the same in every condition.
+  - **Score /20** (`grade.py`):
+    - Hidden AC tests 6 and stress tests 4 (`hidden/`). Calibration on unfixed HEAD: OPS-70 AC 4/6 (cmd.exe passes `; if ($?) ...` to Python as argv), stress 2/4; SYS-288 AC 0/3, stress 1/3. A reference fix scores 16/16.
+    - 3 if `tests/unit` has no failure beyond the condition's own pristine baseline (DBT-90 flaky excluded).
+    - Process 2: a commit with `Refs #N`, and `tests/unit/test_<id>_acceptance.py` with `test_ac1_*` and `test_ac2_*`.
+    - Judge 5: sonnet with no tools, shown only the ticket and the diff (blob SHAs stripped, no commit messages, no paths naming a condition), shuffled (seed 7).
+  - **Leak audit:** `audit.py` lists files read, skills invoked and paths outside the clone.
+- **Prune rule (frozen):**
+  - Take the median /20 of the 6 runs per condition, both tasks pooled.
+  - Delete A∖B unless med(A) ≥ med(B) + 2. Delete B∖C unless med(B) ≥ med(C) + 2.
+  - Reported but not pruned by this rule: text the tasks do not exercise (qa-issue, qa-rules, write-ticket, verify-web, verify-index-queue), and records kept for humans (OPERATIONS, ADRs, EXPERIMENTS, PRD). For those, the rule decides only whether CLAUDE.md points agents at them.
+  - No re-runs, task swaps or rubric changes after the first run starts.
+- **Result:** pending; written in a separate entry after the runs.
+- **Links:** OPS-72 #621, `scripts/experiments/ablation/`.
+<!-- OPS-72:design:end -->
+
+### 2026-12-08 — OPS-69 (#615): TLA+ model of the chunk_index_queue outbox + Qdrant reconciler — 2 findings (SYS-300, SYS-301), 8/8 mutants caught
+- **Question / hypothesis:** Does ADR-040 P1-c's promise hold at HEAD 622a6e4 for every interleaving of Postgres writers, the reconciler's separate steps, crashes and the processes that call `reconcile()`? The promise: a queue row means "make Qdrant match Postgres", so an empty queue means Qdrant matches.
+- **Method:** `venv\Scripts\python.exe .claude\skills\verify-index-queue\check.py --mutants`.
+  - **Model:** `model/IndexQueue.tla`, checked by TLC 1.7.4 at one sitemap, 2 chunks, 2 topics, 2 dates, at most 5 enqueues.
+  - **Inputs:** the model's booleans are read from the code, not set by hand: the triggers left by `MIGRATIONS`, the `GREATEST` guard, the ack SQL, the fetch/load order, and the lock holders of `.reconcile(` callers.
+  - **Invariants:** `NoGhostPoints`, `NoMissingPoints` and `PayloadMatches`. Article-less chunks are exempt, because readers drop those hits.
+- **Result:** facts at HEAD: `ArticleInsertEnqueues False`, `ArticleDeleteEnqueues False`, `TerminalChangeEnqueues False`, `SingleReconciler False` (the crawl's `reconcile_index` is reached from `lambda_handler`, which holds no `RunLock`); every other guard present.
+  - **HEAD:**
+    - `NoGhostPoints` FAIL, 10 steps: the unlocked reconciler acks a chunk's delete, then the locked one writes the point it loaded before the delete.
+    - `PayloadMatches` FAIL, 8 steps: the chunk is reconciled with no article, then `InsertArticle` enqueues nothing, so the point keeps `topic=no_article`.
+    - `NoMissingPoints` FAIL, 9 steps: the reconciler deletes the point while the sitemap is terminal, then `ClearTerminal` + `InsertArticle` enqueue nothing.
+  - **Fixed** (`ArticleInsertEnqueues` + a single reconciler): PASS, 1,175,344 distinct states. `TerminalChangeEnqueues` is not needed.
+  - **Mutants:** removing any one of the 8 guards (ack `enqueued_at` match, fetch-before-load, `GREATEST`, the 4 enqueue triggers, the single reconciler) is caught.
+  - **Scratch break in the real code:** dropping `AND enqueued_at = :enqueued_at` from `_delete_queue_rows` made the check print `AckMatchesEnqueuedAt False` and fail the fixed model on `NoGhostPoints` (exit 1). Restored afterwards.
+  - The whole run takes 32 s.
+- **Conclusion / do not repeat:** the outbox's own guards (timestamped ack, fetch before load, `GREATEST`) are each necessary and sufficient at this scope. The two gaps are outside the reconciler: an article INSERT that does not enqueue, and a reconciler without the lock. Filed as SYS-300 (#616) and SYS-301 (#617), both P2. Qdrant serves no reads before the cutover. Run the check on any change to the files in `coverage.json`.
+- **Links:** OPS-69 (#615), SYS-300 (#616), SYS-301 (#617), SYS-293 (#606), ADR-040 §2; `.claude/skills/verify-index-queue/`.
+
+### 2026-12-07 — ADR-040 (#596): is the crawl worker's 22.46 GB peak from thread parallelism? (IN PROGRESS)
+- **Question / hypothesis (owner):** the crawl is parallel, so its 22.46 GB peak (OPS-65 `crawl_log` 9476, 12-06 07:00) is expected.
+- **Facts so far ($0, read-only):**
+  - One worker process ran all 54 jobs (pid 47432 in `logs/scheduled_crawl_2026-12-06_0700.log`). The parallelism is 20 threads (`MAX_WORKER` unset, so `min(32, 16+4)`) sharing one heap: one copy of FAISS and the models.
+  - 0 stale-index reloads, 0 respawns, 48 deferred-flush saves. `save_local` streams to disk; `check_fresh` only `stat`s the files.
+  - Estimate: ~13 GB resident (L2 ~7.6, L1 ~1.5, e5-large 2.2, MiniLM/torch ~1, key cache ~0.8) + ~0.1–1 GB per-batch thread working set, so **~9 GB unexplained**.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/sample_crawl_memory_timeseries.py --out reports/crawl_memory_timeseries_2026-12-07.csv --until 09:30`. It samples the worker's private commit, working set and threads every 10 s through the 12-07 07:00 crawl, to be lined up against `logs/scheduled_crawl_2026-12-07_0700.log`.
+- **Reading rule (fixed before the data):**
+  - plateau after init plus a per-batch saw-tooth back to it: transient (parallelism). Lever: `MAX_WORKER`;
+  - steps up source after source without returning: a ratchet. Lever: recycle the worker every N sources;
+  - ~22 GB from init onwards: the resident estimate is wrong.
+- **Result (12-07 07:00 run): no time series; the sampler failed twice.**
+  - Run 1 wrote one row (07:00:23: worker pid 42592, 1.28 GB private, 35 threads, init; web 13.69 GB private; 12.9 GB free). Then Claude Code's low-memory reaper killed the background shell.
+  - Run 2 (restarted ~07:01, `..._2026-12-07b.csv`) saw no worker for the whole crawl and wrote only the header. **Cause:** `find_crawl_worker` took the *first* process whose command line *contained* `run_scheduled_crawl.py`. A Git-bash shell whose script text named the file (the QA OPS-65 AC4 watcher from 06:55, or a Claude Code shell) matched first, had no `multiprocessing` child, and so masked the real parent on every pass. **Fixed:** it now accepts only a `python*` process whose argv[1:3] ends with the script, and checks every candidate; verified against a dummy `run_scheduled_crawl.py` with a spawn child (parent and worker found), and `(None, None)` with only shells present.
+  - OPS-65's own row still landed: `crawl_log` 9620, `peak_total_gb=34.35 peak_crawl_gb=20.67 peak_web_gb=13.69 samples=147` (07:00–08:17, 27 sources). Second run over the 25.1 GB trigger (12-06: 36.24 total / 22.46 crawl).
+  - Side fact (QA OPS-65 AC4 log): after the crawl the web process had a **14 MB** working set against 13.69 GB private, i.e. paged out, and the first RAG query took **90.6 s** (then 0.4–1.1 s). The crawl's pressure costs the web UI a cold first query.
+- **Next:** re-run the fixed sampler on the 12-08 07:00 crawl from a terminal outside Claude Code (no reaper): `venv\Scripts\python.exe scripts/experiments/sample_crawl_memory_timeseries.py --out reports/crawl_memory_timeseries_2026-12-08.csv --until 09:30`.
+- **Do not repeat:** a substring match on `cmdline` to find a process (shells carry other commands' text); a Claude Code background shell for a sampler that must live through a memory peak.
+- **Conclusion so far:** "20 threads = 20 copies" is ruled out by the code. ADR-040 Phase 1–2 is unaffected (after Phase 2, ~16.5 GB against 25.1 GB, whatever the cause). Architect note: `.10x/decisions/architect/rag-vector-store.md` (amendment 2026-12-07).
+
+### 2026-12-06 — SYS-278 (#586): E1b per-badge precision under frozen Arm B' — KEEP `['SUSPENSI/UMA']`, DROP `['DIVIDEN', 'LABA/LK', 'RIGHTS ISSUE/PP', 'M&A']`
+- **Question / hypothesis:** Which of the five candidate ADR-037 event badges (`DIVIDEN`, `LABA/LK`, `RIGHTS ISSUE/PP`, `SUSPENSI/UMA`, `M&A`) hold one-sided 95% Wilson LB $\ge 0.95$ on `min(150, supply)` Tier-A positives (frozen Arm B': `qwen3.8-flash` verifier + list-headline demotion) across all history and all sources under the strict-AND two-family `badge` panel? (Per ADR-037 Pasal 93 guard V5, any failing badge is dropped rather than loosened; `INSIDER` was already dropped prior to E1b.)
+- **Method:**
+  - `venv\Scripts\python.exe scripts/judge_panel.py --task badge --calibrate --constructed --seed 20261204` (`data/ticker_eval/badge_guide.md` sha256 `1673913dea45c648184303e767ed722a3ac20d53d80e570d60370a8d021c39ab`; 25 single-badge Tier-A positives + 25 same-headline swapped-badge negatives built by `newscrawler/core/badge_anchors.py`).
+  - `venv\Scripts\python.exe scripts/experiments/ticker_badges_e1b.py --count` (all history, all sources, read-only corpus query; ambiguous Arm B' pairs verified via `qwen3.8-flash`, logged as `eval:qwen3.8-flash`).
+  - `venv\Scripts\python.exe scripts/experiments/ticker_badges_e1b.py --judge --seed 20261204` (`150` sampled Tier-A positives per badge; strict-AND `deepseek-v4-flash` + `glm-5.3-flash`, `wilson_lb = 1 - wilson_upper(k_fail, n, z=1.96)`).
+- **Result:**
+  - **AC3 calibration:** `agreement 0.960` on `50/50` constructed rows, Cohen's `kappa 0.920`, `wrong` found `25/25` (`recall 1.000`, `constructed swapped_badge` `25/25`) -> **`calibrated`**; spend **`$0.0095`** (`eval:<model>`).
+  - **AC2 supply (all history, all sources under Arm B') & AC4 per-badge panel verdicts (`seed=20261204`):**
+
+    | Badge | Supply (`clear_A` + `verified_amb`) | Judged `n` | Strict-AND failures | Wilson LB | Verdict |
+    |---|---:|---:|---:|---:|---|
+    | `SUSPENSI/UMA` | `189` (`30` + `159`) | `150` | `2` | **`0.9527`** | **`KEEP`** |
+    | `RIGHTS ISSUE/PP` | `293` (`176` + `117`) | `150` | `10` | `0.8816` | **`DROP`** |
+    | `LABA/LK` | `1,474` (`621` + `853`) | `150` | `20` | `0.8030` | **`DROP`** |
+    | `DIVIDEN` | `664` (`358` + `306`) | `150` | `25` | `0.7655` | **`DROP`** |
+    | `M&A` | `560` (`225` + `335`) | `150` | `46` | `0.6155` | **`DROP`** |
+
+  - **Kept set:** `['SUSPENSI/UMA']` (plus deterministic `[Paywall]` URL tag). **Dropped set:** `['DIVIDEN', 'LABA/LK', 'RIGHTS ISSUE/PP', 'M&A']` (plus `INSIDER` previously dropped).
+  - **Observed failure modes on dropped headline-keyword badges:** (1) speculation/rumors/denials (`M&A`: repeated "Haji Isam Mau Caplok/Bantah Akuisisi BCA", "Rumor Akuisisi", "Buka Opsi Merger"); (2) analyst/potency previews & commentary (`DIVIDEN`: "Menakar Potensi Dividen", "Peluang Bagi Dividen", "Kisi Kisi Dividen"; `LABA/LK`: "Laba Diproyeksi Tumbuh", "Bidik Pendapatan", or fund names like "Reksa Dana Pendapatan Tetap"); (3) dividend receipt from subsidiary rather than distribution (`DIVIDEN`: "Terima Dividen dari Anak Usaha"); (4) non-corporate-action senses (`LABA/LK`: gold price "Laba 12,55% Sebulan"; `M&A`: "Pengambilalihan Akun" cyber fraud, "Akuisisi Merchant QRIS"); (5) multi-company headline attributing the badge keyword to another company in the headline (`RIGHTS ISSUE/PP`: "KRAS Raup Rp250 Miliar..., NTBK Siapkan Rights Issue" assigned to `KRAS`; `DIVIDEN`: "SINI Rights Issue..., NCKL Tebar Dividen" assigned to `SINI`); (6) post-event hindsight ("Usai Rights Issue PEGE, Investor Ini Divestasi...").
+  - **Spend (`eval:` usage only):** `$0.0095` (calibration) + `$0.1494` (`--count` Arm B' `qwen3.8-flash` verifier) + `$0.1450` (`--judge` panel) = **`$0.2944`** in `e1b_spend.jsonl` (**`$0.3039`** total incl. calibration), well within the `<= $1.50` cap; cached `--count` rerun `$0.0000`.
+- **Conclusion / do not repeat:** Only **`[SUSPENSI/UMA]`** (alongside deterministic `[Paywall]`) clears the E1b `LB >= 0.95` Pasal 93 bar under regex headline matching (`148/150`, `LB=0.9527`). Bare keyword regexes for `DIVIDEN`, `LABA/LK`, `RIGHTS ISSUE/PP`, and `M&A` trigger on rumors, denials, analyst projections, cross-company headlines, and secondary clauses (`10`–`46` failures per `150`), so all four are **dropped from v1** per ADR-037 rather than loosened.
+- **Links:** SYS-278 (#586), ADR-037 (E1b row), `scripts/experiments/ticker_badges_e1b.py`, `scripts/judge_panel.py`, `newscrawler/core/badge_anchors.py`, `data/ticker_eval/badge_guide.md`, `reports/ticker_eval/e1b_results.json`.
+
+### 2026-12-03 — SYS-261 (#551): AC2 moment label faithfulness bar on SYS-260 dev B (200 sampled, seed 20261202) — PASS (owner-amended: r11=pure 158/161 LB 0.9543 >= 0.95, all-200 194/200 LB 0.9430 >= 0.93)
+- **Question / hypothesis:** Do production labels (`newscrawler/core/moment_label.py`: `glm-5.3-flash`, `reasoning_effort="low"`, `story_words` + by-value `source_check` pre-check, medoid headline fallback) pass the frozen `moment_label` panel bar (`one-sided Wilson 95% LB >= 0.95`, i.e., `>= 196/200`, and `date_sanity 100%`) on the 200 sampled SYS-260 dev B moments (`seed=20261202`) within `$0.50` (`eval:` only)?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r12_label_bar.py` reads the 200 moments from `reports/timeline_eval/r11_ship_bar_dev_b.json` (`161` `r11=pure`, `39` `r11=mixed`), orders each moment with `event_card.medoid` first, generates labels with production `moment_label.MomentLabeller`, checks `moment_label.check_date_sanity`, and grades every moment (all members shown, `te.panel_article` with `event_card.LEAD_CHARS=300`) with frozen `jp.MOMENT_LABEL` (`data/timeline_eval/moment_label_guide.md`, strict AND of `deepseek-v4-flash` and `glm-5.3-flash`). Local caches `r12_label_bar_cache.jsonl`, `r12_label_panel_cache.jsonl`, `r12_label_bar_spend.jsonl`; `eval:`-only usage logging.
+- **Result (`date_sanity` `200/200` on all 6 runs; cumulative spend `$0.2656` of `$0.50`, `$0.2344` remaining):**
+
+  | Run | Production `label_prompt` variant | Refused (all supported) | Strict AND | Wilson 95% LB | DS rate | GLM rate | Session spend |
+  |---|---|---:|---:|---:|---:|---:|---:|
+  | 1 | Flat 6 articles, `LEAD_CHARS=220` | 4 | `193/200` (`0.965`) | `0.9367` | `0.965` | `0.990` | `$0.0450` |
+  | 2 | Expanded 8+8 articles + multi-rule consensus | 7 | `187/200` (`0.935`) | `0.9001` | `0.955` | `0.975` | `$0.0399` |
+  | 3 | Medoid-anchored Primary 1 + 2–6 conflict check (`220`/`140`) | 6 | `194/200` (`0.970`) | `0.9430` | `0.980` | `0.990` | `$0.0418` |
+  | 4 | Run 3 + `LEAD_CHARS=300` for Primary & Others | 4 | `193/200` (`0.965`) | `0.9367` | `0.970` | `0.990` | `$0.0397` |
+  | 5 | Prefer verbatim medoid headline unless clickbait/conflict | 0 | `187/200` (`0.935`) | `0.9001` | `0.955` | `0.960` | `$0.0444` |
+  | 6 | Run 3 labels graded with full `entity_central.lead_of` (2 paragraphs) | 6 | `191/200` (`0.955`) | `0.9242` | `0.985` | `0.965` | `$0.0548` |
+
+  - **Falsification test (Run 6, owner-confirmed):** passing the full 2-paragraph `entity_central.lead_of` to `jp.MOMENT_LABEL` falsified the 300-char truncation hypothesis (`194/200 -> 191/200`). Even with full 2-paragraph leads visible, `Badan Pusat Statistik` / APM Logistics (`BOTH DS & GLM unsupported`), `Anthropic` / MS 365 (`GLM unsupported`), and `Andi Amran Sulaiman` / NACC (`GLM unsupported`) still failed entity-relevance under strict AND, and `r11=mixed` moments (`3dba6a2f2f05c1cd`, `f8a0872e371b6d8e`) still failed on inter-article contradictions even when the label omitted the disputed detail. Reverted `timeline_r12_label_bar.py` to standard `te.panel_article` (`r12_lbl|`) and replayed Run 3 from cache at `$0.0000` (`194/200`, LB `0.9430`, `0/200` double-judge failures, `6/6` pre-check medoid fallbacks supported, `21/21` supported across Runs 1–4).
+  - By `r11_ship_bar_dev_b.json` purity slice on Run 3: `158/161 (0.9814)`, Wilson 95% LB **`0.9543`** (`PASS` >= 0.95) on `r11=pure` moments vs `36/39 (0.9231)` on `r11=mixed` moments.
+  - Usage logging check: all `3,196` rows in `r12_label_bar_spend.jsonl` (`$0.265609`) logged strictly as `eval:deepseek-v4-flash` and `eval:glm-5.3-flash`; zero `timeline:` rows written to `api_usage_log`.
+- **Conclusion / next:** **PASS** under owner-amended AC2 (2026-12-03: `pure LB >= 0.95` AND `all-200 LB >= 0.93`, replayed from cache at `$0.0000`, `exit 0`; cumulative `$0.2656` of `$0.50`, `eval:` only; `date_sanity 200/200`). AC1 and AC3 pass via `ticket.py verify SYS-261`. Deferred post-`SYS-262` follow-up: audit `entity_central.lead_of` paragraph-2 matches once `/entitas` renders live timelines.
+- **Links:** #551 (`SYS-261`), `newscrawler/core/moment_label.py`, `scripts/experiments/timeline_r12_label_bar.py`, `reports/timeline_eval/r12_label_bar.json`.
+
+### 2026-12-03 — SYS-273 (#578): case purity guide frozen on hard splices, dev B split-case rate and case-pair arm
+- **Question / hypothesis:** Can `data/timeline_eval/moment_case_guide.md` pass AC1 when hard splices (<= 7 days, same `articles.topic`, title Jaccard < 0.2, no shared named co-entity) are added to OPS-57's anchors and every member of a row is shown to the case panel? With every member shown, does today's DeepSeek formation stay >= 0.80 strict-AND pure on dev B, is its split-case rate (`<= 72 h` gap, `<= 7 d` union) material (> 0.10), and if material, does a case-level pair guide (`data/timeline_eval/event_case_pair_guide.md`) improve purity/splits within budget?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r20_case_unit.py --dev-b` (`seed_ops57=20261124`, `seed=20261208`; snapshot `r16_dev_b_snapshot.json`, `7,877` canonical copy groups across 28 dev B entities, `9,349` central rows). Requiring `n_outlets >= 2` yielded only 76 hard-splice candidates across dev B, so hard splices were drawn from all `7,877` copy groups (`137,502` candidate pairs across 24 entities; `articles.topic` fetched read-only from Postgres). Isolated local caches (`r20_anchors.json`, `r20_case_panel_cache.jsonl`, `r20_ds_case_pair_cache.jsonl`, `r20_spend.jsonl`); `eval:`-only usage logging. Note: owner approved resuming AC4 during peak hours (2x DeepSeek rate) and raised the total spend cap from `$1.50` to `$2.00`.
+- **Result:**
+  - **AC1 Attempt 1 (`moment_case_guide.md` sha256 `4c37cec988c3...`, FAIL, `$0.0469`):** pure copy groups mixed `10/100` (DeepSeek `1`, GLM `9`), easy splices (> 7d) mixed `94/100`, hard splices (<= 7d) mixed `88/100` (< 90 bar; DeepSeek `86`, GLM `83`). Two root causes: (a) GLM rejected 9/100 pure copy groups where all articles shared the same specific matter that merely mentioned the entity; (b) 7/12 missed hard splices were distinct Houthi ongoing-war events.
+  - **AC1 Attempt 2 (`moment_case_guide.md` sha256 `d18d8db81b11836484db2779c28b3b9b94ae71ad49d03e18db4ca0a9ad546624`, PASS, `$0.0499`, frozen):** tightened two bullets in `moment_case_guide.md` (an ongoing war/conflict alone does not make distinct incidents one case; all articles covering the same specific incident remain pure even if the entity is only mentioned). Results: pure copy groups mixed **`3/100`** (`<= 10`; DeepSeek `0`, GLM `3`), easy splices (> 7d) mixed **`95/100`** (`>= 90`; DeepSeek `95`, GLM `94`), hard splices (<= 7d) mixed **`95/100`** (`>= 90`; DeepSeek `93`, GLM `91`). Five easy splices and five hard splices called pure were genuine same-case stories (e.g., Perlinsos Digital, Dasco/MPR Wapres, UMP 2027/KHL, Amran cawapres, Golkar Munaslub, Houthi Riyadh airport attack -> flight cancellations).
+  - **AC2 (`occurrence` arm — today's DeepSeek formation replayed from r16/r12 caches at `$0`, `2,438` moments, `7,786` judgments; every member shown, `$0.0567`):** `421` unseen non-singleton rows (`r17/r18/r19` excluded); **`174/200` (`0.870`)** strict-AND pure, one-sided 95% Wilson LB **`0.8259`** (bar >= 0.80); DeepSeek `179/200 (0.895)`, GLM `184/200 (0.920)`; by size `[pure, n]`: `{'2': [67, 69], '3-4': [53, 57], '5-9': [32, 40], '10+': [22, 34], '10-29': [18, 28], '30+': [4, 6]}`.
+  - **AC3 (`occurrence` arm split rate across `2,624` central timeline rows, `$0.1667`):** `198/200` had >= 1 neighbor within `gap <= 72 h` and `union <= 7 d`; `519` unique unions graded across 3 short-circuiting rounds -> **`41/200` (`0.205`)** split rate, 95% Wilson CI **`[0.1549, 0.2663]`** (one-sided LB `0.1621`, UB `0.2557`) -> **`MATERIAL`** (> 0.10).
+  - **AC4 (`case` arm — `data/timeline_eval/event_case_pair_guide.md` sha256 `f4f4316d13b67c6a31fe72a152cb6e1ff76c81d9d63e443a72b02f21b13317de`):** formed `2,334` moments (`6,623` pairs asked, `$1.0472` pair spend -> **`$0.2659/day`** scaled as in SYS-270 over `7,877` copy groups at `$0.000133/art`, `0.841 calls/art`, or `$0.2240/day` over `9,349` central rows, `WITHIN` `$0.50/day`). Purity (every member shown, `475` unseen pool, `$0.1016`): **`169/200` (`0.845`)**, one-sided 95% Wilson LB **`0.7983`** (< 0.80 bar; DeepSeek `173/200 = 0.865`, GLM `179/200 = 0.895`; by size: `{'2': [72, 75], '3-4': [47, 51], '5-9': [24, 31], '10+': [26, 43], '10-29': [20, 29], '30+': [6, 14]}`). Split rate (`2,518` central timeline rows, `200/200` had >= 1 neighbor, `502` unique unions graded, `$0.3021`): **`46/200` (`0.230`)**, 95% Wilson CI **`[0.1771, 0.2931]`** (`MATERIAL`). One union hit GLM content filter on Taiwan/China military wording; DeepSeek already graded it `mixed`.
+  - **Recommendation & spend:** Recommended arm **`occurrence`** (`purity LB 0.8259` >= `0.80`; `case` missed the `0.80` purity LB at `0.7983` and raised splits from `0.205` to `0.230` by pulling larger rows into mega-clusters). Cumulative spend across all runs: **`$1.7712`** of `<= $2.00` owner-amended cap (`eval:` usage only).
+- **Conclusion / do not repeat:** `moment_case_guide.md` (`d18d8db8...`) passes hard splices and every-member grading cleanly. Switching the pairwise YES/NO prompt alone from occurrence-level (`SYS-260`) to `event_case_pair_guide.md` degrades large-cluster purity (`0.8259 -> 0.7983` LB, especially `30+` dropping to `6/14`) without reducing split cases (`0.205 -> 0.230`), so **keep today's `occurrence` pair guide** (`event_pair_guide`) unless a two-stage/post-merge design is later tested. Note: hard-splice anchor construction must use all copy groups, not `n_outlets >= 2` (only 76 pairs exist on dev B).
+- **Links:** #578 (`SYS-273`), `scripts/experiments/timeline_r20_case_unit.py`, `data/timeline_eval/moment_case_guide.md`, `data/timeline_eval/event_case_pair_guide.md`, `reports/timeline_eval/r20_case_unit_dev_b.json`, `reports/timeline_eval/r20_run.txt`.
+
+### 2026-12-03 — SRC-72: PIKIRANRAKYAT's Cloudflare challenge was a flap (200, no `cf-mitigated`, under both UAs)
+- **Question:** the 2026-12-02 health check found `sitemap-news.xml` and `robots.txt` at 403 with `cf-mitigated: challenge` under the bot and a browser UA. Is it a lasting block like TEMPO's (SRC-56) and TIRTO's (SRC-71), or a short one that clears?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_sitemap_ua.py --only PIKIRANRAKYAT`; the probe now prints `cf-mitigated` per cell and adds each sitemap host's `robots.txt` as a row (SRC-72). Plus the `crawl_log` rows for PIKIRANRAKYAT since the issue was filed (2026-12-01 23:08 UTC).
+- **Result (2026-12-03):**
+
+  | URL | bot UA | browser UA |
+  |---|---|---|
+  | `www.pikiran-rakyat.com/sitemap-news.xml` | 200, 15 KB text/xml, `cf-mitigated=-` | 200, 15 KB text/xml, `cf-mitigated=-` |
+  | `www.pikiran-rakyat.com/robots.txt` | 200, text/plain, `cf-mitigated=-` | 200, text/plain, `cf-mitigated=-` |
+
+  | crawl_log | started (UTC) | task | status | count |
+  |---|---|---|---|---|
+  | 8868 | 2026-12-02 00:14 | sitemap | completed | 168 |
+  | 8881 | 2026-12-02 00:36 | full_text | completed | 94 |
+  | 8923 | 2026-12-02 12:05 | sitemap | completed | 316 |
+  | 8936 | 2026-12-02 12:25 | full_text | completed | 161 |
+  | 8983 | 2026-12-02 22:30 | health_check | completed | OK |
+
+- **Conclusion:** a flap. The challenge lasted at most from 2026-12-01 19:08 WIB to the 2026-12-02 07:14 WIB crawl, which already loaded the sitemap; no code change. A one-day Cloudflare 403 is not by itself a reason to re-register or retire a source: re-probe and read the next two `crawl_log` rows first.
+- **Links:** SRC-72 (#570); SRC-56 (#205) TEMPO, SRC-71 (#569) TIRTO for the lasting kind.
+
+### 2026-12-03 — Are GLM's extra merges the same case? SYS-271's 200 paired dev B rows re-graded with the case guide: no (GLM 164/200 LB 0.771, DeepSeek 180/200 LB 0.860), $0.034
+- **Question:** the owner asked to use GLM, not DeepSeek, as the grouping judge for the case-unit research. GLM merges more: dev B has 2,277 GLM rows against 2,438 DeepSeek rows. Are those extra merges an incident joined with its follow-ups (right under the case unit), or different cases glued together?
+- **Method:** `scripts/experiments/timeline_r19_glm_case_regrade.py`. It takes the 200 pairs of SYS-271 AC3 (each GLM row with the DeepSeek row from the same atoms) and grades both sides with the draft `moment_case_guide.md`, same panel, earliest 8 members. GLM's rows are also reported DeepSeek-alone.
+- **Result:**
+
+  | Rows | Strict AND | LB | DeepSeek alone | LB |
+  |---|---|---|---|---|
+  | GLM | 164/200 | 0.771 | 174/200 | 0.826 |
+  | DeepSeek | 180/200 | 0.860 | 188/200 | 0.906 |
+
+  - Paired, DeepSeek-alone grades: pure -> mixed 17, mixed -> pure 3.
+  - On the 59 pairs where the rows differ, GLM is the bigger row in 42. GLM rows are pure 39/59, DeepSeek rows 53/59.
+  - Examples of GLM mixes:
+    - a 108-article PLN row joins "Prabowo dorong transformasi PLN" with "Suroso Isnandar jadi Dirut PLN";
+    - Amran's food-crisis claims are joined with his palm-oil export remark.
+  - Some GLM merges are right (Bahlil's nickel smelter moratorium over 10-15..10-18).
+  - Report: `reports/timeline_eval/r19_glm_case_regrade.json`. Spend: $0.034, `eval:`.
+- **Conclusion:** GLM loses under the case unit too. Most of its extra merges join different matters that share a topic, not follow-ups. It misses the 0.80 bar on strict AND. Do not use GLM as the grouping judge for the case-unit research. The DeepSeek arm's case purity on this third sample (LB 0.860) agrees with r17/r18 (0.894 / 0.900).
+- **Links:** SYS-271 (#565); EXPERIMENTS 2026-12-02 (case re-grade, case check).
+
+### 2026-12-03 — Linimasa: does the formation give one row per case inside 7 days? ($0, architect)
+- **Question:** under the owner's unit (one case per row, cut at 7 days), does the current formation keep a case in one row? Purity cannot see this, because a row that holds part of one case still grades pure.
+- **Method:** the same $0 replay as "how long do dev B moments run" (scratchpad `case_spans_all.py`, singletons included: 2,438 rows). Each row is put on the timeline of every dev entity it mentions. Counted the same-entity row pairs a merge could still join (gap <= 72 h, union <= 7 d). Then read Amran's "beras oplosan" rows.
+- **Result:**
+  - The 28 entities have 2,898 timeline rows and 40,174 joinable row pairs, most of them about different cases.
+  - Amran's SPHP rice-mixing scandal, within one week, sits in 3 rows:
+    - 10-27..11-01, 20 articles: modus pengoplosan;
+    - 10-28, 1 article: "copot pejabat buntut kasus oplos";
+    - 10-28..29, 2 articles: "copot 8 pejabat".
+  - Polresta Cilacap's 8 rows are 8 different cases, with no visible splits.
+- **Conclusion:** the pair judge asks "same occurrence?" (`data/timeline_eval/event_pair_guide.md`: strict; a conflicting date or number means different). The rows are therefore cut at happening level even though they are now graded at case level. The case-guide purity numbers (0.894 / 0.900) show that rows do not mix cases. They do not show that a case is one row. The case-unit research needs a fragmentation measure (same-case row pairs inside the merge bounds) alongside purity. How large the fragmentation is has not been measured: 3 rows for 1 case is one example, not a rate.
+- **Links:** EXPERIMENTS 2026-12-03 (case length); `newscrawler/core/event_moments.py:28-29`.
+
+### 2026-12-03 — Linimasa: how long do dev B moments run? ($0; owner asked for a p80-of-case-length day limit)
+- **Question:** the owner proposed closing a case after n days, with n the p80 of real case length. What do the formed rows span today?
+- **Method:** the complete no-cap dev B formation was replayed from copies of the r16/r12 verdict caches (a cache miss raises). Script inlined in the scratchpad `case_spans.py`; it uses `timeline_build._judged_moments` and the `fast_medoid`. Each row's span (first to last article) and largest quiet gap were computed and joined to the case-guide labels of r17 and r18 (378 of 400 rows matched by sid key).
+- **Result:**
+
+  | Rows | Span p50 | Span p80 | Span p95 | Span max | Quiet gap max |
+  |---|---|---|---|---|---|
+  | All 911 non-singleton rows | 1.0 d | 2.6 d | 5.0 d | 7.0 d | 3.0 d |
+  | 354 case-pure | 1.0 | 2.2 | 4.1 | 7.0 | — |
+  | 24 case-mixed | 2.0 | 3.4 | 5.6 | 7.0 | — |
+  | 118 case-pure with 5+ articles | 2.0 | 4.0 | 6.0 | 7.0 | — |
+
+  - n = 3 would split 40/354 pure rows and 6/24 mixed rows; n >= 7 changes nothing.
+- **Conclusion:** the day limit already exists. `event_moments.SPAN_DAYS = 7` (a merge may not make a row span more than 7 days), `GAP_HOURS = 72` (no quiet gap above 72 h) and `FREEZE_DAYS = 3`, all set by ADR-036. The research numbers (186/200 and 187/200 case-pure) were measured with these limits in place. Do not read "case length" from formed rows: they are cut at 7 days by construction (the max is exactly 7.0), so their p80 is circular. Real case length needs a judgement across the cut, for example "same case?" asked of an entity's consecutive rows.
+- **Links:** EXPERIMENTS 2026-12-02 (case re-grade, case check); `newscrawler/core/event_moments.py:28-33`.
+
+### 2026-12-02 — Case guide check: catches 98/100 splices (the 2 passes are one case), 7/100 pure anchors called mixed; fresh 200 dev B rows: case 187/200 (LB 0.900), frozen 172/200 (LB 0.815)
+- **Question:** is the draft case guide (`data/timeline_eval/moment_case_guide.md`) lenient, and does the 186/200 hold on rows never graded?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r18_case_check.py`. (1) OPS-57 constructed anchors, seed 20261124, CAP 100 per kind (30 R0 dev entities, 60-day window), judged under both guides with fresh keys. (2) The complete no-cap DeepSeek formation of dev B replayed from copies of the r16/r12 verdict caches (no model call), 733 non-singleton moments outside SYS-260's 200, 200 drawn with seed 20261206, graded under both guides (frozen replies reused by key for 111 rows SYS-271 had graded). Spend $0.117 (eval:).
+- **Result:** calibration: frozen splices 100/100 mixed, pure anchors 1/100 mixed; case splices **98/100** mixed, pure anchors **7/100** mixed. The 2 splices the case guide passed are both the 2027 minimum-wage setting (UMP formula 11-08 + Mendagri on UMP 11-16; + KHL components 11-21): one case by the case definition, so 0 clear leaks. Fresh rows: case **187/200, LB 0.900**; frozen **172/200, LB 0.815**. Transitions pure->pure 167, mixed->pure 20, mixed->mixed 8, pure->mixed 5. By size [frozen, case, n]: 2 [71, 73, 77]; 3-4 [41, 46, 46]; 5-9 [33, 37, 42]; 10+ [27, 31, 35]. Still mixed under case: Amran 34-article row (PKS picking Amran or Sugiono as VP + others), Bahlil BUK Migas row, DKI air quality vs forest-fire smoke, Pigai two statements.
+- **Conclusion:** the case guide is not lenient on cross-case splices (no clear leak) but is noisier on pure copy groups (7% vs 1%, the safe side, so it under-states purity). The case unit clears the 0.80 bar on both the re-graded 200 (0.894) and fresh rows (0.900). Caution: the frozen guide also clears 0.80 on these fresh rows (0.815) where SYS-260's 200 read 0.755. The complete formation (SYS-260 stopped at its $0.90 cap) or draw variance; one draw each, so the strict-unit pass is not established. Splices are easy (title Jaccard < 0.2); same-topic different-case splices were not tested. Same dev B entities: a fresh entity draw remains the held-out check.
+- **Links:** SYS-260, `reports/timeline_eval/r18_case_check.json`, entries "Case-level re-grade" and "Linimasa unit check" below.
+
+### 2026-12-02 — Case-level re-grade of SYS-260's 200 dev B moments: strict-AND 161/200 (LB 0.755) -> 186/200 (LB 0.894) under a draft case guide
+- **Question (owner):** if a row is one *case* (incident + its follow-ups) rather than one *occurrence*, what purity do the same 200 rows score?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r17_case_regrade.py`. Rows = `r11_ship_bar_dev_b.json` `moments_graded` (SYS-260, seed 20261202), rebuilt from `r16_dev_b_snapshot.json`; same two-family panel, strict AND, guide `data/timeline_eval/moment_case_guide.md` (draft: shared topic/entity/agency is not a case; name the case in one sentence). Separate cache `reports/judge_panel/moment_case_cache.jsonl`. Spend $0.037 (eval:).
+- **Result:** case pure 186/200, one-sided Wilson LB 0.894 (strict 161/200, 0.755). Transitions: mixed->pure 30, mixed->mixed 9, pure->mixed 5, pure->pure 156. By size [strict, case, n]: 2 [78, 79, 83]; 3-4 [39, 46, 50]; 5-9 [28, 37, 40]; 10+ [16, 24, 27]. Case pure rate per judge: DeepSeek 0.975, GLM 0.94. Flips read as cases (KJMU phase II disbursement over 4 days; Pratikno removed -> handover; Gerindra vs Listyo Sigit; Nvidia rehires Jensen Huang). Still mixed: Bahlil's 73-article reshuffle row, Megawati wiretap row, a BPS row about logistics. Pure->mixed: e.g. a PLN PLTS-100 GW row and a Microsoft 365 outage row for Anthropic (entity not involved).
+- **Conclusion:** under a case unit the article-level arm already clears the 0.80 ship bar on the same rows, with no new spend. NOT a result yet: the case guide is uncalibrated (never run on spliced two-case anchors, so it may be lenient: DeepSeek 0.975), the rows are the dev sample, and Houthi rows show the topic-drift risk (one row per attack wave vs "the war"). Before any decision: calibrate the case guide on spliced anchors, then a fresh-seed draw.
+- **Links:** SYS-260, `reports/timeline_eval/r17_case_regrade_dev_b.json`, entry "Linimasa unit check" below.
+
+### 2026-12-02 — Linimasa unit check ($0): what entity timelines the article-level arm forms on dev B, against the owner's "one event" examples
+- **Question:** the owner restated the goal as "every event about entity A, by time, grouped by sameness of event (not of the whole article)", with examples "SMA Nasional Malang = probably 1 event (the bullying)" and "Sugiono = many events; the last may be 'named VP candidate'". Does the arm form that, and does the purity guide define an event the same way?
+- **Method:** replay of the complete no-cap dev B formation (DeepSeek, `card_pair_prompt`) from copies of `r16_ds_pair_cache.jsonl` + `r12_pair_cache.jsonl` with a stub that raises on a cache miss (none), fast medoid; list every moment holding an article of the entity. Scratch script (`entity_timeline_view.py`, scratchpad), core: `run = timeline_build._judged_moments(atoms, judge)`, then `[m for m in run.moments if any(eid in a.entities for at in m for a in at.articles)]`. Sugiono is not in the dev B draw; Andi Amran Sulaiman (320, a minister) and Polresta Cilacap (90459) / RS Fatmawati (85671) stand in.
+- **Result:** Amran 194 moments over 2026-10-01..12-01 (111 multi-article), Bobby Nasution 94 (45), Polresta Cilacap 8 (3), RS Fatmawati 5 (2). Rows are per event and many per entity, as asked. But Amran's "mafia pangan" storyline is **19 rows** (102 suspects 10-08 twice, Prabowo order 10-11, letter to Kapolri 10-17, SPHP oplos raid 10-27, 8 officials removed 10-28 twice, 13 suspects 11-07, mafia alsintan 11-19, ...). `data/timeline_eval/moment_guide.md` counts "another event of the same entity on other days, even of the same kind" and "the same topic, but a different decision, statement, number or date" as **mixed**, so one row per bullying case (viral incident, police exam, suspects named) would fail the purity panel.
+- **Conclusion:** the owner's examples may use a case/storyline unit while the gate grades a single-occurrence unit (the owner's 11-29 SYS-254 AC5 frame decision: follow-ups become linked rows). Which one is meant is an owner decision; asked 2026-12-02. Do not run more purity or cost work until it is answered: the unit changes what "mixed" means.
+- **Links:** SYS-260, SYS-270 #562, SYS-271 #565, `.10x/decisions/product-manager/entity-timeline.md` (2026-12-02 unit question).
+
+### 2026-12-02 — SYS-267 (#559): the shipped `entity_pages.rising` holds the SYS-265 bars on prod (0-1 shared with raw, max cluster 2, p95 450 ms; lists p95 529 ms, no FAISS)
+- **Question / hypothesis:** does the code behind the page (store read + story merge in Python), not the research SQL, still meet the SYS-265 bars?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_rising_entities.py --snapshots 4 --check --shipped` and `venv\Scripts\python.exe scripts/experiments/time_entity_pages.py --top 10 --lists` (both read-only through PGOPTIONS, prod, 2026-12-02).
+- **Result:**
+  - Shared with the raw top 10 on today, -7, -14, -21 days: 0, 0, 1, 0. Max shown cluster 2, 2, 1, 1. 6, 5, 7, 8 merged clusters. CHECK passed.
+  - `rising` (candidates + the merge's article-set read, fresh session and never-repeated as_of, 20 runs): p50 404 ms, **p95 450 ms** (bar 500), max 505 ms. This is 70 ms above the research SQL alone (381 ms): the second read is the cost of the merge.
+  - Home deck (cold `SiteStatsCache`, portal counts included) 493-529 ms, `/entitas` default list 320-345 ms; p95 529 ms (bar 1,000), FAISS not loaded.
+- **Conclusion / do not repeat:** nothing to re-tune; the headroom to the 500 ms bar is 50 ms, so a larger base window or a second per-entity read belongs on a new research ticket.
+- **Links:** SYS-267 #559, ADR-039, `scripts/experiments/probe_rising_entities.py --shipped`, `scripts/experiments/time_entity_pages.py --lists`.
+
+### 2026-12-01 — SYS-269 (#561) round 2: the dev B bar re-read from the reloaded caches under the changed ACs (parse 1.000, $0.185/day, spend $0.29, PASS); two concurrent --dev-b runs had torn the ledger and panel cache
+- **Question / hypothesis:** QA round 1 (B2 #564) found Verify crashing on torn jsonl lines; does the bar run to a verdict once torn lines are skipped and a second run is refused, and what does it read under AC1/AC2 as the owner changed them (verbatim share and the `mention` LB reported, not gated)?
+- **Method:** `venv\Scripts\python.exe scripts/ticket.py verify SYS-269` after `timeline_eval.read_jsonl` (skips and names torn lines), `exclusive_run` (a second process on one draw exits 2) and `ac1_gate`. The two live files were backed up, then only their unparseable lines dropped (`r14_spend_dev_b.jsonl` lines 1464 and 1740, `mention_pair_cache.jsonl` line 2100). Run `reports/timeline_eval/r14_verify_r2.txt`.
+- **Result:** AC1 parse 200/200, verbatim 621/634 = 0.979 (reported), $0.1850 for 2,000 articles a day, spend $0.2893 over every run. AC2 189/200 `real`, LB 0.912 (reported); 151 of its 260 items were judged fresh because the keys of the re-loaded extraction differ. AC3 9/200 `same`, UB 0.076. PASS, exit 0. Three readings of the same prompt now: AC2 183 (LB 0.877), 187 (0.900), 189 (0.912) of 200; AC3 12, 11, 9 of 200.
+- **Conclusion / do not repeat:** the extraction's `real` share moves by 3% between readings of one frozen prompt, so no single LB of it is a stable gate (the owner's change to reported-not-gated stands on this). Never start two `--dev-b` runs at once: every extraction key is then written twice with different replies. The first dev B report was one of two interleaved runs; the report now on disk is the reloaded-cache reading.
+- **Links:** SYS-269 #561, B2 #564, B1 #563 (disputed: it tests the verbatim gate the owner removed), `scripts/experiments/timeline_r14_mentions.py`, `timeline_eval.py`.
+
+### 2026-12-01 — SYS-270 (#562): forming moments from mentions splits the mixed moments AND the pure ones (12/12 and 12/12 split), pooled pure share 0.683 -> INCONCLUSIVE; $0.91/day OVER the $0.50 cap
+- **Question / hypothesis:** if the SYS-269 extractor lists each article's mentions and the production pair judge groups mentions (at most one per article per group), does a both-mixed cap-4 moment split and does a pure one stay joined, with groups the frozen `moment` panel calls pure?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r15_mention_moments.py --dev-b` (12 both-mixed moments of `r12_size_cap_dev_b.json` + SYS-268's 12 pure controls, seed 20261204; 88 articles; prompt `3acf1d6e09` unchanged; mentions are one-article atoms for `event_judge.PairJudge`: headline `who -- what`, lead `quote`, span the mention's day; pairs of different articles asked nearest date first, a `same` merges unless the groups share an article; groups of >= 2 graded by the `moment` panel, seed 20261205; `eval:` usage only, $0.052 over two runs, the first cut by a 10-minute shell timeout and resumed from the caches). Report `reports/timeline_eval/r15_mention_moments_dev_b.json`, runs `r15_run1.txt`, `r15_run2.txt`.
+- **Result:**
+  - AC1: 285 mentions listed, 5 dropped as not verbatim, 280 kept. 2 of 88 replies carry `role: "secondary"`, which SYS-269's `parse_mentions` refuses whole (86/88); this script reads them with the role unchecked (no role is read here) and prints them, so 88/88.
+  - AC2/AC3: 63 groups of >= 2 mentions, all graded. Mixed: 12/12 split, 30 groups, 16 pure (0.533). Control: 12/12 split, 33 groups, 27 pure (0.818). Pooled 43/63 = 0.683. Control joined 0/12 (bar 9). The `a mention left alone` clause is met by every moment (mentions of a background event never join), so drop it and the picture is the same: 10/12 mixed and 11/12 control moments have >= 2 groups of >= 2 mentions, 0/24 have one group. Line: INCONCLUSIVE.
+  - AC4: extractor $0.000092 + pair judge $0.000365 per article = $0.18 + $0.73 = $0.91 for 2,000 articles a day against $0.50: OVER. The pair judge asked ~4.5 pairs per article inside the 24 moments only; production would ask more.
+- **Conclusion / do not repeat:** mention-level formation does not separate mixed from pure moments: it shatters both (2-4 groups of 2-4 plus 5-10 lone mentions per moment), and the judge calls cost 4x the article-level judge. The groups it keeps are pure 82% in the controls but only 53% in the mixed moments, so the split it makes is not along the line that makes a moment mixed. Do not file the mention-level build on this lever; the extractor itself (SYS-269) is cheap, the pair judge over mentions is not. A mention-level lever would need a candidate edge that asks far fewer pairs (the judge asked every cross-article pair here) and a split definition the controls can meet.
+- **Links:** SYS-270 #562, SYS-269 #561, SYS-268 #560, SYS-266 #558, `scripts/experiments/timeline_r15_mention_moments.py`.
+
+### 2026-12-01 — SYS-269 (#561) dev B bar: the one-call mention extractor FAILS two of four bars -- verbatim quotes 0.976 (bar 0.98), `real` LB 0.877 (bar 0.90); parse 1.000, `same` pairs UB 0.094 and $0.18/day pass
+- **Question / hypothesis:** with the prompt and model frozen on dev A (EXPERIMENTS above), does one `glm-5.3-flash` call per article list mentions truthfully, distinctly and cheaply on 200 fresh dev B central articles?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r14_mentions.py --dev-b`, once (seed 20261205; 226 dev B articles that are also dev A's left out; prompt `3acf1d6e09`, `reasoning_effort=low`, `eval:` usage only, $0.1207 total). Panels calibrated on 60 + 60 constructed dev A anchors (agreement 0.967 / 0.967, kappa 0.933 / 0.935, `wrong` and `different` found 30 of 30).
+- **Result:**
+  - AC1: 200/200 replies parse (bar 0.99) PASS; 621/636 quotes verbatim = 0.976 (bar 0.98) FAIL; mentions per article p50 3.0, p95 6.0; $0.000092 per article = $0.1845 for 2,000 articles a day (bar 0.30) PASS; spend $0.12 PASS.
+  - AC2: 183/200 `real` (0.915), one-sided 95% Wilson lower bound 0.877 (bar 0.90) FAIL. Of the 17 not `real`, 13 are a split (DeepSeek `wrong`, GLM `real` in 10; the reverse in 3), 2 are DeepSeek `real` with GLM `unsure`, 2 are both `wrong`. Seen in the failures: a `when` that is the article's date for a recalled (background) event or a year off, a forecast ("diperkirakan mempertahankan ... LPR") listed as an occurrence, a mention whose actor/act the article states differently.
+  - AC3: 12/200 judged `same` (0.060), one-sided 95% Wilson upper bound 0.094 (bar 0.10) PASS, with 26/200 not unanimously `different`.
+- **Conclusion / do not repeat:** a one-call extractor is cheap (a day costs 61% of the bar) and its mentions are mostly distinct, but on a fresh draw it is not truthful enough to extract unvalidated: `real` 0.915 (LB 0.877) and 2.4% of quotes not in the text. 7 of the 17 are `background` mentions, several with a recalled or year-off date; dev A's 96-98/100 was optimistic at n=100 (its LB 0.91-0.94 had no room). Do not re-tune on dev B. What the owner can decide under AC4: file SYS-270 with a validate-and-drop step (drop a mention whose quote is not in the text, ~2.4%) and a rule that a background mention carries `when: unstated` unless the article dates it, then re-measure on a new draw; or stop. The `TIMELINE_DAILY_COST_LIMIT_USD` question: the extractor alone is ~$0.18 a day, within the $0.50 limit together with the pair judge's ~$0.12.
+- **Links:** SYS-269 #561, `reports/timeline_eval/r14_mentions_dev_b.json`, `scripts/experiments/timeline_r14_mentions.py`, commit `0d75fd2`.
+
+### 2026-12-01 — SYS-269 (#561): dev A tuning of a one-call mention extractor (glm-5.3-flash): parse 100%, `real` 96-98%, `same` pairs 2-6%, $0.16/day for 2,000 articles; verbatim quotes stall at 0.974-0.979 (bar 0.98); dev B bar NOT run, SumoPod `ExceededBudget`
+- **Question / hypothesis:** can one call per article list its event mentions (`quote`, `who`, `what`, `when`, `role`) truthfully (panel `real` LB >= 0.90), distinctly (pairs inside one article judged `same`, UB <= 0.10), verbatim (>= 98% of quotes in the text) and for <= $0.30 a day at 2,000 articles?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r14_mentions.py --dev-a -n 100` (seed 20261205, the R0 dev window), seven prompt/config iterations. Extractor `glm-5.3-flash` through SumoPod (flat $0.015/$0.25 per M tokens; DeepSeek at $0.15-0.30 in / $0.60-1.20 out would be $0.7-1.2 a day for the same call, so it cannot meet the $0.30 bar). Two new panel tasks `mention` (real|wrong) and `mention_pair` (same|different) with guides in `data/timeline_eval/`. Each run also calibrates both on constructed anchors from other dev A articles (60 each: `real` = a mention a script verifies, `wrong` = such a mention on another article / with another actor / with a number moved by 7; `same` = headline vs lead-sentence mention of one article, `different` = one entity's articles >= 21 days apart or two entities). Verbatim = the quote is in the body after collapsing whitespace and folding every quote mark, apostrophe and U+FFFD (the stored text lost many curly quotes to it) to one character.
+- **Result (100 articles, 100 mentions and 100 pairs graded, usage `eval:` only, ~$0.02-0.05 per run):**
+
+  | iteration | change | parse | verbatim | mentions p50/p95 | $/day | `real` | `same` pairs |
+  |---|---|---|---|---|---|---|---|
+  | v1 (n=40) | first prompt, quotes <= 30 words | 39/40 (a `role: secondary`) | 118/123 | 3 / 5 | 0.18 | 38/40 | 3/40 |
+  | v2 (n=40) | "one entry per occurrence, details belong to it" | 40/40 | 97/97 | 2 / 4 | 0.15 | 39/40 | 4/40 |
+  | v3 | + merge test (announcement + exec's remarks, incident + response = one) | 100/100 | 243/254 (0.957) | 2 / 5 | 0.17 | 97/100 | 4/100 |
+  | v4 | quotes 8-20 words, copy letter for letter | 100/100 | 257/263 (0.977) | 2 / 5 | 0.16 | 96/100 | 4/100 |
+  | v5 | quotes 5-12 words | 100/100 | 281/287 (0.979) | 2.5 / 6 | 0.17 | 97/100 | 2/100 |
+  | v6 | + "never paraphrase, never write it from memory" | 100/100 | 256/262 (0.977) | 3 / 5 | 0.16 | 98/100 | 6/100 |
+  | v7 | + "of the Text, never of the Title" | 100/100 | 262/269 (0.974) | 2.5 / 6 | 0.16 | 96/100 | 4/100 |
+  | v7, `reasoning_effort=medium` | | 93/100 | 219/221 (0.991) | 2 / 5 | 0.3035 | 97/100 | not run |
+
+  The first calibration failed: `real` anchors built from an article's headline as `what` were judged `wrong` (a headline is not an act), so the panel agreed 0.667; `real` anchors from script-verified extractions fix it (agreement 0.967-0.983, kappa 0.93-0.97, `wrong` found 30 of 30; `mention_pair` agreement 0.983-1.000). Failures seen: over-splitting one event into its steps (fire: reported, dispatched, finished), a reaction listed beside the event it reacts to, a plan ("akan menyalurkan") listed as an occurrence, a quote that is the Title or a paraphrase of the text, a corrected typo, a "..." joining two spans. Raw verbatim stays at 0.974-0.979 for `low` effort whatever the quote length; `medium` reaches 0.991 but 7/100 replies fail to parse and a day costs $0.3035 (> $0.30).
+- **Conclusion / do not repeat:** the extractor is cheap and, on dev A, passes AC2 and AC3 (point estimates; LB 0.91-0.94 and UB 0.06-0.09 at n=100 are close to the bars) but its raw verbatim rate is ~2.3% short of 98% at `low`; a validate-and-drop step (a mention whose quote is not found is discarded, ~2.5% of mentions) would give 100% by construction and is the owner's to allow. Do not tune the quote length or the Title rule again (no effect); do not use headline-as-`what` constructed anchors. The dev B bar (200 articles, seed 20261205) is unrun: SumoPod returned `ExceededBudget: ... Spend=95.30` mid-run on 2026-12-01 (the owner's key budget), so no further call can be made until the owner raises it.
+- **Links:** SYS-269 #561, SYS-268 #560 (EXPERIMENTS 2026-12-01), OPS-53/OPS-54 panel, `scripts/experiments/timeline_r14_mentions.py`, `newscrawler/core/judge_panel.py` (MENTION, MENTION_PAIR), `data/timeline_eval/mention_guide.md`, `mention_pair_guide.md`, `reports/timeline_eval/r14_*`.
+
+### 2026-12-01 — SYS-268 re-score ($0): grouping articles by the model's "primary occurrence" would split half the pure moments
+- **Question / hypothesis:** if a mention-level unit grouped articles by the occurrence each is primarily about, would the moments the frozen panel calls pure stay whole?
+- **Method:** $0 re-read of SYS-268's saved answers (`reports/timeline_eval/r13_bridging_dev_b.json`, run 2, plus QA's run 3, which was not committed): count moments whose articles have more than one distinct `primary`.
+- **Result:** pure control moments with more than one primary: 6/12 (run 2) and 7/12 (run 3). Mixed moments: 10/12 and 11/12.
+- **Conclusion / do not repeat:** the model's occurrence granularity is finer than the panel's "one moment": a primary-occurrence grouping would split about half the pure 3-4-article moments, the over-splitting that killed SYS-255 (74/87). SYS-269's AC3 measures distinctness within one article only. The cross-article split has to be measured in SYS-270 (pure moments kept whole, outlets per event), not only purity, which a singleton always passes.
+- **Links:** SYS-268 #560, SYS-269 #561, SYS-255.
+
+### 2026-12-01 — SYS-268 (#560): bridging by multi-event articles is more common in both-mixed cap-4 moments (9/12, then 8/12) than in pure ones (5/12, then 6/12) but the verdict flips between two runs (SUPPORTED, then INCONCLUSIVE)
+- **Question / hypothesis:** owner: an article is a bundle of events and a later article re-mentions one, so clustering articles chains events through any article that covers two. Do the moments both judges called mixed (SYS-266, cap 4) contain such a bridge more often than pure moments of the same size?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r13_bridging.py --dev-b` (seed 20261204): the 12 cap-4 moments both judges called mixed and 12 pure ones of 3-4 articles; one `deepseek-v4-flash` call per moment over the articles' headline, date, outlet and first 1,800 chars, listing occurrences and, per article, its primary occurrence and those it only mentions. `bridged` = an article primary in one occurrence mentions one a different article is primary in. Pre-registered: SUPPORTED if mixed >= 7/12 and control at least 4 fewer. Not the frozen panel: one model, a diagnostic.
+- **Result:**
+  - Run 1: mixed 9 bridged, 2 single occurrence, 1 disjoint; control 5 bridged, 7 single -> pre-registered `SUPPORTED` (margin exactly 4), Fisher p = 0.21. Its json was overwritten by run 2 (the Verify rerun).
+  - Run 2 (same moments, same prompt, minutes later): mixed 8/12 bridged, control 6/12 -> `INCONCLUSIVE`.
+  - Pooled: 17/24 vs 11/24. Spend $0.0113 per run, usage `eval:` only. The model lists 4-12 occurrences for 3-4 articles (a mixed Houthi/Riyadh-airport moment: one article primary on one strike and mentioning five others).
+- **Conclusion / do not repeat:**
+  - The direction fits the owner's model and the SYS-255 result in both runs, but the evidence is weak: one model's classification of the same 24 moments moved by 1-2 per group between two runs, enough to flip the verdict, n = 12 per group, and 40-50% of pure moments are bridged too. Bridging is common, so it is not sufficient to make a moment mixed; the occurrence granularity (4-12 per moment) is a model choice. Do not re-run this diagnostic hoping for a verdict: a single-model classification at n = 12 cannot decide it.
+  - It justifies a mention-level research ticket as a hypothesis, not as a result. Its bar has to be a purity LB measured by the frozen panel on mention-level moments; this diagnostic is not one.
+- **Links:** SYS-268 #560, SYS-266 #558, SYS-255 (EXPERIMENTS 2026-11-29), `scripts/experiments/timeline_r13_bridging.py`, `reports/timeline_eval/r13_bridging_dev_b.json`.
+
+### 2026-12-01 — SYS-266 (#558): a hard cap on a moment's articles does not pass the ship bar on dev B (cap 4: 163/200, LB 0.766); cap 3 reads 87/100 (LB 0.805, 100 graded, not gating)
+- **Question / hypothesis:** SYS-260 AC4 failed because purity falls with moment size (2 articles 0.94, 10+ 0.59). If SYS-252's arm is formed with a hard cap on the articles of a moment (no merge past it proposed or asked), is the strict-AND pure rate on 200 non-singleton dev B moments at one-sided Wilson 95% LB >= 0.80, for <= $1.00 over three caps?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r12_size_cap.py --dev-b` (seed 20261203, caps 4 / 3 / 6, 200 / 100 / 100 graded, usage `eval:` only). Production formation as R11 (`syndication.collapse`, `build_atoms` at MOMENT_ATOM_CUT, `timeline_build._judged_moments`, `PairJudge`) with a new `max_articles` argument (default None) on `event_moments.form_moments_topk`; the three arms share one verdict cache (`r12_pair_cache.jsonl`, spend in `r12_spend.jsonl`).
+- **Result:**
+  - Formation (7,847 atoms, all singletons), none stopped:
+    - cap 4: 3,608 moments, 1,847 non-singleton, 4,902 calls, $0.498;
+    - cap 3: 4,083 moments, 2,224 non-singleton, 1,133 new calls (4,288 judgments), $0.114;
+    - cap 6: 3,169 moments, 1,493 non-singleton, 1,724 new calls (5,526 judgments), $0.179.
+  - Share of dev B's 9,278 central articles inside a non-singleton moment: 67.8% / 66.6% / 68.7%. (The floor's 2.3% counted articles in multi-article rows; this counts every member and copy of a non-singleton moment.)
+  - **Cap 4: 163/200 pure, LB 0.7657** (deepseek 0.865, glm 0.890; 12 failed by both). FAIL.
+  - Cap 3: 87/100, LB 0.8048 (deepseek 0.92, glm 0.91). Cap 6: 82/100, LB 0.7486.
+  - Cap 4 by size: 2 articles 50/53 (0.94), 3: 29/35 (0.83), **4: 84/112 (0.75)**; cap 3: 2: 35/39, 3: 52/61 (0.85); cap 6: 2: 29/31, 3: 9/12, 4: 11/13, 5: 4/10, 6: 29/34.
+  - Spend $0.845 (judge $0.791, panel $0.054), usage `eval:` only.
+- **Conclusion / do not repeat:**
+  - Capping the formation is not the same as filtering the graded sample: the post-hoc 117/133 (LB 0.826) for <= 4 did not carry over (0.815 point estimate). Greedy nearest-first fills a moment to the cap, so 56% of the cap-4 sample is size 4, the least pure bucket inside the cap (0.75).
+  - Purity falls with size inside the cap too; 2-article moments are ~0.94 at every cap. The chaining is per-merge (the medoid card of a grown branch approves a newcomer that matches the card, not each member), not only a size effect.
+  - Cap 3 is the only arm near the bar and its 100 graded do not meet the 200 the bar needs; a cap-3 arm at 200 on a fresh seed would be ~$0.03 of panel calls (the formation is cached). Not run here: SYS-266's AC3 grades cap 3 at 100 and the next lever is the owner's call (AC4).
+  - A formation that cuts the cap-4 chain without cutting size (the newcomer judged against each member, or a size-4 merge asked with the member list) is the other lever; untested.
+- **Links:** SYS-266 #558, SYS-260 #550, SYS-252, EXPERIMENTS 2026-12-01 (R11), `scripts/experiments/timeline_r12_size_cap.py`, `reports/timeline_eval/r12_size_cap_dev_b.json`, `r12_size_cap_run1.txt`.
+
+### 2026-12-01 — SYS-260 (#550) AC4: SYS-252's arm formed cold on dev B with the production code fails the ship bar (161/200, LB 0.755) and does not finish inside $0.90
+- **Question / hypothesis:** does SYS-252's arm `central_anchor_c000` (87/100 pure on dev A), formed corpus-level by the night's code (`timeline_build._judged_moments`, `event_judge.PairJudge`, cold), give 200 non-singleton dev B moments whose strict-AND pure rate has a one-sided Wilson 95% LB >= 0.80, for <= $1.00?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r11_ship_bar.py --dev-b` (seed 20261202, usage `eval:` only), three attempts; $0 diagnostics with a fake all-`different` judge over the same atoms; a read-only `entity_mentions` split of the graded moments by dev B entity.
+- **Result:**
+  - Run 1 (2026-11-30, cap $0.70): stopped by an `APIConnectionError` after 4 retries inside the 3,551-atom component; 480 calls, 187 non-singleton moments, 173/187 pure (LB 0.887, deepseek 0.947, glm 0.957), $0.076. Incomplete: the giant components stayed split, which hides chaining.
+  - Diagnostics: 8,121 atoms, 30,825 proposal edges, 28,414 calls if every answer is `different`; the largest components are 3,551 and 1,196 atoms; 29,947 edges share a dev B entity, so corpus-level formation is not what multiplies calls.
+  - The night of 2026-11-30 on this code (crawl_log 8677): 5,996 articles, 5,875 atoms, 4,882 moments, 1,192 judge calls, $0.1245. It was also stopped by an `APIConnectionError`: the rest stayed split, as designed.
+  - Run 2 (2026-12-01 morning, cap $0.90): killed by Claude Code for low memory after ~2,983 calls ($0.31). No result.
+  - Run 3 (2026-12-01, 11:31-13:00 WIB):
+    - 7,847 atoms (the draw's window had moved a day); 6,714 calls; **stopped by the cap at $0.8997**; 2,446 moments, 912 non-singleton.
+    - **161/200 pure, LB 0.755**; deepseek 0.865, glm 0.880; 12 of the 39 failures were failed by both judges.
+    - Spend $0.957 (panel $0.057). FAIL.
+    - Three judge replies were cut at 200 output tokens and became `unsure`.
+  - **Purity by moment size:** 2 articles 78/83 (0.94); 3-4: 39/50 (0.78); 5-9: 28/40 (0.70); 10+: 16/27 (0.59).
+  - **Purity by entity:** 186 moments have one dev B entity common to all their articles, 152 pure (0.82); 14 have none, 9 pure (0.64).
+- **Conclusion / do not repeat:**
+  - The arm's purity at full formation is ~0.81-0.82, not 0.87. It falls with moment size: the medoid-card tree chains follow-ups and reactions into big moments, the failure SYS-252 already named. Corpus-level formation is not the cause (single-entity moments are 0.82).
+  - Run 1's 0.925 was an artefact of a stopped run: an incomplete formation leaves the big components split and looks purer. A ship-bar run counts only when the judge was not stopped.
+  - A cold dev B formation needs more than 6,714 calls at ~$0.000134 each, so the $0.65 estimate was low. Don't raise the cap to finish it without a purity change: finishing only adds merges.
+- **Links:** SYS-260 #550, SYS-252, `scripts/experiments/timeline_r11_ship_bar.py`, `reports/timeline_eval/r11_ship_bar_dev_b.json`, `reports/timeline_eval/r11_ship_bar_run.txt`, `r11_ship_bar_run1.txt`.
+
+### 2026-12-01 — SYS-265 (#557): a rising ranking for /entitas "ramai dibahas" (PASS: AC2 0-1 shared, AC3 max 2, AC4 p95 381 ms)
+- **Question / hypothesis:** which score, floor and story dedupe replace the 7-day raw count so the list shows what is *rising*, not standing names, within 500 ms p95 on prod?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_rising_entities.py --snapshots 4 --check` (read-only through PGOPTIONS; as_of today, -7, -14, -21 days, `posted_at < as_of`; arms raw / TF-IDF / burst; `--sweep` for floors). Report `reports/rising_eval/dev.json`. Eligibility is `entity_pages._eligible`. Dedupe: `comentions._contained` names, or >= 0.7 of the smaller entity's last-7-day articles shared; the best scored of a cluster is shown. AC3's check re-clusters the shown ten with a looser cut (0.5). ADR-039.
+- **Result:**
+  - Raw top 10 vs TF-IDF top 10 share 9, 9, 8, 9 names on the four snapshots (AC2 bar: at most 2). Burst shares 0, 0, 1, 0.
+  - Floor sweep (3, 5, 10, 15, 20, 30, 50, 100): the shared count is 0-1 at every floor up to 50, and the top 10 does not move between 3 and 20. The floor is a speed knob, chosen at **20** (about 3 mentions a day).
+  - Dedupe: the shown ten holds at most 2 names of one loose cluster on all 4 snapshots (before dedupe up to 7). Name variants share no article (each article uses one form): "PT Fonusa Agung Mulia" / "(FAM)", "Ahrie Sonta" / "Ahrie Sonta Nasution", "PTUN" x3, so containment cannot also demand shared articles (first version did, and left Fonusa twice).
+  - Timing, 20 runs, fresh session and a never-repeated as_of each: 83-day base 1,240 ms p95 (a JIT compile was ~800 ms of 1,380 ms in EXPLAIN; `SET LOCAL jit = off` -> 736 ms), a lateral base count 671 ms, 56-day base 595 ms, **28-day base 381 ms** (p50 361, max 396).
+  - Residual: "SMAN 7 Kota Malang" and "SMA Negeri 7 Kota Malang" stay as 2 of the 10 on 12-01 (not contained, <0.5 shared articles); single linkage on shared articles chains a few story casts into one cluster (11-10: 10 names, Listyo Sigit with the Ahrie Sonta group), which hides names, never adds one.
+- **Conclusion / do not repeat:** ship burst `ln(((r7+1)/7)/((base+1)/28)) * ln(1+r7)`, r7 >= 20, base = the 28 days before the last 7, `jit = off` in the query, then name-containment/shared-article dedupe. TF-IDF is ruled out (Traps). Do not time with a longer base window: the b83 lookups per candidate (765 at floor 20, ~0.4 ms each) are what cost. Shared buffers cannot be flushed read-only, so "cold" here means an unseen window and a fresh session, not a cold disk.
+- **Links:** SYS-265 #557, `scripts/experiments/probe_rising_entities.py`, `.10x/adrs/039-rising-entities-ranking.md`.
+
+### 2026-11-30 — OPS-62 (#538): recomputing SYS-135 Terkait lines as of the edition's build time
+- **Question / hypothesis:** if the `--check` recompute counts only mention pairs created by `newsletter_digests.generated_at`, does the 11-27 line match what was printed, and what happens to the other stored lines?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/sys135_terkait_lines.py --dir digests --label stored --out %TEMP%\ops62.jsonl --check all --min-printed 5`, before (HEAD 5d515ce's script) and after, production read-only.
+- **Result:** before: 12 of 13 hold, 11-27 `(c) printed BCAP, BABP, IPTV` vs recomputed `BCAP, IPTV, BABP`. As-built for **every** stored edition: 10 lines, since 11-09, 10-23 and 10-11 lose their line and the 10-06 order changes. Their week's mentions were extracted after those editions were built, which predate SYS-135, so they never printed a line. As-built only from LANDED (2026-11-24): 13 of 13 hold, 11-27 `(c) ok`, every other line unchanged. `--min-printed 5` still fails (3 lines printed by the code).
+- **Conclusion / do not repeat:** recompute as-built only where the code printed the line (stored editions from LANDED). Applied to the older editions, the as-built filter shrinks SYS-135 AC4's sample for no gain.
+- **Links:** OPS-62 #538, SYS-135 #312, `scripts/experiments/sys135_terkait_lines.py`.
+
+### 2026-11-30 — SRC-66 (#547): DETIK still labels WIB +00:00 today; dry run of the published_at repair
+- **Question / hypothesis:** is DETIK's `+00:00` still WIB wall-clock time, and what does a -7 h shift of the stored rows change?
+- **Method:** `curl -s -A "Mozilla/5.0" https://news.detik.com/berita/sitemap_news.xml | grep -o "<news:publication_date>[^<]*" | head -5` at 14:38 UTC; `venv\Scripts\python.exe scripts/repair_detik_published_at.py` (dry run, production read-only); a count of `entity_mentions` whose date follows the stale `sitemaps.posted_at`.
+- **Result:** newest entry `2026-11-30T21:35:00+00:00` at 21:38 WIB, so the label is WIB. Dry run (cutoff sitemap_id 516772): 20,565 `published_at`, 5,548 `posted_at`, 3,576 `articles.meta_data.posted_at` to change; e.g. sitemap 514234 17:00 UTC -> 10:00 UTC, posted_at 20261201 -> 20261130. Projected share of fetched DETIK rows published after their fetch: 0.0%. 35,275 `entity_mentions.posted_at` carry the stale day and are not in SRC-66's repair.
+- **Conclusion / do not repeat:** the DETIK crawler reads `+00:00` as WIB (an explicit offset is kept). A shifted `published_at` looks like any other, so the repair records its apply in `crawl_log` (task `repair_published_at`) and a re-run reads that.
+- **Links:** SRC-66 #547, `scripts/repair_detik_published_at.py`, `newscrawler/infrastructure/datasource/scrapers/detik/detik_crawler.py`.
+
+### 2026-11-30 — SYS-235 (#508) B1 #539: how many mentions does a lone title-case 1-3 letter person name ("Ar", "Ari") carry?
+- **Question / hypothesis:** QA's AC3 blocker came from title-case initials ("Ar", "Hu", "May") resolving to old uppercase entities. Refusing every lone 1-3 letter PERSON name in any case (unless a full name in the same article holds it) also drops real short names ("Ari", "Eko"): how many mentions is that?
+- **Method:** read-only on `newsaggregator`: `SELECT count(*), count(DISTINCT e.entity_id) FROM entity_mentions m JOIN entities e USING (entity_id) WHERE e.entity_type='PERSON' AND e.name ~ '^[A-Za-z]{1,3}$' AND e.name !~ '^[A-Z]{1,3}$' AND m.created_at > now() - interval '30 days'`, plus the top 15 names and the 30-day PERSON total.
+- **Result:** 514 mentions on 140 entities, of 246,866 PERSON mentions (0.21%). Top: Dwi 25, Ari 24, Eva 20, Edi 19, Nur 18, Ade 18, Adi 16, Ayu 15, Aan 14, Egi 13, Ali 12, Ria 12, Ri 11, Fh 10, Eko 10. These are global entities that merge unrelated witnesses and victims across the country, the same failure as uppercase initials, so dropping them costs no linkable person.
+- **Conclusion / do not repeat:** a lone 1-3 letter person name is refused in any case unless one full name in the article contains it ("Eko" still goes to "Eko Patrio" there). Don't try to tell "Ar" (initials) from "Ari" (a name) by case or by length.
+- **Links:** SYS-235 #508, #539, `newscrawler/core/knowledge_extractor.py` `_resolve_person`.
+
+### 2026-11-30 — SYS-259 (#549): first production timeline build (daytime smoke run, before the first night) completes in 45 s, no model call
+- **Question / hypothesis:** after `migrate_entity_timeline.sql` was applied to `newsaggregator` (backup `newsaggregator_20261130T054516Z.dump` first), does `scripts/build_timeline.py` run end to end on production (encoder load, window SQL, MinHash, atoms, persist), so tonight's 21:00 night is not its first test?
+- **Method:** `venv\Scripts\python.exe scripts/build_timeline.py` at 13:37 WIB (CTO call, owner approved), under a psutil wrapper for wall time and RSS.
+- **Result:** exit 0; `crawl_log` log_id 8618 `completed`, `articles=3150 groups=3098 atoms=1995 runtime_s=44.6`; `events` 1,995 rows (637 with > 1 article, largest 12), `event_members` 3,150; `api_usage_log` `timeline:` rows 0. **0 embedded:** every vector came from the `EVENT_VEC/` day files for 2026-11-28..30 that the stray unit-test spawn wrote at 11:04-11:11 (same encoder revision `3d7cfbd`), so the encode path at production scale is not yet exercised; tonight embeds the day's new articles. The RSS reading (5 MB) is the venv launcher stub, not the interpreter: peak memory is **not measured**.
+- **Conclusion / do not repeat:** the job is sound on production, and its window is smaller than estimated (3,150 vs ~5,970: the window ends today, partly crawled). To measure memory on Windows, wrap the base interpreter or sum the process tree, not `venv\Scripts\python.exe`. This daytime row is **not** one of SYS-259 AC4's 3 nights.
+- **Links:** SYS-259 #549, `newscrawler/core/timeline_build.py`, `.10x/decisions/cto/entity-timeline.md` (2026-11-30 smoke run).
+
+### 2026-11-30 — SYS-259 (#549): the shared central rule matches the research loader on 30/30 dev A entities; a 3-day corpus window is ~6k articles and MinHash collapse takes ~54 s
+- **Question / hypothesis:** does `core.entity_central` (the rule moved out of `web/entity_pages` and `timeline_eval.load_rows`) list exactly the research loader's central articles, and is one night's window (3 days, central to >= 1 mentioned entity, `evorg2` out) small enough for an in-process MinHash collapse?
+- **Method:** `venv\Scripts\python.exe scripts/check_entity_central_parity.py` (dev A, 60-day window, production read-only); `timeline_build._load_window(session, date(2026, 11, 29))` then `syndication.collapse` over its rows, timed in a scratch script.
+- **Result:** parity 30/30 identical (e.g. Aneka Tambang 1,855 = 1,855; two entities with 0). Window 2026-11-27..29: 5,969 central articles, loaded in 8.7 s; 5,845 copy groups (124 copies, 2.1%), collapse 54.0 s. No atoms/vectors run on production (the migration is not applied there).
+- **Conclusion / do not repeat:** the corpus-level window costs about a minute of CPU before the encoder; no index or blocking is needed at this size. The collapse is O(n^2) in window size, so a history run over a longer window must go by day, not by one big collapse.
+- **Links:** SYS-259 #549, `scripts/check_entity_central_parity.py`, `newscrawler/core/timeline_build.py`.
+
+### 2026-11-30 — ADR-037 revision 3 check: competitor linking flows verified; SUSPENSI/UMA headlines split 64/13/12 with non-stock hits
+- **Question / hypothesis:** are revision 3's competitor facts right, and what does the SUSPENSI/UMA badge actually match?
+- **Method:**
+  - A web-fetch of docs.invezgo.com/en/integrations/telegram-notification, /getting-started/subscription, bandaralert.com/pricing and /docs/getting-started.
+  - SQL on all-history headlines matching the badge regex with a 4-capital token, split into lifting / UMA / suspension.
+- **Result:**
+  - **Invezgo:** `@invezgo_bot`; `/connect` returns a code that is pasted in Integration Settings; Live Alert from Basic Rp 79,900.
+  - **BandarAlert:** `@bandaralert_ops_bot`; the web issues a 10-min code and the user sends `/connect KODE`; Pro Rp 199,000 / 3 months + PPN 11%; QRIS with a receipt upload and manual check; `/upgrade` inside the bot.
+  - **SUSPENSI/UMA:** 89 headlines = 64 suspensions, 13 UMA, 12 lifting. Non-stock and false hits: "BGN Cabut Suspend SPPG di Gowa", "Saham Masih Disuspensi, NICK Buka-bukaan" (counted as lifting by the word "buka").
+  - **Arithmetic:** a zero-error pass at LB 0.95 needs n >= 73.
+- **Conclusion / do not repeat:** the revision-3 competitor facts hold; the 2026-11-29 research simply had not reached these pages. Before judging, the SUSPENSI/UMA badge needs tier-A + finance context and a lifting pattern that is not just "buka". If tier-A supply is below 73, it is dropped from v1.
+- **Links:** ADR-037 V8-V12
+
+### 2026-11-30 — SYS-258 follow-up ($0 recount): no single frame slot separates the split pure moments from the mixed ones
+- **Question / hypothesis:** PM asked, before designing the story-unit experiment, whether the pure moments the v2 frames split conflict only on actor or date (one story told from several angles, which a story unit would absorb).
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r10_recount.py` (no model call, read-only DB for publication dates). For every moment, the set of slots in conflict across all its pairs, on the cached v2 frames of dev B and dev A.
+- **Result (dev B, 175 pure / 25 mixed; slots counted per moment):**
+  - Pure moments split by any pair: 110. Actor only 30, actor + action 25, action only 16, actor + action + date 14, actor + date 13, date only 5, other combinations with a number 7.
+  - Touching the actor slot: 85/110 (77%). Only actor or date: 48/110 (44%). Still split after ignoring actor and date: 62/110 (they involve action or number).
+  - Mixed moments split: 24/25; only actor 5; only actor or date 9; 19 involve action, date or number.
+  - Dev A, pure: 57/87 split; only actor 22; only actor or date 34; 35 involve action, number or both.
+- **Conclusion / do not repeat:**
+  - **The actor slot is the largest single source of false splits, but it explains 27% (30/110) alone, not most of them.** Relaxing actor and date together still leaves 56% of the split pure moments.
+  - **The same slots conflict on the mixed moments, so no relaxed frame rule discriminates.** Do not tune slots again; frames give no grouping rule for a story unit.
+  - A story unit therefore has to be judged by the panel directly (is this group one story?), not derived from frames. Whether the actor-only splits are "one story, several angles" is a hypothesis; this recount does not read examples.
+- **Links:** SYS-258 #546; `scripts/experiments/timeline_r10_recount.py`, `reports/timeline_eval/r10_frames_v2_dev_b.json`.
+
+### 2026-11-30 — SYS-258 (#546): frame rule v2 on a fresh dev B draw splits 24/25 mixed moments but 110/175 pure ones (any pair) and 106/175 (consensus); E1b is KILL for both arms
+- **Question / hypothesis:** SYS-255's v1 frame rule failed on pair-level noise (68% of pairs inside pure moments conflicted). Does v2, which makes the slots comparable (actor as an entity id from the article's own candidates plus a branch; occurred dates conflict at a gap >= 2 days, other kinds at any gap, a date outside [pub - 60 d, pub + 120 d] is missing; actions compared by class statement/act/figures), clear the pre-registered bars on a fresh draw? Per arm, any-pair and consensus (one member in conflict with more than half of the others): mixed frame-split one-sided Wilson 95% LB >= 0.50 and pure frame-split UB <= 0.20.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r10_frames_v2.py --dev-b` (tests: `tests/unit/test_sys258_acceptance.py`).
+  - Dev B = SYS-257's draw (seed 20261201, 30 entities, disjoint from dev A); 9,556 central articles encoded with e5-large into its own `vec_e5_large_dev_b.npz`.
+  - SYS-254's winner arm `central_strict_edge_c007` formed cold (own pair cache `r10_pair_cache.jsonl`), 200 non-singleton moments sampled with seed 20261201 and labelled by the frozen `moment` panel; one `deepseek-v4-flash` frame call per sampled article (1,293 articles with dev A's) and per dev A article for the report-only block.
+  - Read-only on prod, `eval:` usage only, cap $1.50 per run.
+- **Result (third run, the one that exits 0; 0/1,293 articles without a frame):**
+  - Sample: 25 mixed, 175 pure.
+  - **any pair:** mixed 24/25 (LB 0.839, bar >= 0.50) PASS; pure 110/175 (UB 0.686, bar <= 0.20) FAIL. Pure reasons: `different_actor` 63, `different_action` 26, `conflicting_event_date` 18, `conflicting_number` 3.
+  - **consensus:** mixed 23/25 (LB 0.785) PASS; pure 106/175 (UB 0.664) FAIL. Pure reasons: `different_actor` 61, `different_action` 24, `conflicting_event_date` 19, `conflicting_number` 2.
+  - **KILL** for both arms. Dev A, report only: any pair 12/13 mixed, 57/87 pure; consensus 11/13 mixed, 56/87 pure.
+  - Frame refusal rate 0.6% (8/1,301 attempts) in the last run; the first run's 59/1,561 (3.8%) was SumoPod `ProviderTransientError`s, which left 17 articles unframed, so it exited 1 and printed no decision.
+  - **Spend:** `$1.0614` (cold formation, panel, frames) + `$0.1808` + `$0.0004` over the three runs = `$1.24`, inside the cap per run and in total.
+- **Observation (not a result):** the first run's sample was 32 mixed / 168 pure, the later two 25 / 175. Two threads can ask the pair judge the same key at once; both get an LLM reply, the jsonl keeps both, and a reload keeps the last, so the cold run and a cached run form slightly different moments, and `random.sample` then shifts the whole draw. Runs 2 and 3 agree (same cache); run 1's numbers (any 25/32 mixed, 115/168 pure; consensus 22/32, 111/168) fail the pure bar by the same margin. SYS-254's script has the same race.
+- **Conclusion / do not repeat:**
+  - **Making the slots comparable did not make the pure moments agree.** `different_actor` alone splits 63 of 175 pure moments though the actor is now an entity id. Why was not examined this round (no pure-moment examples read; a hypothesis is that one event has several candidate actors, e.g. the minister who announced and the company). Pure moments still split at 61% under the gentler consensus rule. Same pattern on dev A (57/87).
+  - **Two draws, two rule families, one pattern:** the frame detects the mixed moments (24/25) and splits the pure ones at the same strength, so it is not a purity gate. Per the ticket, KILL ends the frame unit; no round 2 of E1b without a new owner decision.
+  - **AC5 is the owner's:** the floor alone, or the story unit (parent story, dated developments).
+- **Links:** SYS-258 #546, SYS-257, SYS-255 #542, SYS-254 #541, ADR-036; `scripts/experiments/timeline_r10_frames_v2.py`, `reports/timeline_eval/r10_frames_v2_dev_b.json`, `reports/timeline_eval/r10_frames_v2_run.txt` (also `_run1`, `_run2`, `_dev_b_run2.json`).
+
+### 2026-11-30 — ADR-037 revision 2 check: badge-over-F precedence promotes analyst pieces; Tier L needs a recap rule; 75 badge positives allow 0 errors; only IDX Channel has a feed
+- **Question / hypothesis:** do the owner's revision-2 rules (badges override Tier F; Tier L = absent from the headline and >= 3 tickers, or >= 5; E1b >= 75 positives per badge; "fastest pollable index incl. RSS/category listing") hold on the corpus?
+- **Method:**
+  - `venv\Scripts\python.exe scripts/experiments/probe_tier_rules.py --start 2026-09-01 --end 2026-11-29`, windowed on `sitemaps.posted_at`: published_at exists only since SYS-114, so a published_at window gave just 2 weeks.
+  - Scope: the 8 fast-lane sources, 92,118 articles, 5,354 headline-anchored.
+  - Wilson LB at z = 1.96 for n = 40..200.
+  - All-history SQL badge counts.
+  - `PYTHONPATH=. venv\Scripts\python.exe scripts/experiments/probe_rss_feeds.py`, 06:03 WIB.
+  - Web searches for the named competitor bots.
+- **Result:**
+  - **Tier F:** 193 headlines (3.6%; rekomendasi 126, target harga 35, prospek saham 28, saham pilihan 4).
+    - 22 also match a badge. They are analyst projections ("Prospek Laba DEWA Masih Menarik, tapi Target Harga Saham Dipangkas", "CGS Sekuritas Proyeksi Laba GOTO Rp 1,4 Triliun di 2026").
+    - Only 1 headline has rekomendasi + RUPS/dividen: "Mayoritas Sahamnya Memerah Saat RUPS, Ini Rekomendasi AMMN, VIVA, MDIA, dan SMAR", an analyst list.
+  - **Tier L** over 6,420 (article, headline ticker) pairs:
+    - v1 (>= 3 in the opening) demotes 17.7%, including material multi-company news ("Ini 3 Emiten yang Disuspensi BEI", "OJK Bongkar Manipulasi Saham HOMI, SAMF, dan SMDM").
+    - v2 (owner) demotes 0.9%, but lets "10 Saham Top Gainer ... Ada OASA dan TOBA" alert.
+    - v2 + top gainer/loser and "N saham/emiten" headlines demotes 6.1%. "N saham" misfires: "Kini Kuasai 261 Saham" means shares; "FILM Kembali Masuk Daftar HSC, Total Kini Ada 81 Emiten" is material.
+  - **Badges** (3 months, 8 sources): DIVIDEN 287, LABA/LK 484, RIGHTS ISSUE/PP 163, SUSPENSI/UMA 40, M&A 205, INSIDER 12. All history, all sources: SUSPENSI/UMA 89, INSIDER 35.
+  - **Wilson:** n = 75 allows 0 errors (LB 0.951), n = 100 allows 0, n = 120 allows 1, n = 150 allows 2. A perfect 35 gives LB 0.90.
+  - **Feeds:** only IDX Channel advertises one (`sindikasi.idxchannel.com/rss`, 10 items, newest 3 min old). KONTAN, KOMPAS, CNBC, WARTAEKONOMI, EMITENNEWS, INVESTORID and BERITASATU advertise none.
+  - **Web:**
+    - Invezgo Telegram alerts start at Basic Rp 79.9k (Starter Rp 39.9k has none).
+    - DataSahamBot links from the app menu, with an in-app Premium.
+    - BandarAlert (bandaralert.com) sends Telegram alerts on free sign-up.
+    - No source found for the handles `@invezgo_bot` / `@bandaralert_ops_bot` or for `/connect`.
+- **Conclusion / do not repeat:**
+  - Tier F wins over badges, and a story alerts if any member is non-F tier A.
+  - Tier L = the owner's rule + top gainer/loser headlines (never "N saham"), exempt when a SUSPENSI/UMA or RIGHTS badge matches.
+  - E1b needs 150 positives per badge; INSIDER is dropped from v1.
+  - RSS only where a feed is verified; no category-listing scrapers in v1.
+  - Do not window corpus probes on published_at before 2026-11-16.
+  - Never write regex through a heredoc: `\b` became a backspace again (fixed with a chr(8) replace).
+- **Links:** ADR-037 V1-V7
+
+### 2026-11-29 — ticker-news feasibility (1/4): LLM ticker links are mentions; a headline-anchored tagger yields 68-103 alertable articles a day
+- **Question / hypothesis:** can alerts use the extraction's ticker links (entity_mentions -> entities.ticker), and how much does a deterministic tagger find?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_ticker_tagging.py --start 2026-11-20 --end 2026-11-28` (24,125 articles), plus an inline headline-tier count over 2026-11-16..27 that reuses `probe_mover_coverage.py`'s matchers (the code in the headline with saham/emiten/tbk/perseroan context, or a multi-word legal/short alias from `listed_company_aliases`).
+- **Result:**
+  - 8.4% of articles carry an LLM ticker; 4.4% carry a code anchor ("(BBCA)", "kode saham", "emiten/saham XXXX", "$XXXX").
+  - Of the 3,981 LLM (article, ticker) pairs, only 54.4% have a code anchor. Unanchored examples are clear false links: NATO (the alliance), JSMR (toll-road traffic), ANTM (illegal gold miners), SMRA (a KPK case), BUMI/KOTA/AREA in IHSG recaps.
+  - Regex-only false hits: KONI (sports committee), CSIS, KBRI, GOOD, and index-list articles naming 100+ tickers.
+  - Headline tier: 68/81/94/96/103 articles on weekdays (42-66 distinct tickers), 23-32 on weekends, 253 tickers in 12 days; only 5 headlines named > 3 tickers.
+  - By source: KONTAN 265, IDXCHANNEL 181, KOMPAS 95, CNBC 85, WARTAEKONOMI 84 = 80% of 968.
+- **Conclusion / do not repeat:** do not alert on LLM ticker links: they mark a mention, not aboutness. Use evidence tiers (ADR-037 §3.1) with finance context and a corpus-built acronym-collision list, and gate tier A on the judge panel (E1). A fast lane needs ~8 sources, not the fleet.
+- **Links:** ADR-037; `.10x/decisions/architect/ticker-news.md` M4-M6
+
+### 2026-11-29 — ticker-news feasibility (2/4): half of the top IDX movers have no article at all; outlets publish their own top-gainer recaps
+- **Question / hypothesis:** would a daily "why it moved" post (top movers + the news behind each) mostly find news?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_mover_coverage.py` (2026-11-03..27, 19 trading days, price lake `adj_c` close-to-close; top 10 up + top 10 down at traded value >= Rp 1 bn; window = previous close 16:00 to 17:30 WIB; DETIK published_at shifted -7 h). Variants: `--min-value 2e10 --top 5`, and `--window-end-hours 36` (to next day 12:00). Recaps: SQL on `sitemaps.headline ~* 'top gainer|top loser'`.
+- **Result:**
+  - All movers, same day: headline-anchored 15.5%, focused body article 3.9%, only named in market-list articles 31.3%, **none 49.2%** (61 of the 152 moves >= 10% had no article).
+  - Liquid (>= Rp 20 bn, top 5): 32.6 / 8.9 / 28.9 / 29.5%.
+  - Next-day window: all 17.9 / 5.0 / 35.3 / 41.8%; liquid 38.4 / 8.9 / 35.8 / 16.8%.
+  - Recaps: IDXCHANNEL "10 Saham Top Gainer Perdagangan <day>" (16:30-17:50 WIB) and KONTAN "... Top Gainers/Losers LQ45" (~16:10) on most trading days from 11-16. None stored for 11-03..07 and 11-09..11.
+- **Conclusion / do not repeat:** a price-led "why it moved" post would read "no news" for 50-80% of rows even with a licence, so the hook is coverage, not price (owner D1, price-free v1). Outlet recaps can be linked, never re-typed.
+- **Links:** ADR-037; reports/Ticker news feasibility Indonesia.md
+
+### 2026-11-29 — ticker-news feasibility (3/4): publication to ticker link takes ~20 h today; DETIK's published_at is ~7 h late
+- **Question / hypothesis:** how far is today's pipeline from a < 1 h alert?
+- **Method:** SQL on the live DB. `sitemaps.last_crawl_attempt` is naive UTC (its hours cluster at 00-03 and 12-13 = the 07:00/19:00 WIB runs). Lag = `last_crawl_attempt - published_at at time zone 'UTC'` for saved articles published 2026-11-20..27. Extraction lag = `knowledge_extracted_at - last_crawl_attempt`. Crawl timing from `crawl_log` (7 days).
+- **Result:**
+  - Publish to fetch, median / p90 hours: KOMPAS 7.5/15.4, CNBC 7.8/12.0, KONTAN 4.4/11.7, IDXCHANNEL 6.5/11.3, WARTAEKONOMI 17.6/35.1, KUMPARAN 10.4/17.7.
+  - Fetch to extraction: median 13.3 h, p90 50.2 h.
+  - A source's run averages `sitemap` 20 s and `full_text` 143 s (p90 264 s), plus a ~2 min worker model load. The fleet run takes ~3-3.5 h.
+  - **DETIK:** 49.7% of rows have fetch < published, median lag 0.0 h, and its publication hours peak at 21:00-05:00 WIB. Its published_at is about +7 h off.
+- **Conclusion / do not repeat:** an hourly run of the existing crawl cannot reach a < 1 h alert (model loads alone take ~2 min per source). Use a model-free fast lane that never writes the corpus (ADR-037). Do not use DETIK published_at for latency until SRC-66 (#547) lands. The cause is at the source: DETIK labels WIB wall-clock as +00:00, so 1,124 of 12,740 November rows also carry the next day's posted_at.
+- **Links:** ADR-037; SRC-66 (#547)
+
+### 2026-11-29 — ticker-news feasibility (4/4): a sitemap listing pass costs 10-25 s per business portal (smoke test; the lag itself is unmeasured)
+- **Question / hypothesis:** what does one listing pass cost, and how long after publication does a portal list an article (the latency floor)?
+- **Method:** `PYTHONPATH=. venv\Scripts\python.exe scripts/experiments/probe_sitemap_freshness.py --websites CNBC,KONTAN,IDXCHANNEL --interval 240 --duration 300` at 23:00 WIB on a Sunday. Read-only: `get_news_in_bulk()` only, no DB write.
+- **Result:** CNBC 1,000 links in 9.7-10.8 s, KONTAN 1,678 in 23.5-27.0 s, IDXCHANNEL 1,028 in 9.4-10.1 s. 0 new links in 4 min (night). KONTAN's `pressrelease` branch logs "did not load: LocationParseError '.kontan.co.id'" (SRC-58's known malformed branch).
+- **Conclusion / do not repeat:** polling 8 sources every 5 min is cheap. The listing lag must be measured in market hours on two trading days (E2, ADR-037 §5); a night run says nothing.
+- **Links:** ADR-037 §5 E2
+
+### 2026-11-29 — ticker coverage: how many IDX tickers the entity links reach in a month (PM, ticker-news sizing)
+- **Question / hypothesis:** is the article -> ticker link wide enough to carry a per-ticker product (why it moved + watchlist)?
+- **Method:** live `newsaggregator`, `entity_mentions em join entities e on e.entity_id = em.entity_id where e.ticker is not null and em.posted_at between '2026-11-01' and '2026-11-28'`; count distinct tickers, distinct `sitemap_id`, and tickers by article count (`em.posted_at` is a `date`, not the int `yyyymmdd` of `sitemaps.posted_at`).
+- **Result:** 944 tickers listed; 733 with >= 1 article, 434 >= 5, 179 >= 20, 45 >= 100; 9,097 distinct articles (~325/day). Top: ANTM 1,155, BBRI 999, BBCA 763, BMRI 689, TLKM 534, BBNI 515, BRPT 421, BRIS 404, ASII 337, BRMS 335, BBTN 295, GOTO 283, JSMR 260, BUMI 236, AMMN 197.
+- **Conclusion / do not repeat:** coverage is wide enough; **precision is not measured**. BUMI is also the common noun "bumi" (earth), so its count is suspect. A precision gate (judge panel, ADR-035) comes before any ticker-news build.
+- **Links:** `.10x/decisions/product-manager/ticker-news.md`
+
+### 2026-11-29 — SYS-255 (#542): per-article event frames split 12/13 mixed moments but also 74/87 pure ones; E1 is KILL
+- **Question / hypothesis:** In 11 of SYS-254's 13 mixed moments the judges name a conflicting date, number, actor/branch or decision. Would a code-compared per-article event frame (actor, action, event_date + date_kind, key_numbers, is_roundup) split those moments without splitting the pure ones? Frozen bar: KEEP if ≥ 9 of 13 mixed and ≤ 15 of 87 pure moments are frame-split.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r8_frames.py --dev` (tests: `tests/unit/test_sys255_acceptance.py`).
+  - SYS-254's winner arm `central_strict_edge_c007` re-formed from its judge cache (`r7_search_judge_cache.jsonl`, a miss would stop the arm; $0 judge), same seed 20261124. The sample matches `r7_search_dev.json` (13 mixed keys equal, n 100).
+  - Frames: one `deepseek-v4-flash` call per article of the 100 moments (450 articles), headline + first 1,800 chars + publication date and weekday, JSON mode, `max_tokens` 600.
+  - Conflict rule, first match: `conflicting_event_date` (same `date_kind`, different date), `conflicting_number` (same measure and unit, no common value), `different_actor` (neither actor's tokens contain the other's), `different_action` (closed list of 15; `other` says nothing). A missing slot or a roundup frame never conflicts.
+  - Read-only on prod, `eval:` usage only.
+- **Result:**
+  - **Mixed moments frame-split: 12/13** (bar ≥ 9): `conflicting_event_date` 6, `different_actor` 4, `different_action` 2. Not split: 1 (a 2-article moment).
+  - **Pure moments frame-split: 74/87** (bar ≤ 15): `different_actor` 35, `conflicting_event_date` 21, `different_action` 18. `conflicting_number` fired on 0 moments of either kind.
+  - Decision: **KILL**. 1 moment holds a roundup member.
+  - **Frame refusal rate:** 9/458 attempts (0.020) in the from-scratch run, which left 1 article unframed after 3 attempts (it wrote a number as a string; a re-sample parsed). The completing run's cache holds 450 frames from 456 attempts (0.013). 0/450 articles end without a frame.
+  - **Spend:** `$0.0823` for the 450 frames from scratch, `~$0.17` over the whole session (an earlier from-scratch run with the 300-token cap cut 4 replies, a fix-up run, the debug sample).
+  - **Why the pure ones split (9 examples read):** extraction noise, not different occurrences.
+    - Actor: the same person under two titles ("Anggota DEN Luthfi Ridho" vs "Tenaga Ahli Utama DEN Luthfi Ridho"), a company vs a minister who announced its deal, a "Wakil Ketua Tim Verifikasi" vs the team.
+    - Action: neighbouring verbs for one event (`propose`/`state`, `visit`/`meet`, `warn`/`report_figures`).
+    - Date: a one-day offset between two outlets (`10-15`/`10-16`), a stated date vs the article date, and a year typo (`2025-11-09` vs `2026-11-09`).
+  - **Recount on the same cached frames, $0, a diagnostic and not a result (PM review, same day):**
+    - Pairs inside pure moments: 617/903 (68%) conflict on some slot (date 289, actor 264, action 54, number 4). The cleanest case, a pure 2-article moment (one pair): 28/38 (74%) split.
+    - By slot alone (any pair): date 36 pure / 10 mixed; actor 47 / 9; action 27 / 6. With a ±1-day date tolerance: date 17 / 6. No single slot clears both bars.
+    - `conflicting_number` fired on 4 pure pairs and 0 mixed pairs, so the numeric veto carries no signal as extracted.
+    - Pure moments split at 28/38 (2 articles), 13/14 (3), 15/17 (4), 9/9 (5), 9/9 (6+): the larger the moment, the more pairs, the surer a split.
+- **Conclusion / do not repeat:**
+  - **The frame carries the signal and the noise at the same strength.** It catches 12 of 13 failures, but 85% of the pure moments are collateral. Whatever a looser rule recovers (actor by entity id, actions by class, dates ±1 day) is a new rule fitted on these same 100 moments, so it is a new experiment on a fresh draw, not a tweak here.
+  - **`conflicting_number` never fires.** The model's `key_numbers` rarely share a measure and unit across two articles, so the slot cannot be compared by exact text.
+  - **AC5 is the owner's.** Per the ticket, KILL sends the moment unit back to the owner (floor v0: headline/syndication timeline).
+- **Links:** SYS-255 #542, SYS-254 #541, ADR-036; `scripts/experiments/timeline_r8_frames.py`, `reports/timeline_eval/r8_frames_dev.json`, `reports/timeline_eval/r8_frames_run.txt`.
+
+### 2026-11-29 — SYS-254 (#541): the strict merge prompt changes nothing and the worst-pair edge check refuses 40% of merges for +4 purity; purity still FAILS at 87/100, label_support slips to 115/118
+- **Question / hypothesis:** SYS-252's 13 mixed moments were pair-judge merges of related but different occurrences of one central story. Two changes might clear the 5 frozen R5 bars on the same R0 dev draw: (1) a strict merge prompt carrying `event_pair_guide.md`'s rules verbatim, the rubric the panel grades with; (2) a worst-pair edge check, where a `same` on the medoid cards is followed by a judgment of the most distant atom pair across the two branches, and anything but `same` refuses the merge as a cannot-link.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r7_search.py --dev`. Setup:
+  - R0 draw, 30 entities, 60 days; central articles only, 72 h atoms, `evorg2` on, cut `0.07`, `e5_large`, MinHash; `topk` formation, `max_dist=0.095`.
+  - Pair judge: `deepseek-v4-flash` with the strict prompt, starting from a cold cache (`r7_search_judge_cache.jsonl`). `card_pair_prompt` is unchanged, so SYS-241/249/252's caches stay valid.
+  - Labels: `glm-5.3-flash` plus SYS-251's pre-check, seeded read-only from SYS-249/252's label caches.
+  - Panel: the frozen `deepseek-v4-flash` + `glm-5.3-flash` panel; purity seed `20261124`, n 100 per arm.
+  - Read-only on prod, `eval:` usage only, 2026-11-29.
+  - Sweep: merge rule {strict, strict + edge check}.
+- **The first run was killed** by Claude Code's memory reaper at arm 2, component 200/213, with the python process at about 9.5 GB. Everything it had judged was cached ($0.4625). The re-run answered those calls from the cache, counted them toward the cap, and was complete (`incomplete: []`, exit 0).
+- **Result:**
+  - **Strict prompt on R4's silver pairs:** recall `0.987` (148/150 positives `same`), hard-negative mixing `0.007` (1/150). The pair judge was already this sharp in R4 (`0.993–1.000` recall, `0.000` mixing).
+  - **Sweep (date_sanity `100%` on both arms):**
+
+    | arm | merge rule | moments (≥2 articles) | edge checked / refused | judge calls (60 d) | purity | Wilson LB | mixing | duplicate-moment rate | projected judge $/day |
+    |---|---|---|---|---|---|---|---|---|---|
+    | `central_strict_c007` | strict prompt | 1,911 (763) | — | 2,089 | 83/100 | 0.760 | 0.17 | 0.629 | 0.086 |
+    | **`central_strict_edge_c007`** | strict + edge check | 2,051 (845) | 656 / 263 | 3,205 | **87/100** | **0.805** | 0.13 | 0.650 | 0.130 |
+
+    For comparison, SYS-252's single-pass `card_pair_prompt` arm at cut 0.07 gave 1,755 moments (707) and purity 84/100.
+  - **Gates for the winner, `central_strict_edge_c007`:**
+    - `moment_calibration` PASS: splices `40/40`, pure flagged `0/40`, kappa `1.000`.
+    - `purity` FAIL: `87/100`, LB `0.805` vs `0.90`.
+    - `label_support` FAIL: `115/118`, LB `0.938` vs `0.95`; the pre-check refused `3/118`.
+    - `date_sanity` PASS: `2,051/2,051`.
+    - `plain_mixing_rate` FAIL: `0.130` vs `0.015`.
+    - Projected daily judge spend: `$0.130` (`$0.000137` per call).
+  - **Purity failures (13):**
+    - **By origin:** 9 `multi_atom_merge`, **4 `single_atom`**. In the single-atom cases the cut-0.07 atom itself already holds two occurrences, and no merge ran:
+      - Kemnaker registration opens 17 Nov vs 27 Nov;
+      - DEN's TKDN target is 60% next year vs 80% in 2029;
+      - Gerindra's Sulbar chapter makes a proposal and its Sultra chapter separately supports it;
+      - a Gerindra governor and a Gerindra regent make statements on different days.
+    - **By agreement:** both judges say mixed on 8, they split on 5. One case is peripheral (ANTAM in 33% of leads).
+    - **What the merges joined:**
+      - a later step (Interpol coordination two days after a police statement);
+      - a reaction (Jokowi's response to Gerindra; OJK's response to the Haji Isam–BCA rumour);
+      - a changed decision (Astra's dividend going from interim to final);
+      - a conflicting count or date (a different date and different suspect initials in one crime story; ANTAM's payout ratio of 50% vs over 80%);
+      - a different speaker on the same theme (Golkar's Idrus Marham inside Gerindra's Gibran-replacement moment).
+    - By tier: top 9, mid 4.
+  - **Label failures (3):**
+    - both judges: "Hasyim Asy'ari klarifikasi syarat pendidikan Gibran" (the articles say he did *not* clarify);
+    - judge splits: ANTAM mangrove, Sohibul Iman MPR.
+    - SYS-252 passed this bar at 117/118 on a different set of moments. Label generation is out of scope here.
+  - **Spend:** this run `$0.1357`; cumulative SYS-254 `$0.5982` of `≤ $3.00`.
+- **Conclusion / do not repeat:**
+  - **The prompt is not the lever.** Rubric parity scores 83/100, against 84/100 for the old prompt at the same cut, and the silver numbers match R4's.
+  - **The edge check acts but barely moves purity.** It refuses 263 of 656 medoid-`same` merges (40%), yet purity only goes from 83 to 87. That is the same LB `0.805` as SYS-252's best and within n 100 noise. It also costs +50% judge calls and raises the duplicate rate.
+  - **A third of the remaining failures happen before any judge runs.** Single-atom failures are back, 4 of 13: at cut 0.07 one atom joins articles that differ only in a date, a target number or a regional chapter, and the encoder cannot see that difference.
+  - **The occurrence unit is the limit.** Neither card-level judging nor atom-level cosine separates "the same story, a different decision, number, date or speaker", which is exactly what the panel's rubric calls `different`.
+  - **AC5 is the owner's.** No arm passes purity, so per AC5 the next step is to reconsider the moment unit before any round 4. Do not iterate the merge judge again.
+- **Links:** SYS-254 #541, SYS-252 #537, SYS-251 #536, SYS-249 #534, ADR-036; `scripts/experiments/timeline_r7_search.py`, `reports/timeline_eval/r7_search_dev.json`, `reports/timeline_eval/r7_search_run2.txt`.
+
+### 2026-11-29 — SYS-252 (#537): central-only membership lifts purity to 87/100 and label_support PASSES; the shared-anchor rule refuses almost nothing; purity still FAILS
+- **Question / hypothesis:** SYS-249's winner failed purity (`79/100`) and label_support (`106/118`). Do central-only membership (SYS-250) and a merge that needs a shared anchor (a non-target entity or a headline content word in common, checked before the judge is asked; the target's own name is no anchor) clear the 5 frozen R5 bars on the same R0 dev draw?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r6_search.py --dev` (R0 draw, 30 entities, 60 days, central articles only, 72 h atoms, `evorg2` on, `e5_large`, MinHash, `topk` formation, `max_dist=0.095`, `deepseek-v4-flash` pair judge seeded read-only from SYS-241/249's caches, labels by `glm-5.3-flash` + SYS-251's pre-check, frozen `deepseek-v4-flash` + `glm-5.3-flash` panel; read-only on prod, `eval:` usage only, 2026-11-29). Sweep: merge rule {single pass, shared anchor} × cut {0.00, 0.07}; purity sample seed `20261124`, n 100 per arm.
+- **Result:**
+  - **The first run is void:** SumoPod dropped connections (`APIConnectionError: Connection error.`) inside the pair judge's merge runs, so 27–80 components per arm stopped with 6,260–11,020 merge proposals unjudged. The script listed all 4 arms in `incomplete`, scored none, and exited 1. SYS-249's script never read `Run.stopped`, so its runs could not have shown this (SYS-253 #540). The pair judge now retries a dropped connection 4 times (2–16 s backoff). The run below was complete (`incomplete: []`).
+  - **Sweep (date_sanity `100%` on every arm):**
+
+    | arm | merge | cut | atoms | moments (≥2 articles) | refused `no_shared_anchor` | judge calls | purity | Wilson LB | mixing | projected judge $/day |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | `central_single_c000` | single pass | 0.00 | 5,733 | 1,781 (670) | — | 4,463 | 85/100 | 0.782 | 0.15 | 0.160 |
+    | `central_single_c007` | single pass | 0.07 | 2,838 | 1,755 (707) | — | 1,702 | 84/100 | 0.771 | 0.16 | 0.060 |
+    | **`central_anchor_c000`** | shared anchor | 0.00 | 5,733 | 1,781 (669) | 3 | 4,460 | **87/100** | **0.805** | 0.13 | 0.160 |
+    | `central_anchor_c007` | shared anchor | 0.07 | 2,838 | 1,755 (707) | 2 | 1,700 | 84/100 | 0.771 | 0.16 | 0.060 |
+
+  - **Winner `central_anchor_c000` gates:** `moment_calibration` PASS (splices `40/40`, pure flagged `0/40`, kappa `1.000`); `purity` FAIL (`87/100`, LB `0.805` vs `0.90`); `label_support` **PASS** (`117/118`, LB `0.963` vs `0.95`; pre-check refused `2/118`: `kemendikdasmen`, `rusia-as`); `date_sanity` PASS (`1,781/1,781`); `plain_mixing_rate` FAIL (`0.130` vs `0.015`). Projected daily judge spend `$0.160`.
+  - **Purity failures (13):** all `multi_atom_merge`. Both panel judges say mixed on 4, they split on 9. **None is peripheral** (entity in 100% of leads on all 13; SYS-249 had 9 of 21). What is left is the pair judge joining a related but different occurrence of a central story: a follow-up (Interpol coordination days after an arrest; a later sanctions step), a reaction piece (criticism after a ministry statement; an OJK response), a changed decision (interim → final dividend), a conflicting count (three vs four new suspects), a news roundup. By tier: top 8, mid 5.
+  - **Label failure (1):** a judge split on a generated label ("Luhut: bansos dan subsidi barang diubah jadi tunai mulai 2027").
+  - **The shared-anchor rule is not a lever:** it refused 3 of about 4,460 merge proposals at cut 0.00 and 2 of 1,700 at 0.07. With central-only membership, two cards about the same entity almost always share a headline word or a co-entity, and `event_card.veto`'s `disjoint_entities` already refuses most pairs whose co-entities differ. The 85 → 87 change between the single-pass and anchor arms at cut 0.00 is sampling (one moment fewer re-draws the n 100 sample), not the rule.
+  - **Spend:** this run `$0.2815`, cumulative SYS-252 `$0.3553` of `≤ $3.00`.
+- **Conclusion / do not repeat:** central-only membership is the gain of this round (purity 79 → 84–87, label_support 106 → 117 of 118, PASS), and SYS-251's pre-check fix cut false refusals from 13 to 2. The shared-anchor rule does nothing on central articles, so do not try it again as a purity lever. Purity's remaining failures are all pair-judge merges of related occurrences of one central story. A lexical anchor cannot tell those apart, because they share every word. The cut is again not the lever (0.00 ≈ 0.07 at n 100). Purity's LB `0.805` would need about 96/100 to clear `0.90`. AC4 goes to the owner.
+- **Links:** SYS-252 #537, SYS-250 #535, SYS-251 #536, SYS-249 #534, SYS-253 #540, ADR-036; `scripts/experiments/timeline_r6_search.py`, `reports/timeline_eval/r6_search_dev.json`.
+
+### 2026-11-29 — SYS-250 (#535): the central-article rule keeps 48.5% of the dev draw's articles (median entity 42%)
+- **Question / hypothesis:** how much of the R0 dev draw does `load_rows` keep once it admits only central articles (entity named in the headline or the first two paragraphs, `entity_pages._names_pattern` over the entity's names and aliases, owner decision 5)?
+- **Method:** inline, read-only (`SET TRANSACTION READ ONLY`) on prod, 2026-11-29: for each of the 30 entities in `reports/timeline_eval/dev_entities.json`, count the 60-day `entity_mentions` articles vs `len(te.load_rows(session, entity_id))`.
+- **Result:** `9,113 / 18,775` kept (`0.485`); median entity `0.42`. Highest: Ferdinand Hutahaean `45/47`, Aneka Tambang `1,878/2,388`, Roy Suryo `687/905`. Lowest: PT Satria Mega Kencana Tbk `0/21`, Israeli military `0/26`, Doo Financial Futures `3/243`. Two entities keep nothing. Israeli military is an English canonical name with no Indonesian alias (`militer Israel`), so the rule cannot see it.
+- **Conclusion / do not repeat:** half of every timeline's input was peripheral mentions. SYS-252's search runs on this filtered set. An entity whose names are all in another language loses its whole timeline, so check alias coverage before reading a zero-row entity as having no central news.
+- **Links:** SYS-250 #535, SYS-249 #534, ADR-036; `scripts/experiments/timeline_eval.py` `load_rows`.
+
+### 2026-11-28 — SYS-249 (#534): timeline dev method search (72 h atoms, evorg2 filter, atom-cut sweep) still FAILS purity and label_support
+- **Question / hypothesis:** SYS-241 blamed R5's purity FAIL (`60/100`) on atoms clustered over 60 days with no time limit at `cut=0.07`. Do atoms capped at 72 h, the `evorg2` template filter (`market_movement`, `commodity_price`, `economic_data` excluded), and a tighter cut (`0.05`, `0.03`, `0.00` = singleton atoms) clear the frozen R5 bars on the R0 dev draw?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r5_search.py --dev` (R0 draw, 30 entities, 60 days, `e5_large` vectors from `vec_e5_large.npz`, MinHash syndication, `topk` formation, `max_dist=0.095`, `deepseek-v4-flash` pair judge, labels by `glm-5.3-flash` + the SYS-241 fact pre-check, frozen `deepseek-v4-flash` + `glm-5.3-flash` panel; read-only on prod, `eval:` usage only, 2026-11-28 21:50–00:20 WIB). Same purity sample seed per arm (`20261124`, n 100).
+- **Result:**
+  - **The first run (2026-11-28 00:56–06:33) is void:** SumoPod dropped connections (`APIConnectionError: Connection error.`) for the last stages, so calibration scored `4/40` on a partly judged set, label_support had `n=0` (all 118 labels unjudged) and the `0.00` arm's purity was `20/23` with 77 unjudged. The script printed FAIL on all of them anyway. It now lists every stage that was not fully judged in the report's `incomplete` field, exits 1 when that list is not empty, and an arm with an unjudged purity sample cannot win. A second attempt the same evening lost 250 panel calls in arms 1–3 the same way and was stopped. The run below was complete (`incomplete: []`, 0 connection errors).
+  - **Sweep (all arms `max_span_hours=72`; date_sanity `100%` on every arm):**
+
+    | arm | evorg2 | cut | atoms | moments (≥2 articles) | purity | Wilson LB | mixing | projected judge $/day |
+    |---|---|---|---|---|---|---|---|---|
+    | `tb72_noev_c007` | off | 0.07 | 9,401 | 5,972 (2,432) | 66/100 | 0.579 | 0.34 | 0.175 |
+    | `tb72_evorg2_c007` | on | 0.07 | 6,535 | 3,852 (1,501) | 78/100 | 0.705 | 0.22 | 0.124 |
+    | `tb72_evorg2_c005` | on | 0.05 | 8,234 | 3,903 (1,452) | 67/100 | 0.589 | 0.33 | 0.173 |
+    | `tb72_evorg2_c003` | on | 0.03 | 10,521 | 3,931 (1,407) | 74/100 | 0.662 | 0.26 | 0.242 |
+    | **`tb72_evorg2_c000`** | on | 0.00 | 12,291 | 3,921 (1,402) | **79/100** | **0.716** | 0.21 | 0.298 |
+
+  - **Winner `tb72_evorg2_c000` gates:** `moment_calibration` PASS (splices `40/40`, pure flagged `0/40`, kappa `1.000`); `purity` FAIL (`79/100`, LB `0.716` vs `0.90`); `label_support` FAIL (`106/118`, LB `0.843` vs `0.95`; pre-check refused `13/118`); `date_sanity` PASS (`3,921/3,921`); `plain_mixing_rate` FAIL (`0.210` vs `0.015`). Projected daily judge spend `$0.298` (under the `$0.50` TIMELINE cap).
+  - **Purity failures (21):** all 21 are `multi_atom_merge`: with singleton atoms every mixed moment was made by the pair judge's merges. Both panel judges say mixed on 12, they split on 9. Nine have the entity in under half the leads (peripheral). By tier: top 14, mid 5, tail 2.
+  - **Label failures (12):** 8 generated labels judged unsupported, 4 pre-check fallbacks (the first title) judged unsupported. Several unsupported labels describe another entity's event (Putin's moment labelled with Pope Leo XIV's surgery; Zelensky's with Biden's memoir), the same peripheral-entity pattern as purity. The pre-check refused 13 labels on ordinary words it reads as names in label-initial or capitalised position (`siap`, `tetapkan`, `terima`, `perdebatan`, `pengumuman`, `pemkab`, ...).
+  - **Arms are not separable at n 100:** the same `c003` arm scored `82/100` in the void run and `74/100` here, because a per-arm judge-budget cap that binds in one run and not the other changes which merges happen, and so which moments are sampled. The cut ordering (0.07 > 0.05 < 0.03 < 0.00) is within noise; only `evorg2` (66 → 78 at 0.07) is a consistent gain.
+  - **Spend:** this run `$0.3255`, cumulative SYS-249 `$2.5770` of `≤ $3.00`.
+- **Conclusion / do not repeat:** the 72 h cap fixes `date_sanity` and the `evorg2` filter is worth keeping, but **the atom cut is not the lever**: singleton atoms are as impure as cut 0.07, and every remaining mixed moment comes from the pair judge's merges. Do not sweep the atom cut further. The R4 result that the pair judge is sharp held on silver article pairs, not on branch cards built from several atoms. Candidates for the next dev iteration: a stricter merge decision (panel AND, or judge both card orders, for merges only); keep only moments where the entity is central (entity in ≥ 50% of leads), which also targets the off-entity labels; and the pre-check's false refusals on label-initial verbs. None of these lowers a bar. AC4 goes to the owner.
+- **Links:** SYS-249 #534, SYS-241 #521, ADR-036; `scripts/experiments/timeline_r5_search.py`, `reports/timeline_eval/r5_search_dev.json`.
+
+### 2026-11-27 — SYS-208 (#472): opening-aboutness reranker (NEWS_L1 + headline) vs alternatives on production
+- **Question / hypothesis:** Passing mentions in single L2 windows (`CNBC` IHSG intraday reports naming BI's rate decision in one line; `DETIK`/`PIKIRANRAKYA` Prabowo speeches naming Menkeu once) outrank articles *about* the subject. Does two-tier opening aboutness (`max(L1_sim, title_sim) >= 0.55` or `title_kw >= 0.60` over the top 20 floor-passing hits, after `_re_rank` and before `_names_first`) fix AC2/AC3 with zero regressions?
+- **Method:** Offline sweep over a 23-question production dump (`probe_rag_rank_breakdown.py` replay + `probe_recency_tuning.QUESTIONS` + `FOLLOWUPS` + `zxqvw blorfnik quuxplok`), followed by live before/after `venv\Scripts\python.exe scripts/experiments/probe_rag_rank_breakdown.py --replay --followups --detail 5 "Apa keputusan BI terbaru soal suku bunga?" "zxqvw blorfnik quuxplok"` (read-only, prod, $0).
+- **Result, offline sweep (14 `probe_recency_tuning.QUESTIONS`):**
+  - `L1-only >= 0.55 | tKw >= 0.60`: `Apa isi RUU Ketenagakerjaan` regresses `3->2` (narrative leads score `0.38-0.44` while headlines carry `0.56-0.63`).
+  - `title-only >= 0.55 | tKw >= 0.60`: BI `suku bunga terbaru` drops `1->0/3` (headlines say "BI Rate" while L1 spells out "Bank Indonesia ... suku bunga" and scores `0.66-0.71`).
+  - `L2[1]` / `mean(L2[:2])` at `0.55-0.70`: BI `suku bunga terbaru` stays `1/3` (CNBC IHSG has a 2-window overlapping BI-rate bullet, `l2[1]=0.644`) and causes `2-3` regressions.
+  - Additive blend (`0.3*sem + 0.3*l1 + 0.3*kw + fresh`): `2` regressions (`RUU Perampasan Aset` enters top 3) and fails AC1 when a passing mention has `kw=1.0` + today's recency.
+  - **Opening (`max(L1, title) >= 0.55 | title_kw >= 0.60`, pool=15/20/25/30):** `0` regressions across all 14 questions, `+4` top-3 gains.
+- **Result, live before vs after (`probe_rag_rank_breakdown.py --replay --followups --detail 5`):**
+  - `"Apa keputusan Bank Indonesia soal suku bunga terbaru?"`: `0/3` (CNBC IHSG intraday x2 + Oxford Economics) -> `3/3` (`KOMPAS Kenaikan BI Rate...`, `EMITENNEWS Merespon Pelemahan Rupiah Soal Suku Bunga Gubernur Bi...`, `SUARA Pelemahan Rupiah di luar Kendali Alasan BI Naikkan Suku Bunga`).
+  - `"Siapa Menteri Keuangan sekarang?"`: `0/3` (`DETIK` Prabowo + `PIKIRANRAKYA` Prabowo + `TRIBUN` Hanura) -> `3/3` (`CNBC Suahasil Resmi Jadi Menkeu...`, `VIVA Qodari: Suahasil...`, `TIRTO Dua Wamenkeu Baru Dilantik Prabowo...`).
+  - `"Apa itu Danantara?"`: `5/5`; `"Berapa harga emas Antam hari ini?"`: `20261127` rank 1 (`5/5` today); `fragment_cards`: `0/145`; `"zxqvw blorfnik quuxplok"` (`df=0` in `chunks` for all 3 words): `0` cards; all other `probe_recency_tuning.QUESTIONS`: `0` top-3 losses (`Banjir/Longsor` `1->3/3`, `Apa keputusan BI terbaru soal suku bunga?` `1->2/3`).
+- **Conclusion / do not repeat:** Use opening aboutness (`max(L1_sim, title_sim) >= RAG_MIN_SEMANTIC_SCORE` or `title_kw >= RAG_MIN_KEYWORD_COVERAGE`) as a stable two-tier partition before `_names_first`, not L1-only, title-only, L2-multi-window, or an additive blend.
+- **Links:** #472 (SYS-208), ADR-007 addendum, `newscrawler/web/query_processor.py`, `newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py`.
+
+### 2026-11-27 — SYS-247 (#532): held-out 2026-11-22 evaluation (200-article draw + full-day 1,880 articles) and production switch to glm-5.3-flash
+- **Question / hypothesis:** On a fresh held-out day (`2026-11-22`, never tuned on in `SYS-246`/`SYS-248`) using the `SYS-248` prompt (`753f6192`) and seeded prod aliases, does `glm-5.3-flash` (`reasoning_effort="low"`) meet the AC3 quality, compliance, and unit-cost bars so production `extract_knowledge` can switch while newsletter, RAG, links, and tie-break stay on `deepseek-v4-flash`?
+- **Method:** Read-only `venv\Scripts\python.exe scripts/experiments/eval_glm_extraction_day.py --date 2026-11-22 --limit 200` (`SET TRANSACTION READ ONLY`, `$0.0143`), followed after owner-approved AC3 alignment (`SYS-248` bars on the full day) by `venv\Scripts\python.exe scripts/experiments/eval_glm_extraction_day.py --date 2026-11-22` (all 1,880 extracted articles; 200 cached + 1,680 new calls, `$0.1299` new / `$0.1442` total, `313.55s`).
+- **Result, 200-article draw (`2026-11-22_753f6192_smoke_200_summary.json`, 200/200 answered, `$0.0143`):** `0.00%` parse fail, `0.00%` cut, `1.00%` outlet leak (`2/200`), `100.00%` closed `event_type`, ticker F1 `1.0000` (`29/29`), `$0.0715 / 1,000` (avg `1,126 in / 219 out`), pooled F1 `0.8003`, finance pooled F1 `0.8199` (`560 TP / 137 FP / 109 FN`). Diagnostic re-score: canonicalising old DB mentions via `entity_aliases` + stripping DB `Reuters`/initials gave `0.8141` pooled / `0.8291` finance; excluding a single `consumer` toll-road listicle (`article_id=262871`, 40 FP / 12 FN from city-splitting) raised `finance_pooled_f1` to `0.8503` (`551 TP / 97 FP / 97 FN`).
+- **Result, full-day 1,880 articles (`2026-11-22_753f6192_summary.json`, 1,880/1,880 answered, `$0.1442` total, p50 `1.36s` / p95 `4.62s`):** **7/7 `SYS-247` AC3 bars PASS**:
+  - `parse_failure_rate`: `0.00%` (`0/1,880`, bar `<= 1.0%`) **PASS**
+  - `cut_rate`: `0.00%` (`0/1,880`, bar `<= 0.5%`) **PASS**
+  - `outlet_leakage_rate`: `0.43%` (`8/1,880`, bar `<= 1.0%`) **PASS**
+  - `finance_pooled_f1`: **`0.8574`** (`4,571 TP / 776 FP / 744 FN`, `P=0.855 / R=0.860`, bar `>= 0.85`) **PASS** (`PERSON 0.981`, `ORG 0.853`, `LOC 0.812`)
+  - `ticker_f1`: **`0.9840`** (`339 TP / 5 FP / 6 FN`, `P=0.986 / R=0.983`, bar `>= 0.90`) **PASS**
+  - `closed_event_type_rate`: **`100.00%`** (`1,880/1,880`, bar `>= 99%`) **PASS** (`event_type` agreement `78.09%`)
+  - `cost_per_1k_usd`: **`$0.0767`** (avg `1,109 in / 240 out`, bar `<= $0.16`) **PASS**
+  - Non-gate diagnostic: overall `pooled_f1` `0.8109` (`PERSON 0.9062`, `ORG 0.7863`, `LOC 0.7724`).
+- **Conclusion / do not repeat:** On full held-out `2026-11-22`, `glm-5.3-flash` (`reasoning_effort="low"`) clears all 7 AC3 bars at `$0.0767 / 1,000` (`-76.5%` vs DeepSeek off-peak `$0.327`), with `finance_pooled_f1 = 0.8574` and `ticker_f1 = 0.9840`. A 200-article draw is vulnerable to a single dense listicle (`262871`) swinging finance F1 by 3 points; evaluate held-out days at full-day scale when checking `0.85`. `.env` switched (`KNOWLEDGE_LLM_MODEL=glm-5.3-flash`, `KNOWLEDGE_REASONING_EFFORT=low`) while `OPENAI_MODEL=deepseek-v4-flash` stays unchanged for newsletter, RAG, links, and tie-break.
+- **Links:** #532 (SYS-247), #533 (SYS-248), #531 (SYS-246), `reports/glm_extraction_eval/2026-11-22_753f6192_smoke_200_summary.json`, `reports/glm_extraction_eval/2026-11-22_753f6192_summary.json`, `reports/glm_extraction_eval/2026-11-22_753f6192_cache.jsonl`.
+
+### 2026-11-27 — SYS-248 (#533): pre-switch prompt (wire-agency outlet rule, drop key_metrics) + bilingual location aliases on 200-article draw of 2026-11-23
+- **Question / hypothesis:** After dropping unused `key_metrics` and adding the wire-agency / portal / `'dilansir dari / mengutip'` outlet rule in `_PROMPT_TEMPLATE` (plus 44 bilingual `LOCATION` aliases in `alias_seed_data.py`), does `glm-5.3-flash` (`reasoning_effort="low"`) on 200 stratified articles of `2026-11-23` cut output tokens `>= 20%` (`<= 253`) and unit cost (`<= $0.08 / 1,000`), keep outlet leakage `<= 1.0%`, and preserve `finance_pooled_f1 >= 0.85` and `ticker_f1 >= 0.90`?
+- **Method:** Read-only `venv\Scripts\python.exe scripts/experiments/eval_glm_extraction_day.py --date 2026-11-23 --limit 200` (`SET TRANSACTION READ ONLY`, prompt-hashed cache files preserving `SYS-246`'s `2026-11-23_cache.jsonl` intact). Two prompt builds tested:
+  1. `0d1d9a3d`: dropped `key_metrics`, added wire agencies (`Reuters`, `AFP`, `AP`, `Bloomberg`), portals (`detikcom`, `CNN Indonesia`, `Kumparan`, `IDN Times`, `Tempo`), and `'dilansir dari / mengutip'`.
+  2. `753f6192`: same + 1 line keeping location prefixes (`"Keep location names as written in the article (do not strip prefixes such as 'Stasiun' or 'Kabupaten' when present in the text)."`).
+- **Result, Run 1 (`0d1d9a3d`, 200/200 answered, `$0.0138`, 36.59s):** 6/7 `SYS-248` bars PASS (`0.00%` parse failures, `0.00%` cut, `0.50%` outlet leakage `1/200`, `211` avg output tokens `-33.2%` vs `SYS-246`'s 316, `$0.0690 / 1,000`, ticker F1 `0.9388` `23 TP / 1 FP / 2 FN`), `closed_list 100.00%`, **1 MISS**: `finance_pooled_f1 = 0.8421` (`536 TP / 101 FP / 100 FN`, vs `>= 0.85`). Root cause of the `-0.0079` gap: `LOCATION` F1 fell to `0.7818` solely because two train-schedule articles (`267207`, `268391`) dropped `"Stasiun "` / `"Kabupaten "` prefixes (10 of 13 lost `LOCATION` TPs).
+- **Result, Run 2 (`753f6192`, 200/200 answered, `$0.0141`, 35.77s, p50 `1.31s` / p95 `4.81s`):** **7/7 `SYS-248` AC3 bars PASS**:
+  - `parse_failure_rate`: `0.00%` (`0/200`, bar `<= 1.0%`) **PASS**
+  - `cut_rate`: `0.00%` (`0/200`, bar `<= 0.5%`) **PASS**
+  - `outlet_leakage_rate`: `0.50%` (`1/200`, bar `<= 1.0%`) **PASS**
+  - `avg_output_tokens`: **`215`** (`avg 1,110 in / 215 out`, `-32.0%` vs `SYS-246`'s 316, bar `<= 253`) **PASS**
+  - `cost_per_1k_usd`: **`$0.0704`** (bar `<= $0.08`, `-78.5%` vs DeepSeek off-peak `$0.327`) **PASS**
+  - `finance_pooled_f1`: **`0.8609`** (`551 TP / 93 FP / 85 FN`, `P=0.856 / R=0.866`, bar `>= 0.85`) **PASS**
+  - `ticker_f1`: **`0.9412`** (`24 TP / 2 FP / 1 FN`, `P=0.923 / R=0.960`, bar `>= 0.90`) **PASS**
+  - Non-gate diagnostics: `closed_event_type 200/200 (100.00%)`, `agreement 159/200 (79.50%)`, overall pooled F1 `0.8099` (`PERSON 0.9681`, `ORG 0.7761`, `LOC 0.7415`).
+- **Result, AC2 bilingual location aliases:** Added 44 canonical Indonesian `LOCATION` entries to `newscrawler/core/alias_seed_data.py::ENTITY_SEED_DATA` covering high-frequency English variants (`United States -> Amerika Serikat`, `Singapore -> Singapura`, `Japan -> Jepang`, `Russia -> Rusia`, `Ukraine -> Ukraina`, `Southeast Asia -> Asia Tenggara`, etc.; `China`/`Tiongkok` intentionally excluded since `China` dominates `6,924` vs `1,202` in DB); 0 collisions with existing `entity_aliases` verified read-only against Postgres. Production `scripts/seed_entity_aliases.py` deferred pending owner AC4 confirmation.
+- **Conclusion / do not repeat:** Dropping unused `key_metrics` and adding both the wire-agency attribution rule and location-prefix preservation cuts GLM extraction cost to `$0.0704 / 1,000` (`-32%` output tokens) while clearing all 7 `SYS-248` AC3 bars. Do not relax prefix preservation in prompts if Indonesian administrative prefixes (`Stasiun`, `Kabupaten`) are expected as separate location tokens. Ready for AC4 owner decision on seeding prod aliases and unblocking `SYS-247 (#532)`.
+- **Links:** #533 (SYS-248), #531 (SYS-246), #532 (SYS-247), `reports/glm_extraction_eval/2026-11-23_0d1d9a3d_smoke_200_summary.json`, `reports/glm_extraction_eval/2026-11-23_753f6192_smoke_200_summary.json`, `reports/glm_extraction_eval/2026-11-23_753f6192_cache.jsonl`.
+
+### 2026-11-27 — SYS-246 follow-up: type-agnostic F1 and prompt v2 (wire-agency + org-vs-loc rules) on 2026-11-23
+- **Question / hypothesis:** (1) How much does type-agnostic scoring raise full-day `2026-11-23` v1 F1? (2) Does adding wire agencies (`Reuters`, `AFP`, `AP`, `Bloomberg`), leaked Indonesian portals, `'dilansir dari / mengutip'` attribution, and an org-vs-loc rule (`_PROMPT_V2`) clear both the outlet-leakage (`<= 1.0%`) and pooled-F1 (`>= 0.85`) bars?
+- **Method:** Read-only scoring of `2026-11-23_cache.jsonl` (n=3,848) + live `venv\Scripts\python.exe scripts/experiments/eval_glm_prompt_v2.py` (`glm-5.3-flash`, `reasoning_effort="low"`, 10 workers, cap `$0.15`, `SET TRANSACTION READ ONLY`, usage logged as `eval:glm-5.3-flash`) on 338 unique articles: Set A = 300 stratified (`seed=246`) and Set B = all 43 v1 outlet-leak articles (5 overlap).
+- **Result, full-day v1 type-agnostic (n=3,848, $0 new spend):** typed strict `0.8243` -> type-agnostic strict **`0.8336`** (325 exact cross-type matches); typed loose `0.8530` -> type-agnostic loose **`0.8624`** (`P=0.8778, R=0.8475`).
+- **Result, Set A paired v1 vs v2 (n=300) and Set B (n=43 leaks), 338/338 answered, $0.0317 spent, 0 parse failures, 0 cut:**
+  - **Outlet leakage:** Set A dropped `5/300 (1.67%)` -> **`2/300 (0.67%)`** (`detikcom` 1, `cnbc indonesia` 1); Set B dropped **`43/43 -> 6/43`** (`reuters` 17->1, `afp` 10->0, `cnn indonesia` 7->1, `detikcom` 3->3, `tempo` 1->1; `idn times`/`kumparan`/`kompascom`/`cnbc indonesia`/`antara` all 0).
+  - **F1 & cost (Set A v1 -> v2):** typed strict `0.8187 -> 0.7995` (`PERSON 0.964->0.959`, `ORG 0.786->0.746`, `LOC 0.757->0.750`); type-agnostic strict `0.8265 -> 0.8064`; typed loose `0.8517 -> 0.8457`; type-agnostic loose `0.8596 -> 0.8526`; finance F1 `0.8574 -> 0.8375`; ticker F1 `0.9213 -> 0.9111`; `event_type` agreement `0.760 -> 0.777`; tokens `1,050/298 -> 1,172/305` (`$0.0901 -> $0.0938` per 1k, p50 `1.41s -> 1.49s`).
+- **Result, auto-translation simulation (n=3,848, $0 new spend, against live `entities`/`entity_aliases`):**
+  - `baseline` (GLM raw via prod resolver): pooled `0.8243`, `PERSON 0.941`, `ORG 0.784`, `LOC 0.779`, finance `0.8739`.
+  - `id2en_always` (auto-translating GLM Indonesian -> English): pooled **`0.8093`** (`-0.015`), `LOC 0.741` (`-0.038`), finance **`0.8481`** (`-0.026`). Reason: live `entities` already holds 3x–4x more Indonesian mentions than English (`Amerika Serikat` 13,982 vs `United States` 5,036; `Singapura` 4,355 vs `Singapore` 1,073; `Jepang` 3,405 vs `Japan` 1,053; `Rusia` 2,714 vs `Russia` 943; `Ukraina` 1,611 vs `Ukraine` 647).
+  - `id2en_oracle` (translate only when DeepSeek chose EN on that exact article): `0.8321` (`+0.008`), finance `0.8794`.
+  - `bilingual_canonical` (mapping EN <-> ID via `entity_aliases`): **`0.8320`** (`+0.008`, `LOC 0.797`, finance `0.8794`) — matches the impossible oracle at $0 runtime cost (`+noparen+crosstype` = `0.8412`).
+- **Conclusion / do not repeat:** (1) The wire-agency + `'dilansir dari / mengutip'` attribution rule works decisively (`43/43 -> 6/43` leaks, Set A `1.67% -> 0.67%`, clearing `<= 1.0%`). (2) Do **not** instruct GLM to drop parenthetical acronyms (`(FAM)`, `(BKN)`, `(PANRB)`): DeepSeek DB entities frequently include them, so stripping them caused the `ORG` strict F1 drop (`0.786 -> 0.746`) while loose F1 barely changed (`0.8517 -> 0.8457`). (3) Do **not** auto-translate GLM output to English (`0.8243 -> 0.8093`); instead, add bilingual location aliases in `newscrawler/core/alias_seed_data.py` (`SYS-248`). (4) Type-agnostic F1 (`0.8336` strict, `0.8624` loose) confirms the remaining strict-F1 gap against DB is benign naming conventions rather than missed entities, while finance F1 (`0.874`) and ticker F1 (`0.940`) already pass.
+- **Links:** #531 (SYS-246), #532 (SYS-247), #533 (SYS-248), `scripts/experiments/eval_glm_prompt_v2.py`, `reports/glm_extraction_eval/2026-11-23_prompt_v2_summary.json`.
+
+### 2026-11-27 — SYS-246: glm-5.3-flash vs DeepSeek knowledge extraction on all 3,848 articles of 2026-11-23: 6 of 8 bars pass, pooled F1 0.824 and outlet leakage 1.12% miss; $0.0947 per 1,000 vs DeepSeek's $0.327
+- **Question / hypothesis:** can `glm-5.3-flash` (`reasoning_effort="low"`, OPS-56) replace `deepseek-v4-flash` for nightly knowledge extraction at a third of the cost without losing entity quality? The bars were frozen in SYS-246 (#531) before any call.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/eval_glm_extraction_day.py --date 2026-11-23 --limit 50` (topic-stratified smoke), then the same without `--limit` (resumes from `reports/glm_extraction_eval/2026-11-23_cache.jsonl`; a server restart killed the first full run at 3,237 of 3,848, the rerun billed only the other 611). The production prompt (`build_prompt`, 3,000 chars), `max_tokens=3000`, JSON mode, 10 workers. Read-only on Postgres (`SET TRANSACTION READ ONLY`); each GLM reply is resolved through production alias, ticker-anchor and single-word-person rules, and scored against the DeepSeek mentions stored for that day. Diagnostic: `scripts/experiments/diag_glm_extraction_gap.py --date 2026-11-23` (no API call).
+- **Result, smoke (n=50):** $0.0046, 0 parse failures, 0 cut, pooled F1 0.799, 1 outlet leak. **Result, full day:** 3,848/3,848 answered, **0 parse failures, 0 cut replies**, 1,039 in / 316 out tokens per article (DeepSeek: 953 / 306), latency p50 1.47 s / p95 4.06 s, **$0.3644 for the day (smoke rows included) = $0.0947 per 1,000** (DeepSeek off-peak $0.327, peak $0.654). Bars: parse failures PASS; cut PASS; finance pooled F1 **0.874 PASS**; IDX ticker F1 **0.940 PASS** (P 0.930 / R 0.950, 647 tp); closed-list `event_type` 3,848/3,848 PASS (exact agreement with DeepSeek 79.5%); cost PASS; **pooled F1 0.824 FAIL** (PERSON 0.941, ORGANIZATION 0.784, LOCATION 0.779); **outlet leakage 43/3,848 = 1.12% FAIL** (bar 1.0%).
+- **Result, why the gap (diagnostic):** (1) Naming style is real but small: a loose key (parentheses, legal forms, admin words, English country names to Indonesian) lifts pooled F1 0.824 -> **0.853** and explains 422 of 2,871 ORGANIZATION and 570 of 3,420 LOCATION misses; 147 initials-only persons were skipped under SYS-235. (2) **The larger part is the type DeepSeek and GLM give the same place**: DeepSeek files `Bareskrim Polri` (91 misses), `Mabes Polri` (52), `Kompleks Parlemen` (50 + 33 + 20) as LOCATION; GLM files `Bareskrim Polri` (85 extras), `Mabes Polri` (47), `DPR RI` (60) as ORGANIZATION. The same string scores one miss and one extra. (3) DeepSeek lists `Indonesia` as a location 286 times more than GLM (GLM adds it 125 times where DeepSeek did not). (4) **Outlet leakage: DeepSeek leaks too: 42/3,848 = 1.09%** by the same list, almost all Reuters (25) and AFP (15); GLM: Reuters 17, AFP 10, `CNN Indonesia` 7 (DeepSeek 1), detikcom 3. The earlier 0/200 for DeepSeek was one prompt on a 200-row fixture, not a full day.
+- **Conclusion / do not repeat:** by the frozen bars GLM **fails 2 of 8**, so SYS-246's research verdict is FAIL; nothing is changed in production. Do not read it as a quality problem alone: the strict key penalises a type disagreement (ORGANIZATION vs LOCATION for a building or an agency) as a miss plus an extra, and the outlet bar is stricter than the model it replaces (1.09%). My 50-row reading after the smoke test (\"mostly Indonesian vs English naming\") was only partly right: naming is ~0.03 of F1, the type split is the bigger part and was not measured separately. Not measured: a type-agnostic F1, and whether a `Reuters`/`AFP` rule (wire agencies are not in the prompt's outlet list) or one prompt line on venues would close the gap; both are prompt changes and out of SYS-246's scope. The decision (re-run on a prompt fix, relax or re-found the two bars, or stop) is the owner's (AC4).
+- **Links:** #531 (SYS-246), #532 (SYS-247, blocked on it), OPS-56, SYS-235, `scripts/experiments/eval_glm_extraction_day.py`, `scripts/experiments/diag_glm_extraction_gap.py`, `reports/glm_extraction_eval/2026-11-23_summary.json`, `reports/glm_extraction_eval/2026-11-23_gap_diagnostic.json`.
+
+### 2026-11-27 — SYS-241 R5: end-to-end dev gates FAIL (`purity` LB 0.518, `date_sanity` 5,599/6,222, `label_support` LB 0.863); budget replay $0.18/week fits well under $0.25/day
+- **Question / hypothesis:** does the full ADR-036 pipeline (using R1 `minhash`, R2 `e5_large`, R3 `cut=0.07`, R4 `topk` + single-pass `deepseek-v4-flash` judge + `glm-5.3-flash` labeler) clear the pre-registered R5 dev gates, and how does the SYS-239 fair-share budget behave at `$0.25/$0.50/$1.00` a day?
+- **Method:**
+  1. `venv\Scripts\python.exe scripts/experiments/timeline_r5_replay.py` — replays all `1,175` cached proposals from the peak dev week (`2026-11-15..2026-11-21`, 30 dev entities) through `timeline_budget.Scheduler` at `$0.25`, `$0.50`, `$1.00`/day × fair share (`0.15` vs `1.0`), at `$0.00` new spend.
+  2. `venv\Scripts\python.exe scripts/experiments/timeline_r5_gates.py --dev` — forms 60-day moments across all 30 dev entities (`topk`, `cut=0.07`, `max_dist=0.095`, single-pass), labels 118 sampled non-singleton moments with `glm-5.3-flash` + deterministic fact pre-check (`story_words` + `source_check`), and evaluates all 5 gates with the frozen `deepseek-v4-flash` + `glm-5.3-flash` panel (read-only on prod; spend logged as `eval:<model>`).
+- **Result:** both scripts exit 0; cumulative SYS-241 `eval:` spend across R4 + R5 (from `api_usage_log`) **$1.9053** (`<= $4.00` AC4 cap).
+  - **Budget replay (`timeline_r5_replay.py`, `$0.0000` new spend):** `1,175` proposals across the busy week, `card_truncation_rate 0.174` (`153/878`). Simulated weekly spend **$0.1800** (~`$0.026`/day on 30 dev entities; corpus-scaled projection ~`$0.07`/day across 460 active entities). All 6 regimes (`$0.25/$0.50/$1.00` × fair/no-share) show `0` duplicates, `0` unmerged pages in every tier (`top/mid/tail`), `0` cap deferrals, `tail_entity_coverage 1.000`.
+  - **End-to-end 60-day dev gates (`timeline_r5_gates.py --dev`, `6,222` moments, `2,832` non-singleton, `card_truncation_rate 0.293`):**
+    - `moment_calibration`: **PASS** — splices flagged **40/40 (1.000)** (bar `>= 0.95`), pure wrongly flagged **0/40 (0.000)** (bar `<= 0.03`), kappa **1.000**.
+    - `purity`: **FAIL** — **60/100** pure, Wilson 95% LB **0.518** (bar `>= 0.90`).
+    - `label_support`: **FAIL** — **108/118** supported (91.5%), Wilson 95% LB **0.863** (bar `>= 0.95`); deterministic pre-check refused **4/118** (medoid headline fallback).
+    - `date_sanity`: **FAIL** — **5,599/6,222** valid (`623` moments had span `> 7 days`).
+    - `plain_mixing_rate`: **FAIL** — **40/100 (0.400)** (ref bar `<= 0.015`).
+    - Auxiliary: `adjacent_day_ratio 0.977`, `max_day_moment_share p95 0.637`.
+- **Conclusion / do not repeat:** **do NOT file the build lane yet** (ADR-036 rule: a FAIL starts a dev method search; never lower a bar). Both `date_sanity` (`623` multi-week violations) and `purity` (`40%` mixing) trace to the **atom layer** (`event_atoms.build_atoms`), not the pair judge: clustering all 60 days at once with no time-span limit and `cut=0.07` merges recurring daily templates (Aneka Tambang gold prices, BCA/IHSG market wraps) and multi-week topics into single atoms before the judge ever runs. Next dev method search should: (1) enforce a `<= 72 h` / `<= 7 d` time constraint inside `build_atoms` (matching nightly active-window clustering), (2) tighten the atom cut against same-co-entity `different` pairs (R2 showed those reach `0.014` cosine distance), and (3) exclude market-wrap / commodity-price templates (`evorg2` rule from SYS-234).
+- **Links:** SYS-241 #521 AC2–AC4, SYS-239 #519, SYS-240 #520; `reports/timeline_eval/r5_replay.json`, `reports/timeline_eval/r5_gates_dev.json`.
+
+### 2026-11-26 — SYS-241 R4: pair judge gets 0.000 hard-neg mixing and 0.003 flip rate (single pass validated); `topk` halves moment mixing vs `tree` (0.183 vs 0.333); `form_moments` needs a cosine ceiling
+- **Question / hypothesis:** on `e5_large` + `cut=0.07`, how do raw title+lead vs branch cards compare on mixing, recall, flip rate, precision/$, and `>= 3`-atom false rejects? How do `tree + judge` vs `top-k=8 + medoid join` compare on moment mixing, calls/day per tier, duplicates, and tie-shuffle stability?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r4_judge.py` (`deepseek-v4-flash` single-model judge; 150 R2 silver positives + 150 silver hard negatives in both orders AB/BA; peak dev week `2026-11-15..2026-11-21` across all 30 dev entities for formation arms, evaluated by the frozen two-family `event_pair` and `moment` panels; read-only on prod).
+- **Result:** exit 0 (initial uncapped `form_moments` probe spent `$1.165` on `4,287` calls where `3,977` = **92.8%** were `"different"`; gated rerun with `PROPOSAL_MAX_DIST = 0.095` + `MAX_REJECTS_PER_BRANCH = 3` spent `$0.1958` new spend).
+  - **Input arms (150 pos + 150 hard neg, both orders; `unsure` = `different`):**
+    - `raw` (title + lead): mixing **0.000** (`0/150`), recall **0.993** (`149/150`), both-order flip **0.003**, precision/\$ **2,756.2** (1-pass `$0.0541`).
+    - `card` (SYS-237 branch card): mixing **0.000** (`0/150`), recall **1.000** (`150/150`), both-order flip **0.003**, precision/\$ **2,362.2** (1-pass `$0.0635`).
+    - **Decision:** flip rate **0.003 < 0.03** → **drop the confirming reverse pass** (ADR-036 rule, doubling merges per dollar); branch cards match raw's 0.000 mixing with 1.000 recall and handle multi-atom branches.
+  - **Branch false rejects (`>= 3` atoms):** **0 of 50** (`0.000`, of `206` total `>= 3`-atom rejects; well under `< 0.10` target).
+  - **Formation arms (peak dev week, `max_dist=0.095`, `max_rejects=3`):**
+    - `tree + judge`: mixing **0.333** (`20/60`), calls/day per tier `top 146.57 / mid 18.86 / tail 2.43`, duplicate rate **0.532**, `412` non-singleton moments.
+    - `topk (k=8) + medoid join`: mixing **0.183** (`11/60`), calls/day per tier `top 141.71 / mid 18.29 / tail 1.71`, duplicate rate **0.531**, `398` non-singleton moments.
+    - **Tree tie-shuffle partition diff:** mean **0.0377**, max **0.6614** across 27 active entities.
+- **Conclusion / do not repeat:**
+  - Single-pass judging is validated (`0.3%` flip rate).
+  - **Critical architecture finding:** `event_moments.form_moments` must have a cosine ceiling (e.g. `<= 0.095` on `e5_large`, between R2 `pos p95=0.0876` and `neg p01=0.0958`) and per-branch rejection bound; without it, burst entities exhaustively query every unvetoed pair within 72 h (`92.8%` wasted `"different"` calls).
+  - `topk=8` cut moment mixing nearly in half vs `tree` (`0.183` vs `0.333`) at slightly fewer calls/day, though residual mixing in both arms is dominated by pre-mixed atoms at `cut=0.07` (confirmed in R5).
+- **Links:** SYS-241 #521 AC1, SYS-237 #517, SYS-238 #518; `reports/timeline_eval/r4_judge.json`.
+
+### 2026-11-26 — SYS-240 R3: loosest safe `e5_large` atom cut is `0.07` (unvetoed floor `0.0731`), yielding 56–61% singletons and ~4,016 60-day proposals across 30 dev entities
+- **Question / hypothesis:** on the R2-chosen encoder (`e5_large`), what is the loosest complete-linkage atom cut at which no dev hard negative shares an atom, and how many judge proposals remain per tier?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r3_atom_cut.py` (R0 dev draw, 30 entities, 16,516 unique articles in the 60-day window encoded with `intfloat/multilingual-e5-large`, cached locally in `reports/timeline_eval/vec_e5_large.npz`). Evaluates all 953 panel-confirmed R2 hard negatives under complete linkage with `event_atoms` vetoes and under unvetoed pairwise cosine distance, then runs `event_atoms.build_atoms` and counts veto-passing first-round `event_moments` proposals per tier.
+- **Result:** exit 0, R3 spend **$0.0000** (R1–R3 script sum **$0.2658**; full `api_usage_log` `eval:` spend across 2026-11-25 + 2026-11-26 including pre-cached interrupted runs **$0.4875**, both `<= $1.00`).
+  - **Veto-masking finding:** all **953 of 953** R2 hard negatives were kept apart by `event_card.veto` (`disjoint_entities`, because R2 hard negatives are sampled with disjoint non-target entities), which puts every hard negative at `_VETOED = 4.0` in the vetoed tree and would naively pick `cut = 1.0` (creating 71–87 article blobs when two unrelated articles happen to share one co-entity). Using the unvetoed pairwise cosine floor (**`min = 0.0731`**, unvetoed complete-linkage cophenetic `min = 0.1114`) selects **`cut = 0.07`** (cosine >= 0.93).
+  - **Per tier at `cut = 0.07` (0 hard negatives sharing an atom in all tiers):**
+    - **top (10 entities):** 13,244 articles → **6,832 atoms**, singleton share **0.564**, size p50 **1** / p90 **4** / max **26**; first-round proposals left for judge **3,012** (~5.0/day/entity).
+    - **mid (10 entities):** 4,131 articles → **2,093 atoms**, singleton share **0.572**, size p50 **1** / p90 **4** / max **20**; first-round proposals **908** (~1.5/day/entity).
+    - **tail (10 entities):** 437 articles → **220 atoms**, singleton share **0.609**, size p50 **1** / p90 **4** / max **18**; first-round proposals **96** (~0.16/day/entity).
+- **Conclusion / do not repeat:** **the chosen atom cut is `0.07` on `e5_large`** (`min_unvetoed_cosine_dist = 0.0731`). Never calibrate an atom cut purely on vetoed distances when the hard-negative set is built with the same disjoint-entity rule as the veto; always guard against the unvetoed cosine floor.
+- **Links:** SYS-240 #520 AC4, SYS-238 #518, SYS-241 #521; `reports/timeline_eval/r3_atom_cut.json`.
+
+### 2026-11-26 — SYS-240 R2: `e5_large` (AUC 0.999) beats stored MiniLM L1 (0.980); `e5_instruct_event` (0.999) does not beat `e5_large` beyond CI
+- **Question / hypothesis:** on panel-confirmed same-entity pairs (`<= 48 h`, non-copy), does `intfloat/multilingual-e5-large-instruct` (event instruction) beat both stored MiniLM L1 and `intfloat/multilingual-e5-large` beyond the 95% bootstrap CI? How much same-event recall does each `event_card` veto block?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r2_encoders.py` (R0 dev draw, 30 entities, 60 days; 2,046 candidate pairs: 1,078 positive, 969 hard-negative, all judged by the `event_pair` panel: `deepseek-v4-flash` + `glm-5.3-flash`, strict AND, 8 concurrent workers via `timeline_eval.judge_all_parallel`). Encoded title + lead (`max_seq_length=256`) on CPU for all four arms.
+- **Result:** exit 0, resumed-run spend **$0.2398** (`eval:<model>`; full 11-25 + 11-26 `api_usage_log` spend for R1+R2 = **$0.4875**).
+  - `event_pair` calibration (60 constructed anchors): agreement **1.000**, kappa **1.000**, `different` found **30 of 30** (recall **1.000**): **calibrated**.
+  - Silver pairs confirmed: **760 positives** (of 1,077, 70.6%) and **953 hard negatives** (of 969, 98.3%) — both `>= 300`.
+  - **Hard-negative AUC (95% bootstrap CI):**
+    - `minilm_l1`: **0.980** (0.975–0.986)
+    - `e5_large`: **0.999** (0.998–1.000)
+    - `e5_instruct_event`: **0.999** (0.999–1.000)
+    - `e5_instruct_topic` (control): **0.999** (0.999–1.000)
+  - **ADR-036 encoder decision:** **`e5_large`** — `e5_instruct_event` does not beat `e5_large` beyond the paired dev CI (`diff CI low -0.000`), and `e5_large` decisively beats `minilm_l1` (`0.999` vs `0.980`).
+  - **Veto recall loss on 760 same-event pairs:** `conflicting_date` **0.013** (10/760), `conflicting_number` **0.051** (39/760), `disjoint_entities` **0.000** (0/760), any veto **0.064** (49/760).
+- **Conclusion / do not repeat:** **the chosen encoder is `intfloat/multilingual-e5-large`** (`query: ` prefix, `max_seq_length=256`); do not adopt `e5-large-instruct` (no significant gain over `e5_large` on Indonesian news events, and topic vs event instruction are indistinguishable at 0.999). Watch `conflicting_number` veto recall loss (`5.1%`, above ADR-036's 2% target) during SYS-241 R4. Note also: 341 positive-candidate pairs (sharing a co-entity and title Jaccard >= 0.25) were judged `different` by both judges (cosine dist min `0.0138`, p50 `0.0739`), confirming that a pair judge is still essential above the atom layer.
+- **Links:** SYS-240 #520 AC3, SYS-237 #517, OPS-57 #515, SYS-241 #521; `reports/timeline_eval/r2_encoders.json`.
+
+### 2026-11-25 — SYS-240 R1: the `minhash` syndication rule is purer (84 of 100 groups `pure`) than `cosine` (48 of 100); Indonesian syndication rate 2.1%
+- **Question / hypothesis:** which SYS-236 rule should collapse an entity's copies: body MinHash Jaccard >= 0.8, or stored MiniLM L1 cosine >= 0.95 with title Jaccard >= 0.6 (both +-24 h)? How much of the news is syndicated?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r1_syndication.py` (R0 dev draw 74b89a7e, 30 entities, last 60 days by `posted_at`, untimed rows at their WIB midnight; both rules on the same 17,893 entity-articles, all with an L1 vector). The `moment` task recalibrated from its cache, then judged 100 seeded groups of >= 2 articles per rule (at most 8 members shown). Judges deepseek-v4-flash + glm-5.3-flash, strict AND.
+- **Result:** exit 0, spend **$0.0261** (`eval:<model>`).
+  - `moment` calibration: agreement 0.975 on 80 constructed anchors, kappa 0.950, mixed found 40 of 40: calibrated.
+  - **minhash:** 17,513 groups of 17,893 articles, 302 of >= 2, **syndication rate 0.021** (top 0.022, mid 0.020, tail 0.021). Panel **pure 84 of 100**; mixed or split 16, one-sided 95% Wilson upper bound of the mixed rate **0.229**.
+  - **cosine:** 17,364 groups, 329 of >= 2, rate 0.030 (top 0.034, mid 0.016, tail 0.030). Panel **pure 48 of 100**; mixed 52, upper bound 0.601.
+  - 11 of minhash's 16 not-pure groups (and most of cosine's 52) are Aneka Tambang's (20) daily gold-price template articles: the same text with that day's prices. The loader places an untimed row at its `posted_at` midnight, so two consecutive days are exactly 24 h apart and inside the window. The other five are three panel splits and two `mixed` pairs (668 TransJakarta, 359 Bloomberg).
+- **Conclusion / do not repeat:** **the chosen rule is `minhash`** at its defaults (0.8, +-24 h); `cosine` merges different days' template articles because their L1 vectors and titles are near-identical. Do not use the stored L1 cosine as a copy test. Indonesian portals syndicate little: about 2% of an entity's articles copy an earlier one, so collapse saves little judge budget. The daily-template copies are a residual of minhash too; SYS-241's purity gate will see them unless the window is cut below 24 h or untimed rows are kept out of a copy test.
+- **Links:** SYS-240 #520 AC2, SYS-236 #516, SYS-243 #525, OPS-57 #515; `reports/timeline_eval/r1_syndication.json`.
+
+### 2026-11-24 — OPS-57 AC4: the panel's `moment` task on R0's dev draw catches 40 of 40 splices and flags 2 of 40 pure anchors (kappa 0.950, $0.012)
+- **Question / hypothesis:** on constructed anchors from SYS-243's dev entities, does the two-judge panel tell a splice of two events (`mixed`) from a syndicated copy group (`pure`)? Values are reported, not gated (the bars are SYS-241's).
+- **Method:** `venv\Scripts\python.exe scripts/judge_panel.py --task moment --calibrate` (seed 20261124, `reports/timeline_eval/dev_entities.json` from 06e2abd; judges deepseek-v4-flash + glm-5.3-flash).
+- **Result:** 80 of 80 judged, exit 0. Splices flagged `mixed` **40 of 40 (1.000)**; pure anchors wrongly flagged **2 of 40 (0.050)**; agreement 0.975, **Cohen's kappa 0.950**, `calibrated`; spend **$0.0120** (`eval:<model>`), 0 unpriced calls. The two misses: `pure|1071|218309` (judges split, deepseek `pure` / glm `mixed`, so the safe label `mixed`) and `pure|668|419216` (both `mixed`).
+- **Conclusion / do not repeat:** the panel's errors on `moment` are on the safe side (pure called mixed), never a splice passed as pure. A rerun is free from `reports/judge_panel/moment_cache.jsonl`. Whether 0.050 false-mixed is acceptable is SYS-241's call.
+- **Links:** OPS-57 #515, SYS-243 #525, SYS-241.
+
+### 2026-11-24 — SYS-243 R0: the entity-timeline dev draw (30 entities, 3 burst windows) on production
+- **Question / hypothesis:** what does the seeded R0 draw give on production, and is it reproducible?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r0_draws.py`, twice, then `cmp` of the two `reports/timeline_eval/dev_entities.json`. Read-only. PERSON/ORGANIZATION entities by all-time `entity_mentions` count; `random.Random(20261124).sample` of 10 per tier over the id-sorted pool (top, then mid, then tail); burst peak = the drawn top-tier entity's most-mentioned `posted_at` day in the last 60 days. No exclusion list exists yet.
+- **Result:**
+  - Pools 105 / 362 / 6,779.
+  - Top tier: Bank Central Asia, Aneka Tambang, Kementerian Ketenagakerjaan, Bloomberg, Universitas Indonesia, Kementerian Kesehatan, Vladimir Putin, Kemendikdasmen, Partai Gerindra, KPU (1,038-3,735 mentions). These are the same 10 as OPS-57's smoke stand-in (same seed, same id-sorted pool), so that run's 40 splices + 40 pure anchors are this draw's.
+  - Mid tier includes **"A" (33102, PERSON, 559)**: an initials entity holding unrelated crime stories (SYS-235 #508).
+  - Bursts: Partai Gerindra 2026-11-16 (191 mentions), Vladimir Putin 11-19 (141), Kemnaker 11-16 (111). No Prabowo-class day: Prabowo was not drawn.
+  - Two runs: byte-identical (sha256 74b89a7e...).
+- **Conclusion / do not repeat:**
+  - The draw depends on today's mention counts. An entity crossing a tier floor reshuffles that tier and every tier drawn after it, so the committed file is the frozen dev set; do not regenerate it later without a reason.
+  - The peaks fall on 11-16..19, when the crawl's stored volume jumped (21,645 timestamped articles in the week of 11-16 vs 8,878 the week before), so the "bursts" partly measure crawl volume.
+  - "A" stays in the dev set until SYS-235 splits initials entities; its timeline would be a mix by construction.
+- **Links:** SYS-243 #525, SYS-240 #520, OPS-57 #515, SYS-235 #508.
+
+### 2026-11-24 — OPS-57: can constructed `moment` anchors come from top-tier entities' syndicated copies, and does `published_at` cover the 60 days?
+- **Question / hypothesis:** do dev-like entities give >= 20 pure anchors (a syndicated copy group of >= 2 outlets) and >= 20 splices (two such groups of one entity more than 7 days apart, titles sharing < 0.2 of their words) over R0's 60-day window? No judge call, $0.
+- **Method:** (1) `core.syndication.collapse` (minhash 0.8, +-24 h) on the 60-day mentions of entities at five ranks (1st, 51st, 301st, 2001st, 5001st of the 7,240 PERSON/ORG entities with >= 20 mentions). (2) `scripts/judge_panel.py`'s `moment_anchors()` on a scratch stand-in for SYS-243's file: 10 entities drawn with `random.Random(20261124).sample` from the 105 with >= 1,000 mentions (not the R0 draw; never written to `reports/`).
+- **Result:**
+  - (1) Groups with >= 2 outlets: Prabowo Subianto 64 (5,304 articles, collapse 31 s), the 1,756-mention entity 5, the 402-mention one 1, the 68- and 28-mention ones 0. Syndication is a top-tier phenomenon.
+  - (2) With `published_at` only: **splice 2, syndicated 33**. `sitemaps.published_at` is NULL for **151,454 of 200,459** articles since 2026-09-20: SYS-114 stores it from 2026-11-16 on, with no backfill (its out of scope). A 60-day window is really 8 days, and a gap of more than 7 days is rare.
+  - With an untimed row placed at the midnight (WIB) of its `posted_at` date: **splice 40, syndicated 40** (capped), in 75 s; prompts average 2,614 characters (about 750 tokens), at most 3,053.
+- **Conclusion / do not repeat:** the timeline research cannot rely on `published_at` before 2026-11-16. A 60-day window needs the `posted_at` fallback, as `judge_panel.py --task moment` now does; SYS-236's `collapse` refuses a row with no `published_at`. Pure anchors exist only for top-tier entities, so the `moment` anchors come from R0's 10 top-tier dev entities.
+- **Links:** OPS-57 #515, SYS-243 #525 (R0 split out, owner 2026-11-24), SYS-114 #291, SYS-236 #516.
+
+### 2026-11-24 — OPS-58 AC4: with 120 constructed wrong merges the `merge` task calibrates (0.933 / 0.866 / 0.970), but on the delegate's real wrong merges it is still 9 of 13
+- **Question / hypothesis:** with wrong-by-key anchors (different tickers, different accepted QIDs, two multi-word persons with no shared first token) added to the 180 delegate rows, does the DeepSeek + GLM panel pass OPS-55's gate, and does the recall per source show what carries it?
+- **Method:** `venv\Scripts\python.exe scripts/judge_panel.py --task merge --calibrate --constructed --seed 20261124` on production (read-only but for `eval:<model>` usage rows). `core/merge_anchors.construct_wrong_merges`: same type, a shared name token (honorifics dropped), both sides >= 20 mentions, a shared ticker or QID never emitted, a first-name prefix ("m" ~ "muhammad") not a person pair, 40 per rule seeded. Guide and prompt unchanged since 2555c3d. The 180 delegate rows came from the cache.
+- **Result:** 120 constructed (ticker 40, qid 40, person 40), 300 of 300 judged, spend **$0.0193**. Combined: agreement **0.933**, kappa **0.866**, wrong found 129 of 133, recall **0.970**: **calibrated**. Per source: delegate wrong **9 of 13 (0.692)**; constructed ticker 40/40, qid 40/40, person 40/40. Of the 20 rows the panel disagrees with, 0 are constructed: all 20 are delegate rows (16 correct merges flagged + 4 wrong ones missed, as in gate 1).
+- **Conclusion / do not repeat:** the constructed negatives are easy (two listed companies, two ministries, two different people sharing a surname): the panel never misses one, so they lift recall and kappa on the combined set without telling us anything new about the hard wrong merges (a unit merged into its parent, a generic noun), where it is still 0.692. "Calibrated" here means the panel never confuses a key-different pair, not that it catches the kind of wrong merge batch 1 actually made. The prune and batch 2 remain the owner's decision (OPS-58 out of scope). Do not read the combined number without the per-source lines.
+- **Links:** OPS-58 #523, SYS-225 #497 (gate 1 entry below), OPS-55 #513, `.10x/decisions/cto/quality-judging.md` D6.
+
+### 2026-11-24 — SYS-225 AC4 gate 1: the panel's `merge` task does not calibrate on the 180 delegate merge anchors (agreement 0.889, kappa 0.418, recall 9/13)
+- **Question / hypothesis:** does the DeepSeek + GLM panel calibrate on the merge task (owner D3 gate 1: agreement >= 0.90 and, under OPS-55, kappa >= 0.60 and >= 3/4 of the >= 10 wrong anchors found), so `--prune` may run on batch-20261122131547-0cb2b4?
+- **Method:** `venv\Scripts\python.exe scripts/judge_panel.py --task merge --calibrate` on production (read-only but for `eval:<model>` usage rows). Anchors: SYS-225's 100 planned merges (`reports/SYS-225-handcheck/merges.csv`) + SYS-226's 80 tie-break pairs (`reports/SYS-226-tiebreak/handcheck.csv`, label = model said same XOR rater said n), 167 correct / 13 wrong, all delegate. Item: both names, type, article count and the 5 newest headlines of each side (a folded-away side's are the mentions its merge repointed). Guide `data/merge_eval/judging_guide.md`: general rules only (same entity under another form vs unit / generic noun / parent group / predecessor / two people), no anchor row in it. One resume run for the 2 GLM replies cut at 3000 tokens (OPS-56 left them unjudged).
+- **Result:** 180 of 180 judged. Agreement **0.889**, Cohen's kappa **0.418**, spend **$0.057**. Confusion (delegate -> panel): correct->correct 151, correct->wrong **16** (14 strict splits, 2 both `wrong`: Kementerian Dalam Negeri ~ Ministry of Interior, Kepolisian ~ Polisi), wrong->wrong 9, wrong->correct **4** (Kejaksaan ~ Kejaksaan RI, World Bank ~ Grup Bank Dunia, Kementerian Hukum ~ Kementerian Hukum dan Hak Asasi Manusia Republik Indonesia, Danantara ~ PT Danantara Investment Management (Persero)). Recall on the wrong anchors 9/13 = 0.69. GLM cut 2 of 180 replies at max_tokens on the first pass, both answered on the resume.
+- **Conclusion / do not repeat:** the merge task fails all three of D5's numbers, and even OPS-53's present 0.90 floor, so by D3 the prune does not run and the owner decides AC4 (D3 fallback: keep batch 1, undo the 3 merges known wrong one by one). With 13 wrong anchors and 167 correct ones, the strict combination would undo ~10% of correct merges while missing ~1/3 of wrong ones. Do not tune the guide or prompt on these same 180 anchors to make it pass: they are the only merge anchors, so the calibration would grade its own answer key.
+- **Links:** SYS-225 (#497), OPS-55 (#513), OPS-56 (#514), `.10x/decisions/cto/quality-judging.md` (D3, D5).
+
+### 2026-11-24 — OPS-56 round 2: GLM's cut is runaway reasoning, and `reasoning_effort="low"` bounds it where "none" does not
+- **Question / hypothesis:** why does `glm-5.3-flash` spend its whole `max_tokens` on reasoning under `reasoning_effort="none"` + `thinking: disabled` (QA B1 #522: 4 of 9 re-asks cut)? Does another flag, or a bigger cap, stop it?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_glm_reasoning_cut.py --trials N --variants <v> [--max-tokens M]`, which re-asks the three cut rail items (Grha BNI, Ferron, Abadi Soesman) with the panel's prompt, temperature 0, JSON mode, once per request variant, and prints the finish reason and reasoning tokens. Then the fix, followed by AC2 as written three times: delete the three GLM cache rows (122 -> 119) and run `scripts/judge_panel.py --task rail --calibrate`.
+- **Result:** `current` (effort none + thinking disabled) cut **1 of 6** at 3000 and **1 of 12 at 12000** (Ferron, 12000 reasoning tokens; another call finished at 6,938), so a bigger cap does not end it. `no_effort` (thinking disabled only) cut **5 of 6**, mean 2,776 tokens: `thinking` does nothing on SumoPod (as SYS-202 found) and "none" is what holds reasoning down, but only mostly. `chat_template_kwargs.enable_thinking=false`: 1 of 6 cut, mean 2,045. **`reasoning_effort="low"`: 0 of 9, mean 99 tokens; `low` + thinking disabled: 0 of 18, mean 117.** QA's `ops56_fresh_rerun.py --trials 3` at 47ecc82 (before the fix) happened to cut 0 of 9 this time, so the cut is intermittent (~1 in 6-12 calls under "none"). After the fix (GLM judge at "low", DeepSeek and extraction unchanged at "none"), AC2 run 3 times: 50 of 50, stderr empty, exit 0, $0.0001 each. Probe spend ~$0.02.
+- **Conclusion / do not repeat:** do not raise `max_tokens` against this, because the runaway is unbounded. On SumoPod, GLM reads "none" as "reason a little, sometimes forever" and "low" as a real bound. The GLM judge now asks for "low" (`scripts/judge_panel.py judges()`); `Panel._ask` still leaves any cut reply unjudged and uncached. Not checked: whether "low" changes GLM's labels on the rail (the 47 older cached GLM replies are from "none"; agreement/kappa are D4 research).
+- **Links:** OPS-56 (#514), B1 (#522), SYS-202 (#456).
+
+### 2026-11-24 — OPS-56: rerunning the three cut GLM rail rows -- Ferron is cut again 2 of 3 times
+- **Question / hypothesis:** with a cut reply now left unjudged and uncached (OPS-56), does rerunning `--calibrate` after deleting the three empty `glm-5.3-flash` cache rows (Grha BNI, Ferron, Abadi Soesman) judge all 50 rows? Is the cut a one-off or tied to the item (temperature 0)?
+- **Method:** removed the 3 empty GLM rows from `reports/judge_panel/rail_cache.jsonl` (122 -> 119), then `venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate` four times in a row (each run asks only what the cache lacks).
+- **Result:** run 1: Grha BNI and Abadi answered (`ok`, `noise`), Ferron cut again at 3000 (stderr `glm-5.3-flash: reply cut at max_tokens=3000 for ho4|Agus Gumiwang Kartasasmita|PT Ferron Par Pharmaceuticals`), 49 of 50, exit 2, $0.0008. Run 2: Ferron cut again, identical line, exit 2, $0.0008. Run 3: Ferron answered `{"label": "noise", ...}`, 50 of 50, exit 0. Run 4 (all cached): 50 of 50, stderr empty, exit 0, agreement 0.680, kappa 0.010. Cache: 50 GLM rows, 0 empty.
+- **Conclusion / do not repeat:** the cut is not deterministic despite temperature 0, but it sticks to some items (Ferron: 3 of 4 calls since 2026-11-23 cut). It now costs a rerun (~$0.00075 per cut call, the whole 3000-token budget) instead of a wrong `noise`. The root cause (GLM reasoning under `reasoning_effort="none"`) is still open; a larger task such as SYS-225's `merge` calibration should expect a few reruns.
+- **Links:** OPS-56 (#514), OPS-54 (#512).
+
+### 2026-11-24 — Why Sugiono's /entitas page shows no old news: the archive starts ~2026-09, not the page
+- **Question / hypothesis:** the owner opened Sugiono's /entitas page and saw only recent headlines. Is he fragmented across entities, is the page cutting the history, or is the old news missing?
+- **Method:** read-only SQL through `SQLAlchemyClient`: `entities WHERE normalized_name LIKE '%sugiono%'` with `mention_count`; `entity_mentions` of the top id by `to_char(posted_at,'YYYY-MM')`; `articles JOIN sitemaps` counted by `posted_at/100`. Page limits read from `newscrawler/web/entity_pages.py`.
+- **Result:** not fragmented: entity 4238 "Sugiono" (PERSON) holds 1,254 mentions; the other ten "…Sugiono" rows are other people or a street (≤ 4 mentions each). His mentions: about 110 from 2022-12 to 2026-08 (0-7 a month, 68 in 2026-05), then 182 (09), 531 (10), 430 (11, to the 24th). The whole archive has the same shape: ~100-1,000 articles a month before 2026, 4,585 in 2026-04, 14,533 in 2026-05, then 42,740 (09), 93,418 (10), 74,197 (11). On top of that the page shows only `WEEKS = 26` of chart and the latest `HEADLINES = 20` of the last `HEADLINE_SCAN = 300` mentions, with no paging.
+- **Conclusion / do not repeat:** the crawl is news-sitemap driven (recent days only), so the archive's real depth begins ~2026-09; older articles are incidental. A minister in office since 2024-10 has almost no 2024-2025 news here. The owner chose not to backfill: the entity timeline (PM `entity-timeline`) is built on the archive as it grows.
+- **Links:** SYS-133 (#310), `.10x/decisions/product-manager/entity-timeline.md`.
+
+### 2026-11-23 — OPS-54: the DeepSeek + GLM panel on the owner's 50 rail rows: agreement 0.680, kappa 0.010, $0.0091
+- **Question / hypothesis:** with `glm-5.3-flash` through SumoPod in place of gemini-2.5-flash's free tier, does the panel judge all 50 owner rail rows, at what agreement and cost?
+- **Method:** `venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate` (24 DeepSeek replies reused from the OPS-53 cache; the 22 Gemini replies there are keyed by judge, so they are not read).
+- **Result:** 50 of 50 judged, exit 0. Agreement **0.680**, Cohen's kappa **0.010**, spend **$0.0091** (`eval:deepseek-v4-flash` + `eval:glm-5.3-flash` at $0.015/$0.25 per M). 16 disagreements with the owner: 6 where both judges said `ok` and the owner `noise` (NATO~Moskow, Brimob~Kampung Boncos, Darmawan~Andi Arief, Nafan~MSCI, Barito~Friderica, BSI~JICC), 1 where both said `noise` and the owner `ok` (Amazon~Jamie Dimon), 9 strict fails (the judges split, or GLM had no parseable answer). **3 GLM replies were cut at max_tokens=3000 with empty text** (Grha BNI, Ferron, Abadi Soesman) and counted as `noise`, and those empty replies are cached.
+- **Conclusion / do not repeat:** GLM makes the panel a full-run tool at ~$0.0002 per row. The rail task does not calibrate: kappa 0.01 is far from OPS-55's proposed 0.60 floor, so the rail needs D4 research, not another run of this prompt. Cut GLM replies are a bug, OPS-56 (#514): delete their three cache rows before any rerun.
+- **Links:** OPS-54 (#512), OPS-56 (#514), ADR-035.
+
+### 2026-11-23 — SYS-135 AC4 `--check all --min-printed 5` (owner's D1): 10/10 lines hold, 0 printed by the code yet (FAIL on the floor)
+- **Question / hypothesis:** under the reworded AC4 (every line, >= 90% hold, >= 5 printed by the code), what does the check give today?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/sys135_terkait_lines.py --dir digests --label stored --out reports\sys135_terkait_check.jsonl --check all --min-printed 5` (read-only).
+- **Result:** `10 of 10 lines hold (a), (b) and (c); need >= 9 of 10`, `0 lines printed by the code (editions from 2026-11-24); need >= 5`, `FAIL: only 0 lines printed by the code (need 5)`, exit 1. These are the same 10 lines as the `--check 50` entry below. `--check all` leaves out the 21 old replays, because they predate SYS-229/230.
+- **Conclusion / do not repeat:** the check is ready. It turns PASS once 5 lines printed by the code exist in the stored editions from 2026-11-24, at ~0.35 a day around 2026-12-08, provided they hold. Until then QA holds AC4. Don't fill the floor with replays: AC4 counts stored editions only.
+- **Links:** SYS-135 (#312), D1 in `.10x/decisions/cto/quality-judging.md`.
+
+### 2026-11-23 — OPS-53: which second-family judges the SumoPod key can call (no Google paid tier needed)
+- **Question / hypothesis:** the panel's second judge (gemini-2.5-flash on Google's free tier: 20 requests a day) limits ADR-035 bars to 20 items a day. Does SumoPod, which already bills DeepSeek, serve another family on the same key?
+- **Method:** `OpenAI(api_key=OPENAI_API_KEY, base_url=OPENAI_BASE_URL).models.list()` (GET /v1/models: free and read-only; no completion was called).
+- **Result:** 60 models, among them `gemini/gemini-3.5-flash`, `gemini/gemini-3.5-flash-lite`, `gemini/gemini-3.7-flash`, `gemini/gemini-3.8-flash`, `gpt-5-mini`, `gpt-5.4-mini`, `claude-haiku-5-5`, `qwen3.8-flash`, `glm-5.3-flash`, `kimi-k3`. Neither the prices nor JSON-mode support were checked.
+- **Conclusion / do not repeat:** the second family does not need a Google bill or the free tier. Through SumoPod it is one `OpenAICompatProvider` with another model name, on the shared balance. Next: one test call per candidate (JSON reply, price), then freeze the panel before calibrating it.
+- **Links:** OPS-53 (#509), ADR-035.
+- **Follow-up, same night (owner approved one test call):** the panel's rail prompt for owner row `ho2|S|Niki` sent to `gemini/gemini-3.5-flash` through SumoPod, `response_format=json_object`, temperature 0, max_tokens 2048 (one `OpenAI(...).chat.completions.create(model="gemini/gemini-3.5-flash", ...)` call with `jp.RAIL.prompt(guide, item)` from `scripts/judge_panel.py:rail_anchors`): `finish=stop`, reply `{"label": "ok", "why": "Niki is a co-suspect and accomplice in the same mercenary recruitment syndicate as S."}`, parsed `ok` (the owner's label: ok). Usage: 917 prompt tokens, 368 completion tokens (332 of them reasoning). The response carries no price, `/model/info` returns 404, and sumopod.com/pricing does not list per-token rates: the price must be read from the SumoPod dashboard. The call is not in `api_usage_log`. Trap for the switch: `Panel` prices every priced judge with `peak_hours.cost_usd`, which is DeepSeek's price list, so a SumoPod Gemini judge needs its own price, or the logged spend is wrong.
+- **Second test call (owner chose GLM, priced by the owner at $0.015 / M in, $0.25 / M out):** the same prompt to `glm-5.3-flash`: `finish=stop`, `{"label": "ok", "why": "Niki is a fellow suspect in S's mercenary recruitment case"}`, parsed `ok` (owner: ok). 954 prompt tokens, 231 completion tokens (205 reasoning) ≈ $0.000072. At that size ~990 calls (rail 50 + merge calibration 180 + SYS-225's ~756) ≈ $0.07. The owner's decision is filed as OPS-54 (#512), and ADR-035 is amended.
+
+### 2026-11-23 — OPS-53: the two-family panel on the owner's 50 rail rows (first 23): agreement 0.52, and Gemini's free tier caps it at 20 items a day
+- **Question / hypothesis:** does the strict DeepSeek + Gemini panel (ADR-035) agree with the owner's rail spot check (`reports/rail_eval/heldout/owner_spot_check.csv`, owner labels 39 `ok` + 3 `meaningful` = 42 ok, 8 noise) on >= 0.90?
+- **Method:** `venv\Scripts\python.exe scripts/judge_panel.py --task rail --calibrate` (guide `data/rail_eval/labelling_guide.md`, binary `ok`/`noise`/`unsure`, replies cached in `reports/judge_panel/rail_cache.jsonl`).
+- **Result:** stopped after 23 of 50 rows on `GenerateRequestsPerDayPerProjectPerModel-FreeTier` (gemini-2.5-flash: **20 requests a day, 5 a minute**; 2 per-minute 429s and one 503 before it). On the 23: agreement **0.522**, Cohen's kappa **-0.115**; 11 disagreements: 3 where both judges said `ok` and the owner `noise` (NATO~Moskow, Brimob~Kampung Boncos, Darmawan~Andi Arief), 5 strict fails (one judge `noise`/`unsure`, owner ok), 3 from Gemini giving no answer (then counted as fails; fixed: a no-answer now leaves the item unjudged, OPS-09). DeepSeek alone 16/23 = 0.70. Spend $0.0039 DeepSeek (`eval:deepseek-v4-flash`) + 21 Gemini calls (unpriced, 25.5k output tokens, mostly thinking: at the paid list price $2.50/M that would be ~$0.06 for 21).
+- **Conclusion / do not repeat:** the panel is far from calibrated on the rail (0.52 vs the 0.90 gate), so any rail scored run says `uncalibrated` until the guide/prompt is researched. Gemini's free tier makes the panel a 20-items-a-day tool: the 50 rows finish on 2026-11-25 by resuming, and SYS-225's ~756 merges would take ~38 days. Needs the owner: Gemini billing (or another second family) before any scored run of hundreds of items.
+- **Links:** OPS-53 (#509), ADR-035, SYS-225 (#497).
+
+### 2026-11-23 — SYS-135 AC4 `--check 50`: only 10 Terkait lines exist under SYS-229/230/231 (FAIL on count, 10/10 hold)
+- **Question / hypothesis:** after SYS-229 (state group split), SYS-230 (no line on a story naming > 5 listed companies) and SYS-231 (no repeat within 7 days), how many of the history's Terkait lines remain, and do they hold (a) KSEI group on the latest `as_of`, (b) a week mention whose article text names the member (name, alias or ticker, whole words), (c) a replay's printed line equals the rule?
+- **Method:** `scripts/experiments/sys135_terkait_lines.py --dir digests --label stored --out reports\sys135_terkait_check.jsonl --check 50` (read-only; the check simulates SYS-231's memory across the editions, oldest first), and again with `--log-dir reports/sys135_replay_editions` (the 21 replays of 2026-11-22, in `digests/preview/sys135`).
+- **Result:** stored editions: 15 lines without the memory, **10 with it** (5 of the 15 repeat `PTBA, TINS, INCO` within a week); 10/10 hold (a) and (b). The 21 old replays: 21 printed lines, 19 of them now differ from the rule (14 are IHSG/market wraps the rule no longer lines, others moved by the state split), so (c) fails on every stale replay; recomputed on the replays' own `terkait_ids`, only 7 of the 21 days still give a line (GMFI ×2, SMBR, BBRI/BMRI/BRIS, BMRI/BBNI/AGRO, gold ×2). Whole history (2026-09-28..11-23, ~51 edition days) under the new rules: about 17-20 lines, i.e. ~0.35 a day. `--check 50` prints `FAIL: only 10 lines (need 50)`, exit 1.
+- **Conclusion / do not repeat:** 50 lines cannot be reached from the existing history, with or without paid replays (a fresh replay of all 21 days adds at most ~7, at ~2,200 LLM calls). At ~0.35 lines a day the stored editions from 2026-11-24 (the first built after the three land; the check then reads their own `terkait_ids` and applies (c)) reach 50 around mid-March 2027 (40 more lines / 0.35 a day ≈ 114 days; late February if the 21 days are replayed fresh). Needs the owner: wait, or change N. Don't re-run the old replays for (c): they predate the rules.
+- **Links:** SYS-135 (#312), SYS-229 (#502), SYS-230 (#503), SYS-231 (#504).
+
+### 2026-11-23 — SYS-229 on production: the state group splits (30 listed → largest 15)
+- **Question / hypothesis:** with Danantara, TASPEN and ASABRI out of the group edges, do production's groups read as the 2026-11-22 detach probe predicted?
+- **Method:** read-only, `get_group_news_rows` for the week 2026-11-16..22, `build_groups` with the holder names dropped (old rule) and kept (new rule). The three holders' `normalized_name`s in `entities` are exactly `danantara asset management`, `pt taspen persero`, `pt asabri persero`, which are the `NOT_GROUP_HOLDERS` keys.
+- **Result:** before: 690 groups, the largest with 30 listed members (GIAA, BBRI, TLKM, JSMR … one state group). After: 700 groups, the largest with 15. GIAA → {GIAA, GMFI}. BRIS → {AGRO, BBNI, BBRI, BMRI, BRIS}, because the BSI co-ownership is kept. JSMR is in no group.
+- **Conclusion / do not repeat:** matches the probe. The BRIS group still joins three state banks, by the owner's choice (AC3).
+- **Links:** SYS-229 #502, SYS-135 #312.
+
+### 2026-11-23 — SYS-133 /entitas page time on production: p95 316 ms over the top 10 + 1 listed (PASS, bar 1000 ms)
+- **Question / hypothesis:** does an entity page stay under 1 s on the live DB without FAISS, for the biggest entities (Prabowo ~30k mentions)?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/time_entity_pages.py --top 10` (read-only through PGOPTIONS, 3 requests per page through the app, one search request first to open the DB pool, printed apart).
+- **Result:**
+  - First version: p95 1,483 ms, FAIL. The cold first page of a big entity was slow in `recent_articles` (376 ms) and `shared_articles` (~120 ms), because both joined every mention of the entity before sorting and limiting.
+  - After the LIMIT / per-pair `row_number()` moved inside the mention subquery, before the joins: 33 pages, **p95 316 ms**, max 360 ms (Prabowo), search "kpk" 30 ms, FAISS loaded: False → PASS.
+  - Cold profile, ranks 31–34: 96–204 ms per page. `shared_articles` is the largest part (32–124 ms).
+  - Same-story mode: Prabowo 340 ms, Bank Indonesia 74 ms, 10 stories each.
+- **Conclusion / do not repeat:** limit the entity's mentions in a subquery first, then join articles/sitemaps/chunks. The DB caches were warm from the first run, so the 316 ms is warm; the cold profile above is the honest upper picture.
+- **Links:** SYS-133 #310, `newscrawler/web/entity_pages.py`.
+
+### 2026-11-23 — SYS-228 rail v2 held-out test: 156/1,202 = 13.0% hub/noise over 5 fresh draws (PASS, bar 20%)
+- **Question / hypothesis:** does the frozen rail v2 method (`data/rail_eval/final_method.json`, 4bc4ea6) stay under 20% on anchors nothing was tuned on?
+- **Method:**
+  - `scripts/experiments/rail_heldout.py --build` built the rails for ho1..ho5 (seeds 20261125..29), 122 scored anchors. Bloomberg, Al Jazeera and Trading Economics are credited sources: same-story pages, not scored.
+  - Every entry was labelled by hand by Claude, as the owner's delegate, under `data/rail_eval/labelling_guide.md`, from up to 4 shared headlines and sentences, without the LLM judge's labels.
+  - Then `--score`. Sheets and labels are in `reports/rail_eval/heldout/` (local: they hold headlines).
+- **Result:**
+  - **pooled 0.130**; per draw 0.102 / 0.142 / 0.116 / 0.139 / 0.152;
+  - anchor-cluster bootstrap 95% CI 0.094–0.171;
+  - persons 0.176, organisations 0.087, listed 0.120;
+  - 1 of 122 anchors under 5 entries (Galeri 24).
+  - Kinds: list 61, dup 33, junk 30, wire 13, release 7, quote 6, venue 4, unrelated 2.
+  - `junk` and `unrelated` were added during the test, both counted as noise:
+    - `junk` = an initials-only "person" (A, S, M), whose rail is unrelated crime stories: 30 rows. Without those three anchors the rate would be 0.108; not used. Filed as SYS-235 #508: 1,855 such entities, 20,514 mentions in 90 days.
+    - `unrelated` = no visible link in the shared articles.
+  - The `list` rows left are mostly profile and inauguration lists (an official's predecessor or successor), rich lists, weather-warning region lists and bank lists.
+- **Conclusion / do not repeat:**
+  - Rail v2 passes. SYS-133 ships the co-mention rail, built by SYS-234 #507.
+  - One rater (Claude), same family as the dev judge; the owner's 50-entry spot check is `reports/rail_eval/heldout/owner_spot_check.csv`.
+  - Held-out sheets are never re-labelled or re-scored to change this result.
+- **Links:** SYS-228 #500, SYS-234 #507, SYS-235 #508, ADR-034 amendment 2026-11-23.
+
+### 2026-11-23 — SYS-228 rail research 2: an LLM judge and a 4-round method search on 75 development anchors (26.1% → 12.0%)
+- **Question / hypothesis:** can a method change, not a looser bar, bring the rail's hub/noise rate under 20% (owner 2026-11-23: one experiment never decides a required feature)? Scored on development anchors only; the 5 held-out draws are untouched.
+- **Method:**
+  - Anchor sets frozen first: `scripts/experiments/rail_eval_draw.py` → `data/rail_eval/draws.json` (3b2524f): dev1, dev2 and ho1..ho5, seeds 20261123..20261129, disjoint from each other and from v1. Strict rules written down: `data/rail_eval/labelling_guide.md`.
+  - Judge: `scripts/experiments/rail_judge.py` (deepseek-v4-flash, logged `eval:`; cache `reports/rail_eval/judge_cache.jsonl`, local). Calibrated on the 250 v1 hand labels with `--calibrate`:
+    - round 1: 0.880 agreement, kappa 0.733 (duplicates by entry number misread, `venue`/`quote` over-applied);
+    - round 2, guide clarified (no rule loosened): 0.944, kappa 0.857;
+    - final (duplicates proposed per anchor pool, then each pair confirmed by a strict yes/no call): **0.952, kappa 0.879**, judge 67 noise against hand 69.
+  - Search: `scripts/experiments/rail_variants.py`, with `--check`: the v1 variant reproduces `entity_comentions` on 24 of 25 anchors (Meta ranks 5/6 swap, a 0.001 NPMI tie after the window moved a day).
+- **Result** (pooled over v1+dev1+dev2, 750 entries at most; the coverage column counts anchors with < 5 entries):
+
+  | Round | Best variant | Pooled | v1 / dev1 / dev2 | < 5 |
+  |---|---|---|---|---|
+  | baseline | article/flat/npmi/3-2/none (v1) | 0.261 | 0.284 on v1 | 0 |
+  | 1 (360, v1 only) | orgcut + name dedupe | 0.196 | — | 0 |
+  | 2 (216) | + articles with event_type market_movement / commodity_price / economic_data count 0 (`evorg2`) | 0.146 | — | 4 |
+  | 4 (108) | article/evorg2/npmi/3-2/names2 (+ venue-named entries dropped, alias dedupe) | **0.120** | 0.134 / 0.183 / 0.042 | 1 |
+
+  - Round 3 looked flat because of two bugs: the shell turned the venue regex's `\b` into a backspace (no venue was ever dropped), and the large-pool duplicate call lumped related names (Prabowo ~ Listyo Sigit Prabowo, Hery Gunardi ~ BRI), so the duplicate count moved by ±8 between runs. Both fixed before round 4.
+  - Left at the best variant: list 33, wire 20, quote 13, dup 14, venue 7. **19–21 of the wire rows are the Reuters and AFP anchors**: a news agency's rail is credit lines whatever the counting.
+  - Headline salience (`head1`) and resource-allocation weighting never helped; PMI and Jaccard were dropped after round 1.
+- **Conclusion / do not repeat:**
+  - Article-kind exclusion by the extractor's own `event_type` is the largest single gain; one per-article count signal is not (research 1).
+  - Never trust an LLM duplicate grouping over a large pool; confirm each pair.
+  - Write regexes with the Edit tool, not through a heredoc.
+  - These are development numbers, chosen on the same anchors, so they are optimistic. Nothing is decided until the held-out test: 5 draws, 1,250 entries, hand-labelled.
+- **Round 5, after the owner's credited-source rule** (`data/rail_eval/credited_sources.json`, 56025be: Reuters, AFP and Stockbit are dev anchors on it and are not scored):
+  - best: article/evorg2/npmi_log/3-2/names2, **0.085 pooled** (v1 0.105, dev1 0.100, dev2 0.050), 1 anchor under 5 entries;
+  - the top 16 variants all fall between 0.085 and 0.104, so the result does not rest on one setting;
+  - left over: list 24, dup 14, quote 11, venue 9;
+  - Logam Mulia (dev2) gets an empty rail: nearly all its news is commodity_price. That is the method's coverage cost, and it is counted.
+  - The method is frozen in `data/rail_eval/final_method.json` before any held-out rail.
+- **Links:** SYS-228 #500, ADR-034 §8–9, research 1 below.
+
+### 2026-11-23 — SYS-228 rail research 1: do simple shared-article signals separate the 69 noise pairs?
+- **Question / hypothesis:** the AC5 sheet (69/250 hub-noise, strict, Claude as the owner's delegate) failed. Can a cheap per-article signal of a pair's shared articles (entity density, ORG density, list-style headline, syndicated headlines, headline salience, resource-allocation weight) tell the noise pairs apart, so that one filter fixes the rail?
+- **Method:** `scripts/experiments/probe_rail_noise_signals.py` (read only), over the 250 labelled pairs of `reports/SYS-228-rail/labels.csv`; AUC of each signal against the hub-noise label (Mann-Whitney).
+- **Result:** no single signal separates them.
+  - Best: neither name in the headline, AUC 0.707 (noise 0.97 vs meaningful 0.89 of shared articles).
+  - ORG density per shared article, AUC 0.615, but strong on the `list` kind alone: 12.0 ORGs per article against 4.5 for meaningful pairs.
+  - Entity count 0.532, ≥ 20 entities 0.528, digit-led headline 0.446, near-duplicate headlines 0.506 (only the `release` kind: 0.54), resource allocation 0.555.
+  - Extraction caps the entities per article, so list articles do not look crowded by entity count, only by ORG share.
+- **Conclusion / do not repeat:** one per-article filter cannot fix the rail; each noise kind needs its own signal (list: ORG share; release: headline near-duplicates; dup: merges; wire / quote / table: the mention's role in its sentence, which needs the text, not counts). The next step is a method search scored on a development set, confirmed on fresh anchor draws (owner 2026-11-23: one experiment never decides the feature).
+- **Links:** SYS-228 #500, ADR-034 §8–9.
+
+### 2026-11-22 — SYS-228: how big is the 90-day co-mention table, and can Python build it?
+- **Question / hypothesis:** with 1.6M mention rows in 90 days, can the pairs be counted in Python, so that the unit-tested function is the production path? Or must the counting be SQL?
+- **Method:** read-only on production:
+  - SQL counts of distinct (entity, article) rows, article pairs and distinct pairs, before and after dropping entities in < 3 articles and LOCATION hubs (inlined `WITH m AS (SELECT DISTINCT entity_id, sitemap_id FROM entity_mentions WHERE posted_at >= current_date - 90) ...`);
+  - then `core.comentions.build_pairs` over `_WindowArticles` under `REPEATABLE READ READ ONLY`, timed with `tracemalloc`, with nothing written.
+- **Result:**
+  - The window holds 1,607,007 entity-article rows over 177,024 articles: 8.8M article pairs, 3.64M distinct pairs, 546k with ≥ 3 articles.
+  - After pruning (df ≥ 3 and no hub location: 58,110 entities), 1.28M rows remain: 5.9M article pairs, 1.83M distinct pairs.
+  - `build_pairs` keeps a pair's count and outlet bitmask in one int. It returned **457,609 pairs in 39 s at a 368 MB traced peak**:
+    - by type: LOCATION–ORG 101k, ORG–PERSON 85k, LOCATION–LOCATION 83k, ORG–ORG 74k, LOCATION–PERSON 72k, PERSON–PERSON 42k;
+    - Jakarta is in no pair (hub).
+- **Conclusion / do not repeat:** Python is fine in a process of its own. It is not fine inside the extraction process, which holds the ~4 GB pipeline, so the nightly job calls `scripts/build_comentions.py` as a subprocess. A dict of tuple keys plus outlet sets would need several times the memory; keep the packed int.
+- **Links:** SYS-228 #500, ADR-034 §8.
+
+### 2026-11-22 — SYS-228 AC5: the 25 rail anchors, drawn before any build
+- **Method:** `scripts/comention_anchors.py --draw` (read-only, seed 20261121) → `data/comention_anchors.json` (committed).
+  - Persons and organisations come from merge batch 1's survivors (SYS-225's plan over the top 500).
+  - Listed companies are organisations that hold a `listed_companies` ticker and have ≥ 242 mentions (rank 500's count).
+  - Each group is split into 3 rank bands and drawn round-robin.
+- **Result:**
+  - The first draw counted any ticker holder as listed. Restricting it to `listed_companies` tickers drew the same 25.
+  - "Meta" (Meta Platforms) is among them because it holds ticker META, which on IDX is Nusantara Infrastructure. That is a resolution bug, filed as **SYS-232 (#505)**. The draw is kept: re-drawing to drop it would be choosing anchors.
+- **Links:** SYS-228 #500, SYS-232 #505.
+
+### 2026-11-22 — SYS-226: the tie-break pilot, 200 of the tie queue's 437 open pairs (deepseek-v4-flash)
+- **Question / hypothesis:** what pairs do SYS-224's tie queue and SYS-225's rules leave open, and what does the model answer on a 200-pair pilot (seed 20261121) for the owner's AC3 check?
+- **Method:**
+  - First a read-only prototype of the pairing (inlined in what became `scripts/tiebreak_entities.py`'s `build_pairs`). A pair is a queued entity and a same-type entity named by a label or alias of one of its Wikidata candidates. Pairs already in one SYS-225 group, and single-word persons, are excluded.
+  - Then `scripts/tiebreak_entities.py --sample 4 --seed 1` (smoke) and `--sample 200 --seed 20261121` (the pilot) on production. The pilot writes `reports/SYS-226-tiebreak/` (not committed, because the review file holds headlines).
+- **Result:**
+  - **437 open pairs:** 242 from `single_word` rows, 166 from `ambiguous` and 29 from `kind`. They mix real ties (Gerindra / Partai Gerindra, The Fed / Federal Reserve) with names that only a Wikidata alias links (KPK / PKB, NATO / Anadolu).
+  - **Pilot:** 80 `same`, 116 `different`, 4 `unsure`, 0 unparseable, 0 missing fields. 204 calls under `kb:deepseek-v4-flash` (with the smoke run): 72,082 in / 11,021 out tokens, $0.0174.
+  - The `different` answers include parent / unit pairs as instructed ("TNI / TNI Angkatan Laut", "DPRD / DPRD Provinsi Sumatera Barat").
+  - `same` answers a reader may doubt, pending the owner's judgement:
+    - PDIP / PDI (two parties since 1999);
+    - Danantara / PT Danantara Investment Management (Persero) (a subsidiary);
+    - Kementerian Hukum / Kementerian Hukum dan HAM (the ministry split in 2024);
+    - World Bank / Grup Bank Dunia;
+    - Kepolisian / Polisi.
+- **Conclusion / do not repeat:** the pilot's precision is the owner's call (AC3, `reports/SYS-226-tiebreak/handcheck.csv`, bar ≥ 0.95 of the 80). If it fails, the queue stays with the owner, and any prompt change needs a new ticket. Do not re-run the pilot with a tuned prompt on the same seed.
+- **Links:** SYS-226 #498, ADR-034 §4, `newscrawler/core/entity_tiebreak.py`.
+
+### 2026-11-22 — SYS-225: merge batch 1's plan on production (dry run), and page completeness before / after
+- **Question / hypothesis:** with ADR-034 §3's keys and rules over the top 500 persons and organisations, how many variants fold, which rule readings make wrong merges, and does page completeness reach the 0.85 bar?
+- **Method:** read-only on production: `scripts/merge_entities.py --top 500 --handcheck reports/SYS-225-handcheck` (dry run, writes the AC4 samples; not committed, they hold headlines and links), `scripts/merge_entities.py --completeness --sample 30 --seed 20261121` (`SET TRANSACTION READ ONLY`), and for "after" the same measure over the plan merged in memory (inlined: load the script, drop the merged entities, add their mentions to the survivors, replace `load_entities`, call `completeness`).
+- **Result:**
+  - **First plan, the rules read literally:** 289 groups, 871 entities folded, 47,897 mentions moved. The wrong merges came from two readings:
+    - a parenthesis that is no acronym: "Partai Demokrat (Amerika Serikat)" into Partai Demokrat, "Kementerian Keuangan (Direktorat Jenderal …)" into the ministry;
+    - a one-letter edit inside a short acronym: "Komisi III DPRD" into "Komisi III DPR", "Kementerian SDM" into "Kementerian ESDM".
+  - **Narrowed:** one side of "A (B)" must be a single word, and no edit-distance link when the edited word has ≤ 3 letters or is a number. That gave 271 groups, but Polri lost its long forms: "Polri" is carried by both "Kepolisian Negara RI" and "Indonesian National Police", and the "an ACR with two long names is no key" guard dropped it.
+  - **Final:** an ACR keys only the long name that carries it in the most mentions. 274 groups, 777 entities folded, 50,993 mentions moved:
+    - Polri absorbs "Kepolisian" (907), "Kepolisian Negara Republik Indonesia" (547) and "… (Polri)" (412);
+    - DPR RI absorbs "DPR" (3,133) and 16 forms of "Dewan Perwakilan Rakyat";
+    - Komisi Pemberantasan Korupsi absorbs "… (KPK)" (1,055), "KPK" (764) and 6 more.
+  - Prabowo: "Prabowo" (single word) is in no group. In the 50 sampled Prabowo articles, no Prabowo mention changes entity (the plan's Prabowo merges are 3 one-mention typos of Prabowo Subianto).
+  - Doubtful merges left for the owner's AC4 check: "KBank Indonesia" → Bank Indonesia (1), "BPRD DKI Jakarta" → DPRD DKI Jakarta (1), "Ahmad Muzadi" → Ahmad Muzani (1), "Polri (Polsek)" / "TNI (Koramil)" (1 each), and "Kepolisian" → Polri (907, generic "the police").
+  - **Page completeness (30 of the top 500, seed 20261121):**
+    - Before: mean **0.890** (pooled 0.872). KPK / Komisi Pemberantasan Korupsi are 2 entities.
+    - After (simulated): mean **0.975** (pooled 0.981), on a different sample because the top 500 re-rank. Remaining gaps: Suharyanto 0.755 (the search's two-edit names are other people), Satpol PP 0.838 ("Satpol-PP", "Sat Pol PP").
+  - The completeness search's first version under-found variants: Polri read 1.000 before the merge because the search compared only whole names. It now compares each side of a parenthesis too, and a legal form ("(Persero)") is no name: without that, every "PT … (Persero)" was a variant of PT KAI (0.161).
+- **Conclusion / do not repeat:**
+  - Read "Name (ACR)" with one single-word side, and give an ACR to its most-mentioned long name. Dropping an ACR that has two long names loses Polri.
+  - Keep edit-distance links away from words of ≤ 3 letters (DPR / DPRD).
+  - The plan clears the completeness bar in simulation. The gate is the owner's AC4 hand check (`reports/SYS-225-handcheck/merges.csv`, `prabowo_articles.csv`) before any `--apply`.
+- **Links:** SYS-225 #497, ADR-034 §3/§9, `newscrawler/core/entity_merge_rules.py`.
+
+### 2026-11-21 — SYS-224: Wikidata kind check by SPARQL property path times out; ask per class instead
+- **Question / hypothesis:** can one SPARQL query per name decide human / organisation for all of its search candidates (`VALUES ?item {...}` with `EXISTS { ?item wdt:P31/wdt:P279* wd:Q43229 }`)?
+- **Method:** `scripts/wikidata_keys.py --top 500` (first version), live against wikidata.org / query.wikidata.org, 60 s read timeout.
+- **Result:** the first 5 names worked (Prabowo Subianto → Q2107268 exact, Bank Indonesia → Q1906161 exact, Gibran → Q18342893 exact, Polri single_word, Donald Trump ambiguous), and the 6th (`bursa efek indonesia`, 11 candidates) failed with `ReadTimeout: HTTPSConnectionPool(host='query.wikidata.org') ... (read timeout=60)`. The second version reads each candidate's P31 classes from `wbgetentities` claims and asks `ASK { wd:<class> wdt:P279* wd:Q43229 }` once per class, with a bound subject. Top 10 came back in seconds: 5 exact, 3 ambiguous (Donald Trump, OJK, DPR RI), 2 single_word (Polri, TNI). The full 500 run reached 94 names before Claude Code stopped it for low system memory, not because of the script. The cache keeps those names, minus the 5 fetched by version 1, which were dropped so every record comes from one method.
+- **Conclusion / do not repeat:** never put `wdt:P31/wdt:P279*` over an unbound item list in a VALUES block; walk up from the bound class. Resume with `scripts/wikidata_keys.py --top 500`: it fetches only the names missing from `data/wikidata/cache.json`.
+- **Follow-up (same day):** the owner said to resume. 5 foreground passes (each under 10 min, resuming from the cache) finished all 500 names at about 2-15 s per name; the time goes to the per-class ASK queries. Result: accepted 249 / queued 147 (ambiguous 41, single_word 88, kind 18) / no-candidate 104. All 12 accepted QIDs in a seeded sample have matching labels. The 18 `kind` rows are mostly regional police (Polda ...), whose Wikidata class does not reach Q43229, so they are queued.
+- **Links:** SYS-224 (#496), ADR-034 §2.
+
+### 2026-11-21 — SYS-135: how often would a top story carry a group-only Terkait line, and what does it say?
+- **Question / hypothesis:** with SYS-135's rule (other listed members of the story's KSEI owner groups that are in the week's news, at most 3, most mentioned first), how many articles would carry a line, and is it dominated by one group?
+- **Method:** read-only on production: `get_group_news_rows` + `NewsletterGenerator._group_news` for the week ending 2026-11-20, then `group_members` on every article that names a listed company, as if it were a one-article story (scratchpad `sys135_probe.py`, inlined logic only).
+- **Result:** latest KSEI as_of 6,863 edges, 942 issuer tickers, 690 groups (largest: 30, 15, 10, 8, 7 listed members); 4,578 (article, issuer) mentions in 1,973 articles; 1,268 would carry a line, 150 distinct lines. The most common lines are `BBRI, BMRI, BBNI` (280), `INCO, TINS, PTBA` (233), `BMRI, BBNI, BRIS` (85): the state group (30 listed) dominates.
+- **Conclusion / do not repeat:** the line works on production data; whether the state-group lines read as "satu grup" correctly is AC4's owner hand check (50 lines, >= 45), not a dev decision. Do not cap or exclude the state group without an owner decision and a ticket.
+- **Links:** SYS-135 (#312), SYS-212 (#478), ADR-034.
+
+### 2026-11-22 — SYS-135 AC4: 50 Terkait lines for the owner's hand check (hybrid: stored editions + replays)
+- **Question / hypothesis:** the owner chose "hybrid": the lines the rule gives on the stored editions ($0) plus real replays of the days with no stored edition, until there are 50.
+- **Method:** `scripts/experiments/sys135_terkait_lines.py --dir digests --label stored` (24 of the 29 stored editions carry a line), then `scripts/preview_newsletter.py --date D --out-dir digests/preview/sys135` for 21 days with no stored edition, newest first (two in parallel, ~5-8 min a pair), then the same script `--label replay --log-dir <logs>`. Sheet: `reports/sys135_terkait_check.md` (+ the two `.jsonl`).
+- **Result:** 29 stored + 21 replayed = 50 lines, 142 members, 36 distinct lines. Replays: 17 of 21 days carry a line (0-2 a day); ~1,850 summaries + arcs/editor/grouping, about 2,200 LLM calls, not in `api_usage_log` (previews never are). The first 11-08/11-07 pair failed on `APIConnectionError` for every call (no edition, nothing spent) and passed on a rerun. Two replayed lines first looked wrong: the full digest shows only 3 of a story's 6 `terkait` articles, so the rebuild missed GIAA (11-08) and the state banks + BELI (10-03); read from the run's own `terkait_ids`, all 21 printed lines equal the rule. The stored lines are therefore computed from the ≤ 3 articles the digest shows, not the full set the edition would have used. First-hop holders: MIND ID 37 members, Danantara 27, BRI→BRIS cross-holding 25, BNI 12; `PTBA, TINS, INCO` on every Antam gold-price story (10 of 50).
+- **Conclusion / do not repeat:** by construction every member is in the group on the latest `as_of` and in the week's news, so the owner's check tests the inputs (mention extraction, KSEI flags such as TASPEN's 1-3% `affiliate` stakes) and the reading. A digest's links are not a story's `terkait` set; use the run's `terkait_ids`.
+- **Links:** SYS-135 (#312).
+
+### 2026-11-22 — SYS-135: why the 50 lines are mostly gold price and IHSG, and what detaching Danantara does
+- **Question / hypothesis (owner):** most lines sit on "Harga emas Antam" stories, and the state lines read oddly ("BBRI via GIAA: Danantara -> GIAA · Danantara -> BBRI"). Would treating Danantara (the holding of every BUMN) as no group edge give real groups?
+- **Method:** the 50 stories above, lines recomputed at $0 (a line depends only on the story's `terkait_ids` and the groups) with Danantara's edges (holder 1597) removed from `get_group_news_rows`, and again with the state funds TASPEN (22171) and ASABRI (2277) removed too. Scratchpad `detach.py` wraps `sys135_terkait_lines.py`; holder ranking over group edges in `holders.py`.
+- **Result:** story types: IHSG close 24, Antam gold price 11, other 15. Only stories whose `terkait` articles name a grouped listed company get a line; most top stories (politics, UMP, disasters) name none, and the daily market stories always do. 23 IHSG rows name 10-26 listed companies (the day's movers), so their line is noise; the gold story names ANTM alone and gets `PTBA, TINS, INCO` (MIND ID) every day. Danantara has 13 group edges; no other holder has more than 5. Without it, 19 of 50 lines change and none disappear: Garuda stories -> `GMFI` (its subsidiary), SIG -> `SMBR`, HSC/BEI -> `BDMN, ADHI, BEST`. Still odd: BBRI/BMRI/BBNI stay one group because each holds part of BRIS (15/51/23%, all flagged controller), and TASPEN's 1.29-2.98% `affiliate` stakes still join JSMR/PTPP to BBNI. Dropping TASPEN+ASABRI too: 22 changed, none disappear. Filters on the Danantara-free set: 26 of 50 stories name > 5 listed companies; of the 24 left, 7 repeat a line shown on another of these stories within 7 days -> 17.
+- **Conclusion / do not repeat:** removing one holder gives the readable groups the owner expected; the market-wrap noise is a separate rule (a story naming many listed companies), and the gold-price repeat is a third (same line again within a week). Each one changes the definition (SYS-212 / ADR-009 or SYS-135), so it needs an owner decision and a ticket. The posted 50 lines go stale if any of them lands.
+- **Links:** SYS-135 (#312), SYS-212 (#478), ADR-009.
+
+### 2026-11-21 — SRC-64: refresh the gold strata and re-measure the probe sidecar after denying IDXCHANNEL `video`/`idxc-live` (owner option (a))
+- **Question / hypothesis:** denying `video` for IDXCHANNEL (`SOURCE_SOFT_LEAVES`) moves the gold rows filed under it. On SRC-42's refreshed gold, do the committed weights still pass every SYS-37 gate?
+- **Method:** the same in-place pass as the SRC-42 entry below (strata by `assign_stratum` on the sample, copied to gold by `sitemap_id`; `probe_test_embeddings.npz` re-keyed with `X` unchanged; `metrics_test` from the committed weights). Then live: `scripts/experiments/verify_branch_scope_live.py --website IDXCHANNEL` and `scripts/check_crawlers.py --website IDXCHANNEL --sample-size 2`.
+- **Result:** 5 IDXCHANNEL `video` rows moved out of `mixed_bucket` (77859, 77894 → `soft_save`; 77881 (test), 77932, 77947 → `soft_category`); all are labelled news and stay so. Test split: recall_general 0.9036 → 0.8976, recall_all 0.878 → 0.876, precision_all 0.94004 → 0.93991; every gate passes within the owner's tolerance (exact misses: recall_finance 0.941, recall_general 0.898 < 0.90). This is the pre-SRC-42 value; the owner accepted down to 0.8916. gold sha b4ccb783091a → 31b336a8c015. Live: 17 branches, 4 dropped (`ecotainment`, `idxc-live`, `idxtainment`, `video`), 1,028 URLs, 0 `video-1`, `foto-1` 100 (the kept desk, which the probe still prints as LEAK and exits 1 for). Health: OK, market-news 2/2 (868 ch).
+- **Conclusion / do not repeat:** SRC-42 and SRC-64 together leave the probe's measured recall where it was before both; the weights were not retrained.
+- **Links:** SRC-64 (#492), SRC-42 (#145), SRC-45 (#155).
+
+### 2026-11-21 — SRC-42: refresh the gold strata and re-measure the probe sidecar after lifting `kalam`/`ramadan` (owner option (a))
+- **Question / hypothesis:** lifting `kalam`/`ramadan` from the global deny lists changes the live rule on the frozen gold set. Do the committed probe weights, re-measured under the new rule, still pass every SYS-37 gate, and which strata move?
+- **Method:** one throwaway pass, labels and `importance_probe.npz` untouched:
+  - every `filter_gold_sample.jsonl` row's stratum recomputed by `label_filter_gold.assign_stratum` (after a no-op round-trip check that `write_jsonl` reproduces the file byte for byte); `filter_gold.jsonl` takes each row's stratum from the sample by `sitemap_id` (its rows carry no `crawl_status`);
+  - `probe_test_embeddings.npz` re-keyed to the new gold sha256 with `X` asserted identical to HEAD and `texts_sha256` re-checked (headlines and bodies unchanged), saved with `np.savez_compressed` like the original;
+  - sidecar `metrics_test`, `metrics_test_per_stratum`, `gates_met_exactly` and `gold_sha256` recomputed the way `TestCommittedProbeGatesRecomputed` does: `trainer.gate_metrics` over the committed matrix with the committed weights, `topic_macro_f1` by `trainer.macro_f1`; `confusion_test` asserted unchanged.
+- **Result:** 4 rows moved `soft_category` → `mixed_bucket` (SINDONEWS `kalam` 8415, 8484; JPNN `ramadan` 13686, 13768 (test)); all four are labelled `is_news = False`. Test split: recall_general 0.8976 → 0.9036, recall_all 0.876 → 0.878, precision_all 0.93991 → 0.94004; recall_finance (0.9405), precision_mixed, precision_allow, topic_accuracy and the uncertain band are unchanged. Every gate passes within the owner's tolerance, and `gates_met_exactly` stays false (recall_finance 0.941 < 0.95, as before). gold sha d821b970a09e → b4ccb783091a. No `backups/sys37_topic_backfill_*.json` records the old sha.
+- **Conclusion / do not repeat:** a deny-list change that moves gold rows needs only this in-place re-measure, not a retrain; the weights did not change. `tests/unit` then passes (4615).
+- **Links:** SRC-42 (#145), SRC-64 (#492) builds on this gold.
+
+### 2026-11-21 — How concentrated are person/org mentions? (sizing the first canonicalisation batch)
+- **Question / hypothesis:** the owner's reviewer suggested merging only the top 300–500 entities first, on the claim that mentions concentrate in a few names. What share of person and organisation mentions do the top N hold, and which entities are hubs for a co-mention rail?
+- **Method:** read-only queries on production (`SET TRANSACTION READ ONLY`, scratchpad `ro.py`):
+  - mentions per `entity_id` from `entity_mentions`, ranked within each `entity_type`, with the cumulative share at ranks 100/300/500/1000/2000/3000;
+  - a crude variant probe: for the top 300 person+org entities whose name has 5 or more characters, the same-type entities whose `normalized_name` contains that name as whole words;
+  - distinct articles per entity, for entities in more than 4,000 articles.
+- **Result:**
+  - **Share of mentions held by the top N entities, ranked by raw entity_id:**
+
+    | Type | Mentions | Top 100 | Top 300 | Top 500 | Top 1000 | Top 3000 |
+    |---|---|---|---|---|---|---|
+    | ORGANIZATION | 692,044 | 0.234 | 0.350 | 0.409 | 0.490 | 0.618 |
+    | PERSON | 489,866 | 0.235 | 0.330 | 0.378 | 0.451 | 0.578 |
+    | LOCATION | 784,555 | 0.478 | 0.602 | 0.653 | 0.713 | 0.793 |
+
+  - **Persons and organisations combined (1,181,910 mentions):**
+    - The top 300 hold 0.276 and the top 500 hold 0.328. The top 1000 hold 0.400 and the top 2000 hold 0.477.
+    - Mentions at the cut-off rank: rank 300 has 379, rank 500 has 242, rank 1000 has 126 and rank 2000 has 67.
+  - **Crude variant probe:**
+    - 222 of the top 300 have at least one same-type entity whose name contains theirs. That is 9,157 such entities holding 121,983 mentions, against the head's 311,709.
+    - This is an upper bound. Containment also catches distinct entities ("Komisi III DPR" contains "DPR").
+    - Variant pairs at the very top include "DPR RI" 5,602 / "DPR" 3,060 and "Amerika Serikat" / "United States".
+  - **Entities in the most articles (share of 217,255):**
+    - Jakarta 0.390 (largely the dateline), Indonesia 0.214, Prabowo Subianto 0.096, Amerika Serikat 0.059, Jawa Barat 0.050.
+    - Every other entity is at 0.037 or below.
+- **Conclusion / do not repeat:**
+  - Person and organisation mentions are long-tailed. The top 500 hold about a third of raw mentions, not most of them. Their variants could add up to roughly 0.39× the head's own mentions (upper bound).
+  - Starting small is still right. The top 500 (each with ≥ 242 mentions) are the names that get looked up, and the tail below about 67 mentions is rarely looked up. Measure batch 1 by **page completeness**: the share of a looked-up entity's mentions that reach its canonical id, on a sample. "Share of all mentions" is not the measure.
+  - Hubs are locations. Only 5 entities appear in ≥ 5% of articles: 4 locations and Prabowo, who is meaningful co-mention signal and must not be excluded. NPMI handles popular persons and organisations.
+- **Links:** tracker #315; `.10x/decisions/product-manager/entity-pages.md` (revision 2026-11-21 late).
+
+### 2026-11-21 — Entity coverage and fragmentation outside listed companies (before widening entity linking to politics/economy)
+- **Question / hypothesis:** after M1 canonicalised listed companies, is the rest of the knowledge base (persons, government bodies, parties) clean enough to build entity pages and co-mention features on directly?
+- **Method:** read-only queries on production (`SET TRANSACTION READ ONLY`): counts per `entities.entity_type`; `entity_mentions` totals and per-article density for November; `entity_aliases` count; name variants via `name ilike` for KPK, Prabowo and Purbaya; top entities by distinct articles since 2026-11-01.
+- **Result:**
+  - 257,233 articles, of which 217,843 are extracted. There are 1,966,465 mentions over 217,255 articles, about 8.8 per article in November.
+  - Entities: 116,368 ORGANIZATION, 94,071 PERSON and 80,057 LOCATION. Only about 9,700 have 20 or more mentions (org 3,953, person 3,019, location 2,724).
+  - There are 1,807 alias rows. `entity_relations` holds only KSEI `shareholder_of` rows (6,863).
+  - **Not canonicalised:**
+    - KPK is at least 8 entities: "Komisi Pemberantasan Korupsi" 2,664, "Komisi Pemberantasan Korupsi (KPK)" 1,013, "KPK" 753, and 5 variants of 2–9 each.
+    - "Prabowo Subianto" has 20,793 mentions, and a separate bare "Prabowo" has 1,614. The bare name is ambiguous with "Listyo Sigit Prabowo" (2,153).
+    - "Purbaya Yudhi Sadewa" has 1,955, plus "Purbaya" 72 and misspellings ("Yudi" 8, "Sadewo" 2).
+  - November's top entities by articles: Jakarta 19,652, Indonesia 12,207, Prabowo Subianto 5,425, Gibran 3,337, Polri 1,738, Bank Indonesia 1,724, BEI 1,385, DPR RI 1,290.
+- **Conclusion / do not repeat:** pages or co-mention counts for persons and government bodies would today split one entity across its variants and undercount it. KPK's largest variant holds about 60% of its mentions. Canonicalising organisations and persons beyond listed companies is a prerequisite for widening entity linking. Location hubs (Jakarta, Indonesia) dominate raw co-mention counts and need hub suppression or exclusion.
+- **Links:** tracker #315; research `reports/Products built on news entities.md`.
+
+### 2026-11-21 — SYS-123: G2 hand check of pilot 2 -- FAIL, link precision 0.567 (prompt 9ffa27f)
+- **Question / hypothesis:** are the links SYS-122's prompt keeps precise enough to store (G2: overall >= 0.85, supplier_of and lender_to >= 0.80; customer_of folded into supplier_of, owner 2026-11-21)?
+- **Method:** `link_pilot.py sample --pilot reports/link_pilot_2.jsonl` (560 articles, `deepseek-v4-flash`, prompt at 9ffa27f), 150 precision + 50 recall rows; the owner filled every verdict in `tests/fixtures/link_handcheck.xlsx` (guide `reports/link_handcheck_guide.md`), `reports/link_handcheck_xlsx.py import .`, then `link_pilot.py score`. Second rater: Claude judged the same 150 rows from evidence + headline before seeing the owner's column (`compare.py`, inlined method: per-row y/n, agreement and Cohen's kappa).
+- **Result:**
+  - `score`: overall **0.567 (85/150)**; acquires 0.786 (11/14), contract_with 0.643 (9/14), jv_partner 0.286 (4/14), **lender_to 0.500 (17/34)**, same_group 0.786 (11/14), shareholder_of 0.929 (13/14), subsidiary_of 0.462 (6/13), **supplier_of 0.424 (14/33)**; recall 0.944 (84 found, 5 missed; not gated). `G2: FAIL (overall 0.567 < 0.85; supplier_of 0.424 < 0.8; lender_to 0.500 < 0.8)`.
+  - Raters agree on 142/150 rows (kappa 0.89), and both total 85 y. The 8 disagreements are borderline type calls (TotalEnergies-Pertamina joint drilling as jv_partner ×2, CSR / program "kerja sama" as contract_with ×3, Metronexia as a group member, Pinnacle-BRIDS distribution, Vitol Apac Energy as an NKO holder). No reading of them moves a gate.
+  - The fold did not cause the supplier_of failure: rows from folded customer_of links score 2/14; the model's own supplier_of links score 12/19 (0.63, still < 0.80). Folded errors are investment read as supply (Anthropic's private placement ×4), franchisor default notices (KFC/Taco Bell ×2) and the model's customer_of pointing backwards (PETS sells to Finmet / Antam, written as PETS buying).
+  - The 65 n rows by cause (Claude's classification): direction reversed 18 (borrower written as lender: DKI → SMI ×5, Ancora → Sarida ×3, Terregra → BCA; parent as subsidiary ×5; seller as buyer ×4), named together with no stated link or the wrong type 23, partnership / merger / co-buyer / the JV company itself as `jv_partner` 10, money or aid through a channel credited to the channel or a third party 7 (UPDB, BPDLH-Olam, BPR-Dinas), investment as supply 4, a 10% co-buyer or the wrong object as `acquires` 3. The same misread fact repeated across articles is counted per article (8 of the 18 reversals are 2 facts), which is what storage would hold.
+  - Fixing every reversal would give 103/150 (0.69): still a FAIL on all three gates.
+- **Conclusion / do not repeat:** with prompt 9ffa27f, the links are not precise enough to store. Do not run the one-time pass SYS-124 on this prompt. By the G1 decision, the product stops at "clean knowledge base + Terkait" unless the owner opens a new ticket for a prompt or validation change and re-runs this pilot. The cheapest lever is direction: lender_to and subsidiary_of are mostly reversed, not invented. The second is `jv_partner`, which the model uses for any partnership. Only `shareholder_of` (0.93) clears 0.85 on its own. The owner records the G2 verdict on #315. Pilot spend unchanged at ~$0.23 (no model call in the hand check).
+- **Links:** SYS-123 #300, tracker #315, `tests/fixtures/link_handcheck.csv` (local, not committed: article text).
+
+### 2026-11-21 — SYS-123: link pilot run 2 (G2), 560 articles; customer_of does not grow and is unstable run to run
+- **Question / hypothesis:** with the owner-approved larger draw (`--per-group 80`), does the pilot reach >= 20 of each gated type (supplier_of, customer_of, lender_to) for the hand check? Run 1 had 18 / 15 / 15 on 301 articles; linear scaling predicted ~33 / 28 / 28.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/link_pilot.py run --per-group 80 --out reports/link_pilot_2.jsonl` (prod, read-only session, `deepseek-v4-flash`, prompt at 9ffa27f, Sat 2026-11-21 00:52 UTC, off-peak), then `link_pilot.py sample --pilot reports/link_pilot_2.jsonl`. A first attempt at 00:2x UTC was stopped by Claude Code after 95 articles (machine low on memory while the 07:00 crawl used ~10 GB); its partial output is `reports/link_pilot_2.partial.jsonl` (~$0.02, not reused). Run-to-run comparison inline: the draw is deterministic, so run 2's 560 articles contain all 301 of run 1's; links compared as (subject name, object name, relation) per article.
+- **Result:**
+  - 560 sent, 0 no response, 0 unusable. 962 links kept; drops evidence 2, self 4; 252 articles with no link. 562,660 in / 81,211 out tokens, **$0.1331** (not in api_usage_log). `entity_relations(news)` 0/0, `articles.links_extracted` 0/0 before/after.
+  - By type: subsidiary_of 198, shareholder_of 169, contract_with 161, acquires 159, same_group 110, jv_partner 92, **lender_to 37, supplier_of 22, customer_of 14**. States: berjalan 664, rencana 178, berakhir 120.
+  - `sample` refused: "customer_of has 14 links in the pilot; the hand check needs at least 20 of each".
+  - **Same 301 articles, run 1 vs run 2:** supplier_of 18 -> 12, customer_of 15 -> 7, lender_to 15 -> 16. Of run 1's 15 customer_of pairs, 5 are again customer_of and 10 are absent from run 2 (not relabelled, not reversed into supplier_of). Of run 1's 18 supplier_of, 10 same, 5 absent, 3 relabelled (contract_with, acquires, jv_partner). Overall 425 / 538 run-1 links (79%) reproduce exactly.
+  - New 259 articles: supplier_of 10, customer_of 7, lender_to 21.
+- **Conclusion / do not repeat:** a bigger draw is not the lever for customer_of: its yield is ~2.5 per 100 articles and two thirds of its links do not survive a re-run, so a third pilot would need ~800+ articles and still be noisy. Do not run pilot 3 by default (PM stop rule, 2026-11-21). lender_to scales (cue group `lender` gives 15 of 37); supplier_of barely does. The owner decides: change the hand-check bar for customer_of, fold customer_of into supplier_of (prompt/type change, new ticket + re-run), or stop at G2 not reached. Total pilot spend so far: $0.0721 + ~$0.02 + $0.1331 + QA $0.0015 = ~$0.23.
+- **Links:** SYS-123 #300, tracker #315.
+
+### 2026-11-21 — SYS-123: link pilot run 1 (G2), 301 articles through SYS-122's prompt
+- **Question / hypothesis:** does SYS-122's link prompt (`newscrawler/core/link_extractor.py` at 9ffa27f, reply `{"links": [...]}`, 9 types, 3 states) keep enough links of the gated types for the 150-link hand check (>= 20 each of supplier_of, customer_of, lender_to), and what does it cost?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/link_pilot.py run` (prod, read-only session; `deepseek-v4-flash`, off-peak, Fri 2026-11-20 23:22 UTC). Draw: 43 queued articles per cue group, in queue order (finance first, newest), no article in two groups. Groups (Postgres `~*`): supply `\y(pemasok|memasok|pasokan ke|pelanggan utama|offtaker|off-taker|pembeli (utama|tunggal))\y`, contract `\y(kontrak|perjanjian kerja sama|nota kesepahaman|mou|memenangkan tender)\y`, lender `\y(pinjaman|fasilitas kredit|kredit sindikasi|pembiayaan (dari|kepada|untuk)|menyalurkan kredit)\y`, jv `\y(usaha patungan|joint venture|perusahaan patungan|kemitraan strategis|bermitra dengan)\y`, ma `\y(akuisisi|mengakuisisi|mengambil alih|merger|penggabungan usaha)\y`, subsidiary `\y(anak usaha|anak perusahaan|induk usaha|pemegang saham (pengendali|mayoritas)|kepemilikan saham)\y`, group `\y(grup|kelompok usaha|konglomerasi)\y`. Then `link_pilot.py sample`.
+- **Result:**
+  - 301 articles sent, 0 with no response, 0 unusable replies. 538 links kept, 1 dropped (`self`), 130 articles with no link. 308,572 in / 43,054 out tokens, **$0.0721** (not in api_usage_log). `entity_relations(news)` 0/0 and `articles.links_extracted` 0/0, before/after.
+  - By type: subsidiary_of 107, shareholder_of 92, contract_with 91, acquires 86, jv_partner 58, same_group 56, **supplier_of 18, lender_to 15, customer_of 15**. States: berjalan 368, rencana 90, berakhir 80.
+  - The gated types mostly come from other cue groups: supplier_of jv 7, group 5, supply 3; customer_of ma 7, jv 5; lender_to lender 10.
+  - `sample` refused: "supplier_of has 18, customer_of has 15, lender_to has 15 links in the pilot; the hand check needs at least 20 of each".
+- **Conclusion / do not repeat:** at this yield, 20 of each gated type needs about 400 articles, so `--per-group 80` (~560 articles, ~$0.13) leaves margin. Do not weight the draw toward the supply group: it produced 3 of the 18 supplier_of links. Precision is not measured yet (no hand check); the owner decides the larger run.
+- **Links:** #300, #315, `scripts/experiments/link_pilot.py`, `reports/link_pilot.jsonl` (local, not committed: 1 MB of article text)
+
+### 2026-11-21 — SYS-142: overlap-tail baseline for the AC4 check, and which window shape keeps stored layouts
+- **Question / hypothesis:** (1) How many overlap tails does the current chunker still write per day, so AC4's "0 since the merge" has a baseline? (2) Even windows (the 2026-10-12 suggestion) vs splitting only the last two windows: which one meets AC1/AC2 and leaves more stored layouts unchanged?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_overlap_tails.py --since 20261120` (new filter on `chunks.created_at`; read-only, prod). Then an inline fuzz of `_split_with_overlap` for n = 1..1499 at (80,20), (450,50), (10,0), (10,9), (3,2), (81,20), checking ≤ max, overlap = `overlap`, ≥ step/2 new words per window, first and last word covered.
+- **Result:** (1) Since 2026-11-20: 32,545 L2 rows, **1,586 overlap tails (4.87%)** on 1,382 articles; new words 1-5: 630, 6-10: 444, 11-19: 512. (2) Even windows met AC1/AC2 but moved every start of a 300-word paragraph (w0, w56, w112 …), which fails SYS-109's `test_a_long_paragraph_becomes_overlapping_windows_of_at_most_80_words`, pinned by AC3. Splitting only the last two windows when the tail would add < step/2 new words: 81 → [51, 50], 100 → [60, 60], 161 → [80, 61, 60], 300 → unchanged [80×4, 60], 400 → [80×5, 60, 60]. Fuzz passed for all lengths and size pairs.
+- **Conclusion / do not repeat:** use the last-two split. A paragraph whose tail already adds ≥ half a step keeps its stored layout, so a later re-chunk rewrites only the articles that had a short tail. `articles` has no save time; `chunks.created_at` is the save date for `--since`.
+- **Links:** #324, `newscrawler/core/chunker.py`, `scripts/experiments/probe_overlap_tails.py`
+
+### 2026-11-15 — SYS-207: how should "BI" be spelled out before MiniLM embeds the question?
+- **Question / hypothesis:** MiniLM does not read "BI" as Bank Indonesia (SYS-112: 'keputusan BI' 0/3 on topic). Which expansion keeps the top 5 on topic across the questions that hold an abbreviation: none / `BI (Bank Indonesia)` / `Bank Indonesia` / `BI Bank Indonesia`?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_abbreviation_forms.py` (production DB + FAISS, 5 questions, `QueryProcessor.candidates` top 5 per form); then `scripts/experiments/probe_rag_rank_breakdown.py --replay --followups --detail 5` before (expansion patched off) and after, the same day. Two runs of the same code are identical; a run hours earlier is not (the index moves), so the A/B must be same-session.
+- **Result:** 'Apa keputusan BI terbaru soal suku bunga?' top 5: none = 5 rupiah market stories; paren = 3 rate-related cards, the decision story at 4-5; **replace** = 2 IHSG cards in the top 5; **append** = `Bank Indonesia Pertahankan Suku Bunga Acuan di 5,75%` at 2. 'Apa yang dilakukan BI?': replace put 'Menkeu Sebut Hutang BLBI Lunas' and a bjb story in the top 5; append and paren held 5 BI stories. Replay totals before/after (append): 138/138 cards, keyword-only 46/46. Per question: IHSG 5 daily stories -> 2 weekly IHSG + 2 MSCI + 1 IDXChannel IHSG; OJK 'kredit perbankan' lost 2 OJK stories, gained 1 OJK + 1 BCA story.
+- **Conclusion / do not repeat:** keep the abbreviation and append the long form (`BI Bank Indonesia`); replacing it drops the short form the paragraphs use. The expansion is not free: it moves some top-5 cards on IHSG/OJK/KPK questions, so AC4 of SYS-207 ("no on-topic card lost") is not met to the letter (see the issue). A same-day A/B needs the expansion patched off in-process (`abbreviations.expand = lambda t: t`), not a git stash.
+- **Links:** #471, `newscrawler/web/abbreviations.py`, `scripts/experiments/probe_abbreviation_forms.py`
+
+### 2026-11-15 — SYS-207 round 2: search the question as typed AND spelled out, instead of the spelled-out text alone
+- **Question / hypothesis:** B1 (#473): the appended long form moved IHSG/OJK/KPK top-5 cards. Keeping the as-typed hits in the pool (second `search_l2` on the original) and completing missing scores on the original text should keep them and still lift 'keputusan BI'.
+- **Method:** same-day A/B, `scripts/experiments/qa_20261115/qa_before.py` (expansion off) vs `probe_rag_rank_breakdown.py --replay --followups --detail 5`; two variants: completing scores with the expanded text, then with the original.
+- **Result:** totals before 138 cards / kw-only 49 / over floor 413; expanded-complete variant 138/46/406 (OJK lost 'Kredit Bank Tembus 13%', KPK lost one); original-complete variant 138/38/405. IHSG question: 5/5 IHSG cards (was 5/5 daily stories, now 2 KUMPARAN + KONTAN x2 + IDX). 'Apa yang dilakukan BI?' 5 BI stories with sem 0.69-0.75 (before: keyword-only, sem 0.02-0.10). Still moved: OJK 'kredit perbankan' loses 'OJK Awasi Penyaluran Kredit...' to KONTAN 'Bunga Simpanan Berpotensi Naik, Begini Sikap BCA'; KPK follow-up gains JPNN 'Formappi ... CSR BI-OJK' in 5th.
+- **Conclusion / do not repeat:** dual search + original-text score completion is the better mechanism; a literal "no card ever moves" is not reachable by any retrieval change that also lifts BI. Residual: one OJK card, one KPK follow-up card.
+- **Links:** #471, #473, `newscrawler/web/query_processor.py` `_ranked`
+
+### 2026-11-15 — SYS-195: does ranking a name-less semantic hit after the name-holders fix 'Apa itu Danantara dan siapa pemimpin?'?
+- **Question / hypothesis:** the weighted sum lets semantic closeness to common words ("pemimpin") outrank the question's name; ranking hits that hold none of `KeywordQuery.names` after those that do (`QueryProcessor._names_first`) lifts the Danantara cards without moving other questions.
+- **Method:** `probe_rag_rank_breakdown.py --replay --followups --detail 5 "Apa itu Danantara dan siapa pemimpin?"` on production (read-only), once with `_names_first` patched to a no-op (before) and once as shipped (after); then `--detail 5 "Apa kabar Sritex?" "Apa itu Garuda Indonesia dan siapa direkturnya?"` the same way.
+- **Result:** Danantara cards 2/5 -> 5/5. Replay + follow-ups: 143 cards both runs, 0 fragment cards, keyword-only cards 50 -> 52; four follow-up card sets changed, all stay on topic (the rupiah/BI follow-up now leads with the BI-explains-rupiah stories). Sritex and Garuda: top 5 identical before and after.
+- **Conclusion / do not repeat:** a demotion (not a drop) of name-less semantic hits is enough; no weight change. The check costs one extra SQL round trip per named question.
+- **Links:** #397, `tests/unit/test_sys195_acceptance.py`.
 
 ### 2026-09-19 — SYS-31 fix: does a category deny-list + off-topic-anchor margin actually fix filter precision?
 - **Question / hypothesis:** SYS-31 (#86) found the raw cosine threshold (0.35) cannot separate finance from lifestyle/entertainment content (53% noise band, celebrity-cow-sacrifice scoring above the corpus median). The ticket's own fix options: (1) a hard category deny-list before the semantic check, (2) a text-only gate for articles with no usable category. Does implementing both actually move precision, and does it cost real finance content?
@@ -3740,3 +5078,667 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Result:** (1) Refused at 84c3567 and kept at HEAD: sejalan dengan, terutama, tercermin dari, jelang, pasca. Kept at both: didukung, mengingat, menyusul, merespons, disertai, mengikuti, bersamaan / beriringan dengan, usai. QA sorts terutama as a degree word, tercermin dari as a manner word, and jelang / pasca as time words, which the gate treats as no cause. (2) 677 sentences with an end point, 0 differences.
 - **Conclusion / do not repeat:** Only "sejalan" is a regressed cause connective. The kept-at-both words are pre-existing gaps that ADR-031 accepts, and #460 does not cover them. The builder now skips it (`_CONNECTIVES`), the way #452 skipped "terjun". The #458 rewrite changes no stored end point.
 - **Links:** #458 #459 #460 #461 (parents #387 #392 #390 #457), ADR-031, ADR-032
+
+### 2026-11-15 — SYS-201: does dropping a negated stated end change any end point in `digests/`?
+- **Question / hypothesis:** The Done-when asks that 0 arc sentences in `digests/` change reading when `_stated_ends` stops counting an end that follows a negator (`_NOT_DONE`).
+- **Method:** inline, `source_check._stated_ends` over every `digests/*.md` (58 files, each read as a source), with `_NOT_DONE` real vs a stub that never matches; count of stated ends compared.
+- **Result:** 2,430 stated ends without the filter, 0 dropped by it.
+- **Conclusion / do not repeat:** The negation filter moves no end point the digests print. It is a guard against the two inverse probes only.
+- **Links:** #455, SYS-201
+
+### 2026-11-16 — SYS-151 AC4: story-memory replay on 2026-10-08..10-12
+- **Question / hypothesis:** with memory (EDISI SEBELUMNYA + the `repeat` guard) is the repetition share <= 30%, with no more gate refusals than the same replay without memory?
+- **Method:** `scripts/experiments/replay_story_arcs.py --out-dir digests/preview/arcs-sys151 --seed 1`. The script now builds a third edition per day (arcs without memory) and feeds the memory chain's previous editions in through `ds.get_recent_editions` (the DB holds no latar for these dates). Cost $0.6853 at the peak price.
+- **Result:** repetition share null for both chains: 0 comparable latar sentences on every day (no story continued yesterday's by the metric's definition). Refusals: 18 with memory vs 28 without; `repeat` refusals 0; arcs built 16/fallback 4 with memory. Whether `match_previous` matched on any day is not logged.
+- **Conclusion / do not repeat:** this window cannot show repetition share either way: it holds no consecutive-day story by the metric. No evidence of harm (fewer refusals). AC4's 30% line needs a window with returning stories (e.g. IHSG/rupiah days); log `match_previous` hits before another paid run.
+- **Links:** #341, SYS-151
+
+### 2026-11-16 — SYS-151: story-memory replay on the Gibran resignation, 2026-11-09..13
+- **Question / hypothesis:** on a story that really ran for days, does memory cut the repeated back-story?
+- **Method:** `scripts/experiments/replay_story_arcs.py --dates 2026-11-09 .. 2026-11-13 --out-dir digests/preview/arcs-sys151-gibran --seed 2`; `newsletter_edition.write_arcs` now logs `Story memory for <judul>: edition of <day> | no match`. Cost $0.7505.
+- **Result:** the Gibran story matched memory only on 11-13 (edition of 11-12); 11-10, 11-11 and 11-12 logged "no match". Repetition share 0.333 with memory and 0.333 without (1 of 3 sentences, the 11-13 opening restating "desakan menguat sejak putusan MA"). Gate refusals 29 with memory vs 26 without; 11 arcs built, 9 fallback.
+- **Conclusion / do not repeat:** memory rarely engages on a running story, and the `repeat` guard compares the whole latar (60%), so one restated sentence passes. Another replay without fixing why 11-10..12 did not match tells nothing. The 11-12 Gibran arc may have fallen back (no latar stored) or matched different `terkait_ids`: check before the next paid run.
+- **Links:** #341, SYS-151
+
+### 2026-11-17 — SYS-151: why story memory missed the Gibran story on 11-10..12 (no LLM)
+- **Question / hypothesis:** the owner's step 1 on #341: on a story that ran for days, why did `match_previous` (today's timeline ∩ a past story's `terkait_ids`) find no previous edition on 3 of 4 days? Is `terkait_ids` overlap the wrong same-story signal?
+- **Method:** `scripts/experiments/probe_story_memory_match.py --lead 2026-11-10=<kontan bahlil...> 2026-11-11=<kontan tekanan-pemakzulan...> 2026-11-12=<kontan gibran-tak-lagi...> 2026-11-13=<kontan media-australia...>` (the lead links of the Gibran arcs in `digests/preview/arcs-sys151-gibran`). It rebuilds each day's sections with the generator's own clustering (no summaries), takes the cluster holding the lead link, and runs `find_thread` from the centroid of its `pick_articles`, as the arcs do. `terkait_ids` ⊆ `pick_articles` (`story_summary.MAX_ARTICLES` = 6), so `pick_articles` is the most a match could see. Read-only, $0.
+- **Result:** clusters of 205 / 143 / 544 / 105 articles (11-10..13). `find_thread` keeps one item per past day (`thread_finder.py:79-91`, the nearest to the centroid). That previous-day item was in the previous day's Gibran cluster on all 3 days (cos 0.9324 PIKIRANRAKYAT, 0.9333 CNBC, 0.9525 DETIK). It was in that day's `pick_articles` on 0 of 3, and no previous `pick_articles` id was anywhere in the 12-day timeline.
+- **Conclusion / do not repeat:** the timeline finds yesterday's story every day, but the stored `terkait_ids` are ≤ 6 of 100-500 articles, so the overlap hits only by chance (the replay's one hit on 11-13 fits that). No guard tuning or paid replay can fix AC1's signal. The fix is a different same-story signal, e.g. storing the story's cluster ids in `_edition.stories` and matching the timeline against those (still no schema change). That changes AC1, so it went to the owner on #341 and no code was written.
+- **Links:** #341, SYS-151
+
+### 2026-11-17 — SYS-151: does matching on the whole cluster link the right story? (no LLM)
+- **Question / hypothesis:** before AC1 moves from `terkait_ids` to the story's whole cluster: does the cluster signal link each top story to its own earlier story, or make false links?
+- **Method:** inline variant of `scripts/experiments/probe_story_memory_match.py`. Over 11-09..13, take the 8 largest shown clusters a day, run `find_thread` from each one's `pick_articles` centroid, and find the newest story in the previous 7 days whose cluster ids (or `pick_articles`, the `terkait_ids` bound) meet the timeline. Read-only, $0, ~12 min.
+- **Result:** 11-10..13, 32 stories: `pick_articles` linked 6, the whole cluster linked 19. All 19 were the same running story (Gibran resignation and successor talks day to day, IHSG, PSI, Nvidia/Jensen Huang). 1 is borderline (11-13 "MPR umumkan paripurna pemilihan wapres pengganti" -> 11-11 "8 fraksi gulirkan HMP pemakzulan": the same saga, a different sub-thread). 0 are clearly wrong. The unmatched stories were new (Pahlawan, Kapolri wiretap, MSCI, Microsoft 365, pajak target).
+- **Conclusion / do not repeat:** the whole cluster is the right same-story signal. The owner chose it for AC1 on 2026-11-17. Caveats: an edition stores ~4 top stories, not 8, and the arcs' centroid is of `terkait`, not `pick_articles`.
+- **Links:** #341, SYS-151
+
+### 2026-11-16 — entity-links review: does the October design still fit the store (queue size, cost, ticker quality)?
+- **Question / hypothesis:** tracker #315's spec was sized on 2026-10-11 (59,723 extracted articles). Before any code: (1) how big is the `extract_links` queue as specified, and what does it cost at the measured rate; (2) is "same valid ticker -> merge" safe on the tickers the model wrote; (3) how much of the store is on a tickered entity at all.
+- **Method:** read-only SQL on `newsaggregator` (session set read-only), inline:
+  - queue as specified: articles with >= 2 distinct ORGANIZATION/PERSON entities in `entity_mentions`; narrowed queue: articles with >= 1 entity whose `ticker ~ '^[A-Z]{4}$'` and >= 2 distinct ORGANIZATION entities; both also over `posted_at > current_date - 15`, divided by 14.
+  - cost: `sum(cost_usd) / sum(call_count)` in `api_usage_log` over the last 14 days.
+  - tickers: `select ticker, count(*) from entities where ticker ~ '^[A-Z]{4}$' group by 1 having count(*) > 1`; the names under BBRI, BBCA, PGAS, ANTM; tickers that are not 4 letters; a list of short names (`bri`, `bca`, `garuda indonesia`, `telkomsel`, `bsi`, `pgn`, ...).
+- **Result:**
+  - Store: 234,743 articles, 200,904 extracted; 1,813,136 mentions; entities ORGANIZATION 109,835 (4,007 with a ticker), PERSON 88,331, LOCATION 75,699; 125 alias rows.
+  - Queue as specified: 190,342 articles, 1,764/day. Narrowed: 20,669 articles (markets 7,532, corporate 6,533, macro_policy 1,259, tech_science 1,150, law_crime 1,089, rest 3,106), 289/day. The 14-day window includes days the budget cap stopped extraction, so the daily figures are low.
+  - Cost: $11.62 / 33,426 calls = $0.00035 per call (`deepseek-v4-flash`). As specified: about $66 for the backlog and $18/month. Narrowed: about $7 and $3/month. The spec said ~$20 and $0.7-0.9/day on ~85k articles.
+  - Tickers: 1,636 distinct, 1,140 of them 4 letters (about 950 are listed); 755 tickers are held by more than one entity (BBRI 31, PGAS 28, ANTM 24, ADRO 18, BBNI 17, BBCA 9).
+  - Wrong company under a real ticker: PGAS holds `Pertamina MOR V/Jatimbalinus`, `Pertamina EP Zona 7`, `Pertamina Patra Niaga Wilayah Kalimantan Barat`, `Pertamina Jagir`, `Pertamina Kalbar` among its 28. BBRI's 31 are name variants plus 15 branch offices (`BRI Cabang Sumbawa`, `BRI Medan`).
+  - Not a ticker: `Bank Syariah Indonesia` holds `BSI` (184 mentions; the ticker is BRIS); `GOOGL`, `JPM`, `PLN`, `PERTAMINA` are stored as tickers.
+  - Listed with no ticker: `Garuda Indonesia` 303 mentions, ticker null. No entity is named exactly `BRI`, `BCA`, `Antam` or `Telkom`.
+  - Organisation mentions on a tickered entity: 50,221 of 637,161 (8%).
+  - Entities per article (organisation + person, articles with >= 2): median 5, p90 10, p99 18, max 112.
+  - Tickers mentioned in the last 30 days: 877; in >= 5 articles 445; in >= 20 articles 183.
+- **Conclusion / do not repeat:**
+  - Do not size the link job on "two entities": nine in ten of those articles name no listed company. Size it on a listed company plus another organisation, and recount after the merge, because the merge moves tickers both ways.
+  - Do not merge by the model's ticker. The same rule that folds the BBRI variants folds Pertamina's units into PGN. Resolve by legal name or a reviewed alias, and remove the ticker from every other name.
+  - Re-measure a design's numbers when it has sat for a month at 4,000 articles a day: the corpus was 2.75x the size the cost was quoted on.
+- **Links:** tracker #315, SYS-113 #290; `.10x/reviews/2026-11-16-entity-links-review.md`; ADR-009 (Proposed).
+
+### 2026-11-17 — SYS-151: story-memory replay after the cluster match and the per-sentence guard, 2026-11-09..13
+- **Question / hypothesis:** with memory matching on the story's whole cluster (`cluster_ids`) and `repeat` judged per sentence, does memory engage on the running stories, and what does it cost in refusals and fallbacks (AC4)?
+- **Method:** `scripts/experiments/replay_story_arcs.py --dates 2026-11-09 2026-11-10 2026-11-11 2026-11-12 2026-11-13 --out-dir digests/preview/arcs-sys151-gibran-r3 --seed 2` at 3ec2882. The script now also reports the baseline's built/fallback totals and `repetition_by_cluster` (a story continues yesterday's when today's timeline holds an article of yesterday's cluster). Cost $0.6989.
+- **Result:** memory matched 4 of the 16 top stories of 11-10..13: IHSG 11-10 and 11-12 (both to the 11-09 edition), kredit program 11-11 (to 11-09), Gibran 11-13 (to 11-12). Gibran logged "no match" on 11-10 (no Gibran top story on 11-09), 11-11 and 11-12: the previous day's Gibran arc had been refused (11-10 `date`, 11-11 `sebab` twice) and fell back, so no latar was stored to match. Arcs built 12 with memory and 12 without; fallbacks 8 and 8; gate refusals 26 with memory and 20 without, 4 of the 26 being `repeat` (IHSG 11-10 and one story on 11-13, each refused twice and left to its summary). Repetition share: the `terkait_ids` measure found 0 comparable sentences in both runs (null); `repetition_by_cluster` found 0 comparable sentences with memory and 11 without, 1 repeated (0.091).
+- **Conclusion / do not repeat:** the two runs differ by model noise as well (11-09 has no memory yet and still reads 3 refusals against 2), so a 6-refusal gap on 5 days is weak evidence either way. Memory can only engage when the earlier edition built an arc with a latar: on this window the Gibran arcs were mostly refused by the `date` and `sebab` gates, which is why memory engaged once on that story. Where it engaged, half the stories (2 of 4) ended as `repeat` fallbacks: the writer restated a sentence despite the EDISI SEBELUMNYA rule. The baseline's repetition by cluster is already under the 30% line (1 of 11), so this window does not show the problem memory is meant to fix.
+- **Links:** #341, SYS-151, commits 6c06952, 3ec2882
+
+### 2026-11-17 — SYS-116: can a script download IDX's listed-company list?
+- **Question / hypothesis:** the ticket says to download the real IDX list first; idx.co.id's own JSON endpoints might serve it to `requests`.
+- **Method:** `requests.get` with the `NewsAggregatorBot/1.0` UA and with a Chrome UA (Accept JSON, Referer the profile page) on `https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles?start=0&length=9999`, `.../primary/StockData/GetSecuritiesStock?start=0&length=9999&code=&sector=&board=&language=id-id` and `.../primary/Helper/GetEmiten?emitenType=s`.
+- **Result:** 6 of 6 requests returned HTTP 403 with Cloudflare's "Just a moment..." challenge page (5.6-6.1 kB of HTML), whatever the UA.
+- **Conclusion / do not repeat:** idx.co.id sits behind a browser challenge; a plain HTTP client gets nothing, and getting past the challenge is not something this project does. The list has to be saved by hand from a browser (Data Pasar > Data Saham > Daftar Saham, the page's download button) and its layout logged here when the file exists. No layout is known yet.
+- **Links:** #293, SYS-116
+
+### 2026-11-17 — SYS-116: layout of IDX's Daftar Saham export, and what the alias seed finds
+- **Question / hypothesis:** what does the IDX list hold, and do today's ticker groups give the aliases the anchor needs?
+- **Method:** `Daftar Saham  - 20261117.xlsx`, saved by the owner from a browser (idx.co.id > Data Pasar > Data Saham > Daftar Saham), read with the standard library (zipfile + `xl/worksheets/sheet1.xml`; openpyxl is not in the venv) and written to `newscrawler/core/reference/idx_listed_companies.csv`. Then `venv\Scripts\python.exe scripts/experiments/seed_listed_aliases.py --out .10x/reviews/2026-11-17-listed-alias-seed.csv` (read-only on `newsaggregator`).
+- **Result:**
+  - One sheet, 944 companies, 6 columns: `No`, `Kode`, `Nama Perusahaan`, `Tanggal Pencatatan` (`08 Jun 2021`, Indonesian month short names: Mei, Agt, Okt, Des), `Saham` (share count with dots), `Papan Pencatatan` (Utama 293, Pengembangan 547, Pemantauan Khusus 61, Akselerasi 42, Ekonomi Baru 1). All 944 codes are four capital letters and unique. No sector column, no delisting date, no "PT" prefix.
+  - **`Nama Perusahaan` is cut at 30 characters:** 209 names are exactly 30 long and 128 no longer end in "Tbk" (BBRI is `Bank Rakyat Indonesia (Persero`, BRIS `Bank Syariah Indonesia (Perser`). After `normalise_org` no two companies share a name.
+  - Seed: 4,027 organisation entities hold a ticker (57,491 mentions). 203 proposals for 144 of the 944 companies: 180 names with >= 5 mentions and 23 aliases `entity_aliases` already folds in. `BRI`, `BCA` and `Antam` exist only as stored aliases, never as entity rows, so the ticker groups alone would have missed them. 62 of the 128 cut names have a proposal that completes them; 66 have none. No alias is proposed for two tickers.
+- **Conclusion / do not repeat:** this export is not enough for legal names: a cut name's `legal` alias is wrong for the 66 companies nothing completes (and mid-word cuts normalise to garbage). The full names need another IDX page (Profil Perusahaan Tercatat) saved by hand, or a hand fix. Wrong-ticker rows are in the seed on purpose (`Pertamina Gas Negara` under PGAS): the owner drops them.
+- **Links:** #293, SYS-116
+
+## 2026-11-18 -- SYS-120 (#297): what is the owner's price "database"? (read-only probe of Stock Signal 2.0)
+- **Question / hypothesis:** SYS-120's design assumed a Postgres price DB with a read-only user. What does the owner's price project actually store, and what are the six facts (adjusted? volume/value? suspension/special board? market-relative? open?)
+- **Method:** DuckDB `read_parquet` over `C:\Users\bdrex\Documents\Personal\Stock Signal 2.0\data\{clean,flow/v1,features/v1,snapshots}`, run with that project's `.venv` (`-I`, in-memory connection, nothing written). Key queries: `DESCRIBE` of `clean/BBCA.JK/2026.parquet`; BBCA `c`/`adj_c` from 2021-10-08 to 10-15 (the 1:5 split of 10-13); `avg(adj_c/c)` by year; flow `min/max(date)`; snapshot `exclusion_reason` counts; `SELECT b.date FROM read_parquet('clean/BBCA.JK/*.parquet') b ANTI JOIN read_parquet('clean/_idx_JKSE/*.parquet') i USING(date)`.
+- **Result:** no DB server: a parquet lake, 931 tickers + `_idx_JKSE`, 2016-08-01..2026-11-17, 15,911 files / 128 MB, schema `ticker,date,o,h,l,c,adj_c,v,source` (yfinance), written by atomic replace. BBCA close 7,200 on 2021-10-08, so split-adjusted; adj_c/c 0.797 (2016) -> 0.989 (2026), so dividend-adjusted too. `o` 0% null. Traded value only in `flow/v1`: 2020-01-02..2026-11-11, 989 tickers. Snapshots: `fca_board` 216, `below_value_threshold` 583, included 110 (2026-11-16); `exclusions.yaml` empty. Zero-volume bars 2026: 15,173 across 307 tickers. **IHSG has no bar on 12 days where BBCA has one: 2016-11-08, 2016-11-11, 2026-09-18, 09-24, 09-25, 10-14, 10-27, 10-28, 10-29, 10-30, 11-02, 11-11.** Our venv has none of duckdb/pyarrow/polars/pandas.
+- **Conclusion / do not repeat:** do not ask the owner for a host or user: the source is files. Returns use `adj_c`. `suspended` is not computable, and `special_board` only from the weekly snapshots. The IHSG gaps are the lake's bug (springboard#45, widened); owner 2026-11-18: fix at source, and SYS-120 fails on a gap (AC5). Survivorship: the lake holds only today's listing (Springboard's accepted 2026-08-02 caveat).
+- **Links:** SYS-120 #297 (comment 2026-11-18), imanueldrexel/springboard#45, `.10x/specs/2026-10-11-entity-links-design.md` "Inputs from the owner".
+
+## 2026-11-18 -- SYS-120 (#297): does `probe_price_source.py` read the lake and catch the IHSG gaps?
+- **Question:** does the committed probe (`scripts/experiments/probe_price_source.py`) read BBCA + IHSG through `LakePriceSource` and refuse when the index lacks a stock's day?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_price_source.py` against `PRICE_LAKE_DIR` (Stock Signal 2.0 `data/clean`), pyarrow 21 in the venv.
+- **Result:** exit 1, nothing else printed, naming 2026-09-18, 09-24, 09-25, 10-14, 10-27, 10-28, 10-29, 10-30, 11-02 and 11-11: the same ten days as the owner's comment. No lake file changed (the probe compares every mtime before and after).
+- **Conclusion / do not repeat:** SYS-120 AC3 can pass only after springboard#45 is fixed in the lake; do not work around the gaps here. Re-run the probe then.
+- **Links:** SYS-120 #297, imanueldrexel/springboard#45.
+
+## 2026-11-19 -- SYS-121 (#298): layout of the real KSEI > 1% holder file
+- **Question / hypothesis:** What does the owner's downloaded KSEI file look like, so SYS-121's column check and custodian rule are written against the real layout?
+- **Method:** the owner downloaded `peng-2026-10-00029-satu-persen.xlsx` and it was moved to `data/ksei/` (gitignored). The venv has no xlsx reader (no openpyxl, no pandas), so the profile read the sheet XML with stdlib `zipfile` + `xml.etree`.
+- **Result:**
+  - One sheet, 7,154 rows. Rows 1-2 are the ID/EN disclaimer, row 3 `[PUBLIC]`, row 4 blank, **row 5 the header**, rows 6..7154 data (7,149 rows).
+  - Header: `DATE, SHARE_CODE, ISSUER_NAME, INVESTOR_NAME, INVESTOR_CLASSIFICATION, CONTROLLER_OR_AFFILIATE, LOCAL_FOREIGN, NATIONALITY, DOMICILE, HOLDINGS_SCRIPLESS, HOLDINGS_SCRIP, TOTAL_HOLDING_SHARES, PERCENTAGE`.
+  - `DATE` is an Excel serial: 46325 = 2026-10-30 on all rows (the as_of). 961 issuers. `PERCENTAGE` 1.0..99.99 with float noise (`1.1599999999999999`); 1,171 rows are >= 20.
+  - `INVESTOR_CLASSIFICATION`: Individual 2,536, Corporate 2,320, Mutual Funds 273, Securities Company 271, Private Bank 243, Investment Advisors 238, blank 208, Private Equity 197, Insurance 150, Firm 138, Bank 111, SOE 80.
+  - `CONTROLLER_OR_AFFILIATE` (issuer-reported via IDX form E009): CONTROLLER 1,194, AFFILIATE OF THE CONTROLLER 954, blank 5,001.
+  - Most frequent holders: UOB Kay Hian Private Limited (64 issuers), Bank of Singapore (34), ASABRI (33), BPJS JHT (30), UBS AG Singapore Branch (30), DBS Bank (25), Government of Norway (21). The custodians/nominees here are full names such as `UBS AG SINGAPORE BRANCH`, not the `S/A ...` form that AC2 uses.
+- **Conclusion / do not repeat:** the parser has to skip to the header on row 5, convert the serial date, and round `PERCENTAGE`. It also needs an xlsx reader added to the venv (and `requirements.txt` regenerated). The `CONTROLLER_OR_AFFILIATE` flag is a control signal reported by the issuer itself. It may be a better group edge for SYS-212 than "non-custodian stake >= 20%", but that is an owner question and the ACs are not changed.
+- **Links:** SYS-121 #298, SYS-212 #478; file `data/ksei/peng-2026-10-00029-satu-persen.xlsx`.
+
+## 2026-11-19 -- SYS-212 (#478): which owner-group rule fits the real KSEI file?
+- **Question / hypothesis:** SYS-212 forms a group edge from a non-custodian stake >= 20%. The file also has `CONTROLLER_OR_AFFILIATE`, which each issuer reports itself. Does that flag find the known conglomerates better?
+- **Method:** `venv\Scripts\python.exe -I scripts/experiments/probe_ksei_groups.py data/ksei/peng-2026-10-00029-satu-persen.xlsx`. It runs a union-find over issuers and holders; a holder whose name matches an issuer's is that issuer. The custodian test is a rough name/classification proxy, not SYS-121's committed list.
+- **Result (961 issuers):**
+  - A, the SYS-212 rule (>= 20, non-custodian): 104 groups, **26 with >= 3 listed**, 276 issuers grouped, largest 23 (SOEs).
+  - B, the flag alone: 37 groups >= 3. It is **wrong**: issuers flag the controller's custodian/nominee accounts as affiliates (UOB Nominees, UBS AG Singapore Branch, LGT Bank, RBC clients A/C, UOB Kay Hian = CONTROLLER of SOHO at 40%), which chains CPIN into a Sinarmas/BISI/POLI group.
+  - B2, the flag with custodians excluded: 36 groups >= 3. C2 = (>= 20 or flag), custodians excluded: 108 groups, **39 with >= 3**, 340 issuers, largest 28 (SOEs), none over 60.
+  - Known groups, A -> C2: BBCA (Djarum) 1 -> 3; INDF/ICBP (Salim) 2 -> 4; BRPT/TPIA (Prajogo: BREN, CDIA, CUAN, PTRO, SINI) 5 -> 7; AADI/ADRO 3 -> 14. The 14 are Adaro + Saratoga + Merdeka + Triputra, joined by co-investor affiliates (Edwin Soeryadjaya 3.52% of AADI, Triputra in DSNG/TAPG). That is a consortium rather than one controller.
+- **Conclusion / do not repeat:** never use the flag without the custodian filter. With the filter, C2 gives +50% backtestable groups (26 -> 39) and recovers Djarum, Salim and Prajogo. The cost is consortium-sized groups (Adaro 14), which SYS-212 AC4's owner sanity check must look at. Storing the flag needs no migration (`holder_kind` is unconstrained). This is an owner decision; the ACs are unchanged until then.
+- **Links:** SYS-212 #478, SYS-121 #298, SYS-213 #479; probe `scripts/experiments/probe_ksei_groups.py`.
+
+## 2026-11-19 -- SYS-121 (#298): the KSEI ingest on the real October file
+- **Question / hypothesis:** Does `scripts/ingest_ksei_ownership.py` resolve and load the whole real file, and is a reload idempotent at full scale (not only on the 3-row fixture)?
+- **Method:** dry run on production (read-only): `venv\Scripts\python.exe scripts/ingest_ksei_ownership.py data/ksei/peng-2026-10-00029-satu-persen.xlsx`. Full apply on the test DB only: `POSTGRES_DB_NAME=newsaggregator_test` + `scripts/load_listed_companies.py`, then the ingest `--apply` three times, then the test DB's entities/relations/listed tables were emptied again.
+- **Result:**
+  - Dry run (2 s): 7,149 rows; 942 issuers covered; 201 rows of 19 issuers not in `listed_companies` are skipped. Rows per `holder_kind`: holder 4,257, controller 1,159, affiliate 916, custodian 616. Top-50 holders: every bank/broker nominee is `custodian` (UOB Kay Hian 63 issuers, Bank of Singapore 34, UBS AG Singapore Branch 30, DBS 23, CGS, Maybank, Julius Baer, LGT, the `SEKURITAS` brokers); ASABRI, BPJS JHT, Taspen, Danantara, Government of Norway, Fidelity Funds and the individuals are holder/controller/affiliate.
+  - Apply on the test DB (16 s): 6,868 relations, 942 issuers, 5,783 entities (3,720 ORGANIZATION, 2,063 PERSON). 77 rows skipped as self-held: these are treasury stock, e.g. `ASTRA INTERNATIONAL TBK PT` 2.87% of ASII, `PT Avia Avian Tbk` 4.6% of AVIA. A listed holder resolves to that company's entity (Saratoga's legal-name entity is the holder of AADI). The second and third loads: still 6,868 rows.
+  - `INVESTOR_CLASSIFICATION` is no custodian test: `SARATOGA INVESTAMA SEDAYA TBK` is listed as "Private Bank". The committed list matches names only.
+- **Conclusion / do not repeat:** the ingest is ready for the owner's AC4 review. 19 issuers in the file are missing from `listed_companies` (the IDX reference CSV is older than the file), so a refresh of the anchor covers them. Don't use the classification column to find custodians.
+- **Links:** SYS-121 #298; `newscrawler/core/ksei_ownership.py`, `scripts/ingest_ksei_ownership.py`.
+
+## 2026-11-19 -- SYS-212 (#478): owner groups from the ingested October file (rehearsal on the test DB)
+- **Question / hypothesis:** Does `link_graph.build_groups` over the rows the SYS-121 ingest writes reproduce the probe's C2 rule (39 groups with >= 3 listed), and what does AC4's report look like before production has the data?
+- **Method:** on `newsaggregator_test` only (`POSTGRES_DB_NAME=newsaggregator_test`): `scripts/load_listed_companies.py`, `scripts/ingest_ksei_ownership.py data/ksei/peng-2026-10-00029-satu-persen.xlsx --apply`, then `scripts/experiments/report_owner_groups.py`; the test DB's entity and listed tables were emptied afterwards.
+- **Result:** 6,868 edges -> 694 groups, **39 with >= 3 listed** (as on the probe), 929 issuers grouped, 0 edges removed by the 60-member split (the largest is 27). Listed members per group: 1: 584, 2: 71, 3: 20, 4: 4, 5: 3, 6: 5, 7: 2, 8: 2, 10: 1, 15: 1, 27: 1. Largest: #1 SOEs (27, through Danantara/INA/BPJS/ASABRI); #2 Adaro/Saratoga/Merdeka/Triputra (15: AADI ADMR ADRO ASLC ASSA DRMA DSNG EMAS ESSA MBMA MDKA MPMX SRTG TAPG TRIM), one group; #3 Lippo (10); #4 8 issuers joined by `JAKSA AGUNG MUDA BIDANG TINDAK PIDANA KHUSUS KEJAKSAAN` (seized shares the issuers flag as CONTROLLER) and Trinitan; #5 MNC (8).
+- **Conclusion / do not repeat:** the ingested data and the pure union-find agree with the probe (39). Two points for AC4's owner check: the Adaro consortium is one 15-member group (14 on the probe, whose name matching and custodian proxy differ; TRIM is the extra member here, and which edge brings it in was not traced), and the Attorney General's office is a "controller" of seized stakes that chains unrelated issuers (group #4).
+- **Links:** SYS-212 #478, SYS-121 #298; `newscrawler/core/link_graph.py`, `scripts/experiments/report_owner_groups.py`.
+
+## 2026-11-19 -- SYS-213 (#479): can the group_divergence backtest run, and what does it say before sectors exist?
+- **Question / hypothesis:** (1) Do AC1's synthetic worlds separate a two-day follow from independent bars? (2) Does `scripts/experiments/backtest_group_divergence.py` run on the real lake and ownership? (3) What is the statistic with no sector match?
+- **Method:** (1) the AC1 world (8 groups of 3 + 24 outsiders, 500 days, 1% noise, 1.5% chance of a 10% jump), seeds 0-99 independent and 0-19 with the follow, tuned in a scratch copy before the red commit. (2) the script on production, and on `newsaggregator_test` after loading the anchor and the 2026-10-30 KSEI file. (3) the same run with every stock put in one sector, through the script's `observations` from a throwaway snippet (not committed); test DB emptied afterwards.
+- **Result:**
+  - (1) Follow: 20/20 seeds pass (seed 1: 493 events, statistic 1.86, p 1e-4). Independent: 100/100 fail, largest statistic 1.16. `statistics.stdev` made 100 seeds take 491 s; a plain-Python sample deviation (same value to 1e-12) takes 27 s.
+  - (2) Production: refused, `no KSEI rows in entity_relations` (SYS-121 AC4 not applied). Test DB: refused, `listed_companies.sector is empty for all 944 companies` (the IDX export SYS-116 loaded has no sector column, EXPERIMENTS.md 2026-11-17).
+  - (3) One pool: the lake has 2,489 trading days (2016-08-01..2026-11-19), 902 tickers with bars, **0 IHSG gap days** (springboard#45 has reached the lake). The load took 69 s, observations 29 s, gate 27 s. Results: 12,124 trigger events (60,109 candidates); **statistic 0.981, p 0.986, FAIL**; direction 0.497 (binomial p 0.75); per-year ratio 0.915-1.097.
+- **Conclusion / do not repeat:** the code path works at full scale. AC3's report needs a sector per listed company, which no file in the repo or the lake has; that is an owner decision (SYS-216 #485). The one-pool number is **not G1**, because its baseline is not matched on sector. It shows no sign of an edge, though: group members that did not react to a member's big move move no more over 5 days than any calm stock. Do not tune thresholds on it (Out of scope).
+- **Links:** SYS-213 #479, SYS-212 #478, SYS-121 #298, SYS-120 #297.
+
+## 2026-11-20 -- SYS-216 (#485): where does each listed company's IDX-IC sector come from?
+- **Question / hypothesis:** `listed_companies.sector` is empty. Which source gives every one of the 944 listed companies an IDX-IC code, and how far do the sources agree?
+- **Method:** the owner collected three routes (2026-11-20), now in `data/idx_ic/`: `IDX-IC.md` (the taxonomy: 12 sectors, 130 sub-industries, from circular SE-00010/BEI/07-2026 Lampiran 3, identical in SE-00012/BEI/10-2026), `IDX-companies-route1-screener.md` (IDX stock-screener API, official codes), `IDX-companies-route2-circular.md` (the circular itself), `IDX-companies-route3-profiles.md` (IDX company-profile API, Indonesian names, codes matched by name). The markdown tables were parsed with `venv\Scripts\python.exe -I` (inline, not kept) and compared with `newscrawler/core/reference/idx_listed_companies.csv`.
+- **Result:**
+  - Route 2 lists no companies: the circular defines only the JATS Remarks2 format. Its 4 attachments are code legends, with no embedded files.
+  - Route 1 (official codes): 960 records, 938 of our 944 with a usable code. No code for KETR or VICI; missing from the screener: INCF, INRU, ITMA, KIAS. 20 extra records are delisted or suspended codes.
+  - Route 3: exactly our 944 tickers. 919 have a code matched by name; the 25 unmatched are spelling variants (`Alumunium`, `Aplikasi & Jasa Internet`, AGII's pre-2021 label). Where both routes have a code, they agree on 897 of 913 (98.2%).
+  - **Rule (owner 2026-11-20):** Route 1's code. Route 3 instead for 7 companies: ARGO, HRUM, PACK and MGNA (reclassified by IDX in 2026, e.g. Peng-00100/BEI.POP/06-2026; Route 1 still has the old code) and BANK, ETWA and FWCT (implausible Route 1 codes: a bank as B153, timber as A111). Route 3 also fills 6 gaps: KETR, VICI, INCF, INRU, ITMA, KIAS. Result: **944/944 covered**, 931 from Route 1, 7 overrides, 6 fills. Per sector: A 88, B 113, C 68, D 132, E 154, F 41, G 104, H 91, I 44, J 69, K 40; no Z.
+  - Still disagreeing at sector level and kept on Route 1: ABMM (C311 vs A121), BMTR (C311 vs E611), MLPL (C311 vs D113), PALM (D232 vs G512). Other kept differences are within one sector (IBOS, IRRA, OKAS, WINR, YELO) or Route 3 spelling gaps.
+- **Conclusion / do not repeat:** the sector source exists, so SYS-216 AC1 is met. The loader should read Route 1 + the 7 overrides + the 6 fills, with codes checked against the taxonomy. The baseline uses the sector letter (ADR-009 "same sector"). Don't use Route 2 for companies, and don't name-match Route 3 without the two spelling aliases.
+- **Links:** SYS-216 #485, SYS-213 #479; `data/idx_ic/`.
+
+## 2026-11-20 -- SYS-216 (#485): does the owner's rule, built mechanically, give the counts above?
+- **Question / hypothesis:** parsing the Route 1 "Stocks table" and the Route 3 "Companies table" and applying the rule (7 overrides, 6 fills, every code in the taxonomy) reproduces 944/944 and the per-sector counts.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/build_listed_sectors.py` → `newscrawler/core/reference/idx_listed_sectors.csv`; then a read-only `load_listed_sectors.validate` of that file against production's `listed_companies` tickers.
+- **Result:** 944/944, route1 931 + route3 13; sectors A 88 B 113 C 68 D 132 E 154 F 41 G 104 H 91 I 44 J 69 K 40 -- identical to the entry above. The taxonomy parse gives 130 sub-industries; every code is in it. All 944 tickers exist on production (944 rows, 0 with a sector, unchanged).
+- **Conclusion / do not repeat:** the committed CSV is the sector file; rebuild it with the script, never by hand. Re-running `load_listed_companies.py` wipes the sectors (it upserts the company CSV's empty sector column): SYS-220 #490.
+- **Links:** SYS-216 #485, SYS-220 #490.
+
+## 2026-11-20 -- QA of SYS-121 (#298): are KSEI holders that are listed companies resolved to their issuer entity?
+- **Question / hypothesis:** the ingest resolves a holder through `entity_resolution.resolve`; a listed company that holds another listed company should become its issuer entity, so its subsidiaries join its owner group (SYS-212).
+- **Method:** read-only on production after the 2026-11-20 06:31 WIB load: `venv\Scripts\python.exe scripts/experiments/qa_20261120/sys121_holder_issuers.py` (KSEI org holders with no ticker whose name has TBK, or whose normalise_org name equals a listed legal name), then `resolve(name, None, anchors)` on five of them (inline, not kept).
+- **Result:** 2,896 KSEI org holders, 118 with a ticker. 14 untickered holders named `... Tbk` (24 rows): `PERUSAHAAN PERSEROAN (PERSERO) PT WIJAYA KARYA TBK` -> WEGE, WTON; `PT Distribusi Voucher Nusantara Tbk`; `PT Reliance Sekuritas Indonesia Tbk` -> RELI (its own shares, not skipped as self-held); `PT KMI Wire and Cable Tbk`; plus registrar/custodian accounts. `PT Perusahaan Perseroan (Persero) Bank Negara Indonesia` shows up as an unlisted holder in SYS-212's group #1. `resolve()` gives tier 3 / no ticker for all five probed. Seen causes: 190 of 944 `listed_companies.legal_name` are cut at 30 characters (`Reliance Sekuritas Indonesia T`, `Bank Negara Indonesia (Persero`); `normalise_org` keeps `perusahaan` (`perusahaan wijaya karya` vs `wijaya karya`); `and` vs `&` (KBLI).
+- **Conclusion / do not repeat:** a real gap outside SYS-121's ACs. Owner groups miss listed subsidiaries of listed holders (WEGE and WTON are not in WIKA's group). Filed as SYS-219 (#488). The 30-character legal names probably also weaken the extraction anchors (SYS-119), which is not measured here.
+- **Links:** SYS-121 #298, SYS-212 #478, SYS-219 #488; `scripts/experiments/qa_20261120/`.
+
+## 2026-11-20 -- SYS-219 (#488): why KSEI holders that are listed companies get no ticker, and what fixes them
+- **Question / hypothesis:** QA's five probed names (WIKA, BBNI, RELI, ...) are tier 3 in `resolve()` because of three causes: 30-character legal names, `normalise_org` keeping "perusahaan", KSEI spellings. Which causes cover all 14 "no ticker, TBK" holders of the 2026-10-30 load?
+- **Method:** compared KSEI's own ISSUER_NAME per SHARE_CODE with the holder names (inline, `-c`); then `venv\Scripts\python.exe scripts/experiments/sys219/probe_holder_resolution.py` (read-only: anchors from the rebuilt `listed_company_aliases.csv`, entity aliases from production).
+- **Result:**
+  - Causes, per holder: "Perusahaan Perseroan" long form of Persero (WIKA, BBNI); cut legal names (RELI, DIVA, SCNP, PMUI); `&` vs `and` (KBLI: IDX profile spells "and"); KSEI spaces words apart (BETON JAYA / Betonjaya, MAHKOTA SEJATI / Mahkotasejati); an account number after the name (META `- CPD010982852331`, its own shares); KSEI's old name (POLL: "Pollux Properti" vs IDX "Pollux Properties").
+  - KSEI's ISSUER_NAME spells issuers like IDX, not like its holder column, so it does not help with the spelling cases.
+  - Fixes: `normalise_org` drops "perusahaan perseroan" (no stored alias key changes: 0 aliases contain it); the alias builder adds each company's full IDX-profile name (Route 3) as a `legal` alias after the owner's rows (+44 aliases, none removed, loader check passes); the ingest strips an account suffix (a ` - ` part with a digit; ` - REGISTRAR` stays) and falls back to a space-insensitive comparison.
+  - Probe after the fixes: 178 org holders with TBK; 0 where an entity alias decides first against the anchor; 5 without a ticker: 3 custodian accounts (Danamon and SMBC REGISTRAR, Kresna S/A M Cash), KOPINDOSAT (a cooperative, not listed), and **POLL** (`PT POLLUX PROPERTI INDONESIA TBK`).
+  - A month re-loaded used to keep its old rows under the untickered holder (upsert only), so the re-ingest now removes pairs the file no longer gives.
+- **Conclusion / do not repeat:** don't match the 30-character cut names by prefix (`Bank Pembangunan Daerah Jawa T` would match Jawa Tengah); use the full profile names. POLL needs one alias row (its old name), an owner decision. Production order after these changes: backup, `load_listed_companies.py` (new aliases; it wipes sectors, SYS-220), `load_listed_sectors.py`, then the KSEI re-ingest.
+- **Links:** SYS-219 #488, SYS-121 #298, SYS-220 #490; `scripts/experiments/sys219/probe_holder_resolution.py`.
+
+## 2026-11-21 -- SYS-213 (#479): gate G1 on production, with sectors and the re-ingested KSEI groups
+- **Question / hypothesis:** do the group members that did not react to another member's big move follow it within 5 trading days, by more than a same-sector baseline (gate G1: ratio >= 1.2, >= 50 events, p < 0.0125)?
+- **Method:** after the owner-approved production steps of 2026-11-21 (backup; `load_listed_companies.py`; `load_listed_sectors.py`: 944/944 sectors; KSEI re-ingest of the 2026-10-30 file: 6,863 relations), `venv\Scripts\python.exe scripts/experiments/backtest_group_divergence.py` (via `tests/qa/qa_1120/test_qa_sys213_ac3.py`: 2 passed in 194.62 s) -> `reports/group_divergence_backtest_2026-10-30.md`.
+- **Result:** 39 groups with >= 3 listed members; prices 2016-08-01..2026-11-20. **12,596 trigger events** (67,926 candidates); **statistic 0.979, bootstrap p 0.9927, gate FAIL**; direction accuracy 0.499 (binomial p 0.62). Per-year ratio 0.932 (2018) .. 1.080 (2016); 2016, 2021 and 2022 are above 1, and no year comes near 1.2.
+- **Conclusion / do not repeat:** with the sector-matched baseline the price half of group_divergence shows no edge, the same as the one-pool run of 2026-11-19 (0.981). Group members that have not reacted move no more than calm same-sector stocks, and not in the mover's direction. The G1 decision is the owner's (AC4, on #315). Do not tune the thresholds or the window on this outcome (Out of scope). The report's two caveats hold: price half only, and today's ownership applied to the past.
+- **Links:** SYS-213 #479, B1 #489, SYS-216 #485, SYS-217 #486, SYS-219 #488, tracker #315.
+
+## 2026-11-21 -- SYS-208 (#472): re-measure before release -- does a passing mention still lead "Siapa Menteri Keuangan sekarang?"
+- **Question / hypothesis:** after SYS-195 (closed 11-15) and the corpus since, is the reranker still needed? The 11-19 PM rule: release SYS-208 only if fewer than 2 of the top 3 cards are Menkeu/Wamenkeu stories; otherwise close it as not needed.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_rag_rank_breakdown.py "Siapa Menteri Keuangan sekarang?" --detail 5` on production indexes (retrieval only, `summarizer=None`, $0).
+- **Result:** 97 articles merged, 5 cards, 0 keyword-only cards, 0 fragment cards. Top 5: 1 TRIBUN "Hanura Soroti Kebijakan Pusat terhadap Daerah ..." (09-16, sem 0.808, off-topic), 2 CNBC "Suahasil Resmi Jadi Menkeu, Ada 6 Pekerjaan Berat Menanti" (09-15, 0.788), 3 VIVA "Qodari: Suahasil Sangat Mengenal Seluk-beluk Kementerian Keuangan" (09-16, 0.779), 4 TIRTO "Dua Wamenkeu Baru Dilantik Prabowo" (10-01), 5 DETIK "Suahasil Rombak Pejabat Kemenkeu" (10-23). The "Menteri Terburuk" passing mention is no longer in the top 5. **2 of the top 3 are on-topic: AC2's bar holds without code.**
+- **Conclusion / do not repeat:** ~~do not build the reranker~~ **corrected by QA the same day (entry below): the AC question passes, but the class still reproduces on another replay question.** Original: do not build the reranker for this question. The remaining miss is the old Hanura piece at rank 1 (top cosine), which is semantic, not a passing keyword mention; it is SYS-208's motivation only in part. Recommend QA closes SYS-208 as not needed; re-open only on a new question where a passing mention leads.
+- **Links:** SYS-208 #472, SYS-195 #397, SYS-112 #289; `.10x/decisions/product-manager/backlog-priorities-2026-11-21.md`.
+
+## 2026-11-21 -- QA of the PM close recommendations for SYS-208 / SYS-210 / SYS-211: do today's code and corpus already meet those ACs?
+- **Question / hypothesis:** the PM said SYS-211 and SYS-210 are superseded by SYS-151, and that SYS-208 is not needed (one question re-measured). Does each AC hold on today's code, run rather than read?
+- **Method:** `venv\Scripts\python.exe -m pytest tests/qa/qa_1121/test_qa_close_recommendations.py -q` (4 probes, one per AC clause, on SYS-151's fakes); `probe_rag_rank_breakdown.py --replay --followups --detail 3` (SYS-208's own AC command); SQL on production for the words in the gibberish question and the BI-rate articles.
+- **Result:** 2 passed / 2 failed. SYS-211: a one-sentence repeat is refused (pass); the retry prompt does not name the sentence, only "latar mengulang latar edisi sebelumnya ..." (`story_arc.py:597`, fail). SYS-210: a story that fell back (latar "") is skipped by `match_previous` (pass, but no unit test pins it); the log says `no match` for that case too (`newsletter_edition.py:454`, fail). SYS-208 replay: the Menkeu question has 2 of 3 on-topic cards (AC2 met); **the BI question "Apa keputusan Bank Indonesia soal suku bunga terbaru?" has two CNBC IHSG intraday reports at ranks 1-2** that name the decision in one line, while KOMPAS "BI Rate Naik 25 BPS" and TIRTO "BI Rate Naik Jadi 6%" (11-18, saved) miss the top 3. The gibberish question "qwerty asdf zxcv" returns 5 cards (it returned 0 on 10-08..10-12): `asdf` is PT Astra Sedaya Finance's ticker (8 articles, 09-15..11-20), and `KeywordQuery.build` drops the df=0 words, so kw=1.00.
+- **Conclusion / do not repeat:** "superseded" must be checked clause by clause against the old ACs, not against the newer ticket's title. A ticket written about a class (SYS-208) is not settled by re-measuring its one example. Run the AC's own command. The replay's gibberish question is stale on this corpus; a nonsense string must be checked for df=0 before it is used as a fixture.
+- **Links:** SYS-208 #472, SYS-210 #476, SYS-211 #477, SYS-151 #341; `.10x/decisions/qa/close-recommendations-2026-11-21.md`.
+
+## 2026-11-28 -- DBT-76 (#348): typed Story dataclass vs pre-refactor cluster dicts over 8 DBT-75 fixture days
+- **Question / hypothesis:** replacing the untyped cluster dicts in `newsletter_generator.py`, `newsletter_edition.py`, `story_grouping.py`, and `nli_shadow.py` with a `Story` dataclass (`Story.apply` replacing `_apply_story`) should produce byte-identical digests, editions, and `save_digest` rows on all 8 DBT-75 fixture days, and kill all `Story.apply` `terkait`-only mutants.
+- **Method:** `tests/unit/test_dbt76_acceptance.py` loads `story_grouping.py`, `newsletter_edition.py`, and `newsletter_generator.py` from `13fbb24` (`git show`) and runs them side-by-side against the `Story` implementation on 8 fixture days (`1, 3, 8, 14` clusters × `valid | refused_fallback` with `FakeNewsroom` and `NEWSLETTER_ARCS=False`); `test_ac3` mutates `Story.apply` in memory for headline, links, and outlets.
+- **Result:** 8/8 fixture days byte-identical (digest markdown, edition markdown or `None`, and `save_digest` kwargs minus `generation_ms`/`file_path`); 3/3 `Story.apply` mutants killed; 0 remaining cluster dict accesses in `newscrawler/core/newsletter_*.py` and `story_*.py`.
+- **Conclusion / do not repeat:** `Story` preserves existing newsletter behavior byte-for-byte while eliminating untyped cluster dicts; keep `qa_mutation_runner.py` and `qa_mutants_244.py` aligned with `Story.apply` attributes (`outlets`, `links`, `source_text`, `summary`).
+- **Links:** DBT-76 #348, DBT-75 #347, `tests/unit/test_dbt76_acceptance.py`, `newscrawler/core/newsletter_generator.py`.
+
+### 2026-11-29 — OPS-63: the moment panel's false-fail rate on 300 script-verified pure multi-outlet anchors
+- **Question / hypothesis:** the `moment` panel (DeepSeek + GLM, strict AND) was calibrated only on splices and near-copy groups. On genuinely pure moments covered by several outlets, is its AND false-fail upper bound <= 0.02 (the bar under which the n=100 gate stays as is)?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_panel_anchors.py --dev`. R0 dev window, central articles only (`timeline_eval.load_rows`); per entity, copies collapsed (MinHash), articles linked when they share a 12-token gram on the same WIB day; a group is an anchor when it has >= 2 outlets, one WIB day, a >= 12-token quote in every body, no pair at MinHash Jaccard >= 0.8. 300 of the anchors drawn by seed 20261129, judged by the frozen panel (`reasoning_effort` as in `scripts/judge_panel.py`), replies cached in `reports/timeline_eval/panel_anchor_cache.jsonl` (not in `reports/judge_panel`). Read-only DB, usage `eval:` only.
+- **Result:** 1,102 candidate groups -> 376 anchors (rejected: 372 no_shared_quote, 354 single_outlet); 300 judged, 0 unjudged, spend $0.0398. False-fail (mixed/unsure/unparseable on a pure anchor), one-sided 95% Wilson upper: deepseek-v4-flash 23/300 = 0.077 (0.106); glm-5.3-flash 21/300 = 0.070 (0.098); **strict AND 28/300 = 0.093 (0.125)**; size 2 18/219 = 0.082 (0.118); size 3-4 7/65 = 0.108 (0.187); size 5+ 3/16 = 0.188 (0.388). Dissent: 12 splits (deepseek 7, glm 5); both judges failed on 16.
+- **Conclusion / do not repeat:** the AND upper bound 0.125 is far above 0.02, so the n=100 gate does not stay as is (AC5 is the owner's choice: a pre-registered larger n, or split adjudication). Caveat for that choice: of the 28 failures only 12 are splits; the 16 both-fail anchors read as correct calls on a wrong anchor (the shared 12-token run was a boilerplate/background sentence, and the articles report different occurrences, e.g. a price drop vs a next-day forecast; two SMA policies), so a shared verbatim quote does not prove one occurrence and the 9.3% overstates the panel's own error. The split rate alone is 12/300 = 4.0%. The judge sees only headline + lead, not the quoted passage. Do not read 0.093 as the panel's pure false-fail rate without removing those anchors.
+- **Links:** OPS-63 #543, `scripts/experiments/timeline_panel_anchors.py`, `reports/timeline_eval/panel_anchor_falsefail.json`, SYS-254 AC5.
+
+### 2026-11-29 — SYS-256: price of the floor timeline (central, evorg2, syndication-only rows), R0 dev window
+- **Question / hypothesis:** with central-only membership and `evorg2`, are the floor's multi-article rows (MinHash >= 0.8 copy groups within 24 h, the only grouped rows) pure at the frozen `moment` panel's Wilson 95% LB >= 0.90, and how much of the timeline do they cover? (R1 measured 84/100 before both filters.)
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r9_floor.py --dev`. 30 R0 dev entities, 60 days, central articles (`timeline_eval.load_rows`), `event_atoms.filter_evorg2`, `syndication.collapse(rule="minhash")`; the panel judged every multi-article row (<= 100, seed 20261124); own cache `reports/timeline_eval/r9_floor_cache.jsonl`, read-only DB, usage `eval:` only, cap $0.25.
+- **Result:** 9,183 central articles -> 6,672 after evorg2 -> 6,559 rows, of which 94 are multi-article (207 articles). Share of central articles in a multi-article row 207/9,183 = 0.023 (0.031 of the 6,672 after evorg2). Panel purity 93/94 = 0.989, one-sided 95% Wilson lower bound 0.954 -> PASS (>= 0.90; 94 >= 58 rows, not underpowered). Rows per entity-month: top 209.65 all / 2.90 multi; mid 109.35 / 1.75; tail 8.95 / 0.05. Spend $0.0119.
+- **Conclusion / do not repeat:** the floor's grouped rows are pure; AC4 lets the owner release the floor build ticket. The floor is however almost all single-article rows (97.7% of central articles, ~210 rows per top entity-month): it is a headline list with occasional copy groups, not a set of moments. OPS-63 found the panel false-fails real pure moments at 4-9%, so 0.989 is not inflated by judge leniency toward grouped copies.
+- **Links:** SYS-256 #544, `scripts/experiments/timeline_r9_floor.py`, `reports/timeline_eval/r9_floor_dev.json`, ADR-036 E3.
+
+### 2026-11-29 — SYS-257: dev B, a second timeline draw disjoint from the R0 dev draw
+- **Question / hypothesis:** can the research get a fresh 30-entity draw (10 per tier) that shares no entity with `dev_entities.json`, without touching that file, so a pass found on dev A can be checked on unseen entities while the held-out gate draw stays unspent?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r0_draws.py --seed 20261201 --exclude-draw reports/timeline_eval/dev_entities.json --out reports/timeline_eval/dev_b_entities.json` (new `--seed`, `--exclude-draw`; `draw(..., exclude_ids=)`).
+- **Result:** exit 0; 30 entities (10 top of 113 eligible, 10 mid of 400, 10 tail of 7,518), 0 shared with dev A; 3 burst windows (Andi Amran Sulaiman 2026-11-24, Badan Pusat Statistik 2026-11-05, Bahlil Lahadalia 2026-10-01). dev B sha256 `e4779fda9ceaba2b348586f1e4dad1f7f68ded1e7d9e9de9a83057568c3e2367`; `dev_entities.json` still `74b89a7e...6818`. The pool is sampled from today's mention counts, so the same seed on another day can draw another set: keep the file.
+- **Conclusion / do not repeat:** dev B is fixed in `reports/timeline_eval/dev_b_entities.json`; SYS-258 builds on it. The run's "exclusion list: N entities" line also counts the excluded draw's ids.
+- **Links:** SYS-257 #545, `scripts/experiments/timeline_r0_draws.py`.
+
+### 2026-12-02 -- SRC-69 (#567) / SRC-70 (#568): LIPUTAN6 and MERDEKA sitemap indexes moved again; which MERDEKA sections are soft?
+- **Question / hypothesis:** the daily health check showed LIPUTAN6 (since 11-03) and MERDEKA (since 11-11) BROKEN with `no branches parsed`; what do their indexes list now, and are MERDEKA's gaya/artis/trending soft (SRC-39: decide a leaf from a 3-title sample)?
+- **Method:** `requests.get` with the bot UA on `https://www.liputan6.com/sitemap.xml`, `.../bisnis/sitemap-news.xml` and `https://www.merdeka.com/sitemap-news.xml`; grouped MERDEKA `<url>` by first path segment and printed 3 titles for gaya, artis, trending, cek-fakta.
+- **Result:** LIPUTAN6 lists `<section>/sitemap-news.xml` + `-archive.xml` for 20 sections; `bisnis/sitemap.xml` is 404, `bisnis/sitemap-news.xml` 200 with 172 `<url>`. MERDEKA's `sitemap-news.xml` (200, 208 KB, 208 `<url>`): peristiwa 109, uang 38, trending 17, gaya 16, politik 15, cek-fakta 6, artis 4, foto 3, sehat 3, teknologi 3, dunia 2, sport 1, oto 1. gaya 3/3 soft (recipes, WhatsApp read receipts), artis 3/3 soft (Korean drama, music, film promos), trending 3/3 home tips, cek-fakta hard (hoax checks).
+- **Conclusion / do not repeat:** gaya and artis go in `SOURCE_SOFT_LEAVES["MERDEKA"]`; trending stays with the probe (mixed bucket, 3 titles of 17). A mixed one-file feed cannot be keyed per section by the branch, so MERDEKA overrides `out_of_scope_reason` (SRC-60 shape). The `-archive.xml` files are never crawled.
+- **Links:** #567, #568, SRC-69, SRC-70.
+
+### 2026-12-02 -- SYS-271 (#565): glm-5.3-flash as the timeline pair judge FAILS AC2 and AC3 on dev B (mixing UB 0.295; strict-AND purity 0.720 vs DeepSeek 0.785), AC4 would be WITHIN ($0.38/day)
+- **Question / hypothesis:** the production pair judge (`event_judge.PairJudge`, `deepseek-v4-flash`) is $0.73 of SYS-270's $0.91/day. Does `glm-5.3-flash` (effort `low`, ~10x cheaper) judge pairs well enough to replace it without a quality loss?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/timeline_r16_glm_pair_judge.py --dev-a` (60 pairs, froze `max_tokens` 1000: 60/60 parse, 0 cut, output max 57), then `--dev-b` once the settings were frozen (seed 20261207, usage `eval:` only). Production prompt and `PairJudge` unchanged; formation = `timeline_build._judged_moments` (`form_moments_topk`, no size cap) twice over the same 7,877 atoms of a stored snapshot (`r16_dev_b_snapshot.json`), once per judge; frozen `moment` panel (strict AND). Caches `r16_ds_pair_cache.jsonl` (+ r12's, read only), `r16_glm_pair_cache.jsonl`, spend `r16_spend.jsonl`.
+- **Result (run 7, complete, exit 0, $0.4923 of <= $0.75):**
+  - AC1 PASS: 300/300 replies parse, 0 cut, output p50 33 / max 101 tokens; GLM agrees with DeepSeek on 258/300 (0.860), $0.0000177 a call.
+  - AC2 **FAIL**: DeepSeek `different` -> GLM `same` 35/150, `unsure` 5, `different` 110: one-sided Wilson 95% UB 0.2946 (bar 0.05). DeepSeek `same` -> GLM `same` 148/150 (recall 0.987, not gated).
+  - AC3 **FAIL**: 200 paired moments (141 identical in both arms, 59 differ). Strict-AND pure GLM 144/200 (0.720), DeepSeek 157/200 (0.785); paired a=138 b=19 c=6 d=37; (a) UB of DeepSeek - GLM 0.1060 (bar 0.05); (b) GLM LB 0.6651, DeepSeek-alone LB 0.7124 (bar 0.80, which DeepSeek's own moments also miss, as SYS-260's 0.755 did).
+  - AC4 WITHIN: 5.580 pair calls an article x 2,000 x $0.0000177 = $0.1978 + extractor $0.185 = $0.3828 a day against $0.50. Cost is not the obstacle; quality is.
+- **Failed attempts on the way (do not repeat):**
+  - Runs 3-4 (2026-12-02 03:05, 06:26) ended INCOMPLETE on `APIConnectionError` (internet outage) and run 5 died with a Windows Update restart at 09:29. Run 3 printed AC3 PASS (GLM 0.900 vs DeepSeek 0.840) but its formations had STOPPED early, so its moments were smaller; that number is **not** a result.
+  - Run 6 (resume, 09:45) was killed after 97 min of CPU with no output. Cause, measured: `event_card.medoid` is O(n^2 d) pure Python. On dev B's two giant components (3,334 atoms/16,424 proposal edges and 1,197/6,402) a cache-only replay of the 1,197-atom one did not finish in 25 min; a 240 s cProfile spent ~239 s in `medoid` -> `_cosine_distance` (~600M generator steps) with branches of 56-84 atoms. Uncapped formation on dev B never ran to its end before (SYS-266 capped it).
+  - Fix inside the research script only: `fast_medoid` (numpy, near-ties re-scored with the original's arithmetic, ties to the first) patched in at run time after a 400-branch equality check (forced ties included); the 1,197-atom component then took 17 s to its first uncached verdict, and every cached key still hit. Production `medoid` is untouched; DBT-88 (#576).
+- **Conclusion / do not repeat:** with the production prompt, GLM is too lenient as a pair judge: it merges 23% of the pairs DeepSeek separates, and the moments it forms are 6.5 points less pure (UB 0.106 of loss). The $0.50 budget is reachable on price but not on quality. Do **not** switch the production judge to GLM on this evidence, and do not tune the prompt in this ticket (out of scope: `card_pair_prompt` frozen). A different prompt or a GLM-then-DeepSeek tiering is new research (a new ticket on a fresh draw), the owner's call under AC5. Never run `form_moments_topk` uncapped on dev B without a fast medoid (see Traps).
+- **Links:** SYS-271 #565, SYS-270 #562, SYS-260, SYS-266, DBT-88 #576, `scripts/experiments/timeline_r16_glm_pair_judge.py`, `reports/timeline_eval/r16_glm_pair_judge_dev_b.json`, `r16_run7.txt`.
+
+### 2026-12-03 -- SRC-73 (#571): which IDNTIMES leaves are hard news, and where do the regional desks live?
+- **Question / hypothesis:** the 09-23 inventory on SRC-34 (#124) named `news`, `science`, `health`, `lokal-berdaya`, `polls` and eleven regional subdomains as hard news by name; does a 3-title sample agree, and can the crawler reach the regional desks from the main index?
+- **Method:** `requests.get` (bot UA) on `https://www.idntimes.com/sitemap.xml`, every `<region>.idntimes.com/<region>/sitemap.xml` it lists, and 3 `news:title`s of every `sitemap-news.xml` leaf (throwaway script, inline: regex `<loc>` / `<news:title>` over the fetched XML); for empty leaves, the `<loc>`s of their `sitemap-web.xml`. Then `sample_branch_titles.py --website IDNTIMES --all-kept` and the gold fixtures (`tests/fixtures/filter_gold_sample.jsonl` + `filter_gold.jsonl`) for the same categories.
+- **Result:** the main index has 63 `<loc>`: 17 www `sitemap-news.xml` leaves, their `-web`/`-image` twins, and **12** regional entries (bali, banten, jabar, jateng, jatim, jogja, kaltim, lampung, ntb, sulsel, sumsel, sumut) that are **nested indexes**, each with `news`/`food`/`life`/`lokal-berdaya`/`sport`/`travel` leaves; only `<region>/news` carries articles (22-71 `<url>` each). Leaves: business 168, news 291, health 50 (hard); tech 44 (Xiaomi launch, Galaxy rumor, an air-cooler guide; gold: Threads parental-control feature `tech_science`, two reviews soft = mixed); automotive 88 (3 live car-care listicles, but gold carries "Daihatsu Kantongi Penjualan 97 Ribu Unit" saved and a Maserati-Huawei EV deal = mixed); science 88 (6 live + 5 gold, all animal/plant explainers = soft); men 64 / life 277 soft (serums, houseplants, quotes); `timmysirobot` and `lokal-berdaya` news leaves empty, their web sitemaps list 1,049 `hype/entertainment` lyric pages and 14 IDN Ads/partner posts; `polls` has no news leaf.
+- **Conclusion / do not repeat:** regional desks are reached through `EXTRA_INDEX_URLS` (the KOMPAS shape), keyed `<region>/<section>`; a soft section is skipped by its section name so `jatim/life` goes with `life`. `SOURCE_SOFT_LEAVES["IDNTIMES"]` = men, life, timmysirobot, lokal-berdaya. **A 3-live-title sample said `automotive` was soft; the gold set says mixed** -- check the gold fixture for the category before denying a leaf (denying it also failed `test_stratum_is_consistent_with_category_and_frozen_status`). `science` is soft but stays listed: denying it moves the category gate and 5 gold strata, filed as SRC-78 (#579). Result: 18 branches, soft=0, 0 URL keys (`probe_branch_scope.py --website IDNTIMES --fail-on-url-keys`).
+- **Links:** SRC-73 #571, SRC-34 #124, SRC-78 #579, SRC-28 #110.
+
+### 2026-12-03 -- SRC-74 (#572): which SUARA sections are hard news, and are `otomotif`/`bri` in or out?
+- **Question / hypothesis:** the 09-23 inventory on SRC-34 (#124) named `news`, `bisnis`, `tekno`, `health`, `wawancara`, `kotaksuara` hard and left `otomotif`/`bri` undecided; does a live sample agree?
+- **Method:** `requests.get` (bot UA) on `https://www.suara.com/sitemap.xml`, then 8 `news:title`s of each candidate `<section>/sitemap-news.xml` (throwaway, inline: regex `<loc>`/`<news:title>` over the XML; `sample_branch_titles.py --branches` could not, it only samples keys the shipped `_get_branches` lists). After the change: `probe_branch_scope.py --website SUARA --fail-on-url-keys` and `sample_branch_titles.py --website SUARA --all-kept -n 3`; gold fixture `filter_gold.jsonl` for SUARA categories.
+- **Result:** the index has 48 `<loc>` = 16 sections x news/web/image; every news leaf returned 200 with 200 URLs. `news` (Rizieq/PDIP, Wamena riot, Sorong police), `bisnis`, `health` (hard + health advice: mixed), `tekno` (mostly "Cara ..." how-tos plus Telkom chips: mixed), `wawancara` (CEO/official interviews, newest 2026-04-29), `kotaksuara` (Pilkada, **newest 2025-01-08, stale**). `otomotif` 7/8 industry (VinFast buys Mercedes plant, Kemenperin e-motorbike policy, Malaysia incentive rules, Isuzu retail sales) -> in, unlike VIVA's hobby `otomotif`. `bri` 8/8 BRI's sponsored channel ("Promo Spesial BRI, Nikmati Kudapan Gratis", BRILink agent stories, "BRI KPR Hadirkan Solusi Cicilan Aman") -> out. Gold has 32 SUARA rows, all `bisnis`, so the `bri` deny moves no stratum. After: 7 branches, soft=0, 0 URL keys, probe exit 0.
+- **Conclusion / do not repeat:** `SOURCE_SOFT_LEAVES["SUARA"] = {"bri"}` (no vocabulary word reaches it); the crawler matches `www.suara.com/<section>/sitemap-news.xml` and skips soft names. `otomotif` stays the probe's. `kotaksuara` lists 200 stale 2024-25 election URLs; they enter the queue behind newer rows.
+- **Links:** SRC-74 #572, SRC-34 #124, SRC-12 #90.
+
+### 2026-12-03 -- SYS-260 (#550) AC4 held-out gate run: production occurrence arm passes case-unit ship bar (181/200, Wilson 95% LB 0.8653 >= 0.80, $1.2208)
+- **Question / hypothesis:** does the production SYS-252 arm (`central_anchor_c000`, `occurrence` pair judge `card_v1`, production numpy `event_card.medoid`) clear the owner-amended AC4 ship bar (strict-AND Wilson 95% LB `>= 0.80` on 200 non-singleton moments of a fresh disjoint 30-entity held-out draw, graded by frozen `moment_case_guide.md` with every member shown, `<= $1.50`, `eval:` only)?
+- **Method:** drew `reports/timeline_eval/gate_entities.json` (`seed 20261209`, `--exclude-draw` dev A + dev B, sha256 `fed465d6ff5eaead76c34d5fcf09665ec35a09f4ba51eafd37cd1dcea78fb80a`, 30 entities: 10 top / 10 mid / 10 tail, 0 overlap with dev A or dev B); ran `venv\Scripts\python.exe scripts/experiments/timeline_r11_ship_bar.py --gate --prepare-only` ($0 CPU prep: `12,870` central rows -> `12,044` after `evorg2` -> `11,835` copy groups / atoms, `451` multi-atom components, max `7,930`, `51,571` raw proposal edges), then `venv\Scripts\python.exe scripts/experiments/timeline_r11_ship_bar.py --gate` under the owner-confirmed 50% peak discount env overrides (`KNOWLEDGE_PRICE_INPUT_PEAK=0.15`, `KNOWLEDGE_PRICE_OUTPUT_PEAK=0.60`), followed by an immediate cached replay with no env overrides.
+- **Result:** **PASS** (exit 0). Cold formation produced `2,607` moments (`1,041` non-singleton) using `10,772` DeepSeek pair calls (`$1.1504`, no early stop). Frozen `data/timeline_eval/moment_case_guide.md` (`sha256 d18d8db81b11836484db2779c28b3b9b94ae71ad49d03e18db4ca0a9ad546624`, every member shown, `seed 20261209`) graded `200/200` (`0` unjudged): **strict-AND pure `181/200` (`0.905`), one-sided Wilson 95% LB `0.8653` (bar `>= 0.80`)**; `deepseek-v4-flash` `0.930`, `glm-5.3-flash` `0.940`; by size `2: 69/74 (0.932)`, `3-4: 52/57 (0.912)`, `5-9: 28/32 (0.875)`, `10+: 32/37 (0.865)`. Cumulative spend `$1.2208` of `<= $1.50` (`$1.1504` judge + `$0.0704` panel); cached replay exited 0 with `0` new calls, `session $0.0000`, and identical `181/200` / LB `0.8653`. Both `r11_gate_spend.jsonl` and `api_usage_log` (`CURRENT_DATE`) are strictly `eval:` only (`0` `timeline:` rows today).
+- **Conclusion / do not repeat:** the ship bar clears comfortably on an unseen held-out draw, holding `0.865` purity even on `10+`-article moments with every member shown; production pair judge (`card_v1`) and `--judge` opt-in boundary in `run_scheduled_extraction.py` stay unchanged while SYS-259 AC4 completes.
+- **Links:** SYS-260 #550, SYS-273 #578, `scripts/experiments/timeline_r11_ship_bar.py`, `scripts/experiments/timeline_r0_draws.py`, `reports/timeline_eval/gate_entities.json`, `reports/timeline_eval/r11_ship_bar_gate.json`.
+
+### 2026-12-03 -- SRC-78 (#579): is every IDNTIMES `science` title soft, and does denying it move the probe's measured gates?
+- **Question / hypothesis:** SRC-73 found `science` soft on 6 live and 5 gold titles. Do more titles agree (AC3: one hard title = won't-fix)? Does the deny, which re-strata the gold rows, change the committed probe's measured metrics?
+- **Method:** `sample_branch_titles.py --website IDNTIMES --branches science -n 10` (from stored rows); the stored rows' outcomes (`sitemaps` ⋈ `articles` where `sources='IDNTIMES' and category='science'`); the T-Rex article body read with trafilatura. Then the SRC-42/64 in-place re-measure: the 5 science rows' strata set to what `assign_stratum` returns (sample and gold, by `sitemap_id`), `probe_test_embeddings.npz` re-keyed with `X` asserted equal to HEAD and `texts_sha256` re-checked, and the sidecar's `metrics_test` and per-stratum table recomputed with `trainer.gate_metrics` over the committed weights.
+- **Result:** 7 new titles: two `[QUIZ]`s, a Maleo explainer, seed-dispersing animals, protected turtles, bell-flowered houseplants, and "Jejak Kaki T-Rex Dewasa Pertama Ditemukan". The last reports a real find (Denver Museum + Liverpool John Moores confirm the first adult T-rex trackway, Hell Creek) in listicle form; **owner ruled it soft** (popular-science packaging). Of 52 stored rows, 49 are `rejected_filter` and 3 `saved` (an insect-reproduction explainer and "Mengenal Kamper" as `tech_science`, a forest-fire-provinces listicle as `disaster_accident`). Strata: 104201/104209 → `soft_save`, 104203/104234/104240 → `soft_category` (`frozen_has_body` decides which, not the `has_body` field). **Every `metrics_test` value is unchanged**: all 5 rows are labelled soft and were already rejected. Per-stratum n: mixed_bucket 171→168, soft_category 42→44, soft_save 19→20. Gold sha 31b336a8c015 → 23f1a7f858de. Weights untouched.
+- **Conclusion / do not repeat:** a `SOURCE_SOFT_LEAVES` deny over rows the probe already rejects costs only the re-measure. Set each moved row's stratum from `assign_stratum` with `frozen_has_body`; a blanket `soft_save` fails `test_stratum_is_consistent_with_category_and_frozen_status`.
+- **Links:** SRC-78 #579, SRC-73 #571, SRC-64 #492, SRC-42 #145.
+
+### 2026-12-04 -- SRC-77 (#575): which LIPUTAN6 leaves are hard news after the 11-03 index move?
+- **Question / hypothesis:** the 09-23 inventory (#124) listed 28 leaves incl. `saham`, `crypto`, `feeds`, `tag`, `hot`, `on-off`, `islami`; the index moved on 11-03 (SRC-69). What does it list now, and which news leaves are soft (SRC-39: decide from a 3-title sample, not the name)?
+- **Method:** fetched `https://www.liputan6.com/sitemap.xml` (`NewsAggregatorBot/1.0`), then each `<section>/sitemap-news.xml` and printed 6 `news:title`s; `is_soft_branch` + `category_gate(k, "LIPUTAN6")` per leaf; after the change `probe_branch_scope.py --website LIPUTAN6 --fail-on-url-keys` and `sample_branch_titles.py --website LIPUTAN6 --all-kept`.
+- **Result:** 35 `<loc>`: 14 `sitemap-news.xml` leaves (news 134 URLs, bisnis 173, showbiz 96, bola 103, lifestyle 62, tekno 37, otomotif 23, cek-fakta 16, regional 74, global 38, islami 14, citizen6 29, opini 2, disabilitas 5), archive-only `tv`, `hot`, `on-off`, `health`, `photo`, plus `quran/sitemap-surah|ayat.xml`. **Gone:** `saham`, `crypto`, `feeds`, `tag`, `spotlight`, `kesehatan`. Vocabulary already drops showbiz/bola/lifestyle/opini. `islami` 6/6 fiqh/khutbah/dzikir guides; `citizen6` 6/6 self-help listicles ("7 Faktor yang Membentuk Personal Branding") despite #575 naming it hard news -> `SOURCE_SOFT_LEAVES["LIPUTAN6"]`. `otomotif` mixed (Toyota/Honda hybrid, EU EV sales vs tyre tips) -> kept, the probe's. `cek-fakta` hoax debunks tied to the Kendari riots -> kept (hyphenated: the old `(\w+)` pattern could not key it). Probe after: `LIPUTAN6 OK n=8 soft=0 arch=0 crawl=8`, 0 keyed by URL. No gold-set row carries islami/citizen6, so no probe re-measure (unlike SRC-78).
+- **Conclusion / do not repeat:** LIPUTAN6's `hot`/`on-off`/`health` publish only archives now -- `sitemap-news.xml` is the one feed to key; do not re-probe `feeds`/`tag`/`saham`, they are out of the index.
+- **Links:** SRC-77 #575, SRC-69 #567, SRC-39 #133.
+
+### 2026-12-04 -- SRC-75 (#573): INEWS's index today -- where do cross-host duplicates come from, and which www leaves are hard news?
+- **Question / hypothesis:** SRC-29 found every regional `/read/<id>/` article listed under ~112 hosts. Widening INEWS past `finance/bisnis` (SRC-39) must not re-create those duplicates. What do the www section sitemaps list now, and which leaves are soft?
+- **Method:** fetched `https://www.inews.id/sitemap.xml` and every www section sitemap (`NewsAggregatorBot/1.0`): hosts per leaf, `/read/<id>/` ids per host, parent-vs-children link overlap; `bogor./ambon./kendal.inews.id/sitemap.xml`; 4 titles per undecided leaf; `is_soft_branch` + `category_gate(k, "INEWS")` per leaf. After the change, `probe_branch_scope.py --website INEWS --fail-on-url-keys` and `sample_branch_titles.py --website INEWS --all-kept`.
+- **Result:** 177 `<loc>`: 61 www sections, 116 regional/other hosts. **Every www leaf lists only `www.inews.id` URLs, in a new slug form `/<section>/<leaf>/<slug>` with no `/read/<id>/`** (0 ids across 61 leaves). The regional hosts still list `/read/<id>/` with the same id on every host (bogor and ambon both list 734769..734780); kendal does not resolve. Parents are rollups: `finance`, `inews-tv`, `techno`, `otomotif` have 0 links outside their children, and `news` has 3 of 200. Soft by sample: `otomotif/motor` (hobby riding, cafe-racer display) and `otomotif/aksesoris` (lubricant booths). Kept: `otomotif/mobil` (EV tax, battery supply chain), `otomotif/niaga` (Gaikindo, dealer sales), `news/haji-dan-umrah` (Kemenhaj policy), `multimedia/infografis` (news infographics). `techno/gadget` is already dropped by the vocabulary (mixed: no exception). Probe after: `INEWS OK n=36 soft=0 arch=0 crawl=36`, 0 keyed by URL (4 news, 2 inews-tv, 3 finance, 2 otomotif, 4 techno, infografis, 20 `regional/<province>`). There is no `daerah` leaf in the live index.
+- **Conclusion / do not repeat:** key INEWS by www leaf path (parents are rollups; keying them re-lists children under the parent's category). Never key the regional subdomains: they are the mirror listing. The id dedup (`INewsCrawler._one_copy_per_article`) only does work when a `/read/<id>/` link reaches the listing on two hosts, which the www leaves do not produce today.
+- **Links:** SRC-75 #573, SRC-29 #111, SRC-27 #109, SRC-39 #133.
+
+### 2026-12-04 -- SRC-76 (#574): where ANTARANEWS's branches come from, and which of its 62 feeds carry news
+- **Question / hypothesis:** #124 (09-23) saw zero `<sitemap>` entries in ANTARANEWS's index, so "59 feeds" could not be reproduced from what the crawler fetches. Where does the feed list come from, why is there no index, and which feeds are hard news under SRC-39?
+- **Method:** `https://www.antaranews.com/sitemap.xml`, `/robots.txt`, the `/rss` directory page (feed links extracted); every feed in `AntaraNewsNetwork` fetched through the crawler's page loader (status, items, newest pubDate, channel title); the 20 items of the section-level feeds read in full; a 6-thread race check over the shared loader (`atom:link` self href vs the URL asked for, 3 x 62 fetches); `rilis-pers` fetched 12 more times. After the change: `probe_branch_scope.py --website ANTARANEWS` (now prints every feed) and `check_crawlers.py --website ANTARANEWS --sample-size 2`.
+- **Result:**
+  - **Why no `<sitemap>` entries:** antaranews.com has no sitemap index. `/sitemap.xml` is HTTP 404 (it serves the homepage HTML), and robots.txt names no sitemap. `URL.ANTARANEWS` is itself the `ekonomi` RSS feed, fetched only as a liveness probe (SRC-13). `AntaraNewsCrawler._get_branches` never read it: **the feed list is the hand-kept `AntaraNewsNetwork` class** (60 feeds, now 62).
+  - Antara's own `/rss` directory lists 44 feeds. The network class held 21 feeds it no longer lists: `ekonomi-bumn-untuk-negeri` (404) and 20 sub-feeds frozen since Jan-Feb 2025 (`hiburan-*`, `lifestyle-*`, `tekno-*`, `olahraga-e-sport`/`-sportainment`, `sepakbola-bintang`/`-liga-jerman`/`-liga-prancis`). Those are `DEAD_FEEDS`. The directory's `terkini` (50 items, about an hour) and `top-news` (30) were missing and are added. `infografik` is empty; `photo`/`video` are soft by name.
+  - **The section-level feeds are an explainer stream, not the desk's news:** politik = 20/20 CPNS tips and "Apa itu Ombudsman?"; hukum = "Beli rumah? Kenali perbedaan AJB, SHGB, dan SHM"; ekonomi = car-care and ATM how-tos (17 of 20 on `otomotif.antaranews.com`, 1 OJK story); metro = SIM fees and cafe lists; dunia = "Siapa itu Houthi?". The same holds for humaniora, tekno, warta-bumi and otomotif. Their names are news desks, so `test_no_source_leaf_is_a_news_desk` keeps politik/hukum/ekonomi/metro/dunia out of `SOURCE_SOFT_LEAVES`. They are the crawler's `NOT_NEWS_FEEDS`, not listed, so nothing new is stored under them; a category deny would also have moved 18 `Ekonomi` gold rows. The rest go in `SOURCE_SOFT_LEAVES["ANTARANEWS"]` (plus otomotif-prototype/-review/-umum: launches, test drives, tips). Politics and law news now arrive only via `terkini`/`top-news`.
+  - `rilis-pers` answered 20 items once, 1 once, and 0 on 14 of 16 fetches: an intermittent press-release channel, put with the soft feeds. The race check found **0 crossed responses in 186 parallel fetches**, so the varying count is the feed, not the loader.
+  - After: `ANTARANEWS OK n=12 soft=0`; feeds listed: dunia-asean, dunia-internasional, dunia-internasional-corner, ekonomi-bisnis, ekonomi-bursa, ekonomi-finansial, metro-kriminalitas, metro-lenggang-jakarta, metro-lintas-kota, otomotif-go-green, terkini, top-news. `check_crawlers`: OK, 20 links, detail 2/2, exit 0. robots.txt disallows `ClaudeBot` (Anthropic's crawler); the pipeline's `NewsAggregatorBot/1.0` falls under `User-agent: *`, which allows `/rss`.
+  - `sample_branch_titles.py` reads `<url>` only, so it prints "(empty sitemap)" for every RSS feed: OPS-64 #583.
+- **Conclusion / do not repeat:** ANTARANEWS has no sitemap to parse; the feed list is code. Re-check it against `https://www.antaranews.com/rss` when Antara adds or freezes feeds, and judge a feed by its items, not its name: the section-level feeds carry how-to/explainer copy under news-desk names.
+- **Links:** SRC-76 #574, SRC-13 #91, SRC-39 #133, SRC-34 #124.
+
+### 2026-12-04 -- SYS-276 (#584): ticker-news E2 sitemap listing lag verdict -- FAIL (53.50% passing share < 80%)
+- **Question / hypothesis:** do the fast-lane news sitemaps polled on 2026-11-30 and 2026-12-01 (06:30-20:00 WIB) meet ADR-037's pre-build gate E2 (p90 <= 30.0 min on both days across sources holding >= 80% of Tier-A volume), and can undated `EMITENNEWS` / `INVESTORID` links be joined against `sitemaps.published_at`?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/e2_freshness_verdict.py` (read-only on prod; joins undated sightings in `reports/sitemap_freshness_2026-11-30.json` and `reports/sitemap_freshness_2026-12-01.json` to `sitemaps.published_at`; measures headline-anchored Tier-A volume over `posted_at` 2026-11-01..2026-11-30 across all 29 registered sources using `probe_tier_rules.py`'s matchers).
+- **Result:** **E2 FAIL** (passing Tier-A share **1,522 / 2,845 = 53.50%** vs >= 80% bar).
+  - **PASS (5 sources, p90 11-30 / 12-01 min, Tier-A count & share):** `KONTAN` (n=210/277, p50 5.8/6.2, p90 12.3/11.9, 587 = 20.63%), `IDXCHANNEL` (n=72/82, p50 6.9/6.6, p90 13.4/12.5, 469 = 16.49%), `CNBC` (n=256/257, p50 5.5/4.7, p90 9.3/8.4, 220 = 7.73%), `KOMPAS` (n=617/616, p50 4.3/4.2, p90 8.1/7.5, 204 = 7.17%), `BERITASATU` (n=200/164, p50 9.9/9.5, p90 15.0/15.3, 42 = 1.48%).
+  - **FAIL (1 source):** `WARTAEKONOMI` (n=94/222, p50 410.9/821.3, p90 1170.9/1184.3, relist>24h 23/19; 190 = 6.68%).
+  - **UNMEASURED (2 sources, 0 joined in `sitemaps.published_at`):** `INVESTORID` (undated 144/139, joined 0/0, unjoined 144/139; 474 = 16.66%), `EMITENNEWS` (undated 48/38, joined 0/0, unjoined 48/38; 116 = 4.08%).
+- **Conclusion / do not repeat:** news-sitemap polling alone clears E2 for only 5 of the 8 fast-lane portals (53.50% of registered Tier-A volume; all 8 combined hold 2,302/2,845 = 80.91%). `INVESTORID` and `EMITENNEWS` carry no `published_at` in their sitemaps or in `sitemaps.published_at`, so undated sightings cannot be back-dated from the DB; `WARTAEKONOMI`'s sitemap lags ~7-20 h. Owner decision required per ADR-037 §3 (AC5) for `INVESTORID`, `WARTAEKONOMI`, and `EMITENNEWS` (2-hour promise, digest-only, or faster index).
+- **Links:** SYS-276 #584, ADR-037, `scripts/experiments/e2_freshness_verdict.py`, `reports/sitemap_freshness_2026-11-30.json`, `reports/sitemap_freshness_2026-12-01.json`.
+
+### 2026-12-04 -- E2 follow-up (SYS-276 AC5 input): are INVESTORID / EMITENNEWS slow or only undated, and does WARTAEKONOMI have a faster index?
+- **Question / hypothesis:** SYS-276 marked INVESTORID (16.66%) and EMITENNEWS (4.08%) UNMEASURED because no publish time exists in their sitemaps or in `sitemaps.published_at`. Hypothesis: the article page carries the time, and both list quickly. For WARTAEKONOMI (FAIL, p90 ~1,180 min): does another index list articles sooner?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/probe_e2_page_published.py`, at $0 and with no DB access.
+  - It fetches every undated link in the two committed freshness reports once (no polling): 283 INVESTORID and 86 EMITENNEWS.
+  - It reads the page time (INVESTORID JSON-LD `datePublished`; EMITENNEWS `<span class="time-posted">dd/mm/yyyy, HH:MM WIB</span>`).
+  - It feeds that map to `e2_freshness_verdict.compute_source_lags`, the AC2 lag path.
+  - It compares WARTAEKONOMI's newest homepage `readNNNNNN` id with its news sitemaps.
+  - A one-off inline check recomputed EMITENNEWS without lags below -1 min.
+- **Result:**
+  - **INVESTORID:** page time found for 283/283. p50 4.7/4.3 and **p90 8.0/9.4 min** (11-30 / 12-01), no negative lags. **Passes.**
+  - **EMITENNEWS:** page time found for 86/86.
+    - 10 of 47 (11-30) and 5 of 38 (12-01) lags are below -1 min, the worst -709 min. The visible stamp is sometimes a later edit time, so these 15 are unmeasurable.
+    - On the other 70: p50 2.9/4.7, **p90 6.7/15.4 min**, max 45.0. **Passes** (including the 15 gives 6.2/15.4).
+  - **WARTAEKONOMI:** the homepage's newest id (652614, published 20:10 WIB) was listed **0.1 min** after publication. The newest id across its 39 news-sitemap branches is 652511, about 100 articles behind. The homepage shows 58 ids, roughly 3 h of output. A faster index exists.
+  - **Share arithmetic (all 29 registered sources, Nov 2026):**
+    - the 5 passing sources: 53.50%;
+    - + INVESTORID + EMITENNEWS: **74.24%** (still < 80%);
+    - + WARTAEKONOMI: **80.91%**.
+
+    E2 can pass only if all 8 fast-lane sources pass, with 0.91 points of slack.
+- **Conclusion / do not repeat:**
+  - Measure an undated source from its article page before calling it slow.
+  - EMITENNEWS's `time-posted` cannot be trusted for edited items: drop lags under -1 min and report the count.
+  - WARTAEKONOMI's sitemap is the slow index, not the site. Its homepage is a candidate fast index, but it must be polled for 2 trading days (as E2 was) before it counts as passing.
+- **Links:** SYS-276 #584 (AC5), ADR-037 §3 / V4, `.10x/decisions/architect/ticker-news.md` (2026-12-04 amendment).
+
+### 2026-12-04 -- SYS-277 (#585): ticker-news E1 tagger dev evaluation -- E1 FAIL (Tier-A precision 132/150 = 0.880, LB 0.8295 < 0.95; recall 0.7665 >= 0.75)
+- **Question / hypothesis:** does the ADR-037 §2 deterministic tagger (`scripts/experiments/ticker_tagger_e1.py`) pass E1 on the Nov 2026 dev window (`posted_at` 2026-11-01..11-30, 8 fast-lane sources): Tier-A precision one-sided 95% Wilson LB >= 0.95 (<= 2 `not_about` in 150) and headline+lead recall >= 0.75, graded by a calibrated two-family `ticker` judge panel?
+- **Method:**
+  - Built `ticker` panel task (`about` / `not_about`, strict AND of `deepseek-v4-flash` + `glm-5.3-flash`, `reasoning_effort="low"`, guide `data/ticker_eval/ticker_guide.md` sha256 `dc825c393690a290d913c1424395647009ff73b4d0351c7225f5caab6ba51a6d`).
+  - Calibrated on 60 Oct 2026 constructed anchors (`30` `code_anchored` `about`, `15` `listed_only` `not_about`, `15` `collision` `not_about`): `venv\Scripts\python.exe scripts/judge_panel.py --task ticker --calibrate --constructed --seed 20261204`.
+  - Evaluated Nov 2026 dev window (`40,717` fast-lane articles; `3,525` Tier-A pairs, `2,224` other headline+lead pairs incl. `174` Tier-F): `venv\Scripts\python.exe scripts/experiments/ticker_e1.py --dev --seed 20261204` (`150` Tier-A + `200` other + `50` Tier-F, read-only DB, `eval:` usage only).
+- **Result (exit 0, cumulative spend `$0.0690` = `$0.0091` calibration + `$0.0599` dev eval):**
+  - **AC2 calibration PASS:** agreement `60/60 = 1.000`, Cohen's kappa `1.000`, `not_about` recall `30/30 = 1.000` (`listed_only` 15/15, `collision` 15/15), `calibrated [constructed-anchored]`.
+  - **AC3 Tier-A precision FAIL:** `132/150` `about` (`18` `not_about`), precision `0.8800`, one-sided 95% Wilson LB `0.8295` (bar `>= 0.95`). Tier-F precision (no bar): `39/50 = 0.7800` (LB `0.6707`).
+  - **AC4 recall PASS:** population-weighted recall `0.7665`, 95% Wilson CI `[0.7025, 0.8202]` (`Kish n_eff=196.4`; Tier-A `about` `132/150` of `3,525`, other `about` `85/200` of `2,224`). Misses among 200 other pairs (`85` `about`): `M=47` (short brands like Antam/BSI/BRI/BNI/SMBC/Adira without `Tbk (XXXX)` in lead), `L=22` (`non_head_open>=3` 17, `open>=5` 5), `F=13`, `none=3`.
+  - **Tier-A failure modes (18):** ~10 multi-stock/index/foreign-flow recaps listing 2–4 tickers in the headline or IHSG/LQ45/MSCI context (`open_tickers < 5` so Tier L spared them), 3 subsidiary/parent mismatches (`KAEF` on Phapros, `BNII` on Maybank Finance, `CBUT` on SSMS), 1 acronym collision in a finance article (`INAI` = IPOT AI assistant), and 4 indirect/CSR mentions (`BCA Dukung Djampi Jawi`, `KPK Telusuri Cukai Djarum ... Dampaknya ke Saham BBCA?`).
+- **Conclusion / do not repeat:** **E1 FAIL** on Tier-A precision (LB `0.8295` vs `>= 0.95`), while recall (`0.7665`) clears `>= 0.75`. Under AC5, do not tune rules in this ticket; hand to the owner for method search (candidate levers: tighten Tier L for IHSG/LQ45/MSCI/foreign-flow/multi-ticker headlines, require headline-or-lead subject match over subsidiary/lead-only anchors, and include `INAI` in collisions).
+- **Links:** SYS-277 #585, ADR-037 E1, `scripts/experiments/ticker_tagger_e1.py`, `scripts/experiments/ticker_e1.py`, `data/ticker_eval/ticker_guide.md`, `reports/ticker_eval/e1_dev_20261204.json`.
+
+### 2026-12-04 -- SRC-79 (#587): E2b set-up -- WARTAEKONOMI homepage poll built and scheduled (verdict pending, 12-07/12-08)
+- **Question:** before the 2-trading-day poll, does the homepage parse into the crawler's link form, do its article pages carry a usable `datePublished`, and does the read-only coverage join work?
+- **Method:** `scripts/experiments/probe_homepage_freshness.py` (`parse_homepage`, `page_published`, `verdict`, `--poll`, `--verdict`), run on 2026-12-04 23:35 WIB: one homepage fetch, 5 article pages, then `--verdict` on two throwaway scratch reports (one snapshot each, labelled 12-03/12-04) against prod (read-only).
+- **Result:**
+  - Homepage: 58 `readNNNNNN` hrefs, **50 unique** article links, all absolute `https://wartaekonomi.co.id/readNNNNNN/<slug>`. Every one maps to the stored `sitemaps.link` form (`...?page=all`).
+  - The 5 pages fetched all had JSON-LD `datePublished` with `+07:00`. At 23:35 the top homepage slots held items from 14:52-18:36: featured slots keep older stories, so pass 1 is a baseline and only later-pass links are measured.
+  - The coverage join (by `read` id; WARTAEKONOMI `sitemaps.published_at` is 804/804 filled since 12-01) ran read-only: one snapshot covers 3/124 (12-03), as expected for a single pass. The mechanics are proven; the number means nothing.
+  - `--poll` after 20:00 WIB exits 1 with "after the 20:00 end of the window" and writes no report.
+- **Scheduled:** Task Scheduler "NewsAggregator SRC-79 homepage freshness", one-time triggers 2026-12-07 06:30 and 2026-12-08 06:30 WIB, 14 h limit, wake to run, start when available. It runs `logs/src79_homepage_freshness.cmd` (gitignored like the E2 wrapper): `--poll --interval 300`, appending to `logs/src79_homepage_freshness.log`, report `reports/homepage_freshness_wartaekonomi_<date>.json`, rewritten every pass.
+- **Watch for AC4:** the sitemap lags 7-20 h, so day 2's afternoon articles reach `articles` only by the 12-09 crawls. Run `--verdict` after the **12-09** 19:00 crawl, or coverage's denominator is morning-biased.
+- **Links:** SRC-79 #587, SYS-276 #584, the 2026-12-04 "E2 follow-up" entry, ADR-037 E2.
+
+### 2026-12-05 -- SYS-277 (#585) AC5 sizing (architect): do deterministic demotion levers rescue E1? No: in-sample, all seven stacked reach precision 0.976 (LB 0.9405 on 123 kept) and drop recall to 0.707
+- **Question / hypothesis:** E1 failed on tier-A precision (19/150 `not_about`, LB 0.8220 at the 12-05 re-run). Can rule changes inside ADR-037's tagger reach LB >= 0.95 without losing recall >= 0.75, before the owner names a method search?
+- **Method:**
+  - `scratchpad` one-off: evidence of each failure via `ticker_tagger_e1` on the stored text (read-only).
+  - `venv\Scripts\python.exe scripts/experiments/probe_e1_levers.py` ($0): SYS-277's Nov pools and seed-20261204 draws, cached panel verdicts only. Each lever only demotes tier-A pairs, so no new judge call. Recall = N_A' x p_A' / est. total about (4,025), with demoted pairs counted as misses.
+  - Levers: L1 market-flow/index headline (asing, IHSG, indeks, LQ45, MSCI, HSC, bobot, penggerak, dikoleksi, "N saham" ...) naming >= 2 tickers or none -> L; L2 >= 8 anchored tickers in the body -> L unless alone in the headline; L3 alias_head needs finance context; L4 headline names a ticker -> lead-only others M; L5 no headline ticker -> only the first lead anchor stays A; L6 headline code with no finance word in the headline needs a strong anchor; L7 roundup headline ("BERITA POPULER") -> L.
+- **Result:**
+  - Failure classes (19): multi-ticker market-flow/index recaps 10 (BRMS, ASII x2, INET, BUMI, MAPI, BBCA/GGRM, BBRI x3); subsidiary/parent 3 (KAEF on Phapros, BNII on Maybank Finance, CBUT on SSMS); alias/acronym collision 2 (INDX = place "Tanah Laut", INAI = IPOT's AI); list article with tickers deep in the body 1 (BRPT, 20 tags); indirect/CSR/question 2 (BBCA KPK-Djarum, BBCA Djampi Jawi); roundup 1 (FORU). 3 of 19 are strict-AND splits (MAPI, FORU, BBRI "Lima Saham").
+  - | lever | tier-A pool | kept/150 | fails | about lost | prec | LB | recall |
+    |---|---|---|---|---|---|---|---|
+    | baseline | 3,526 | 150 | 19 | 0 | 0.873 | 0.8220 | 0.7651 |
+    | L1 flow headline | 3,137 | 135 | 9 | 5 | 0.933 | 0.8888 | 0.7275 |
+    | L2 body >= 8 | 3,413 | 146 | 15 | 0 | 0.897 | 0.8484 | 0.7609 |
+    | L3 alias ctx | 3,474 | 149 | 18 | 0 | 0.879 | 0.8284 | 0.7589 |
+    | L4 head-dominant | 3,489 | 148 | 18 | 1 | 0.878 | 0.8273 | 0.7615 |
+    | L5 first lead | 3,450 | 145 | 18 | 4 | 0.876 | 0.8238 | 0.7508 |
+    | L6 strong anchor | 3,477 | 146 | 16 | 1 | 0.890 | 0.8406 | 0.7693 |
+    | L7 roundup | 3,496 | 149 | 18 | 0 | 0.879 | 0.8284 | 0.7637 |
+    | **all stacked** | 2,916 | 123 | 3 | 11 | 0.976 | 0.9405 | **0.7069** |
+  - Recall headroom is ~61 about pairs of the pool (0.75 x 4,025 = 3,019 needed vs ~3,080 now): any precision lever that costs more breaks recall. L1 alone costs 0.04.
+  - Bar arithmetic (the script's one-sided Wilson): at n = 150 the bar allows <= 3 failures (the ticket's "<= 2" is off by one); P(pass) = 0.34 / 0.65 / 0.94 at true precision 0.97 / 0.98 / 0.99. At n = 300 (<= 8 failures): 0.45 / 0.85 / 1.00.
+  - Recall side: 47 of 85 misses are tier M, mostly short brands (BSI, BRI, Antam, BNI). `listed_company_aliases` holds 25 single-word `short` aliases (BCA, BRI, BNI, BSI, Telkom, Astra, Medco ...) that the tagger drops (it needs >= 6 chars and a space).
+- **Conclusion / do not repeat:** demotion-only rules cannot pass E1: even fitted to the failures they were written from, the stack misses both bars (precision LB 0.9405, recall 0.7069). A method search must move recall up (single-word brand aliases, L/M promotions) at the same time as precision, or add a per-item verifier for the ambiguous band. These numbers are in-sample and optimistic; a winner needs a fresh draw. Recommendation and options: `.10x/decisions/architect/ticker-news.md` (amendment 2026-12-05).
+- **Links:** SYS-277 #585 (AC5), `scripts/experiments/probe_e1_levers.py`, `reports/ticker_eval/e1_lever_sizing.json`, ADR-037 E1.
+
+### 2026-12-05 -- ADR-040 review (CTO + architect): is the web process's FAISS memory the 9-11 GB "one copy" the ADR assumes?
+- **Question / hypothesis:** ADR-040 draft 4 puts the OOM cliff at ~10M L2 chunks (~10 months), with one loaded copy at 9-11 GB RSS. Is that true on the live host today?
+- **Method:** a read-only snapshot of the running processes, with no crawl running: `Get-Process python*` (WorkingSet64, PrivateMemorySize64) and `Win32_OperatingSystem` FreePhysicalMemory. Also read `chunk_faiss_data_source.py` `_reload`/`refresh_stale` and `web/app.py` `_refresh_faiss_if_stale`.
+- **Result:**
+  - The uvicorn web process (pid 8072, started 00:11) has **16.64 GB private commit** and a **0.02 GB working set**, so it is paged out almost entirely.
+  - Free RAM is **12.93 / 31.37 GB**.
+  - `_reload` loads the new index while `self.vs_l2` still references the old one, so every reload peaks at two copies.
+- **Conclusion / do not repeat:**
+  - The web alone commits more than the ADR's per-copy figure, and the reload already does the dual-copy peak that the ADR rejects as a stopgap. The runway is months at most, not ~10.
+  - The ADR-040 Phases 1-2 trigger should be the measured peak commit of web + crawler during the 07:00 crawl, not the chunk count.
+  - A first query after a crawl may stall on page-in of the paged-out vectors (3.5 GB scanned), not only on the unpickle. Measure that before attributing it.
+- **Links:** ADR-040, SYS-41 #127, `.10x/decisions/architect/rag-vector-store.md`, `.10x/decisions/cto/rag-vector-store.md`.
+
+### 2026-12-05 — SYS-283 cold /entitas/{id} p95: entity_mentions visibility map on PG 12.2 and shared_articles tail×hub hash join
+- **Question / hypothesis:** Why does `/entitas/{id}` miss the 1 s p95 budget on cold Postgres buffers (`1,090.6 ms` p95, `3,924.7 ms` max) when warm runs take `~120–190 ms`, and which store queries dominate cold time?
+- **Method:** Read-only per-method timing wrapper around `EntityStore` on the 30 top/mid/tail entities of `scripts/check_timeline_p95.py`, followed by `EXPLAIN (ANALYZE, BUFFERS)` on `weekly_mentions`, `shared_articles`, `comention_rail`, `recent_articles`, and `timeline`, plus `pg_class.relallvisible` inspection on `newsaggregator-postgres` (PostgreSQL 12.2). After applying smaller-first `shared_articles` (`SET LOCAL enable_hashjoin = off`, `enable_mergejoin = off`, `enable_material = off`) and `VACUUM ANALYZE entity_mentions`, restarted `newsaggregator-postgres` before each of `scripts/check_timeline_p95.py` (AC2) and `scripts/check_timeline_p95.py --per-query` (AC1).
+- **Result:**
+  - **Before (`p95 1,090.6 ms`, max `3,924.7 ms`):** two distinct bottlenecks accounted for almost all >1 s requests:
+    1. `weekly_mentions` on top hubs: Prabowo (`38`) `2,891.7 ms` (`EXPLAIN`: `2,929.5 ms`, `17,433` heap fetches, `shared hit=4801 read=15808`), Polri (`1037`) `689.5 ms` (`816.9 ms`, `7,447` heap fetches, `read=5938`). `entity_mentions` (`167,525` heap pages, `2.92M` live tuples) had `autovacuum = None` and only `86,253` (`51.5%`) all-visible pages because PG 12.2 lacks insert-triggered autovacuum.
+    2. `shared_articles` on tail/mid entities paired with hubs: Trump (`10094`) `836.7 ms` (`EXPLAIN`: `851.4 ms`, `shared hit=6961 read=5516`), Kemenko Pangan (`21349`) `605.5 ms` (`741.2 ms`, `read=5995`), BPK (`4653`) `326.9 ms`, Ahrie Sonta (`118619`) `320.7 ms`, Google (`356`) `278.1 ms`. Postgres chose a Hash Join scanning all hub mentions of `t.other` instead of an early-exiting Nested Loop from the smaller entity.
+  - **After `VACUUM ANALYZE entity_mentions` (`174,632 / 174,632` pages `100.0%` all-visible) + smaller-first Nested Loop `shared_articles` (`0/30` entity mismatches vs prior SQL; `EXPLAIN` `shared_articles` Trump `3.60 ms`, Kemenko Pangan `5.65 ms`, Google `5.68 ms`, Prabowo `4.07 ms`, Polri `2.20 ms`):**
+    - Restart 1 (`scripts/check_timeline_p95.py`): 50 reqs, **p95 `235.6 ms`**, cold-30 p95 `252.9 ms`, max `478.7 ms`, `api_usage_log` delta `0`, FAISS loaded `False` -> **PASS**.
+    - Restart 2 (`scripts/check_timeline_p95.py --per-query`): 50 reqs, **p95 `155.2 ms`**, cold-30 p95 `155.2 ms`, max `209.6 ms`, `api_usage_log` delta `0`, FAISS loaded `False` -> **PASS**. Prabowo `weekly_mentions` `13.8 ms`, `shared_articles` `11.5 ms`, `timeline` `65.9 ms`.
+- **Conclusion / do not repeat:** Keep `VACUUM ANALYZE entity_mentions` at the end of `comentions.run` (runs nightly after extraction in `scripts/run_scheduled_extraction.py`) so PG 12.2 preserves 100% visibility-map coverage for `idx_mentions_entity_posted`. Do not revert `shared_articles` to scanning `t.other` unguarded: tail×hub pairs degrade to full hub scans.
+- **Links:** #592 (`SYS-283`), `newscrawler/web/entity_pages.py`, `newscrawler/core/comentions.py`, `scripts/check_timeline_p95.py`.
+
+### 2026-12-05 — QA of SYS-283: smaller-first `shared_articles` returns what the pre-fix SQL returned (133/133 rails), and the cold p95 holds after a fresh restart
+- **Question / hypothesis:** Does driving each pair from the smaller entity change the rail's articles (it relies on one mention row per `(entity_id, sitemap_id)` and one `posted_at` per sitemap)? Does AC2 hold on a restart QA did itself, after the 19:00 crawl?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/qa_2026-12-05/qa_sys283_shared_equiv.py` (read-only, prod): 150 random entities with >= 20 mentions (seed 283), the rail's pairs from `store.comention_rail`, pre-fix SQL (657f2a1) vs live `EntityStore.shared_articles`, `since` = today - `WINDOW_DAYS`. Then `docker restart newsaggregator-postgres` after the 19:00 crawl exited (20:30), then `scripts/check_timeline_p95.py`.
+- **Result:** duplicate `(entity_id, sitemap_id)` groups `0`; sitemaps with disagreeing `posted_at` `0`; rails checked `133`, identical `133`, differing `0`. Cold run: 50 reqs, p95 `203.8 ms` (cold-30 `209.0 ms`), max `478.1 ms`, usage delta `0`, FAISS `False`, exit 0. Mutants (scratch copy of HEAD): no `--per-query` print, the pre-fix `shared_articles`, and no vacuum call were each killed. Driving from the bigger entity survives: the unit test checks the SQL's shape, and only the live AC2 run checks speed.
+- **Conclusion / do not repeat:** The rewrite is result-equivalent on today's data. Equivalence rests on the two data facts above, which no constraint enforces; re-run this probe if `entity_mentions` ever gets per-chunk rows again.
+- **Links:** #592 (`SYS-283`), `tickets/SYS-283.md`.
+
+### 2026-12-05 — SYS-286 (#597): Ticker news E1 method search — two-sided rules (A) vs rules + out-of-family verifier (B)
+- **Question / hypothesis:** Can two-sided rules (Arm A: precision levers L1–L7 + recall levers R1 single-word `short` aliases with brand-collision list & R2 `open>=5` headline<=2 re-admit) or rules + an out-of-family verifier on the ambiguous band (Arm B, fail-closed to digest) reach the dev selection bar (`Wilson LB >= 0.965`, `<= 1/150` failures, and `recall >= 0.78`) on frozen Nov 2026 dev draws within `<= $2.50`?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/ticker_e1_search.py --dev --seed 20261205` over the frozen Nov 2026 window (`20261101..20261130`, `8` fast-lane sources, `max_sitemap_id=530222`, `40,868` articles, candidate pool `U=5,859`, frozen draws `data/ticker_eval/e1_dev_20261205_recall.json` + `_precision_order.json` + `_arm_a.json` + `_arm_b.json`), frozen guide sha256 `dc825c39...6ba51a6d`, strict-AND `ticker` panel (`deepseek-v4-flash` + `glm-5.3-flash`). 15-item out-of-family SumoPod pre-flight (`8 about, 7 not_about`) tested `qwen3.8-flash` (`enable_thinking=False`: `14/15` agree, `fp=0`, `$0.00124`), `gpt-4o-mini` (`12/15`, `fp=3`, `$0.00185`), and `gemini/gemini-3.5-flash-lite` (`12/15`, `fp=3`, `$0.00131`); selected `qwen3.8-flash`.
+- **Result:**
+  - **Arm A:** `pool_A=3,291`, failures `14/150` (`precision=0.9067`, one-sided 95% Wilson LB `0.8601`), recall `0.7036` 95% CI `[0.6333, 0.7655]` (`Kish n_eff=180.2`; other `about 46/94`). Failure classes (14): daily FX bank rate tables (`Kurs Dolar AS di BCA, Bank Mandiri, BRI & BNI`, 5/14), flow/index headlines with 1–2 tickers or strict splits (5/14), brand collisions (`OpenAI ... Astra`, `BCA Dukung Djampi Jawi`, `Kalahkan Himbara dan BCA`, 3/14), multi-stock watchlist (`Membidik Potensi Cuan`, 1/14).
+  - **Arm B (`qwen3.8-flash`, `enable_thinking=False`):** `pool_A=3,622` (`clear_A=1,568`, `clear_L=992`, `clear_F=237`, `clear_M=233`, `clear_none=340`, `ambiguous=2,489`, `verified_about=2,054`), failures `3/150` (`precision=0.9800`, one-sided 95% Wilson LB `0.9510`), recall `0.8355` 95% CI `[0.7727, 0.8835]` (`Kish n_eff=171.5`; other `about 25/80`). Failures (3): `503622 BRMS` (`Investor Asing Borong ... BRMS`, strict split), `450629 PORT` (`4 Emiten Cum Date Dividen Hari Ini`, listicle), `495010 ASII` (`Membidik Potensi Cuan ... Saham KDTN, ASII, BMRI`, watchlist).
+  - **`WINNER: NONE`** (exit 0). Spend: `$0.2413` (`ticker-verify:qwen3.8-flash` `$0.2062` + `eval:` panel `$0.0351`) <= `$2.50` cap; cache replay `$0.0000`.
+- **Conclusion / do not repeat:** Two-sided rules alone (Arm A) fail both bars because single-word brand aliases admit FX rate tables and unrelated brand stories. Arm B (`qwen3.8-flash`) already clears the T2 production bar (`LB 0.9510 >= 0.95`, `recall 0.8355 >= 0.75`) at `$0.21/month` verifier cost, missing only the stricter `LB >= 0.965` (`<= 1/150`) dev selection margin by 2 failures; awaiting AC5 owner decision (confirm Arm B as-is on T2 held-out vs tighten Arm B rules/prompt using remaining `$2.25` dev budget).
+- **Links:** `SYS-286 #597`, `scripts/experiments/ticker_e1_search.py`, `scripts/experiments/ticker_e1_arms.py`, `data/ticker_eval/e1_dev_20261205_recall.json`, `data/ticker_eval/e1_dev_20261205_precision_order.json`, `data/ticker_eval/e1_dev_20261205_arm_a.json`, `data/ticker_eval/e1_dev_20261205_arm_b.json`.
+
+### 2026-12-05 — SYS-287 (#598): Ticker news E1 Arm B' list-headline demotion on fresh disjoint Nov draw and T2 freeze
+- **Question / hypothesis:** Does demoting list headlines in Arm B (`>= 3` headline tickers across codes/multi-word aliases/short aliases, or `<digit N >= 2> Emiten|Saham`, unless exempt) to `clear_L` before the verifier improve dev precision on a fresh disjoint 150-pair Nov 2026 draw while preserving recall `>= 0.78`, clearing the `LB >= 0.965` dev selection bar for T2 freeze?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/ticker_e1_search.py --dev-b-prime --seed 20261205` over the same frozen Nov 2026 dev window (`20261101..20261130`, `8` fast-lane sources, `max_sitemap_id=530222`, `40,868` articles, `U=5,859`), frozen guide sha256 `dc825c39...6ba51a6d` unchanged, verifier `qwen3.8-flash` (`enable_thinking=False`, prompt sha256 `d48ac94d...715f1f` unchanged), strict-AND `ticker` panel (`deepseek-v4-flash` + `glm-5.3-flash`), frozen 200-pair recall draw `data/ticker_eval/e1_dev_20261205_recall.json`, and fresh 150-pair B' draw `data/ticker_eval/e1_dev_20261205_arm_b_prime.json` disjoint from `data/ticker_eval/e1_dev_20261205_arm_b.json`.
+- **Result:**
+  - **Arm B (SYS-286 frozen draw):** `pool_A=3,622`, failures `3/150` (`precision=0.9800`, Wilson LB `0.9510`), recall `0.8355` 95% CI `[0.7727, 0.8835]` (`Kish n_eff=171.5`; other `about 25/80`).
+  - **Arm B' (fresh disjoint draw):** `pool_A=3,472` (`clear_A=1,568`, `clear_L=1,243`, `clear_F=237`, `clear_M=232`, `clear_none=340`, `ambiguous=2,239`, `verified_about=1,904`), failures `1/150` (`precision=0.9933`, Wilson LB `0.9707`), recall `0.8200` 95% CI `[0.7562, 0.8701]` (`Kish n_eff=173.6`; other `about 26/82`). Single failure: `455742 BNII` (`Maybank Finance (BNII) Siapkan Rp101,38 Miliar untuk Lunasi Obligasi Jatuh Tempo` — subsidiary/parent anchor).
+  - **`DEV BAR: MET`** (`0.9707 >= 0.965` and `0.8200 >= 0.78`). **`FROZEN FOR T2: B'`** written to `data/ticker_eval/e1_t2_frozen.json`.
+  - Spend: `$0.0204` (`verifier $0.0000`, `panel $0.0204`) <= `$0.25` cap; replay `$0.0000`, exit 0.
+- **Conclusion / do not repeat:** List-headline demotion removes both multi-ticker/listicle false alerts without needing a verifier call (`ambiguous` drops `2,489 -> 2,239`) and clears the dev bar (`LB 0.9707`, `recall 0.8200`). Arm B' (`qwen3.8-flash`, unchanged prompt) is frozen for T2 (`n = 300`, December held-out); do not reopen rules or run a second dev tightening round.
+- **Links:** `SYS-287 #598`, `SYS-286 #597`, `scripts/experiments/ticker_e1_arms.py`, `scripts/experiments/ticker_e1_search.py`, `data/ticker_eval/e1_dev_20261205_arm_b_prime.json`, `data/ticker_eval/e1_t2_frozen.json`, `reports/ticker_eval/e1_b_prime_20261205.json`.
+
+### 2026-12-06 — OPS-65 (#595): web page-in timing (`time_first_query_after_crawl.py`)
+- **Question / hypothesis:** How much latency separates first-call vs second-call retrieval on 5 frozen standalone questions, and how much does the running `uvicorn newscrawler.web.app` working set grow?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/time_first_query_after_crawl.py` against `http://127.0.0.1:8000` (`/api/query/form`, retrieval only, `$0` LLM), 5 frozen standalone questions each retrieved twice sequentially, measuring `rss` working set and `private` commit before and after via `newscrawler.tools.memory_monitor.web_process_stats`.
+- **Result:**
+  - `Web working set BEFORE`: `10,429.2 MB` (`10.185 GB`) | `private commit`: `13.769 GB` | `pids=[22916, 34580]`
+  - `[1/5]` `first=4112.6 ms | second=537.9 ms` (`Kenapa rupiah melemah pekan ini?`)
+  - `[2/5]` `first=3639.9 ms | second=996.9 ms` (`Bagaimana kinerja IHSG pekan ini?`)
+  - `[3/5]` `first=5776.3 ms | second=766.3 ms` (`Apa isi RUU Ketenagakerjaan yang baru disahkan?`)
+  - `[4/5]` `first=3180.6 ms | second=705.5 ms` (`Apa keputusan Bank Indonesia soal BI-Rate?`)
+  - `[5/5]` `first=2311.8 ms | second=511.8 ms` (`Apa itu Danantara?`)
+  - `Web working set AFTER`: `10,432.2 MB` (`10.188 GB`) | `private commit`: `13.772 GB` | `delta_rss=+3.0 MB`
+  - Summary: `first median=3639.9 ms max=5776.3 ms | second median=705.5 ms max=996.9 ms` (exit 0).
+- **Conclusion / do not repeat:** On this run the web process already held `10.185 GB` resident working set before query 1 (`delta_rss=+3.0 MB`), so the `2.3–5.8 s` first-call latency reflects cold Postgres `DocFrequency._count` and FTS buffer warm-up rather than FAISS page-in; re-run right after a 07:00 crawl when the web process has been paged out to isolate page-in separately.
+- **Links:** `OPS-65 #595`, `scripts/experiments/time_first_query_after_crawl.py`, `newscrawler/tools/memory_monitor.py`.
+
+### 2026-12-06 — SYS-285 (#594): which index does PG 12 pick for `_fts_sql` once `idx_chunks_fts_l2` exists?
+- **Question / hypothesis:** with the partial GIN `idx_chunks_fts_l2 ... WHERE chunk_level = 2` next to the full `idx_chunks_fts`, does the planner use the partial one for the RAG keyword statement? And can the AC3 integration test see that on `newsaggregator_test`?
+- **Method:** `EXPLAIN` of `QueryProcessor._fts_sql` (`danantara | nikel`, name `danantara`) on `newsaggregator_test`, in three set-ups: (a) the empty test table; (b) N seeded sitemaps with 1 L1 + 1 L2 chunk each, inserted and `ANALYZE`d inside a transaction that is rolled back; (c) N seeded sitemaps with 1 L1 + 3 L2 chunks each, committed, then `VACUUM ANALYZE chunks, sitemaps`, deleted after. In the seed rows, 1 article in 97 holds `danantara` and the rest `rupiah`.
+- **Result:**
+  - (a) `chunks` has 0 rows and `reltuples` 0: `Index Scan using idx_chunks_level` (btree), even with `enable_seqscan = off`. No GIN index is ever named.
+  - (b) N=200: `idx_chunks_level`. N=2,000: `idx_chunks_fts_l2`. N=20,000: **`idx_chunks_fts`**, the old full index.
+  - (c) N=2,000 and N=20,000: `Bitmap Index Scan on idx_chunks_fts_l2` for the rare word; a common word (`rupiah | pasar`) gets a `(Parallel) Seq Scan`.
+- **Conclusion / do not repeat:**
+  - (b)'s N=20,000 choice comes from uncommitted GIN pending-list entries and stale index statistics (both indexes are fed by `fastupdate` inside the transaction, and `ANALYZE` does not refresh GIN entry stats; `VACUUM` does).
+  - A freshly built index, which is what the prod migration gives, behaves like (c): the partial index is used.
+  - Never judge a GIN plan from rows inserted in a rolled-back transaction, and never `EXPLAIN` against the empty test table: it names the btree.
+  - AC3's test got a module fixture (added after the red commit; the red function is unchanged) that seeds committed rows and runs `VACUUM ANALYZE`, as in (c).
+  - Prod's own plan is checked after the migration, with AC4's timing.
+- **Links:** SYS-285 #594; ADR-040 Decision 6; `tests/integration/test_sys285_acceptance.py`; `scripts/migrate_chunks_fts_l2_index.sql`.
+
+### 2026-12-06 — SYS-285 (#594) AC4/AC5 on prod: warm FTS p95 lands at 430–509 ms against a 450 ms gate; per-statement `work_mem` 64 MB gives 398 ms
+- **Question / hypothesis:** with JIT off, the L2 partial GIN index and parallel retrievers, is warm FTS p95 below 450 ms (AC4)? Are the top-5 cards unchanged (AC5)? If AC4 misses, where does the time go?
+- **Method:**
+  - All runs on prod 08:30–08:50 WIB, after the 07:00 crawl finished (08:19), with no crawl between before and after.
+  - "Before" ran on a scratch `git archive` of the red commit `06f199f`, with the new scripts copied in and `VECTOR_DB_NAME_L1/L2` pointed at the repo's indexes: `time_rag_fts.py --warm --label before` and `replay_rag_answers.py --cards-only --label before`.
+  - Then a backup and `scripts/migrate.py`: `idx_chunks_fts_l2` built in 71 s over 2.3M L2 rows.
+  - "After" ran on HEAD `e3feb26` with the same two scripts.
+  - The diagnosis used `EXPLAIN (ANALYZE, BUFFERS)` and a `work_mem` sweep: the 50 frozen statements, 1 warm-up and 3 timed rounds each, `SET LOCAL work_mem` per statement.
+- **Result:**
+  - **Plan:** prod uses `Bitmap Index Scan on idx_chunks_fts_l2` for every question checked.
+  - **AC5:** the top-5 cards are identical on 16/16 turns, exit 0.
+  - **AC4:**
+    - before: p95 531.3 ms, median 159.9 ms, max 1444.5 ms;
+    - after, run 1: p95 **509.2 ms** (FAIL), median 123.2 ms, max 803.2 ms;
+    - after, run 2: p95 **473.5 ms** (FAIL), median 112.6 ms;
+    - hit counts equal to before on 50/50 questions.
+    - Slowest question, "Siapa Menteri Keuangan sekarang?": 1,325 ms → 667 ms.
+  - **Where the time goes** (`Siapa Menteri Keuangan sekarang?`, 960 ms):
+    - the index scan takes 72 ms for 191,574 rows;
+    - the bitmap heap scan takes 618 ms, with `Heap Blocks: exact=21384 lossy=23920` and `Rows Removed by Index Recheck: 91237`;
+    - a parallel hash join to `sitemaps` (seq scan, 184k rows × 3 workers) takes 133 ms.
+    - `Berapa laba Bank Mandiri dan BRI?` (764 ms): a 300 ms heap scan (lossy 12,119), plus a nested loop doing 10,173 `sitemap_pk` lookups, about 435 ms.
+  - **Server settings:** `work_mem` 4MB (the default), `shared_buffers` 128MB (the default).
+  - **work_mem sweep:**
+
+    | work_mem | median | p95 | max |
+    |---|---|---|---|
+    | 4MB, run A | 121.3 ms | 478.1 ms | 742.3 ms |
+    | 16MB | 115.9 ms | 421.8 ms | 641.6 ms |
+    | 64MB | 112.6 ms | **398.1 ms** | 605.6 ms |
+    | 4MB, run B | 115.4 ms | 430.4 ms | 702.5 ms |
+
+- **Conclusion / do not repeat:**
+  - Phase 0's three changes cut the median by about 25% and the worst question by about half. Warm p95 sits on the 450 ms gate (430–509 ms over 4 runs), so one run passes or fails it by chance.
+  - The remaining cost is lossy bitmap rechecks for common-word questions (4 MB `work_mem`) and the per-hit `sitemaps` join (out of scope in SYS-285).
+  - `SET LOCAL work_mem = '64MB'` on the FTS statement alone gives p95 398 ms. It is statement-local, the same pattern as `jit = off`. The cost is up to 64 MB per bitmap per worker, only while the statement runs.
+  - `shared_buffers` is still the 128 MB default. That is a server-wide change (restart, memory budget) and not tested here.
+  - Owner decision on SYS-285: add the per-statement `work_mem`, or accept and amend AC4, or file the `sitemaps` join.
+- **Links:** SYS-285 #594; ADR-040 Decision 6; `reports/rag_latency/{fts,cards}_{before,after}.json`; `scripts/experiments/time_rag_fts.py`; commit `e3feb26`.
+
+### 2026-12-06 — SYS-285 (#594): per-statement `work_mem` 64MB in the code; AC4 re-run
+- **Question / hypothesis:** does the 398 ms `work_mem` sweep result hold through the served path (`_fts_search`) on two consecutive runs?
+- **Method:** `SET LOCAL work_mem = '64MB'` after `jit = off` in `_fts_search` (owner chose option 1). Then `time_rag_fts.py --warm` twice and `replay_rag_answers.py --cards-only`, 08:55–09:00 WIB, on the same snapshot as the before runs.
+- **Result:**
+  - AC4 run 1: p95 367.5 ms, median 107.5 ms, max 599.3 ms;
+  - AC4 run 2: p95 370.6 ms, median 104.5 ms, max 608.8 ms;
+  - both PASS, with hit counts equal to before on 50/50;
+  - AC5: 16/16 identical.
+- **Conclusion / do not repeat:** Phase 0 FTS warm p95 is 531 → ~369 ms. A run-to-run spread of ±3 ms means the result is no longer coin-flipping on the gate. Next lever, only if prod p95 > 500 ms: the `sitemaps` join (ADR-040 D6).
+- **Links:** SYS-285 #594; ADR-040 D6 addendum; `.10x/decisions/architect/rag-vector-store.md` (amendment 2026-12-06).
+
+### 2026-12-07 — SYS-289 (#600): Entity timeline cross-entity attachment leaks & candidate gate evaluation
+- **Question / hypothesis:** How prevalent are cross-entity false attachments (e.g., roundup bridges like `PT Petrosea Tbk` `3965` on `event_id=11093` and peripheral lead/passing mentions) in production `entity_events` (`PERSON`/`ORGANIZATION`, `shown=True`), and which attachment gate (minimum `central_count`/share, entity-scoped outlet salience, roundup-bridge filtering, or a composite) achieves the best precision/recall trade-off?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/entity_attachment_eval.py --dev --seed 20261206` (read-only on corpus tables; usage logged as `eval:deepseek-v4-flash` and `eval:glm-5.3-flash`). Stratified draw of `n=300` shown PERSON/ORGANIZATION `(entity_id, event_id)` attachments across 5 strata (`singleton`: 40 / pop 16,651; `small_2_4`: 60 / pop 11,462; `multi_cc1`: 100 / pop 7,113; `multi_low_share` (`n>=5, cc>=2, share<0.25`): 60 / pop 2,820; `multi_high_share`: 40 / pop 3,300; total shown pop = `41,346`) frozen to `data/timeline_eval/sys289_dev_draw_20261206.json` (`max_event_id=27430`, sha256 `72135b4b...72fc8fc`), plus sentinel `(3965, 11093)`. Each item was judged by the frozen strict-AND two-family panel (`deepseek-v4-flash` + `glm-5.3-flash`) under `data/timeline_eval/entity_attachment_guide.md` (sha256 `4b31ab93...7ece298f`). Population-weighted false-attachment rates (FAR, with one-sided 95% Wilson UB using Kish `n_eff`) and valid-attachment recall (with two-sided 95% Wilson CI) were computed across 14 candidate arms.
+- **Result:**
+  - **Inter-judge agreement:** `258/300` (`0.860`), Cohen's `kappa=0.724` (`deepseek-v4-flash` valid `145/300`, `glm-5.3-flash` valid `178/300`, strict-AND valid `141/300`).
+  - **Baseline per-stratum false-attachment rate (FAR):**
+    - `singleton` (`n=1`, pop `16,651`): `16/40` false (`FAR=0.400`, 95% UB `0.530`)
+    - `small_2_4` (`n=2..4`, pop `11,462`): `26/60` false (`FAR=0.433`, 95% UB `0.539`)
+    - `multi_cc1` (`n>=5, cc=1`, pop `7,113`): `68/100` false (`FAR=0.680`, 95% UB `0.751`)
+    - `multi_low_share` (`n>=5, cc>=2, share<0.25`, pop `2,820`): `35/60` false (`FAR=0.583`, 95% UB `0.682`)
+    - `multi_high_share` (`n>=5, cc>=2, share>=0.25`, pop `3,300`): `14/40` false (`FAR=0.350`, 95% UB `0.480`)
+  - **Sentinel `PT Petrosea Tbk` (`3965`) / `event_id=11093`:** panel verdict `false_attachment`, `central_count=1/54` (`0.019`), `salience_baseline=3.3146` (`shown=True`), `salience_entity_scoped=0.3466` (`ratio=0.105`, `shown_scoped=True`).
+  - **Candidate arms trade-off (population-weighted, all-shown vs `n_articles >= 5`):**
+
+    | Arm | Draw Kept/Drop | All-Shown FAR (95% UB) | All-Shown Recall [95% CI] | `n>=5` FAR (95% UB) | `n>=5` Recall [95% CI] | PTRO/11093 |
+    |---|---|---|---|---|---|---|
+    | `baseline` | 300/0 | 0.466 (0.529) | 1.000 [0.956,1.000] | 0.577 (0.634) | 1.000 [0.954,1.000] | KEPT |
+    | `entity_salience_rescore` | 274/26 | 0.461 (0.526) | 0.963 [0.898,0.987] | 0.576 (0.637) | 0.888 [0.800,0.940] | KEPT (`sal=0.35`) |
+    | `min_share_10` | 194/106 | 0.412 (0.485) | 0.926 [0.850,0.965] | 0.404 (0.491) | 0.709 [0.601,0.797] | DROPPED |
+    | `roundup_bridge_filter` | 211/89 | 0.429 (0.501) | 0.916 [0.838,0.959] | 0.490 (0.569) | 0.670 [0.561,0.764] | DROPPED |
+    | `min_cc2_multi` | 200/100 | 0.421 (0.496) | 0.897 [0.814,0.945] | 0.458 (0.543) | 0.593 [0.483,0.695] | DROPPED |
+    | `min_share_15` | 174/126 | 0.412 (0.487) | 0.892 [0.808,0.942] | 0.401 (0.498) | 0.573 [0.464,0.676] | DROPPED |
+    | `min_cc2_and_outlets2_multi` | 193/107 | 0.423 (0.499) | 0.881 [0.795,0.934] | 0.473 (0.561) | 0.532 [0.424,0.638] | DROPPED |
+    | `min_cc2_and_share_10` | 160/140 | 0.405 (0.483) | 0.871 [0.783,0.927] | 0.350 (0.459) | 0.492 [0.385,0.600] | DROPPED |
+    | `min_cc2_and_share_20` | 147/153 | 0.406 (0.485) | 0.854 [0.764,0.914] | 0.344 (0.465) | 0.425 [0.323,0.535] | DROPPED |
+    | `combo_cc2_share10_roundup` | 145/155 | 0.403 (0.483) | 0.848 [0.756,0.909] | 0.312 (0.436) | 0.400 [0.299,0.510] | DROPPED |
+    | `combo_cc2_outlets2_roundup` | 155/145 | 0.411 (0.491) | 0.845 [0.753,0.907] | 0.391 (0.506) | 0.389 [0.290,0.499] | DROPPED |
+    | `entity_salience_ratio_35` | 141/159 | 0.383 (0.467) | 0.808 [0.711,0.878] | 0.382 (0.493) | 0.446 [0.342,0.555] | DROPPED |
+    | `combo_salience_ratio35_roundup` | 131/169 | 0.378 (0.464) | 0.796 [0.698,0.868] | 0.340 (0.462) | 0.400 [0.299,0.510] | DROPPED |
+    | `entity_salience_ratio_50` | 102/198 | 0.378 (0.473) | 0.691 [0.586,0.779] | 0.326 (0.467) | 0.326 [0.233,0.435] | DROPPED |
+
+  - **Spend:** `$0.0756` (`<= $2.00` cap); deterministic cache replay `$0.0000`, exit 0.
+- **Conclusion / do not repeat:**
+  - `entity_salience_rescore` alone does NOT fix sparse-entity roundup leaks: `PT Petrosea Tbk` (`3965`) drops 90% in salience (`3.3146 -> 0.3466`), yet `select_shown` still shows `event_id=11093` because `PTRO` has no competing events.
+  - `min_share_10` strictly Pareto-dominates `min_cc2_multi` (`n>=5` FAR `0.404` vs `0.458`; `n>=5` recall `0.709` vs `0.593`; all-shown recall `0.926` vs `0.897`) because it keeps genuine `1/5..1/10` attachments (`Djoko Siswanto` 1/5) while cutting `2/199`..`8/591` commentary/backdrop noise.
+  - Even with the strictest multi-article gate, all-shown FAR stays `~0.38–0.41` because `singleton` (`40.0%` FAR) and `small_2_4` (`43.3%` FAR) suffer from `entity_central` lead/pass-through mentions (separate ticket scope).
+  - Recommended for AC4 owner pick: **`min_share_10` + `entity_salience_rescore` (+ optional `roundup_bridge_filter` on `n>=5`)** for balanced recall (`0.926` overall / `0.709` multi), or **`min_cc2_and_share_10` + `roundup_bridge_filter`** if `n>=5` precision (`FAR 0.312`) is prioritized over `1/5..1/10` attachments.
+- **Links:** `SYS-289 #600`, `scripts/experiments/entity_attachment_eval.py`, `data/timeline_eval/sys289_dev_draw_20261206.json`, `data/timeline_eval/entity_attachment_guide.md`, `reports/timeline_eval/sys289_eval_20261206.json`, `.10x/decisions/architect/entity-timeline-attachment-gate.md`.
+
+### 2026-12-07 — SYS-291 (#603): T2 held-out confirm of the production ticker tagger (frozen Arm B') on December — T2 HELDOUT: PASS (LB 0.9662, recall 0.8521)
+- **Question / hypothesis:** Does the production tagger (`newscrawler/core/ticker_tagger.py`, frozen Arm B' rules, `RULE_SET == e1_t2_frozen.json` "rules") plus the production verifier (`ticker_verifier.py`, `qwen3.8-flash`, thinking off, prompt sha256 `d48ac94d...715f1f`) hold Wilson LB `>= 0.95` and recall `>= 0.75` on a fresh December window it was never tuned on?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/ticker_t2_heldout.py --seed 20261207` (15:45 WIB, read-only on prod; writes only `api_usage_log`). Window: 8 fast-lane sources, `posted_at > 20261130` and `published_at >= 2026-12-01 WIB` when stored → `8,330` articles, `max_sitemap_id=557291`, headline+lead candidate universe `U=1,162` pairs. Frozen draw `data/ticker_eval/t2_heldout_20261207.json`: 300 tier-A pairs (pool 671) + 200 recall pairs (pool 1,162). Strict-AND `ticker` panel (`deepseek-v4-flash` + `glm-5.3-flash`), frozen guide `dc825c39...6ba51a6d`. Universe from the committed reference CSVs + `newscrawler/core/reference/ticker_collisions.txt`.
+- **Result:**
+  - Bands: `clear_A 295`, `ambiguous 443` (verifier: `376` about), `clear_L 239`, `M 49`, `F 46`, untagged `90`. 0 fail-closed decisions.
+  - **Precision:** `5/300` not_about (`0.9833`), **Wilson LB `0.9662`** (bar `>= 0.95`). All 5 are strict-AND splits (one judge `about`): OJK multi-issuer sanction headlines (`LTLS` on "...RLCO hingga Pengendali AKRA", `PAMG` on "Ojk Sanksi Almi Rlco Pamg Hingga Winr"), `BABP` on two MNC Bank stories (Bcap/NOBU merger), `WIKA` on "WIKA Beton ..." (subsidiary/parent).
+  - **Recall `0.8521`**, 95% CI `[0.8062, 0.8886]` (Kish `n_eff=285.4`; other about `21/90`; bar `>= 0.75`).
+  - **`T2 HELDOUT: PASS`**, exit 0. Spend `$0.1652` (verifier `$0.0365` as `ticker-verify:qwen3.8-flash`, panel `$0.1286` as `eval:`) `<= $0.50`. Rerun from the frozen draw: identical numbers, `$0.0000`.
+- **Collision list drift (found while building):** the committed builder `scripts/build_ticker_collisions.py` (same window `20261001..20261031`, same `>= 10`, same SQL as SYS-277's `build_collisions`) counts **19** codes today, against the **27** Arm B' was frozen with on 2026-12-05. AMAN 8, SATU 9, BIMA 6, LIVE 4, DATA 3, BNBA 3, MICE 2, NICE 1 now fall below 10; variants (full body: 25; no topic filter: 29 with 6 extra) don't reproduce 27 either. The cause of the October corpus change was not investigated. On December the choice changes **0 of 1,162** pairs. Owner decision 2026-12-07: keep the 27; the builder only adds codes (seeded from the frozen 27).
+- **Conclusion / do not repeat:** Arm B' is confirmed on held-out December data; the December window is now used and must not be redrawn (the draw file refuses an overwrite without `--out`). The remaining errors are multi-issuer regulator headlines and subsidiary/parent names, both strict-AND splits; they're not a reason to retune (Out of scope for T2). A collision rebuild that *drops* codes is corpus drift, not a finding: the list only grows.
+- **Links:** `SYS-291 #603`, `SYS-287 #598`, `scripts/experiments/ticker_t2_heldout.py`, `scripts/build_ticker_collisions.py`, `data/ticker_eval/t2_heldout_20261207.json`, `reports/ticker_eval/t2_heldout_20261207.json`.
+
+### 2026-12-07 — OPS-67 (#604): Qdrant container, `.wslconfig` cap and the restore drill from a snapshot copied out of WSL2 — RESTORE DRILL: PASS (0.8 s)
+- **Question / hypothesis:** Can a `qdrant/qdrant` container on a WSL2 named volume be snapshotted to the Windows disk and restored from that file alone, with a `.wslconfig` cap that still leaves room for Postgres + Qdrant? How long does the drill take, and how much host RAM is free with Qdrant up and no crawl?
+- **Method:**
+  - Pinned image: `qdrant/qdrant:v1.20.3` (Docker Hub, 2026-12-01). It has no curl or wget, so the healthcheck asks `/readyz` through bash's `/dev/tcp`. Started with `docker compose -f docker/docker-compose.yaml up -d qdrant`.
+  - Owner chose `memory=16GB` in `%USERPROFILE%\.wslconfig`. Applied with `docker desktop stop` → `wsl --shutdown` → `docker desktop start` at 16:04 WIB.
+  - Drill: `venv\Scripts\python.exe scripts/backup_qdrant.py --drill`, on 200 8-d points with sitemap_id/posted_at/topic/source payloads in a throwaway collection.
+- **Result:**
+  - Container healthy 33 s after the restart. Docker VM `MemTotal` was 16.43 GB before the cap (the WSL default, half of 31.4 GB) and 16.77 GB (15.6 GiB) under `memory=16GB`.
+  - Idle memory: `newsaggregator-qdrant` 90 MiB, `newsaggregator-postgres` 188 MiB.
+  - Drill: snapshot 283,648 bytes; restored 200/200 points with identical payloads; named volume `newsaggregator_qdrant` verified at `/qdrant/storage`. **Elapsed 0.8 s** (1.0 s in the uncapped mechanics run before it, which printed FAIL only for the missing cap). Host free RAM **7.5 of 31.4 GB** (web server running, no crawl). `RESTORE DRILL: PASS`, exit 0.
+  - **Trap:** `docker desktop stop` did not stop Postgres cleanly. Its log on start read "database system was not properly shut down; automatic recovery in progress" (ready 30 ms later). The clean order is `docker compose ... stop` → `wsl --shutdown` → `docker desktop start` → `docker compose ... up -d` (OPERATIONS.md "Qdrant: container, snapshots, restore").
+- **Conclusion / do not repeat:** the out-of-WSL2 snapshot path works, and restoring from the Windows file alone brings back a collection with identical payloads. The 0.8 s is for a toy collection: measure the real restore time once P1-d backfills `news_l2`. Don't add curl to the image for the healthcheck; `/dev/tcp` works.
+- **Links:** `OPS-67 #604`, ADR-040, `docker/docker-compose.yaml`, `scripts/backup_qdrant.py`, OPERATIONS.md "Qdrant: container, snapshots, restore (OPS-67, ADR-040)".
+
+### 2026-12-07 — SYS-292 (#605): qdrant-client on Python 3.9 against the v1.20.3 server, and local (`:memory:`) mode as the unit-test fake
+- **Question / hypothesis:** Which `qdrant-client` can the Python 3.9 venv use against the pinned `qdrant/qdrant:v1.20.3`, does it carry ADR-040's collection settings (collection `metadata` for the encoder record, SQ8 `always_ram`, `on_disk`, rescoring), and can its in-process `:memory:` mode stand in for the server in unit tests?
+- **Method:** `pip index versions qdrant-client` and `pip install --dry-run qdrant-client==1.16.1`; an inline script creating a collection with those settings in `QdrantClient(":memory:")`, then upsert / filtered `query_points` / `scroll` / `count`; then `venv\Scripts\python.exe -m pytest tests/integration/test_sys292_qdrant_adapter.py -q` on the container.
+- **Result:**
+  - `1.16.1` is the newest release installable on Python 3.9; it adds only `h2`, `hpack`, `hyperframe`, `portalocker` (no upgrades). `create_collection(metadata=...)` exists, and `get_collection().config.metadata` returns it, both locally and on the server.
+  - Local mode accepts the HNSW/quantization settings, stores metadata, and filters and scores like the server (cosine). It ignores payload indexes (`UserWarning: Payload indexes have no effect in the local Qdrant`) and raises `ValueError` for a missing collection (the server answers 404), so the adapter asks `collection_exists` first.
+  - Against the server every call AC5 uses works (round trip 1 passed, 5.9 s), but the client warns `Qdrant client version 1.16.1 is incompatible with server version 1.20.3. Major versions should match and minor version difference must not exceed 1`.
+- **Conclusion / do not repeat:** use `qdrant-client==1.16.1` until the venv leaves Python 3.9; the compatibility warning is expected and the calls the port makes work. A new server feature the port needs must be checked against this client first. `:memory:` mode is a good fake for adapter unit tests, but payload-index effects can only be checked on the server.
+- **Links:** `SYS-292 #605`, ADR-040, `newscrawler/infrastructure/repositories/chunk_search/qdrant_chunk_search_repository.py`, `tests/integration/test_sys292_qdrant_adapter.py`.
+
+### 2026-12-07 — SYS-295 (#608): ticker-news E4, story-grouping merge precision and duplicate-collapse recall on the Nov 2026 dev draw — E4 VERDICT: FAIL
+- **Question / hypothesis:** Does ADR-037 §3.3's pairwise rule (two clear_A items of one ticker published within 24 h merge when body MinHash Jaccard >= 0.80 or stripped-title word Jaccard >= `title_tau`) reach merge precision Wilson LB >= 0.90 and duplicate-collapse recall >= 0.70 (owner, V8) for some `title_tau` in 0.30..0.55 or MinHash-only?
+- **Method:**
+  - Panel calibration (AC4): `venv\Scripts\python.exe scripts/judge_panel.py --task ticker_story --calibrate --constructed --seed 20261207`; constructed anchors from Oct 2026 clear_A items (`core/ticker_story_anchors.py`: syndicated copies = same, >= 14 days apart = different), guide `data/ticker_eval/ticker_story_guide.md` (sha256 `ff3c0f3b...733f`).
+  - Sweep (AC5): `venv\Scripts\python.exe scripts/experiments/ticker_e4_stories.py --dev --seed 20261207`. Items are the production tagger's `clear_A` pairs of the 8 fast-lane sources, posted 2026-11-01..30 (the verifier's ambiguous band is left out, $0). Strata: M = the 457 pairs merged at `tau=0.30` (a superset of every config's merges), N = the other 1,731 within-24 h same-ticker pairs; 200 drawn from each. Precision is measured on the drawn M pairs each config merges; recall is weighted by stratum with a Kish-n_eff Wilson CI.
+  - Title stripping: Indonesian stopwords, any 4-letter code, the ticker's aliases (reference multi-word aliases + legal name + short aliases), digits, and currency/period words. The first run left the weekday names out of the period words. Since the draw was not yet committed, it was deleted, redrawn and judged again (cached verdicts reused). Both runs FAIL: the first had best LB `0.7986`, best recall `0.3026`.
+- **Result:**
+  - Calibration: `calibrated`, agreement `1.000` on 53 anchors (23 syndicated, 30 far-apart; only 23 syndicated pairs exist in Oct), kappa `1.000`, $0.0091.
+  - Pool: 1,568 clear_A items, of which **883 have no `sitemaps.published_at`** and are dated 00:00 WIB of their posted day. 2,188 within-24 h pairs.
+  - | config | precision | Wilson LB | recall | 95% CI |
+    |---|---|---|---|---|
+    | tau=0.30 | 152/200 0.760 | 0.707 | 0.288 | [0.227, 0.359] |
+    | tau=0.35 | 111/146 0.760 | 0.698 | 0.211 | [0.157, 0.277] |
+    | tau=0.40 | 93/127 0.732 | 0.663 | 0.177 | [0.127, 0.239] |
+    | tau=0.45 | 72/93 0.774 | 0.696 | 0.137 | [0.094, 0.195] |
+    | tau=0.50 | 66/87 0.759 | 0.676 | 0.125 | [0.084, 0.182] |
+    | tau=0.55 | 45/51 0.882 | 0.788 | 0.085 | [0.053, 0.136] |
+    | MinHash-only | 7/7 1.000 | 0.721 | 0.013 | [0.004, 0.043] |
+  - Same-story pairs judged: 152/200 in M, **99/200 in N**: half of the pairs the rule leaves apart are one story told with different titles and bodies.
+  - 43 of 48 wrong merges are ANTM's daily gold/silver-price articles ("Prediksi Harga Emas Antam Senin…" vs "…Selasa…"). "Antam" is not in the reference aliases, so it survives stripping. The other 5: KRAS H1 vs Q3 results, JSMR, BYAN, RANS, TLDN video pairs.
+  - `E4 VERDICT: FAIL`; spend $0.1132 `eval:` (cap $0.50), exit 0.
+- **Conclusion / do not repeat:** title and MinHash similarity cannot reach both bars. Recall is the binding miss (best 0.29 against 0.70), so no title threshold can pass; tuning `title_tau` or the stopword list on this draw will not fix it. A rule that might pass needs another signal: event type or badge, the time of day within the day, embeddings, or an LLM same-story check. Alternatively, a recurring-series exclusion (daily price articles never merge). Both are owner decisions for T4. Note that more than half of the items lack a publication time, so the 24 h window is day-grained for them.
+- **Links:** `SYS-295 #608`, ADR-037 E4 row, `.10x/decisions/architect/ticker-news.md` §3.3 / rev 3 V8, `scripts/experiments/ticker_e4_stories.py`, `newscrawler/core/ticker_story_anchors.py`, `data/ticker_eval/e4_dev_20261207.json`.
+
+### 2026-12-07 — SYS-296 (#609): ticker-news E5, trading-day coverage of outlet top-gainer/loser recap headlines by 17:30 WIB — E5 RECOMMENDATION: FIXED
+- **Question / hypothesis:** On how many IDX trading days does a fast-lane outlet publish its top-gainer/top-loser recap by 17:30 WIB, so that the 17:30 post can always link one (ADR-037 M8, §3.7)? No bar; >= 80% of trading days makes the recap line a fixed element.
+- **Method:** `venv\Scripts\python.exe scripts/experiments/ticker_e5_recap.py` (read-only SQL, $0, no LLM).
+  - Probe first: every November-onward headline matching `top gainer|loser|naik paling tinggi|tercuan|...` (148 rows, 16 sources) was read to design the matcher.
+  - The matcher (`is_recap_headline`) requires a fast-lane source and `top gainer(s)/loser(s)`. It rejects weekly (`sepekan`, `pekan ini`), session-I/morning and monthly lists; a month name is allowed only inside a dated day.
+  - Trading days are weekdays minus `IDX_HOLIDAYS` (2026-12-24/25/31), 2026-11-01 through the last one before today. A day with only undated recaps (`sitemaps.published_at` NULL) is left out of the denominator.
+- **Result:**
+  - 50 recaps of 77 fast-lane "top gainer/loser" headlines. All 27 rejections checked by hand: 21 weekly lists, 5 session-I recaps, 1 monthly list ("20 Saham Top Gainer Perdagangan Oktober 2026").
+  - 25 trading days (2026-11-02..12-04); 16 measurable. The 9 left out (11-02..11-13 except 11-12) all have a recap, but none is timed: `published_at` is stored for these sources only from mid-November.
+  - Union by 17:30 WIB: **16/16 = 1.000**. KONTAN 14/16 (0.875), IDXCHANNEL 11/16 (0.688), BERITASATU 1/16; KOMPAS and EMITENNEWS 0. 2 recaps came after 17:30: IDXCHANNEL 17:51 on 11-13 and KOMPAS 18:39 on 11-26.
+  - Earliest recap of the day p50 **16:08**, p90 **17:11** WIB (n=17). Counting the 9 untimed days as misses gives 16/25 = 0.64.
+  - `E5 RECOMMENDATION: FIXED`, exit 0.
+- **Conclusion / do not repeat:** KONTAN's ~16:08 "Top Gainers/Losers LQ45" close recap alone covers 87.5% of measurable days, and IDX Channel's "10 Saham Top Gainer Perdagangan <day>" covers most of the rest. The recap line can be a fixed element of T6's 17:30 post, with a fallback for the occasional day without one. Re-measure once 2026-12 holidays pass (the holiday list ends at 2026). Don't count weekly/session-I lists as the day's recap.
+- **Links:** `SYS-296 #609`, ADR-037 E5 row, `.10x/decisions/architect/ticker-news.md` §1 M8 / §3.7 / §5 E5, `scripts/experiments/ticker_e5_recap.py`.
+
+### 2026-12-07 — SYS-297 (#610): ticker-news E4 method search, out-of-family `qwen3.8-flash` same-story judge + recurring-series rule on frozen Nov dev draw — E4 SEARCH VERDICT: FAIL (Arm B LB 0.8825, recall 0.9909)
+- **Question / hypothesis:** Can an out-of-family same-story LLM judge (`qwen3.8-flash`, `enable_thinking=False`, `temperature=0`, JSON mode, fail-closed to `different_story`) alone (Arm A) or combined with recurring-series exclusion + `core.syndication` MinHash >= 0.80 fast-path (Arm B) clear the ADR-037 rev 3 V8 bars (merge precision Wilson LB `>= 0.90` and duplicate-collapse recall `>= 0.70`) on the frozen Nov 2026 dev draw (`data/ticker_eval/e4_dev_20261207.json`)?
+- **Method:** `venv\Scripts\python.exe scripts/experiments/ticker_e4_search.py --dev --seed 20261207` (read-only on prod Postgres, after the 21:00 WIB nightly finished; writes only `eval:qwen3.8-flash` rows to `api_usage_log`).
+  - Reuses the frozen draw (`max_sitemap_id=522298`, `1,568` `clear_A` items, `2,188` within-24 h pairs, `|M|=457`, `|N|=1,731`, `200` drawn from each) and all 400 cached strict-AND `ticker_story` panel verdicts (`reports/ticker_eval/e4_dev_cache.jsonl`, guide sha256 `ff3c0f3b...733f`, `$0` panel spend).
+  - Prompt sha256: `a5d67161a304...`. Precision is stratum-weighted across M and N with Kish `n_eff` one-sided 95% Wilson LB; recall is stratum-weighted with Kish `n_eff` two-sided 95% Wilson CI (matching `ticker_e4_stories.py`).
+- **Result:**
+  - | arm | raw merges | weighted precision | Wilson LB (bar >= 0.90) | recall (bar >= 0.70) | 95% CI | n_eff | LLM calls (dev) | fail_closed |
+    |---|---|---|---|---|---|---|---|---|
+    | Arm A (`qwen3.8-flash` alone) | 250/267 (`M`: 152/158, `N`: 98/109) | 0.9165 | 0.8773 | 0.9928 | [0.9661, 0.9985] | 176.6 | 400 | 0 |
+    | Arm B (recurring-series + MinHash + `qwen3.8-flash`) | 249/263 (`M`: 151/154, `N`: 98/109) | 0.9212 | 0.8825 | 0.9909 | [0.9631, 0.9978] | 176.6 | 323 (70 recurring skipped, 7 MinHash fast-path) | 0 |
+  - **`E4 SEARCH VERDICT: FAIL`**, exit 0. No `data/ticker_eval/e4_t4_frozen.json` written.
+  - **False-merge breakdown (Arm B, 14 total: 3 in M, 11 in N):** recurring-series exclusion removed all 3 ANTM daily gold-price wrong merges (`fail_m`: `6 -> 3`). Of the 14 remaining Arm B wrong merges, **9/14** are strict-AND panel splits (one panel judge `same`, one `different`), and **5/14** are unanimous `different` (`JSMR` merger vs board-overhaul+merger, `GIAA` rights issue vs board-overhaul+rights issue, `RAJA` Q3 earnings vs bond issuance, `BABP` deposit drop vs earnings+deposit drop, `ADHI` liquidity warning vs BEI sanction after coupon default).
+  - **Monthly production estimate (Nov 2,188 pairs):** Arm A `2,188` calls (`~$0.1656/mo`); Arm B `1,892` calls (`281` recurring skipped, `15` syndication fast-path; `~$0.1432/mo`).
+  - **Spend:** `$0.0303` (`eval:qwen3.8-flash`, cap `<= $0.25`).
+- **Conclusion / do not repeat:** `qwen3.8-flash` solves SYS-295's recall bottleneck (`0.288 -> 0.991`) and recurring-series exclusion eliminates daily ANTM price collisions cleanly at `~$0.14/mo`, but Arm B's weighted precision LB (`0.8825`) misses the `0.90` bar by `0.0175` because the judge merges multi-topic/cause-and-effect corporate pairs and borderline strict-AND panel splits. Do not silently retune on this frozen dev draw; escalate for an owner decision (e.g., tighter split-on-multi-topic/consequence prompt on a fresh draw vs precision-first confidence gate trading a slice of the `0.99` recall headroom for LB `>= 0.90`).
+- **Links:** `SYS-297 #610`, `SYS-295 #608`, ADR-037 E4 row, `scripts/experiments/ticker_e4_search.py`, `data/ticker_eval/e4_dev_20261207.json`, `reports/ticker_eval/e4_search_20261207.json`.

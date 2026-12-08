@@ -1,0 +1,28 @@
+dev B snapshot of 2026-12-01T17:30:36.952772+00:00: 9349 central rows, 8104 after evorg2, 7877 copy groups, 7877 atoms
+fast medoid: same atom as event_card.medoid on 400 random branches
+resuming with $0.4234 already spent
+DeepSeek arm: forming moments ($0.2833 of $0.45 spent before)...
+  2438 moments, 911 non-singleton, 7786 judgments, 108 new calls $0.2950 over every run
+GLM arm: forming moments ($0.0915 of $0.20 spent before)...
+  2277 moments, 841 non-singleton, 7534 judgments, 1363 new calls $0.1163 over every run
+  GLM arm: 0 new replies cut at max_tokens (read as unsure)
+AC1: GLM (glm-5.3-flash, effort 'low', max_tokens 1000) on 150 same + 150 different DeepSeek pairs (seed 20261207)...
+AC1: 300/300 replies parse (1.000, bar 0.99), 0 cut at max_tokens; output tokens p50 33 p95 47 max 101
+AC1: GLM agrees with DeepSeek on 258/300 (0.860); $0.0000177 per GLM call
+     DeepSeek same -> GLM {'same': 148, 'unsure': 1, 'different': 1}; DeepSeek different -> GLM {'different': 110, 'same': 35, 'unsure': 5}
+AC2: GLM calls `same` 35/150 of DeepSeek's `different` pairs, one-sided Wilson 95% UB 0.2946 (bar 0.05); recall on DeepSeek's `same` 0.987 (not gated)
+AC2 FAIL
+AC3: grading 253 moments (200 GLM moments and their DeepSeek counterparts)...
+judging 140 uncached of 253 items (8 workers)...
+  progress: 200/253 (200 judged, 0 unjudged, spend $0.0172)
+  progress: 253/253 (253 judged, 0 unjudged, spend $0.0274)
+AC3: 200 paired moments; 141 identical in both arms, 59 differ (0.295); 5 DeepSeek counterparts are one article (pure)
+AC3: strict-AND pure GLM 144/200 (0.720), DeepSeek 157/200 (0.785); paired a=138 b=19 c=6 d=37
+AC3 (a): one-sided 95% UB of DeepSeek - GLM pure share 0.1060 (bar 0.05)
+AC3 (b): GLM moments strict-AND pure LB 0.6651, deepseek-v4-flash-alone pure 153/200 LB 0.7124 (bar 0.8)
+AC3: panel judges disagree on 22/200 GLM moments, 24/195 graded DeepSeek moments
+AC3 FAIL
+AC4: $0.0000177 a GLM call x 5.580 pair calls an article (SYS-270: 491/88) x 2000 = GLM pair judge $0.1978 a day + extractor $0.185 = $0.3828 against $0.50
+WITHIN
+spend $0.4923 of <= $0.75 over every run ({'dev_a': 0.001053, 'ds_form': 0.295018, 'glm_ac1': 0.010082, 'glm_form': 0.116284, 'panel': 0.069912}); usage eval: only; wrote C:\Users\bdrex\Documents\Personal\news-scraping 2\reports\timeline_eval\r16_glm_pair_judge_dev_b.json
+exit 0
