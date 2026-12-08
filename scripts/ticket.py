@@ -351,13 +351,61 @@ def tree_state(root):
     return h.hexdigest()
 
 
+TICKET_WORK_RE = re.compile(r"^(?:tickets/([A-Z]+-\d+)\.md|tests/unit/test_([a-z]+)(\d+)_acceptance\.py)$")
+HANDOFF_SEEN = "handoff-reminded"
+
+
+def _handoff_reminder(root):
+    """Uncommitted ticket work with no armed marker: remind once per tree state (OPS-73)."""
+    out = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=root, capture_output=True, text=True).stdout
+    ids, h = [], hashlib.sha256()
+    for line in out.splitlines():
+        path = line[3:].strip().strip('"').split(" -> ")[-1]
+        m = TICKET_WORK_RE.match(path)
+        if not m:
+            continue
+        tid = m.group(1) or f"{m.group(2).upper()}-{m.group(3)}"
+        if tid not in ids:
+            ids.append(tid)
+        h.update(line.encode())
+        try:
+            h.update((Path(root) / path).read_bytes())
+        except OSError:
+            pass
+    if not ids:
+        return None
+    seen = Path(root) / STATE_DIR / HANDOFF_SEEN
+    state = h.hexdigest()
+    try:
+        if seen.read_text(encoding="utf-8") == state:
+            return None
+    except OSError:
+        pass
+    seen.parent.mkdir(parents=True, exist_ok=True)
+    seen.write_text(state, encoding="utf-8")
+    lines = []
+    for tid in ids:
+        try:
+            m = LEDGER_NUMBER_RE.match(ledger_path(tid, root).read_text(encoding="utf-8"))
+        except OSError:
+            m = None
+        n = f"#{m.group(1)}" if m else "#<issue>"
+        lines.append(
+            f"{tid} ({n}): ticket work is uncommitted. Hand it off: commit the acceptance tests alone as "
+            f"`test({tid}): acceptance tests (red)`, then the change as `fix|feat(<area>): [{tid}] <what>`, "
+            f"each with footer `Refs {n}`; set the ledger's `Status: in-qa`; comment on {n} one line per AC "
+            f"(test -> result) and add the label `status: ready-for-qa`. Never close the issue. "
+            "If you were told not to commit, say so and stop.")
+    return "\n".join(lines)
+
+
 def stop_hook_decision(payload, root=ROOT):
     """None to let the turn end, else the block reason."""
     if re.search(r"(?m)^\s*VERDICT:", payload.get("last_assistant_message") or ""):
         return None  # a QA turn: never push QA into fixing code
     marker = _read_marker(root)
     if not marker:
-        return None
+        return _handoff_reminder(root)
     try:
         age = dt.datetime.now() - dt.datetime.fromisoformat(marker["started"])
     except (KeyError, ValueError):
