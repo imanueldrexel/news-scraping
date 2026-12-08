@@ -17,6 +17,7 @@ from newscrawler.core.utils.hf_cache import cached_revision, resolve_model
 from newscrawler.domain.repositories.chunk_search_repository import (
     ChunkPoint,
     ChunkSearchRepository,
+    HEALTH_OK,
     ChunkSearchUnavailable,
     EncoderMismatchError,
     EncoderRecord,
@@ -123,16 +124,22 @@ class IndexReconciler:
         self.chunk_search = chunk_search
         self.embed_documents = embed_documents
         self.batch_size = max(1, int(batch_size))
-        self._backfill_ensured = False
+        self._collections_ensured = False
 
     @staticmethod
     def _is_terminal(row) -> bool:
         return is_terminal_chunk(row.articles_id, row.crawl_status, row.fetch_failures)
 
-    def backfill(self, level: int, rows: Sequence[BackfillRow]) -> BackfillWrite:
-        if not self._backfill_ensured:
+    def ensure_collections(self) -> None:
+        if not self._collections_ensured:
             self.chunk_search.ensure_collections()
-            self._backfill_ensured = True
+            self._collections_ensured = True
+
+    def qdrant_health(self) -> str:
+        return self.chunk_search.health()
+
+    def backfill(self, level: int, rows: Sequence[BackfillRow]) -> BackfillWrite:
+        self.ensure_collections()
         unmapped = [r for r in rows if r.vector is None]
         embed_seconds = 0.0
         vecs: List[Sequence[float]] = []
@@ -161,21 +168,25 @@ class IndexReconciler:
     def collection_count(self, level: int) -> int:
         return self.chunk_search.count(level)
 
-    def collection_point_ids(self, level: int) -> Set[int]:
+    def collection_point_ids(self, level: int, check: Callable[[], None] = lambda: None) -> Set[int]:
         ids: Set[int] = set()
         page = None
         while True:
+            check()
             res = self.chunk_search.scroll(level, page=page, limit=1000)
             ids.update(int(p.chunk_id) for p in res.points)
             if res.next_page is None:
                 return ids
             page = res.next_page
 
-    def measure_embed_throughput(self, texts: Sequence[str], warmup: int = 16) -> Tuple[int, float]:
+    def measure_embed_throughput(self, texts: Sequence[str], warmup: int = 16,
+                                 check: Callable[[], None] = lambda: None) -> Tuple[int, float]:
         sample = list(texts)
         if len(sample) > warmup:
+            check()
             self.embed_documents(sample[:warmup])
             sample = sample[warmup:]
+        check()
         start = time.perf_counter()
         vecs = self.embed_documents(sample)
         seconds = time.perf_counter() - start
