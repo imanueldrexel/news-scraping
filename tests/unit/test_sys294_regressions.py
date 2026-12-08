@@ -42,7 +42,7 @@ def _world_with(tmp_path, monkeypatch, rows, store=None, embed=None):
 def _docstores_alive():
     from langchain_community.docstore.in_memory import InMemoryDocstore
     gc.collect()
-    return sum(1 for o in gc.get_objects() if isinstance(o, InMemoryDocstore))
+    return sum(1 for o in gc.get_objects() if type(o) is InMemoryDocstore)
 
 
 @pytest.mark.parametrize("with_vectors", [True, False])
