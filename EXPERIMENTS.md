@@ -237,6 +237,7 @@ One line each; read this before starting on a scraper or pipeline problem.
   - **Prototype:** both changes were reported; the list was `[]` after the restore.
   - **`rejected_filter`:** with the clause removed, "rejected_filter must never be re-selected" failed (1 failed, 3 passed); with it restored, 4 passed.
   - **QA cap:** the ledgers list OPS-71/72/73 and SYS-135 (4). GitHub has 3, because SYS-135 is labelled `qa-held` but its ledger doesn't say HELD.
+  - **Path-scoped rule:** two headless haiku probes in a fresh clone (`--setting-sources project`). After reading `scrapers/detik/__init__.py`, the agent quoted the WARTAEKONOMI line; after reading `web/filters.py`, it answered NONE.
 - **Conclusion / do not repeat:**
   - Four guard rails are now checks: production migration, migration commit, one worker, prototype. The QA cap is a check too.
   - `rejected_filter` was already held by an integration test.
