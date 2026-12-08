@@ -460,7 +460,7 @@ def stop_hook(root=ROOT):
 # ---------------------------------------------------------------- prompt hook
 
 POTETO_RE = re.compile(r"(?:^|\s)/(?:pstack:)?poteto-mode\b")
-NAMED_TICKET_RE = re.compile(r"\b[A-Z]{2,}-\d+\b|#\d+")
+NAMED_TICKET_RE = re.compile(r"\b(?:SYS|SRC|OPS|DBT)-\d+\b|#\d+")  # not UTF-8, SHA-256 (OPS-76)
 
 
 def prompt_hook_context(prompt):
