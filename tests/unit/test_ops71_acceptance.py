@@ -152,10 +152,12 @@ def test_ac3_every_ticket_commit_since_ops50_passes(tmp_path):
     bodies = [b.strip() for b in out.split("\x1e") if b.strip()]
     assert len(bodies) > 100
     f = tmp_path / "MSG"
+    empty = tmp_path / "empty"  # message form only: not today's QA queue or staged files (DBT-93)
+    empty.mkdir()
     rejected = []
     for body in bodies:
         f.write_text(body, encoding="utf-8")
-        if ticket.check_commit_msg(f):
+        if ticket.check_commit_msg(f, root=empty):
             rejected.append(body.splitlines()[0])
     assert rejected == []
 
