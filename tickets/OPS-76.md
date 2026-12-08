@@ -1,6 +1,6 @@
 # OPS-76 (#628) -- poteto prompt hook takes UTF-8 / SHA-256 for a ticket ID and skips the write-ticket reminder
-Status: in-qa
-Round: 0 / 3
+Status: qa-passed (round 1, 2026-12-08)
+Round: 1 / 3
 Red commit: 70ab74a
 Contract frozen: 2026-12-08
 
@@ -21,6 +21,8 @@ Contract frozen: 2026-12-08
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | -- | the prefix list SYS/SRC/OPS/DBT is hard-coded; a new area prefix needs this line changed | logged |
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-08: NAMED_TICKET_RE matches only the four prefixes in use (SYS|SRC|OPS|DBT, counted over all 548 issue titles) or #N. Verify 7 passed; the hook CLI on the UTF-8 prompt now prints the reminder.
+- 2026-12-08 QA r1 (fdec9be): verify 7 passed; tests/unit 5285 passed, 6 skipped; no tampering since 70ab74a; hook CLI on UTF-8/SHA-256/ISO-8601 prompts prints the reminder, SYS-288 prints nothing; mutants M1 (old regex) M2 (no DBT) M3 (no #N) all red. PASS.
