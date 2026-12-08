@@ -1,6 +1,6 @@
 # OPS-75 (#627) -- poteto-mode prompts get a write-ticket-first reminder
-Status: in-qa
-Round: 0 / 3
+Status: qa-passed (round 1, 2026-12-08)
+Round: 1 / 3
 Red commit: a93365c
 Contract frozen: 2026-12-08
 
@@ -22,6 +22,8 @@ Contract frozen: 2026-12-08
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| F1 | 1 | FOLLOW-UP OPS-76 #628 | - | registered hook command on `{"prompt": "/pstack:poteto-mode fix UTF-8 decoding in the detik scraper"}` (or `... add SHA-256 hashes ...`) prints nothing: `NAMED_TICKET_RE` (`scripts/ticket.py:463`) reads `UTF-8`/`SHA-256` as a ticket ID; control `/pstack:poteto-mode fix the duplicate chips` prints the reminder | filed |
+| N1 | 1 | NIT | - | Not yet seen firing in a live session (dev log says so too); the registered command, run by hand with `CLAUDE_PROJECT_DIR` set, prints the UserPromptSubmit object, exit 0 | logged |
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-08: `ticket.py prompt-hook` (UserPromptSubmit, `.claude/settings.json`) adds the write-ticket-first context to a `/pstack:poteto-mode` or `/poteto-mode` prompt naming no `XXX-NN`/`#N`. Verify 6 passed; tests/unit 5258 passed, 6 skipped. Not yet seen firing in a live session.
