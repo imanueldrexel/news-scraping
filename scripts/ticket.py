@@ -13,6 +13,8 @@ rule lives in the Stop hook's message (OPS-73).
   ticket.py dev-start <ref>            arm the Stop hook for this ticket
   ticket.py dev-stop                   disarm it
   ticket.py stop-hook                  Claude Code Stop hook (reads the hook JSON on stdin)
+  ticket.py prompt-hook                UserPromptSubmit hook: a poteto-mode prompt with no ticket
+                                       gets the write-ticket-first rule (OPS-75)
   ticket.py check-commit-msg <file>    git commit-msg hook: no auto-closing keywords, and a fix/feat/
                                        test/qa/exp/docs commit carries a 'Refs #N' footer (OPS-71)
   ticket.py lint-body <file>           an issue body in the bounded form, else exit 1 naming each defect
@@ -455,6 +457,35 @@ def stop_hook(root=ROOT):
     return 0
 
 
+# ---------------------------------------------------------------- prompt hook
+
+POTETO_RE = re.compile(r"(?:^|\s)/(?:pstack:)?poteto-mode\b")
+NAMED_TICKET_RE = re.compile(r"\b[A-Z]{2,}-\d+\b|#\d+")
+
+
+def prompt_hook_context(prompt):
+    """A poteto-mode prompt naming no ticket: the ticket-first rule (OPS-75), else None."""
+    if not POTETO_RE.search(prompt or "") or NAMED_TICKET_RE.search(prompt):
+        return None
+    return (
+        "Ticket first (OPS-75): this poteto-mode task names no ticket. If it will change code, config or "
+        "data, file it with the write-ticket skill (.claude/skills/write-ticket/SKILL.md: duplicate check, "
+        "`ticket.py next-id`, `lint-body`, `gh issue create`) before any code, put `XXX-NN (#N)` in the "
+        "restated goal, then `ticket.py init` and `ticket.py dev-start` it. A pure question or "
+        "investigation needs no ticket.")
+
+
+def prompt_hook():
+    try:
+        payload = json.loads(sys.stdin.read() or "{}")
+    except ValueError:
+        return 0
+    text = prompt_hook_context(payload.get("prompt"))
+    if text:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}))
+    return 0
+
+
 # ---------------------------------------------------------------- commit-msg
 
 
@@ -577,6 +608,7 @@ def main(argv):
         "dev-start": lambda: dev_start(args[0]),
         "dev-stop": dev_stop,
         "stop-hook": stop_hook,
+        "prompt-hook": prompt_hook,
         "check-commit-msg": lambda: check_commit_msg(args[0]),
         "lint-body": lambda: lint_body_file(args[0]),
         "next-id": lambda: print(next_id(args[0])) or 0,
