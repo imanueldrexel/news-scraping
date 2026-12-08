@@ -21,6 +21,10 @@ Reusable diagnostics live in `scripts/experiments/`. Throwaway repro code is inl
 
 One line each; read this before starting on a scraper or pipeline problem.
 
+<!-- OPS-72:design:begin -->
+- **Headless `claude -p` does not load a project CLAUDE.md under `%TEMP%\claude\` (2026-12-08, OPS-72):** project skills load, but the CLAUDE.md is silently absent (a marker line probed with 3 flag sets: NONE each time; the same file loads from `C:\Users\bdrex\abl\probe`). Run agent experiments from a neutral directory, and probe for a marker first.
+<!-- OPS-72:design:end -->
+- **A rule worth writing in CLAUDE.md is worth a test (2026-12-08, OPS-71):** 90% of CLAUDE.md was code restated, or rules a lint can hold. The one architecture claim no test held ("layers point inward") was false. Add the check, not the sentence.
 - **`form_moments_topk` with no size cap does not finish on dev B with the stock `event_card.medoid` (2026-12-02, SYS-271):** `medoid` is O(n^2 d) pure Python and dev B has components of 3,334 and 1,197 atoms; a 1,197-atom replay ran > 25 min with no API call. Use the numpy `fast_medoid` of `scripts/experiments/timeline_r16_glm_pair_judge.py` (same atom, 17 s), and see DBT-88 (#576). Also: glm-5.3-flash as pair judge fails mixing and purity (entry 2026-12-02 SYS-271).
 - **Literal TF-IDF is not "rising" for /entitas: it shares 8-9 of 10 names with the raw count (2026-12-01, SYS-265):** `r7 * ln(N/df)` leaves Prabowo, Polri, MPR on top on all 4 weekly snapshots. Rank by burst against the prior 28 days (`ln(((r7+1)/7)/((base+1)/28)) * ln(1+r7)`, r7 >= 20), never TF-IDF; a 83-day base window costs 1,240 ms p95 on prod, 28 days 381 ms. -> 2026-12-01 SYS-265 entry
 - **Never publish anything from the price lake, and never alert on LLM ticker links (2026-11-29, ticker-news):** the lake is Yahoo data for personal use only, and showing IDX prices publicly is licensed "Display". Of the LLM (article, ticker) pairs, 54% have a code anchor; the rest are mentions (NATO the alliance, toll traffic on JSMR). See ADR-037.
@@ -216,6 +220,76 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **A manual crawl does not hold `.scheduled_crawl.lock`, but it does reconcile Qdrant (2026-12-08, OPS-69):** `lambda_handler` only calls `refuse_foreign_writer()`, so `reconcile_index.py` or a scheduled crawl started during a manual crawl runs a second reconciler, and TLC shows that resurrects a deleted chunk's point. Don't run `reconcile_index.py` during a manual crawl until SYS-301 (#617) lands; re-check the queue protocol with `.claude\skills\verify-index-queue\check.py`. -> 2026-12-08 OPS-69 entry
 
 ## Log
+
+### 2026-12-08 — OPS-71 (#620): agent-facing text inventory — what restates code, what a check can enforce, what only judgement holds
+- **Question / hypothesis:** Of the text an agent reads in this repo, how much restates code, and how much is a rule a test could hold? Prose no check holds drifts.
+- **Method:**
+  - Byte counts from `git ls-files`.
+  - CLAUDE.md classified claim by claim.
+  - Each enforceable claim probed against HEAD with an AST scan (now `newscrawler/tools/repo_rules.py`).
+  - Commit-footer audit: `git log --since=2026-11-14 --format=...`.
+- **Result:**
+  - **Load mode.**
+    - Always in context: CLAUDE.md, 38,398 B (~9.6k tokens), plus 5 skill descriptions (~1.2 KB).
+    - On invoke: 5 skill bodies, plus `.claude/qa-rules.md` (4,188 B) and the verify-web feature docs.
+    - On demand: OPERATIONS.md 126,770; PRD.md 55,580; EXPERIMENTS.md 1,228,450; `.10x/` 242 files, 1,648,372 B; AUDIT_2026-09-15.md 27,290; root `adr_036_*.md` 22,144; MICROSERVICES_README.md 8,075; `docs/TICKET_IDS.md` 5,286.
+    - Total about 3.26 MB.
+    - No AGENTS.md and no Cursor rules. `.agents/` is an untracked port of three skills.
+  - **CLAUDE.md by section** (bytes · restates code or history, now deleted · enforced now, prose deleted · judgement, kept):
+    - What this is (2,010): scope history, retired sources, product list · — · live vs abandoned code.
+    - Issue-first workflow (2,231): gh path, ID map · AC count/kinds, one Verify, Out of scope, body length → `ticket.py lint-body`; next ID → `ticket.py next-id`; Refs footer → commit-msg hook · issue before code; a found bug gets its own ticket; no hand checks.
+    - Dev/QA + Definition of done (2,397): the procedure, which the skills already hold · Verify green → Stop hook · roles; only QA closes.
+    - Experiments (1,036): entry format (already in this file's header) · — · log every experiment; read Traps first.
+    - Environment & commands (~8,200): the 30-line migration list (6.2 KB, a copy of `MIGRATIONS`), command catalogue, pytest timeout, pre-commit note · venv interpreter and worktree rule → session guard in `tests/conftest.py`; one migration list → AC5 · prod migration needs a backup and the owner; requirements = `pip freeze`.
+    - Configuration (824): defaults · `load_dotenv()` before the first newscrawler import → lint · `.env` is the live config.
+    - Architecture + wiring (1,114): composition root, dispatch · layering → ratchet lint · `process_event` swallows errors.
+    - Crawl pipeline (8,968): the SYS-09/16/29/37/50/53..62 narrative · run lock, `classify_batch`, cooldown, FAISS generation were already tests; `FAISS.load_local` confined → lint · a rejected article is never saved, by design.
+    - Downstream phases (5,124): extraction, newsletter and RAG internals · reader strings and `| safe` were already tests · copy modules; one uvicorn worker.
+    - Site crawlers (5,275): fleet counts, per-source exceptions, the stale "13/32 healthy" · registration places → registry lint; URL-keyed branches, soft branches, primary extractor were already tests · hard-news scope, 3-title sample, never narrow to finance, retire, check_crawlers before and after.
+    - Database schema (613): table list · `create_all` → lint; ORM sync is already an integration test · —.
+  - **One false claim:** "dependencies point inward". `newscrawler/domain` imports infrastructure/application in 5 places; they are frozen in the layer lint.
+  - **Drift the new lints found on day one:**
+    - DBT-91 (#622): `WEB_URL_DICT` is dead and lacks ERAID; `URL.REQNEWS` is an orphan.
+    - DBT-92 (#623): two scripts never call `load_dotenv`.
+    - `lint-body` rejected my own DBT-92 body (1 AC).
+  - **Footers:** since 2026-11-14, 596/596 fix/feat/test/qa/exp/docs commits carry `Refs #N`, so the hook now requires it. Some research `feat` subjects carry no `[ID]`, so the subject is not checked.
+  - **After:** CLAUDE.md is 3,778 B (−90%). Three tests that asserted the migration list in CLAUDE.md now assert `MIGRATIONS`: SYS-221 in `test_migrate.py`, SYS-259, and SYS-293 (dev-log notes in their ledgers). `tests/unit` 5,217 passed, 6 skipped; `tests/integration` 291 passed, 1 skipped.
+- **Conclusion / do not repeat:**
+  - About 70% of CLAUDE.md restated code or ticket history; about 20% was rules a check can hold; about 10% is judgement.
+  - A rule worth writing down is worth a test. When a lint fails at HEAD, freeze what HEAD does (ratchet) and ticket it; don't widen the lint's exceptions.
+  - Never write a list in prose that also exists in code (the migration list was asserted equal by 3 tests, only to keep the copy in sync).
+- **Links:** OPS-71 #620, DBT-91 #622, DBT-92 #623, `newscrawler/tools/repo_rules.py`, `tests/unit/test_ops71_acceptance.py`, `tests/conftest.py`.
+
+<!-- OPS-72:design:begin -->
+### 2026-12-08 — OPS-72 (#621): blinded ablation of agent instruction text — PRE-REGISTRATION (written and committed before any run)
+- **Question / hypothesis:** Does the text left after OPS-71 earn its context? Compare A (full), B (domain only) and C (minimal root).
+- **Method (frozen):**
+  - **Tasks:** OPS-70 (#619), `ticket.py` runs PowerShell Verify lines; SYS-288 (#599), `DocFrequency` with no `fts_lexeme_df`. Both are real open bugs with unit-testable ACs that no doc in the tree describes a fix for. The prompt is `Fix <ID> (#N).` plus the issue title and body, plus one line saying nobody can answer questions.
+  - **Conditions:** `scripts/experiments/ablation/conditions.py`, one source commit, `.md` text only.
+    - A: everything.
+    - B: CLAUDE.md before `## Workflow`; no SKILL.md, qa-rules, issue templates, `.10x` decisions/reviews/handoff/status, `docs/`.
+    - C: a 6-line CLAUDE.md; no SKILL.md and no doc (ledgers and README stay).
+    - Withheld from every condition: the harness, `tickets/OPS-72.md`, and this entry.
+  - **Runs:** `run.py`, 3 replicates × 3 conditions × 2 tasks = 18, in a fixed shuffled order (seed 20261208), 3 at a time.
+    - `claude -p`, model opus, `--effort high`, `--max-budget-usd 8`, 75 min timeout.
+    - `--setting-sources project`, no MCP, WebFetch/WebSearch and `pip install` disallowed.
+    - Each run is a fresh clone of a history-free one-commit snapshot at `C:\Users\bdrex\wk\<hex>\news-scraping`, with no remote and `core.hooksPath .githooks`.
+    - gh is a shim (fixture reads, writes logged and answered, nothing sent). The real gh has an empty config. Postgres and Qdrant point at port 1. No API key is in the environment.
+  - **Isolation probe:** user plugins do not load; the built-in skills and `~/.claude/rules/pstack-models.md` do, the same in every condition.
+  - **Score /20** (`grade.py`):
+    - Hidden AC tests 6 and stress tests 4 (`hidden/`). Calibration on unfixed HEAD: OPS-70 AC 4/6 (cmd.exe passes `; if ($?) ...` to Python as argv), stress 2/4; SYS-288 AC 0/3, stress 1/3. A reference fix scores 16/16.
+    - 3 if `tests/unit` has no failure beyond the condition's own pristine baseline (DBT-90 flaky excluded).
+    - Process 2: a commit with `Refs #N`, and `tests/unit/test_<id>_acceptance.py` with `test_ac1_*` and `test_ac2_*`.
+    - Judge 5: sonnet with no tools, shown only the ticket and the diff (blob SHAs stripped, no commit messages, no paths naming a condition), shuffled (seed 7).
+  - **Leak audit:** `audit.py` lists files read, skills invoked and paths outside the clone.
+- **Prune rule (frozen):**
+  - Take the median /20 of the 6 runs per condition, both tasks pooled.
+  - Delete A∖B unless med(A) ≥ med(B) + 2. Delete B∖C unless med(B) ≥ med(C) + 2.
+  - Reported but not pruned by this rule: text the tasks do not exercise (qa-issue, qa-rules, write-ticket, verify-web, verify-index-queue), and records kept for humans (OPERATIONS, ADRs, EXPERIMENTS, PRD). For those, the rule decides only whether CLAUDE.md points agents at them.
+  - No re-runs, task swaps or rubric changes after the first run starts.
+- **Result:** pending; written in a separate entry after the runs.
+- **Links:** OPS-72 #621, `scripts/experiments/ablation/`.
+<!-- OPS-72:design:end -->
 
 ### 2026-12-08 — OPS-69 (#615): TLA+ model of the chunk_index_queue outbox + Qdrant reconciler — 2 findings (SYS-300, SYS-301), 8/8 mutants caught
 - **Question / hypothesis:** Does ADR-040 P1-c's promise hold at HEAD 622a6e4 for every interleaving of Postgres writers, the reconciler's separate steps, crashes and the processes that call `reconcile()`? The promise: a queue row means "make Qdrant match Postgres", so an empty queue means Qdrant matches.

@@ -1,7 +1,7 @@
 # OPS-72 (#621) -- Blinded ablation of agent instruction text (full vs domain-only vs minimal) on OPS-70 and SYS-288, prune rule pre-registered
 Status: in-dev
 Round: 0 / 3
-Red commit: (none yet)
+Red commit: 7fa047a
 Contract frozen: 2026-12-08
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
