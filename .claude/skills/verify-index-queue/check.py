@@ -50,7 +50,7 @@ BOOL_FACTS = ("ChunkInsertEnqueues", "ChunkDeleteEnqueues", "ArticleInsertEnqueu
               "FetchBeforeLoad")
 # Guards whose loss must be caught (flipped one at a time on the fixed model).
 MUTANTS = ("AckMatchesEnqueuedAt", "FetchBeforeLoad", "ReenqueueAdvancesTs", "ChunkInsertEnqueues",
-           "ChunkDeleteEnqueues", "TopicUpdateEnqueues", "PostedUpdateEnqueues", "SingleReconciler")
+           "ChunkDeleteEnqueues", "ArticleInsertEnqueues", "TopicUpdateEnqueues", "PostedUpdateEnqueues", "SingleReconciler")
 
 RECONCILER = "newscrawler/tools/index_reconciler.py"
 CHUNK_DS = "newscrawler/infrastructure/datasource/dataflow/write/sqlalchemy/sql_alchemy_chunk_data_source.py"

@@ -31,6 +31,7 @@ def make_details_model(**kwargs):
 def _data_source_with_mock_session():
     data_source = SQLAlchemyArticleDataSource.__new__(SQLAlchemyArticleDataSource)
     session = MagicMock(name="session")
+    session.execute.return_value.fetchall.return_value = []  # SYS-300 chunk lookup: none
     client = MagicMock(name="client")
     client.get_session.return_value.__enter__.return_value = session
     client.get_session.return_value.__exit__.return_value = False
@@ -44,8 +45,8 @@ class TestSaveNewsdetailsUpsert:
 
         data_source.save_newsdetails([make_details_model(sitemap_id=99)])
 
-        # one INSERT per row + one UPDATE linking chunks.article_id (DBT-11)
-        assert session.execute.call_count == 2
+        # one INSERT per row + one UPDATE linking chunks.article_id (DBT-11) + the chunk lookup to enqueue (SYS-300)
+        assert session.execute.call_count == 3
         stmt = session.execute.call_args_list[0][0][0]
         compiled = str(stmt.compile(dialect=postgresql.dialect()))
         assert "INSERT INTO articles" in compiled
@@ -58,14 +59,14 @@ class TestSaveNewsdetailsUpsert:
 
         data_source.save_newsdetails([make_details_model(sitemap_id=1), make_details_model(sitemap_id=2)])
 
-        assert session.execute.call_count == 3   # 2 inserts + the chunks.article_id link (DBT-11)
+        assert session.execute.call_count == 4   # 2 inserts + the chunks.article_id link (DBT-11) + SYS-300 lookup
         session.commit.assert_called_once()
 
     def test_one_row_failing_does_not_abort_the_rest(self):
         data_source, session = _data_source_with_mock_session()
-        session.execute.side_effect = [Exception("boom"), MagicMock(), None]
+        session.execute.side_effect = [Exception("boom"), MagicMock(), None, MagicMock(**{"fetchall.return_value": []})]
 
         data_source.save_newsdetails([make_details_model(sitemap_id=1), make_details_model(sitemap_id=2)])
 
-        assert session.execute.call_count == 3   # failed insert, good insert, the link UPDATE
+        assert session.execute.call_count == 4   # failed insert, good insert, the link UPDATE, SYS-300 lookup
         session.commit.assert_called_once()

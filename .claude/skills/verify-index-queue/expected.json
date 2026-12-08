@@ -3,7 +3,7 @@
   "facts_at_sync": {
     "ChunkInsertEnqueues": true,
     "ChunkDeleteEnqueues": true,
-    "ArticleInsertEnqueues": false,
+    "ArticleInsertEnqueues": true,
     "ArticleDeleteEnqueues": false,
     "TopicUpdateEnqueues": true,
     "PostedUpdateEnqueues": true,
@@ -15,10 +15,8 @@
   },
   "head": {
     "NoGhostPoints": {"result": "pass"},
-    "NoMissingPoints": {"result": "fail", "ticket": "SYS-300 (#616)"},
-    "PayloadMatches": {"result": "fail", "ticket": "SYS-300 (#616)"}
+    "NoMissingPoints": {"result": "pass"},
+    "PayloadMatches": {"result": "pass"}
   },
-  "fixed_overrides": {
-    "ArticleInsertEnqueues": true
-  }
+  "fixed_overrides": {}
 }

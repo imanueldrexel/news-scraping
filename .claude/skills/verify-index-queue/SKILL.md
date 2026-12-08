@@ -62,7 +62,7 @@ venv\Scripts\python.exe .claude\skills\verify-index-queue\check.py --facts     #
    It prints each fact with its evidence and marks any that differ from `facts_at_sync`.
 2. **HEAD:** runs one TLC pass per invariant with those facts and compares each result with `expected.json["head"]`.
 3. **Fixed:** runs HEAD's facts plus `fixed_overrides` (the fixes of the ticketed findings). All invariants must pass.
-4. **`--mutants`:** on the fixed model, removes one guard the code has at a time. Each removal must be caught. The guards are the ack's `enqueued_at` match, fetch-before-load, the `GREATEST` guard, the four enqueue triggers, and the single reconciler.
+4. **`--mutants`:** on the fixed model, removes one guard the code has at a time. Each removal must be caught. The guards are the ack's `enqueued_at` match, fetch-before-load, the `GREATEST` guard, the enqueues on chunk insert/delete, article insert, topic and posted_at updates, and the single reconciler.
 
 Results, the generated `.cfg` files and a plain-words trace of every counterexample stay in `.claude\skills\verify-index-queue\.runs\<timestamp>\<run>\` (`tlc.out`, `trace.txt`).
 
@@ -82,7 +82,7 @@ Fix the model, never `expected.json`, in that case, and say why in the commit.
 | --- | --- |
 | `InsertChunk` | `SQLAlchemyChunkDataSource.save_chunks` → `trg_chunks_enqueue_index` + `enqueue_chunks()` |
 | `DeleteChunk` | `delete_for_sitemaps` (SYS-54 `discard_terminal_embeddings`), `store_repair`, rechunk, `dedupe_chunks.py` → trigger on DELETE |
-| `InsertArticle` | `SQLAlchemyArticleDataSource.save_newsdetails` (INSERT .. ON CONFLICT DO NOTHING) |
+| `InsertArticle` | `SQLAlchemyArticleDataSource.save_newsdetails` (INSERT .. ON CONFLICT DO NOTHING; enqueues the sitemap's chunks with `enqueue_chunks()` in the same transaction, SYS-300) |
 | `DeleteArticle` | `requeue_cascaded_articles.py`, `settle_out_of_scope_links.py`, `dedupe_sitemap_links.py` |
 | `UpdateTopic` | probe backfill → `trg_articles_topic_enqueue_index` |
 | `UpdatePosted` | `repair_posted_at_from_url.py` and friends → `trg_sitemaps_payload_enqueue_index` |
