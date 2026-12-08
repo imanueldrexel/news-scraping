@@ -283,7 +283,8 @@ def _verify_argv(cmd):
     """Verify lines are written in PowerShell, the owner's shell (`A; if ($?) { B }`), OPS-70."""
     if os.name != "nt":
         return ["sh", "-c", cmd]
-    script = f"{cmd}\nexit $LASTEXITCODE"
+    # a command that cannot be launched sets $? false but leaves $LASTEXITCODE unset or 0 (#631)
+    script = f"{cmd}\nexit $(if (-not $? -and -not $LASTEXITCODE) {{ 1 }} else {{ $LASTEXITCODE }})"
     encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
     return [shutil.which("pwsh") or "powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded]
 
