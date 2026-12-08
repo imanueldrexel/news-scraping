@@ -28,13 +28,17 @@ CONSTANTS
     TerminalChangeEnqueues, \* a trigger on sitemaps.crawl_status / fetch_failures
     ReenqueueAdvancesTs,    \* ON CONFLICT .. GREATEST(clock_timestamp(), enqueued_at + 1us)
     AckMatchesEnqueuedAt,   \* DELETE .. WHERE chunk_id = :id AND enqueued_at = :enqueued_at
-    FetchBeforeLoad         \* reconcile() reads the queue row before the chunk's state
+    FetchBeforeLoad,        \* reconcile() reads the queue row before the chunk's state
+    BackfillRuns,           \* run mode: scripts/backfill_qdrant.py takes part (SYS-294)
+    BackfillLocked,         \* every .backfill( caller runs holding .scheduled_crawl.lock
+    BackfillLeavesQueue     \* IndexReconciler.backfill never reads or deletes chunk_index_queue rows
 
 NoTopic == "no_article"
 NoDate  == "no_date"
 Absent  == [present |-> FALSE, topic |-> NoTopic, posted |-> NoDate]
 Pt(t, d) == [present |-> TRUE, topic |-> t, posted |-> d]
 NoFn == [c \in {} |-> 0]
+NoView == [alive |-> FALSE, article |-> NoTopic, terminal |-> FALSE, posted |-> NoDate]
 
 VARIABLES
     born, alive,      \* chunks rows: ever inserted (ids are never reused) / present now
@@ -44,11 +48,14 @@ VARIABLES
     queue,            \* chunk_index_queue: chunk -> 0 (no row) or enqueued_at
     clock,            \* logical clock_timestamp()
     point,            \* Qdrant: chunk -> Absent or Pt(topic, posted)
-    pc, batch, snap, todo   \* per reconciler
+    pc, batch, snap, todo,  \* per reconciler
+    bpc, bread, bsnap, btodo \* the backfill: phase, chunks read, what it read, live chunks still to write
 
 pgVars  == <<born, alive, article, terminal, posted>>
 recVars == <<pc, batch, snap, todo>>
-vars    == <<born, alive, article, terminal, posted, queue, clock, point, pc, batch, snap, todo>>
+bfVars  == <<bpc, bread, bsnap, btodo>>
+vars    == <<born, alive, article, terminal, posted, queue, clock, point, pc, batch, snap, todo,
+             bpc, bread, bsnap, btodo>>
 
 Queued == {c \in Chunks : queue[c] # 0}
 Live   == {c \in Chunks : alive[c]}
@@ -81,6 +88,10 @@ Init ==
     /\ batch = [r \in Reconcilers |-> NoFn]
     /\ snap = [r \in Reconcilers |-> NoFn]
     /\ todo = [r \in Reconcilers |-> {}]
+    /\ bpc = "idle"
+    /\ bread = {}
+    /\ bsnap = [c \in Chunks |-> NoView]
+    /\ btodo = {}
 
 (* ---- Postgres writers ------------------------------------------------- *)
 
@@ -90,21 +101,21 @@ InsertChunk(c) ==
     /\ born' = [born EXCEPT ![c] = TRUE]
     /\ alive' = [alive EXCEPT ![c] = TRUE]
     /\ MaybeEnqueue(ChunkInsertEnqueues, {c})
-    /\ UNCHANGED <<article, terminal, posted, point, recVars>>
+    /\ UNCHANGED <<article, terminal, posted, point, recVars, bfVars>>
 
 \* discard_terminal_embeddings (SYS-54), store_repair, rechunk (old L2 rows), dedupe_chunks.py
 DeleteChunk(c) ==
     /\ alive[c]
     /\ alive' = [alive EXCEPT ![c] = FALSE]
     /\ MaybeEnqueue(ChunkDeleteEnqueues, {c})
-    /\ UNCHANGED <<born, article, terminal, posted, point, recVars>>
+    /\ UNCHANGED <<born, article, terminal, posted, point, recVars, bfVars>>
 
 \* SQLAlchemyArticleDataSource.save_newsdetails: INSERT .. ON CONFLICT (sitemap_id) DO NOTHING
 InsertArticle(t) ==
     /\ article = NoTopic /\ ~terminal
     /\ article' = t
     /\ MaybeEnqueue(ArticleInsertEnqueues, Live)
-    /\ UNCHANGED <<born, alive, terminal, posted, point, recVars>>
+    /\ UNCHANGED <<born, alive, terminal, posted, point, recVars, bfVars>>
 
 \* requeue_cascaded_articles.py, settle_out_of_scope_links.py, dedupe_sitemap_links.py (the first
 \* lets the crawl save the article again: InsertArticle)
@@ -112,46 +123,50 @@ DeleteArticle ==
     /\ article # NoTopic
     /\ article' = NoTopic
     /\ MaybeEnqueue(ArticleDeleteEnqueues, Live)
-    /\ UNCHANGED <<born, alive, terminal, posted, point, recVars>>
+    /\ UNCHANGED <<born, alive, terminal, posted, point, recVars, bfVars>>
 
 \* train_importance_probe.py --backfill and other topic re-labels
 UpdateTopic(t) ==
     /\ article \notin {NoTopic, t}
     /\ article' = t
     /\ MaybeEnqueue(TopicUpdateEnqueues, Live)
-    /\ UNCHANGED <<born, alive, terminal, posted, point, recVars>>
+    /\ UNCHANGED <<born, alive, terminal, posted, point, recVars, bfVars>>
 
 \* a sitemap re-dated (SYS-29 / SYS-114 repairs)
 UpdatePosted(d) ==
     /\ posted # d
     /\ posted' = d
     /\ MaybeEnqueue(PostedUpdateEnqueues, Live)
-    /\ UNCHANGED <<born, alive, article, terminal, point, recVars>>
+    /\ UNCHANGED <<born, alive, article, terminal, point, recVars, bfVars>>
 
 \* mark_sitemaps_status('rejected_filter'), increment_fetch_failures reaching the cap
 MarkTerminal ==
     /\ article = NoTopic /\ ~terminal
     /\ terminal' = TRUE
     /\ MaybeEnqueue(TerminalChangeEnqueues, Live)
-    /\ UNCHANGED <<born, alive, article, posted, point, recVars>>
+    /\ UNCHANGED <<born, alive, article, posted, point, recVars, bfVars>>
 
 \* reset_fetch_failures.py, fix_rejected_filter_with_faiss_evidence.py
 ClearTerminal ==
     /\ terminal
     /\ terminal' = FALSE
     /\ MaybeEnqueue(TerminalChangeEnqueues, Live)
-    /\ UNCHANGED <<born, alive, article, posted, point, recVars>>
+    /\ UNCHANGED <<born, alive, article, posted, point, recVars, bfVars>>
 
 (* ---- The reconciler: IndexReconciler.reconcile ------------------------- *)
 
 \* _fetch_queue_batch: rows for the crawl's chunk_ids, or the sweeper's oldest batch (any subset).
+\* The backfill holds .scheduled_crawl.lock for its whole run, and so does every reconcile (RunLock /
+\* reconcile_lock), so while it runs no reconcile starts.
+BackfillHoldsLock == BackfillLocked /\ bpc = "running"
+
 Fetch(r) ==
-    /\ FetchBeforeLoad /\ pc[r] = "idle"
+    /\ FetchBeforeLoad /\ pc[r] = "idle" /\ ~BackfillHoldsLock
     /\ \E S \in SUBSET Queued :
           /\ S # {}
           /\ batch' = [batch EXCEPT ![r] = [c \in S |-> queue[c]]]
     /\ pc' = [pc EXCEPT ![r] = "fetched"]
-    /\ UNCHANGED <<pgVars, queue, clock, point, snap, todo>>
+    /\ UNCHANGED <<pgVars, queue, clock, point, snap, todo, bfVars>>
 
 \* _load_chunk_state for the fetched ids.
 Load(r) ==
@@ -159,16 +174,16 @@ Load(r) ==
     /\ snap' = [snap EXCEPT ![r] = [c \in DOMAIN batch[r] |-> View(c)]]
     /\ todo' = [todo EXCEPT ![r] = DOMAIN batch[r]]
     /\ pc' = [pc EXCEPT ![r] = "writing"]
-    /\ UNCHANGED <<pgVars, queue, clock, point, batch>>
+    /\ UNCHANGED <<pgVars, queue, clock, point, batch, bfVars>>
 
 \* Mutant order (FetchBeforeLoad = FALSE): state first, queue rows after.
 LoadFirst(r) ==
-    /\ ~FetchBeforeLoad /\ pc[r] = "idle"
+    /\ ~FetchBeforeLoad /\ pc[r] = "idle" /\ ~BackfillHoldsLock
     /\ \E S \in SUBSET Chunks :
           /\ S # {}
           /\ snap' = [snap EXCEPT ![r] = [c \in S |-> View(c)]]
     /\ pc' = [pc EXCEPT ![r] = "loaded"]
-    /\ UNCHANGED <<pgVars, queue, clock, point, batch, todo>>
+    /\ UNCHANGED <<pgVars, queue, clock, point, batch, todo, bfVars>>
 
 FetchAfter(r) ==
     /\ ~FetchBeforeLoad /\ pc[r] = "loaded"
@@ -176,7 +191,7 @@ FetchAfter(r) ==
          /\ batch' = [batch EXCEPT ![r] = [c \in S |-> queue[c]]]
          /\ todo' = [todo EXCEPT ![r] = S]
     /\ pc' = [pc EXCEPT ![r] = "writing"]
-    /\ UNCHANGED <<pgVars, queue, clock, point, snap>>
+    /\ UNCHANGED <<pgVars, queue, clock, point, snap, bfVars>>
 
 \* One upsert / set_payload / delete call, from the state it loaded.
 Write(r) ==
@@ -184,7 +199,7 @@ Write(r) ==
     /\ \E c \in todo[r] :
           /\ point' = [point EXCEPT ![c] = Desired(snap[r][c])]
           /\ todo' = [todo EXCEPT ![r] = @ \ {c}]
-    /\ UNCHANGED <<pgVars, queue, clock, pc, batch, snap>>
+    /\ UNCHANGED <<pgVars, queue, clock, pc, batch, snap, bfVars>>
 
 \* _delete_queue_rows for every row it handled.
 Ack(r) ==
@@ -195,7 +210,7 @@ Ack(r) ==
     /\ pc' = [pc EXCEPT ![r] = "idle"]
     /\ batch' = [batch EXCEPT ![r] = NoFn]
     /\ snap' = [snap EXCEPT ![r] = NoFn]
-    /\ UNCHANGED <<pgVars, clock, point, todo>>
+    /\ UNCHANGED <<pgVars, clock, point, todo, bfVars>>
 
 \* ChunkSearchUnavailable / EncoderMismatchError / a killed process: rows stay queued, writes stay done.
 Fail(r) ==
@@ -204,7 +219,39 @@ Fail(r) ==
     /\ batch' = [batch EXCEPT ![r] = NoFn]
     /\ snap' = [snap EXCEPT ![r] = NoFn]
     /\ todo' = [todo EXCEPT ![r] = {}]
-    /\ UNCHANGED <<pgVars, queue, clock, point>>
+    /\ UNCHANGED <<pgVars, queue, clock, point, bfVars>>
+
+(* ---- The backfill: scripts/backfill_qdrant.py -> IndexReconciler.backfill (SYS-294) ---- *)
+
+\* main(): `with RunLock(purpose="backfill_qdrant")`, refused while a reconcile holds the lock.
+BackfillStart ==
+    /\ BackfillRuns /\ bpc = "idle"
+    /\ BackfillLocked => \A r \in Reconcilers : pc[r] = "idle"
+    /\ bpc' = "running"
+    /\ UNCHANGED <<pgVars, queue, clock, point, recVars, bread, bsnap, btodo>>
+
+\* chunk_pages: one keyset page read; a live row (not is_terminal_chunk) is kept to write.
+BackfillRead(c) ==
+    /\ bpc = "running" /\ c \notin bread
+    /\ bread' = bread \cup {c}
+    /\ bsnap' = [bsnap EXCEPT ![c] = View(c)]
+    /\ btodo' = IF Desired(View(c)).present THEN btodo \cup {c} ELSE btodo
+    /\ UNCHANGED <<pgVars, queue, clock, point, recVars, bpc>>
+
+\* IndexReconciler.backfill: one upsert from the row as read; the queue is left alone.
+BackfillWrite(c) ==
+    /\ bpc = "running" /\ c \in btodo
+    /\ point' = [point EXCEPT ![c] = Desired(bsnap[c])]
+    /\ btodo' = btodo \ {c}
+    /\ queue' = IF BackfillLeavesQueue THEN queue ELSE [queue EXCEPT ![c] = 0]
+    /\ UNCHANGED <<pgVars, clock, recVars, bpc, bread, bsnap>>
+
+\* Finished, stopped at a crawl window (exit 3) or killed: the lock is released, writes stay done.
+BackfillEnd ==
+    /\ bpc = "running"
+    /\ bpc' = "done"
+    /\ btodo' = {}
+    /\ UNCHANGED <<pgVars, queue, clock, point, recVars, bread, bsnap>>
 
 Next ==
     \/ \E c \in Chunks : InsertChunk(c) \/ DeleteChunk(c)
@@ -214,6 +261,8 @@ Next ==
     \/ MarkTerminal \/ ClearTerminal
     \/ \E r \in Reconcilers :
           Fetch(r) \/ Load(r) \/ LoadFirst(r) \/ FetchAfter(r) \/ Write(r) \/ Ack(r) \/ Fail(r)
+    \/ BackfillStart \/ BackfillEnd
+    \/ \E c \in Chunks : BackfillRead(c) \/ BackfillWrite(c)
 
 Spec == Init /\ [][Next]_vars
 
