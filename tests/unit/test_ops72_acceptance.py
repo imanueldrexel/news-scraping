@@ -118,3 +118,13 @@ def test_ac2_the_audit_lists_reads_and_flags_paths_outside_the_clone():
     assert out["edited"] == ["scripts/ticket.py"]
     assert len(out["outside"]) == 2
     assert any("news-scraping 2" in p for p in out["outside"]) and any("memory" in p for p in out["outside"])
+
+
+def test_ac1_condition_c_keeps_md_files_that_code_reads_as_input():
+    """Found during the run (before any C replicate started): "*.md" also matched data/**/guide.md, judge
+    prompts that tests and scripts read. C drops agent docs only: root docs, .10x/, docs/, .claude/, templates."""
+    cond = _load("conditions")
+    paths = ["README.md", "PRD.md", "data/ticker_eval/ticker_guide.md", "research_notes/a.md",
+             "newscrawler/web/x.md", ".10x/adrs/001.md", "docs/TICKET_IDS.md", ".claude/qa-rules.md"]
+    dropped = {p for p, a in cond.plan(paths, "C").items() if a == "drop"}
+    assert dropped == {"PRD.md", ".10x/adrs/001.md", "docs/TICKET_IDS.md", ".claude/qa-rules.md"}

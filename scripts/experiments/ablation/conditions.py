@@ -22,10 +22,6 @@ WORKFLOW_MD = (
     ".claude/*.md", ".claude/skills/*.md", ".github/ISSUE_TEMPLATE/*.md",
     ".10x/decisions/*.md", ".10x/reviews/*.md", ".10x/handoff.md", ".10x/status.md", "docs/*.md",
 )
-DOC_MD = (
-    "*.md",  # every root doc (CLAUDE.md and README.md are kept below)
-    ".10x/*.md",
-)
 KEEP_IN_C = ("CLAUDE.md", "README.md", "tickets/*.md")
 
 MINIMAL_CLAUDE_MD = """# CLAUDE.md
@@ -72,7 +68,8 @@ def plan(paths, cond):
             if p == "CLAUDE.md":
                 out[p] = "minimal"
             elif p.endswith(".md") and not _match(p, KEEP_IN_C) and (
-                    _match(p, WORKFLOW_MD) or _match(p, DOC_MD) or p.startswith(".10x/")):
+                    _match(p, WORKFLOW_MD) or "/" not in p or p.startswith(".10x/")):
+                # root docs only: "*.md" would also match data/**/guide.md, which code reads as input
                 out[p] = "drop"
     return out
 

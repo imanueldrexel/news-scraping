@@ -1,5 +1,5 @@
 # OPS-71 (#620) -- Agent rules live in tests and hooks, not CLAUDE.md prose: convert the enforceable claims, cut CLAUDE.md to what no check catches
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
 Red commit: ece51fb
 Contract frozen: 2026-12-08

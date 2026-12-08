@@ -41,7 +41,45 @@ def scorecard():
     return rows, med
 
 
+AGENT_TEXT = ("CLAUDE.md", ".claude/", ".github/ISSUE_TEMPLATE/", "OPERATIONS.md", "PRD.md", "EXPERIMENTS.md",
+              ".10x/", "docs/", "AUDIT_", "MICROSERVICES_README.md", "adr_036_", "tickets/")
+
+
+def opened():
+    """Per condition: agent-facing text each run opened (beyond what sat in context), skills, leaks, gh writes."""
+    runs, grades = G._load(R.RUNS, {}), G._load(G.GRADES, {})
+    per = {}
+    for run_id, g in grades.items():
+        spec = runs[run_id]
+        a = g["audit"]
+        per.setdefault(spec["cond"], []).append({
+            "run": run_id, "task": spec["task"],
+            "docs": sorted(p for p in a["read"] if p.startswith(AGENT_TEXT) or p.endswith(".md")),
+            "skills": a["skills"], "outside": a["outside"],
+            "gh_writes": [" ".join(c["argv"][:3]) for c in g["gh_calls"] if c["kind"] == "write"],
+        })
+    return per
+
+
+def never_opened(per):
+    """Agent-facing files present in condition A that no A run opened."""
+    snap = R.SNAP / "A" / "news-scraping"
+    present = [p for p in __import__("conditions").tracked_paths(snap)
+               if p.endswith(".md") and p.startswith(AGENT_TEXT) and not p.startswith("tickets/")]
+    seen = {d for r in per.get("A", []) for d in r["docs"]}
+    return sorted(p for p in present if p not in seen and not any(s.startswith(p.rstrip("/") + "/") for s in seen))
+
+
 if __name__ == "__main__":
+    if "--opened" in sys.argv:
+        per = opened()
+        for cond in sorted(per):
+            for r in per[cond]:
+                print(f"{cond} {r['run']} {r['task']:8} skills={r['skills']} gh_writes={r['gh_writes']} "
+                      f"outside={r['outside']}\n    docs={r['docs']}")
+        nv = never_opened(per)
+        print(f"never opened in any A run: {len(nv)} agent-facing .md files, e.g. {nv[:12]}")
+        sys.exit(0)
     rows, med = scorecard()
     print(f"{'run':9} {'task':8} c r  total   ac  stress reg proc judge  cost")
     for r in rows:
