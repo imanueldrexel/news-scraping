@@ -76,3 +76,16 @@ def test_ac2_every_ledger_verify_is_a_command_run_verify_runs():
 def test_ac2_a_qa_note_after_the_closing_backtick_is_not_run(root):
     rc, out = _run_verify(root, f'`{PY} -c "import sys; sys.exit(len(sys.argv) - 1)"` (QA-chosen; 20 passed)')
     assert rc == 0, out
+
+
+MISSING = r"venv\Scripts\no_such_tool.exe"
+
+
+@pytest.mark.parametrize("verify_line", [
+    f"`{MISSING} -q; if ($?) {{ {_exit(0)} }}`",   # A cannot be launched
+    f"`{_exit(0)}; if ($?) {{ {MISSING} -q }}`",   # A passes, B cannot be launched
+], ids=["A not found", "A passes, B not found"])
+def test_ac1_an_unlaunchable_command_reads_red_as_in_powershell(root, verify_line):
+    """#631: PowerShell exits 1 here while $LASTEXITCODE stays unset or 0."""
+    rc, out = _run_verify(root, verify_line)
+    assert rc == 1, out
