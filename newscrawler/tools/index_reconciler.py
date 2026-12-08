@@ -5,9 +5,10 @@ Only this module calls `ChunkSearchRepository.upsert`/`set_payload`/`delete`
 """
 import logging
 import os
+import time
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from sqlalchemy import text
 
@@ -25,6 +26,7 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
     queue_table_missing,
 )
 from newscrawler.infrastructure.repositories.chunk_search.qdrant_chunk_search_repository import (
+    DIMENSION,
     QdrantChunkSearchRepository,
 )
 
@@ -43,6 +45,30 @@ class ReconcileResult:
     remaining: int = 0
     oldest_enqueued_at: Optional[datetime] = None
     error: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class BackfillRow:
+    chunk_id: int
+    sitemap_id: int
+    posted_at: Optional[int]
+    topic: Optional[str]
+    source: str
+    vector: Optional[Sequence[float]] = None
+    text: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class BackfillWrite:
+    upserted: int
+    reembedded: int
+    embed_seconds: float
+
+
+def is_terminal_chunk(articles_id, crawl_status, fetch_failures) -> bool:
+    return articles_id is None and (
+        crawl_status == "rejected_filter" or (fetch_failures or 0) >= SITEMAP_MAX_FETCH_FAILURES
+    )
 
 
 def build_encoder_record(model_name: str = EMBEDDING_MODEL_HF) -> EncoderRecord:
@@ -97,13 +123,65 @@ class IndexReconciler:
         self.chunk_search = chunk_search
         self.embed_documents = embed_documents
         self.batch_size = max(1, int(batch_size))
+        self._backfill_ensured = False
 
     @staticmethod
     def _is_terminal(row) -> bool:
-        return row.articles_id is None and (
-            row.crawl_status == "rejected_filter"
-            or (row.fetch_failures or 0) >= SITEMAP_MAX_FETCH_FAILURES
-        )
+        return is_terminal_chunk(row.articles_id, row.crawl_status, row.fetch_failures)
+
+    def backfill(self, level: int, rows: Sequence[BackfillRow]) -> BackfillWrite:
+        if not self._backfill_ensured:
+            self.chunk_search.ensure_collections()
+            self._backfill_ensured = True
+        unmapped = [r for r in rows if r.vector is None]
+        embed_seconds = 0.0
+        vecs: List[Sequence[float]] = []
+        if unmapped:
+            start = time.perf_counter()
+            vecs = self.embed_documents([r.text or "" for r in unmapped])
+            embed_seconds = time.perf_counter() - start
+            if len(vecs) != len(unmapped):
+                raise RuntimeError(f"embedder returned {len(vecs)} vectors for {len(unmapped)} texts")
+        embedded = dict(zip((r.chunk_id for r in unmapped), vecs))
+        points = [
+            ChunkPoint(
+                chunk_id=int(r.chunk_id),
+                sitemap_id=int(r.sitemap_id),
+                posted_at=r.posted_at,
+                topic=r.topic,
+                source=r.source,
+                vector=r.vector if r.vector is not None else embedded[r.chunk_id],
+            )
+            for r in rows
+        ]
+        if points:
+            self.chunk_search.upsert(level, points)
+        return BackfillWrite(upserted=len(points), reembedded=len(unmapped), embed_seconds=embed_seconds)
+
+    def collection_count(self, level: int) -> int:
+        return self.chunk_search.count(level)
+
+    def collection_point_ids(self, level: int) -> Set[int]:
+        ids: Set[int] = set()
+        page = None
+        while True:
+            res = self.chunk_search.scroll(level, page=page, limit=1000)
+            ids.update(int(p.chunk_id) for p in res.points)
+            if res.next_page is None:
+                return ids
+            page = res.next_page
+
+    def measure_embed_throughput(self, texts: Sequence[str], warmup: int = 16) -> Tuple[int, float]:
+        sample = list(texts)
+        if len(sample) > warmup:
+            self.embed_documents(sample[:warmup])
+            sample = sample[warmup:]
+        start = time.perf_counter()
+        vecs = self.embed_documents(sample)
+        seconds = time.perf_counter() - start
+        if len(vecs) != len(sample) or any(len(v) != DIMENSION for v in vecs):
+            raise RuntimeError(f"embedder returned {len(vecs)} vectors (want {len(sample)} of {DIMENSION}-d)")
+        return len(sample), seconds
 
     def queue_stats(self) -> Tuple[int, Optional[datetime]]:
         with self.sql_alchemy_client.get_session() as session:
