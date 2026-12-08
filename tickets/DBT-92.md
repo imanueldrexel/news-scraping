@@ -1,6 +1,6 @@
 # DBT-92 (#623) -- seed_entity_aliases.py and check_entity_central_parity.py import newscrawler without load_dotenv: they run on default DB settings
-Status: in-qa
-Round: 0 / 3
+Status: qa-passed (round 1, 2026-12-08)
+Round: 1 / 3
 Red commit: 72c1c25
 Contract frozen: 2026-12-08
 
@@ -22,3 +22,4 @@ Contract frozen: 2026-12-08
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-08: Both scripts call load_dotenv(<repo>/.env) before importing newscrawler; FROZEN_DOTENV is empty. Verify 2 passed (with OPS-71: 42). Imported with POSTGRES_DB_PORT unset, seed_entity_aliases now sees it (before: not).
+- 2026-12-08 QA r1 (fdec9be): verify 2 passed; tests/unit 5285 passed, 6 skipped; no tampering since 72c1c25; both scripts imported with POSTGRES_* unset and cwd outside the repo now hold the .env values (pre-fix seed script: none); mutants M1 (no load_dotenv) M2 (load_dotenv after newscrawler) M3 (frozen entry back) all red. PASS.
