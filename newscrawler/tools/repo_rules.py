@@ -12,7 +12,7 @@ from pathlib import Path
 EXTRACTION = "newscrawler/domain/entities/extraction/"
 
 # Frozen at OPS-71 (2026-12-08): what HEAD already does. Shrink these; never grow them.
-FROZEN_DOTENV = {"scripts/seed_entity_aliases.py", "scripts/check_entity_central_parity.py"}  # DBT-92 (#623)
+FROZEN_DOTENV = set()
 FROZEN_REGISTRY = {"URL has REQNEWS", "WEB_URL_DICT lacks ERAID"}  # DBT-91 (#622)
 FROZEN_LAYERS = {
     ("newscrawler/domain/repositories/data_flow_repository/data_flow_repository.py",
