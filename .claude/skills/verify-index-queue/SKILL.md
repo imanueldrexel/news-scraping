@@ -24,16 +24,14 @@ Three invariants in `model/IndexQueue.tla` state the promise:
 
 Chunks whose sitemap has no article are exempt: readers drop those hits (ADR-005).
 
-**Status at sync (622a6e4):** all three **fail** on HEAD, with two causes, each ticketed:
-- **SYS-300 (#616).** `INSERT INTO articles` enqueues nothing. A chunk reconciled before its article row existed keeps `topic = NULL`, or stays deleted, for good.
-- **SYS-301 (#617).** A manual crawl (`__main__.py` / `lambda_handler`) calls `reconcile()` without holding `.scheduled_crawl.lock`. `scripts/reconcile_index.py` or a scheduled crawl can then reconcile at the same time and write back a deleted chunk's point.
-
-With both fixes modelled (`fixed_overrides` in `expected.json`), every invariant passes.
+**Status at sync (7f52b13):** all three **pass** on HEAD, and `fixed_overrides` is empty. The two findings of the first sync (622a6e4) are fixed:
+- **SYS-300 (#616).** `save_newsdetails` enqueues the sitemap's chunks in the article's transaction, so a chunk reconciled before its article row existed gets the topic on the next reconcile.
+- **SYS-301 (#617).** `DataFlowRepositoryImpl.reconcile_index` runs each reconcile inside `run_lock.reconcile_lock()`, so a manual crawl, `scripts/reconcile_index.py` and a scheduled crawl never reconcile at the same time.
 
 ## Does my change touch it?
 
 ```powershell
-git diff --name-only 622a6e42959215e764f19993f2ddd3fb8a0980c9 -- (Get-Content .claude\skills\verify-index-queue\coverage.json | ConvertFrom-Json).files.PSObject.Properties.Name
+git diff --name-only 7f52b132bd914aedba448c3152c1476fb7db57e5 -- (Get-Content .claude\skills\verify-index-queue\coverage.json | ConvertFrom-Json).files.PSObject.Properties.Name
 ```
 
 Run the check in any of these cases:

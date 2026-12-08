@@ -1,6 +1,6 @@
 {
   "_comment": "The code model/IndexQueue.tla describes, confirmed against sync_commit. Move sync_commit only after re-reading these against the new commit (SKILL.md, 'Keeping it in step'). tests/unit/test_ops69_acceptance.py checks each file and name exists and sync_commit is an ancestor of HEAD.",
-  "sync_commit": "622a6e42959215e764f19993f2ddd3fb8a0980c9",
+  "sync_commit": "7f52b132bd914aedba448c3152c1476fb7db57e5",
   "files": {
     "newscrawler/tools/index_reconciler.py": ["IndexReconciler", "reconcile", "_fetch_queue_batch", "_load_chunk_state", "_is_terminal", "_delete_queue_rows"],
     "scripts/migrate_chunk_index_queue.sql": ["enqueue_chunk_index_row", "trg_chunks_enqueue_index", "enqueue_sitemap_chunks_on_payload_change", "trg_articles_topic_enqueue_index", "trg_sitemaps_payload_enqueue_index"],
