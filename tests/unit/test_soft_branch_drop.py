@@ -585,10 +585,9 @@ def test_gridid_is_retired_everywhere():
     brands stay, and so do its stored rows)."""
     import importlib.util
     import os
-    from newscrawler.core.crawler_url_list import WEB_URL_DICT
     from newscrawler.domain.entities.extraction.url_data import URL
     from newscrawler.domain.entities.extraction.website_name import WebsiteName
-    assert "GRIDID" not in CRAWLER_DICT and "GRIDID" not in WEB_URL_DICT
+    assert "GRIDID" not in CRAWLER_DICT
     assert "GRIDID" not in WebsiteName.__members__ and "GRIDID" not in URL.__members__
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     spec = importlib.util.spec_from_file_location("nm", os.path.join(root, "__main__.py"))

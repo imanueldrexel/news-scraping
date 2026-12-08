@@ -31,7 +31,6 @@ def _clean_tree(root):
     _write(root, ext + "website_name.py", 'from enum import Enum\n\nclass WebsiteName(Enum):\n    A = "A"\n')
     _write(root, ext + "url_data.py", 'import enum\n\nclass URL(enum.Enum):\n    A = "https://a/sitemap.xml"\n')
     _write(root, "newscrawler/core/crawler_dict_list.py", "CRAWLER_DICT = {\n    WebsiteName.A.value: ACrawler(),\n}\n")
-    _write(root, "newscrawler/core/crawler_url_list.py", "WEB_URL_DICT = {\n    WebsiteName.A.value: URL.A.value,\n}\n")
     _write(root, "newscrawler/domain/services/svc.py", "from newscrawler.domain.entities import x\n")
     _write(root, "scripts/ok.py", "from dotenv import load_dotenv\nload_dotenv()\nfrom newscrawler.core import constants\n")
     _write(root, "__main__.py", "from dotenv import load_dotenv\n\nload_dotenv()\nimport newscrawler\n")
@@ -73,7 +72,7 @@ def test_ac1_each_planted_violation_is_named(tmp_path, rel, text, expect):
     assert expect in found[0] and Path(rel).name in found[0]
 
 
-@pytest.mark.parametrize("registry", ["url_data", "crawler_dict_list", "crawler_url_list"])
+@pytest.mark.parametrize("registry", ["url_data", "crawler_dict_list"])
 def test_ac1_a_website_missing_from_a_registry_is_named(tmp_path, registry):
     rules = _rules()
     _clean_tree(tmp_path)
@@ -85,8 +84,6 @@ def test_ac1_a_website_missing_from_a_registry_is_named(tmp_path, registry):
                      'import enum\n\nclass URL(enum.Enum):\n    A = "https://a"\n    B = "https://b"\n'),
         "crawler_dict_list": ("newscrawler/core/crawler_dict_list.py",
                               "CRAWLER_DICT = {\n    WebsiteName.A.value: A(),\n    WebsiteName.B.value: B(),\n}\n"),
-        "crawler_url_list": ("newscrawler/core/crawler_url_list.py",
-                             "WEB_URL_DICT = {\n    WebsiteName.A.value: 1,\n    WebsiteName.B.value: 2,\n}\n"),
     }
     for name, (rel, text) in full.items():
         if name != registry:  # every registry but one knows B

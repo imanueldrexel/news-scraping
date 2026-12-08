@@ -17,7 +17,6 @@ def _clean_tree(root, crawler_dict="CRAWLER_DICT = {\n    WebsiteName.A.value: A
     _write(root, ext + "website_name.py", 'from enum import Enum\n\nclass WebsiteName(Enum):\n    A = "A"\n')
     _write(root, ext + "url_data.py", 'import enum\n\nclass URL(enum.Enum):\n    A = "https://a/sitemap.xml"\n')
     _write(root, "newscrawler/core/crawler_dict_list.py", crawler_dict)
-    _write(root, "newscrawler/core/crawler_url_list.py", "WEB_URL_DICT = {\n    WebsiteName.A.value: URL.A.value,\n}\n")
 
 
 @pytest.mark.parametrize("rel, text", [

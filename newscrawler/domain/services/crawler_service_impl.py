@@ -7,7 +7,6 @@ import time
 from typing import List, Optional
 from newscrawler.core.chunker import HierarchicalChunker
 from newscrawler.core.crawler_dict_list import CRAWLER_DICT
-from newscrawler.core.crawler_url_list import WEB_URL_DICT
 from newscrawler.core.constants import (
     SITEMAP_SOURCE_FAILURE_MIN, SITEMAP_SOURCE_FAILURE_RATIO, SOFT_THRESHOLD, SOURCE_THROTTLE_STREAK,
 )
@@ -35,7 +34,6 @@ class CrawlerServiceImpl(CrawlerService):
         limit: int = 1000,
     ):
         self.crawler_dict = CRAWLER_DICT
-        self.web_url_dict = WEB_URL_DICT
         self.data_flow_repo = data_flow_repo
         self.newsdetails_limit = limit
         self.chunker = chunker or HierarchicalChunker()

@@ -8,7 +8,6 @@ class URL(enum.Enum):
     CNBC = "https://www.cnbcindonesia.com/sitemap.xml"
     CNN = "https://www.cnnindonesia.com/sitemap.xml"
     JPNN = "https://www.jpnn.com/sitemap.xml"
-    REQNEWS = "https://www.reqnews.com/sitemap/latest.xml"
     PIKIRANRAKYAT = "https://www.pikiran-rakyat.com/sitemap-news.xml"
     SINDONEWS = "https://www.sindonews.com/sitemap.xml"
     # SRC-13 (#91): a liveness probe only -- get_news_in_bulk() fetches this to

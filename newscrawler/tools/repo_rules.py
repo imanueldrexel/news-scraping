@@ -13,7 +13,7 @@ EXTRACTION = "newscrawler/domain/entities/extraction/"
 
 # Frozen at OPS-71 (2026-12-08): what HEAD already does. Shrink these; never grow them.
 FROZEN_DOTENV = set()
-FROZEN_REGISTRY = {"URL has REQNEWS", "WEB_URL_DICT lacks ERAID"}  # DBT-91 (#622)
+FROZEN_REGISTRY = set()
 FROZEN_LAYERS = {
     ("newscrawler/domain/repositories/data_flow_repository/data_flow_repository.py",
      "newscrawler.infrastructure.datasource.dataflow.model.news_information_model"),
@@ -115,12 +115,11 @@ def _dict_keys(path, var):
 
 
 def registry_violations(root):
-    """A source is registered in WebsiteName, URL, CRAWLER_DICT and WEB_URL_DICT, or in none."""
+    """A source is registered in WebsiteName, URL and CRAWLER_DICT, or in none."""
     names = _enum_members(root / EXTRACTION / "website_name.py", "WebsiteName")
     registries = {
         "URL": _enum_members(root / EXTRACTION / "url_data.py", "URL"),
         "CRAWLER_DICT": _dict_keys(root / "newscrawler/core/crawler_dict_list.py", "CRAWLER_DICT"),
-        "WEB_URL_DICT": _dict_keys(root / "newscrawler/core/crawler_url_list.py", "WEB_URL_DICT"),
     }
     out = []
     for reg, keys in registries.items():
