@@ -146,12 +146,10 @@ class TestApplyPending:
 
 
 def test_ac2_migration_a2_is_last_in_migrate_py_and_in_claude_md():
-    """SYS-221 (#491) AC2: the A2 file is the newest migration in both documented lists, in the same order."""
-    import re
-    claude_md = os.path.join(os.path.dirname(os.path.dirname(_SCRIPT)), "CLAUDE.md")
-    with open(claude_md, encoding="utf-8") as f:
-        documented = re.findall(r"-f scripts/(migrate_\w+\.sql)", f.read())
+    """SYS-221 (#491) AC2: the A2 file sits in MIGRATIONS just before its successor.
+
+    OPS-71 (#620): MIGRATIONS is the one list; CLAUDE.md no longer repeats it.
+    """
     listed = _load().MIGRATIONS
     # it was the newest until SYS-228's migrate_entity_comentions.sql followed it
     assert listed.index("migrate_entity_links_a2.sql") == listed.index("migrate_entity_comentions.sql") - 1
-    assert documented == listed

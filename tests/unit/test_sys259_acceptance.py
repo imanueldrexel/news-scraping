@@ -144,8 +144,7 @@ def test_ac3_migration_is_registered_and_listed_in_claude_md():
                       if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "MIGRATIONS")
     assert "migrate_entity_timeline.sql" in migrations, "SYS-259: migrate_entity_timeline.sql is not in MIGRATIONS"
     assert os.path.exists(os.path.join(ROOT, "scripts", "migrate_entity_timeline.sql"))
-    claude = open(os.path.join(ROOT, "CLAUDE.md"), encoding="utf-8").read()
-    assert re.search(r"-f scripts/migrate_entity_timeline\.sql", claude), "SYS-259: CLAUDE.md does not list it"
+    # OPS-71 (#620): MIGRATIONS is the one list; CLAUDE.md no longer repeats it.
 
 
 def test_ac4_the_nightly_runner_starts_the_timeline_job_and_no_model_is_named_in_it():

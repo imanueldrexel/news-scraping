@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 OPS-05: run every scripts/migrate_*.sql not yet recorded in schema_migrations, in
-the documented order (CLAUDE.md's "Schema migrations" list), so "run once, in this
+the order of MIGRATIONS below (the one list; OPS-71), so "run once, in this
 order on a fresh DB" is executed by code instead of by memory. Records each applied
 file in a schema_migrations(name, applied_at) table so a second run is a no-op.
 
@@ -41,7 +41,7 @@ logger.setLevel(logging.INFO)
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Documented order -- keep in sync with CLAUDE.md's "Schema migrations" list.
+# The one list of migrations, in the order they apply (OPS-71: CLAUDE.md no longer repeats it).
 MIGRATIONS = [
     "migrate_phase1.sql",
     "migrate_articles_columns.sql",

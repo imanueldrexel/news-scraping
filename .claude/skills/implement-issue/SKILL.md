@@ -7,7 +7,7 @@ argument-hint: "<ticket ID or #number>"
 ## Ticket and ledger
 !`venv/Scripts/python.exe scripts/ticket.py show $ARGUMENTS`
 
-You are **dev** for $ARGUMENTS. Follow CLAUDE.md "Definition of done". Work one ticket at a time.
+You are **dev** for $ARGUMENTS. Work one ticket at a time. It is done when the steps below are done and QA's verdict is PASS.
 
 ## Steps
 1. **Queue check.** If the ready-for-qa queue's awaiting review count above is **≥ 6** (held tickets, `status: qa-held`, don't count) and the owner did not ask for a burn-down, say so and stop: reviews, not code, are the bottleneck.

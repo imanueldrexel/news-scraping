@@ -12,7 +12,6 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 MIGRATION_FILE = "migrate_chunk_index_queue.sql"
 MIGRATE_PATH = os.path.join(REPO_ROOT, "scripts", "migrate.py")
 MIGRATION_SQL_PATH = os.path.join(REPO_ROOT, "scripts", MIGRATION_FILE)
-CLAUDE_MD_PATH = os.path.join(REPO_ROOT, "CLAUDE.md")
 SOURCE = "SYS293"
 
 
@@ -60,9 +59,7 @@ def test_ac1_migration_registered_in_migrate_py_and_claude_md():
     assert os.path.isfile(MIGRATION_SQL_PATH), f"Missing migration file: {MIGRATION_SQL_PATH}"
     migrate_mod = _load_migrate()
     assert MIGRATION_FILE in migrate_mod.MIGRATIONS, f"{MIGRATION_FILE} missing from scripts/migrate.py MIGRATIONS"
-    with open(CLAUDE_MD_PATH, encoding="utf-8") as fh:
-        claude_text = fh.read()
-    assert MIGRATION_FILE in claude_text, f"{MIGRATION_FILE} missing from CLAUDE.md"
+    # OPS-71 (#620): MIGRATIONS is the one list; CLAUDE.md no longer repeats it.
 
 
 def test_ac1_chunk_insert_payload_update_delete_and_concurrent_reenqueue(client):

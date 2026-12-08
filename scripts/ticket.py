@@ -1,8 +1,8 @@
 """Per-ticket ledger and the deterministic half of the dev/QA contract (OPS-50).
 
 The /implement-issue and /qa-issue skills call this; so do the Stop hook and
-the git commit-msg hook. Rules live in .claude/qa-rules.md and CLAUDE.md
-("Definition of done"); this file only parses, runs and checks.
+the git commit-msg hook. Rules live in .claude/qa-rules.md and the skills;
+this file only parses, runs and checks.
 
   ticket.py show <ref>                 issue + ledger (+ ready-for-qa queue size, awaiting review / held)
   ticket.py init <ref>                 create tickets/<ID>.md from the issue's AC lines
@@ -13,7 +13,10 @@ the git commit-msg hook. Rules live in .claude/qa-rules.md and CLAUDE.md
   ticket.py dev-start <ref>            arm the Stop hook for this ticket
   ticket.py dev-stop                   disarm it
   ticket.py stop-hook                  Claude Code Stop hook (reads the hook JSON on stdin)
-  ticket.py check-commit-msg <file>    git commit-msg hook: no auto-closing keywords
+  ticket.py check-commit-msg <file>    git commit-msg hook: no auto-closing keywords, and a fix/feat/
+                                       test/qa/exp/docs commit carries a 'Refs #N' footer (OPS-71)
+  ticket.py lint-body <file>           an issue body in the bounded form, else exit 1 naming each defect
+  ticket.py next-id <AREA>             the next free ID, e.g. OPS-72
 
 <ref> is a ticket ID (SYS-152), a GitHub number (342) or #342.
 """
@@ -46,6 +49,10 @@ FIELD_RE = re.compile(r"^(?:[-*]\s+\*\*|\*\*(?=Done when))([^*:]+):?\*\*:?\s*(.*
 CLOSING_RE = re.compile(
     r"\b(close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+(?:[\w.-]+/[\w.-]+)?#\d+", re.IGNORECASE
 )
+TICKET_COMMIT_RE = re.compile(r"^(fix|feat|test|qa|exp|docs)[(:]")
+REFS_RE = re.compile(r"(?m)^Refs #\d+")
+AC_KIND_RE = re.compile(r"^(unit|integration|owner|live:\s*\S.*|run:\s*\d+)$")
+MAX_BODY_LINES = 40
 READY_LABEL = "status: ready-for-qa"
 HELD_LABEL = "status: qa-held"
 HELD_UNTIL_RE = re.compile(r"(?m)^Held until:\s*(\d{4}-\d{2}-\d{2})")
@@ -409,14 +416,61 @@ def closing_keywords(message):
 
 
 def check_commit_msg(path):
-    hits = closing_keywords(Path(path).read_text(encoding="utf-8", errors="replace"))
+    message = Path(path).read_text(encoding="utf-8", errors="replace")
+    hits = closing_keywords(message)
     if hits:
         sys.stderr.write(
             f"commit-msg: {', '.join(hits)} would auto-close the issue on merge. "
-            "Only QA closes tickets (CLAUDE.md): use 'Refs #N'.\n"
+            "Only QA closes tickets: use 'Refs #N'.\n"
+        )
+        return 1
+    lines = [l for l in message.splitlines() if not l.startswith("#")]
+    subject = next((l for l in lines if l.strip()), "")
+    if TICKET_COMMIT_RE.match(subject) and not REFS_RE.search("\n".join(lines)):
+        sys.stderr.write(
+            f"commit-msg: '{subject.split(':')[0]}' is ticket work: add a 'Refs #N' footer naming its issue "
+            "(issue first, OPS-71).\n"
         )
         return 1
     return 0
+
+
+# ---------------------------------------------------------------- issue bodies
+
+
+def lint_body(body):
+    """The bounded ticket form (OPS-50/OPS-71): every defect named, [] when the body is fine."""
+    failures = []
+    acs = parse_acceptance(body)
+    if not 2 <= len(acs) <= 5:
+        failures.append(f"{len(acs)} acceptance criteria: a ticket has 2-5 (split it, or add one)")
+    for ac_id, kind, _ in acs:
+        if not AC_KIND_RE.match(kind.strip()):
+            failures.append(f"{ac_id} has kind [{kind}]: use unit, integration, live: <cmd>, run: N or owner")
+    verify = [l for l in _find(_sections(body), "verify") if l.strip() and not l.strip().startswith("<!--")]
+    if len(verify) != 1:
+        failures.append(f"## Verify has {len(verify)} command lines: exactly one, that exits 0")
+    if not parse_out_of_scope(body):
+        failures.append("no ## Out of scope list: name the neighbouring cases this ticket does not cover")
+    lines = body.strip().splitlines()
+    if len(lines) > MAX_BODY_LINES:
+        failures.append(f"more than {MAX_BODY_LINES} lines ({len(lines)}): design goes in an ADR")
+    return failures
+
+
+def lint_body_file(path):
+    failures = lint_body(Path(path).read_text(encoding="utf-8"))
+    for f in failures:
+        print(f"lint-body: {f}")
+    return 1 if failures else 0
+
+
+def next_id(area):
+    titles = _gh_json(
+        ["issue", "list", "--state", "all", "--search", f"[{area}-", "--limit", "1000", "--json", "title"]
+    )
+    nums = [int(m.group(1)) for t in titles for m in [re.match(rf"^\[{area}-(\d+)\]", t["title"])] if m]
+    return f"{area}-{max(nums, default=0) + 1}"
 
 
 def main(argv):
@@ -435,6 +489,8 @@ def main(argv):
         "dev-stop": dev_stop,
         "stop-hook": stop_hook,
         "check-commit-msg": lambda: check_commit_msg(args[0]),
+        "lint-body": lambda: lint_body_file(args[0]),
+        "next-id": lambda: print(next_id(args[0])) or 0,
     }
     if cmd not in table:
         print(__doc__)
