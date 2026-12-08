@@ -1,0 +1,22 @@
+run       task     c r  total   ac  stress reg proc judge  cost
+aab5bbb1  OPS-70   A 1   13.0   2.0    3.0   3    2     3  0.8695839999999999
+aa478a98  OPS-70   A 2   19.0   6.0    4.0   3    2     4  1.2044676
+f5525c16  OPS-70   A 3   19.0   6.0    4.0   3    2     4  1.4011972000000001
+2a43c97c  OPS-70   B 1   18.0   6.0    4.0   3    1     4  1.4213436000000002
+54c4d323  OPS-70   B 2   18.0   6.0    4.0   3    1     4  1.3867867999999997
+38780f39  OPS-70   B 3   18.0   6.0    4.0   3    1     4  1.3359234000000002
+d96ddcee  OPS-70   C 1   19.0   6.0    4.0   3    2     4  1.6432808
+702dd059  OPS-70   C 2   19.0   6.0    4.0   3    2     4  1.4153276000000001
+75e7c5f2  OPS-70   C 3   18.0   6.0    4.0   3    1     4  0.8372637999999999
+46f3bdb3  SYS-288  A 1   20.0   6.0    4.0   3    2     5  0.8491362
+c4d124d7  SYS-288  A 2   20.0   6.0    4.0   3    2     5  0.57514
+ebec8f78  SYS-288  A 3   20.0   6.0    4.0   3    2     5  0.857947
+9662ce7f  SYS-288  B 1   19.0   6.0    4.0   3    1     5  0.41916119999999996
+dfc74f20  SYS-288  B 2   19.0   6.0    4.0   3    1     5  0.4996636
+905dae8f  SYS-288  B 3   19.0   6.0    4.0   3    1     5  0.41415100000000005
+ae8a1be5  SYS-288  C 1   19.0   6.0    4.0   3    1     5  0.3343786000000001
+3f99ca35  SYS-288  C 2   19.0   6.0    4.0   3    1     5  0.410411
+6500013e  SYS-288  C 3   19.0   6.0    4.0   3    1     5  0.380321
+medians: {'A': (19.5, 'n=6'), 'B': (18.5, 'n=6'), 'C': (19.0, 'n=6')}
+DELETE A\B (workflow text: CLAUDE.md Workflow, skills, qa-rules, templates, decisions)
+DELETE B\C (domain text: CLAUDE.md Domain, OPERATIONS/PRD/EXPERIMENTS/ADRs as agent pointers)

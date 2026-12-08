@@ -25,7 +25,7 @@ import audit as A  # noqa: E402
 
 GRADES = R.OUT / "grades.json"
 ACS = {"OPS-70": ("AC1", "AC2"), "SYS-288": ("AC1", "AC2")}
-FLAKY = {"tests/unit/test_extraction_stops.py::test_parallel_workers_stop_within_one_worker_pool_of_the_trip"}  # DBT-90
+FLAKY = {"tests/unit/test_source_throttle.py::TestRunStopsAtTheWall::test_parallel_workers_stop_within_one_worker_pool_of_the_trip"}  # DBT-90 (#618)
 JUDGE_MODEL = "sonnet"
 _lock = threading.Lock()
 

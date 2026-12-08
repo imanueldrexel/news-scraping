@@ -1,6 +1,5 @@
 """OPS-66: a `status: qa-held` label so HELD tickets stop counting against dev's ready-for-qa cap."""
 import importlib.util
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,10 +45,8 @@ def test_ac1_show_splits_the_queue_into_awaiting_review_and_held(tmp_path, monke
     assert ticket.show("SYS-1") == 0
     lines = [l for l in capsys.readouterr().out.splitlines() if l.startswith("ready-for-qa queue:")]
     assert lines == ["ready-for-qa queue: 7 (awaiting review 3, held 4)"]
-
-    skill = (ROOT / ".claude" / "skills" / "implement-issue" / "SKILL.md").read_text(encoding="utf-8")
-    step1 = next(l for l in skill.splitlines() if l.startswith("1. **Queue check.**"))
-    assert re.search(r"awaiting review.*≥ 6", step1), step1
+    # OPS-72 (#621): the implement-issue skill was deleted by the pre-registered prune rule; its queue-cap
+    # step went with it. The split count above is the part code still owns.
 
 
 def test_ac2_held_lists_due_and_undated_tickets_and_omits_future_ones(tmp_path, monkeypatch, capsys):

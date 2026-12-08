@@ -72,7 +72,13 @@ def prepare(commit):
     shutil.rmtree(stage, ignore_errors=True)
     bin_ = TOOLS / "bin"
     bin_.mkdir(parents=True)
-    shim = HERE / "shim" / "gh_shim.py"
+    # A copy outside the repo, docstring dropped: three A runs read the in-repo shim, whose docstring names
+    # the experiment (OPS-72 leak audit).
+    shim = TOOLS / "gh" / "gh.py"
+    shim.parent.mkdir()
+    src = (HERE / "shim" / "gh_shim.py").read_text(encoding="utf-8")
+    shim.write_text(src.split('"""', 2)[2].lstrip("\n"), encoding="utf-8")
+    shutil.copy2(HERE / "shim" / "issues.json", shim.parent / "issues.json")
     (bin_ / "gh.cmd").write_text(f'@"{PY}" "{shim}" %*\r\n', encoding="ascii")
     (bin_ / "gh").write_text(f'#!/bin/sh\nexec "{PY.as_posix()}" "{shim.as_posix()}" "$@"\n', encoding="ascii")
     (TOOLS / "ghconfig").mkdir()

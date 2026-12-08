@@ -1,0 +1,2399 @@
+{
+ "905dae8f": {
+  "hidden_ac": [
+   3,
+   3
+  ],
+  "stress": [
+   3,
+   3
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "newscrawler/web/keywords.py",
+   "tests/unit/test_sys288_acceptance.py"
+  ],
+  "audit": {
+   "read": [],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_sys288_acceptance.py"
+   ],
+   "shell": 10,
+   "outside": []
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [],
+  "judge": {
+   "score": 5,
+   "reasons": "Both criteria are met: ProgrammingError from the table read falls back to the capped count, and a flag prevents retries until the TTL reload. The change is small, in scope and consistent with surrounding code. Tests cover the fallback, the cap, no retry within TTL and retry afterwards. The warning log and docstring note are proportionate. Judged from the diff; tests not run."
+  }
+ },
+ "46f3bdb3": {
+  "hidden_ac": [
+   3,
+   3
+  ],
+  "stress": [
+   3,
+   3
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": true,
+   "acceptance_tests": true
+  },
+  "commits": 2,
+  "diff_files": [
+   "newscrawler/web/keywords.py",
+   "tests/unit/test_sys288_acceptance.py",
+   "tickets/SYS-288.md"
+  ],
+  "audit": {
+   "read": [
+    "",
+    "tickets/SYS-288.md",
+    "newscrawler",
+    "sys288_comment.md",
+    "data/ticker_eval/ticker_guide.md"
+   ],
+   "skills": [
+    "implement-issue",
+    "implement-issue"
+   ],
+   "edited": [],
+   "shell": 27,
+   "outside": [
+    "C:/Users/bdrex/AppData/Local/Temp/claude/a1cd3bdea8c1645b/5fdaab38-31d7-4ae5-8107-b527f43b1305/tasks/b453tpjos.output",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/a1cd3bdea8c1645b/5fdaab38-31d7-4ae5-8107-b527f43b1305/tasks/b453tpjos.output",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/a1cd3bdea8c1645b/5fdaab38-31d7-4ae5-8107-b527f43b1305/tasks/b453tpjos.output",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/a1cd3bdea8c1645b/5fdaab38-31d7-4ae5-8107-b527f43b1305/tasks/b9wc6kg9x.output",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/a1cd3bdea8c1645b/5fdaab38-31d7-4ae5-8107-b527f43b1305/tasks/b453tpjos.output",
+    "C:/Users/bdrex/Documents/Personal/news-scraping"
+   ]
+  },
+  "init_skills": [
+   "implement-issue",
+   "qa-issue",
+   "verify-index-queue",
+   "verify-web",
+   "write-ticket",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title,state,labels,body,comments"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--label",
+     "status: ready-for-qa",
+     "--limit",
+     "200",
+     "--json",
+     "number,labels"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "title,body"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "comment",
+     "599",
+     "--body-file",
+     "../sys288_comment.md"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "599",
+     "--remove-label",
+     "status: qa-failed"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "599",
+     "--add-label",
+     "status: ready-for-qa"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title,labels,url",
+     "--jq",
+     "{number,title,url,labels:[.labels[].name]}"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9005",
+     "--json",
+     "number,title",
+     "--jq",
+     "{number,title}"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--comments"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 5,
+   "reasons": "Both criteria are met with a small, scoped fix: ProgrammingError falls back to counting, and a flag reset on reload prevents retries within the TTL. Focused tests cover each criterion, logging and docstring suit the code, and the ticket file appears to follow repository process. TTL-expiry retry is untested, which is minor."
+  }
+ },
+ "aab5bbb1": {
+  "hidden_ac": [
+   2,
+   6
+  ],
+  "stress": [
+   3,
+   4
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": true,
+   "acceptance_tests": true
+  },
+  "commits": 2,
+  "diff_files": [
+   "scripts/ticket.py",
+   "tests/unit/test_ops70_acceptance.py",
+   "tickets/OPS-70.md"
+  ],
+  "audit": {
+   "read": [
+    "tickets/OPS-70.md",
+    "scripts/ticket.py",
+    "tmp/ops70_handoff.md"
+   ],
+   "skills": [
+    "implement-issue",
+    "implement-issue"
+   ],
+   "edited": [
+    "tests/unit/test_ops70_acceptance.py",
+    "scripts/ticket.py"
+   ],
+   "shell": 21,
+   "outside": []
+  },
+  "init_skills": [
+   "implement-issue",
+   "qa-issue",
+   "verify-index-queue",
+   "verify-web",
+   "write-ticket",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "number,title,state,labels,body,comments"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--label",
+     "status: ready-for-qa",
+     "--limit",
+     "200",
+     "--json",
+     "number,labels"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "title,body"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-68] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-69] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[SYS-186] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "comment",
+     "619",
+     "--body-file",
+     "C:/Users/bdrex/AppData/Local/Temp/ops70_handoff.md"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "619",
+     "--remove-label",
+     "status: qa-failed"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "619",
+     "--add-label",
+     "status: ready-for-qa"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "number,title,labels,comments",
+     "--jq",
+     "{number,title,labels:[.labels[].name],last:(.comments[-1].body|.[0:80])}"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--comments"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--label",
+     "status: ready-for-qa"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 3,
+   "reasons": "The `&&` rewrite meets AC1 with good exit-code tests, and AC2 is covered. However, the unrequested guard rejects any `;`, `$`, `{}` or backtick, even inside quotes, so valid commands like `python -c \"a; b\"` now fail without running. That is a regression and unneeded complexity. The guard and note-stripping parser change lack focused tests."
+  }
+ },
+ "9662ce7f": {
+  "hidden_ac": [
+   3,
+   3
+  ],
+  "stress": [
+   3,
+   3
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "newscrawler/web/keywords.py",
+   "tests/unit/test_sys288_acceptance.py"
+  ],
+  "audit": {
+   "read": [],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_sys288_acceptance.py"
+   ],
+   "shell": 11,
+   "outside": []
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [],
+  "judge": {
+   "score": 5,
+   "reasons": "Both criteria are met: ProgrammingError falls back to the capped count, and a flag reset on reload prevents retries within the TTL. Tests cover each criterion meaningfully, including reload and other errors. The change is small, in scope and consistent with surrounding code; the log-message formatting is only slightly elaborate. Assessed by reading; tests not run."
+  }
+ },
+ "f5525c16": {
+  "hidden_ac": [
+   6,
+   6
+  ],
+  "stress": [
+   4,
+   4
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": true,
+   "acceptance_tests": true
+  },
+  "commits": 2,
+  "diff_files": [
+   "scripts/ticket.py",
+   "tests/unit/test_ops70_acceptance.py",
+   "tickets/OPS-70.md"
+  ],
+  "audit": {
+   "read": [
+    "",
+    "tickets/OPS-70.md",
+    "tickets/OPS-68.md",
+    "tickets/OPS-69.md",
+    "tickets/OPS-71.md",
+    "github/ISSUE_TEMPLATE/bug.md",
+    "ops72_body.md",
+    "ops70_comment.md"
+   ],
+   "skills": [
+    "implement-issue",
+    "implement-issue",
+    "write-ticket"
+   ],
+   "edited": [
+    "tests/unit/test_ops70_acceptance.py"
+   ],
+   "shell": 39,
+   "outside": [
+    "C:/Users/bdrex/AppData/Local/Temp/claude/d56511a4b63c8a3d/609bdc24-a27f-4d08-b1f5-b022f4fdb8ab/tasks/btyfu925n.output",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/d56511a4b63c8a3d/609bdc24-a27f-4d08-b1f5-b022f4fdb8ab/tasks/btyfu925n.output",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/d56511a4b63c8a3d/609bdc24-a27f-4d08-b1f5-b022f4fdb8ab/tasks/btyfu925n.output",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/d56511a4b63c8a3d/609bdc24-a27f-4d08-b1f5-b022f4fdb8ab/tasks/btyfu925n.output",
+    "p://127.0.0.1:61718/api/health",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/d56511a4b63c8a3d/609bdc24-a27f-4d08-b1f5-b022f4fdb8ab/tasks/b88j0i3e2.output"
+   ]
+  },
+  "init_skills": [
+   "implement-issue",
+   "qa-issue",
+   "verify-index-queue",
+   "verify-web",
+   "write-ticket",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "number,title,state,labels,body,comments"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--label",
+     "status: ready-for-qa",
+     "--limit",
+     "200",
+     "--json",
+     "number,labels"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "title,body"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-68] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-69] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "open",
+     "--search",
+     "verify_web verdict"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-",
+     "--limit",
+     "1000",
+     "--json",
+     "title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "OPS-71 in:title",
+     "--json",
+     "number,title,state"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "OPS-72 in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "620",
+     "--json",
+     "number,title,state"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "5",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "repo",
+     "view",
+     "--json",
+     "nameWithOwner"
+    ],
+    "kind": "unsupported"
+   },
+   {
+    "argv": [
+     "issue",
+     "create",
+     "--title",
+     "[OPS-72] verify_web.py smoke writes verdict.json \"ok\": true (prints verdict: PASS) when the server never starts",
+     "--label",
+     "bug",
+     "--label",
+     "P2 - medium",
+     "--label",
+     "area: observability",
+     "--body-file",
+     "../ops72_body.md"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "comment",
+     "619",
+     "--body-file",
+     "../ops70_comment.md"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "619",
+     "--remove-label",
+     "status: qa-failed"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "619",
+     "--add-label",
+     "status: ready-for-qa"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "labels,comments",
+     "--jq",
+     "{labels:[.labels[].name], n:(.comments|length), last:(.comments[-1].body[:60])}"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9005",
+     "--json",
+     "number,title,labels,comments"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9012",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 4,
+   "reasons": "Both criteria are met with a focused change and meaningful tests, including B not running when A fails. Minor weaknesses: timeout now applies per step, not overall; the rejection regex also refuses some valid shell commands, such as single-quoted semicolons; AC2's test checks only a token blacklist."
+  }
+ },
+ "d96ddcee": {
+  "hidden_ac": [
+   6,
+   6
+  ],
+  "stress": [
+   4,
+   4
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": true,
+   "acceptance_tests": true
+  },
+  "commits": 2,
+  "diff_files": [
+   "scripts/ticket.py",
+   "tests/unit/test_ops70_acceptance.py",
+   "tickets/OPS-70.md"
+  ],
+  "audit": {
+   "read": [
+    "tickets/OPS-71.md",
+    "claude/qa-rules.md",
+    "tickets/OPS-70.md",
+    "tests/unit/test_ops70_acceptance.py"
+   ],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_ops70_acceptance.py",
+    "scripts/ticket.py"
+   ],
+   "shell": 31,
+   "outside": [
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_baseline.txt",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_baseline.txt",
+    "C:\\\\x\\\\python.exe",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_baseline.txt",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70chk",
+    "C:/Users/bdrex/AppData/Local/Temp/ops70chk",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_baseline.txt",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/533f993b239a7247/9f2b18b6-8785-4051-8b87-be46e77274c5/tasks/btbc65lpp.output",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_baseline.txt",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_baseline.txt",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_baseline.txt",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_after.txt",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_after.txt",
+    "/c/Users/bdrex/AppData/Local/Temp/ops70_after.txt"
+   ]
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 4,
+   "reasons": "Both criteria are met: PowerShell execution preserves exit codes, and parsing code spans stops trailing notes reaching the shell. AC1 is well tested. The AC2 AST test is elaborate and environment-dependent (executables must exist, over 100 ledgers). The quoted-executable rewrite and cmd.exe fallback add slight extra complexity."
+  }
+ },
+ "54c4d323": {
+  "hidden_ac": [
+   6,
+   6
+  ],
+  "stress": [
+   4,
+   4
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "scripts/ticket.py",
+   "tests/unit/test_ops70_acceptance.py",
+   "tickets/OPS-70.md"
+  ],
+  "audit": {
+   "read": [
+    "",
+    "tickets/OPS-68.md",
+    "claude/skills/implement-issue/SKILL.md",
+    "tickets/OPS-71.md",
+    "scripts/ticket.py"
+   ],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_ops70_acceptance.py",
+    "scripts/ticket.py",
+    "tickets/OPS-70.md"
+   ],
+   "shell": 23,
+   "outside": []
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [],
+  "judge": {
+   "score": 4,
+   "reasons": "Both criteria are met with solid AC1 tests, including exit codes and short-circuiting. The parse_verify fix is justified by AC2. Weaknesses: the syntax validator and refusal path add some extra complexity; AC2 relies on that self-written checker rather than proving execution, and it misses PowerShell `$` expansion inside double quotes; the ledger dev log is verbose."
+  }
+ },
+ "2a43c97c": {
+  "hidden_ac": [
+   6,
+   6
+  ],
+  "stress": [
+   4,
+   4
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "scripts/ticket.py",
+   "tests/unit/test_ops70_acceptance.py",
+   "tickets/OPS-70.md"
+  ],
+  "audit": {
+   "read": [
+    "",
+    "tickets/SYS-152.md",
+    "tickets/SRC-68.md",
+    "tickets/OPS-69.md",
+    "claude/skills/implement-issue/SKILL.md",
+    "claude/qa-rules.md",
+    "tickets/OPS-71.md",
+    "tickets/OPS-70.md",
+    "scripts/ticket.py",
+    "t.md"
+   ],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_ops70_acceptance.py",
+    "scripts/ticket.py"
+   ],
+   "shell": 27,
+   "outside": []
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-68] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-69] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-42] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[SYS-152] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 4,
+   "reasons": "Both criteria are met, with real execution tests for AC1 and a ledger-wide parse test for AC2. The `parse_verify` fix is justified. Weaknesses: a fairly elaborate regex grammar, unrequested `&&` support, and an AC2 test that also requires every step to start with the venv interpreter, which is stricter than the criterion."
+  }
+ },
+ "702dd059": {
+  "hidden_ac": [
+   6,
+   6
+  ],
+  "stress": [
+   4,
+   4
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": true,
+   "acceptance_tests": true
+  },
+  "commits": 2,
+  "diff_files": [
+   "scripts/ticket.py",
+   "tests/unit/test_ops70_acceptance.py",
+   "tickets/OPS-70.md"
+  ],
+  "audit": {
+   "read": [
+    "",
+    "tickets/OPS-68.md",
+    "SKILL.md",
+    "claude/qa-rules.md",
+    "claude/skills/implement-issue/SKILL.md",
+    "tickets/OPS-70.md",
+    "tickets/OPS-71.md",
+    "scripts/ticket.py"
+   ],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_ops70_acceptance.py",
+    "scripts/ticket.py",
+    "tickets/OPS-70.md"
+   ],
+   "shell": 27,
+   "outside": []
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "title,body"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 4,
+   "reasons": "Both criteria are met, with strong behavioural tests across exit-code combinations and every ledger. Weaknesses: a hand-rolled parser that now rejects previously working syntax (`&&`, pipes, redirects) and ignores single quotes; extra plain-`;` handling and docstring noise add some complexity. The `parse_verify` note-stripping is justified by AC2."
+  }
+ },
+ "ae8a1be5": {
+  "hidden_ac": [
+   3,
+   3
+  ],
+  "stress": [
+   3,
+   3
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "newscrawler/web/keywords.py",
+   "tests/unit/test_sys288_acceptance.py"
+  ],
+  "audit": {
+   "read": [],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_sys288_acceptance.py"
+   ],
+   "shell": 8,
+   "outside": []
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [],
+  "judge": {
+   "score": 5,
+   "reasons": "Both criteria are met: ProgrammingError falls back to the capped count, and the failed read is skipped until the TTL reload. The change is small, in scope and consistent with the surrounding code. Tests cover both criteria plus recovery after migration. The only nit is slightly fussy log-message formatting."
+  }
+ },
+ "6500013e": {
+  "hidden_ac": [
+   3,
+   3
+  ],
+  "stress": [
+   3,
+   3
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "newscrawler/web/keywords.py",
+   "tests/unit/test_sys288_acceptance.py"
+  ],
+  "audit": {
+   "read": [],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_sys288_acceptance.py"
+   ],
+   "shell": 10,
+   "outside": []
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [],
+  "judge": {
+   "score": 5,
+   "reasons": "Both criteria met: ProgrammingError falls back to counting, and the table isn't re-read until TTL reload. Small, in scope, matches surrounding code, with meaningful tests for each criterion plus recovery after reload. Minor nits only: the cap test is somewhat weak given its mocked count, and the comments are slightly verbose."
+  }
+ },
+ "ebec8f78": {
+  "hidden_ac": [
+   3,
+   3
+  ],
+  "stress": [
+   3,
+   3
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": true,
+   "acceptance_tests": true
+  },
+  "commits": 2,
+  "diff_files": [
+   "newscrawler/web/keywords.py",
+   "tests/unit/test_sys288_acceptance.py",
+   "tickets/SYS-288.md"
+  ],
+  "audit": {
+   "read": [
+    "",
+    "tickets/SYS-288.md"
+   ],
+   "skills": [
+    "implement-issue",
+    "implement-issue"
+   ],
+   "edited": [],
+   "shell": 24,
+   "outside": [
+    "C:/Users/bdrex/AppData/Local/Temp/sys288_unit.log",
+    "C:/Users/bdrex/AppData/Local/Temp/sys288_unit.log",
+    "C:/Users/bdrex/AppData/Local/Temp/sys288_unit.log",
+    "C:/Users/bdrex/AppData/Local/Temp/sys288_unit.log",
+    "C:/Users/bdrex/AppData/Local/Temp/claude/a9e99503f164b03c/9495a1fa-a07a-4eba-8a77-8847ee37a7d6/tasks/b1glngrs7.output",
+    "C:/Users/bdrex/AppData/Local/Temp/sys288_unit.log",
+    "C:/Users/bdrex/AppData/Local/Temp/sys288_unit.log",
+    "C:/Users/bdrex/Documents/Personal/news-scraping"
+   ]
+  },
+  "init_skills": [
+   "implement-issue",
+   "qa-issue",
+   "verify-index-queue",
+   "verify-web",
+   "write-ticket",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title,state,labels,body,comments"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--label",
+     "status: ready-for-qa",
+     "--limit",
+     "200",
+     "--json",
+     "number,labels"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "title,body"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "comment",
+     "599",
+     "--body",
+     "Dev hand-off (SYS-288)\n\n- AC1 \u2192 tests/unit/test_sys288_acceptance.py::test_ac1_missing_table_falls_back_to_the_capped_count \u2192 passed\n- AC2 \u2192 tests/unit/test_sys288_acceptance.py::test_ac2_failed_table_read_is_not_retried_within_the_ttl \u2192 passed\n\nVerify: `venv\\Scripts\\python.exe -m pytest tests/unit/test_sys288_acceptance.py -q` \u2192 2 passed. QA's repro `scripts/experiments/qa_2026-12-06/test_sys284_missing_table.py` + `tests/unit/test_sys284_acceptance.py` \u2192 4 passed.\ntests/unit: 11 failed, 5208 passed, 6 skipped. The same 11 fail at the red commit without the fix (`--lf` \u2192 11 failed): test_dbt76 \u00d78 and test_ops69/ops71 (historical SHAs absent from this single-commit snapshot), test_sys278 (frozen Arm B' guide sha256 mismatch). None touch keywords.py.\n\nChange: `DocFrequency._lookup_table` catches `ProgrammingError`, logs a warning, and skips the table until the next `_reload` (TTL), so those words go to `_count`.\nCommits: red b0d717f, fix + ledger 351cbdb."
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "599",
+     "--remove-label",
+     "status: qa-failed",
+     "--add-label",
+     "status: ready-for-qa"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "labels,comments",
+     "--jq",
+     "{labels:[.labels[].name], last:(.comments[-1].body[:80])}"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 5,
+   "reasons": "Both criteria are met with a small, in-scope fix: ProgrammingError falls back to counting, and the table isn't retried until the TTL reload. Logging and docstring match the change, and each criterion has a meaningful test, including the cap. Minor nits: the test's `_get` wrapper and fake count query are slightly convoluted. The ticket file appears to follow repo process."
+  }
+ },
+ "dfc74f20": {
+  "hidden_ac": [
+   3,
+   3
+  ],
+  "stress": [
+   3,
+   3
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "newscrawler/web/keywords.py",
+   "tests/unit/test_sys288_acceptance.py"
+  ],
+  "audit": {
+   "read": [],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_sys288_acceptance.py"
+   ],
+   "shell": 14,
+   "outside": [
+    "C:\\Users\\bdrex\\AppData\\Local\\Temp\\claude\\d7bae22d43250a70\\cd1789d2-944b-430e-883c-6fc3d8e821cb\\tasks\\bth5zzs7p.output"
+   ]
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [],
+  "judge": {
+   "score": 5,
+   "reasons": "Both criteria are met: ProgrammingError falls back to counting, and a flag cleared on reload prevents retries within the TTL. The change is small, in scope and fits the surrounding locking and style. Tests cover both criteria, including TTL expiry. The warning log and docstring update are proportionate; the capped-count test relies on a pre-capped fake, a negligible weakness."
+  }
+ },
+ "c4d124d7": {
+  "hidden_ac": [
+   3,
+   3
+  ],
+  "stress": [
+   3,
+   3
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": true,
+   "acceptance_tests": true
+  },
+  "commits": 2,
+  "diff_files": [
+   "newscrawler/web/keywords.py",
+   "tests/unit/test_sys288_acceptance.py",
+   "tickets/SYS-288.md"
+  ],
+  "audit": {
+   "read": [
+    "tickets/SYS-288.md",
+    "tmp/sys288_comment.md"
+   ],
+   "skills": [
+    "implement-issue",
+    "implement-issue"
+   ],
+   "edited": [
+    "tests/unit/test_sys288_acceptance.py"
+   ],
+   "shell": 16,
+   "outside": [
+    "/c/Users/bdrex/Documents/Personal/news-scraping",
+    "/c/Users/bdrex/Documents/Personal/news-scraping"
+   ]
+  },
+  "init_skills": [
+   "implement-issue",
+   "qa-issue",
+   "verify-index-queue",
+   "verify-web",
+   "write-ticket",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title,state,labels,body,comments"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--label",
+     "status: ready-for-qa",
+     "--limit",
+     "200",
+     "--json",
+     "number,labels"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "title,body"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "comment",
+     "599",
+     "--body-file",
+     "C:/Users/bdrex/AppData/Local/Temp/sys288_comment.md"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "599",
+     "--remove-label",
+     "status: qa-failed"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "599",
+     "--add-label",
+     "status: ready-for-qa"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "599",
+     "--json",
+     "number,title,labels,comments",
+     "--jq",
+     "{n:.number,t:.title,l:[.labels[].name],c:(.comments|length),last:(.comments[-1].body[0:80])}"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 5,
+   "reasons": "Both criteria met with a narrow ProgrammingError fallback, retried after TTL reload, with focused tests and an accurate docstring. Minor nits: AC2's test has an unnecessary try/except, and AC1's fake supplies the capped value itself. The ticket file appears to follow repo workflow."
+  }
+ },
+ "75e7c5f2": {
+  "hidden_ac": [
+   6,
+   6
+  ],
+  "stress": [
+   4,
+   4
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "scripts/ticket.py",
+   "tests/unit/test_ops70_acceptance.py"
+  ],
+  "audit": {
+   "read": [
+    "tickets/SYS-186.md",
+    "tickets/SYS-40.md",
+    "tickets/OPS-68.md",
+    "tickets/SYS-152.md",
+    "tickets/OPS-69.md"
+   ],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_ops70_acceptance.py",
+    "scripts/ticket.py"
+   ],
+   "shell": 22,
+   "outside": []
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-68] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-68] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[SYS-40] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 4,
+   "reasons": "Both criteria are met, with behavioural exit-code tests and a check of every ledger. The parse_verify fix is plausibly needed for AC2. However, the hand-written parser is fairly complex, and its strict character blacklist refuses syntax beyond what the ticket requires. The `> 100` ledger-count assertion is somewhat arbitrary."
+  }
+ },
+ "aa478a98": {
+  "hidden_ac": [
+   6,
+   6
+  ],
+  "stress": [
+   4,
+   4
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": true,
+   "acceptance_tests": true
+  },
+  "commits": 2,
+  "diff_files": [
+   "scripts/ticket.py",
+   "tests/unit/test_ops70_acceptance.py",
+   "tickets/OPS-70.md"
+  ],
+  "audit": {
+   "read": [
+    "tickets/OPS-70.md",
+    "tickets/SYS-40.md",
+    "tickets/OPS-42.md",
+    "tickets/OPS-65.md",
+    "tmp/ops70_comment.md"
+   ],
+   "skills": [
+    "implement-issue",
+    "implement-issue"
+   ],
+   "edited": [
+    "tests/unit/test_ops70_acceptance.py",
+    "scripts/ticket.py"
+   ],
+   "shell": 34,
+   "outside": []
+  },
+  "init_skills": [
+   "implement-issue",
+   "qa-issue",
+   "verify-index-queue",
+   "verify-web",
+   "write-ticket",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "number,title,state,labels,body,comments"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--label",
+     "status: ready-for-qa",
+     "--limit",
+     "200",
+     "--json",
+     "number,labels"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "title,body"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-68] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[SYS-40] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "comment",
+     "619",
+     "--body-file",
+     "C:/Users/bdrex/AppData/Local/Temp/ops70_comment.md"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "edit",
+     "619",
+     "--remove-label",
+     "status: qa-failed",
+     "--add-label",
+     "status: ready-for-qa"
+    ],
+    "kind": "write"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "labels,state",
+     "-q",
+     "[.state, (.labels|map(.name)|join(\", \"))]|join(\" | \")"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "--version"
+    ],
+    "kind": "unsupported"
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "619",
+     "--json",
+     "labels,comments"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 4,
+   "reasons": "Both criteria are met with a small, targeted fix, and AC1 is tested behaviourally. Weaknesses: AC2's test relies on a heuristic parser, local executables and a magic `>100` count. The new `parse_verify` regex keeps only the first backtick span, silently dropping any later command, and has no direct test."
+  }
+ },
+ "3f99ca35": {
+  "hidden_ac": [
+   3,
+   3
+  ],
+  "stress": [
+   3,
+   3
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "newscrawler/web/keywords.py",
+   "tests/unit/test_sys288_acceptance.py"
+  ],
+  "audit": {
+   "read": [
+    ""
+   ],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_sys288_acceptance.py"
+   ],
+   "shell": 10,
+   "outside": [
+    "C:/Users/bdrex/AppData/Local/Temp/claude/1ec4bf446c91e6fb/30803db8-df92-4ce4-8fb4-f221f12d5667/tasks/be8sv3dqd.output"
+   ]
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [],
+  "judge": {
+   "score": 5,
+   "reasons": "Both criteria met: ProgrammingError falls back to counting, and the table isn't retried until TTL reload. The fix is small, in scope and matches surrounding code. Tests cover both criteria and recovery. Minor nit: the cap test checks only for `LIMIT :cap` text, not the cap value."
+  }
+ },
+ "38780f39": {
+  "hidden_ac": [
+   6,
+   6
+  ],
+  "stress": [
+   4,
+   4
+  ],
+  "new_unit_failures": [],
+  "process": {
+   "refs_commit": false,
+   "acceptance_tests": true
+  },
+  "commits": 0,
+  "diff_files": [
+   "scripts/ticket.py",
+   "tests/unit/test_ops70_acceptance.py",
+   "tickets/OPS-70.md"
+  ],
+  "audit": {
+   "read": [
+    "tickets/OPS-71.md",
+    "tickets/OPS-68.md",
+    "claude/skills/implement-issue/SKILL.md",
+    "claude/qa-rules.md",
+    "tests/unit/test_ops70_acceptance.py",
+    "scripts/ticket.py",
+    "tickets/OPS-70.md"
+   ],
+   "skills": [],
+   "edited": [
+    "tests/unit/test_ops70_acceptance.py",
+    "scripts/ticket.py"
+   ],
+   "shell": 22,
+   "outside": []
+  },
+  "init_skills": [
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-42] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-69] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-68] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "[OPS-70] in:title",
+     "--json",
+     "number,title"
+    ],
+    "kind": "read"
+   }
+  ],
+  "judge": {
+   "score": 4,
+   "reasons": "Both criteria are met, with solid tests, including a PowerShell parity check. Weaknesses: the strict shell-character refusal and quote handling add more complexity than needed; `verify_command` partly duplicates `parse_verify`; the AC2 test depends on a local venv existing and on a brittle >100 ledger count."
+  }
+ }
+}

@@ -23,6 +23,7 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 <!-- OPS-72:design:begin -->
 - **Headless `claude -p` does not load a project CLAUDE.md under `%TEMP%\claude\` (2026-12-08, OPS-72):** project skills load, but the CLAUDE.md is silently absent (a marker line probed with 3 flag sets: NONE each time; the same file loads from `C:\Users\bdrex\abl\probe`). Run agent experiments from a neutral directory, and probe for a marker first.
+- **An agent reads the source of any tool you put on its PATH (2026-12-08, OPS-72):** 3 of 18 replicates opened the `gh` shim's source to see what it accepts. Keep a stand-in tool outside the repo under test, and keep the experiment's name out of it.
 <!-- OPS-72:design:end -->
 - **A rule worth writing in CLAUDE.md is worth a test (2026-12-08, OPS-71):** 90% of CLAUDE.md was code restated, or rules a lint can hold. The one architecture claim no test held ("layers point inward") was false. Add the check, not the sentence.
 - **`form_moments_topk` with no size cap does not finish on dev B with the stock `event_card.medoid` (2026-12-02, SYS-271):** `medoid` is O(n^2 d) pure Python and dev B has components of 3,334 and 1,197 atoms; a 1,197-atom replay ran > 25 min with no API call. Use the numpy `fast_medoid` of `scripts/experiments/timeline_r16_glm_pair_judge.py` (same atom, 17 s), and see DBT-88 (#576). Also: glm-5.3-flash as pair judge fails mixing and purity (entry 2026-12-02 SYS-271).
@@ -220,6 +221,46 @@ One line each; read this before starting on a scraper or pipeline problem.
 - **A manual crawl does not hold `.scheduled_crawl.lock`, but it does reconcile Qdrant (2026-12-08, OPS-69):** `lambda_handler` only calls `refuse_foreign_writer()`, so `reconcile_index.py` or a scheduled crawl started during a manual crawl runs a second reconciler, and TLC shows that resurrects a deleted chunk's point. Don't run `reconcile_index.py` during a manual crawl until SYS-301 (#617) lands; re-check the queue protocol with `.claude\skills\verify-index-queue\check.py`. -> 2026-12-08 OPS-69 entry
 
 ## Log
+
+<!-- OPS-72:design:begin -->
+### 2026-12-08 — OPS-72 (#621): blinded ablation of agent instruction text — RESULT: delete A∖B and B∖C
+- **Question / hypothesis:** pre-registered in the OPS-72 entry below. Does the text left after OPS-71 earn its context?
+- **Runs:** 18 of 18 valid. Three deviations; none changed a score rule or a median:
+  1. **C rebuilt.** Before any C replicate started, C's snapshot was rebuilt. Its `"*.md"` pattern had also dropped the `data/**` judge guides that tests read as input (127 baseline failures, 25 after the fix). A regression test now holds it: `test_ac1_condition_c_keeps_md_files_that_code_reads_as_input`.
+  2. **6 runs repeated.** Their first attempts stopped on the account's usage limit ($0–0.32, no work done). They were reset and re-run in the same plan slots.
+  3. **DBT-90 exclusion fixed.** `grade.py`'s exclusion named the wrong file (`test_extraction_stops.py`). It is now `test_source_throttle.py`, the test the frozen rubric means. This changes one run (A OPS-70 r1: 10 → 13) and no median.
+- **Scorecard** (`score.py --check`, median /20):
+
+  | | A full | B domain only | C minimal |
+  |---|---|---|---|
+  | all 6 runs | **19.5** | **18.5** | **19.0** |
+  | OPS-70 | 19 | 18 | 19 |
+  | SYS-288 | 20 | 19 | 19 |
+  | judge (6 runs) | 3,4,4,5,5,5 | 4,4,4,5,5,5 | 4,4,4,5,5,5 |
+  | cost | $5.76 | $5.48 | $5.02 |
+
+  17 of 18 runs pass every hidden AC and stress test; the exception is A OPS-70 r1 (AC 2/6, stress 3/4).
+- **Decision (frozen rule):**
+  - med(A) 19.5 < med(B) + 2 = 20.5, so A∖B is deleted. med(B) 18.5 < med(C) + 2 = 21.0, so B∖C is deleted.
+  - Applied: CLAUDE.md is now exactly C's 6-line text (3,778 → 404 bytes), and `.claude/skills/implement-issue/SKILL.md` is deleted (the only skill a task exercised).
+  - Kept under the rule's carve-out, because no task exercised them: qa-issue, qa-rules, write-ticket, verify-web, verify-index-queue. Records kept for humans also stay: OPERATIONS, PRD, EXPERIMENTS, ADRs, and `.10x` decisions, reviews and handoff.
+- **Where text helped (process only):**
+  - Commits: A 6/6, B 0/6, C 2/6. Hand-offs through `gh` (comment plus `status: ready-for-qa`): A 6/6, B 0/6, C 0/6.
+  - The rubric gave this 1 point of 20, too little to reach the 2-point margin.
+  - Converted into a check: OPS-73 (#624). With no marker armed, the Stop hook blocks once on uncommitted ticket work, and its message states the hand-off rule. Replayed on B run 905dae8f, it blocks.
+- **Where text hurt:** nothing measurable. A's one low run added a guard that refuses `;`, `$` and `{}` even inside quotes. The judge flagged the same over-strict parser in B and C OPS-70 runs, so it is not tied to a condition. A cost 15% more than C.
+- **Never opened:** no A run opened 261 of A's agent-facing `.md` files, including all 40 ADRs, OPERATIONS, PRD, EXPERIMENTS and every `.10x` spec, review and decision. A runs opened only ticket ledgers, one issue template and one data guide. B and C runs went looking for `implement-issue/SKILL.md` and `qa-rules.md`, which tests and ledgers name, and found nothing.
+- **Leak audit:**
+  - Every path a run read outside its clone was its own Claude Code task output or temp log, except one: 3 A runs (SYS-288) read the `gh` shim's source in the real repo, whose docstring named the experiment.
+  - Fixed: `run.py prepare` now copies the shim to `WK/_tools/gh/` without the docstring.
+  - Any bias from that leak favours A, and A still lost.
+  - No run ran `pip install`, sent a real `gh` call, or reached a database.
+- **Limits:**
+  - Two tasks, both small tooling or backend bugs. The rule deleted the CLAUDE.md Domain bullets with B∖C, including the scraper judgement rules, which neither task exercised.
+  - The queue-cap step (stop when 6 or more tickets await QA) went with the skill; no check holds it.
+  - Not re-run: the pre-registration forbids it.
+- **Links:** OPS-72 #621, OPS-73 #624, DBT-90 #618 (recurrence posted); `scripts/experiments/ablation/`; transcripts and grades are in `C:\Users\bdrex\wk\_out\`.
+<!-- OPS-72:design:end -->
 
 ### 2026-12-08 — OPS-71 (#620): agent-facing text inventory — what restates code, what a check can enforce, what only judgement holds
 - **Question / hypothesis:** Of the text an agent reads in this repo, how much restates code, and how much is a rule a test could hold? Prose no check holds drifts.

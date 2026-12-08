@@ -1,8 +1,8 @@
 """Per-ticket ledger and the deterministic half of the dev/QA contract (OPS-50).
 
-The /implement-issue and /qa-issue skills call this; so do the Stop hook and
-the git commit-msg hook. Rules live in .claude/qa-rules.md and the skills;
-this file only parses, runs and checks.
+The /qa-issue and /write-ticket skills call this; so do the Stop hook and
+the git commit-msg hook. QA rules live in .claude/qa-rules.md; the dev hand-off
+rule lives in the Stop hook's message (OPS-73).
 
   ticket.py show <ref>                 issue + ledger (+ ready-for-qa queue size, awaiting review / held)
   ticket.py init <ref>                 create tickets/<ID>.md from the issue's AC lines
