@@ -37,13 +37,20 @@ that carry an interrupted save's journal. Every search of such a level returns
 the wrong documents. Only the index.faiss header is read, under the level's
 save lock, so a save in progress is never mistaken for one.
 
+--qdrant (OPS-77, ADR-040) runs only the Qdrant check instead: per level, live chunks in
+Postgres against Qdrant's points (`count`, a streamed `scroll`, the payload fields
+sitemap_id/posted_at/topic/source), plus chunk_index_queue's size and oldest age. A
+difference whose chunk is still queued is reported as queued_diffs, not counted. Read-only.
+
 Usage:
     python scripts/check_store_consistency.py
     python scripts/check_store_consistency.py --json
     python scripts/check_store_consistency.py --quiet
     python scripts/check_store_consistency.py --report-dir crawler_health
+    python scripts/check_store_consistency.py --qdrant [--json]
 
-Exit code: 0 = every check is zero, 1 = at least one is nonzero.
+Exit code: 0 = every check is zero, 1 = at least one is nonzero (or, with --qdrant,
+the check could not run).
 
 Daily/weekly cron: same slot as check_crawlers.py (OPS-01) -- see OPERATIONS.md.
 """
@@ -262,17 +269,72 @@ def write_report(counts: dict, report_dir: str) -> str:
     return path
 
 
-def main() -> int:
+def _qdrant_sources():
+    from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
+    from newscrawler.tools.index_reconciler import build_qdrant_repository
+    return SQLAlchemyClient(), build_qdrant_repository()
+
+
+def render_qdrant(diffs, queued: int, oldest) -> str:
+    from newscrawler.tools.index_consistency import PAYLOAD_FIELDS, age_hours
+    lines = []
+    for d in diffs:
+        pm = d.payload_mismatch
+        line = ("L%d live_chunks=%d qdrant_count=%d missing=%d extra=%d payload_mismatch=%d (%s)"
+                % (d.level, d.live_chunks, d.qdrant_count, d.missing, d.extra, sum(pm.values()),
+                   " ".join("%s=%d" % (f, pm[f]) for f in PAYLOAD_FIELDS)))
+        if d.queued_diffs:
+            line += " queued_diffs=%d (still queued, not counted)" % d.queued_diffs
+        lines.append(line)
+    lines.append("queue=%d oldest_age=%s" % (queued, "%.1fh" % age_hours(oldest) if oldest is not None else "none"))
+    return "\n".join(lines)
+
+
+def write_qdrant_report(diffs, queued: int, oldest, report_dir: str) -> str:
+    from dataclasses import asdict
+    os.makedirs(report_dir, exist_ok=True)
+    path = os.path.join(report_dir, "qdrant-consistency-" + datetime.now().strftime("%Y-%m-%d") + ".json")
+    payload = {
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "levels": [asdict(d) for d in diffs],
+        "queue": queued,
+        "oldest_enqueued_at": oldest.isoformat() if oldest is not None else None,
+    }
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    return path
+
+
+def main_qdrant(args) -> int:
+    from newscrawler.tools.index_consistency import gather_qdrant_counts
+    try:
+        diffs, queued, oldest = gather_qdrant_counts(*_qdrant_sources())
+    except Exception as e:
+        print("ERROR: could not run the Qdrant consistency check: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+        return 1
+    print(render_qdrant(diffs, queued, oldest))
+    if args.json:
+        print("Report written to %s" % write_qdrant_report(diffs, queued, oldest, args.report_dir))
+    return 1 if any(d.drift for d in diffs) else 0
+
+
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="FAISS / chunks / articles consistency checker")
-    parser.add_argument("--json", action="store_true", help="Print machine-readable JSON to stdout")
+    parser.add_argument("--json", action="store_true",
+                        help="Print machine-readable JSON to stdout; with --qdrant, write its dated JSON report")
     parser.add_argument("--quiet", action="store_true", help="Print only the one-line summary")
     parser.add_argument("--report-dir", default="crawler_health", help="Where to write the dated JSON report")
-    args = parser.parse_args()
+    parser.add_argument("--qdrant", action="store_true",
+                        help="Run only the Postgres-against-Qdrant check (OPS-77) instead of the FAISS checks")
+    args = parser.parse_args(argv)
 
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
         pass
+
+    if args.qdrant:
+        return main_qdrant(args)
 
     try:
         counts = gather_counts()

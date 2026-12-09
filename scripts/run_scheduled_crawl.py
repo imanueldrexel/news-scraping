@@ -161,6 +161,7 @@ GAP_ALERT_HOURS = int(os.getenv("SCHEDULE_GAP_ALERT_HOURS", "36"))
 # OPS-22: seconds the whole run may take. It must stay below the Task Scheduler
 # ExecutionTimeLimit (4 h) by at least one SOURCE_TIMEOUT plus the reporting time.
 RUN_BUDGET = int(os.getenv("SCHEDULE_RUN_BUDGET", str(3 * 3600 + 1800)))
+INDEX_DRAIN_MAX_MINUTES = float(os.getenv("INDEX_DRAIN_MAX_MINUTES", "15"))
 # SYS-139 (ADR-011): a source's soft deadline falls this long before its kill. It covers the
 # end of a full-text run after its last batch: SYS-09's failure records, SYS-54's discard and the
 # one FAISS flush (VIVA 24 s on 2026-10-11), plus a batch slower than the slowest one so far.
@@ -449,7 +450,8 @@ def over_budget(elapsed, timeout, budget=None):
 
 
 def _drain_index_queue(client) -> str:
-    """SYS-293 (ADR-040 P1-c): drain chunk_index_queue under the held RunLock; never fails the crawl."""
+    """SYS-293 (ADR-040 P1-c): drain chunk_index_queue under the held RunLock; never fails the crawl.
+    OPS-77: bounded by INDEX_DRAIN_MAX_MINUTES; what is left is named in the crawl line."""
     try:
         from sqlalchemy import text
         with client.get_session() as session:
@@ -458,15 +460,20 @@ def _drain_index_queue(client) -> str:
             queued = int(session.execute(text("SELECT COUNT(*) FROM chunk_index_queue")).scalar() or 0)
         if not queued:
             return ""
+        from newscrawler.tools.index_consistency import age_hours
         from newscrawler.tools.index_reconciler import build_reconciler
-        res = build_reconciler(client).reconcile()
+        budget = INDEX_DRAIN_MAX_MINUTES * 60.0 if INDEX_DRAIN_MAX_MINUTES > 0 else None
+        res = build_reconciler(client).reconcile(max_seconds=budget)
         logger.info(
-            "reconcile_index: upserted=%d payload_updated=%d deleted=%d drained=%d remaining=%d%s",
-            res.upserted, res.payload_updated, res.deleted, res.drained, res.remaining,
-            f" error={res.error}" if res.error else "",
+            "reconcile_index: upserted=%d payload_updated=%d deleted=%d drained=%d batches=%d remaining=%d%s%s",
+            res.upserted, res.payload_updated, res.deleted, res.drained, res.batches, res.remaining,
+            " stopped=budget" if res.budget_exhausted else "", f" error={res.error}" if res.error else "",
         )
         if res.error:
             return f"Qdrant reconcile failed ({res.remaining} queued): {res.error[:120]}"
+        if res.remaining:
+            return (f"index queue: {res.remaining} remaining, oldest {age_hours(res.oldest_enqueued_at):.1f}h "
+                    f"(budget {INDEX_DRAIN_MAX_MINUTES:g}m)")
         return ""
     except Exception as exc:  # noqa: BLE001 -- Qdrant/queue issue must not fail the crawl
         logger.warning("index queue drain skipped/failed: %s: %s", type(exc).__name__, exc)

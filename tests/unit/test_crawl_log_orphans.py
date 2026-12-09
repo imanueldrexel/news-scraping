@@ -93,6 +93,7 @@ class TestHealthCheck:
         monkeypatch.setattr(mod, "_hours_since_last_health_check", lambda: None)
         monkeypatch.setattr(mod, "_stale_backup_message", lambda: None)
         monkeypatch.setattr(mod, "_orphaned_crawl_log_message", lambda: "1 row(s) still 'started' ...")
+        monkeypatch.setattr(mod, "_dense_status", lambda: ([], "dense=ok queue=0 oldest=0h"))
         with patch.object(mod.subprocess, "run") as run, patch("notify_telegram.send") as send:
             run.return_value = MagicMock(returncode=0, stdout="ALL OK", stderr="")
             assert mod.main() == 0
