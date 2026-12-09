@@ -33,12 +33,15 @@ SEARCH_PARAMS = models.SearchParams(quantization=models.QuantizationSearchParams
 
 
 class QdrantChunkSearchRepository(ChunkSearchRepository):
-    def __init__(self, client, encoder: EncoderRecord, collections: Optional[Dict[int, str]] = None):
+    def __init__(self, client, encoder: EncoderRecord, collections: Optional[Dict[int, str]] = None,
+                 search_params: Optional[models.SearchParams] = None):
         """`client` is a qdrant_client.QdrantClient; `encoder` is the one this process embeds
-        with; `collections` maps level -> collection name (tests use throwaway names)."""
+        with; `collections` maps level -> collection name (tests use throwaway names);
+        `search_params` replaces SEARCH_PARAMS for every search."""
         self.client = client
         self.encoder = encoder
         self.collections = dict(collections or COLLECTIONS)
+        self.search_params = search_params or SEARCH_PARAMS
 
     def ensure_collections(self) -> None:
         """Create each missing collection with the ADR-040 settings and payload indexes.
@@ -70,7 +73,7 @@ class QdrantChunkSearchRepository(ChunkSearchRepository):
             query=[float(x) for x in vector],
             limit=k,
             query_filter=_filter(filters),
-            search_params=SEARCH_PARAMS,
+            search_params=self.search_params,
             with_payload=["sitemap_id", "posted_at"],
         )
         return [ChunkHit(int(p.id), int(p.payload["sitemap_id"]), p.payload.get("posted_at"), float(p.score))
