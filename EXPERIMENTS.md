@@ -222,6 +222,22 @@ One line each; read this before starting on a scraper or pipeline problem.
 
 ## Log
 
+### 2026-12-09 — SYS-294 (#607): AC4 prod backfill of Qdrant `news_l1`/`news_l2` from FAISS `reconstruct()` — VERIFY: PASS (L1 338,967 / L2 2,423,019, 0 missing)
+- **Question / hypothesis:** Does `scripts/backfill_qdrant.py` copy every live prod chunk into Qdrant without re-embedding, so that after `reconcile_index.py` the `--verify` parity holds per level? How fast is a full MiniLM re-embed (the fallback when no snapshot is usable), and what does Qdrant cost in RAM once full?
+- **Method:** owner-approved, 2026-12-09 10:38-11:26 WIB (outside 06:50-10:30 / 18:50-22:00), from child worktree `sys-294-backfill` at c3f8d88. Every script derives `REPO_ROOT` from its own `__file__`, so run from the worktree it would read `<worktree>/.env` (absent), the worktree's own `.scheduled_crawl.lock`, and `<worktree>/NEWS_L1` (absent). A scratch runner imported the worktree's scripts and `newscrawler` (all module `__file__`s checked inside the worktree), loaded dev's `.env`, and repointed `run_lock.LOCK_PATH`, `FAISS_DIRS` and `BACKUP_DIR` at the dev checkout; CWD dev. Steps: `backup_qdrant.py`; `backfill_qdrant.py`; `reconcile_index.py`; `backfill_qdrant.py --verify` (sample 500/level).
+- **Result:**
+  - Backup (rc 0, 4 s): `backups\qdrant\news_l1_20261209T033821Z.snapshot` (29,490,688 B) and `news_l2_20261209T033822Z.snapshot` (170,833,920 B), the pre-backfill state (7,293 / 54,423 points from SYS-293's reconciler).
+  - Backfill (rc 0, 2,668 s wall; L1 ~4 min, L2 ~40 min; held the real `.scheduled_crawl.lock`, `purpose: backfill_qdrant`):
+    `level=1 faiss_vectors=338967 faiss_orphans=0 unmapped_chunks=0 mapped_points=338967 terminal_skipped=0 faiss_duplicate_ids=0 upserted=338967 reembedded=0`
+    `level=2 faiss_vectors=2423019 faiss_orphans=0 unmapped_chunks=0 mapped_points=2423019 terminal_skipped=0 faiss_duplicate_ids=0 upserted=2423019 reembedded=0`
+  - Reconcile (rc 0, 4 s): `upserted=0 payload_updated=0 deleted=0 drained=0 remaining=0 oldest_age=none`.
+  - `--verify` (rc 0, 204 s):
+    `level=1 ... qdrant_count=338967 live_chunks=338967 missing_in_qdrant=0 extra_in_qdrant=0 reembed_chunks_per_s=48.1 PASS`
+    `level=2 ... qdrant_count=2423019 live_chunks=2423019 missing_in_qdrant=0 extra_in_qdrant=0 reembed_chunks_per_s=53.0 PASS`
+    `throughput sample=1000 timed=968 reembed_chunks_per_s=50.5 live_chunks=2761986 est_full_rebuild_hours=14.65`
+  - RAM (`docker stats`, no crawl): Qdrant 162.2 MiB before -> 2.52 GiB at the L2 upsert peak -> 2.208 GiB after; Postgres 164.5 MiB -> 5.79 GiB (page cache from the reads); host free RAM 13.12 -> 6.24 of 31.37 GB. Qdrant disk: news_l1 859 MB, news_l2 5.8 GB; both collections green.
+- **Conclusion / do not repeat:** FAISS and prod Postgres agree exactly (no orphans, no unmapped or terminal rows, no duplicate ids), so the backfill copied every vector and re-embedded none. A full CPU MiniLM re-embed takes ~14.7 h, so restore from a snapshot first. At 2.76M chunks Qdrant holds ~2.2 GiB, inside the 16 GB WSL2 cap with Postgres's cache; no `.wslconfig` change needed now. Running a repo script from a child worktree needs dev's `.env`, lock and FAISS paths: the scripts do not follow CWD.
+
 ### 2026-12-08 — OPS-74 (#625): do the guard rails OPS-72 deleted now fail on a real violation?
 - **Question / hypothesis:** OPS-72's rule deleted 6 guard-rail lines that no task exercised. pstack no-prose 2.3 keeps a guard rail until a check holds it. Does each new check fire on a real violation, and only then?
 - **Method:** one real violation per check, in the real repo or on a private port, each restored at once:
