@@ -10,6 +10,15 @@ fast-path + `qwen3.8-flash` judge on remaining within-24h same-ticker pairs.
 Reuses the frozen draw (`data/ticker_eval/e4_dev_20261207.json`) and cached strict-AND `ticker_story` panel
 verdicts (`reports/ticker_eval/e4_dev_cache.jsonl`, guide sha256 `ff3c0f3b...733f`). Read-only on corpus tables;
 logs LLM spend only under `eval:` in `api_usage_log`.
+
+SYS-299 (#613) Arm B':
+
+    venv\\Scripts\\python.exe scripts/experiments/ticker_e4_search.py --dev-b-prime --seed 20261208
+
+Arm B with a strict-merge prompt that also returns a confidence; a pair merges only on `same_story` with
+`confidence == "high"`, everything else splits. Scored on a fresh Nov 2026 draw disjoint from the SYS-297 draw
+(`data/ticker_eval/e4_dev_b_prime_20261208.json`); the panel labels the new pairs. Panel and judge share one
+$0.25 `eval:` cap; quota exhaustion or the cap stops the run INCOMPLETE, and a rerun resumes from the caches.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -17,10 +26,11 @@ from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
+import random
 import re
 import sys
 import threading
-from typing import Callable, Dict, Optional, Sequence, Set, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 _THIS_DIR = Path(__file__).resolve().parent
@@ -48,6 +58,7 @@ from ticker_e4_stories import (  # noqa: E402
 from newscrawler.core import judge_panel as jp  # noqa: E402
 from newscrawler.core import syndication  # noqa: E402
 from newscrawler.core.extraction_provider import Completion, ProviderQuotaExhausted, ProviderTransientError  # noqa: E402
+from newscrawler.core.ticker_story_anchors import panel_item  # noqa: E402
 
 JUDGE_MODEL = "qwen3.8-flash"
 FORBIDDEN_FAMILIES: Tuple[str, ...] = ("deepseek", "glm")
@@ -61,6 +72,13 @@ FAIL_CLOSED_RULE = "different_story"
 
 SEARCH_CACHE_PATH = OUT_DIR / "e4_search_cache.jsonl"
 SEARCH_SPEND_PATH = OUT_DIR / "e4_search_spend.jsonl"
+B_PRIME_SPEND_PATH = OUT_DIR / "e4_b_prime_spend.jsonl"
+B_PRIME_DRAW_PATH = DRAW_PATH.parent / "e4_dev_b_prime_20261208.json"
+SYS297_SEED = 20261207
+B_PRIME_SEED = 20261208
+NOV_MAX_SITEMAP_ID = 522298
+CONFIDENCE_GATE = "high"
+CONFIDENCES = ("high", "medium", "low")
 
 RECURRING_SERIES_REGEX = (
     r"\b(?:"
@@ -103,6 +121,30 @@ Return JSON only: {{"verdict": "same_story" or "different_story", "reason": "<= 
 
 PROMPT_SHA256 = hashlib.sha256(SAME_STORY_PROMPT_TEMPLATE.encode("utf-8")).hexdigest()
 
+B_PRIME_PROMPT_TEMPLATE = """You compare two Indonesian financial news articles about the same IDX listed company ({ticker} - {company}) published within 24 hours.
+Decide if A and B report the SAME story or DIFFERENT stories. Wrongly merging two stories is far worse than splitting one story in two.
+
+Answer "same_story" ONLY when both articles report one and the same real-world corporate event, announcement, disclosure, earnings report, deal, or regulatory action, and neither adds a separate event.
+Answer "different_story" when:
+- either article is multi-topic or composite: it bundles several corporate events (e.g., a board/management change together with a merger, earnings, rights issue, or deposit news), even when one of those events is shared;
+- one article reports a cause and the other its effect or downstream consequence (e.g., a liquidity warning vs the exchange sanction after a coupon default), or one reports an event and the other a separate follow-up or reaction to it;
+- they report distinct corporate events, different reporting periods, different commodities or metrics, a forecast vs an actual price movement, or price movements from different sessions/days;
+- you have any doubt, or the case is borderline or ambiguous.
+
+Set "confidence" to "high" only when you are certain of your verdict; otherwise use "medium" or "low".
+
+Article A [{date_a}, {source_a}]:
+Headline: {headline_a}
+Lead: {lead_a}
+
+Article B [{date_b}, {source_b}]:
+Headline: {headline_b}
+Lead: {lead_b}
+
+Return JSON only: {{"verdict": "same_story" | "different_story", "confidence": "high" | "medium" | "low", "reason": "<= 15 words"}}"""
+
+B_PRIME_PROMPT_SHA256 = hashlib.sha256(B_PRIME_PROMPT_TEMPLATE.encode("utf-8")).hexdigest()
+
 
 def is_recurring_series(headline: str) -> bool:
     """True for recurring daily commodity/price/FX posts that must never merge across items."""
@@ -127,7 +169,15 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
 
 
 def format_prompt(a: StoryItem, b: StoryItem) -> str:
-    return SAME_STORY_PROMPT_TEMPLATE.format(
+    return _fill(SAME_STORY_PROMPT_TEMPLATE, a, b)
+
+
+def format_prompt_b_prime(a: StoryItem, b: StoryItem) -> str:
+    return _fill(B_PRIME_PROMPT_TEMPLATE, a, b)
+
+
+def _fill(template: str, a: StoryItem, b: StoryItem) -> str:
+    return template.format(
         ticker=a.ticker,
         company=a.company or a.ticker,
         date_a=a.published_at.strftime("%Y-%m-%d %H:%M %z"),
@@ -204,8 +254,48 @@ def _parse_verdict(text: Optional[str]) -> Optional[Tuple[str, str]]:
     return v, reason
 
 
+def _parse_decision(text: Optional[str]) -> Optional[JudgeDecision]:
+    parsed = _parse_verdict(text)
+    return None if parsed is None else JudgeDecision(parsed[0], parsed[1], False)
+
+
+def parse_b_prime_verdict(text: Optional[str]) -> Optional[Tuple[str, str, str]]:
+    """(verdict, confidence, reason) of a B' reply, or None when any field is missing or unknown."""
+    try:
+        obj = json.loads(text or "")
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(obj, dict):
+        return None
+    verdict, confidence, reason = obj.get("verdict"), obj.get("confidence"), obj.get("reason", "")
+    if not (isinstance(verdict, str) and isinstance(confidence, str) and isinstance(reason, (str, type(None)))):
+        return None
+    v, c = verdict.strip().lower(), confidence.strip().lower()
+    if v not in ("same_story", "different_story") or c not in CONFIDENCES:
+        return None
+    return v, c, (reason or "")[:120]
+
+
+def b_prime_merges(verdict: str, confidence: str) -> bool:
+    return verdict == "same_story" and confidence == CONFIDENCE_GATE
+
+
+def parse_b_prime_decision(text: Optional[str]) -> Optional[JudgeDecision]:
+    """B' merges only on a high-confidence `same_story`; a less confident one fails closed to a split."""
+    parsed = parse_b_prime_verdict(text)
+    if parsed is None:
+        return None
+    verdict, confidence, reason = parsed
+    if b_prime_merges(verdict, confidence):
+        return JudgeDecision(verdict, reason, False)
+    if verdict == "same_story":
+        return JudgeDecision(FAIL_CLOSED_RULE, f"fail_closed:confidence={confidence}:{reason}", True)
+    return JudgeDecision(verdict, reason, False)
+
+
 class SameStoryJudge:
-    """Out-of-family judge that always fails closed to `different_story` and logs spend under `eval:`."""
+    """Out-of-family judge that fails closed to `different_story` on any error except `reraise`, and logs
+    spend under `eval:`."""
 
     def __init__(
         self,
@@ -214,6 +304,10 @@ class SameStoryJudge:
         log_usage: Callable[[str, int, int, float], None],
         cache: Optional[Dict[Tuple[str, str, str], str]] = None,
         on_answer: Optional[Callable[[str, str, str, str], None]] = None,
+        prompt_fn: Callable[[StoryItem, StoryItem], str] = format_prompt,
+        prompt_sha: str = PROMPT_SHA256,
+        parse_fn: Callable[[Optional[str]], Optional[JudgeDecision]] = _parse_decision,
+        reraise: Tuple[type, ...] = (),
     ):
         self.model = validate_judge_model(model)
         self.api_name = f"eval:{self.model}"
@@ -221,22 +315,28 @@ class SameStoryJudge:
         self.log_usage = log_usage
         self.cache = cache if cache is not None else {}
         self.on_answer = on_answer
+        self.prompt_fn = prompt_fn
+        self.prompt_sha = prompt_sha
+        self.parse_fn = parse_fn
+        self.reraise = reraise
         self._lock = threading.Lock()
 
     def judge_pair(self, a: StoryItem, b: StoryItem, key: Optional[str] = None) -> JudgeDecision:
         pair_key = key or f"{a.ticker}|{a.sitemap_id}|{b.sitemap_id}"
-        cache_id = (self.model, PROMPT_SHA256, pair_key)
+        cache_id = (self.model, self.prompt_sha, pair_key)
         with self._lock:
             cached = self.cache.get(cache_id)
         if cached is not None:
-            parsed = _parse_verdict(cached)
-            if parsed is None:
+            decision = self.parse_fn(cached)
+            if decision is None:
                 return JudgeDecision(FAIL_CLOSED_RULE, "fail_closed:cached_bad_json", True)
-            return JudgeDecision(parsed[0], parsed[1], False)
+            return decision
 
-        prompt = format_prompt(a, b)
+        prompt = self.prompt_fn(a, b)
         try:
             comp = self.complete_fn(prompt)
+        except self.reraise:
+            raise
         except Exception as exc:  # noqa: BLE001 -- fail closed on any error or timeout
             return JudgeDecision(FAIL_CLOSED_RULE, f"fail_closed:{type(exc).__name__}", True)
 
@@ -248,19 +348,28 @@ class SameStoryJudge:
         )
         if comp.cut_at is not None:
             return JudgeDecision(FAIL_CLOSED_RULE, "fail_closed:cut_at_max_tokens", True)
-        parsed = _parse_verdict(comp.text)
-        if parsed is None:
+        decision = self.parse_fn(comp.text)
+        if decision is None:
             return JudgeDecision(FAIL_CLOSED_RULE, "fail_closed:bad_json", True)
 
         with self._lock:
             self.cache[cache_id] = comp.text or ""
         if self.on_answer is not None:
-            self.on_answer(self.model, PROMPT_SHA256, pair_key, comp.text or "")
-        return JudgeDecision(parsed[0], parsed[1], False)
+            self.on_answer(self.model, self.prompt_sha, pair_key, comp.text or "")
+        return decision
 
 
 def _body_minhash_jaccard(a: StoryItem, b: StoryItem) -> float:
     return e4._signature(a).jaccard(e4._signature(b))
+
+
+def _arm_b_route(a: StoryItem, b: StoryItem) -> str:
+    """How Arm B decides a pair: "recurring" (split), "syndication" (merge), or "judge"."""
+    if is_recurring_series(a.headline) or is_recurring_series(b.headline):
+        return "recurring"
+    if _body_minhash_jaccard(a, b) >= MERGE_JACCARD:
+        return "syndication"
+    return "judge"
 
 
 def run_arm_a(
@@ -292,10 +401,11 @@ def run_arm_b(
     fail_closed = 0
     for k in keys:
         a, b = pairs[k][:2]
-        if is_recurring_series(a.headline) or is_recurring_series(b.headline):
+        route = _arm_b_route(a, b)
+        if route == "recurring":
             skipped_recurring += 1
             continue
-        if _body_minhash_jaccard(a, b) >= MERGE_JACCARD:
+        if route == "syndication":
             fastpath_syndication += 1
             merged.add(k)
             continue
@@ -414,6 +524,138 @@ def write_t4_frozen(path: Path, winner: dict, meta: dict, out: Optional[Path] = 
     return payload
 
 
+def _canon_key(key) -> e4.Key:
+    t, a, b = key
+    a, b = int(a), int(b)
+    return str(t), min(a, b), max(a, b)
+
+
+def build_b_prime_draw(
+    merged_pool: Sequence,
+    unmerged_pool: Sequence,
+    exclude_keys: Sequence,
+    seed: int = B_PRIME_SEED,
+    max_sid: int = NOV_MAX_SITEMAP_ID,
+    n_m: int = 200,
+    n_n: int = 200,
+) -> dict:
+    """`n_m` merged + `n_n` unmerged Nov pairs up to `max_sid`, none of them in `exclude_keys` (either order)."""
+    excluded = {_canon_key(k) for k in exclude_keys}
+    full_m = sorted({k for k in map(_canon_key, merged_pool) if k[2] <= max_sid})
+    full_n = sorted({k for k in map(_canon_key, unmerged_pool) if k[2] <= max_sid})
+    if set(full_m) & set(full_n):
+        raise ValueError("merged and unmerged pools overlap")
+    rem_m = [k for k in full_m if k not in excluded]
+    rem_n = [k for k in full_n if k not in excluded]
+    if len(rem_m) < n_m or len(rem_n) < n_n:
+        raise ValueError(f"pool too small: {len(rem_m)}/{n_m} merged, {len(rem_n)}/{n_n} unmerged left")
+    p_keys = random.Random(seed).sample(rem_m, n_m)
+    r_keys = random.Random(seed + 1).sample(rem_n, n_n)
+    return {
+        "ticket": "SYS-299",
+        "seed": seed,
+        "window": [DEV_START, DEV_END],
+        "max_sitemap_id": max_sid,
+        "excluded_draw": DRAW_PATH.name,
+        "precision": {"n": n_m, "pool_size": len(full_m), "pool_remaining": len(rem_m),
+                      "keys": [list(k) for k in p_keys]},
+        "recall": {"n": n_n, "pool_size": len(full_n), "pool_remaining": len(rem_n),
+                   "keys": [list(k) for k in r_keys]},
+    }
+
+
+def _write_new_json(path: Path, payload: dict, out: Optional[Path]) -> Path:
+    """Write `payload` to `out`, or to `path`, exiting 2 rather than overwriting `path`."""
+    target = Path(out) if out is not None else Path(path)
+    if out is None and target.exists():
+        print(f"SYS-299: refusing to overwrite {target} without --out", file=sys.stderr)
+        raise SystemExit(2)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with open(target, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(payload, indent=2) + "\n")
+    return target
+
+
+def freeze_b_prime_draw(path: Path, payload: dict, out: Optional[Path] = None) -> Path:
+    return _write_new_json(path, payload, out)
+
+
+def freeze_b_prime(path: Path, result: dict, meta: dict, out: Optional[Path] = None) -> Optional[dict]:
+    """Freeze Arm B' for T4 iff it meets both bars; None (and no file) otherwise."""
+    if select_winner([result]) is None:
+        return None
+    payload = {
+        **meta,
+        "ticket": "SYS-299",
+        "arm": "B'",
+        "model": JUDGE_MODEL,
+        "prompt_sha256": B_PRIME_PROMPT_SHA256,
+        "temperature": 0,
+        "response_format": {"type": "json_object"},
+        "extra_body": {"enable_thinking": False},
+        "recurring_series_regex": RECURRING_SERIES_REGEX,
+        "corporate_event_exempt_regex": CORPORATE_EVENT_EXEMPT_REGEX,
+        "syndication_jaccard": MERGE_JACCARD,
+        "window_hours": MERGE_WINDOW.total_seconds() / 3600,
+        "confidence_gate": CONFIDENCE_GATE,
+        "fail_closed_rule": FAIL_CLOSED_RULE,
+        "result": result,
+    }
+    _write_new_json(path, payload, out)
+    return payload
+
+
+class IncompleteRunError(Exception):
+    """The run stopped before every drawn pair was judged; a rerun resumes from the caches."""
+
+
+def _run_capped(fn: Callable[[e4.Key], tuple], keys: Sequence[e4.Key], spent: Callable[[], float],
+                workers: int) -> List[tuple]:
+    """`fn` over `keys`, raising IncompleteRunError once the spend cap is reached or the provider quota runs out."""
+    stop = threading.Event()
+
+    def guarded(k: e4.Key) -> tuple:
+        if stop.is_set():
+            raise IncompleteRunError("stopped")
+        if spent() >= MAX_USD:
+            stop.set()
+            raise IncompleteRunError(f"spend cap ${MAX_USD:.2f}")
+        try:
+            return fn(k)
+        except ProviderQuotaExhausted as exc:
+            stop.set()
+            raise IncompleteRunError(f"quota ({exc.quota})") from exc
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        return list(pool.map(guarded, list(dict.fromkeys(keys))))
+
+
+def judge_b_prime_keys(judge: SameStoryJudge, pairs: Dict[e4.Key, tuple], keys: Sequence[e4.Key],
+                       spent: Callable[[], float], workers: int = DEFAULT_WORKERS) -> Dict[e4.Key, JudgeDecision]:
+    def one(k: e4.Key) -> tuple:
+        a, b = pairs[k][:2]
+        return k, judge.judge_pair(a, b, key="|".join(map(str, k)))
+
+    return dict(_run_capped(one, keys, spent, workers))
+
+
+def judge_panel_keys(panel, pairs: Dict[e4.Key, tuple], keys: Sequence[e4.Key], spent: Callable[[], float],
+                     workers: int = DEFAULT_WORKERS) -> Dict[e4.Key, str]:
+    """Strict-AND `ticker_story` panel labels for `keys`; IncompleteRunError when any pair is left unlabelled."""
+    def one(k: e4.Key) -> tuple:
+        a, b = pairs[k][:2]
+        try:
+            return k, panel.judge(panel_item(k[0], a.company, a, b), "|".join(map(str, k))).label
+        except jp.NoAnswer:
+            return k, None
+
+    labels = dict(_run_capped(one, keys, spent, workers))
+    unlabelled = [k for k, v in labels.items() if v is None]
+    if unlabelled:
+        raise IncompleteRunError(f"{len(unlabelled)} pairs got no panel answer (e.g. {unlabelled[:3]})")
+    return labels
+
+
 def _load_panel_verdicts(keys: Sequence[e4.Key]) -> Dict[e4.Key, str]:
     if not PANEL_CACHE_PATH.exists():
         raise SystemExit(f"SYS-297: missing cached panel verdicts at {PANEL_CACHE_PATH}")
@@ -438,24 +680,185 @@ def _load_panel_verdicts(keys: Sequence[e4.Key]) -> Dict[e4.Key, str]:
     return verdicts
 
 
-def _prior_spend() -> float:
-    if not SEARCH_SPEND_PATH.exists():
-        return 0.0
-    return sum(
-        float(json.loads(ln).get("usd", 0.0))
-        for ln in SEARCH_SPEND_PATH.read_text(encoding="utf-8").splitlines()
-        if ln.strip()
-    )
+def _jsonl_rows(path: Path) -> List[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def _prior_spend(path: Path = SEARCH_SPEND_PATH) -> float:
+    return sum(float(row.get("usd", 0.0)) for row in _jsonl_rows(path))
+
+
+def _append_jsonl(path: Path, row: dict) -> None:
+    with open(path, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--dev", action="store_true", required=True, help="frozen Nov 2026 dev window")
-    ap.add_argument("--seed", type=int, default=20261207)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dev", action="store_true", help="SYS-297 Arms A/B on the frozen Nov 2026 dev draw")
+    mode.add_argument("--dev-b-prime", action="store_true", help="SYS-299 Arm B' on a fresh disjoint Nov 2026 draw")
+    ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
-    ap.add_argument("--out", type=Path, default=None, help="explicit freeze output path instead of default")
+    ap.add_argument("--out", type=Path, default=None,
+                    help="--dev: freeze output path; --dev-b-prime: draw output path (instead of the default)")
+    ap.add_argument("--freeze-out", type=Path, default=None, help="--dev-b-prime: freeze output path")
     args = ap.parse_args(argv)
+    if args.seed is None:
+        args.seed = B_PRIME_SEED if args.dev_b_prime else SYS297_SEED
+    return main_dev_b_prime(args) if args.dev_b_prime else main_dev(args)
 
+
+def _matches_freeze(path: Path, result: dict) -> bool:
+    if not path.exists():
+        return False
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    return stored.get("prompt_sha256") == B_PRIME_PROMPT_SHA256 and stored.get("result") == result
+
+
+def main_dev_b_prime(args: argparse.Namespace) -> int:
+    guide = e4._load_guide()
+    sys297_draw = json.loads(DRAW_PATH.read_text(encoding="utf-8"))
+    max_sid = int(sys297_draw["max_sitemap_id"])
+    items, undated = e4.load_tier_a_items(DEV_START, DEV_END, max_sid)
+    if not items:
+        raise SystemExit("SYS-299: no clear_A items in dev window")
+    pairs = e4.candidate_pairs(items)
+    loosest = min(e4.TITLE_TAUS)
+    merged_pool = {k for k, (_, _, s) in pairs.items() if e4.merges(s, loosest)}
+    unmerged_pool = set(pairs) - merged_pool
+    redrawn = build_b_prime_draw(merged_pool, unmerged_pool,
+                                 sys297_draw["precision"]["keys"] + sys297_draw["recall"]["keys"],
+                                 seed=args.seed, max_sid=max_sid)
+    draw_target = args.out if args.out is not None else B_PRIME_DRAW_PATH
+    if draw_target.exists():
+        draw = json.loads(draw_target.read_text(encoding="utf-8"))
+        if draw != redrawn:
+            raise SystemExit(f"SYS-299: {draw_target} does not redraw identically on --seed {args.seed}")
+    else:
+        draw = redrawn
+        freeze_b_prime_draw(B_PRIME_DRAW_PATH, draw, out=args.out)
+
+    p_keys = [_canon_key(k) for k in draw["precision"]["keys"]]
+    r_keys = [_canon_key(k) for k in draw["recall"]["keys"]]
+    pop_m, pop_n = int(draw["precision"]["pool_size"]), int(draw["recall"]["pool_size"])
+    all_keys = list(dict.fromkeys(p_keys + r_keys))
+    judge_keys = [k for k in all_keys if _arm_b_route(*pairs[k][:2]) == "judge"]
+
+    from newscrawler.core.constants import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL
+    from newscrawler.core.extraction_provider import OpenAICompatProvider
+    from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source import (
+        SQLAlchemyKnowledgeDataSource,
+    )
+    from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
+
+    if not OPENAI_API_KEY:
+        raise SystemExit("SYS-299: OPENAI_API_KEY is required for the panel and the B' judge")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    lock = threading.Lock()
+    prior_usd = _prior_spend(B_PRIME_SPEND_PATH)
+    session_usd = [0.0]
+    usage = SQLAlchemyKnowledgeDataSource(SQLAlchemyClient())
+
+    def log_usage(api_name: str, in_tok: int, out_tok: int, usd: float) -> None:
+        with lock:
+            usage.increment_api_call_count(api_name, in_tok, out_tok, usd)
+            session_usd[0] += usd
+            _append_jsonl(B_PRIME_SPEND_PATH, {"api_name": api_name, "in": in_tok, "out": out_tok, "usd": usd})
+
+    def spent() -> float:
+        with lock:
+            return prior_usd + session_usd[0]
+
+    panel_cache: Dict[Tuple[str, str], str] = {}
+    for row in _jsonl_rows(PANEL_CACHE_PATH):
+        if row.get("guide_sha256") == GUIDE_SHA256:
+            panel_cache[(row["judge"], row["key"])] = row["reply"]
+
+    def remember_panel(judge_name: str, key: str, reply: str) -> None:
+        with lock:
+            _append_jsonl(PANEL_CACHE_PATH, {"judge": judge_name, "key": key, "guide_sha256": GUIDE_SHA256,
+                                             "reply": reply})
+
+    judge_cache: Dict[Tuple[str, str, str], str] = {
+        (row["model"], row["prompt_sha256"], row["key"]): row["reply"] for row in _jsonl_rows(SEARCH_CACHE_PATH)
+    }
+
+    def remember_judge(model: str, p_sha: str, key: str, reply: str) -> None:
+        with lock:
+            _append_jsonl(SEARCH_CACHE_PATH, {"model": model, "prompt_sha256": p_sha, "key": key, "reply": reply})
+
+    panel = jp.Panel(
+        jp.TICKER_STORY,
+        [OpenAICompatProvider(OPENAI_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL),
+         OpenAICompatProvider(e1.GLM_JUDGE, OPENAI_API_KEY, OPENAI_BASE_URL, reasoning_effort="low")],
+        log_usage, guide, panel_cache, remember_panel,
+    )
+    client = SumoPodSameStoryClient(JUDGE_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL)
+    judge = SameStoryJudge(JUDGE_MODEL, client.complete, log_usage, cache=judge_cache, on_answer=remember_judge,
+                           prompt_fn=format_prompt_b_prime, prompt_sha=B_PRIME_PROMPT_SHA256,
+                           parse_fn=parse_b_prime_decision, reraise=(ProviderQuotaExhausted,))
+
+    print(f"guide: {GUIDE_PATH.relative_to(REPO_ROOT).as_posix()} sha256={GUIDE_SHA256}")
+    print(f"judge: {JUDGE_MODEL} B' prompt_sha256={B_PRIME_PROMPT_SHA256[:12]}... "
+          f"(merge only on confidence={CONFIDENCE_GATE}; else -> {FAIL_CLOSED_RULE})")
+    print(f"dev window {DEV_START}..{DEV_END} (max_sitemap_id={max_sid}): {len(items)} clear_A items "
+          f"({undated} undated), {len(pairs)} within-24h pairs (|M|={pop_m}, |N|={pop_n}); "
+          f"draw {draw_target.name} seed {draw['seed']}, disjoint from {DRAW_PATH.name}")
+    try:
+        verdicts = judge_panel_keys(panel, pairs, all_keys, spent, args.workers)
+        decisions = judge_b_prime_keys(judge, pairs, judge_keys, spent, args.workers)
+    except IncompleteRunError as exc:
+        print(f"INCOMPLETE: {exc}; spend ${session_usd[0]:.4f} this run, cumulative ${spent():.4f} "
+              f"(cap <= ${MAX_USD:.2f}); no verdict, no freeze; rerun resumes from cache")
+        return 2
+
+    merged, stats = run_arm_b(pairs, all_keys, lambda k, _a, _b: decisions[k])
+    res = dict(score_arm("arm_b_prime", p_keys, r_keys, merged, verdicts, pop_m, pop_n), stats=stats)
+    lo, hi = res["recall_ci"]
+    print(f"arm_b_prime precision {res['n'] - res['failures']}/{res['n']} (weighted {res['precision']:.4f}), "
+          f"Wilson LB {res['wilson_lb']:.4f} (bar >= {LB_BAR:.2f}); stratum-weighted recall {res['recall']:.4f} "
+          f"95% CI [{lo:.4f}, {hi:.4f}] (n_eff {res['n_eff']:.1f}; bar >= {RECALL_BAR:.2f}); stats={stats}")
+
+    passed = select_winner([res]) is not None
+    print(f"E4 B' VERDICT: {'PASS' if passed else 'FAIL'}")
+    if passed:
+        freeze_target = args.freeze_out if args.freeze_out is not None else T4_FROZEN_PATH
+        if not _matches_freeze(freeze_target, res):
+            freeze_b_prime(T4_FROZEN_PATH, res,
+                           {"seed": draw["seed"], "draw": B_PRIME_DRAW_PATH.name, "guide_sha256": GUIDE_SHA256},
+                           out=args.freeze_out)
+    frozen_arm = "B'" if passed else "NONE"
+    print(f"FROZEN FOR T4: {frozen_arm}")
+
+    routes = [_arm_b_route(a, b) for a, b, _ in pairs.values()]
+    monthly_calls = routes.count("judge")
+    judge_rows = [r for r in _jsonl_rows(B_PRIME_SPEND_PATH) if r.get("api_name") == judge.api_name]
+    avg_call_usd = sum(float(r["usd"]) for r in judge_rows) / len(judge_rows) if judge_rows else 0.0
+    total_usd = spent()
+    print(f"monthly estimate (Nov {len(routes)} pairs): Arm B' {monthly_calls} calls "
+          f"(skipped {routes.count('recurring')} recurring, {routes.count('syndication')} syndication; "
+          f"~${monthly_calls * avg_call_usd:.4f}/mo at ${avg_call_usd:.6f}/call)")
+    print(f"spend: eval: ${session_usd[0]:.4f} this run; cumulative B' ${total_usd:.4f} (cap <= ${MAX_USD:.2f})")
+
+    report = {
+        "draw": str(draw_target),
+        "items": len(items),
+        "undated": undated,
+        "pairs": len(pairs),
+        "result": res,
+        "verdict": "PASS" if passed else "FAIL",
+        "monthly_estimate": {"total_pairs": len(routes), "arm_b_prime_calls": monthly_calls,
+                             "arm_b_prime_usd": monthly_calls * avg_call_usd},
+        "spend_usd": {"this_run": session_usd[0], "cumulative_b_prime": total_usd},
+    }
+    (OUT_DIR / f"e4_b_prime_{draw['seed']}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return 0 if total_usd <= MAX_USD else 1
+
+
+def main_dev(args: argparse.Namespace) -> int:
     if not DRAW_PATH.exists():
         raise SystemExit(f"SYS-297: missing frozen draw {DRAW_PATH}")
     e4._load_guide()
