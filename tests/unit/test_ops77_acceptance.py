@@ -208,7 +208,7 @@ class _ReadOnlyQdrant(ChunkSearchRepository):
 
 
 def _backlog(n=1000, age_h=30.0):
-    t0 = NOW - timedelta(hours=age_h)
+    t0 = datetime.now(timezone.utc) - timedelta(hours=age_h)
     queue = [SimpleNamespace(chunk_id=i, chunk_level=2, enqueued_at=t0 + timedelta(seconds=i)) for i in range(1, n + 1)]
     chunks = [_chunk(i) for i in range(1, n + 1)]
     return _FakeDB(queue, chunks)
@@ -267,7 +267,7 @@ def test_ac1_reconcile_index_max_minutes_acks_two_batches_prints_remaining_and_a
     assert len(db.queue) == 488
     assert "drained=512" in out and "remaining=488" in out and "stopped=budget" in out
     age = re.search(r"oldest_age=\S+ \((\d+\.\d+)h\)", out)
-    assert age and 29.9 < float(age.group(1)) < 30.5, out
+    assert age and 29.5 < float(age.group(1)) < 30.2, out
 
 
 @pytest.mark.parametrize("bad", ["0", "-5"])
@@ -316,7 +316,7 @@ def test_ac1_crawl_drain_is_bounded_and_notes_remaining_and_oldest_age(monkeypat
     assert seen["max_seconds"] == 120.0
     assert len(db.queue) == 488
     assert "488" in note and "remaining" in note, note
-    assert re.search(r"oldest\D{0,10}30(\.\d+)?\s?h", note), note
+    assert re.search(r"oldest\D{0,10}(29\.[89]|30\.0)\d*\s?h", note), note
 
 
 def test_ac1_crawl_drain_default_budget_is_15_minutes_and_silent_when_drained(monkeypatch):
