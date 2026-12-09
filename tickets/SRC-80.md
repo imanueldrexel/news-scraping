@@ -1,5 +1,5 @@
 # SRC-80 (#629) -- A served page that finishes after the wall's first 403s restarts the throttle streak: those 403 rows are cooldown-stamped
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
 Red commit: 6555021
 Contract frozen: 2026-12-09
@@ -22,4 +22,5 @@ Contract frozen: 2026-12-09
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-09 handoff: Interrogate on df03c7c: Antigravity 0 findings; Claude AC1 400/400 clean (800/800 combined stress runs at max_worker 4 and 8 with jitter, 0 stamps, trip=22); both retargeted mutants killed; happens-before overlap boundary accepted by the coordinator as the concurrency contract. ticket.py verify SRC-80 rc 0 (50 passed); repo_rules rc 0; red test unchanged since 6555021.
 - 2026-12-09: Red 6555021 (24 failed, 2 passed: record_fetch_error([13..20], 'HTTP 403') in all 20 AC1 repeats; ThrottleGuard.begin missing). Fix 3feb102: ThrottleGuard.begin/record stamp logical ticks; a non-throttle outcome evicts only streak entries that ended at or before its start tick; Crawler calls begin; src55_no_skip/src55_streak_not_reset retargeted and both killed (8 and 26 failures). Verify: 50 passed; with DBT-90 + repo hygiene: 62 passed; tests/unit: 5317 passed, 6 skipped.
