@@ -25,6 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import hashlib
 import json
+import math
 from pathlib import Path
 import random
 import re
@@ -580,11 +581,8 @@ def freeze_b_prime_draw(path: Path, payload: dict, out: Optional[Path] = None) -
     return _write_new_json(path, payload, out)
 
 
-def freeze_b_prime(path: Path, result: dict, meta: dict, out: Optional[Path] = None) -> Optional[dict]:
-    """Freeze Arm B' for T4 iff it meets both bars; None (and no file) otherwise."""
-    if select_winner([result]) is None:
-        return None
-    payload = {
+def b_prime_freeze_payload(result: dict, meta: dict) -> dict:
+    return {
         **meta,
         "ticket": "SYS-299",
         "arm": "B'",
@@ -601,23 +599,56 @@ def freeze_b_prime(path: Path, result: dict, meta: dict, out: Optional[Path] = N
         "fail_closed_rule": FAIL_CLOSED_RULE,
         "result": result,
     }
+
+
+def freeze_b_prime(path: Path, result: dict, meta: dict, out: Optional[Path] = None) -> Optional[dict]:
+    """Freeze Arm B' for T4 iff it meets both bars; None (and no file) otherwise."""
+    if select_winner([result]) is None:
+        return None
+    payload = b_prime_freeze_payload(result, meta)
     _write_new_json(path, payload, out)
     return payload
+
+
+def _matches_freeze(path: Path, expected: dict) -> bool:
+    try:
+        stored = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(stored, dict) and stored == expected
 
 
 class IncompleteRunError(Exception):
     """The run stopped before every drawn pair was judged; a rerun resumes from the caches."""
 
 
+def _over_cap(total_usd: float, new_usd: float) -> bool:
+    """Cumulative spend above the cap; a run that spent nothing is only over it beyond float noise."""
+    return total_usd > MAX_USD and not (new_usd == 0 and math.isclose(total_usd, MAX_USD))
+
+
+class _CacheOnlyJudge:
+    """Stands in for a judge when every reply is cached: no client, no key, and any call halts the run."""
+
+    priced = False
+
+    def __init__(self, name: str):
+        self.name = name
+
+    def complete(self, prompt: str) -> Completion:
+        raise ProviderQuotaExhausted(f"{self.name}: no client for an uncached call", "cache-only")
+
+
 def _run_capped(fn: Callable[[e4.Key], tuple], keys: Sequence[e4.Key], spent: Callable[[], float],
-                workers: int) -> List[tuple]:
-    """`fn` over `keys`, raising IncompleteRunError once the spend cap is reached or the provider quota runs out."""
+                workers: int, uncached: Optional[Set[e4.Key]] = None) -> List[tuple]:
+    """`fn` over `keys`, raising IncompleteRunError once the spend cap is reached before a live call (every key
+    unless `uncached` names the ones that need one) or the provider quota runs out."""
     stop = threading.Event()
 
     def guarded(k: e4.Key) -> tuple:
         if stop.is_set():
             raise IncompleteRunError("stopped")
-        if spent() >= MAX_USD:
+        if (uncached is None or k in uncached) and spent() >= MAX_USD:
             stop.set()
             raise IncompleteRunError(f"spend cap ${MAX_USD:.2f}")
         try:
@@ -631,16 +662,17 @@ def _run_capped(fn: Callable[[e4.Key], tuple], keys: Sequence[e4.Key], spent: Ca
 
 
 def judge_b_prime_keys(judge: SameStoryJudge, pairs: Dict[e4.Key, tuple], keys: Sequence[e4.Key],
-                       spent: Callable[[], float], workers: int = DEFAULT_WORKERS) -> Dict[e4.Key, JudgeDecision]:
+                       spent: Callable[[], float], workers: int = DEFAULT_WORKERS,
+                       uncached: Optional[Set[e4.Key]] = None) -> Dict[e4.Key, JudgeDecision]:
     def one(k: e4.Key) -> tuple:
         a, b = pairs[k][:2]
         return k, judge.judge_pair(a, b, key="|".join(map(str, k)))
 
-    return dict(_run_capped(one, keys, spent, workers))
+    return dict(_run_capped(one, keys, spent, workers, uncached))
 
 
 def judge_panel_keys(panel, pairs: Dict[e4.Key, tuple], keys: Sequence[e4.Key], spent: Callable[[], float],
-                     workers: int = DEFAULT_WORKERS) -> Dict[e4.Key, str]:
+                     workers: int = DEFAULT_WORKERS, uncached: Optional[Set[e4.Key]] = None) -> Dict[e4.Key, str]:
     """Strict-AND `ticker_story` panel labels for `keys`; IncompleteRunError when any pair is left unlabelled."""
     def one(k: e4.Key) -> tuple:
         a, b = pairs[k][:2]
@@ -649,7 +681,7 @@ def judge_panel_keys(panel, pairs: Dict[e4.Key, tuple], keys: Sequence[e4.Key], 
         except jp.NoAnswer:
             return k, None
 
-    labels = dict(_run_capped(one, keys, spent, workers))
+    labels = dict(_run_capped(one, keys, spent, workers, uncached))
     unlabelled = [k for k, v in labels.items() if v is None]
     if unlabelled:
         raise IncompleteRunError(f"{len(unlabelled)} pairs got no panel answer (e.g. {unlabelled[:3]})")
@@ -711,13 +743,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     return main_dev_b_prime(args) if args.dev_b_prime else main_dev(args)
 
 
-def _matches_freeze(path: Path, result: dict) -> bool:
-    if not path.exists():
-        return False
-    stored = json.loads(path.read_text(encoding="utf-8"))
-    return stored.get("prompt_sha256") == B_PRIME_PROMPT_SHA256 and stored.get("result") == result
-
-
 def main_dev_b_prime(args: argparse.Namespace) -> int:
     guide = e4._load_guide()
     sys297_draw = json.loads(DRAW_PATH.read_text(encoding="utf-8"))
@@ -729,17 +754,13 @@ def main_dev_b_prime(args: argparse.Namespace) -> int:
     loosest = min(e4.TITLE_TAUS)
     merged_pool = {k for k, (_, _, s) in pairs.items() if e4.merges(s, loosest)}
     unmerged_pool = set(pairs) - merged_pool
-    redrawn = build_b_prime_draw(merged_pool, unmerged_pool,
-                                 sys297_draw["precision"]["keys"] + sys297_draw["recall"]["keys"],
-                                 seed=args.seed, max_sid=max_sid)
-    draw_target = args.out if args.out is not None else B_PRIME_DRAW_PATH
-    if draw_target.exists():
-        draw = json.loads(draw_target.read_text(encoding="utf-8"))
-        if draw != redrawn:
-            raise SystemExit(f"SYS-299: {draw_target} does not redraw identically on --seed {args.seed}")
+    draw = build_b_prime_draw(merged_pool, unmerged_pool,
+                              sys297_draw["precision"]["keys"] + sys297_draw["recall"]["keys"],
+                              seed=args.seed, max_sid=max_sid)
+    if args.out is None and _matches_freeze(B_PRIME_DRAW_PATH, draw):
+        draw_target = B_PRIME_DRAW_PATH
     else:
-        draw = redrawn
-        freeze_b_prime_draw(B_PRIME_DRAW_PATH, draw, out=args.out)
+        draw_target = freeze_b_prime_draw(B_PRIME_DRAW_PATH, draw, out=args.out)
 
     p_keys = [_canon_key(k) for k in draw["precision"]["keys"]]
     r_keys = [_canon_key(k) for k in draw["recall"]["keys"]]
@@ -754,8 +775,6 @@ def main_dev_b_prime(args: argparse.Namespace) -> int:
     )
     from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 
-    if not OPENAI_API_KEY:
-        raise SystemExit("SYS-299: OPENAI_API_KEY is required for the panel and the B' judge")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
     prior_usd = _prior_spend(B_PRIME_SPEND_PATH)
@@ -790,14 +809,24 @@ def main_dev_b_prime(args: argparse.Namespace) -> int:
         with lock:
             _append_jsonl(SEARCH_CACHE_PATH, {"model": model, "prompt_sha256": p_sha, "key": key, "reply": reply})
 
-    panel = jp.Panel(
-        jp.TICKER_STORY,
-        [OpenAICompatProvider(OPENAI_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL),
-         OpenAICompatProvider(e1.GLM_JUDGE, OPENAI_API_KEY, OPENAI_BASE_URL, reasoning_effort="low")],
-        log_usage, guide, panel_cache, remember_panel,
-    )
-    client = SumoPodSameStoryClient(JUDGE_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL)
-    judge = SameStoryJudge(JUDGE_MODEL, client.complete, log_usage, cache=judge_cache, on_answer=remember_judge,
+    uncached_panel = {k for k in all_keys
+                      if any((name, "|".join(map(str, k))) not in panel_cache
+                             for name in (OPENAI_MODEL, e1.GLM_JUDGE))}
+    uncached_judge = {k for k in judge_keys
+                      if (JUDGE_MODEL, B_PRIME_PROMPT_SHA256, "|".join(map(str, k))) not in judge_cache}
+    if uncached_panel or uncached_judge:
+        if not OPENAI_API_KEY:
+            raise SystemExit(f"SYS-299: OPENAI_API_KEY is required for {len(uncached_panel)} uncached panel and "
+                             f"{len(uncached_judge)} uncached B' judge pairs")
+        panel_judges = [OpenAICompatProvider(OPENAI_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL),
+                        OpenAICompatProvider(e1.GLM_JUDGE, OPENAI_API_KEY, OPENAI_BASE_URL, reasoning_effort="low")]
+        complete = SumoPodSameStoryClient(JUDGE_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL).complete
+    else:
+        panel_judges = [_CacheOnlyJudge(OPENAI_MODEL), _CacheOnlyJudge(e1.GLM_JUDGE)]
+        complete = _CacheOnlyJudge(JUDGE_MODEL).complete
+
+    panel = jp.Panel(jp.TICKER_STORY, panel_judges, log_usage, guide, panel_cache, remember_panel)
+    judge = SameStoryJudge(JUDGE_MODEL, complete, log_usage, cache=judge_cache, on_answer=remember_judge,
                            prompt_fn=format_prompt_b_prime, prompt_sha=B_PRIME_PROMPT_SHA256,
                            parse_fn=parse_b_prime_decision, reraise=(ProviderQuotaExhausted,))
 
@@ -807,9 +836,17 @@ def main_dev_b_prime(args: argparse.Namespace) -> int:
     print(f"dev window {DEV_START}..{DEV_END} (max_sitemap_id={max_sid}): {len(items)} clear_A items "
           f"({undated} undated), {len(pairs)} within-24h pairs (|M|={pop_m}, |N|={pop_n}); "
           f"draw {draw_target.name} seed {draw['seed']}, disjoint from {DRAW_PATH.name}")
+
+    def check_cap(stage: str) -> None:
+        if _over_cap(spent(), session_usd[0]):
+            raise IncompleteRunError(f"spend cap ${MAX_USD:.2f} overshot after {stage} "
+                                     f"(cumulative ${spent():.4f} > ${MAX_USD:.2f})")
+
     try:
-        verdicts = judge_panel_keys(panel, pairs, all_keys, spent, args.workers)
-        decisions = judge_b_prime_keys(judge, pairs, judge_keys, spent, args.workers)
+        verdicts = judge_panel_keys(panel, pairs, all_keys, spent, args.workers, uncached_panel)
+        check_cap("panel")
+        decisions = judge_b_prime_keys(judge, pairs, judge_keys, spent, args.workers, uncached_judge)
+        check_cap("B' judge")
     except IncompleteRunError as exc:
         print(f"INCOMPLETE: {exc}; spend ${session_usd[0]:.4f} this run, cumulative ${spent():.4f} "
               f"(cap <= ${MAX_USD:.2f}); no verdict, no freeze; rerun resumes from cache")
@@ -825,11 +862,9 @@ def main_dev_b_prime(args: argparse.Namespace) -> int:
     passed = select_winner([res]) is not None
     print(f"E4 B' VERDICT: {'PASS' if passed else 'FAIL'}")
     if passed:
-        freeze_target = args.freeze_out if args.freeze_out is not None else T4_FROZEN_PATH
-        if not _matches_freeze(freeze_target, res):
-            freeze_b_prime(T4_FROZEN_PATH, res,
-                           {"seed": draw["seed"], "draw": B_PRIME_DRAW_PATH.name, "guide_sha256": GUIDE_SHA256},
-                           out=args.freeze_out)
+        meta = {"seed": draw["seed"], "draw": draw_target.name, "guide_sha256": GUIDE_SHA256}
+        if args.freeze_out is not None or not _matches_freeze(T4_FROZEN_PATH, b_prime_freeze_payload(res, meta)):
+            freeze_b_prime(T4_FROZEN_PATH, res, meta, out=args.freeze_out)
     frozen_arm = "B'" if passed else "NONE"
     print(f"FROZEN FOR T4: {frozen_arm}")
 
@@ -855,7 +890,7 @@ def main_dev_b_prime(args: argparse.Namespace) -> int:
         "spend_usd": {"this_run": session_usd[0], "cumulative_b_prime": total_usd},
     }
     (OUT_DIR / f"e4_b_prime_{draw['seed']}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    return 0 if total_usd <= MAX_USD else 1
+    return 0
 
 
 def main_dev(args: argparse.Namespace) -> int:
