@@ -1,9 +1,10 @@
 # OPS-77 (#635) -- ADR-040: nightly index upkeep -- bounded queue sweep, Postgres-vs-Qdrant check, daily Qdrant snapshots, and dense + 26 h queue-age alarm on the health line
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
 Red commit: f9f2ea8
 Fix commit: 1ce5de6
 Red-test fix commit: 1eb6946 (two AC1 age checks; see Dev log)
+Interrogate fix commit: ad6c709 (F1-F3; tests/unit/test_ops77_regressions.py)
 Contract frozen: 2026-12-09
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -28,6 +29,25 @@ Contract frozen: 2026-12-09
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-09 (Interrogate F1-F3 -> fixed in ad6c709; Claude pass F1, Antigravity pass F1-F3):
+  - F1, non-finite budgets and waits:
+    - `reconcile_index.py --max-minutes` and `run_scheduled_index_upkeep.py --wait-for-crawl` / `--max-minutes` now exit 2 on `nan`/`inf`. Before, they passed `<= 0`; in the job, `nan` with the lock held would have polled forever.
+    - `IndexReconciler.reconcile` raises `ValueError` on a non-finite `max_seconds` before touching the queue.
+    - The crawl drain uses the 15 min default when `INDEX_DRAIN_MAX_MINUTES` is not finite. Before, `nan` failed `> 0` and the drain ran unbounded. `0` or less is still unbounded, as documented.
+  - F2: `budget_exhausted` is now set only while rows remain. Before, a queue that emptied right at the deadline, or one slow batch that drained it, reported `stopped=budget` with `remaining=0`. The deadline check stays at the top of the loop, before the fetch.
+  - F3: `format_note` writes `stopped=error` when the sweep errored. Before, it wrote `stopped=drained` with rows left.
+  - Repro: a bounded script (fakes only, lock wait mocked) shows each finding before (6adedc4) and fixed after (ad6c709): F1a rc 0 -> 2; F1b reached the wait -> rc 2 before the wait; F1c unbounded drain -> ValueError; F1d max_seconds None/inf -> 900.0; F2 budget_exhausted True -> False at remaining=0; F3 stopped=drained -> error. The Interrogate script under `run-GgyAKN` was not on disk.
+  - `tests/unit/test_ops77_regressions.py`: 24 tests, of which 17 fail on 6adedc4 code (git-archive scratch copy) and all pass at ad6c709. The 7 that already passed guard behaviour that was already right: `-inf` on the CLI, a zero budget, a non-positive crawl budget being unbounded, and the budget/drained notes.
+  - `tests/unit/test_ops77_acceptance.py` is unchanged; `git diff f9f2ea8..HEAD` on it is still only the 3 approved lines of 1eb6946.
+  - Warning: `<unknown>:2: invalid escape sequence \S` comes from the pre-existing `scripts/check_entity_central_parity.py` (SYS-259, non-raw docstring), which `repo_rules` parses. `run_scheduled_index_upkeep.py` already had a raw docstring, so nothing changed in OPS-77's files.
+  - Verification at ad6c709, run one after another:
+    - `ticket.py verify OPS-77`: 38 passed.
+    - The 13 named suites (acceptance, regressions, vector_writer_guard, run_lock, ops71, ops69, sys293, sys301, health_check, scheduled_crawl, check_store_consistency, ops67, crawl_log_orphans): 326 passed.
+    - `repo_rules`: exit 0, empty output.
+    - `check.py --mutants`: RESULT OK. The 3 invariants pass at 1,175,344 states; the backfill model at 322,072; 11/11 mutants caught.
+    - tests/unit: 5498 passed, 6 skipped (584 s).
+  - Candidate follow-up, not in any AC: a stale `completed` `index_upkeep` row from days ago still reads clean, so a nightly task that stops firing keeps `dense=ok` on the 05:30 line.
+  - AC5 waits for the owner to register the 01:30 WIB task (`--wait-for-crawl 90 --max-minutes 120`, 3 h limit). QA can then hold it under qa-rules rule 12.
 - 2026-12-09 (red f9f2ea8, fix 1ce5de6, red-test fix 1eb6946). Locked Shape A:
   - One process holds one `RunLock(purpose="index_upkeep")` and runs `_sweep`, `_check` and `_backup` in-process. `reconcile_index.py` stays non-reentrant (SYS-301).
   - The 01:30 WIB slot (3 h limit, `--wait-for-crawl 90 --max-minutes 120`) is documented but **not registered (owner's go)**.
