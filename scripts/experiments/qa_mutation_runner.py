@@ -267,9 +267,9 @@ M = [
  # SRC-55 (#201): the 403-streak breaker.
  ("src55_no_release", 'newscrawler/domain/services/crawler_service_impl.py', "{sid for sid in throttle.throttled_ids if run_failures.pop(sid, None) is not None}", "set()"),
  ("src55_no_attempted_adjust", 'newscrawler/domain/services/crawler_service_impl.py', "attempted -= len(released) + unreached", "pass"),
- ("src55_no_skip", 'newscrawler/infrastructure/datasource/scrapers/crawler.py', "if not throttle.should_fetch():", "if False:"),
+ ("src55_no_skip", 'newscrawler/infrastructure/datasource/scrapers/crawler.py', "if not throttle.begin(sitemap.sitemap_id):", "if False:"),
  ("src55_no_record", 'newscrawler/infrastructure/datasource/scrapers/crawler.py', "throttle.record(sitemap.sitemap_id, None if result else reason)", "pass"),
- ("src55_streak_not_reset", 'newscrawler/core/page_loader/throttle.py', "                self._streak.clear()\n                return", "                return"),
+ ("src55_streak_not_reset", 'newscrawler/core/page_loader/throttle.py', "                self._cutoff = max(self._cutoff, start_tick)\n", ""),
  ("src55_not_fetched_counted", 'newscrawler/domain/services/crawler_service_impl.py', "                    not_fetched.add(s.sitemap_id)", "                    run_failures[s.sitemap_id] = reason"),
  ("src55_no_break", 'newscrawler/domain/services/crawler_service_impl.py', "            if throttle.tripped:\n                break", "            pass"),
  ("src55_never_error", 'newscrawler/domain/services/crawler_service_impl.py', "if served <= 0:", "if False:"),
