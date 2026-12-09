@@ -4,6 +4,7 @@ Only this module calls `ChunkSearchRepository.upsert`/`set_payload`/`delete`
 (guarded by tests/unit/test_vector_writer_guard.py). Never modifies `chunks.chunk_status`.
 """
 import logging
+import math
 import os
 import time
 from dataclasses import dataclass
@@ -267,6 +268,8 @@ class IndexReconciler:
         max_seconds: Optional[float] = None,
         clock: Callable[[], float] = time.monotonic,
     ) -> ReconcileResult:
+        if max_seconds is not None and not math.isfinite(max_seconds):
+            raise ValueError(f"max_seconds must be finite, got {max_seconds}")
         with self.sql_alchemy_client.get_session() as session:
             if queue_table_missing(session):
                 return ReconcileResult(error=QUEUE_MISSING)
@@ -373,6 +376,7 @@ class IndexReconciler:
             batches += 1
 
         remaining, oldest = self.queue_stats()
+        budget_exhausted = budget_exhausted and remaining > 0
         return ReconcileResult(
             upserted=total_upserted,
             payload_updated=total_payload,

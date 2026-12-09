@@ -23,6 +23,7 @@ Task Scheduler, 01:30 WIB daily, 3 h ExecutionTimeLimit -- not registered yet (o
 """
 import argparse
 import logging
+import math
 import os
 import sys
 import time
@@ -117,8 +118,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     for flag, value in (("--wait-for-crawl", args.wait_for_crawl), ("--max-minutes", args.max_minutes),
                         ("--batch-size", args.batch_size)):
-        if value is not None and value <= 0:
-            logger.error("%s must be positive, got %g", flag, value)
+        if value is not None and (not math.isfinite(value) or value <= 0):
+            logger.error("%s must be a finite positive number, got %g", flag, value)
             return 2
 
     if not wait_for_lock(lambda: refused_by_run_lock(logger), args.wait_for_crawl, sleep=lambda s: time.sleep(s)):

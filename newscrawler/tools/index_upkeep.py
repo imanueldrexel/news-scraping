@@ -17,6 +17,12 @@ DRIFT_KEYS = tuple(f"l{level}_{kind}" for level in (1, 2) for kind in DRIFT_KIND
 _PAIR_RE = re.compile(r"(\w+)=(\S+)")
 
 
+def _stop_reason(sweep) -> str:
+    if sweep.error is not None:
+        return "error"
+    return "budget" if sweep.budget_exhausted else "drained"
+
+
 def format_note(sweep, diffs, backup_ok: bool) -> str:
     """`sweep` is a ReconcileResult and `diffs` the LevelDiffs, or None when that step raised."""
     parts = []
@@ -26,7 +32,7 @@ def format_note(sweep, diffs, backup_ok: bool) -> str:
         parts += [f"sweep={'ok' if sweep.error is None else 'error'}", f"swept={sweep.drained}",
                   f"batches={sweep.batches}", f"remaining={sweep.remaining}",
                   f"oldest_h={age_hours(sweep.oldest_enqueued_at):.1f}",
-                  f"stopped={'budget' if sweep.budget_exhausted else 'drained'}"]
+                  f"stopped={_stop_reason(sweep)}"]
     if diffs is None:
         parts.append("check=failed")
     else:

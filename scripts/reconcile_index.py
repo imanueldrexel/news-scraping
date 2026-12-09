@@ -13,6 +13,7 @@ summary says `stopped=budget`. Exit 0 unless Qdrant failed.
 """
 import argparse
 import logging
+import math
 import os
 import sys
 from datetime import datetime, timezone
@@ -53,8 +54,8 @@ def main(argv=None) -> int:
     ap.add_argument("--max-minutes", type=float, default=None,
                     help="Start no batch after this many minutes (default: drain the whole queue)")
     args = ap.parse_args(argv)
-    if args.max_minutes is not None and args.max_minutes <= 0:
-        logger.error("--max-minutes must be positive, got %g", args.max_minutes)
+    if args.max_minutes is not None and (not math.isfinite(args.max_minutes) or args.max_minutes <= 0):
+        logger.error("--max-minutes must be a finite positive number, got %g", args.max_minutes)
         return 2
 
     try:

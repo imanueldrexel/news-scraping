@@ -87,6 +87,7 @@ Telegram notification.
 import argparse
 import glob
 import logging
+import math
 import os
 import sys
 import time
@@ -161,7 +162,8 @@ GAP_ALERT_HOURS = int(os.getenv("SCHEDULE_GAP_ALERT_HOURS", "36"))
 # OPS-22: seconds the whole run may take. It must stay below the Task Scheduler
 # ExecutionTimeLimit (4 h) by at least one SOURCE_TIMEOUT plus the reporting time.
 RUN_BUDGET = int(os.getenv("SCHEDULE_RUN_BUDGET", str(3 * 3600 + 1800)))
-INDEX_DRAIN_MAX_MINUTES = float(os.getenv("INDEX_DRAIN_MAX_MINUTES", "15"))
+DEFAULT_INDEX_DRAIN_MAX_MINUTES = 15.0
+INDEX_DRAIN_MAX_MINUTES = float(os.getenv("INDEX_DRAIN_MAX_MINUTES", str(DEFAULT_INDEX_DRAIN_MAX_MINUTES)))
 # SYS-139 (ADR-011): a source's soft deadline falls this long before its kill. It covers the
 # end of a full-text run after its last batch: SYS-09's failure records, SYS-54's discard and the
 # one FAISS flush (VIVA 24 s on 2026-10-11), plus a batch slower than the slowest one so far.
@@ -449,6 +451,15 @@ def over_budget(elapsed, timeout, budget=None):
     return elapsed + timeout > (RUN_BUDGET if budget is None else budget)
 
 
+def drain_budget_minutes() -> float:
+    """INDEX_DRAIN_MAX_MINUTES, or the default when it is not finite (nan/inf would unbound the drain)."""
+    if math.isfinite(INDEX_DRAIN_MAX_MINUTES):
+        return INDEX_DRAIN_MAX_MINUTES
+    logger.warning("INDEX_DRAIN_MAX_MINUTES=%s is not finite; using %g", INDEX_DRAIN_MAX_MINUTES,
+                   DEFAULT_INDEX_DRAIN_MAX_MINUTES)
+    return DEFAULT_INDEX_DRAIN_MAX_MINUTES
+
+
 def _drain_index_queue(client) -> str:
     """SYS-293 (ADR-040 P1-c): drain chunk_index_queue under the held RunLock; never fails the crawl.
     OPS-77: bounded by INDEX_DRAIN_MAX_MINUTES; what is left is named in the crawl line."""
@@ -462,7 +473,8 @@ def _drain_index_queue(client) -> str:
             return ""
         from newscrawler.tools.index_consistency import age_hours
         from newscrawler.tools.index_reconciler import build_reconciler
-        budget = INDEX_DRAIN_MAX_MINUTES * 60.0 if INDEX_DRAIN_MAX_MINUTES > 0 else None
+        minutes = drain_budget_minutes()
+        budget = minutes * 60.0 if minutes > 0 else None
         res = build_reconciler(client).reconcile(max_seconds=budget)
         logger.info(
             "reconcile_index: upserted=%d payload_updated=%d deleted=%d drained=%d batches=%d remaining=%d%s%s",
@@ -473,7 +485,7 @@ def _drain_index_queue(client) -> str:
             return f"Qdrant reconcile failed ({res.remaining} queued): {res.error[:120]}"
         if res.remaining:
             return (f"index queue: {res.remaining} remaining, oldest {age_hours(res.oldest_enqueued_at):.1f}h "
-                    f"(budget {INDEX_DRAIN_MAX_MINUTES:g}m)")
+                    f"(budget {minutes:g}m)")
         return ""
     except Exception as exc:  # noqa: BLE001 -- Qdrant/queue issue must not fail the crawl
         logger.warning("index queue drain skipped/failed: %s: %s", type(exc).__name__, exc)
