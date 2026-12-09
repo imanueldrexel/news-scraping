@@ -12,8 +12,9 @@ r"""OPS-69 (#615): model-check the chunk_index_queue outbox + Qdrant reconciler 
    expected.json (a failure there must name the ticket that tracks it).
 3. Fixed: runs HEAD's facts plus expected.json's "fixed_overrides" (the fixes of those
    tickets); every invariant must pass.
-4. --mutants: flips one guard the code has, on the fixed model; each mutant must violate
-   an invariant.
+4. Backfill (SYS-294): the fixed model with scripts/backfill_qdrant.py taking part must pass.
+5. --mutants: flips one guard the code has, on the fixed model (the backfill guards on the
+   backfill model); each mutant must violate an invariant.
 
 Exit 0 when all of that holds, 1 otherwise, 2 when a fact cannot be read (the code moved:
 update the reader in this file and the coverage record). TLC output, the generated .cfg
@@ -44,13 +45,18 @@ JAR_SHA256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
 
 INVARIANTS = ("NoGhostPoints", "NoMissingPoints", "PayloadMatches")
 SCOPE = {"Chunks": '{"c1", "c2"}', "Topics": '{"T1", "T2"}', "Dates": '{"D1", "D2"}', "MaxClock": "5"}
+# The backfill's read-then-write races one chunk's own writers; with two chunks TLC ran past 11 minutes.
+BACKFILL_SCOPE = dict(SCOPE, Chunks='{"c1"}')
 BOOL_FACTS = ("ChunkInsertEnqueues", "ChunkDeleteEnqueues", "ArticleInsertEnqueues", "ArticleDeleteEnqueues",
               "TopicUpdateEnqueues",
               "PostedUpdateEnqueues", "TerminalChangeEnqueues", "ReenqueueAdvancesTs", "AckMatchesEnqueuedAt",
-              "FetchBeforeLoad")
+              "FetchBeforeLoad", "BackfillLocked", "BackfillLeavesQueue")
 # Guards whose loss must be caught (flipped one at a time on the fixed model).
 MUTANTS = ("AckMatchesEnqueuedAt", "FetchBeforeLoad", "ReenqueueAdvancesTs", "ChunkInsertEnqueues",
            "ChunkDeleteEnqueues", "ArticleInsertEnqueues", "TopicUpdateEnqueues", "PostedUpdateEnqueues", "SingleReconciler")
+# The backfill's guards (SYS-294), flipped on the model with the backfill taking part.
+BACKFILL_MUTANTS = ("BackfillLocked", "BackfillLeavesQueue")
+QUEUE_CALLS = ("_fetch_queue_batch", "_delete_queue_rows", "get_session", "execute")
 
 RECONCILER = "newscrawler/tools/index_reconciler.py"
 CHUNK_DS = "newscrawler/infrastructure/datasource/dataflow/write/sqlalchemy/sql_alchemy_chunk_data_source.py"
@@ -229,7 +235,14 @@ def code_facts() -> dict:
     facts["FetchBeforeLoad"] = (min(fetch) < min(load),
                                 f"reconcile(): _fetch_queue_batch line {min(fetch)}, _load_chunk_state line {min(load)}")
 
+    bfn = _func(rec_tree, "backfill", "IndexReconciler")
+    touches = [n for n in QUEUE_CALLS if _calls(bfn, n)] + (["chunk_index_queue SQL"]
+                                                             if "chunk_index_queue" in _strings(bfn) else [])
+    facts["BackfillLeavesQueue"] = (not touches, "IndexReconciler.backfill() reads and deletes no queue rows"
+                                    if not touches else f"IndexReconciler.backfill() touches the queue: {touches}")
+
     unlocked, seen = [], []
+    bf_unlocked, bf_seen = [], []
     for path in sorted((REPO / "newscrawler").rglob("*.py")) + sorted((REPO / "scripts").glob("*.py")):
         rel = path.relative_to(REPO).as_posix()
         if rel == RECONCILER:
@@ -238,6 +251,9 @@ def code_facts() -> dict:
             tree = ast.parse(path.read_text(encoding="utf-8"))
         except (SyntaxError, UnicodeDecodeError):
             continue
+        if [c for c in _calls(tree, "backfill") if isinstance(c.func, ast.Attribute)]:
+            bf_seen.append(rel)
+            bf_unlocked += [entry for entry in LIBRARY_CALLERS.get(rel, (rel,)) if not _holds_run_lock(entry)]
         if not [c for c in _calls(tree, "reconcile") if isinstance(c.func, ast.Attribute)]:
             continue
         seen.append(rel)
@@ -250,6 +266,9 @@ def code_facts() -> dict:
     facts["SingleReconciler"] = (not unlocked,
                                  f"reconcile() callers {seen}; all run holding .scheduled_crawl.lock" if not unlocked
                                  else f"reconcile() runs without holding .scheduled_crawl.lock in: {unlocked}")
+    facts["BackfillLocked"] = (not bf_unlocked,
+                               f"backfill() callers {bf_seen}; all run holding .scheduled_crawl.lock" if not bf_unlocked
+                               else f"backfill() runs without holding .scheduled_crawl.lock in: {bf_unlocked}")
     return facts
 
 
@@ -267,13 +286,14 @@ def ensure_jar() -> None:
         sys.exit(f"tla2tools.jar sha256 {digest} != pinned {JAR_SHA256}; deleted it, re-run to download again")
 
 
-def run_tlc(run_dir: Path, label: str, facts: dict, invariants) -> tuple:
+def run_tlc(run_dir: Path, label: str, facts: dict, invariants, backfill: bool = False) -> tuple:
     d = run_dir / label
     d.mkdir(parents=True)
     shutil.copy(MODEL, d / MODEL.name)
-    consts = dict(SCOPE)
+    consts = dict(BACKFILL_SCOPE if backfill else SCOPE)
     consts["Reconcilers"] = '{"r1"}' if facts["SingleReconciler"] else '{"locked", "unlocked"}'
     consts.update({k: "TRUE" if facts[k] else "FALSE" for k in BOOL_FACTS})
+    consts["BackfillRuns"] = "TRUE" if backfill else "FALSE"
     cfg = ["SPECIFICATION Spec", "CONSTANTS"] + [f"  {k} = {v}" for k, v in consts.items()]
     cfg += ["CONSTRAINT ClockBound"] + [f"INVARIANT {i}" for i in invariants]
     (d / "IndexQueue.cfg").write_text("\n".join(cfg) + "\n", encoding="ascii")
@@ -377,16 +397,25 @@ def main(argv=None) -> int:
         print("    " + (run_dir / "fixed" / "trace.txt").read_text(encoding="utf-8").replace("\n", "\n    ")
               if res == "fail" else f"    TLC error:\n    {detail}")
 
+    res, detail, n = run_tlc(run_dir, "fixed-backfill", fixed, INVARIANTS, backfill=True)
+    print(f"Fixed model + backfill_qdrant.py (SYS-294, scope {BACKFILL_SCOPE}): {res} ({n} states)")
+    if res != "pass":
+        ok = False
+        print("    " + (run_dir / "fixed-backfill" / "trace.txt").read_text(encoding="utf-8").replace("\n", "\n    ")
+              if res == "fail" else f"    TLC error:\n    {detail}")
+
     if args.mutants:
         print("\nMutants (one guard removed from the fixed model; each must be caught):")
-        for m in MUTANTS:
+        for m in MUTANTS + BACKFILL_MUTANTS:
             if not fixed[m]:
                 print(f"  {m:24s} skip  (the fixed model lacks this guard)")
                 continue
-            res, detail, n = run_tlc(run_dir, f"mutant-{m}", dict(fixed, **{m: False}), INVARIANTS)
+            backfill = m in BACKFILL_MUTANTS
+            res, detail, n = run_tlc(run_dir, f"mutant-{m}", dict(fixed, **{m: False}), INVARIANTS, backfill)
             caught = res == "fail"
             ok &= caught
-            print(f"  {m:24s} {'caught' if caught else 'MISSED'}  {detail if caught else res} ({n} states)")
+            print(f"  {m:24s} {'caught' if caught else 'MISSED'}  {detail if caught else res} ({n} states"
+                  f"{', with the backfill' if backfill else ''})")
 
     print(f"\nTLC output and traces: {run_dir.relative_to(REPO)}")
     print("RESULT:", "OK" if ok else "FAILED")
