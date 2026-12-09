@@ -1,0 +1,104 @@
+# OPS-77 (#635) -- ADR-040: nightly index upkeep -- bounded queue sweep, Postgres-vs-Qdrant check, daily Qdrant snapshots, and dense + 26 h queue-age alarm on the health line
+Status: qa-held
+Held until: 2026-12-12 (AC5: the owner's go to land this branch and register the 01:30 WIB "NewsAggregator Index Upkeep" task, then 3 consecutive nights; 2026-12-12 is the earliest third night if it is registered on 2026-12-09)
+Round: 0 / 3
+Red commit: f9f2ea8
+Fix commit: 1ce5de6
+Red-test fix commit: 1eb6946 (two AC1 age checks; see Dev log)
+Interrogate fix commit: ad6c709 (F1-F3; tests/unit/test_ops77_regressions.py)
+Contract frozen: 2026-12-09
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given a 1,000-row backlog and a time budget that lets 2 batches finish, when `reconcile_index.py --max-minutes` or the crawl's end-of-run drain (`INDEX_DRAIN_MAX_MINUTES`) runs, then: exactly 2 batches are reconciled and acknowledged, and the rest stay queued; `remaining` and the oldest age are printed, or noted for the crawl; the exit code is `0`. | tests/unit/test_ops77_acceptance.py::test_ac1_* (reconcile max_seconds/clock, reconcile_index.py --max-minutes, crawl drain note, non-positive budget exit 2) | yes |
+| AC2 | unit | Given Postgres chunks and a fake Qdrant with one missing point, one extra point and one payload mismatch per level, when `check_store_consistency.py` runs its Qdrant section, then: it prints per level `live_chunks`, `qdrant_count`, `missing`, `extra` and `payload_mismatch` (`sitemap_id`, `posted_at`, `topic`, `source`), plus the queue size and oldest age; it exits `1`, and `0` when every count is `0`; it calls no port write and passes `test_vector_writer_guard.py`. | tests/unit/test_ops77_acceptance.py::test_ac2_* (drift exit 1, clean exit 0, queued-diff exclusion, streamed merge-join, Qdrant unavailable, --json report, writer guard) | yes |
+| AC3 | unit | Given the daily health run, when any of these holds, then the Telegram message is sent and names each cause; with all four clean, it carries one `dense=ok queue=<n> oldest=<h>h` line: the oldest `enqueued_at` is older than `26 h`; `health()` is not `ok`; `backup_qdrant.py --check` fails; the last nightly consistency counts are not `0`. | tests/unit/test_ops77_acceptance.py::test_ac3_* (each cause alone, all four in one message, young queue, dense=ok printed/logged/next to trigger line, never raises) | yes |
+| AC4 | unit | Given `scripts/run_scheduled_index_upkeep.py` with mocked steps, when it runs, then: it waits for and takes `.scheduled_crawl.lock` (`--wait-for-crawl`, as the 21:00 extraction does); it runs the bounded sweep, the consistency check and `backup_qdrant.py`, in that order; it writes one `crawl_log` row with their counts, and exits non-zero when a step fails. | tests/unit/test_ops77_acceptance.py::test_ac4_* (wait then lock held per step, order, backup after check failure/drift, one crawl_log row, exit 1/2) | yes |
+| AC5 | run: 3 | After the nightly task is registered, each of three consecutive nights shows: the queue at `0` after the sweep; `0` count and `0` payload mismatches on both levels; a new snapshot per collection in `backups/qdrant/`, with the newest 7 kept; `dense=ok` on the next morning's health line. | 3 nights after the owner registers the 01:30 WIB task: crawl_log task='index_upkeep' notes, backups/qdrant/, 05:30 dense=ok line | no (task not registered: owner's go) |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_ops77_acceptance.py -q`
+
+## Out of scope
+- The read cutover and `/api/health`'s `dense` field (SYS-303); stopping the FAISS writes and removing the FAISS half of `check_store_consistency.py` (SYS-304);
+- The outage and restore drills, and deleting `NEWS_L1/`/`NEWS_L2/` (SYS-305);
+- Changing the queue triggers, embedding throughput or the ONNX encoder; repairing mismatches automatically (the sweep plus `repair_store_consistency.py` by hand).
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+| N1 | 0 (held) | NIT | - | Mutant `LevelDiff.drift = missing + extra` (payload ignored) survives all 62 OPS-77 tests: no test has payload-only drift reach the `--qdrant` exit code or the job's `clean` flag. HEAD is right (`drift` = 1 for one topic mismatch). | noted |
+| N2 | 0 (held) | NIT | - | Mutant `if upkeep["status"] != "completed"` -> `if False` survives: the `index_upkeep failed` case uses note `sweep=ok`, which trips the unparseable branch instead. HEAD is right: a `failed` row whose counts are all 0 (`backup=failed`) is still named a cause. | noted |
+| N3 | 0 (held) | NIT | - | Dev's candidate follow-up, a stale `completed` `index_upkeep` row still reading clean: the window is bounded, because this job takes the daily snapshots, so a task that stops firing trips the `backup_qdrant.py --check` cause after 48 h, and the 26 h queue-age cause once rows wait. Not filed (no AC; bounded by an existing cause). | noted |
+
+## QA log (newest first)
+- 2026-12-09 QA (independent; audited HEAD 38e94bd) -- VERDICT: HELD (AC5). Round not consumed (qa-rules 12).
+  - Preconditions: #635 OPEN with `status: ready-for-qa`; ledger in-qa, Round 0 / 3, red f9f2ea8; tree clean at 38e94bd.
+  - Tamper (rule 10): `git diff f9f2ea8..HEAD -- tests/unit/test_ops77_acceptance.py` changes exactly the 3 lines of 1eb6946, which the Dev log records:
+    - `_backlog` t0 now reads `datetime.now(timezone.utc)` instead of the import-time `NOW`;
+    - the reconcile_index age bound goes from `29.9 < age < 30.5` to `29.5 < age < 30.2`;
+    - the crawl-note regex goes from `30(\.\d+)?` to `(29\.[89]|30\.0)\d*`.
+    - No assertion is removed and no AC bar is weakened. Both bounds still pin the true 29.86 h; the upper bound is tighter.
+  - Other test diffs, `dev..HEAD`: only additions. There is a `_dense_clean` autouse fixture in test_run_scheduled_health_check.py, plus one `_dense_status` patch in test_crawl_log_orphans.py. No existing assertion changed.
+  - Scope: no migration, no web or `/api/health` change, no FAISS-write change, no trigger change. Out of scope is respected.
+  - Checks, run one after another:
+    - `ticket.py verify OPS-77`: 38 passed, exit 0.
+    - The 13 named suites: 326 passed, exit 0.
+    - `python -m newscrawler.tools.repo_rules`: exit 0, empty output.
+    - `verify-index-queue check.py --mutants`: RESULT: OK. NoGhostPoints, NoMissingPoints and PayloadMatches pass at 1,175,344 states; the backfill model passes at 322,072; 11/11 mutants caught. SingleReconciler lists `scripts/run_scheduled_index_upkeep.py` as a locked caller.
+    - `tests/unit`: 5498 passed, 6 skipped (643 s).
+    - `tests/integration` (newsaggregator_test, port 5431): 294 passed, 1 skipped.
+    - Read-only smoke of the new SQL (LIVE_PAGE_SQL, queue_stats, latest_upkeep, `= ANY`) on newsaggregator_test: all run.
+  - Mutation run: 45 mutants in a git-archive scratch copy under %TEMP%, removed afterwards, each against test_ops77_acceptance.py + test_ops77_regressions.py. **43/45 killed.**
+    - AC1, 11/11: deadline check removed; deadline check moved after the batch; budget_exhausted not cleared at remaining=0; reconcile() accepts non-finite max_seconds; `--max-minutes` not wired; reconcile_index accepts nan/inf; `stopped=budget` not printed; the crawl drain ignores INDEX_DRAIN_MAX_MINUTES; the non-finite fallback removed; the crawl remaining note dropped; the upkeep job accepts nan/inf.
+    - AC2, 11/12: each of sitemap_id/posted_at/topic/source dropped (4); missing not counted; extra not counted; terminal-chunk exclusion removed; queued-diff exclusion removed; exit 0 on drift; queue/oldest line dropped; live_chunks not counted. **Survived:** drift ignores payload (N1).
+    - AC3, 10/11: each trigger removed (>26 h queue age, health() not ok, backup --check, missing row, drift, unparseable note); dense=ok format changed; dense line not carried in the crawler message; causes never sent; format_note `stopped=error` dropped. **Survived:** a failed row reads clean (N2).
+    - AC4, 11/11: lock not taken; no wait for the crawl; check before sweep; backup skipped on check failure/drift; two crawl_log rows; exit 0 on a step failure; sweep budget not passed; backup failure counted clean; sweep error counted clean; drift counted clean; article_count not the swept count.
+    - Both survivors are test gaps. HEAD behaves correctly in each (probe output in N1/N2), so neither is a blocker (no failing reproduction).
+  - Per AC:
+    - AC1-AC4 PASS: each test was run and each fixed behaviour guarded by a killed mutant, apart from N1/N2.
+    - AC5 HELD: the 01:30 WIB task is not registered, and the branch is unmerged and unpushed. It needs the owner's go to land and register it, then 3 consecutive nights. Check each night: crawl_log `task='index_upkeep'` notes (queue 0, l1/l2 missing/extra/payload 0), the `backups/qdrant/` snapshots (new one per collection, newest 7 kept), and the 05:30 `dense=ok` line.
+  - Blockers: none. Follow-ups: none. NITs: N1-N3.
+
+## Dev log (newest first, 1-3 lines per session)
+- 2026-12-09 (Interrogate F1-F3 -> fixed in ad6c709; Claude pass F1, Antigravity pass F1-F3):
+  - F1, non-finite budgets and waits:
+    - `reconcile_index.py --max-minutes` and `run_scheduled_index_upkeep.py --wait-for-crawl` / `--max-minutes` now exit 2 on `nan`/`inf`. Before, they passed `<= 0`; in the job, `nan` with the lock held would have polled forever.
+    - `IndexReconciler.reconcile` raises `ValueError` on a non-finite `max_seconds` before touching the queue.
+    - The crawl drain uses the 15 min default when `INDEX_DRAIN_MAX_MINUTES` is not finite. Before, `nan` failed `> 0` and the drain ran unbounded. `0` or less is still unbounded, as documented.
+  - F2: `budget_exhausted` is now set only while rows remain. Before, a queue that emptied right at the deadline, or one slow batch that drained it, reported `stopped=budget` with `remaining=0`. The deadline check stays at the top of the loop, before the fetch.
+  - F3: `format_note` writes `stopped=error` when the sweep errored. Before, it wrote `stopped=drained` with rows left.
+  - Repro: a bounded script (fakes only, lock wait mocked) shows each finding before (6adedc4) and fixed after (ad6c709): F1a rc 0 -> 2; F1b reached the wait -> rc 2 before the wait; F1c unbounded drain -> ValueError; F1d max_seconds None/inf -> 900.0; F2 budget_exhausted True -> False at remaining=0; F3 stopped=drained -> error. The Interrogate script under `run-GgyAKN` was not on disk.
+  - `tests/unit/test_ops77_regressions.py`: 24 tests, of which 17 fail on 6adedc4 code (git-archive scratch copy) and all pass at ad6c709. The 7 that already passed guard behaviour that was already right: `-inf` on the CLI, a zero budget, a non-positive crawl budget being unbounded, and the budget/drained notes.
+  - `tests/unit/test_ops77_acceptance.py` is unchanged; `git diff f9f2ea8..HEAD` on it is still only the 3 approved lines of 1eb6946.
+  - Warning: `<unknown>:2: invalid escape sequence \S` comes from the pre-existing `scripts/check_entity_central_parity.py` (SYS-259, non-raw docstring), which `repo_rules` parses. `run_scheduled_index_upkeep.py` already had a raw docstring, so nothing changed in OPS-77's files.
+  - Verification at ad6c709, run one after another:
+    - `ticket.py verify OPS-77`: 38 passed.
+    - The 13 named suites (acceptance, regressions, vector_writer_guard, run_lock, ops71, ops69, sys293, sys301, health_check, scheduled_crawl, check_store_consistency, ops67, crawl_log_orphans): 326 passed.
+    - `repo_rules`: exit 0, empty output.
+    - `check.py --mutants`: RESULT OK. The 3 invariants pass at 1,175,344 states; the backfill model at 322,072; 11/11 mutants caught.
+    - tests/unit: 5498 passed, 6 skipped (584 s).
+  - Candidate follow-up, not in any AC: a stale `completed` `index_upkeep` row from days ago still reads clean, so a nightly task that stops firing keeps `dense=ok` on the 05:30 line.
+  - AC5 waits for the owner to register the 01:30 WIB task (`--wait-for-crawl 90 --max-minutes 120`, 3 h limit). QA can then hold it under qa-rules rule 12.
+- 2026-12-09 (red f9f2ea8, fix 1ce5de6, red-test fix 1eb6946). Locked Shape A:
+  - One process holds one `RunLock(purpose="index_upkeep")` and runs `_sweep`, `_check` and `_backup` in-process. `reconcile_index.py` stays non-reentrant (SYS-301).
+  - The 01:30 WIB slot (3 h limit, `--wait-for-crawl 90 --max-minutes 120`) is documented but **not registered (owner's go)**.
+  - Diffs whose chunk is still queued are counted as `queued_diffs`, not drift. The backup runs even when the check fails or finds drift. `INDEX_DRAIN_MAX_MINUTES` defaults to 15.
+  - New code: `newscrawler/tools/index_consistency.py` (streamed merge-join, keyset pages without `text_content`), `newscrawler/tools/index_upkeep.py` (note writer/reader, `dense_status`) and `scripts/run_scheduled_index_upkeep.py`.
+  - Changed: `reconcile(max_seconds, clock)`, which checks the deadline at the top of the loop, before the fetch; `ReconcileResult.batches`/`budget_exhausted`; `reconcile_index.py --max-minutes`; the crawl drain note; `check_store_consistency.py --qdrant [--json]` (`gather_counts`/`CHECK_KEYS` untouched); the health check's `_dense_status`; OPERATIONS.md.
+  - Red run before any prod change: 35 failed, 3 passed. The 3 pass on the base because argparse exits 2 on the then-unknown `--max-minutes`, and the no-budget call is unchanged.
+  - **Red-test fix 1eb6946 (coordinator option A, qa-rules rule 10).** `_backlog()` dated its rows from the module-import `NOW`. After two 256-row batches the oldest remaining row is row 513, so its true age is 30 h - 513 s = 29.86 h, plus the time since collection. Both AC1 age checks wanted about 30 h (`29.9 < age < 30.5`, regex `oldest ... 30.x h`), so they were red for correct code, and the script check passed in the full suite only when collection took more than 2.5 min.
+  - That fix reads the clock inside `_backlog()` and bounds the age to `29.5 < age < 30.2` h for `reconcile_index.py` (prints `29.86h`) and to `29.8`-`30.0` h for the crawl note (prints `29.9h`). It changes only those 3 lines. `git diff f9f2ea8..HEAD -- tests/unit/test_ops77_acceptance.py` shows exactly them.
+  - Regression fixed inside 1ce5de6: `test_crawl_log_orphans.py::TestHealthCheck::test_main_sends_the_line` counted the new dense alarm as a send in a unit run with no Postgres or Qdrant. It now patches `_dense_status` clean, as the `_dense_clean` autouse fixture does in `test_run_scheduled_health_check.py`.
+  - Verification at 1eb6946, run one after another:
+    - `ticket.py verify OPS-77`: 38 passed, exit 0.
+    - The 11 named suites: 287 passed.
+    - `python -m newscrawler.tools.repo_rules`: exit 0, empty output.
+    - `check.py --mutants`: RESULT OK. NoGhostPoints, NoMissingPoints and PayloadMatches pass at 1,175,344 states; the backfill model passes at 322,072; 11/11 mutants are caught. SingleReconciler now lists `scripts/run_scheduled_index_upkeep.py` among the locked callers; no model or `expected.json` change.
+    - tests/unit: 5474 passed, 6 skipped (628 s).
+  - Notes for QA:
+    - `scripts/experiments/qa_2026-12-08/sys293_mutants.py:43` (M10) still matches: the no-budget call line in `reconcile_index.py` is unchanged.
+    - The worktree's TLA+ jar was copied from the main checkout's skill `.tools/`, because the download failed on SSL; `check.py` checks its sha256.
+    - Not covered by any AC: a completed `index_upkeep` row from days ago still reads clean, so a task that stops firing keeps `dense=ok`. Candidate follow-up.
+  - AC5 waits for the owner to register the task.

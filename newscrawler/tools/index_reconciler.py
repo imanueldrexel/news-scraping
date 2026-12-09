@@ -4,6 +4,7 @@ Only this module calls `ChunkSearchRepository.upsert`/`set_payload`/`delete`
 (guarded by tests/unit/test_vector_writer_guard.py). Never modifies `chunks.chunk_status`.
 """
 import logging
+import math
 import os
 import time
 from dataclasses import dataclass
@@ -46,6 +47,8 @@ class ReconcileResult:
     remaining: int = 0
     oldest_enqueued_at: Optional[datetime] = None
     error: Optional[str] = None
+    batches: int = 0
+    budget_exhausted: bool = False
 
 
 @dataclass(frozen=True)
@@ -262,10 +265,17 @@ class IndexReconciler:
         self,
         chunk_ids: Optional[Sequence[int]] = None,
         batch_size: Optional[int] = None,
+        max_seconds: Optional[float] = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> ReconcileResult:
+        if max_seconds is not None and not math.isfinite(max_seconds):
+            raise ValueError(f"max_seconds must be finite, got {max_seconds}")
         with self.sql_alchemy_client.get_session() as session:
             if queue_table_missing(session):
                 return ReconcileResult(error=QUEUE_MISSING)
+        deadline = (clock() + max_seconds) if max_seconds is not None else None
+        batches = 0
+        budget_exhausted = False
         limit = max(1, int(batch_size or self.batch_size))
         total_upserted = 0
         total_payload = 0
@@ -276,6 +286,9 @@ class IndexReconciler:
         pending_ids = list(dict.fromkeys(int(c) for c in chunk_ids)) if chunk_ids is not None else None
 
         while True:
+            if deadline is not None and clock() >= deadline:
+                budget_exhausted = True
+                break
             if pending_ids is not None:
                 if not pending_ids:
                     break
@@ -360,8 +373,10 @@ class IndexReconciler:
                 break
             self._delete_queue_rows(ack_pairs)
             total_drained += len(ack_pairs)
+            batches += 1
 
         remaining, oldest = self.queue_stats()
+        budget_exhausted = budget_exhausted and remaining > 0
         return ReconcileResult(
             upserted=total_upserted,
             payload_updated=total_payload,
@@ -370,6 +385,8 @@ class IndexReconciler:
             remaining=remaining,
             oldest_enqueued_at=oldest,
             error=error,
+            batches=batches,
+            budget_exhausted=budget_exhausted,
         )
 
 
