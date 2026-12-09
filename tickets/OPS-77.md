@@ -1,5 +1,6 @@
 # OPS-77 (#635) -- ADR-040: nightly index upkeep -- bounded queue sweep, Postgres-vs-Qdrant check, daily Qdrant snapshots, and dense + 26 h queue-age alarm on the health line
-Status: in-qa
+Status: qa-held
+Held until: 2026-12-12 (AC5: the owner's go to land this branch and register the 01:30 WIB "NewsAggregator Index Upkeep" task, then 3 consecutive nights; 2026-12-12 is the earliest third night if it is registered on 2026-12-09)
 Round: 0 / 3
 Red commit: f9f2ea8
 Fix commit: 1ce5de6
@@ -27,6 +28,38 @@ Contract frozen: 2026-12-09
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 0 (held) | NIT | - | Mutant `LevelDiff.drift = missing + extra` (payload ignored) survives all 62 OPS-77 tests: no test has payload-only drift reach the `--qdrant` exit code or the job's `clean` flag. HEAD is right (`drift` = 1 for one topic mismatch). | noted |
+| N2 | 0 (held) | NIT | - | Mutant `if upkeep["status"] != "completed"` -> `if False` survives: the `index_upkeep failed` case uses note `sweep=ok`, which trips the unparseable branch instead. HEAD is right: a `failed` row whose counts are all 0 (`backup=failed`) is still named a cause. | noted |
+| N3 | 0 (held) | NIT | - | Dev's candidate follow-up, a stale `completed` `index_upkeep` row still reading clean: the window is bounded, because this job takes the daily snapshots, so a task that stops firing trips the `backup_qdrant.py --check` cause after 48 h, and the 26 h queue-age cause once rows wait. Not filed (no AC; bounded by an existing cause). | noted |
+
+## QA log (newest first)
+- 2026-12-09 QA (independent; audited HEAD 38e94bd) -- VERDICT: HELD (AC5). Round not consumed (qa-rules 12).
+  - Preconditions: #635 OPEN with `status: ready-for-qa`; ledger in-qa, Round 0 / 3, red f9f2ea8; tree clean at 38e94bd.
+  - Tamper (rule 10): `git diff f9f2ea8..HEAD -- tests/unit/test_ops77_acceptance.py` changes exactly the 3 lines of 1eb6946, which the Dev log records:
+    - `_backlog` t0 now reads `datetime.now(timezone.utc)` instead of the import-time `NOW`;
+    - the reconcile_index age bound goes from `29.9 < age < 30.5` to `29.5 < age < 30.2`;
+    - the crawl-note regex goes from `30(\.\d+)?` to `(29\.[89]|30\.0)\d*`.
+    - No assertion is removed and no AC bar is weakened. Both bounds still pin the true 29.86 h; the upper bound is tighter.
+  - Other test diffs, `dev..HEAD`: only additions. There is a `_dense_clean` autouse fixture in test_run_scheduled_health_check.py, plus one `_dense_status` patch in test_crawl_log_orphans.py. No existing assertion changed.
+  - Scope: no migration, no web or `/api/health` change, no FAISS-write change, no trigger change. Out of scope is respected.
+  - Checks, run one after another:
+    - `ticket.py verify OPS-77`: 38 passed, exit 0.
+    - The 13 named suites: 326 passed, exit 0.
+    - `python -m newscrawler.tools.repo_rules`: exit 0, empty output.
+    - `verify-index-queue check.py --mutants`: RESULT: OK. NoGhostPoints, NoMissingPoints and PayloadMatches pass at 1,175,344 states; the backfill model passes at 322,072; 11/11 mutants caught. SingleReconciler lists `scripts/run_scheduled_index_upkeep.py` as a locked caller.
+    - `tests/unit`: 5498 passed, 6 skipped (643 s).
+    - `tests/integration` (newsaggregator_test, port 5431): 294 passed, 1 skipped.
+    - Read-only smoke of the new SQL (LIVE_PAGE_SQL, queue_stats, latest_upkeep, `= ANY`) on newsaggregator_test: all run.
+  - Mutation run: 45 mutants in a git-archive scratch copy under %TEMP%, removed afterwards, each against test_ops77_acceptance.py + test_ops77_regressions.py. **43/45 killed.**
+    - AC1, 11/11: deadline check removed; deadline check moved after the batch; budget_exhausted not cleared at remaining=0; reconcile() accepts non-finite max_seconds; `--max-minutes` not wired; reconcile_index accepts nan/inf; `stopped=budget` not printed; the crawl drain ignores INDEX_DRAIN_MAX_MINUTES; the non-finite fallback removed; the crawl remaining note dropped; the upkeep job accepts nan/inf.
+    - AC2, 11/12: each of sitemap_id/posted_at/topic/source dropped (4); missing not counted; extra not counted; terminal-chunk exclusion removed; queued-diff exclusion removed; exit 0 on drift; queue/oldest line dropped; live_chunks not counted. **Survived:** drift ignores payload (N1).
+    - AC3, 10/11: each trigger removed (>26 h queue age, health() not ok, backup --check, missing row, drift, unparseable note); dense=ok format changed; dense line not carried in the crawler message; causes never sent; format_note `stopped=error` dropped. **Survived:** a failed row reads clean (N2).
+    - AC4, 11/11: lock not taken; no wait for the crawl; check before sweep; backup skipped on check failure/drift; two crawl_log rows; exit 0 on a step failure; sweep budget not passed; backup failure counted clean; sweep error counted clean; drift counted clean; article_count not the swept count.
+    - Both survivors are test gaps. HEAD behaves correctly in each (probe output in N1/N2), so neither is a blocker (no failing reproduction).
+  - Per AC:
+    - AC1-AC4 PASS: each test was run and each fixed behaviour guarded by a killed mutant, apart from N1/N2.
+    - AC5 HELD: the 01:30 WIB task is not registered, and the branch is unmerged and unpushed. It needs the owner's go to land and register it, then 3 consecutive nights. Check each night: crawl_log `task='index_upkeep'` notes (queue 0, l1/l2 missing/extra/payload 0), the `backups/qdrant/` snapshots (new one per collection, newest 7 kept), and the 05:30 `dense=ok` line.
+  - Blockers: none. Follow-ups: none. NITs: N1-N3.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-09 (Interrogate F1-F3 -> fixed in ad6c709; Claude pass F1, Antigravity pass F1-F3):
