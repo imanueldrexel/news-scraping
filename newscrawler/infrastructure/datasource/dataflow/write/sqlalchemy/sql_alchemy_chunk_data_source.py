@@ -128,8 +128,12 @@ class SQLAlchemyChunkDataSource:
 
     def delete_for_sitemaps(self, sitemap_ids) -> int:
         """SYS-54: every chunk row of these sitemaps. Returns rows deleted."""
+        return len(self.delete_chunks_for_sitemaps(sitemap_ids))
+
+    def delete_chunks_for_sitemaps(self, sitemap_ids) -> List[int]:
+        """SYS-54: every chunk row of these sitemaps. Returns the deleted chunk ids (SYS-298)."""
         if not sitemap_ids:
-            return 0
+            return []
         with self.sql_alchemy_client.get_session() as session:
             res = session.execute(
                 text(
@@ -139,14 +143,10 @@ class SQLAlchemyChunkDataSource:
                 ),
                 {"ids": list(sitemap_ids)},
             )
-            rows = res.fetchall()
-            if isinstance(rows, (list, tuple)) and rows:
-                enqueue_chunks(session, [(int(r[0]), int(r[1])) for r in rows])
-                count = len(rows)
-            else:
-                count = res.rowcount or 0
+            rows = [(int(r[0]), int(r[1])) for r in res.fetchall()]
+            enqueue_chunks(session, rows)
             session.commit()
-        return count
+        return [cid for cid, _ in rows]
 
     def save_chunks(self, chunks: List[ChunkModel]) -> List[int]:
         """Insert, or -- DBT-23 (#74) -- on the DBT-09 unique key

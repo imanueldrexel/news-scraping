@@ -692,7 +692,7 @@ class Crawler:
             fetch = self._fetch_news_details
             if throttle is not None:
                 def fetch(sitemap):
-                    if not throttle.should_fetch():
+                    if not throttle.begin(sitemap.sitemap_id):
                         return None, NOT_FETCHED_REASON
                     result, reason = self._fetch_news_details(sitemap)
                     throttle.record(sitemap.sitemap_id, None if result else reason)

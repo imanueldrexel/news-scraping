@@ -143,11 +143,11 @@ class TestTheServiceSweepsTheSource:
 # ── the repository: vectors and rows, in the repair's order ──────────────────
 
 class ChunkTable(FakeChunkTable):
-    def delete_for_sitemaps(self, sitemap_ids):
+    def delete_chunks_for_sitemaps(self, sitemap_ids):
         doomed = [k for k in self.rows if k[0] in set(sitemap_ids)]
         for k in doomed:
             del self.rows[k]
-        return len(doomed)
+        return doomed
 
 
 class Sitemaps:
