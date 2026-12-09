@@ -10,6 +10,7 @@ by how much of the question it covers, each word weighted by how rare it is
 of paragraphs: a common word from the planner's statistics (`pg_stats`, one
 cheap read), any other word by an exact count, which is cheap because it is rare.
 """
+import logging
 import math
 import re
 import threading
@@ -18,9 +19,12 @@ from dataclasses import dataclass
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence
 
 from sqlalchemy import text
+from sqlalchemy.exc import ProgrammingError
 
 from newscrawler.core.story_words import STOPWORDS
 from newscrawler.web import nya_words
+
+logger = logging.getLogger(__name__)
 
 MAX_TERMS = 12          # a 500-character question is not 60 lookups
 ANCHOR_DF = 0.03        # a word in fewer than 3% of paragraphs selects them
@@ -145,7 +149,10 @@ class DocFrequency:
     A word in the planner's most-common list takes its share from there (ANALYZE's sample
     over all chunk levels, within a fraction of a point of the exact L2 share). A word not
     in that list is rarer than its smallest entry and is counted exactly. Without
-    statistics every word is counted. A failure raises; the caller drops the keyword half."""
+    statistics every word is counted. A word the nightly lexeme table holds takes its share from
+    there; when that table cannot be read (`ProgrammingError`, e.g. not yet migrated, SYS-288) the
+    word is counted instead and the table is not tried again until the next reload. Any other
+    failure raises; the caller drops the keyword half."""
 
     def __init__(self, client, ttl_s: float = DF_TTL_S, clock: Callable[[], float] = time.monotonic):
         self.client = client
@@ -156,6 +163,7 @@ class DocFrequency:
         self._total = 0
         self._common: Dict[str, float] = {}
         self._counted: Dict[str, float] = {}
+        self._table_ok = True
 
     def get(self, words: Sequence[str]) -> Dict[str, float]:
         # The database work runs outside the lock: two threads may count one word twice, harmlessly.
@@ -165,9 +173,19 @@ class DocFrequency:
             self._reload()
         with self._lock:
             known = {w: self._lookup(w) for w in words}
+            epoch, table_ok = self._loaded_at, self._table_ok
         missing = [w for w in words if known[w] is None]
         if missing:
-            table_hits = self._lookup_table(missing)
+            table_hits: Dict[str, float] = {}
+            if table_ok:
+                try:
+                    table_hits = self._lookup_table(missing)
+                except ProgrammingError as e:
+                    logger.warning("fts_lexeme_df unreadable, counting until the next reload: %s",
+                                   str(e).splitlines()[0][:200])
+                    with self._lock:
+                        if self._loaded_at == epoch:
+                            self._table_ok = False
             if table_hits:
                 with self._lock:
                     self._counted.update({w: n for w, n in table_hits.items() if n > 0})
@@ -216,6 +234,7 @@ class DocFrequency:
             self._total = int(total)
             self._common = common
             self._counted = {}
+            self._table_ok = True
             self._loaded_at = self.clock()
 
     def _count(self, words: Sequence[str]) -> Dict[str, float]:
