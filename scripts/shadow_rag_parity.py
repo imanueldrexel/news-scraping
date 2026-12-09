@@ -3,6 +3,7 @@ import argparse
 import gc
 import importlib.util
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -10,6 +11,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from fractions import Fraction
 from types import SimpleNamespace
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
@@ -51,8 +53,8 @@ MMAP_FLAGS = faiss.IO_FLAG_MMAP_IFC | faiss.IO_FLAG_READ_ONLY
 SLICES = ("l2_unfiltered", "l2_7d", "l2_topic", "l2_source", "l1_arc")
 RECALL_K = 10
 CARDS = 5
-RECALL_BAR = 0.95
-PARITY_BAR = 0.95
+RECALL_BAR = Fraction(95, 100)
+PARITY_BAR = Fraction(95, 100)
 MAX_DISPLACED = 1
 PAGE_SIZE = 20000
 
@@ -127,6 +129,20 @@ def displaced_count(exact_ids: Sequence, approx_ids: Sequence) -> int:
     return denom - shared
 
 
+def exact_mean(vals: Sequence[float]) -> Optional[Fraction]:
+    if not vals:
+        return None
+    return sum(Fraction(x).limit_denominator(1_000_000) for x in vals) / len(vals)
+
+
+def meets_bar(mean: Optional[Fraction], bar: Fraction) -> bool:
+    return mean is not None and mean >= bar
+
+
+def _as_float(value: Optional[Fraction]) -> Optional[float]:
+    return None if value is None else float(value)
+
+
 def _fmt(value: Optional[float], digits: int = 2) -> str:
     return "skip" if value is None else f"{value:.{digits}f}"
 
@@ -186,10 +202,11 @@ def run_recall(queries: Sequence[dict], today: date, exact, approx, encode: Call
                 scores[name].append(got[name])
         out(f"recall q{i:02d} " + " ".join(f"{name}={_fmt(got[name])}" for name in SLICES)
             + f" topic={topic} source={source} query={q['query']!r}")
-    means = {name: (sum(v) / len(v) if v else None) for name, v in scores.items()}
+    exact = {name: exact_mean(v) for name, v in scores.items()}
+    means = {name: _as_float(m) for name, m in exact.items()}
     for name in SLICES:
         out(f"recall {name} mean={_fmt(means[name], 4)} n={len(scores[name])} skipped={skips[name]}")
-    passed = all(m is not None and m >= RECALL_BAR for m in means.values())
+    passed = all(meets_bar(m, RECALL_BAR) for m in exact.values())
     out(f"RECALL: {'PASS' if passed else 'FAIL'}")
     return RecallReport(scores, skips, means, passed)
 
@@ -263,9 +280,10 @@ def run_parity(turns: Sequence[Turn], today: date, exact_qp: QueryProcessor, app
         if row.displaced:
             line += f" exact={exact_ids} approx={approx_ids}"
         out(line)
-    mean = sum(r.overlap for r in rows) / len(rows) if rows else None
+    exact = exact_mean([r.overlap for r in rows])
+    mean = _as_float(exact)
     max_displaced = max((r.displaced for r in rows), default=0)
-    passed = mean is not None and mean >= PARITY_BAR and max_displaced <= MAX_DISPLACED
+    passed = meets_bar(exact, PARITY_BAR) and max_displaced <= MAX_DISPLACED
     out(f"parity turns={len(rows)} mean_top5_overlap={_fmt(mean, 4)} max_displaced={max_displaced}")
     out(f"PARITY: {'PASS' if passed else 'FAIL'}")
     return ParityReport(rows, mean, max_displaced, passed)
@@ -612,6 +630,40 @@ def _preflight(now_fn: Callable[[], datetime], search_params):
     return sql, qdrant, counts
 
 
+def check_search_args(hnsw_ef: Optional[int], oversampling: Optional[float]) -> None:
+    if hnsw_ef is not None and hnsw_ef < 1:
+        raise Refused(f"--hnsw-ef must be at least 1, got {hnsw_ef}")
+    if oversampling is not None and (not math.isfinite(oversampling) or oversampling < 1.0):
+        raise Refused(f"--oversampling must be a finite number of at least 1.0, got {oversampling}")
+
+
+def load_queries(path: str) -> Tuple[date, List[dict]]:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except OSError as exc:
+        raise Refused(f"--queries {path} cannot be read: {exc}") from exc
+    except ValueError as exc:
+        raise Refused(f"--queries {path} is not valid JSON: {exc}") from exc
+    if not isinstance(doc, dict):
+        raise Refused(f"--queries {path} must hold a JSON object, got {type(doc).__name__}")
+    today = doc.get("today")
+    try:
+        parsed = date.fromisoformat(today) if isinstance(today, str) else None
+    except ValueError:
+        parsed = None
+    if parsed is None:
+        raise Refused(f"--queries {path} needs \"today\" as an ISO date string, got {today!r}")
+    queries = doc.get("queries")
+    if not isinstance(queries, list) or not queries:
+        raise Refused(f"--queries {path} needs a non-empty \"queries\" list")
+    bad = [i for i, q in enumerate(queries, 1)
+           if not isinstance(q, dict) or not isinstance(q.get("query"), str) or not q["query"].strip()]
+    if bad:
+        raise Refused(f"--queries {path}: entries {bad[:5]} lack a non-empty \"query\" string")
+    return parsed, queries
+
+
 def _memory_line() -> str:
     import psutil
     info = psutil.Process().memory_info()
@@ -631,23 +683,22 @@ def main(argv=None, now_fn: Optional[Callable[[], datetime]] = None) -> int:
     ap.add_argument("--queries", default=QUERIES_PATH, help="frozen query set (default: queries_v1.json)")
     args = ap.parse_args(argv)
     now_fn = now_fn or (lambda: datetime.now(WIB))
-    params = _search_params(args.hnsw_ef, args.oversampling)
     try:
+        check_search_args(args.hnsw_ef, args.oversampling)
+        today, queries = load_queries(args.queries)
+        params = _search_params(args.hnsw_ef, args.oversampling)
         sql, qdrant, start = _preflight(now_fn, params)
     except Refused as exc:
         print(f"refusing: {exc}")
         return 2
     print(_describe_params(params))
     print(start.line("start"))
-    with open(args.queries, encoding="utf-8") as fh:
-        doc = json.load(fh)
-    today = date.fromisoformat(doc["today"])
-    turns, note = build_turns(doc["queries"], load_replay_questions())
+    turns, note = build_turns(queries, load_replay_questions())
     check = window_check(now_fn)
     arms = None
     try:
         arms = build_arms(sql, qdrant, check)
-        recall = run_recall(doc["queries"], today, arms.exact, arms.approx, arms.encode, arms.describe, check)
+        recall = run_recall(queries, today, arms.exact, arms.approx, arms.encode, arms.describe, check)
         print(note)
         parity = run_parity(turns, today, arms.exact_qp, arms.approx_qp, check)
     except WindowOpened as exc:
