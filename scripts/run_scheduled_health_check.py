@@ -252,6 +252,9 @@ def main() -> int:
     _, handler = schedule_log.open_job_log("scheduled_health_check", logger)
     try:
         return _main()
+    except Exception:
+        logger.exception("scheduled health check crashed")  # the run log gets the traceback; stderr is dropped
+        raise
     finally:
         schedule_log.close_job_log(handler)
 

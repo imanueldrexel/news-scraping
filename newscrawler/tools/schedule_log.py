@@ -17,8 +17,9 @@ logger = logging.getLogger(__name__)
 
 
 def log_dir() -> Path:
-    """SCHEDULE_LOG_DIR, else the repo's logs/."""
-    return Path(os.getenv("SCHEDULE_LOG_DIR") or Path(__file__).resolve().parents[2] / "logs")
+    """SCHEDULE_LOG_DIR, else the repo's logs/. A blank value is unset."""
+    raw = (os.getenv("SCHEDULE_LOG_DIR") or "").strip()
+    return Path(raw) if raw else Path(__file__).resolve().parents[2] / "logs"
 
 
 _default_dir = log_dir  # open_job_log's log_dir argument shadows the function
@@ -65,4 +66,7 @@ def close_job_log(handler) -> None:
     """Detach and close open_job_log's handler; None is fine."""
     if handler is not None:
         logging.getLogger().removeHandler(handler)
-        handler.close()
+        try:
+            handler.close()
+        except OSError:
+            pass  # a full disk can fail the last flush; the job's exit code stands

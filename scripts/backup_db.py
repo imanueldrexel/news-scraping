@@ -69,6 +69,7 @@ DB_PORT = os.getenv("POSTGRES_DB_PORT", "5431")
 # OPS-79 (#642): no docker call may block until Task Scheduler kills the job, which sends nothing.
 DOCKER_PS_TIMEOUT_S = 60
 DEFAULT_TIMEOUT_S = 1500.0
+MAX_TIMEOUT_S = 86400.0  # a huge value overflows the wait on Windows
 
 
 def _timeout_s():
@@ -79,9 +80,10 @@ def _timeout_s():
         value = float(raw)
     except ValueError:
         value = math.nan
-    if math.isfinite(value) and value > 0:
+    if 0 < value <= MAX_TIMEOUT_S:  # false for nan
         return value
-    logger.warning("DB_BACKUP_TIMEOUT_S=%r is not a number of seconds above 0; using %g", raw, DEFAULT_TIMEOUT_S)
+    logger.warning("DB_BACKUP_TIMEOUT_S=%r is not a number of seconds above 0 and at most %d; using %g",
+                   raw, MAX_TIMEOUT_S, DEFAULT_TIMEOUT_S)
     return DEFAULT_TIMEOUT_S
 
 

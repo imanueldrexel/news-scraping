@@ -103,6 +103,8 @@ from dotenv import load_dotenv
 
 load_dotenv(os.path.join(REPO_ROOT, ".env"))
 
+from newscrawler.tools.source_worker import DISK_FULL_MARKERS, clip_detail
+
 LOG_FORMAT = "%(asctime)s %(levelname)s %(message)s"
 logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
 logger = logging.getLogger("run_scheduled_crawl")
@@ -306,7 +308,7 @@ def run_one(worker, website, task, timeout=SOURCE_TIMEOUT):
     try:
         return worker.run(website, task, timeout)
     except Exception as e:  # noqa: BLE001 -- the next source must still run
-        return "failed", "%s: %s" % (type(e).__name__, str(e)[:200])
+        return "failed", "%s: %s" % (type(e).__name__, clip_detail(str(e), 200))
 
 
 # SYS-79 (#234): reasons that clear on their own. A source that failed with one of these is tried once more
@@ -520,8 +522,6 @@ def summary_line(phase_results, deltas, zero_savers, skipped, extra=()):
 # OPS-79 (#642): the drain's count form only. The count-less "Qdrant reconcile failed: <ExcType>" is any
 # failure of the drain, the database's included.
 QDRANT_DOWN_RE = re.compile(r"^Qdrant reconcile failed \((\d+) queued\)")
-# A source detail's words for a full disk; the last two are Windows' own.
-DISK_FULL_MARKERS = ("Errno 28", "No space left on device", "WinError 112", "not enough space on the disk")
 
 
 def alert_causes(phase_results, reconcile_note) -> list:
@@ -531,7 +531,7 @@ def alert_causes(phase_results, reconcile_note) -> list:
     if down:
         causes.append("Qdrant down: %s queued" % down.group(1))
     full = sorted({source for results in phase_results.values() for source, (_, detail) in results.items()
-                   if any(marker in (detail or "") for marker in DISK_FULL_MARKERS)})
+                   if any(marker in (detail or "").lower() for marker in DISK_FULL_MARKERS)})
     if full:
         causes.append("disk full: " + ", ".join(full))
     return causes
@@ -771,7 +771,9 @@ def _run(args, log_path=None) -> int:
     _notify(line)
     causes = alert_causes(phase_results, reconcile_note)
     if causes:
-        _notify(" · ".join(causes))
+        alert_text = " · ".join(causes)
+        logger.warning("ALERT: %s", alert_text)
+        _notify(alert_text)
 
     failed = [s for results in phase_results.values() for s, (st, _) in results.items() if st != "ok"]
     return 1 if failed or stopped else 0

@@ -122,6 +122,9 @@ def main(argv=None) -> int:
     _, handler = schedule_log.open_job_log("scheduled_index_upkeep", logger)
     try:
         return _main(args)
+    except Exception:
+        logger.exception("scheduled index upkeep crashed")  # the run log gets the traceback; stderr is dropped
+        raise
     finally:
         schedule_log.close_job_log(handler)
 
