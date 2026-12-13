@@ -48,7 +48,7 @@ import os
 import threading
 import time
 
-from newscrawler.core.disk_full import DISK_FULL_MARKERS  # noqa: F401 -- OPS-81: moved to core; the crawl and clip_detail read it here
+from newscrawler.core.disk_full import DISK_FULL_MARKERS, is_disk_full, safe_exc_text  # noqa: F401 -- OPS-81: markers moved to core; the crawl and clip_detail read them here
 
 PARENT_POLL_SECONDS = 5
 LOG_FORMAT = "%(asctime)s %(levelname)s [%(processName)s] %(name)s: %(message)s"
@@ -154,7 +154,11 @@ def _worker_loop(conn, factory, log_path=None):
         except BaseException as e:  # noqa: BLE001 -- the next source must still run
             # The stack goes to the log file; crawl_log keeps 200 chars of message.
             logger.exception("%s/%s failed", website, task)
-            conn.send(("failed", "%s: %s" % (type(e).__name__, clip_detail(str(e), 200))))
+            detail = "%s: %s" % (type(e).__name__, clip_detail(safe_exc_text(e), 200))
+            if is_disk_full(e) and not any(m in detail.lower() for m in DISK_FULL_MARKERS):
+                # OPS-81: a masked or marker-less disk-full error still names itself to the crawl's alert.
+                detail = "DiskFullError: " + detail
+            conn.send(("failed", detail))
 
 
 class SourceWorker:

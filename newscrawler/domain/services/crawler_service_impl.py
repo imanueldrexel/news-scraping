@@ -7,7 +7,7 @@ import time
 from typing import List, Optional
 from newscrawler.core.chunker import HierarchicalChunker
 from newscrawler.core.crawler_dict_list import CRAWLER_DICT
-from newscrawler.core.disk_full import DiskFullError, is_disk_full
+from newscrawler.core.disk_full import DiskFullError, is_disk_full, safe_exc_text
 from newscrawler.core.constants import (
     SITEMAP_SOURCE_FAILURE_MIN, SITEMAP_SOURCE_FAILURE_RATIO, SOFT_THRESHOLD, SOURCE_THROTTLE_STREAK,
 )
@@ -387,8 +387,10 @@ class CrawlerServiceImpl(CrawlerService):
                     if is_disk_full(e):
                         # OPS-81 (#645): not a bad batch -- the same disk fails every later batch too. End the
                         # source as failed, with a name the scheduled crawl's disk-full alert always matches.
-                        logger.error(f"Disk full saving batch {i//batch_size+1} for {website_name}: {e}")
-                        raise DiskFullError(f"batch {i//batch_size+1} of {website_name}: {e}") from e
+                        detail = safe_exc_text(e)
+                        logger.error(f"Disk full saving batch {i//batch_size+1} for {website_name}: {detail}")
+                        raise DiskFullError(
+                            f"disk full saving batch {i//batch_size+1} of {website_name}: {detail}") from e
                     logger.error(f"Error saving batch {i//batch_size+1} for {website_name}: {e}")
                     continue
 
