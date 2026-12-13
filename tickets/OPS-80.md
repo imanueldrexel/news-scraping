@@ -1,5 +1,6 @@
 # OPS-80 (#643) -- Repair backups and container logs grow without bound
-Status: in-qa
+Status: qa-held
+Held until: 2026-12-14 (AC3: the owner's three decisions -- `--apply`, scheduling, recreating the containers; none answered yet)
 Round: 0 / 3
 Red commit: a9e0f04
 Fix commit: 44feedb, da6a702 (Interrogate F1-F5)
@@ -8,8 +9,8 @@ Contract frozen: 2026-12-13
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given `backups/` with repair dirs older and newer than `--keep-days` (default 14; a dir's age is its newest file), plus `pg_dump/` and `qdrant/`, when `scripts/prune_repair_backups.py` runs, then: it lists each old dir with its size and deletes nothing; with `--apply` it deletes exactly those dirs; it never touches `pg_dump/`, `qdrant/` or a top-level file. | tests/unit/test_ops80_acceptance.py::test_ac1_* (dry run, --apply, protected names in any case, top-level files, newest file, 14 d boundary, --keep-days, junctions, read-only and locked files, missing dir, re-check before delete, static guards) | no |
-| AC2 | unit | Given `docker/docker-compose.yaml`, when it is parsed, then `postgres` and `qdrant` each have `logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}`, and `test_ops67_acceptance.py::test_ac1_*` still passes. | tests/unit/test_ops80_acceptance.py::test_ac2_*; tests/unit/test_ops67_acceptance.py::test_ac1_* | no |
+| AC1 | unit | Given `backups/` with repair dirs older and newer than `--keep-days` (default 14; a dir's age is its newest file), plus `pg_dump/` and `qdrant/`, when `scripts/prune_repair_backups.py` runs, then: it lists each old dir with its size and deletes nothing; with `--apply` it deletes exactly those dirs; it never touches `pg_dump/`, `qdrant/` or a top-level file. | tests/unit/test_ops80_acceptance.py::test_ac1_* (dry run, --apply, protected names in any case, top-level files, newest file, 14 d boundary, --keep-days, junctions, read-only and locked files, missing dir, re-check before delete, static guards) | yes |
+| AC2 | unit | Given `docker/docker-compose.yaml`, when it is parsed, then `postgres` and `qdrant` each have `logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}`, and `test_ops67_acceptance.py::test_ac1_*` still passes. | tests/unit/test_ops80_acceptance.py::test_ac2_*; tests/unit/test_ops67_acceptance.py::test_ac1_* | yes |
 | AC3 | owner | The owner decides three things: whether to run `prune_repair_backups.py --apply` on the existing 35.41 GiB, whether to schedule it, and when to recreate the two containers so the log limits take effect. | | no |
 
 ## Verify
@@ -24,6 +25,18 @@ Contract frozen: 2026-12-13
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | - | Mutant `os.lstat(entry.path)` -> `entry.stat(follow_symlinks=False)` in `scan()` survives the tests, and the two differ on NTFS (hard link written via its other name: entry 30.0 d / 1 byte, lstat 0.0 d / 101 bytes). HEAD uses `os.lstat`, so no defect | noted |
+| N2 | 1 | NIT | - | 3 mutants survive with no practical effect: re-check `<=` -> `<` (needs a file written after the listing with an mtime of exactly 14 d), nested link size counted (junction `st_size` is 0), `scan()` walking a swapped-in link (`prune` then skips it anyway) | noted |
+| N3 | 1 | NIT | - | A dir under `backups/` named other than `pg_dump`/`qdrant` is a candidate, so a `DB_BACKUP_DIR` set to another one would be too. Unset in the main `.env` today (0 lines); AC1 names the two protected dirs | noted |
+
+### QA round 1 (2026-12-13, audited 7c62831): HELD (AC3)
+No BLOCKER, no FOLLOW-UP. The round is not consumed (rule 12).
+- AC1 PASS. Verify `32 passed`; 38 script mutants, 34 killed, 4 survivors (N1, N2). CLI run of the HEAD script on a scratch fixture: dry run changed nothing; `--a`, `--app`, `--backup-dir ""`, `--keep-days 0`/`-5` exit 2; `--apply` deleted only the listed unlocked dir, the locked one exited 1; `PG_DUMP/`, `Qdrant/`, top-level file and junction targets survived.
+- AC2 PASS. `test_ac2_*` and `test_ops67_acceptance.py::test_ac1_*` pass; 6 compose mutants, 6 killed; `docker compose ... config` exit 0 and renders `json-file` / `10m` / `"3"` on `postgres` and `qdrant`. The live containers still have `LogConfig.Config={}` (not recreated, AC3).
+- AC3 [owner] not checkable: no decision on #643, in EXPERIMENTS.md or in git.
+- Dry run on the main checkout's `backups/` (no `--apply`, 16:21 WIB): 12 dirs, 25.05 GiB, `26894442833` bytes, kept `sys91_ALL_20261130T153743Z` (11120121768 bytes, passes 14 d 2026-12-14 22:38 WIB). An independent walk gave the same figures; its hash of all 234 entries (path, size, mtime) was identical before and after.
+- Guards (`test_run_lock` first): `125 passed`. Full `tests/unit`: `5706 passed, 6 skipped` (709 s). No DB code or migration changed, so no integration run.
+- Tampering: acceptance-test diff from a9e0f04 empty; the four trimmed FAISS files unchanged from `dev`. Out of scope respected (diff is 6 files). `OPERATIONS.md` doc-path violations: 16 on `dev`, 16 on HEAD, none new; `repo_rules.check_all`: 0.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-13 dev (Interrogate rulings). Two cross-vendor passes on 59941d0 (Antigravity ctx_07bf43432691, Claude ctx_caafce3ca8b8) converged on F1-F5 and the AC3/docs nuances. Fixed in da6a702. Ready for QA; not pushed.
