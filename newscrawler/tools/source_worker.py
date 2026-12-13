@@ -48,11 +48,10 @@ import os
 import threading
 import time
 
+from newscrawler.core.disk_full import DISK_FULL_MARKERS  # noqa: F401 -- OPS-81: moved to core; the crawl and clip_detail read it here
+
 PARENT_POLL_SECONDS = 5
 LOG_FORMAT = "%(asctime)s %(levelname)s [%(processName)s] %(name)s: %(message)s"
-# OPS-79 (#642): the words for a full disk, lowercase; "winerror 112" and the sentence after it are Windows' own.
-DISK_FULL_MARKERS = ("errno 28", "no space left on device", "winerror 112", "not enough space on the disk",
-                     "diskfull")
 
 logger = logging.getLogger(__name__)
 
