@@ -63,7 +63,6 @@ class FakeProcessor:
 def page(monkeypatch):
     fake = FakeProcessor()
     monkeypatch.setattr(app_mod, "_get_processor", lambda: fake)
-    monkeypatch.setattr(app_mod, "_refresh_faiss_if_stale", lambda: None)
     stats = SiteStats(95736, 29, datetime(2026, 10, 7, 20, 16), (("CNBC", "CNBC Indonesia"), ("KONTAN", "Kontan")))
     monkeypatch.setattr(app_mod, "_get_site_stats", lambda: SimpleNamespace(get=lambda: stats))
     monkeypatch.setattr(app_mod, "_turns", TurnStore())

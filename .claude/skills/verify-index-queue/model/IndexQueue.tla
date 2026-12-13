@@ -29,7 +29,7 @@ CONSTANTS
     ReenqueueAdvancesTs,    \* ON CONFLICT .. GREATEST(clock_timestamp(), enqueued_at + 1us)
     AckMatchesEnqueuedAt,   \* DELETE .. WHERE chunk_id = :id AND enqueued_at = :enqueued_at
     FetchBeforeLoad,        \* reconcile() reads the queue row before the chunk's state
-    BackfillRuns,           \* run mode: scripts/backfill_qdrant.py takes part (SYS-294)
+    BackfillRuns,           \* run mode: IndexReconciler.backfill takes part (SYS-294; its script is gone, SYS-304)
     BackfillLocked,         \* every .backfill( caller runs holding .scheduled_crawl.lock
     BackfillLeavesQueue     \* IndexReconciler.backfill never reads or deletes chunk_index_queue rows
 
@@ -146,7 +146,7 @@ MarkTerminal ==
     /\ MaybeEnqueue(TerminalChangeEnqueues, Live)
     /\ UNCHANGED <<born, alive, article, posted, point, recVars, bfVars>>
 
-\* reset_fetch_failures.py, fix_rejected_filter_with_faiss_evidence.py
+\* reset_fetch_failures.py
 ClearTerminal ==
     /\ terminal
     /\ terminal' = FALSE
@@ -221,9 +221,9 @@ Fail(r) ==
     /\ todo' = [todo EXCEPT ![r] = {}]
     /\ UNCHANGED <<pgVars, queue, clock, point, bfVars>>
 
-(* ---- The backfill: scripts/backfill_qdrant.py -> IndexReconciler.backfill (SYS-294) ---- *)
+(* ---- The backfill: IndexReconciler.backfill (SYS-294; scripts/backfill_qdrant.py was deleted in SYS-304) ---- *)
 
-\* main(): `with RunLock(purpose="backfill_qdrant")`, refused while a reconcile holds the lock.
+\* A caller would hold `RunLock` and be refused while a reconcile holds the lock (no caller exists since SYS-304).
 BackfillStart ==
     /\ BackfillRuns /\ bpc = "idle"
     /\ BackfillLocked => \A r \in Reconcilers : pc[r] = "idle"

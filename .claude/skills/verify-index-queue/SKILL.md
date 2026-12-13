@@ -1,6 +1,6 @@
 ---
 name: verify-index-queue
-description: Model-check (TLA+/TLC) the chunk_index_queue outbox and the single Qdrant reconciler of ADR-040 P1-c (SYS-293), the promise that once the queue is empty Qdrant matches Postgres for every chunk. Use before handing off any change to index_reconciler.py (including IndexReconciler.backfill and scripts/backfill_qdrant.py), the chunk_index_queue triggers or migrations, enqueue_chunks, save_newsdetails, save_chunks, the run lock, or any new caller of reconcile() or new writer of chunks/articles/sitemaps payload columns; and when Qdrant and Postgres disagree and you need to know whether the protocol allows it.
+description: Model-check (TLA+/TLC) the chunk_index_queue outbox and the single Qdrant reconciler of ADR-040 P1-c (SYS-293), the promise that once the queue is empty Qdrant matches Postgres for every chunk. Use before handing off any change to index_reconciler.py (including IndexReconciler.backfill), the chunk_index_queue triggers or migrations, enqueue_chunks, save_newsdetails, save_chunks, the run lock, or any new caller of reconcile() or new writer of chunks/articles/sitemaps payload columns; and when Qdrant and Postgres disagree and you need to know whether the protocol allows it.
 ---
 
 # verify-index-queue
@@ -24,7 +24,7 @@ Three invariants in `model/IndexQueue.tla` state the promise:
 
 Chunks whose sitemap has no article are exempt: readers drop those hits (ADR-005).
 
-**Status at sync (d229092):** all three **pass** on HEAD, with and without the SYS-294 backfill (`scripts/backfill_qdrant.py`) taking part, and `fixed_overrides` is empty. The backfill writes Qdrant without acking the queue and only under `.scheduled_crawl.lock`; either guard removed breaks `NoGhostPoints`. The two findings of the first sync (622a6e4) are fixed:
+**Status at sync (d229092):** all three **pass** on HEAD, with and without the SYS-294 backfill (`IndexReconciler.backfill`; SYS-304 deleted its script `scripts/backfill_qdrant.py`, and nothing calls it now) taking part, and `fixed_overrides` is empty. The backfill writes Qdrant without acking the queue and only under `.scheduled_crawl.lock`; either guard removed breaks `NoGhostPoints`. The two findings of the first sync (622a6e4) are fixed:
 - **SYS-300 (#616).** `save_newsdetails` enqueues the sitemap's chunks in the article's transaction, so a chunk reconciled before its article row existed gets the topic on the next reconcile.
 - **SYS-301 (#617).** `DataFlowRepositoryImpl.reconcile_index` runs each reconcile inside `run_lock.reconcile_lock()`, so a manual crawl, `scripts/reconcile_index.py` and a scheduled crawl never reconcile at the same time.
 
@@ -61,7 +61,7 @@ venv\Scripts\python.exe .claude\skills\verify-index-queue\check.py --facts     #
    It prints each fact with its evidence and marks any that differ from `facts_at_sync`.
 2. **HEAD:** runs one TLC pass per invariant with those facts and compares each result with `expected.json["head"]`.
 3. **Fixed:** runs HEAD's facts plus `fixed_overrides` (the fixes of the ticketed findings). All invariants must pass.
-4. **Backfill:** runs the fixed model again with `scripts/backfill_qdrant.py` taking part (`BackfillRuns = TRUE`). All invariants must pass.
+4. **Backfill:** runs the fixed model again with `IndexReconciler.backfill` taking part (`BackfillRuns = TRUE`). All invariants must pass.
 5. **`--mutants`:** on the fixed model, removes one guard the code has at a time. Each removal must be caught. The guards are the ack's `enqueued_at` match, fetch-before-load, the `GREATEST` guard, the enqueues on chunk insert/delete, article insert, topic and posted_at updates, and the single reconciler. The backfill's two guards (it holds the lock, it leaves the queue alone) are removed on the model with the backfill taking part.
 
 Results, the generated `.cfg` files and a plain-words trace of every counterexample stay in `.claude\skills\verify-index-queue\.runs\<timestamp>\<run>\` (`tlc.out`, `trace.txt`).
@@ -81,15 +81,15 @@ Fix the model, never `expected.json`, in that case, and say why in the commit.
 | Model action | Code |
 | --- | --- |
 | `InsertChunk` | `SQLAlchemyChunkDataSource.save_chunks` → `trg_chunks_enqueue_index` + `enqueue_chunks()` |
-| `DeleteChunk` | `delete_chunks_for_sitemaps` / `delete_for_sitemaps` (SYS-54 `discard_terminal_embeddings`), `store_repair`, rechunk, `dedupe_chunks.py` → trigger on DELETE |
+| `DeleteChunk` | `delete_chunks_for_sitemaps` / `delete_for_sitemaps` (SYS-54 `discard_terminal_embeddings`: since SYS-304 a direct row delete, no vector deletion before it), `store_repair`, rechunk, `dedupe_chunks.py` → trigger on DELETE |
 | `InsertArticle` | `SQLAlchemyArticleDataSource.save_newsdetails` (INSERT .. ON CONFLICT DO NOTHING; enqueues the sitemap's chunks with `enqueue_chunks()` in the same transaction, SYS-300) |
 | `DeleteArticle` | `requeue_cascaded_articles.py`, `settle_out_of_scope_links.py`, `dedupe_sitemap_links.py` |
 | `UpdateTopic` | probe backfill → `trg_articles_topic_enqueue_index` |
 | `UpdatePosted` | `repair_posted_at_from_url.py` and friends → `trg_sitemaps_payload_enqueue_index` |
-| `MarkTerminal` / `ClearTerminal` | `mark_sitemaps_status('rejected_filter')`, `increment_fetch_failures` / `reset_fetch_failures.py`, `fix_rejected_filter_with_faiss_evidence.py` |
+| `MarkTerminal` / `ClearTerminal` | `mark_sitemaps_status('rejected_filter')`, `increment_fetch_failures` / `reset_fetch_failures.py` |
 | `Fetch` → `Load` → `Write`* → `Ack` | `IndexReconciler.reconcile`: `_fetch_queue_batch`, `_load_chunk_state`, one `upsert`/`set_payload`/`delete` per chunk, `_delete_queue_rows` |
 | `Fail` | `ChunkSearchUnavailable` / `EncoderMismatchError` break, or a killed process: queue rows kept, writes already done stay |
-| `BackfillStart` → `BackfillRead`* / `BackfillWrite`* → `BackfillEnd` | `scripts/backfill_qdrant.py` (SYS-294): `main` takes `RunLock(purpose="backfill_qdrant")`, `chunk_pages` reads chunk rows by keyset (a live row is kept to write), `IndexReconciler.backfill` upserts each from the row as read and never touches the queue; the end is a finish, the exit 3 window stop or a kill |
+| `BackfillStart` → `BackfillRead`* / `BackfillWrite`* → `BackfillEnd` | `IndexReconciler.backfill` (SYS-294): a caller reads chunk rows by keyset (a live row is kept to write) and `backfill` upserts each from the row as read and never touches the queue; a caller must hold `RunLock`. `scripts/backfill_qdrant.py` was the only caller and SYS-304 deleted it, so the full re-embed is now the enqueue-all plus `reconcile_index.py` runbook (OPERATIONS.md); the model keeps the action for the next caller |
 | reconcilers `locked` / `unlocked` | `scripts/reconcile_index.py` and `run_scheduled_crawl.py` (hold `RunLock`), and `DataFlowRepositoryImpl.reconcile_index` (each reconcile inside `reconcile_lock()`, SYS-301) / none since SYS-301: a new `.reconcile(` caller outside a lock makes one |
 
 A new **bug**:
@@ -132,7 +132,7 @@ The runs with the backfill taking part (`BACKFILL_SCOPE`) use **1 chunk**: about
 - `sitemaps.sources` changes (the same trigger and function as `posted_at`);
 - the encoder-mismatch refusal beyond `Fail`;
 - the read path (`retrieve`, FTS);
-- the FAISS commit protocol (SYS-56/60), which retires at the ADR-040 cutover.
+- the FAISS commit protocol (SYS-56/60): retired. SYS-304 deleted the FAISS writers, so no process writes a vector store but the reconciler.
 
 ## Maintenance
 

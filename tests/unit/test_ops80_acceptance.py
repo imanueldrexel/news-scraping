@@ -404,10 +404,6 @@ def test_ac1_the_script_imports_only_the_standard_library():
 
 def test_ac1_the_script_trips_no_repo_guard():
     source = _source()
-    lock_tree = ast.parse((ROOT / "tests" / "unit" / "test_run_lock.py").read_text(encoding="utf-8"))
-    markers = next(ast.literal_eval(n.value) for n in lock_tree.body if isinstance(n, ast.Assign)
-                   and getattr(n.targets[0], "id", "") == "FAISS_WRITER_MARKERS")
-    assert [m for m in markers if m in source] == []
     guard = _load_path("ops80_vector_guard", ROOT / "tests" / "unit" / "test_vector_writer_guard.py")
     assert guard.violations("scripts/prune_repair_backups.py", source) == []
     rules = _load_path("ops80_repo_rules", ROOT / "newscrawler" / "tools" / "repo_rules.py")

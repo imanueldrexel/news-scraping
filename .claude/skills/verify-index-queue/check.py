@@ -12,7 +12,8 @@ r"""OPS-69 (#615): model-check the chunk_index_queue outbox + Qdrant reconciler 
    expected.json (a failure there must name the ticket that tracks it).
 3. Fixed: runs HEAD's facts plus expected.json's "fixed_overrides" (the fixes of those
    tickets); every invariant must pass.
-4. Backfill (SYS-294): the fixed model with scripts/backfill_qdrant.py taking part must pass.
+4. Backfill (SYS-294): the fixed model with IndexReconciler.backfill taking part must pass (SYS-304 deleted its
+   script, scripts/backfill_qdrant.py; the method stays as the full re-embed seam, and no caller is a fact).
 5. --mutants: flips one guard the code has, on the fixed model (the backfill guards on the
    backfill model); each mutant must violate an invariant.
 
@@ -398,7 +399,7 @@ def main(argv=None) -> int:
               if res == "fail" else f"    TLC error:\n    {detail}")
 
     res, detail, n = run_tlc(run_dir, "fixed-backfill", fixed, INVARIANTS, backfill=True)
-    print(f"Fixed model + backfill_qdrant.py (SYS-294, scope {BACKFILL_SCOPE}): {res} ({n} states)")
+    print(f"Fixed model + IndexReconciler.backfill (SYS-294, scope {BACKFILL_SCOPE}): {res} ({n} states)")
     if res != "pass":
         ok = False
         print("    " + (run_dir / "fixed-backfill" / "trace.txt").read_text(encoding="utf-8").replace("\n", "\n    ")

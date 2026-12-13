@@ -12,7 +12,6 @@
     "newscrawler/application/api/lambda_function/lambda_handler.py": ["refuse_foreign_writer"],
     "newscrawler/tools/run_lock.py": ["RunLock", "refuse_foreign_writer", "reconcile_lock"],
     "scripts/reconcile_index.py": ["RunLock", "reconcile"],
-    "scripts/backfill_qdrant.py": ["RunLock", "backfill"],
     "scripts/run_scheduled_crawl.py": ["RunLock", "build_reconciler"]
   }
 }

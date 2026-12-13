@@ -19,7 +19,7 @@ Listing first, for every source, so a slow source's fetch phase cannot delay
 another source's listing -- the listing is cheap and is what keeps the queue fed.
 
 One model load in the normal case. `init_crawler()` builds the sentence-transformers
-models and both FAISS indexes (~2 min, ~4 GB RSS). It runs once, in a child
+models (~2 min, ~4 GB RSS). It runs once, in a child
 process (`newscrawler/tools/source_worker.py`), and the sources run one after
 another inside it. This process only dispatches, counts and reports.
 
@@ -29,7 +29,7 @@ starts. That source's `crawl_log` row is closed as `failed`, and the next source
 gets a fresh child (one more model load). This used to be a worker thread, which
 Python cannot kill. Its timeout never freed the caller (the executor's context
 exit waited for it), and freeing it would have left the abandoned source writing
-the same service state and FAISS stores as the next one. `check_crawlers.py` can
+the same service state and the same chunk rows as the next one. `check_crawlers.py` can
 make the thread trade only because it writes nothing. Why a kill is safe for the
 stores is in source_worker's docstring.
 
@@ -60,8 +60,8 @@ next time. The projected phase time, from each source's last completed run, is
 logged before the phase and put in the summary when it does not fit.
 
 Run lock (OPS-26, #175): held from before the worker starts until it is closed.
-The worker keeps FAISS in memory for the whole run, so a FAISS-writing script
-must not run in that window, including the model load and the gaps between
+The worker saves chunk rows and reconciles them for the whole run, so a script
+that rewrites rows must not run in that window, including the model load and the gaps between
 sources, when no crawl_log row is 'started'. Those scripts check the lock.
 
 Log file (OPS-27, #176): logs/scheduled_crawl_<YYYY-MM-DD_HHMM>.log, written by
@@ -71,9 +71,8 @@ the process. The newest LOG_KEEP files are kept.
 
 Store check (OPS-29, #180): after the worker is closed, check_store_consistency
 runs and writes crawler_health/store-consistency-<date>.json. The summary names
-every source with chunk rows still waiting for vectors (a crashed or killed
-source; they are re-embedded on its next full_text) and any check that grew for
-another reason.
+any check that grew (SYS-304: the chunk rows are embedded by the reconciler from the queue,
+so no source has "pending vectors").
 
 Alerts (OPS-79): after the summary, one more message names Qdrant down (the drain's "Qdrant
 reconcile failed (<n> queued)") and disk full (the sources whose detail says so), when either is so.
@@ -172,7 +171,7 @@ DEFAULT_INDEX_DRAIN_MAX_MINUTES = 15.0
 INDEX_DRAIN_MAX_MINUTES = float(os.getenv("INDEX_DRAIN_MAX_MINUTES", str(DEFAULT_INDEX_DRAIN_MAX_MINUTES)))
 # SYS-139 (ADR-011): a source's soft deadline falls this long before its kill. It covers the
 # end of a full-text run after its last batch: SYS-09's failure records, SYS-54's discard and the
-# one FAISS flush (VIVA 24 s on 2026-10-11), plus a batch slower than the slowest one so far.
+# the block's reconcile (VIVA's flush took 24 s on 2026-10-11), plus a batch slower than the slowest one so far.
 SOFT_DEADLINE_MARGIN_S = int(os.getenv("SCHEDULE_SOFT_DEADLINE_MARGIN_S", "180"))
 # How long the child may take to build the crawler before the start counts as failed.
 INIT_TIMEOUT = int(os.getenv("SCHEDULE_INIT_TIMEOUT", "1200"))
@@ -411,18 +410,6 @@ def projected_seconds(sources, last_runs, default_timeout):
     return total
 
 
-def null_embedding_by_source(session):
-    """OPS-29: {source: (articles, chunk rows)} still waiting for vectors. DBT-10
-    writes rows NULL until the source's flush, so after a run this is a source
-    whose process died mid-run; its next full_text re-embeds them."""
-    from sqlalchemy import text
-    rows = session.execute(text(
-        "SELECT s.sources, COUNT(DISTINCT c.sitemap_id) AS sitemaps, COUNT(*) AS n "
-        "FROM chunks c JOIN sitemaps s USING (sitemap_id) WHERE c.embedding_id IS NULL "
-        "GROUP BY 1 ORDER BY 1")).fetchall()
-    return {r.sources: (r.sitemaps, r.n) for r in rows}
-
-
 def _store_check():
     """OPS-29: run check_store_consistency (read-only, seconds). Returns
     (counts, growing keys, report path). Raises on failure; the caller reports it."""
@@ -433,23 +420,15 @@ def _store_check():
     return counts, csc.growing_checks(counts), path
 
 
-def store_note(counts, growing, pending_by_source):
+def store_note(counts, growing):
     """OPS-29: the summary's store part, or "" when there is nothing to act on.
 
-    Vectors a crashed source left pending heal on its next run; they are named
-    with their counts. Any other growth is divergence (OPS-25's split), and so
-    is chunks_not_in_faiss beyond the pending sitemaps: a chunk row whose vector
-    is gone, not one whose vector is not written yet."""
-    parts = []
-    if pending_by_source:
-        parts.append("vectors pending (re-embedded on the source's next full_text): " + ", ".join(
-            "%s %d articles/%d chunk rows" % (src, a, n) for src, (a, n) in sorted(pending_by_source.items())))
-    pending_sitemaps = sum(a for a, _ in pending_by_source.values())
-    divergent = [k for k in growing if k != "chunks_pending_embedding"
-                 and not (k == "chunks_not_in_faiss" and counts.get(k, 0) <= pending_sitemaps)]
-    if divergent:
-        parts.append("STORE DIVERGENT: " + ", ".join("%s %d" % (k, counts.get(k, 0)) for k in divergent))
-    return " · ".join(parts)
+    Any check that grew is divergence (OPS-25's split). SYS-304: the crawl saves its rows
+    'embedded' and the reconciler embeds from the queue, so a growing chunks_pending_embedding
+    is a writer that bypassed the save path, and nothing heals it."""
+    if growing:
+        return "STORE DIVERGENT: " + ", ".join("%s %d" % (k, counts.get(k, 0)) for k in growing)
+    return ""
 
 
 def over_budget(elapsed, timeout, budget=None):
@@ -550,7 +529,7 @@ def main(argv=None) -> int:
         return _run(args, log_path)
     except Exception as e:  # noqa: BLE001 -- see below
         # The most likely catastrophic failure is init_crawler(): a missing probe
-        # artifact, a corrupt FAISS index, or OOM loading e5-large. That happens
+        # artifact, a missing model, or OOM loading e5-large. That happens
         # BEFORE any source runs, so without this the operator gets no Telegram
         # message at all -- only a non-zero exit buried in Task Scheduler history,
         # which is the exact hole OPS-01 was reopened twice for. A crawl that
@@ -654,9 +633,9 @@ def _run(args, log_path=None) -> int:
     run_started_utc = datetime.now(timezone.utc)
     sample_memory = is_morning_crawl(run_started_local) and not args.website
     mem_report = None
-    # OPS-26: held until the worker, which keeps FAISS in memory, is closed.
+    # OPS-26: held until the worker, which saves and reconciles chunks, is closed.
     with RunLock(**({"path": RUN_LOCK_PATH} if RUN_LOCK_PATH else {})):
-        logger.info("building the crawler in its worker process (models + FAISS; this is the slow part)...")
+        logger.info("building the crawler in its worker process (models; this is the slow part)...")
         worker = _make_worker(log_path)
         sampler = (
             PeakMemorySampler(crawl_pid_fn=lambda: getattr(worker, "current_pid", getattr(worker, "pid", None)))
@@ -756,10 +735,8 @@ def _run(args, log_path=None) -> int:
     # OPS-29: the stores, read after the worker has flushed and exited.
     try:
         counts, growing, report = _store_check()
-        with client.get_session() as session:
-            pending = null_embedding_by_source(session)
         logger.info("store check: %s -> %s", "GROWING " + ", ".join(growing) if growing else "no growth", report)
-        store = store_note(counts, growing, pending)
+        store = store_note(counts, growing)
     except Exception as e:  # noqa: BLE001 -- the crawl's own result must still be reported
         logger.exception("store check failed")
         store = "store check FAILED: %s: %s" % (type(e).__name__, str(e)[:200])

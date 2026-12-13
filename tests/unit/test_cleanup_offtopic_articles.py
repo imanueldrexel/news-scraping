@@ -7,6 +7,8 @@ import sys
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 _SCRIPT = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
     "scripts", "cleanup_offtopic_articles.py",
@@ -80,22 +82,6 @@ class TestFindOfftopicSitemapIds:
         assert by_category == {("SINDONEWS", "hiburan"): 2, ("TVONENEWS", "lifestyle"): 1}
 
 
-class TestFaissIdsForSitemaps:
-    def test_matches_only_wanted_sitemap_ids(self):
-        vs = MagicMock()
-        vs.docstore._dict = {
-            "uuid-1": SimpleNamespace(metadata={"sitemap_id": 1}),
-            "uuid-2": SimpleNamespace(metadata={"sitemap_id": 2}),
-            "uuid-3": SimpleNamespace(metadata={"sitemap_id": 3}),
-        }
-        assert sorted(cleanup._faiss_ids_for_sitemaps(vs, [1, 3])) == ["uuid-1", "uuid-3"]
-
-    def test_docs_missing_sitemap_id_metadata_are_ignored(self):
-        vs = MagicMock()
-        vs.docstore._dict = {"uuid-1": SimpleNamespace(metadata={"other": "x"})}
-        assert cleanup._faiss_ids_for_sitemaps(vs, [1]) == []
-
-
 class TestMainDryRun:
     def test_dry_run_makes_no_backup_and_no_sql_delete(self, tmp_path):
         session = MagicMock()
@@ -127,7 +113,7 @@ class TestMainDryRun:
 
 
 class TestMainRealRun:
-    def test_deletes_chunks_articles_marks_rejected_and_removes_faiss_vectors(self, tmp_path):
+    def test_deletes_chunks_articles_and_marks_rejected(self, tmp_path):
         session = MagicMock()
         session.execute.return_value.fetchall.side_effect = [
             [_row(1, "hiburan", sources="SINDONEWS")],  # candidates SELECT
@@ -137,16 +123,8 @@ class TestMainRealRun:
         client = MagicMock()
         client.get_session.return_value.__enter__.return_value = session
 
-        faiss_instance = MagicMock()
-        faiss_instance.vs_l1.docstore._dict = {"uuid-l1": SimpleNamespace(metadata={"sitemap_id": 1})}
-        faiss_instance.vs_l2.docstore._dict = {}
-
         with patch.object(cleanup, "SQLAlchemyClient", return_value=client), \
-             patch.object(cleanup, "BACKUP_DIR", str(tmp_path)), \
-             patch(
-                 "newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source.ChunkFAISSDatasource",
-                 return_value=faiss_instance,
-             ):
+             patch.object(cleanup, "BACKUP_DIR", str(tmp_path)):
             rc = cleanup.main([])
 
         assert rc == 0
@@ -162,11 +140,7 @@ class TestMainRealRun:
         assert any("UPDATE sitemaps SET crawl_status" in s for s in executed_sql)
         session.commit.assert_called_once()
 
-        faiss_instance.vs_l1.delete.assert_called_once_with(["uuid-l1"])
-        faiss_instance._atomic_save_local.assert_called_once()
-        faiss_instance.vs_l2.delete.assert_not_called()
-
-    def test_referenced_rows_are_never_sent_to_faiss_or_sql_delete(self, tmp_path):
+    def test_referenced_rows_are_never_sent_to_the_sql_delete(self, tmp_path):
         session = MagicMock()
         session.execute.return_value.fetchall.side_effect = [
             [_row(1, "hiburan", referenced=True)],  # candidates: only a referenced row
@@ -183,12 +157,12 @@ class TestMainRealRun:
         assert list(tmp_path.iterdir()) == []
 
 
-class TestFaissOnlyResume:
-    def test_faiss_only_skips_the_database_entirely(self):
-        with patch.object(cleanup, "delete_faiss_vectors", return_value={"NEWS_L1": 2, "NEWS_L2": 1}) as mock_del, \
-             patch.object(cleanup, "SQLAlchemyClient") as mock_client:
-            rc = cleanup.main(["--faiss-only", "1,2,3"])
+class TestTheFaissStepIsGone:
+    """SYS-304 (D5): the chunk rows' DELETE trigger queues each point for removal from Qdrant, so the script no
+    longer deletes vectors itself and has no `--faiss-only` resume."""
 
-        assert rc == 0
-        mock_del.assert_called_once_with([1, 2, 3])
-        mock_client.assert_not_called()
+    def test_no_faiss_helper_and_no_faiss_only_flag(self):
+        for name in ("delete_faiss_vectors", "_faiss_ids_for_sitemaps"):
+            assert not hasattr(cleanup, name), name
+        with patch.object(cleanup, "SQLAlchemyClient"), pytest.raises(SystemExit):
+            cleanup.main(["--faiss-only", "1,2,3"])

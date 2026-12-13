@@ -4,7 +4,7 @@ PostgreSQL. SRC-53's `sitemaps_url_category` check was only ever tested through
 the pure compute_divergence(); its SQL could have been `WHERE false` and its
 value dropped before compute_divergence without any test failing. Here a real
 sitemaps row with a URL category must be counted and reported as GROWING.
-FAISS paths point at an empty tmp dir, so no index is read.
+SYS-304: the script reads Postgres only (the FAISS stores are gone), so there is nothing to point away from.
 """
 import importlib.util
 import os
@@ -21,13 +21,11 @@ _SCRIPT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 
 
 @pytest.fixture
-def csc(tmp_path, monkeypatch):
+def csc(monkeypatch):
     spec = importlib.util.spec_from_file_location("check_store_consistency", _SCRIPT)
     mod = importlib.util.module_from_spec(spec)
     monkeypatch.setattr(sys, "argv", ["check_store_consistency.py"])
     spec.loader.exec_module(mod)
-    monkeypatch.setattr(mod, "VECTOR_DB_NAME_L1", str(tmp_path / "NEWS_L1"))
-    monkeypatch.setattr(mod, "VECTOR_DB_NAME_L2", str(tmp_path / "NEWS_L2"))
     return mod
 
 

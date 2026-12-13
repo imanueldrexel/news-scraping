@@ -32,8 +32,8 @@ the same way: re-run --backfill, or use --recompute.
 
 The delete itself is cleanup_offtopic_articles.py's machinery: JSON backup of
 the articles + chunks about to go, SQL delete of articles/chunks/entity
-mentions-free rows and the sitemaps status flip to rejected_filter, then the
-FAISS vectors. Rows referenced by entity_mentions are skipped and counted.
+mentions-free rows and the sitemaps status flip to rejected_filter (the chunk DELETE queues
+the points for deletion in Qdrant, SYS-304). Rows referenced by entity_mentions are skipped and counted.
 
     python scripts/cleanup_soft_by_probe.py --dry-run [--scope allow-since|all] [--sample 50]
     python scripts/cleanup_soft_by_probe.py --scope allow-since          # after the owner's go
@@ -210,8 +210,7 @@ def main(argv=None) -> int:
             return 1
         verdicts, meta = verdicts_from_backup(path)
         logger.info("verdicts from %s (%d articles)", os.path.basename(path), len(verdicts))
-        # DBT-34 (#150): this script deletes articles, their chunks and their
-        # FAISS vectors, and flips their sitemaps to the terminal
+        # DBT-34 (#150): this script deletes articles and their chunks, and flips their sitemaps to the terminal
         # rejected_filter. Doing that on verdicts from a probe that is no longer
         # the committed one is unrecoverable and, before this check, silent --
         # the log line only ever said which file it read.
@@ -238,10 +237,10 @@ def main(argv=None) -> int:
         logger.info("  SOFT  %-14s %-16s %s", r.sources, (r.category or "")[:16], (r.headline or "")[:95])
 
     if args.dry_run or not deletable:
-        logger.info("[dry-run] would delete %d article(s) (+ their chunks and FAISS vectors) and mark their sitemaps rejected_filter. Nothing written.", len(deletable))
+        logger.info("[dry-run] would delete %d article(s) (+ their chunks) and mark their sitemaps rejected_filter. Nothing written.", len(deletable))
         return 0
 
-    from scripts.cleanup_offtopic_articles import delete_articles  # the SYS-31/SYS-34 machinery: backup -> SQL -> FAISS
+    from scripts.cleanup_offtopic_articles import delete_articles  # the SYS-31/SYS-34 machinery: backup -> SQL
     tag = f"sys45_soft_by_probe_{args.scope}" + (f"_p{args.min_p_soft:g}" if args.min_p_soft is not None else "")
     n = delete_articles(client, [r.sitemap_id for r in deletable], backup_tag=tag)
     logger.info("deleted %d article(s); sitemaps -> rejected_filter; backup in %s", n, BACKUP_DIR)

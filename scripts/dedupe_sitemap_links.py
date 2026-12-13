@@ -6,8 +6,8 @@ scripts/migrate_sitemaps_unique_link.sql's unique index can be created afterward
 save_sitemaps used to dedup on (link, posted_at); a URL that a site re-listed with
 a different news:publication_date, or whose posted_at derivation changed (SYS-11),
 got a second row, then a second articles row, then duplicate chunks rows and
-FAISS vectors. Production on 2026-09-18 held 2 such links: a SINDONEWS pair with a
-full articles/chunks/FAISS copy on BOTH sides, and a VIVA pair with nothing
+vectors. Production on 2026-09-18 held 2 such links: a SINDONEWS pair with a
+full articles/chunks copy on BOTH sides, and a VIVA pair with nothing
 attached to either.
 
 Per link group the keeper is, in order: the row entity_mentions.sitemap_id
@@ -15,25 +15,17 @@ references (hard FK; two referenced rows in one group is an unresolvable conflic
 -- abort, same posture as DBT-07/DBT-09); else the row that has an articles row
 (knowledge_extracted=1 first, so Gemini is not re-paid); else the row that has
 chunks rows; else the lowest sitemap_id. Only losers are ever deleted, together
-with their own articles/chunks rows and FAISS vectors.
+with their own articles/chunks rows.
 
 Ordering (DBT-21's critique of dedupe_chunks.py applied): a JSON backup of every
 row about to be deleted (full sitemaps/articles/chunks rows, not just keys) is
-written to backups/ first; then all SQL deletes commit in ONE transaction; then
-the losers' FAISS vectors are removed. If the FAISS step fails after the SQL
-commit, the vectors are orphans (check_store_consistency.py's faiss_no_chunks
-class) and this script resumes that half alone:
-
-    python scripts/dedupe_sitemap_links.py --faiss-only 85673,86871
-
-FAISS vectors are located by scanning each docstore for metadata.sitemap_id in
-the loser set, not by chunks.embedding_id, so a vector whose chunks row is
-missing or has embedding_id NULL (DBT-23) is still found.
+written to backups/ first; then all SQL deletes commit in ONE transaction. The chunks
+DELETE queues each row for Qdrant (the `chunks` trigger, SYS-293), so the reconciler removes
+the losers' points (SYS-304, ADR-040 P2-c); this script touches no vector store.
 
 Usage:
     python scripts/dedupe_sitemap_links.py --dry-run
     python scripts/dedupe_sitemap_links.py
-    python scripts/dedupe_sitemap_links.py --faiss-only <sitemap_id,...>
 """
 import argparse
 import json
@@ -100,51 +92,14 @@ def pick_losers(group_rows):
     return keeper, [r for r in group_rows[1:]], False
 
 
-def _faiss_ids_for_sitemaps(vs, sitemap_ids) -> list:
-    """Docstore keys of every vector in `vs` whose metadata.sitemap_id is in sitemap_ids."""
-    wanted = {int(s) for s in sitemap_ids}
-    return [
-        doc_id for doc_id, doc in vs.docstore._dict.items()
-        if doc.metadata.get("sitemap_id") is not None and int(doc.metadata["sitemap_id"]) in wanted
-    ]
-
-
-def delete_faiss_vectors(loser_ids) -> dict:
-    """Remove every L1/L2 vector belonging to the loser sitemap_ids. Returns
-    {index_name: deleted_count}. Loads the embedding model (~10 s)."""
-    from newscrawler.core.constants import VECTOR_DB_NAME_L1, VECTOR_DB_NAME_L2
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import (
-        ChunkFAISSDatasource,
-    )
-
-    ds = ChunkFAISSDatasource()
-    deleted = {}
-    for name, vs in ((VECTOR_DB_NAME_L1, ds.vs_l1), (VECTOR_DB_NAME_L2, ds.vs_l2)):
-        ids = _faiss_ids_for_sitemaps(vs, loser_ids)
-        if ids:
-            vs.delete(ids)
-            ChunkFAISSDatasource._atomic_save_local(vs, name)  # DBT-10: crash-safe swap, not a direct in-place overwrite
-        deleted[name] = len(ids)
-        logger.info("%s: deleted %d vector(s) for sitemap_ids %s", name, len(ids), sorted(loser_ids))
-    return deleted
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="Report what would be deleted, change nothing")
-    parser.add_argument("--faiss-only", metavar="IDS",
-                        help="Resume: only remove FAISS vectors for these comma-separated loser sitemap_ids "
-                             "(use after a run whose SQL committed but whose FAISS step failed)")
     args = parser.parse_args()
-    # OPS-26 (#175): not while a scheduled crawl holds FAISS in memory.
+    # OPS-26 (#175): not while a scheduled crawl is saving and reconciling chunks.
     from newscrawler.tools.run_lock import refused_by_run_lock
     if not args.dry_run and refused_by_run_lock(logger):
         return 2
-
-    if args.faiss_only:
-        loser_ids = [int(x) for x in args.faiss_only.split(",") if x.strip()]
-        delete_faiss_vectors(loser_ids)
-        return 0
 
     client = SQLAlchemyClient()
     with client.get_session() as session:
@@ -188,7 +143,7 @@ def main() -> int:
                 len(backup["articles"]), len(backup["chunks"]))
 
     if args.dry_run:
-        logger.info("[dry-run] Would delete %d sitemaps, %d articles, %d chunks row(s) and their FAISS vectors.",
+        logger.info("[dry-run] Would delete %d sitemaps, %d articles, %d chunks row(s).",
                     len(backup["sitemaps"]), len(backup["articles"]), len(backup["chunks"]))
         return 0
 
@@ -207,22 +162,6 @@ def main() -> int:
     logger.info("Deleted %d sitemaps, %d articles, %d chunks row(s) in one transaction.",
                 len(backup["sitemaps"]), len(backup["articles"]), len(backup["chunks"]))
 
-    try:
-        deleted = delete_faiss_vectors(loser_ids)
-    except Exception:
-        logger.exception(
-            "SQL rows are gone but the FAISS step failed -- the losers' vectors are orphans. "
-            "Resume with: python scripts/dedupe_sitemap_links.py --faiss-only %s",
-            ",".join(str(i) for i in loser_ids),
-        )
-        return 1
-
-    expected = sum(1 for c in backup["chunks"] if c.get("embedding_id"))
-    actual = sum(deleted.values())
-    if actual != expected:
-        logger.warning("FAISS removed %d vector(s) but the deleted chunks rows carried %d embedding_id(s) "
-                       "-- the store was already inconsistent for these sitemaps (see check_store_consistency.py)",
-                       actual, expected)
     return 0
 
 

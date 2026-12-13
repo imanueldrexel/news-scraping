@@ -16,12 +16,11 @@ and that is not yet settled (an article, chunk rows, or a status other than reje
       venv\Scripts\python.exe scripts\settle_out_of_scope_links.py --source KUMPARAN
 
   Step 2, `--apply --source NAME`, holding the run lock throughout:
-    1. back up NEWS_L1/NEWS_L2 and the rows about to change (backups/src60_<source>_<stamp>/);
-    2. delete their vectors from both indexes (atomic, generation-checked saves; vectors first,
-       so a kill leaves rows without vectors, never vectors without rows: SYS-54's order);
-    3. one SQL transaction: delete their entity mentions, chunk rows and articles, and set
-       sitemaps.crawl_status = 'rejected_filter', so the queue never offers them again;
-    4. recompute the counters of the entities that lost mentions (SYS-20).
+    1. back up the rows about to change (backups/src60_<source>_<stamp>/rows.json);
+    2. one SQL transaction: delete their entity mentions, chunk rows and articles, and set
+       sitemaps.crawl_status = 'rejected_filter', so the queue never offers them again; the chunk
+       DELETE queues each row for Qdrant (SYS-293), and the reconciler removes its point (SYS-304);
+    3. recompute the counters of the entities that lost mentions (SYS-20).
   A second run finds nothing left to settle.
 
       venv\Scripts\python.exe scripts\settle_out_of_scope_links.py --source KUMPARAN --apply
@@ -49,7 +48,7 @@ from sqlalchemy import text  # noqa: E402
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient  # noqa: E402
 # DBT-67 (ADR-015): the shared repair steps, imported by name (redirect store_repair.BACKUP_DIR, not a copy).
 from newscrawler.tools.store_repair import (  # noqa: E402
-    backup, crawl_running, delete_vectors, faiss_dirs, recount_entity_counts,
+    backup, crawl_running, recount_entity_counts,
 )
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
@@ -140,17 +139,15 @@ def _apply_locked(args, client) -> int:
     with client.get_session() as session:
         logger.info("database: %s", session.execute(text("SELECT current_database()")).scalar())
         if crawl_running(session):
-            logger.error("a crawl_log row is 'started' in the last 4 h; refusing to rewrite FAISS under a running crawl")
+            logger.error("a crawl_log row is 'started' in the last 4 h; refusing to rewrite chunks under a running crawl")
             return 2
     rows, targets = load(client, source)
     print(report(rows, targets))
     ids = [r.sitemap_id for r, _ in targets]
     summary = {"sitemaps": len(ids)}
     if ids:
-        dirs = faiss_dirs()
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        summary["backup"] = backup(client, source, [(sid, None) for sid in ids], dirs, stamp, tag="src60")
-        summary["vectors_deleted"] = sum(delete_vectors([(sid, None) for sid in ids], dirs).values())
+        summary["backup"] = backup(client, source, [(sid, None) for sid in ids], stamp, tag="src60")
         with client.get_session() as session:
             m, c, a, s = settle_rows(session, ids)
         summary.update(mentions_deleted=m, chunk_rows_deleted=c, articles_deleted=a, sitemaps_settled=s)
@@ -166,8 +163,8 @@ def main(argv=None) -> int:
     parser.add_argument("--apply", action="store_true", help="Write (default: the dry run)")
     args = parser.parse_args(argv)
     if args.apply:
-        # OPS-26/DBT-43: this writes NEWS_L1/L2 (through repair_boilerplate_bodies' helpers); refuse at
-        # the door while a crawl holds the run lock, before the database or the indexes are touched.
+        # OPS-26/DBT-43: this rewrites chunks (through repair_boilerplate_bodies' helpers); refuse at
+        # the door while a crawl holds the run lock, before the database is touched.
         from newscrawler.tools.run_lock import refused_by_run_lock
         if refused_by_run_lock(logger):
             return 2

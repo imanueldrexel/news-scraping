@@ -35,9 +35,6 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
-from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import (
-    ChunkFAISSDatasource,
-)
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_newsletter_data_source import (
     SQLAlchemyNewsletterDataSource,
 )
@@ -63,17 +60,13 @@ logging.basicConfig(level=logging.INFO)
 # Under uvicorn the root logger is already configured, so basicConfig above is a no-op and
 # this module's INFO lines (the warm-up time, SYS-102) would be dropped at WARNING.
 logger.setLevel(logging.INFO)
-# SYS-303: same for the FAISS store's "Loading existing FAISS index" line, so that an index load
-# on the default backend shows in the server's log (measure_rag_footprint.py looks for it).
-logging.getLogger(ChunkFAISSDatasource.__module__).setLevel(logging.INFO)
 
 # ── App setup ────────────────────────────────────────────────────────────────
 
 
 @asynccontextmanager
 async def _lifespan(_app):
-    # SYS-102: build the search reader (the embedding model; the FAISS indexes under
-    # RAG_DENSE_BACKEND=faiss) while the server starts accepting requests, so the first
+    # SYS-102: build the search reader (the embedding model) while the server starts accepting requests, so the first
     # question is not the slow one. A thread: start-up does not wait for it, and a
     # request that arrives first waits on _singleton_lock.
     if RAG_WARM_AT_STARTUP:
@@ -93,7 +86,6 @@ app.mount("/static", StaticFiles(directory=str(_BASE / "static")), name="static"
 # ── Singletons (initialised on first request to avoid slow startup) ───────────
 
 _db_client: Optional[SQLAlchemyClient]       = None
-_faiss_ds:  Optional[ChunkFAISSDatasource]   = None
 _processor: Optional[QueryProcessor]         = None
 _stats_ds:  Optional[SQLAlchemyNewsletterDataSource] = None
 _site_stats: Optional[SiteStatsCache] = None
@@ -104,9 +96,8 @@ _turns = TurnStore()
 
 # DBT-15 (#50): guards _processor/_stats_ds/_db_client construction. Without
 # it, two simultaneous first requests each pass the `is None` check before
-# either finishes constructing, so both build a ChunkFAISSDatasource (two
-# embedding-model loads, two FAISS index loads, ~1 GB RAM) and one is
-# discarded. Double-checked locking: the lock is only taken while the
+# either finishes constructing, so both build a reader (two
+# embedding-model loads) and one is discarded. Double-checked locking: the lock is only taken while the
 # singleton is still None, so every call after warm-up is lock-free.
 _singleton_lock = threading.Lock()
 # SYS-303: their own locks. /api/health reads Postgres and Qdrant, and must not wait behind
@@ -137,19 +128,16 @@ def _get_db_client() -> SQLAlchemyClient:
 
 
 def _get_processor() -> QueryProcessor:
-    global _faiss_ds, _processor
+    global _processor
     if _processor is None:
         with _singleton_lock:
             if _processor is None:
                 db_client = _get_db_client()
-                if dense_backend.backend() == dense_backend.FAISS:
-                    _faiss_ds  = ChunkFAISSDatasource()
-                    reader = _faiss_ds
-                else:
-                    repo = _get_dense_repo()
-                    encoder = dense_backend.load_encoder()
-                    reader = PortDenseClient(repo, encoder.embed_query, encoder.embed_documents, db_client,
-                                             health_ttl_s=DENSE_HEALTH_TTL_S)
+                dense_backend.backend()   # a retired or mistyped RAG_DENSE_BACKEND refuses here (SYS-304)
+                repo = _get_dense_repo()
+                encoder = dense_backend.load_encoder()
+                reader = PortDenseClient(repo, encoder.embed_query, encoder.embed_documents, db_client,
+                                         health_ttl_s=DENSE_HEALTH_TTL_S)
                 _processor = QueryProcessor(reader, db_client)
     return _processor
 
@@ -191,39 +179,11 @@ def _get_entity_store() -> entity_pages.EntityStore:
     return _entity_store
 
 
-# DBT-16 (#51): the crawler is another process and saves NEWS_L1/L2 after
-# every source; this process loads them once. Before a query, at most every
-# FAISS_RELOAD_CHECK_S, the on-disk generation is compared with the loaded one
-# (two stats) and a changed level is reloaded. One thread reloads at a time;
-# the others keep searching the index they have.
-FAISS_RELOAD_CHECK_S = float(os.getenv("FAISS_RELOAD_CHECK_S", 30))
-_reload_lock = threading.Lock()
-_last_reload_check = 0.0
-
-
-def _refresh_faiss_if_stale() -> None:
-    global _last_reload_check
-    if _faiss_ds is None or time.monotonic() - _last_reload_check < FAISS_RELOAD_CHECK_S:
-        return
-    if not _reload_lock.acquire(blocking=False):
-        return
-    try:
-        _last_reload_check = time.monotonic()
-        _faiss_ds.refresh_stale()
-    except Exception as e:  # noqa: BLE001 -- a failed reload must not fail the query
-        logger.error(f"FAISS reload failed; still serving the index loaded at "
-                     f"{getattr(_faiss_ds, 'loaded_at', {})}: {type(e).__name__}: {e}")
-    finally:
-        _reload_lock.release()
-
-
 def _retrieve(question: str, filters, history: list) -> list:
     """DBT-15 (#50): the sync entry points handed to run_in_threadpool. _get_processor()
     itself must run inside the threadpool too -- calling it before the dispatch would block
     the event loop for the full model/index load if the warm-up has not finished."""
     processor = _get_processor()
-    if dense_backend.backend() == dense_backend.FAISS:
-        _refresh_faiss_if_stale()
     return processor.retrieve(question, filters, history=history)
 
 
@@ -233,8 +193,6 @@ def _answer(question: str, hits: list, history: list) -> AnswerResult:
 
 def _run_query(**kwargs) -> dict:
     processor = _get_processor()
-    if dense_backend.backend() == dense_backend.FAISS:
-        _refresh_faiss_if_stale()
     return processor.query(**kwargs)
 
 
@@ -393,7 +351,7 @@ async def api_query(body: QueryRequest):
     history = _sessions.get_history(session_id)
     thread = _sessions.get_questions(session_id)
     filters = web_filters.parse(body.topic, body.source, body.rentang, body.date_from, body.date_to)
-    # DBT-15 (#50): blocking work (FAISS, the encoder, psycopg2, the model's HTTP call) runs
+    # DBT-15 (#50): blocking work (the dense search, the encoder, psycopg2, the model's HTTP call) runs
     # in the threadpool, never on the event loop that also serves /api/health.
     result = await run_in_threadpool(_run_query, question=body.query.strip(), session_history=history,
                                      filters=filters, thread=thread)
@@ -435,19 +393,11 @@ def _health_payload() -> dict:
             "chunks_indexed":   stats.get("total_chunks"),
             "last_crawl":       stats.get("last_crawl"),
             "digests_generated": stats.get("digests_generated"),
-            # OPS-04: a gap between this and chunks_indexed is exactly the silent
-            # divergence check_store_consistency.py exists to catch. The crawl writes
-            # FAISS until P2-c (SYS-304), whatever this process reads.
-            "faiss_docs":       _faiss_doc_counts(),
         }
-        if dense_backend.backend() == dense_backend.FAISS:
-            # DBT-16 (#51): what THIS process searches. When faiss_docs has moved
-            # on and this has not, the process is serving an older snapshot.
-            payload["faiss_in_memory"] = _faiss_in_memory()
-        else:
-            # SYS-303: what this process searches. A dense outage is not a "degraded" 503:
-            # the page still answers from the keyword search.
-            payload.update(_dense_health())
+        # SYS-303: what this process searches (SYS-304: `dense_points` replaces OPS-04's `faiss_docs`; a gap
+        # between it and chunks_indexed is what `check_store_consistency.py --qdrant` reports). A dense
+        # outage is not a "degraded" 503: the page still answers from the keyword search.
+        payload.update(_dense_health())
         if errors:
             # Named per metric: "which number is missing" is the operator's first
             # question, and it distinguishes one absent table from a dead DB.
@@ -473,62 +423,6 @@ def _dense_health() -> dict:
         except Exception as e:  # noqa: BLE001 -- that level's count stays None
             logger.warning(f"Could not count {name} in Qdrant: {type(e).__name__}: {e}")
     return {"dense": state, "dense_points": points}
-
-
-def _faiss_in_memory() -> Optional[dict]:
-    """{"NEWS_L1": {"loaded_at", "docs"}, ...} for the indexes this process
-    has in memory; None before the first query loads them."""
-    ds = _faiss_ds
-    if ds is None:
-        return None
-    from newscrawler.core.constants import VECTOR_DB_NAME_L1, VECTOR_DB_NAME_L2
-    loaded_at = getattr(ds, "loaded_at", {})
-    return {name: {"loaded_at": loaded_at.get(db_name), "docs": vs.index.ntotal}
-            for name, db_name, vs in (("NEWS_L1", VECTOR_DB_NAME_L1, ds.vs_l1),
-                                      ("NEWS_L2", VECTOR_DB_NAME_L2, ds.vs_l2))}
-
-
-# OPS-14: (index.faiss path) -> ((mtime_ns, size), ntotal). The pipeline rewrites
-# index.faiss on every save_local, so a changed stat is the only invalidation needed.
-_faiss_count_cache: dict = {}
-
-
-def _faiss_doc_counts() -> dict:
-    """{"NEWS_L1": n, "NEWS_L2": n} vector counts, None for an index that can't be
-    read. Never raises -- a broken FAISS dir must not turn a working /api/health
-    into a 500.
-
-    OPS-14: counts come from the FAISS index header (`read_index` with
-    IO_FLAG_MMAP maps the file and reads `ntotal`; ~13 ms + ~44 ms on the
-    2026-09-18 corpus, no allocation), cached on the file's (mtime, size) so a
-    poller pays nothing until the pipeline writes a new index. The previous
-    version unpickled both docstores (37 MB + 83 MB) to call len() -- 2.1 s and
-    304 MB per request, growing with the corpus. ntotal == docstore length for a
-    LangChain FAISS store (add_documents/delete keep them in step), which is also
-    what check_store_consistency.py's "total vectors" line reports.
-    """
-    from newscrawler.core.constants import VECTOR_DB_NAME_L1, VECTOR_DB_NAME_L2
-    counts = {}
-    for name, db_name in (("NEWS_L1", VECTOR_DB_NAME_L1), ("NEWS_L2", VECTOR_DB_NAME_L2)):
-        path = os.path.join(db_name, "index.faiss")
-        try:
-            counts[name] = _faiss_ntotal(path)
-        except Exception as e:
-            counts[name] = None
-            logger.warning(f"Could not read {name} vector count: {e}")
-    return counts
-
-
-def _faiss_ntotal(path: str) -> int:
-    st = os.stat(path)
-    stamp = (st.st_mtime_ns, st.st_size)
-    cached = _faiss_count_cache.get(path)
-    if cached is not None and cached[0] == stamp:
-        return cached[1]
-    import faiss
-    ntotal = faiss.read_index(path, faiss.IO_FLAG_MMAP | faiss.IO_FLAG_READ_ONLY).ntotal
-    _faiss_count_cache[path] = (stamp, ntotal)
-    return ntotal
 
 
 @app.get("/api/stats")

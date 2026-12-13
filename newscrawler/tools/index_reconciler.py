@@ -115,6 +115,11 @@ class _LazyEmbedder:
         return self._fn(texts)
 
 
+def build_lazy_embedder(model_name: str = EMBEDDING_MODEL_HF) -> Callable[[List[str]], List[List[float]]]:
+    """SYS-304: the one MiniLM of a process; it loads on the first non-empty call."""
+    return _LazyEmbedder(model_name)
+
+
 class IndexReconciler:
     def __init__(
         self,

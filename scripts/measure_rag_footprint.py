@@ -67,7 +67,8 @@ GIB = 1024 ** 3
 READ_ONLY = "-c default_transaction_read_only=on"
 INDEX_LOAD_LINE = "Loading existing FAISS index"
 LOG_ROOT = ROOT / "reports" / "rag_footprint"
-PARITY_SCRIPT = ROOT / "scripts" / "shadow_rag_parity.py"
+QUERIES_PATH = ROOT / "reports" / "rag_latency" / "queries_v1.json"    # the frozen SYS-302 query set
+REPLAY_PATH = ROOT / "scripts" / "experiments" / "replay_rag_answers.py"
 
 Gate = Tuple[str, str, bool]
 
@@ -276,14 +277,43 @@ class Database:
 
 # ── the questions ────────────────────────────────────────────────────────────
 
+class Turn(NamedTuple):
+    kind: str
+    label: str
+    question: str
+    filters: object
+    history: tuple = ()
+
+
+def _load_queries(path) -> List[dict]:
+    import json
+    with open(path, encoding="utf-8") as fh:
+        queries = json.load(fh).get("queries")
+    if not isinstance(queries, list) or not queries:
+        raise NotMeasured(f"{path} needs a non-empty \"queries\" list")
+    return queries
+
+
+def _load_replay_questions() -> List[dict]:
+    spec = importlib.util.spec_from_file_location("replay_rag_answers", REPLAY_PATH)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return [dict(q) for q in mod.QUESTIONS]
+
+
 def standalone_turns() -> list:
-    """The SYS-302 parity turns without a history: the follow-ups would call the rewriter."""
-    spec = importlib.util.spec_from_file_location("shadow_rag_parity", PARITY_SCRIPT)
-    parity = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(parity)
-    _, queries = parity.load_queries(parity.QUERIES_PATH)
-    turns, _ = parity.build_turns(queries, parity.load_replay_questions())
-    return [t for t in turns if not t.history]
+    """The SYS-302 parity set (frozen queries, filtered and unfiltered, plus the replay questions) without
+    a history: the follow-ups would call the rewriter. SYS-304 moved this here from the retired parity script."""
+    from newscrawler.web.filters import Filters
+
+    queries = _load_queries(QUERIES_PATH)
+    turns = [Turn("unfiltered", f"q{i:02d}", q["query"], Filters()) for i, q in enumerate(queries, 1)]
+    turns += [Turn("filtered", f"q{i:02d}+f", q["query"], Filters(topic=q.get("topic"), days=q.get("days")))
+              for i, q in enumerate(queries, 1) if q.get("topic") or q.get("days")]
+    for i, q in enumerate(_load_replay_questions(), 1):
+        filters = Filters(topic=q.get("topic"), days=int(q["rentang"]) if q.get("rentang") else None)
+        turns.append(Turn("replay", f"r{i:02d}", q["query"], filters))
+    return turns
 
 
 def form_of(turn) -> dict:

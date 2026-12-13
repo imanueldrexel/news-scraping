@@ -104,7 +104,6 @@ def env(monkeypatch):
     )
 
     monkeypatch.setattr(app_mod, "_get_processor", lambda: fake_proc)
-    monkeypatch.setattr(app_mod, "_refresh_faiss_if_stale", lambda: None)
     monkeypatch.setattr(app_mod, "_get_site_stats", lambda: SimpleNamespace(get=lambda: fake_stats))
     monkeypatch.setattr(app_mod, "_get_entity_store", lambda: store, raising=False)
     monkeypatch.setattr(app_mod, "_turns", TurnStore())

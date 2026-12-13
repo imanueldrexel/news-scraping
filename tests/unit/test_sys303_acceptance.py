@@ -5,7 +5,6 @@ scripts/measure_rag_footprint.py gates the live numbers (AC3/AC4; only its logic
 Frozen at the red commit; never edited afterwards. Offline: no database, no Qdrant, no embedding
 model, no FAISS search.
 """
-import ast
 import importlib
 import importlib.util
 import logging
@@ -23,7 +22,6 @@ from newscrawler.core.constants import (
     ARC_FETCH_K,
     ARC_LOOKBACK_DAYS,
     EMBEDDING_MODEL_HF,
-    VECTOR_DB_NAME_L1,
 )
 from newscrawler.core.thread_finder import find_thread, ymd
 from newscrawler.core.utils.hf_cache import resolve_model
@@ -191,30 +189,6 @@ def _keyword_half(monkeypatch):
     monkeypatch.setattr(QueryProcessor, "_attach_entities", lambda self, hits: None)
 
 
-def _forbid_faiss(monkeypatch, app_mod=None):
-    """Every way the default backend could touch FAISS records its name instead."""
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import chunk_faiss_data_source as cfd
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import index_generation
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import l1_search as l1_mod
-    used = []
-
-    def boom(name):
-        def fail(*a, **k):
-            used.append(name)
-            raise AssertionError(f"{name} used on the default backend")
-        return fail
-
-    monkeypatch.setattr(cfd.ChunkFAISSDatasource, "refresh_stale", boom("refresh_stale"))
-    monkeypatch.setattr(cfd, "ChunkFAISSDatasource", boom("ChunkFAISSDatasource"))
-    monkeypatch.setattr(index_generation, "load_index", boom("load_index"))
-    monkeypatch.setattr(index_generation, "is_current", boom("is_current"))
-    monkeypatch.setattr(l1_mod, "l1_search", boom("l1_search"))
-    if app_mod is not None:
-        monkeypatch.setattr(app_mod, "ChunkFAISSDatasource", boom("ChunkFAISSDatasource"))
-        monkeypatch.setattr(app_mod, "_refresh_faiss_if_stale", boom("_refresh_faiss_if_stale"))
-    return used
-
-
 def _stats_ds():
     ds = MagicMock()
     ds.get_stats.return_value = {"total_articles": 7, "total_chunks": 9, "last_crawl": None, "digests_generated": 1}
@@ -241,12 +215,10 @@ def _web(monkeypatch, repo=None):
 
     monkeypatch.setattr(dense, "build_read_repository", build_repo)
     monkeypatch.setattr(dense, "load_encoder", load_encoder)
-    for name in ("_faiss_ds", "_processor", "_dense_repo"):
+    for name in ("_processor", "_dense_repo"):
         monkeypatch.setattr(app_mod, name, None)
     monkeypatch.setattr(app_mod, "_db_client", w.db)
     monkeypatch.setattr(app_mod, "_stats_ds", _stats_ds())
-    monkeypatch.setattr(app_mod, "_faiss_doc_counts", lambda: {"NEWS_L1": 3, "NEWS_L2": 4})
-    w.faiss_used = _forbid_faiss(monkeypatch, app_mod)
     _keyword_half(monkeypatch)
     return w
 
@@ -263,8 +235,7 @@ def _info(caplog):
 
 # ── AC1: the backend switch and the port-side builders ──────────────────────
 
-@pytest.mark.parametrize("value,expected", [(None, "qdrant"), ("", "qdrant"), ("qdrant", "qdrant"),
-                                            ("faiss", "faiss")])
+@pytest.mark.parametrize("value,expected", [(None, "qdrant"), ("", "qdrant"), ("qdrant", "qdrant")])
 def test_ac1_backend_is_read_from_the_environment_at_call_time(monkeypatch, value, expected):
     dense = _load(DENSE_MOD)
     if value is None:
@@ -274,18 +245,26 @@ def test_ac1_backend_is_read_from_the_environment_at_call_time(monkeypatch, valu
     assert dense.backend() == expected
 
 
-def test_ac1_an_unknown_backend_refuses_instead_of_loading_faiss(monkeypatch):
+@pytest.mark.parametrize("value", ["fais", "faiss"])
+def test_ac1_an_unknown_or_retired_backend_refuses(monkeypatch, value):
+    """SYS-304 (ADR-040 P2-c): `faiss` is retired, so it refuses like any other unknown value."""
     dense = _load(DENSE_MOD)
     w = _web(monkeypatch)
     from newscrawler.application import newsletter_app
-    monkeypatch.setenv("RAG_DENSE_BACKEND", "fais")
+    monkeypatch.setenv("RAG_DENSE_BACKEND", value)
     with pytest.raises(ValueError, match="RAG_DENSE_BACKEND"):
         dense.backend()
     with pytest.raises(ValueError):
         w.app._get_processor()
     with pytest.raises(ValueError):
         newsletter_app.load_l1_search(FakeEncoder())
-    assert w.faiss_used == []
+
+
+def test_ac1_the_retired_backend_names_its_ticket(monkeypatch):
+    dense = _load(DENSE_MOD)
+    monkeypatch.setenv("RAG_DENSE_BACKEND", "faiss")
+    with pytest.raises(ValueError, match="retired in SYS-304"):
+        dense.backend()
 
 
 def test_ac1_read_repository_has_a_short_timeout_and_reads_the_url_at_call_time(monkeypatch):
@@ -329,8 +308,7 @@ def test_ac1_default_web_query_reads_only_the_port(monkeypatch):
     assert searches and all(s == (2, SEMANTIC_K, pushed) for s in searches), searches
     assert (2, (21, 22)) in w.repo.named("vectors"), "keyword-only hits are scored from the stored vectors"
     assert w.repo.named("lead_vectors"), "the opening rerank reads the stored lead vectors"
-    assert w.faiss_used == []
-    assert w.app._faiss_ds is None
+    assert not hasattr(w.app, "_faiss_ds"), "the web app holds no FAISS reader any more"
     assert w.app._get_processor().faiss_ds.pushes_filters is True
     assert w.app._get_processor().faiss_ds.health_ttl_s == 30.0
 
@@ -342,7 +320,6 @@ def test_ac1_default_json_query_and_warm_up_read_only_the_port(monkeypatch):
     result = w.app._run_query(question=QUESTION, session_history=[], filters=Filters(), thread=[])
     assert result["sources"]
     assert len(w.repo.named("search")) > 1
-    assert w.faiss_used == []
     assert w.built == {"repo": 1, "encoder": 1}
 
 
@@ -356,7 +333,6 @@ def test_ac1_eight_first_requests_build_one_repository_and_one_encoder(monkeypat
         t.join()
     assert w.built == {"repo": 1, "encoder": 1}
     assert len(got) == 8 and len({id(p) for p in got}) == 1
-    assert w.faiss_used == []
 
 
 def test_ac1_health_does_not_wait_behind_the_encoder_load(monkeypatch):
@@ -403,24 +379,22 @@ def _service(monkeypatch, repo):
     monkeypatch.setattr(emb, "HuggingFaceEmbeddings", lambda **kw: FakeEncoder())
     monkeypatch.setattr(dense, "build_read_repository", lambda: repo)
     monkeypatch.setattr(newsletter_generator, "build_summarizer", lambda **kw: None)
-    used = _forbid_faiss(monkeypatch)
-    return newsletter_app.build_newsletter_service(client=MagicMock()), used
+    return newsletter_app.build_newsletter_service(client=MagicMock())
 
 
 def test_ac1_default_newsletter_arcs_search_l1_over_the_window(monkeypatch):
     repo = FakeRepo(l1=L1_HITS)
-    service, used = _service(monkeypatch, repo)
+    service = _service(monkeypatch, repo)
     plan, inputs = _arc_inputs(service.generator, DAY)
     items = find_thread(inputs.centroid(plan.articles), DAY, [], inputs.search, _lookup)
     assert repo.named("search") == [(1, ARC_FETCH_K, _window(DAY))]
     assert [i.sitemap_id for i in items] == [13, 11]
     assert inputs.search(VEC, ARC_FETCH_K) == [(11, L1_HITS[0].posted_at, 0.9), (13, L1_HITS[2].posted_at, 0.8)]
-    assert used == []
 
 
 def test_ac1_each_edition_searches_its_own_days_window(monkeypatch):
     repo = FakeRepo(l1=L1_HITS)
-    service, _ = _service(monkeypatch, repo)
+    service = _service(monkeypatch, repo)
     for day in (DAY, DAY - timedelta(days=45)):
         _, inputs = _arc_inputs(service.generator, day)
         inputs.search(VEC, 5)
@@ -429,7 +403,7 @@ def test_ac1_each_edition_searches_its_own_days_window(monkeypatch):
 
 def test_ac1_an_l1_outage_gives_no_timeline_not_a_failed_edition(monkeypatch, caplog):
     repo = FakeRepo(l1=L1_HITS, fail={"search"})
-    service, _ = _service(monkeypatch, repo)
+    service = _service(monkeypatch, repo)
     plan, inputs = _arc_inputs(service.generator, DAY)
     with caplog.at_level("WARNING"):
         assert find_thread(inputs.centroid(plan.articles), DAY, [], inputs.search, _lookup) == []
@@ -439,75 +413,37 @@ def test_ac1_an_l1_outage_gives_no_timeline_not_a_failed_edition(monkeypatch, ca
 def _data_flow(monkeypatch, repo):
     from newscrawler.infrastructure.repositories.dataflow import data_flow_repository_impl as impl
     from newscrawler.tools import index_reconciler
-    faiss_ds = MagicMock()
-    built = []
-    monkeypatch.setattr(impl, "ChunkFAISSDatasource", lambda: built.append(1) or faiss_ds)
     for name in ("NewsDataSource", "SQLAlchemyChunkDataSource", "SQLAlchemyKnowledgeDataSource",
                  "KnowledgeExtractor", "SQLAlchemyNewsletterDataSource"):
         monkeypatch.setattr(impl, name, MagicMock())
     monkeypatch.setattr(index_reconciler, "build_reconciler",
                         lambda client, **kw: SimpleNamespace(chunk_search=repo))
-    return impl, faiss_ds, built
+    return impl
 
 
 def test_ac1_data_flow_repository_hands_thread_finder_the_port(monkeypatch):
     dense = _load(DENSE_MOD)
     repo = FakeRepo(l1=L1_HITS)
-    impl, faiss_ds, built = _data_flow(monkeypatch, repo)
+    impl = _data_flow(monkeypatch, repo)
     monkeypatch.delenv("RAG_DENSE_BACKEND", raising=False)
     monkeypatch.setattr(dense, "build_read_repository", lambda: pytest.fail("the reconciler's repository is reused"))
-    monkeypatch.setattr(impl, "l1_search", lambda vs: pytest.fail("l1_search on the default backend"))
     flow = impl.DataFlowRepositoryImpl(MagicMock())
     _, inputs = _arc_inputs(flow.newsletter_generator, DAY)
     assert inputs.search(VEC, 5)
     assert repo.named("search") == [(1, 5, _window(DAY))]
-    assert built == [1] and flow.chunk_faiss_datasource is faiss_ds, "the crawl still writes FAISS (P2-c)"
+    assert not hasattr(flow, "chunk_faiss_datasource"), "the crawl writes no FAISS (SYS-304)"
 
 
-# ── AC1: RAG_DENSE_BACKEND=faiss restores today's path ──────────────────────
+# ── AC1 (retired in SYS-304): RAG_DENSE_BACKEND=faiss no longer restores a FAISS path ──
 
-def test_ac1_faiss_backend_restores_todays_web_path(monkeypatch):
-    from newscrawler.web import app as app_mod
-    monkeypatch.setenv("RAG_DENSE_BACKEND", "faiss")
-    ds, processor, order, built = MagicMock(), MagicMock(), [], []
-    ds.refresh_stale.side_effect = lambda: order.append("refresh")
-    processor.retrieve.side_effect = lambda *a, **k: order.append("retrieve") or []
-    processor.query.side_effect = lambda **k: order.append("query") or {}
-    monkeypatch.setattr(app_mod, "ChunkFAISSDatasource", lambda: built.append("faiss") or ds)
-    monkeypatch.setattr(app_mod, "QueryProcessor", lambda reader, db: built.append(reader) or processor)
-    for name in ("_faiss_ds", "_processor"):
-        monkeypatch.setattr(app_mod, name, None)
-    monkeypatch.setattr(app_mod, "_db_client", FakeDB())
-    monkeypatch.setattr(app_mod, "_stats_ds", _stats_ds())
-    monkeypatch.setattr(app_mod, "_faiss_doc_counts", lambda: {"NEWS_L1": 3, "NEWS_L2": 4})
-    monkeypatch.setattr(app_mod, "FAISS_RELOAD_CHECK_S", 0)
-    monkeypatch.setattr(app_mod, "_last_reload_check", 0.0)
-    app_mod._retrieve("q", Filters(), [])
-    app_mod._run_query(question="q")
-    assert built == ["faiss", ds]
-    assert order == ["refresh", "retrieve", "refresh", "query"]
-    payload = app_mod._health_payload()
-    assert "faiss_in_memory" in payload and "dense" not in payload and "dense_points" not in payload
-
-
-def test_ac1_faiss_backend_restores_todays_newsletter_search(monkeypatch):
+def test_ac1_the_retired_faiss_backend_is_refused_by_the_crawl_newsletter_too(monkeypatch):
+    """The three rollback tests that lived here (web path, newsletter search, crawl newsletter) were retired with
+    the FAISS stores (SYS-304 D1/D2). What stays: the switch refuses `faiss` everywhere it is read; the crawl's
+    warn-and-continue for that refusal is SYS-303 regression 3 (test_sys303_regressions.py)."""
     from newscrawler.application import newsletter_app
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import index_generation
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import l1_search as l1_mod
     monkeypatch.setenv("RAG_DENSE_BACKEND", "faiss")
-    loaded = []
-    monkeypatch.setattr(index_generation, "load_index", lambda name, emb: loaded.append((name, emb)) or "STORE")
-    monkeypatch.setattr(l1_mod, "l1_search", lambda vs: ("SEARCH", vs))
-    assert newsletter_app.load_l1_search("EMBEDDINGS") == ("SEARCH", "STORE")
-    assert loaded == [(VECTOR_DB_NAME_L1, "EMBEDDINGS")]
-
-
-def test_ac1_faiss_backend_keeps_the_crawls_newsletter_on_faiss(monkeypatch):
-    impl, faiss_ds, _ = _data_flow(monkeypatch, FakeRepo())
-    monkeypatch.setenv("RAG_DENSE_BACKEND", "faiss")
-    monkeypatch.setattr(impl, "l1_search", lambda vs: ("SEARCH", vs))
-    flow = impl.DataFlowRepositoryImpl(MagicMock())
-    assert flow.newsletter_generator._search_l1 == ("SEARCH", faiss_ds.vs_l1)
+    with pytest.raises(ValueError, match="retired in SYS-304"):
+        newsletter_app.load_l1_search(FakeEncoder())
 
 
 # ── AC2: an outage or an encoder mismatch is FTS-only, and says so ──────────
@@ -658,8 +594,8 @@ def test_ac2_health_endpoint_answers_200_with_dense_and_counts(monkeypatch, stat
     assert body["dense"] == state
     assert body["dense_points"] == points
     assert "faiss_in_memory" not in body
-    assert body["faiss_docs"] == {"NEWS_L1": 3, "NEWS_L2": 4}, "kept until P2-c: the crawl still writes FAISS"
-    assert w.faiss_used == [] and w.built["encoder"] == 0
+    assert "faiss_docs" not in body, "SYS-304: the FAISS stores are gone, so are their counts"
+    assert w.built["encoder"] == 0
 
 
 def test_ac2_health_is_200_when_the_repository_cannot_be_built(monkeypatch):
@@ -939,11 +875,6 @@ def test_ac3_the_script_passes_the_repo_guards():
     assert os.path.isfile(SCRIPT), f"missing {SCRIPT_REL}"
     with open(SCRIPT, encoding="utf-8") as fh:
         source = fh.read()
-    with open(os.path.join(REPO, "tests", "unit", "test_run_lock.py"), encoding="utf-8") as fh:
-        tree = ast.parse(fh.read())
-    markers = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
-                   and getattr(n.targets[0], "id", "") == "FAISS_WRITER_MARKERS")
-    assert [m for m in markers if m in source] == []
     for banned in (".delete(", ".upsert(", "web_process_stats"):
         assert banned not in source
     guard = _exec(os.path.join(REPO, "tests", "unit", "test_vector_writer_guard.py"), "writer_guard")
