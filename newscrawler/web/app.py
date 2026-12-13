@@ -47,7 +47,6 @@ from newscrawler.core.newsletter_copy import tanggal
 from newscrawler.domain.repositories.chunk_search_repository import (
     HEALTH_UNAVAILABLE,
     ChunkSearchRepository,
-    ChunkSearchUnavailable,
 )
 from newscrawler.infrastructure.repositories.chunk_search import dense_backend
 from newscrawler.infrastructure.repositories.chunk_search.port_dense_client import PortDenseClient
@@ -64,6 +63,9 @@ logging.basicConfig(level=logging.INFO)
 # Under uvicorn the root logger is already configured, so basicConfig above is a no-op and
 # this module's INFO lines (the warm-up time, SYS-102) would be dropped at WARNING.
 logger.setLevel(logging.INFO)
+# SYS-303: same for the FAISS store's "Loading existing FAISS index" line, so that an index load
+# on the default backend shows in the server's log (measure_rag_footprint.py looks for it).
+logging.getLogger(ChunkFAISSDatasource.__module__).setLevel(logging.INFO)
 
 # ── App setup ────────────────────────────────────────────────────────────────
 
@@ -107,8 +109,10 @@ _turns = TurnStore()
 # discarded. Double-checked locking: the lock is only taken while the
 # singleton is still None, so every call after warm-up is lock-free.
 _singleton_lock = threading.Lock()
-# SYS-303: its own lock. /api/health asks Qdrant, and must not wait behind _singleton_lock,
-# which the warm-up holds for the whole encoder load.
+# SYS-303: their own locks. /api/health reads Postgres and Qdrant, and must not wait behind
+# _singleton_lock, which the warm-up holds for the whole encoder load.
+_db_client_lock = threading.Lock()
+_stats_ds_lock = threading.Lock()
 _dense_repo_lock = threading.Lock()
 # How long one Qdrant health() answer gates the dense half of the search.
 DENSE_HEALTH_TTL_S = 30.0
@@ -123,22 +127,30 @@ def _get_dense_repo() -> ChunkSearchRepository:
     return _dense_repo
 
 
+def _get_db_client() -> SQLAlchemyClient:
+    global _db_client
+    if _db_client is None:
+        with _db_client_lock:
+            if _db_client is None:
+                _db_client = SQLAlchemyClient()
+    return _db_client
+
+
 def _get_processor() -> QueryProcessor:
-    global _db_client, _faiss_ds, _processor
+    global _faiss_ds, _processor
     if _processor is None:
         with _singleton_lock:
             if _processor is None:
-                if _db_client is None:
-                    _db_client = SQLAlchemyClient()
+                db_client = _get_db_client()
                 if dense_backend.backend() == dense_backend.FAISS:
                     _faiss_ds  = ChunkFAISSDatasource()
                     reader = _faiss_ds
                 else:
                     repo = _get_dense_repo()
                     encoder = dense_backend.load_encoder()
-                    reader = PortDenseClient(repo, encoder.embed_query, encoder.embed_documents, _db_client,
+                    reader = PortDenseClient(repo, encoder.embed_query, encoder.embed_documents, db_client,
                                              health_ttl_s=DENSE_HEALTH_TTL_S)
-                _processor = QueryProcessor(reader, _db_client)
+                _processor = QueryProcessor(reader, db_client)
     return _processor
 
 
@@ -152,36 +164,30 @@ def _warm_up() -> None:
 
 
 def _get_site_stats() -> SiteStatsCache:
-    global _db_client, _site_stats
+    global _site_stats
     if _site_stats is None:
         with _singleton_lock:
             if _site_stats is None:
-                if _db_client is None:
-                    _db_client = SQLAlchemyClient()
-                _site_stats = SiteStatsCache(_db_client)
+                _site_stats = SiteStatsCache(_get_db_client())
     return _site_stats
 
 
 def _get_stats_ds() -> SQLAlchemyNewsletterDataSource:
-    global _db_client, _stats_ds
+    global _stats_ds
     if _stats_ds is None:
-        with _singleton_lock:
+        with _stats_ds_lock:
             if _stats_ds is None:
-                if _db_client is None:
-                    _db_client = SQLAlchemyClient()
-                _stats_ds = SQLAlchemyNewsletterDataSource(_db_client)
+                _stats_ds = SQLAlchemyNewsletterDataSource(_get_db_client())
     return _stats_ds
 
 
 def _get_entity_store() -> entity_pages.EntityStore:
     """SYS-133: Postgres only; an entity page never loads the embedding model or FAISS."""
-    global _db_client, _entity_store
+    global _entity_store
     if _entity_store is None:
         with _singleton_lock:
             if _entity_store is None:
-                if _db_client is None:
-                    _db_client = SQLAlchemyClient()
-                _entity_store = entity_pages.EntityStore(_db_client)
+                _entity_store = entity_pages.EntityStore(_get_db_client())
     return _entity_store
 
 
@@ -464,8 +470,8 @@ def _dense_health() -> dict:
     for name, level in (("NEWS_L1", 1), ("NEWS_L2", 2)):
         try:
             points[name] = repo.count(level)
-        except ChunkSearchUnavailable as e:
-            logger.warning(f"Could not count {name} in Qdrant: {e}")
+        except Exception as e:  # noqa: BLE001 -- that level's count stays None
+            logger.warning(f"Could not count {name} in Qdrant: {type(e).__name__}: {e}")
     return {"dense": state, "dense_points": points}
 
 

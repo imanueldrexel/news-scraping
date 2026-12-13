@@ -95,12 +95,18 @@ def percentile(values, pct: int):
 def private_commit_bytes(pid: int) -> int:
     """Private commit (RSS where psutil has none) of `pid` and its children only: the venv's python.exe is a
     launcher whose child is the server, and the owner's :8000 must not be counted."""
-    root = psutil.Process(pid)
+    try:
+        root = psutil.Process(pid)
+        procs = [root, *root.children(recursive=True)]
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess) as e:
+        # without the tree the launcher alone would read as a tiny server and pass
+        raise NotMeasured(f"cannot read the server's process tree: {type(e).__name__}: {e}")
     total = 0
-    for proc in [root, *root.children(recursive=True)]:
+    for proc in procs:
         try:
             info = proc.memory_info()
-        except psutil.NoSuchProcess:
+        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess) as e:
+            print(f"private commit: pid {proc.pid} not counted ({type(e).__name__})")
             continue
         total += int(getattr(info, "private", 0) or info.rss)
     return total
@@ -128,15 +134,22 @@ def pick_port(port: Optional[int]) -> int:
 def kill_tree(pid: int) -> None:
     try:
         root = psutil.Process(pid)
-        procs = [*root.children(recursive=True), root]
-    except psutil.NoSuchProcess:
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
         return
+    try:
+        children = root.children(recursive=True)
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+        children = []               # the root is still killed
+    procs = [*children, root]
     for proc in procs:
         try:
             proc.kill()
-        except psutil.NoSuchProcess:
+        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
             pass
-    psutil.wait_procs(procs, timeout=30)
+    try:
+        psutil.wait_procs(procs, timeout=30)
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+        pass
 
 
 class PrivateServer:
@@ -179,10 +192,12 @@ class PrivateServer:
         return private_commit_bytes(self.proc.pid)
 
     def stop(self) -> None:
-        if self.proc is not None:
-            kill_tree(self.proc.pid)
-        if self._log is not None:
-            self._log.close()
+        try:
+            if self.proc is not None:
+                kill_tree(self.proc.pid)
+        finally:
+            if self._log is not None:
+                self._log.close()
 
 
 class Database:
@@ -315,6 +330,10 @@ def _measure_crawl(server, turns, database, lock: dict) -> List[Gate]:
           f"since {lock.get('started_at')})")
     print(f"window: {began:%Y-%m-%d %H:%M:%S} -> {ended:%H:%M:%S} local, max(chunk_id) {first} -> {last} "
           f"(+{last - first})")
+    still = run_lock.holder()
+    if still is None or still.get("pid") != lock.get("pid"):
+        raise NotMeasured("the crawl that held the run lock ended during the query window; run again while "
+                          "it is saving")
     if last <= first:
         raise NotMeasured("the crawl saved no chunk during the query window; run again while it is saving")
     print(f"queries: {len(measured)} measured after {len(turns)} warm-up")

@@ -1,3 +1,4 @@
+import logging
 from contextlib import contextmanager
 from dataclasses import replace
 from datetime import date
@@ -31,6 +32,8 @@ from newscrawler.core.newsletter_generator import NewsletterGenerator
 from newscrawler.infrastructure.repositories.chunk_search import dense_backend
 from newscrawler.tools.run_lock import RunLockHeld, reconcile_lock
 
+logger = logging.getLogger(__name__)
+
 
 class DataFlowRepositoryImpl(DataFlowRepository):
     def __init__(self, sql_alchemy_client):
@@ -46,7 +49,13 @@ class DataFlowRepositoryImpl(DataFlowRepository):
             embed_documents=self.chunk_faiss_datasource.embedding_model.embed_documents,
         )
         # SYS-303: the arcs read NEWS_L1 from the reconciler's Qdrant; FAISS is still written (P2-c)
-        if dense_backend.backend() == dense_backend.FAISS:
+        try:
+            dense = dense_backend.backend()
+        except ValueError as e:
+            # The web and the newsletter refuse a mistyped value; the crawl and store_repair must run.
+            logger.warning(f"{e}; this process reads NEWS_L1 from Qdrant")
+            dense = dense_backend.QDRANT
+        if dense == dense_backend.FAISS:
             search_l1 = l1_search(self.chunk_faiss_datasource.vs_l1)
         else:
             search_l1 = dense_backend.L1PortSearch(self.index_reconciler.chunk_search)
