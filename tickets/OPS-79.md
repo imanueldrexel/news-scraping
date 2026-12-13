@@ -1,8 +1,8 @@
 # OPS-79 (#642) -- Scheduled jobs fail silently: backup_db.py's docker calls have no timeout, the health check and index upkeep keep no run log, and the crawl reports Qdrant-down and ENOSPC only as a trailing clause
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
 Red commit: 092837a (amended once from 4c8a307, see Dev log)
-Fix commit: f60cc70
+Fix commit: f60cc70, 29a3e65 (Interrogate fixes)
 Contract frozen: 2026-12-13
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -26,21 +26,22 @@ Contract frozen: 2026-12-13
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-13 dev: cross-vendor Interrogate of f60cc70 (Antigravity ctx_3989e2090836, Claude ctx_528fcdd87e41); F1-F7 fixed in 29a3e65, 20 regression cases in `tests/unit/test_ops79_regressions.py`. Handed to QA. Nothing pushed.
 - 2026-12-13 dev (from 7d39ab1; Shape A). Red 092837a, fix f60cc70. Status stays in-dev: cross-vendor Interrogate is next. Nothing pushed; #642 not edited.
   - The red commit was amended once, before the fix commit, with the coordinator's approval: 4c8a307 -> 092837a. Reason: `_health()` loaded `scheduled_health_check.py` (the log prefix) instead of `run_scheduled_health_check.py`, so its tests were red on a FileNotFoundError. One line, no assertion changed.
   - On the amended commit's file over a `git archive` of 7d39ab1: `52 failed, 5 passed`, no FileNotFoundError. The 5 are the AC3 "no cause" (4) and dry-run (1) guards.
 
 ### Design calls
 - D1: the Qdrant cause matches only the count form `^Qdrant reconcile failed (<n> queued)`. The count-less `Qdrant reconcile failed: <ExcType>` can be a Postgres failure and is what every crawl harness run returns. A count of 0 still fires.
-- D2: disk-full markers in a source's detail, case-sensitive: `Errno 28`, `No space left on device`, `WinError 112`, `not enough space on the disk` (the last two are Windows' words). Every phase, any status; source names sorted, unique. A source that recovered on retry is not named. The store-check note and "FAILED to start" are not source details.
+- D2: disk-full markers in a source's detail, matched whatever the case: `errno 28`, `no space left on device`, `winerror 112`, `not enough space on the disk` (the last two are Windows' words), `diskfull`. One list, in `source_worker.py`; the crawl imports it. A marker that the 200/300 character cut would drop is appended to the detail as ` ... [<marker>]`; other details are cut as before. Every phase, any status; source names sorted, unique. A source that recovered on retry is not named. The store-check note and "FAILED to start" are not source details.
 - D3: one extra message after the summary, causes joined by ` · `, Qdrant first. Summary text and exit code unchanged.
 - D4: the health check logs `telegram: <full text>` before `send()`, so a hung or failed send leaves the text in the file.
 - D5: the log stamp is naive local time (WIB on the host), as the crawl's. Two runs in one minute append to one file. Pruning sorts by filename.
-- D6: one `SCHEDULE_LOG_KEEP` for both jobs, each keeping its own newest. A bad value warns and counts as 28; a bad `DB_BACKUP_TIMEOUT_S` warns and counts as 1500, so `import backup_db` never raises (the health check's stale-dump alarm needs it).
+- D6: one `SCHEDULE_LOG_KEEP` for both jobs, each keeping its own newest. A bad value warns and counts as 28; a bad `DB_BACKUP_TIMEOUT_S`, or one above 86400, warns and counts as 1500, so `import backup_db` never raises (the health check's stale-dump alarm needs it).
 
 ### Known limits (for Interrogate and QA)
 - On timeout `subprocess.run` kills `docker.exe`; the `pg_dump` inside the container may keep running.
-- An exception that escapes either job's `main()` prints its traceback to stderr only, so the run log stops without it. The jobs close the log in `finally` and do not catch. Not changed: outside the locked shape.
+- An exception that escapes either job now goes to the run log with its traceback and still propagates (F2), so stderr shows the traceback twice. A command-line syntax error exits 2 before a log is opened.
 
 ### Verification at f60cc70
 - `git diff 092837a..HEAD -- tests/unit/test_ops79_acceptance.py`: empty.
@@ -50,3 +51,27 @@ Contract frozen: 2026-12-13
 - `pytest tests/unit` with `QDRANT_URL=http://127.0.0.1:1`: `5721 passed, 6 skipped, 27 warnings` (837 s), exit 0.
 - Real upkeep process with a bad argument (exits before any database or Qdrant call): the lines are in the run log and on stderr, exit 2; with a regular file as `SCHEDULE_LOG_DIR`, a "could not be opened" warning and the same exit 2.
 - `<main repo>/logs` holds no `scheduled_health_check_*` or `scheduled_index_upkeep_*` file, before or after. No `.env` copied; no prod database, `:6333` or `:8000` contact.
+
+### Interrogate on f60cc70 and what 29a3e65 changed
+Two cross-vendor passes, Antigravity (`dispatch:ctx_3989e2090836`) and Claude (`dispatch:ctx_528fcdd87e41`), each verified the 482-test baseline clean; they converged on seven actionable findings.
+1. F1 (HIGH): the markers were case-sensitive, and the 200/300 character cut could drop them (a 256-character `faiss::write_index` error, a long SQLAlchemy `DiskFull`). Fixed as in D2.
+2. F2 (MED): an exception escaping either job's `main()` was not in its run log. Both now log `... crashed` with the traceback and re-raise.
+3. F3 (LOW): `SCHEDULE_LOG_DIR="   "` was used as a path (WinError 3). A blank value is unset.
+4. F4 (LOW): `close_job_log` let an `OSError` from `handler.close()` (full disk) replace the job's exit. It detaches, then ignores that error.
+5. F5 (LOW): the crawl's extra message was not in `scheduled_crawl_*.log`. It is logged as `ALERT: ...` before it is sent.
+6. F6 (LOW): a huge finite `DB_BACKUP_TIMEOUT_S` overflows on Windows. Accepted range is above 0 to 86400.
+7. F7 (LOW, docs): `OPERATIONS.md` now says an `argparse` error exits 2 before the upkeep's log is opened.
+
+Fail-on-old proof: `tests/unit/test_ops79_regressions.py` over a `git archive` of 58f0018: `16 failed, 4 passed`. The 4 are guards that hold on both (three "other details are cut as before", one "86400 is still accepted"). On 29a3e65 all 20 pass.
+
+### Out-of-scope follow-ups (not changed)
+- `newscrawler/domain/services/crawler_service_impl.py:385-387` swallows a per-batch ENOSPC, so that source's detail never names it (Claude F3).
+- `scripts/backup_qdrant.py:337-339` prints its failure to stderr instead of logging it, so the upkeep's run log lacks it (Claude F7).
+
+### Verification at 29a3e65 (`QDRANT_URL=http://127.0.0.1:1`, run one after another)
+- `git diff 092837a..HEAD -- tests/unit/test_ops79_acceptance.py`: empty.
+- `git diff dev..HEAD -- scripts/notify_telegram.py scripts/backup_qdrant.py newscrawler/tools/disk_space.py newscrawler/domain/services/crawler_service_impl.py`: empty.
+- `scripts/ticket.py verify OPS-79`: `239 passed, 2 warnings`, exit 0.
+- Guard and hygiene suite, fifteen files (run_lock first): `502 passed, 10 warnings`, exit 0.
+- `pytest -p no:cacheprovider tests/unit`: `5741 passed, 6 skipped, 27 warnings` (780 s), exit 0.
+- `<main repo>/logs` holds no `scheduled_health_check_*` or `scheduled_index_upkeep_*` file; the `backups/pg_dump` listing is the same before and after the runs.
