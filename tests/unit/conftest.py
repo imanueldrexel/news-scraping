@@ -68,3 +68,13 @@ def _no_real_database_or_telegram(monkeypatch, tmp_path):
         monkeypatch.setattr(notifier, "TELEGRAM_BOT_TOKEN", "", raising=False)
         monkeypatch.setattr(notifier, "TELEGRAM_CHAT_ID", "", raising=False)
         monkeypatch.setattr(notifier, "OUTBOX_PATH", str(tmp_path / "telegram_outbox.jsonl"), raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_schedule_logs(tmp_path_factory, monkeypatch):
+    """OPS-79 (#642): the health check and the index upkeep write run logs under SCHEDULE_LOG_DIR and
+    prune them. A unit run never writes to or prunes the real logs/. The value is read at call time, so
+    every load of a script (per test, or at collection) sees it. A directory of its own, not under
+    tmp_path, which some tests list."""
+    monkeypatch.setenv("SCHEDULE_LOG_DIR", str(tmp_path_factory.mktemp("schedule_logs")))
+    monkeypatch.delenv("SCHEDULE_LOG_KEEP", raising=False)

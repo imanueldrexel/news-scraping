@@ -50,6 +50,9 @@ import time
 
 PARENT_POLL_SECONDS = 5
 LOG_FORMAT = "%(asctime)s %(levelname)s [%(processName)s] %(name)s: %(message)s"
+# OPS-79 (#642): the words for a full disk, lowercase; "winerror 112" and the sentence after it are Windows' own.
+DISK_FULL_MARKERS = ("errno 28", "no space left on device", "winerror 112", "not enough space on the disk",
+                     "diskfull")
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +73,13 @@ def build_crawler_api():
     """The production factory: the same crawler `lambda_handler` builds. Runs in the child."""
     from newscrawler.application.api.lambda_function.lambda_handler import init_crawler
     return init_crawler()
+
+
+def clip_detail(text, limit):
+    """text[:limit], naming any disk-full marker the cut dropped: the crawl's disk-full alert reads the detail."""
+    clipped = text[:limit]
+    lost = [m for m in DISK_FULL_MARKERS if m in text.lower() and m not in clipped.lower()]
+    return "%s ... [%s]" % (clipped, ", ".join(lost)) if lost else clipped
 
 
 def _watch_parent():
@@ -126,7 +136,7 @@ def _worker_loop(conn, factory, log_path=None):
         api = factory()
     except BaseException as e:  # noqa: BLE001 -- reported to the parent, which decides
         logger.exception("crawler build failed")
-        conn.send(("init_failed", "%s: %s" % (type(e).__name__, str(e)[:300])))
+        conn.send(("init_failed", "%s: %s" % (type(e).__name__, clip_detail(str(e), 300))))
         return
     conn.send(("ready", os.getpid()))
     while True:
@@ -145,7 +155,7 @@ def _worker_loop(conn, factory, log_path=None):
         except BaseException as e:  # noqa: BLE001 -- the next source must still run
             # The stack goes to the log file; crawl_log keeps 200 chars of message.
             logger.exception("%s/%s failed", website, task)
-            conn.send(("failed", "%s: %s" % (type(e).__name__, str(e)[:200])))
+            conn.send(("failed", "%s: %s" % (type(e).__name__, clip_detail(str(e), 200))))
 
 
 class SourceWorker:
