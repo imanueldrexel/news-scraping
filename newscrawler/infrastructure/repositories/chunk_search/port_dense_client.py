@@ -27,12 +27,13 @@ HIT_ROWS_SQL = text(
 STATUS_OK, STATUS_UNAVAILABLE = "ok", "unavailable"
 SEARCH_FAILED = "search_failed"
 HEALTH_REASONS = {HEALTH_UNAVAILABLE: "health_unavailable", HEALTH_ENCODER_MISMATCH: "encoder_mismatch"}
+TITLE_BATCH = 5     # SYS-307: headlines per early encode call, so a finished keyword search stops it soon
 
 
 class DenseRequest:
     """One request's dense state (SYS-303): whether the store answered, the time spent encoding the
-    query and in Qdrant reads and health probes, and the query vectors, which live no longer than
-    the request."""
+    query and in Qdrant reads and health probes, and the query and headline vectors (SYS-307), which
+    live no longer than the request."""
 
     def __init__(self):
         self.gate: Optional[str] = None         # why every Qdrant read is skipped, or None
@@ -41,6 +42,7 @@ class DenseRequest:
         self.seconds = 0.0
         self.dense_calls = 0
         self.vectors: Dict[str, np.ndarray] = {}
+        self.titles: Dict[str, np.ndarray] = {}
 
     @property
     def dense_ms(self) -> int:
@@ -128,6 +130,7 @@ class PortDenseClient:
                 "title": row.headline if row.headline is not None else "",
                 "category": row.category if row.category is not None else "",
                 "chunk_level": 2,
+                "chunk_id": int(hit.chunk_id),      # SYS-307: scored against its stored fts_vector
             })
         return out
 
@@ -161,22 +164,50 @@ class PortDenseClient:
         for i, sitemap_id in enumerate(ids):
             if sitemap_id is not None and int(sitemap_id) in leads:
                 l1_vecs[i] = np.asarray(leads[int(sitemap_id)], dtype="float32")
-        to_embed, slots = [], []
+        request = self._request()
+        known = request.titles if request is not None else {}   # SYS-307: no headline twice a request
+        to_embed, slots = [], []                    # slots[j]: every (list, index) to_embed[j] fills
+        queued: Dict[str, list] = {}
         for i in range(n):
-            if titles[i]:
-                to_embed.append(titles[i])
-                slots.append((title_vecs, i))
+            title = titles[i]
+            if title:
+                if title in known:
+                    title_vecs[i] = known[title]
+                elif title in queued:
+                    queued[title].append((title_vecs, i))
+                else:
+                    queued[title] = [(title_vecs, i)]
+                    to_embed.append(title)
+                    slots.append(queued[title])
             if l1_vecs[i] is None and i < len(l1_texts) and l1_texts[i]:
                 to_embed.append(l1_texts[i])
-                slots.append((l1_vecs, i))
+                slots.append([(l1_vecs, i)])
         if to_embed:
-            for (target, i), v in zip(slots, self.embed_documents(to_embed)):
-                target[i] = np.asarray(v, dtype="float32")
+            for targets, v in zip(slots, self.embed_documents(to_embed)):
+                vector = np.asarray(v, dtype="float32")
+                for target, i in targets:
+                    target[i] = vector
+        known.update({title: title_vecs[targets[0][1]] for title, targets in queued.items()})
         scores = []
         for i in range(n):
             vecs = [v for v in (l1_vecs[i], title_vecs[i]) if v is not None]
             scores.append(max(0.0, max(float(np.dot(v, q)) for q in qvecs for v in vecs)) if vecs else 0.0)
         return scores
+
+    def encode_titles(self, titles: Sequence[str], stop: Optional[Callable[[], bool]] = None) -> None:
+        """SYS-307: encode headlines `opening_similarity` is likely to need, while the caller waits on
+        something else; `stop()` is asked between chunks. They are kept for this request only, and not
+        timed: `dense_ms` is the query encode and Qdrant (SYS-303)."""
+        request = self._request()
+        if request is None or request.gate:
+            return
+        missing = [t for t in dict.fromkeys(titles) if t and t not in request.titles]
+        for start in range(0, len(missing), TITLE_BATCH):
+            if start and stop is not None and stop():
+                return
+            batch = missing[start:start + TITLE_BATCH]
+            for title, v in zip(batch, self.embed_documents(batch)):
+                request.titles[title] = np.asarray(v, dtype="float32")
 
     def _rows(self, chunk_ids: List[int]) -> Dict[int, Any]:
         with self.client.get_session() as session:

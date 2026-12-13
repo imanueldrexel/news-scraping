@@ -182,6 +182,9 @@ class CorpusDB:
     def _execute(self, q, p):
         self.sql.append((q, p))
         assert q.upper().startswith(("SELECT", "SET")), f"the shadow comparison only reads Postgres: {q}"
+        if "unnest(CAST(:ids AS bigint[]))" in q:     # SYS-307: port hits are scored by chunk_id
+            return _Result(SimpleNamespace(i=n, value=0.0 if int(c) in self.rows else None)
+                           for n, c in enumerate(p["ids"], 1))
         if "FROM chunks c" in q and "ids" in p:
             ids = {int(i) for i in p["ids"]}
             return _Result(SimpleNamespace(chunk_id=r.chunk_id, text_content=r.text_content, sitemap_id=r.sitemap_id,
@@ -413,7 +416,7 @@ def test_ac1_dense_hits_carry_search_l2s_eight_fields_and_cosine_scores():
     port = w.client.search_l2(QUESTION, k=12)
     assert len(legacy) == 12 and len(port) == 12
     for old, new in zip(legacy, port):
-        assert set(new) == HIT_KEYS, sorted(new)
+        assert set(new) == HIT_KEYS | {"chunk_id"}, sorted(new)     # SYS-307: the port hit carries its chunk_id
         assert set(old) == HIT_KEYS
         assert isinstance(new["posted_at"], str)
         for key in HIT_KEYS - {"semantic_score"}:
@@ -460,7 +463,7 @@ def test_ac1_scores_are_clamped_order_is_the_stores_and_missing_rows_are_skipped
     assert [h["sitemap_id"] for h in hits] == [50, 30, 40]
     assert [h["semantic_score"] for h in hits] == pytest.approx([0.7, 0.0, 0.61])
     assert [h["posted_at"] for h in hits] == ["20261201", "20261130", ""]
-    assert all(set(h) == HIT_KEYS and h["chunk_level"] == 2 for h in hits)
+    assert all(set(h) == HIT_KEYS | {"chunk_id"} and h["chunk_level"] == 2 for h in hits)    # SYS-307
     assert len(db.dense_fetches()) == 1
 
 

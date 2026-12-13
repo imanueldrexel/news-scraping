@@ -6,10 +6,14 @@
 
 Each of the 50 questions in `reports/rag_latency/queries_v1.json` builds its keyword query
 (`_keyword_query`, untimed) and runs the served FTS statement (`_fts_search`, timed): once to
-warm, then 3 timed rounds. A run's timings are saved to `reports/rag_latency/fts_<label>.json`;
-`after` prints the saved `before` beside its own. Gate: after p95 < 450 ms. Postgres only: no
-model, no FAISS. A question whose FTS statement fails aborts the run (exit 2), so a failure is
-never timed as a fast query.
+warm, then 3 timed rounds. A run's timings and each question's chunk ids, in order, are saved to
+`reports/rag_latency/fts_<label>.json`; `after` prints the saved `before` beside its own and
+`ids identical N/50`. Gate: after p95 < 450 ms and no question's ids differing from `before`.
+Postgres only: no model, no FAISS. A question whose FTS statement fails aborts the run (exit 2),
+so a failure is never timed as a fast query.
+
+SYS-307 (#644): the `before` ids come from this script run in a tree of the baseline code (the
+a0a8c30 script records none), on the same corpus: no crawl between the two runs.
 """
 import argparse
 import json
@@ -83,7 +87,7 @@ def main(argv=None) -> int:
                       keywords.recency_cue(q["query"]) is not None))
 
     per_question = {text_: [] for text_, *_ in cases}
-    hits = {}
+    hits, ids = {}, {}
     for rnd in range(ROUNDS + 1):
         for text_, kq, filters, recent in cases:
             t0 = time.perf_counter()
@@ -93,6 +97,7 @@ def main(argv=None) -> int:
                 print(f"SYS-285: FTS failed on {text_!r}: {failures.messages[-1]}", file=sys.stderr)
                 return 2
             hits[text_] = len(got)
+            ids[text_] = [h["chunk_id"] for h in got]
             if rnd > 0:
                 per_question[text_].append(ms)
 
@@ -100,10 +105,11 @@ def main(argv=None) -> int:
     with open(OUT.format(args.label), "w", encoding="utf-8") as fh:
         json.dump({"label": args.label, "queries": QUERIES, "rounds": ROUNDS, "today": frozen["today"],
                    "p95_ms": _p95(timings), "median_ms": statistics.median(timings),
-                   "per_question_ms": per_question, "hits": hits}, fh, ensure_ascii=False, indent=1)
+                   "per_question_ms": per_question, "hits": hits, "ids": ids}, fh, ensure_ascii=False, indent=1)
 
     print(f"questions={len(cases)} rounds={ROUNDS} (after 1 warm-up) hits>0 on {sum(1 for n in hits.values() if n)}")
     before_path = OUT.format("before")
+    moved = []
     if args.label == "after" and os.path.exists(before_path):
         with open(before_path, encoding="utf-8") as fh:
             before = json.load(fh)
@@ -111,12 +117,17 @@ def main(argv=None) -> int:
         changed = [t for t in hits if before["hits"].get(t) != hits[t]]
         print(f"hit counts equal to before on {len(hits) - len(changed)}/{len(hits)} questions"
               + (f"; differ: {changed}" if changed else ""))
+        if "ids" in before:
+            moved = [t for t in ids if before["ids"].get(t) != ids[t]]
+            print(f"ids identical {len(ids) - len(moved)}/{len(ids)}" + (f"; differ: {moved}" if moved else ""))
+        else:
+            print("fts_before.json holds no chunk ids, so none were compared: record --label before again")
     print(_summary(args.label, timings))
     if args.label == "before":
         return 0
     passed = _p95(timings) < P95_GATE_MS
     print(f"GATE (FTS warm p95 < {P95_GATE_MS:.0f} ms): {'PASS' if passed else 'FAIL'} ({_p95(timings):.1f} ms)")
-    return 0 if passed else 1
+    return 0 if passed and not moved else 1
 
 
 if __name__ == "__main__":

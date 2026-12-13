@@ -53,6 +53,9 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 SEARCH_K = 20               # paragraphs of the keyword half
+# SYS-307: paragraph text per statement in `_per_text`. A request over ~8 KB stalls ~44 ms on the Docker
+# port forward to Postgres; the quoting and the word bindings need the rest.
+PER_TEXT_MAX_BYTES = 6000
 # SYS-107 (#277): FAISS paragraphs without a filter. A daily story (gold, rupiah) has hundreds of
 # near-identical paragraphs, and the 20 most similar were an arbitrary, often week-old, slice.
 SEMANTIC_K = 100
@@ -254,7 +257,7 @@ class QueryProcessor:
         if kq is None or not unchecked:
             return inside
         try:
-            held = self._holds_subject(kq, [h.get("text_content") or "" for h in unchecked])
+            held = self._holds_subject_of(kq, unchecked)
         except Exception as e:  # noqa: BLE001 -- the window still leads with its keyword hits
             logger.warning(f"Subject test of the window's hits failed: {type(e).__name__}: {e}")
             held = [False] * len(unchecked)
@@ -282,6 +285,8 @@ class QueryProcessor:
             semantic_hits = search(text_) if embedded != text_ else []
             semantic_hits = sorted(semantic_hits + search(embedded), key=lambda h: h.get("semantic_score", 0.0),
                                    reverse=True)
+            if fts_future is not None and self._uses_port_dense():
+                self._encode_titles_early(semantic_hits, fts_future)
             fts_hits = substantial(fts_future.result()) if fts_future is not None else []
         merged = self._attach_metadata(self._merge(semantic_hits, fts_hits))
         if filters.active:
@@ -293,6 +298,25 @@ class QueryProcessor:
 
     def _uses_port_dense(self) -> bool:
         return getattr(self.faiss_ds, "pushes_filters", False) is True
+
+    def _encode_titles_early(self, semantic_hits: List[dict], fts_future) -> None:
+        """SYS-307: encode the headlines `_about_first` will likely ask for while FTS still runs, on this
+        thread, which holds the port's request state. `semantic_hits` are best first: one headline per
+        article past the semantic floor (those pass it whatever their keyword score)."""
+        seen, titles = set(), {}
+        for h in semantic_hits:
+            if len(titles) >= RERANK_POOL_K:
+                break
+            sid = h.get("sitemap_id")
+            if sid in seen or h.get("semantic_score", 0.0) < RAG_MIN_SEMANTIC_SCORE:
+                continue
+            seen.add(sid)
+            if h.get("title"):
+                titles[h["title"]] = None
+        try:
+            self.faiss_ds.encode_titles(list(titles), stop=fts_future.done)
+        except Exception as e:  # noqa: BLE001 -- opening_similarity encodes them later, as before
+            logger.warning(f"Early headline encode failed: {type(e).__name__}: {e}")
 
     @staticmethod
     def _to_search_filters(filters: Filters, today: date) -> Optional[SearchFilters]:
@@ -368,7 +392,7 @@ class QueryProcessor:
         if kq is None or not kq.names or not unchecked:
             return ranked
         try:
-            held = self._holds_subject(kq, [h.get("text_content") or "" for h in unchecked])
+            held = self._holds_subject_of(kq, unchecked)
         except Exception as e:  # noqa: BLE001 -- the ranking stays as the weighted sum made it
             logger.warning(f"Name test of the semantic hits failed: {type(e).__name__}: {e}")
             return ranked
@@ -461,7 +485,11 @@ class QueryProcessor:
         the newest of the paragraphs that hold every word come first: a daily story has hundreds
         of them and the rank among them is arbitrary. The paragraph's id comes last (SYS-194 #396):
         without a unique key, tied paragraphs beyond `k` were cut differently on each run, and the
-        same question got other cards."""
+        same question got other cards.
+
+        SYS-307: `ts_rank_cd` is computed only for the rows that can still reach the top `k`: those whose
+        `rank()` over the leading keys (coverage, then newest) is <= k. `rank()`, so every row tied at
+        place `k` stays in; a row ranked past it has `k` rows ahead whatever its later keys say."""
         start_day, end_day = filters.bounds(today)
         score, has, params = cls._word_tests(kq, "c.fts_vector")
         params.update({"k": k, "anchors": " | ".join(keywords.lexeme(w) for w in kq.anchors), "need": kq.need})
@@ -475,25 +503,35 @@ class QueryProcessor:
         where = " ".join(sql for name, sql in cls._FTS_FILTERS if filter_values[name] is not None)
         params.update({name: v for name, v in filter_values.items() if v is not None})
         join = "LEFT JOIN articles a ON a.sitemap_id = c.sitemap_id" if filters.topic else ""
-        newest = f"CASE WHEN ({score}) > 0.9999 THEN s.posted_at END DESC NULLS LAST, " if recent else ""
+        newest = f", CASE WHEN ({score}) > 0.9999 THEN s.posted_at END AS newest" if recent else ""
+        lead = "q.keyword_score DESC" + (", q.newest DESC NULLS LAST" if recent else "")
+        order = "w.keyword_score DESC" + (", w.newest DESC NULLS LAST" if recent else "")
         sql = text(f"""
-            SELECT c.chunk_id, c.text_content, c.sitemap_id, c.embedding_id, ({score}) AS keyword_score
-            FROM chunks c
-            JOIN sitemaps s ON c.sitemap_id = s.sitemap_id
-            {join}
-            WHERE c.fts_vector @@ to_tsquery('simple', :anchors)
-              AND c.chunk_level = 2
-              {rule}
-              {where}
-            ORDER BY keyword_score DESC, {newest}ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC,
-                     c.chunk_id DESC
+            SELECT w.chunk_id, w.text_content, w.sitemap_id, w.embedding_id, w.keyword_score
+            FROM (
+                SELECT q.*, rank() OVER (ORDER BY {lead}) AS pos
+                FROM (
+                    SELECT c.chunk_id, c.text_content, c.sitemap_id, c.embedding_id, c.fts_vector,
+                           ({score}) AS keyword_score{newest}
+                    FROM chunks c
+                    JOIN sitemaps s ON c.sitemap_id = s.sitemap_id
+                    {join}
+                    WHERE c.fts_vector @@ to_tsquery('simple', :anchors)
+                      AND c.chunk_level = 2
+                      {rule}
+                      {where}
+                ) q
+            ) w
+            WHERE w.pos <= :k
+            ORDER BY {order}, ts_rank_cd(w.fts_vector, to_tsquery('simple', :anchors)) DESC,
+                     w.chunk_id DESC
             LIMIT :k
         """)
         return sql, params
 
     def _coverage(self, kq: "keywords.KeywordQuery", texts: List[str]) -> List[float]:
         """Each text's IDF-weighted coverage of the question (ADR-006's `keyword_score`), computed by
-        the same `to_tsvector('simple', ...)` that `chunks.fts_vector` stores. One round trip."""
+        the same `to_tsvector('simple', ...)` that `chunks.fts_vector` stores."""
         score, _, params = self._word_tests(kq, "x.v")
         return [float(v) for v in self._per_text(score, params, texts)]
 
@@ -504,21 +542,79 @@ class QueryProcessor:
 
     def _holds_subject(self, kq: "keywords.KeywordQuery", texts: List[str]) -> List[bool]:
         """Whether each text holds one of the question's subject words (ADR-013), by the same
-        tokenization as `_coverage`. One round trip."""
+        tokenization as `_coverage`."""
         _, has, params = self._word_tests(kq, "x.v")
         return [bool(v) for v in self._per_text(f"({' + '.join(has[w] for w in kq.subject)}) >= 1", params, texts)]
 
+    def _coverage_of(self, kq: "keywords.KeywordQuery", hits: List[dict]) -> List[float]:
+        """`_coverage` of each hit's paragraph. SYS-307: from the stored `fts_vector` when the hits carry
+        their chunk ids, so no text is sent."""
+        ids = self._stored_chunk_ids(hits)
+        if ids is None:
+            return self._coverage(kq, [h.get("text_content") or "" for h in hits])
+        score, _, params = self._word_tests(kq, "c.fts_vector")
+        return [float(v) for v in self._by_chunk(score, params, ids, hits, lambda texts: self._coverage(kq, texts))]
+
+    def _holds_subject_of(self, kq: "keywords.KeywordQuery", hits: List[dict]) -> List[bool]:
+        """`_holds_subject` of each hit's paragraph, by chunk id like `_coverage_of`."""
+        ids = self._stored_chunk_ids(hits)
+        if ids is None:
+            return self._holds_subject(kq, [h.get("text_content") or "" for h in hits])
+        _, has, params = self._word_tests(kq, "c.fts_vector")
+        expression = f"({' + '.join(has[w] for w in kq.subject)}) >= 1"
+        return [bool(v) for v in self._by_chunk(expression, params, ids, hits,
+                                                lambda texts: self._holds_subject(kq, texts))]
+
+    def _stored_chunk_ids(self, hits: List[dict]) -> Optional[List[int]]:
+        """The hits' chunk ids when all of them can be scored in `chunks`: port hits, whose paragraph is
+        `chunks.text_content`. None for a FAISS reader or a hit without an id."""
+        if not self._uses_port_dense():
+            return None
+        ids = [h.get("chunk_id") for h in hits]
+        return ids if all(isinstance(i, int) for i in ids) else None
+
+    def _by_chunk(self, expression: str, params: dict, ids: List[int], hits: List[dict], by_text) -> list:
+        """`expression` for each hit's stored chunk; a chunk deleted since the search is scored from the
+        hit's text by `by_text`."""
+        values = self._per_chunk(expression, params, ids)
+        gone = [i for i, v in enumerate(values) if v is None]
+        if gone:
+            for i, v in zip(gone, by_text([hits[i].get("text_content") or "" for i in gone])):
+                values[i] = v
+        return values
+
+    def _per_chunk(self, expression: str, params: dict, ids: List[int]) -> list:
+        """`expression` (fixed SQL over `c.fts_vector`) for each chunk id, in order; None for an id that
+        is not in `chunks`."""
+        sql = text(f"""
+            SELECT x.i, {expression} AS value
+            FROM unnest(CAST(:ids AS bigint[])) WITH ORDINALITY AS x(id, i)
+            LEFT JOIN chunks c ON c.chunk_id = x.id
+            ORDER BY x.i
+        """)
+        with self.client.get_session() as session:
+            return [row.value for row in session.execute(sql, dict(params, ids=list(ids))).fetchall()]
+
     def _per_text(self, expression: str, params: dict, texts: List[str]) -> list:
         """`expression` (fixed SQL over `x.v`, each text's `to_tsvector('simple', ...)`) for each text,
-        in order."""
+        in order. SYS-307: in statements of at most PER_TEXT_MAX_BYTES of text (a longer text alone)."""
         sql = text(f"""
             SELECT x.i, {expression} AS value
             FROM (SELECT u.i, to_tsvector('simple', u.body) AS v
                   FROM unnest(CAST(:texts AS text[])) WITH ORDINALITY AS u(body, i)) AS x
             ORDER BY x.i
         """)
+        batches, size = [[]], 0
+        for body in texts:
+            length = len(body.encode("utf-8"))
+            if batches[-1] and size + length > PER_TEXT_MAX_BYTES:
+                batches.append([])
+                size = 0
+            batches[-1].append(body)
+            size += length
         with self.client.get_session() as session:
-            return [row.value for row in session.execute(sql, dict(params, texts=list(texts))).fetchall()]
+            return [row.value for batch in batches
+                    for row in session.execute(sql, dict(params, texts=batch)).fetchall()]
 
     def _complete_scores(self, text_: str, kq: Optional["keywords.KeywordQuery"], hits: List[dict]) -> None:
         """SYS-106 (#276): an article only one retriever found gets the other signal's score for its
@@ -543,7 +639,7 @@ class QueryProcessor:
         semantic_only = [h for h in hits if h.get("origin") == SEMANTIC]
         if kq is not None and semantic_only:
             try:
-                for h, c in zip(semantic_only, self._coverage(kq, [h.get("text_content") or "" for h in semantic_only])):
+                for h, c in zip(semantic_only, self._coverage_of(kq, semantic_only)):
                     h["keyword_score"] = c
             except Exception as e:  # noqa: BLE001 -- the hits keep their semantic score
                 logger.warning(f"Keyword coverage of semantic-only hits failed: {type(e).__name__}: {e}")
