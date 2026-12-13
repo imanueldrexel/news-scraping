@@ -1,8 +1,8 @@
 # OPS-81 (#645) -- A full disk during a full_text batch save is swallowed: the source reports ok and no disk-full alert is sent
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
 Red commit: fd7406b
-Fix commit: 0c5dc44
+Fix commit: 0c5dc44, a2640bf (Interrogate F1-F6)
 Contract frozen: 2026-12-13
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -24,6 +24,13 @@ Contract frozen: 2026-12-13
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-14 dev (Interrogate F1-F6, from 1aa2ddc). Fix a2640bf, regressions `tests/unit/test_ops81_regressions.py`. Status in-qa; nothing pushed; `status: ready-for-qa` on #645.
+  - Interrogate: two cross-vendor reports converged on six findings (the reports themselves are held by the coordinator). F1 a SQLAlchemy statement wrapper's text embeds scraped `[parameters]` (false positive) and `errno 28`/`winerror 112`/`diskfull` matched inside `[Errno 280]`, `[WinError 1120]`, `NotDiskFull`; F2 a bare `DiskFullError` message was not recognised; F3 the worker detail could lose every marker (D4 masking, marker-less `OSError(28)`); F4 the LIFO walk let a deep `__context__` chain starve `.orig`/`__cause__`; F5 hostile attributes and a broken `__str__` crashed the detector, and `crawl_log.error_msg` lacked "disk full"; F6 `winerror 39` and `EDQUOT` missed.
+  - Fix: `core/disk_full.py` (still imports `errno` and `re` only; `DISK_FULL_MARKERS` verbatim, `source_worker.DISK_FULL_MARKERS is core.disk_full.DISK_FULL_MARKERS`): wrapper text skipped, boundary-safe regex built from the markers, `DiskFullError` short-circuit, BFS walk (32 nodes, cycle-safe), guarded attribute reads, `safe_exc_text`, winerror (112, 39), errno {ENOSPC, EDQUOT}. `source_worker._worker_loop` prefixes `DiskFullError: ` when a disk-full error's detail names no marker, and formats a broken `__str__` safely. `crawler_service_impl` raises `DiskFullError("disk full saving batch N of <site>: <safe detail>")`.
+  - Red/green: the 65 regressions on a `git archive 1aa2ddc` scratch copy (deleted): `49 failed, 16 passed`; on a2640bf: all pass (F1..F6 each have failing cases on 1aa2ddc).
+  - Verification at a2640bf (`QDRANT_URL=http://127.0.0.1:1`): `scripts/ticket.py verify OPS-81` `19 passed`; run_lock + ops81 acceptance + ops81 regressions + ops71 acceptance + ops71 core layer + dbt92: `165 passed, 8 warnings`; full `pytest tests/unit` (includes test_run_lock): `5867 passed, 6 skipped, 28 warnings` (14:36); `repo_rules.check_all('.')` `[]`; `core/disk_full.py` AST imports `{errno, re}`.
+  - Empty diffs: `git diff fd7406b..HEAD -- tests/unit/test_ops81_acceptance.py`; `git diff 950f11c..HEAD -- scripts/run_scheduled_crawl.py newscrawler/application/ newscrawler/infrastructure/services/crawler_service.py newscrawler/domain/services/crawler_service.py`.
+  - Note: `pytest tests/unit/test_run_lock.py tests/unit` collects only test_run_lock (36 tests) in this pytest; run `pytest tests/unit` for the full suite.
 - 2026-12-13 dev (from 950f11c; Shape A). Red fd7406b, fix 0c5dc44. Status stays in-dev: cross-vendor Interrogate is next. Nothing pushed; #645 not edited.
   - On the red commit's file over the unmodified base 950f11c: `16 failed, 3 passed` (with `test_run_lock.py`: `16 failed, 39 passed`). The 3 passes are the AC3 guards. The 16 are AC1 (4), AC2 (6), batch 2 after batch 1 saved, 200-char survival, and the four `core.disk_full` import tests. The AC1/AC2 failures are assertion failures on `len(notified) == 2` (the base sends only the summary), not harness errors.
 
