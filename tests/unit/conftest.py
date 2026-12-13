@@ -56,3 +56,10 @@ def _no_real_database_or_telegram(monkeypatch, tmp_path):
         monkeypatch.setattr(notifier, "TELEGRAM_BOT_TOKEN", "", raising=False)
         monkeypatch.setattr(notifier, "TELEGRAM_CHAT_ID", "", raising=False)
         monkeypatch.setattr(notifier, "OUTBOX_PATH", str(tmp_path / "telegram_outbox.jsonl"), raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_qdrant(monkeypatch):
+    """SYS-303: the web and the newsletter read Qdrant by default, and the default URL is the
+    production store. A unit test that does not inject a repository reaches nothing."""
+    monkeypatch.setenv("QDRANT_URL", "http://127.0.0.1:1")

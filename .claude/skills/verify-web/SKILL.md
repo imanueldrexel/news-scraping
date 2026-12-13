@@ -22,7 +22,7 @@ $v = ".claude\skills\verify-web\scripts\verify_web.py"
 
 ```powershell
 venv\Scripts\python.exe $v launch            # Postgres-only pages (/, /entitas, /api/health); ~10 s
-venv\Scripts\python.exe $v launch --warm     # also loads MiniLM + NEWS_L1/L2 FAISS (needed by `drive search`); ~60 s, a few GB RAM
+venv\Scripts\python.exe $v launch --warm     # also loads MiniLM at start (needed by `drive search`); dense search reads Qdrant on :6333
 ```
 
 - `launch` picks a free port and starts `venv\Scripts\python.exe -m uvicorn newscrawler.web.app:app --host 127.0.0.1 --port <free>` with `RAG_WARM_AT_STARTUP=0`, or `1` with `--warm`.

@@ -1,11 +1,17 @@
 import logging
-from typing import Any, Callable, Dict, List, Optional, Sequence
+import threading
+import time
+from contextlib import contextmanager
+from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence
 
 import numpy as np
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from newscrawler.domain.repositories.chunk_search_repository import (
+    HEALTH_ENCODER_MISMATCH,
+    HEALTH_OK,
+    HEALTH_UNAVAILABLE,
     ChunkSearchRepository,
     ChunkSearchUnavailable,
     SearchFilters,
@@ -18,33 +24,87 @@ HIT_ROWS_SQL = text(
     "FROM chunks c JOIN sitemaps s USING (sitemap_id) WHERE c.chunk_id = ANY(:ids)"
 )
 
+STATUS_OK, STATUS_UNAVAILABLE = "ok", "unavailable"
+SEARCH_FAILED = "search_failed"
+HEALTH_REASONS = {HEALTH_UNAVAILABLE: "health_unavailable", HEALTH_ENCODER_MISMATCH: "encoder_mismatch"}
+
+
+class DenseRequest:
+    """One request's dense state (SYS-303): whether the store answered, the time spent encoding the
+    query and in Qdrant reads, and the query vectors, which live no longer than the request."""
+
+    def __init__(self, gate: Optional[str] = None):
+        self.gate = gate                        # why every Qdrant read is skipped, or None
+        self.status = STATUS_UNAVAILABLE if gate else STATUS_OK
+        self.reason = gate
+        self.seconds = 0.0
+        self.dense_calls = 0
+        self.vectors: Dict[str, np.ndarray] = {}
+
+    @property
+    def dense_ms(self) -> int:
+        return int(self.seconds * 1000)
+
+    def fail(self) -> None:
+        self.status, self.reason = STATUS_UNAVAILABLE, self.reason or SEARCH_FAILED
+
 
 class PortDenseClient:
     pushes_filters = True
 
     def __init__(self, repo: ChunkSearchRepository, embed_query: Callable[[str], Sequence[float]],
                  embed_documents: Callable[[List[str]], List[Sequence[float]]], db_client,
-                 query_cache: Optional[Dict[str, np.ndarray]] = None):
+                 query_cache: Optional[Dict[str, np.ndarray]] = None, health_ttl_s: Optional[float] = None):
         self.repo = repo
         self.embed_query = embed_query
         self.embed_documents = embed_documents
         self.client = db_client
         self.query_cache = query_cache
+        self.health_ttl_s = health_ttl_s        # None: repo.health() is never asked
+        self._health: Optional[str] = None
+        self._health_at = 0.0
+        self._health_lock = threading.Lock()
+        self._local = threading.local()
+
+    @contextmanager
+    def request_scope(self) -> Iterator[DenseRequest]:
+        """One request on this thread: the health gate is decided once, each query is encoded once."""
+        outer = self._request()
+        if outer is not None:
+            yield outer
+            return
+        request = DenseRequest(self._gate())
+        self._local.request = request
+        try:
+            yield request
+        finally:
+            self._local.request = None
 
     def query_vector(self, query_text: str) -> np.ndarray:
-        if self.query_cache is not None and query_text in self.query_cache:
-            return self.query_cache[query_text]
-        vector = np.asarray(self.embed_query(query_text), dtype="float32")
-        if self.query_cache is not None:
-            self.query_cache[query_text] = vector
+        cache = self.query_cache
+        if cache is None:
+            request = self._request()
+            cache = request.vectors if request is not None else None
+        if cache is not None and query_text in cache:
+            return cache[query_text]
+        with self._timed():
+            vector = np.asarray(self.embed_query(query_text), dtype="float32")
+        if cache is not None:
+            cache[query_text] = vector
         return vector
 
     def search_l2(self, query_text: str, k: int = 10,
                   filters: Optional[SearchFilters] = None) -> List[Dict[str, Any]]:
+        if self._closed():
+            return []
         try:
-            hits = self.repo.search(2, self.query_vector(query_text), k, filters)
+            vector = self.query_vector(query_text)
+            with self._timed():
+                hits = self.repo.search(2, vector, k, filters)
             rows = self._rows([h.chunk_id for h in hits]) if hits else {}
         except (ChunkSearchUnavailable, SQLAlchemyError) as e:
+            if isinstance(e, ChunkSearchUnavailable):
+                self._failed()
             logger.warning(f"Dense search failed: {type(e).__name__}: {e}")
             return []
         out = []
@@ -71,7 +131,7 @@ class PortDenseClient:
             return []
         query = self.query_vector(query_text)
         ids = list(chunk_ids or [])[:len(texts)]
-        stored = self._stored(lambda wanted: self.repo.vectors(2, wanted), ids)
+        stored = self._stored(self._chunk_vectors, ids)
         vectors: List[Optional[np.ndarray]] = [None] * len(texts)
         for i, chunk_id in enumerate(ids):
             if chunk_id is not None and int(chunk_id) in stored:
@@ -88,7 +148,7 @@ class PortDenseClient:
         qvecs = [self.query_vector(q) for q in queries]
         n = len(titles)
         ids = list(sitemap_ids or [])[:n]
-        leads = self._stored(self.repo.lead_vectors, ids)
+        leads = self._stored(self.repo.lead_vectors, ids)    # not part of the dense path's time
         l1_vecs: List[Optional[np.ndarray]] = [None] * n
         title_vecs: List[Optional[np.ndarray]] = [None] * n
         for i, sitemap_id in enumerate(ids):
@@ -116,17 +176,63 @@ class PortDenseClient:
             found = session.execute(HIT_ROWS_SQL, {"ids": [int(c) for c in chunk_ids]}).fetchall()
         return {int(row.chunk_id): row for row in found}
 
-    @staticmethod
-    def _stored(read: Callable[[List[int]], Dict[int, List[float]]],
+    def _stored(self, read: Callable[[List[int]], Dict[int, List[float]]],
                 ids: List[Optional[int]]) -> Dict[int, List[float]]:
         wanted = list(dict.fromkeys(int(i) for i in ids if i is not None))
-        if not wanted:
+        if not wanted or self._closed():
             return {}
         try:
             return read(wanted)
         except ChunkSearchUnavailable as e:
             logger.warning(f"Stored vectors unavailable; embedding instead: {e}")
             return {}
+
+    def _chunk_vectors(self, chunk_ids: List[int]) -> Dict[int, List[float]]:
+        try:
+            with self._timed():
+                return self.repo.vectors(2, chunk_ids)
+        except ChunkSearchUnavailable:
+            self._failed()
+            raise
+
+    def _request(self) -> Optional[DenseRequest]:
+        return getattr(self._local, "request", None)
+
+    def _closed(self) -> bool:
+        request = self._request()
+        return bool(request.gate if request is not None else self._gate())
+
+    def _failed(self) -> None:
+        request = self._request()
+        if request is not None:
+            request.fail()
+
+    def _gate(self) -> Optional[str]:
+        """Why Qdrant must not be read now, from `health()` asked at most once per `health_ttl_s`."""
+        if self.health_ttl_s is None:
+            return None
+        with self._health_lock:
+            if self._health is None or time.monotonic() - self._health_at >= self.health_ttl_s:
+                try:
+                    self._health = self.repo.health()
+                except Exception as e:  # noqa: BLE001 -- a failed probe is an unavailable store
+                    logger.warning(f"Dense health probe failed: {type(e).__name__}: {e}")
+                    self._health = HEALTH_UNAVAILABLE
+                self._health_at = time.monotonic()
+                if self._health != HEALTH_OK:
+                    logger.warning(f"Dense search is off for {self.health_ttl_s:.0f}s: Qdrant health is {self._health}")
+            return HEALTH_REASONS.get(self._health)
+
+    @contextmanager
+    def _timed(self) -> Iterator[None]:
+        request = self._request()
+        start = time.perf_counter()
+        try:
+            yield
+        finally:
+            if request is not None:
+                request.seconds += time.perf_counter() - start
+                request.dense_calls += 1
 
     def _embed_missing(self, vectors: List[Optional[np.ndarray]], texts: List[str]) -> None:
         missing = [i for i, v in enumerate(vectors) if v is None]

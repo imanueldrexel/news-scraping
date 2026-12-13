@@ -178,7 +178,8 @@ class NewsletterGenerator:
         None means no summaries -- the digest lists headlines and says so.
 
         search_l1: NEWS_L1 as `thread_finder`'s search (SYS-147), for the story
-        arcs (SYS-149); None leaves them out."""
+        arcs (SYS-149); None leaves them out. An object with `for_day(day)`
+        (SYS-303) gives the search for that day's window."""
         self.ds = newsletter_datasource
         self._search_l1 = search_l1
         self._embed_documents = embed_documents
@@ -260,6 +261,8 @@ class NewsletterGenerator:
         if search is None:
             logger.warning("NEWSLETTER_ARCS is on but this generator has no NEWS_L1 search: no timelines.")
             search = lambda vector, k: []  # noqa: E731
+        elif hasattr(search, "for_day"):
+            search = search.for_day(plan.date)     # SYS-303: the port filters by the story's window
         return newsletter_edition.ArcInputs(search=search, lookup=self.ds.get_timeline_rows, centroid=centroid,
                                             past=list(self.ds.get_recent_editions(plan.date, ARC_MEMORY_DAYS)))
 

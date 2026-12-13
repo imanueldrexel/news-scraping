@@ -44,6 +44,13 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
 from newscrawler.core import web_copy
 from newscrawler.core.constants import RAG_QUESTION_MAX_CHARS, RAG_WARM_AT_STARTUP
 from newscrawler.core.newsletter_copy import tanggal
+from newscrawler.domain.repositories.chunk_search_repository import (
+    HEALTH_UNAVAILABLE,
+    ChunkSearchRepository,
+    ChunkSearchUnavailable,
+)
+from newscrawler.infrastructure.repositories.chunk_search import dense_backend
+from newscrawler.infrastructure.repositories.chunk_search.port_dense_client import PortDenseClient
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 from newscrawler.web import entity_pages
 from newscrawler.web import filters as web_filters
@@ -63,9 +70,10 @@ logger.setLevel(logging.INFO)
 
 @asynccontextmanager
 async def _lifespan(_app):
-    # SYS-102: load the embedding model and the FAISS indexes while the server starts
-    # accepting requests, so the first question is not the slow one. A thread: start-up
-    # does not wait for it, and a request that arrives first waits on _singleton_lock.
+    # SYS-102: build the search reader (the embedding model; the FAISS indexes under
+    # RAG_DENSE_BACKEND=faiss) while the server starts accepting requests, so the first
+    # question is not the slow one. A thread: start-up does not wait for it, and a
+    # request that arrives first waits on _singleton_lock.
     if RAG_WARM_AT_STARTUP:
         threading.Thread(target=_warm_up, name="rag-warm-up", daemon=True).start()
     yield
@@ -88,6 +96,7 @@ _processor: Optional[QueryProcessor]         = None
 _stats_ds:  Optional[SQLAlchemyNewsletterDataSource] = None
 _site_stats: Optional[SiteStatsCache] = None
 _entity_store: Optional[entity_pages.EntityStore] = None
+_dense_repo: Optional[ChunkSearchRepository] = None
 _sessions = SessionManager()
 _turns = TurnStore()
 
@@ -98,6 +107,20 @@ _turns = TurnStore()
 # discarded. Double-checked locking: the lock is only taken while the
 # singleton is still None, so every call after warm-up is lock-free.
 _singleton_lock = threading.Lock()
+# SYS-303: its own lock. /api/health asks Qdrant, and must not wait behind _singleton_lock,
+# which the warm-up holds for the whole encoder load.
+_dense_repo_lock = threading.Lock()
+# How long one Qdrant health() answer gates the dense half of the search.
+DENSE_HEALTH_TTL_S = 30.0
+
+
+def _get_dense_repo() -> ChunkSearchRepository:
+    global _dense_repo
+    if _dense_repo is None:
+        with _dense_repo_lock:
+            if _dense_repo is None:
+                _dense_repo = dense_backend.build_read_repository()
+    return _dense_repo
 
 
 def _get_processor() -> QueryProcessor:
@@ -107,8 +130,15 @@ def _get_processor() -> QueryProcessor:
             if _processor is None:
                 if _db_client is None:
                     _db_client = SQLAlchemyClient()
-                _faiss_ds  = ChunkFAISSDatasource()
-                _processor = QueryProcessor(_faiss_ds, _db_client)
+                if dense_backend.backend() == dense_backend.FAISS:
+                    _faiss_ds  = ChunkFAISSDatasource()
+                    reader = _faiss_ds
+                else:
+                    repo = _get_dense_repo()
+                    encoder = dense_backend.load_encoder()
+                    reader = PortDenseClient(repo, encoder.embed_query, encoder.embed_documents, _db_client,
+                                             health_ttl_s=DENSE_HEALTH_TTL_S)
+                _processor = QueryProcessor(reader, _db_client)
     return _processor
 
 
@@ -116,7 +146,7 @@ def _warm_up() -> None:
     start = time.monotonic()
     try:
         _get_processor().faiss_ds.search_l2("pemanasan", k=1)
-        logger.info(f"RAG warm-up done in {time.monotonic() - start:.1f}s: the embedding model and FAISS are loaded.")
+        logger.info(f"RAG warm-up done in {time.monotonic() - start:.1f}s: the search reader is built.")
     except Exception as e:  # noqa: BLE001 -- the first request then loads them, as before
         logger.error(f"RAG warm-up failed after {time.monotonic() - start:.1f}s: {type(e).__name__}: {e}")
 
@@ -186,7 +216,8 @@ def _retrieve(question: str, filters, history: list) -> list:
     itself must run inside the threadpool too -- calling it before the dispatch would block
     the event loop for the full model/index load if the warm-up has not finished."""
     processor = _get_processor()
-    _refresh_faiss_if_stale()
+    if dense_backend.backend() == dense_backend.FAISS:
+        _refresh_faiss_if_stale()
     return processor.retrieve(question, filters, history=history)
 
 
@@ -196,7 +227,8 @@ def _answer(question: str, hits: list, history: list) -> AnswerResult:
 
 def _run_query(**kwargs) -> dict:
     processor = _get_processor()
-    _refresh_faiss_if_stale()
+    if dense_backend.backend() == dense_backend.FAISS:
+        _refresh_faiss_if_stale()
     return processor.query(**kwargs)
 
 
@@ -398,12 +430,18 @@ def _health_payload() -> dict:
             "last_crawl":       stats.get("last_crawl"),
             "digests_generated": stats.get("digests_generated"),
             # OPS-04: a gap between this and chunks_indexed is exactly the silent
-            # divergence check_store_consistency.py exists to catch.
+            # divergence check_store_consistency.py exists to catch. The crawl writes
+            # FAISS until P2-c (SYS-304), whatever this process reads.
             "faiss_docs":       _faiss_doc_counts(),
+        }
+        if dense_backend.backend() == dense_backend.FAISS:
             # DBT-16 (#51): what THIS process searches. When faiss_docs has moved
             # on and this has not, the process is serving an older snapshot.
-            "faiss_in_memory":  _faiss_in_memory(),
-        }
+            payload["faiss_in_memory"] = _faiss_in_memory()
+        else:
+            # SYS-303: what this process searches. A dense outage is not a "degraded" 503:
+            # the page still answers from the keyword search.
+            payload.update(_dense_health())
         if errors:
             # Named per metric: "which number is missing" is the operator's first
             # question, and it distinguishes one absent table from a dead DB.
@@ -411,6 +449,24 @@ def _health_payload() -> dict:
         return payload
     except Exception as e:
         return {"status": "degraded", "error": f"{type(e).__name__}: {e}"}
+
+
+def _dense_health() -> dict:
+    """{"dense": "ok"|"unavailable"|"encoder_mismatch", "dense_points": {"NEWS_L1": n|None, ...}}.
+    Never raises; needs no embedding model."""
+    points = {"NEWS_L1": None, "NEWS_L2": None}
+    try:
+        repo = _get_dense_repo()
+        state = repo.health()
+    except Exception as e:  # noqa: BLE001 -- reported as the store's state
+        logger.warning(f"Dense health failed: {type(e).__name__}: {e}")
+        return {"dense": HEALTH_UNAVAILABLE, "dense_points": points}
+    for name, level in (("NEWS_L1", 1), ("NEWS_L2", 2)):
+        try:
+            points[name] = repo.count(level)
+        except ChunkSearchUnavailable as e:
+            logger.warning(f"Could not count {name} in Qdrant: {e}")
+    return {"dense": state, "dense_points": points}
 
 
 def _faiss_in_memory() -> Optional[dict]:

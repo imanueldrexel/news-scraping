@@ -91,6 +91,7 @@ class TestWebRefresh:
         assert any("FAISS reload failed" in r.getMessage() for r in caplog.records)
 
     def test_run_query_refreshes_before_searching(self, web, monkeypatch):
+        monkeypatch.setenv("RAG_DENSE_BACKEND", "faiss")     # SYS-303: the reload check is the FAISS path's
         web_app, ds = web
         order = []
         processor = MagicMock()
@@ -102,6 +103,7 @@ class TestWebRefresh:
         assert order == ["refresh", "query"]
 
     def test_the_page_retrieval_refreshes_before_searching(self, web, monkeypatch):
+        monkeypatch.setenv("RAG_DENSE_BACKEND", "faiss")     # SYS-303: the reload check is the FAISS path's
         # ADR-005: the page searches through _retrieve (step one of a turn), not _run_query.
         web_app, ds = web
         order = []

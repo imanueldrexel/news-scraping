@@ -18,6 +18,7 @@ import dataclasses
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import List, Optional, Sequence
@@ -187,7 +188,10 @@ class QueryProcessor:
         filters = filters or Filters()
         today = today or date.today()
         start = time.monotonic()
-        ranked, counts = self.candidates(question, filters, today, history)
+        # SYS-303: the port client's per-request state; a FAISS reader has none
+        scope = getattr(self.faiss_ds, "request_scope", nullcontext) if self._uses_port_dense() else nullcontext
+        with scope() as dense:
+            ranked, counts = self.candidates(question, filters, today, history)
         relevant = [h for h in ranked if passes_floor(h)][:RAG_TOP_K]
         self._attach_entities(relevant)
         for n, hit in enumerate(relevant, 1):
@@ -197,8 +201,16 @@ class QueryProcessor:
                     f"keyword_only={sum(1 for h in relevant if h.get('origin') == KEYWORD)} "
                     f"recent={counts['recent']} window={counts['window']} followup={bool(history)} "
                     f"rewrite={counts['rewrite']} "
-                    f"filters={filters.describe()}")
+                    f"filters={filters.describe()}{self._dense_tokens(dense)}")
         return relevant
+
+    @staticmethod
+    def _dense_tokens(dense) -> str:
+        """The end of the `rag retrieve` line (SYS-303): the dense half's state and time; "" for FAISS."""
+        if dense is None:
+            return ""
+        reason = f" dense_reason={dense.reason}" if dense.reason else ""
+        return f" dense={dense.status}{reason} dense_ms={dense.dense_ms} dense_calls={dense.dense_calls}"
 
     def candidates(self, question: str, filters: Filters, today: date, history: Sequence[dict] = ()):
         """Every candidate article, scored on both signals and ranked, before the floor and the cut
