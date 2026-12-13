@@ -66,8 +66,14 @@ def _gib(size):
     return f"{size / 2 ** 30:.2f} GiB"
 
 
-def _chmod_retry(function, path, _excinfo):
-    """rmtree's onerror: Windows will not delete a read-only file. A second failure is raised."""
+def _chmod_retry(function, path, excinfo):
+    """rmtree's onerror: Windows will not delete a read-only file.
+
+    Only a failed delete is retried. Any other error (rmtree refusing a junction) and a second
+    failure are raised.
+    """
+    if function not in (os.unlink, os.remove, os.rmdir):
+        raise excinfo[1]
     os.chmod(path, stat.S_IWRITE)
     function(path)
 
@@ -78,11 +84,11 @@ def prune(backup_dir, keep_days, apply, now=None, out=print):
         print(f"no backup dir at {backup_dir}", file=sys.stderr)
         return 1
     now = time.time() if now is None else now
-    cutoff = now - keep_days * DAY
+    limit = keep_days * DAY  # compare ages with it: `now - limit` overflows float for a huge --keep-days
     old, kept = [], 0
     for path in _candidates(backup_dir):
         newest, size = scan(path)
-        if newest < cutoff:
+        if now - newest > limit:
             old.append((path, newest, size))
         else:
             kept += 1
@@ -95,7 +101,10 @@ def prune(backup_dir, keep_days, apply, now=None, out=print):
         out(f"DRY RUN (--apply deletes): {len(old)} dir(s), {_gib(total)} "
             f"older than {keep_days} days in {backup_dir}")
         for path, newest, size in old:
-            stamp = time.strftime("%Y-%m-%d %H:%M", time.localtime(newest))
+            try:
+                stamp = time.strftime("%Y-%m-%d %H:%M", time.localtime(newest))
+            except (OSError, OverflowError, ValueError):  # Windows: no local time before 1970
+                stamp = f"epoch {newest:.0f}"
             out(f"{path.name}  {_gib(size)} ({size} bytes)  newest {stamp}  {(now - newest) / DAY:.1f} d")
         out(f"total: {len(old)} dir(s), {_gib(total)} ({total} bytes); kept {kept} dir(s)")
         return 0
@@ -104,7 +113,11 @@ def prune(backup_dir, keep_days, apply, now=None, out=print):
     for path, _, _ in old:
         try:
             newest, size = scan(path)  # again: something may have been written here since the listing
-            if newest >= cutoff:
+            if _is_link(os.lstat(path)):  # an old junction passes the age check below
+                out(f"skipped {path.name}: became a symlink or a junction since the listing")
+                kept += 1
+                continue
+            if now - newest <= limit:
                 out(f"skipped {path.name}: written to since the listing")
                 kept += 1
                 continue
@@ -120,12 +133,22 @@ def prune(backup_dir, keep_days, apply, now=None, out=print):
     return 1 if failed else 0
 
 
+def _dir_arg(value):
+    """--backup-dir: Path("") is the current directory, so an empty value is refused."""
+    if not value.strip():
+        raise argparse.ArgumentTypeError("must not be empty")
+    return Path(value)
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    for stream in (sys.stdout, sys.stderr):  # a dir name the console cannot encode must not abort a run
+        getattr(stream, "reconfigure", lambda **_: None)(errors="backslashreplace")
+    # allow_abbrev=False: `--a` must never mean --apply
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], allow_abbrev=False)
     ap.add_argument("--keep-days", type=int, default=KEEP_DAYS,
                     help=f"keep a dir whose newest file is at most this old (default {KEEP_DAYS})")
     ap.add_argument("--apply", action="store_true", help="delete; without it, only list")
-    ap.add_argument("--backup-dir", type=Path, default=BACKUP_DIR, help=f"default {BACKUP_DIR}")
+    ap.add_argument("--backup-dir", type=_dir_arg, default=BACKUP_DIR, help=f"default {BACKUP_DIR}")
     args = ap.parse_args(argv)
     if args.keep_days < 1:
         ap.error("--keep-days must be at least 1")
