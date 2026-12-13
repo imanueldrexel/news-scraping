@@ -165,6 +165,8 @@ class FakeDB:
 
     def execute(self, q, p):
         today = int(date.today().strftime("%Y%m%d"))
+        if "unnest(CAST(:ids AS bigint[]))" in q:     # SYS-307: coverage by chunk_id; _keyword_half's value
+            return _Result(SimpleNamespace(i=n, value=0.7) for n in range(1, len(p["ids"]) + 1))
         if "FROM chunks c" in q and "ids" in p:
             return _Result(SimpleNamespace(chunk_id=int(i), text_content=PARA, sitemap_id=int(i),
                                            headline=f"Judul {i}", sources="KOMPAS", posted_at=today,
