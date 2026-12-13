@@ -1,8 +1,8 @@
 # OPS-78 (#641) -- A full C: drive is invisible: no free-space alarm on the 05:30 line, and backup_qdrant.py fills the disk further and orphans snapshots inside the Docker VHDX
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
 Red commit: 8ae61df
-Fix commit: 44d424d
+Fix commit: 44d424d, 703237e (Interrogate fixes)
 Contract frozen: 2026-12-13
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -27,6 +27,26 @@ Contract frozen: 2026-12-13
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-13 dev: Claude + Antigravity Interrogate of 44d424d; six verified findings fixed in 703237e, F3 ruled unchanged; 44 regressions in `tests/unit/test_ops78_regressions.py`. Handed to QA.
+
+### Interrogate on 44d424d and what 703237e changed
+1. Claude F1 (HIGH, hole older than OPS-78): a short download was renamed into place as a good snapshot (installed `urllib3` 1.26.15 does not enforce lengths). A download that does not match a positive `Content-Length` now raises `truncated snapshot` before the rename.
+   - Beyond the finding as written: the download sends `Accept-Encoding: identity`. A throwaway `qdrant/qdrant:v1.20.3` on `:6399` gzips the snapshot for requests' default header (chunked, no `Content-Length`), so the check alone would never have fired. With `identity` the length is present and equals the file size; `snapshot()` ran end to end against that container.
+2. Claude F2 + Antigravity F2 (LOW): one malformed list entry dropped the whole sweep. Each entry is now checked on its own; a bad one is warned about and skipped.
+3. Antigravity F1 + F4 (LOW): `-0.0` reads as `0`; `disk_space.limit_bytes` (Decimal) gives the floor to both callers and 1.5x is `(3 * newest + 1) // 2`. At `HOST_MIN_FREE_GB=1.07` or `0.067`, free space equal to the limit used to fail. `decimal` is imported inside the function: the frozen static test lists the module-level imports of `disk_space.py`.
+4. Claude F4 (LOW): list and delete use `CONTROL_TIMEOUT_S = 30`; create, download and restore keep 600.
+5. Antigravity F3 (LOW): a 200 POST without a non-empty string `result.name` is a one-line exit 1, no traceback.
+6. Antigravity unlink note (LOW): a failed `.partial` unlink is a warning on stdout and keeps the download error on stderr.
+- F3, ruling: AC2-before-AC4 precedence retained. Frozen AC2 wants a refused run to make no call that changes Qdrant (its test asserts no call at all), so a low-disk run does not sweep in-container leftovers.
+
+### Verification at 703237e
+- `git diff 8ae61df..HEAD -- tests/unit/test_ops78_acceptance.py` and `git diff 675f18e..HEAD -- .env.example scripts/run_scheduled_index_upkeep.py`: empty.
+- `scripts/ticket.py verify OPS-78`: `119 passed`.
+- The ten files (ops78 acceptance + regressions, ops77, ops67, health check, crawl-log orphans, ops65, vector-writer guard, ops71, ops74): `245 passed`.
+- Regressions: `31 failed, 14 passed` on 44d424d's code, `44 passed` at 703237e (one of the 45 was dropped as a wrong test expectation). 12 mutants of the fixes in a scratch copy: 12/12 red.
+- `python -m newscrawler.tools.repo_rules`: exit 0, no output.
+- `pytest tests/unit -q`: `5664 passed, 6 skipped` (618 s).
+- No prod database, Qdrant or `:8000` touched; nothing pushed.
 - 2026-12-13 dev (dev from 675f18e; Shape A). Red 8ae61df: 43 cases, `43 failed` on the base tree (40 at "disk_space.py is not built", 3 static/doc). With only a seam-only `disk_space.py` stub: `40 failed, 3 passed`, the 3 being behaviour the base already has. Fix 44d424d.
   - The red commit was amended once before the fix commit (eee2dd0 -> 8ae61df): one static assertion used `sys.stdlib_module_names`, which Python 3.9 lacks. `43 failed` on base was re-proved with the amended file; `git diff 8ae61df..HEAD -- tests/unit/test_ops78_acceptance.py` is empty.
 
