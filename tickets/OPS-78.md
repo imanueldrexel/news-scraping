@@ -1,6 +1,6 @@
 # OPS-78 (#641) -- A full C: drive is invisible: no free-space alarm on the 05:30 line, and backup_qdrant.py fills the disk further and orphans snapshots inside the Docker VHDX
-Status: in-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: 8ae61df
 Fix commit: 44d424d, 703237e (Interrogate fixes)
 Contract frozen: 2026-12-13
@@ -8,10 +8,10 @@ Contract frozen: 2026-12-13
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given the drive holding the repo has less free space than `HOST_MIN_FREE_GB` (default 20), when the 05:30 health check runs, then it sends one message, separate from the ADR-040 dense message, naming the drive, its free GB and the limit. At or above the limit it sends no disk message. A failing free-space read is logged as a warning, never raised. The existing health-check tests pass unchanged on a machine with any amount of free space. | tests/unit/test_ops78_acceptance.py::test_ac1_* (alarm, separate from dense, boundary, env fallback, failing read, conftest stub) | no |
-| AC2 | unit | Given free space below `HOST_MIN_FREE_GB`, or below 1.5x the size of the newest snapshot set in `backups/qdrant/`, when `backup_qdrant.py` runs, then it exits 1 before any POST to Qdrant, prints the free GB and the needed GB to stderr, and deletes no existing snapshot. | tests/unit/test_ops78_acceptance.py::test_ac2_* (floor, 1.5x newest set, this run's collections, empty dir, zero HTTP calls) | no |
-| AC3 | unit | Given a snapshot whose download fails (an HTTP error, an empty file, or an `OSError` with errno ENOSPC from the write), when `backup_qdrant.py` runs, then: `main` exits 1 with a one-line stderr message naming the error, with no traceback; no `.partial` file remains and nothing is pruned; a DELETE is sent for the snapshot it created. | tests/unit/test_ops78_acceptance.py::test_ac3_* (HTTP error, mid-stream reset, empty file, ENOSPC, failing DELETE, second collection) | no |
-| AC4 | unit | Given Qdrant holds snapshots left in a collection by an earlier run, when `backup_qdrant.py` runs, then for each collection it backs up it calls `GET /collections/{c}/snapshots` and deletes every snapshot listed. It does this before creating a new snapshot and again on the way out, on success or failure. A failing list or delete is printed and does not change the exit code by itself. | tests/unit/test_ops78_acceptance.py::test_ac4_* (before and after, after failure, failing or malformed list/delete) | no |
+| AC1 | unit | Given the drive holding the repo has less free space than `HOST_MIN_FREE_GB` (default 20), when the 05:30 health check runs, then it sends one message, separate from the ADR-040 dense message, naming the drive, its free GB and the limit. At or above the limit it sends no disk message. A failing free-space read is logged as a warning, never raised. The existing health-check tests pass unchanged on a machine with any amount of free space. | tests/unit/test_ops78_acceptance.py::test_ac1_* (alarm, separate from dense, boundary, env fallback, failing read, conftest stub) | yes |
+| AC2 | unit | Given free space below `HOST_MIN_FREE_GB`, or below 1.5x the size of the newest snapshot set in `backups/qdrant/`, when `backup_qdrant.py` runs, then it exits 1 before any POST to Qdrant, prints the free GB and the needed GB to stderr, and deletes no existing snapshot. | tests/unit/test_ops78_acceptance.py::test_ac2_* (floor, 1.5x newest set, this run's collections, empty dir, zero HTTP calls) | yes |
+| AC3 | unit | Given a snapshot whose download fails (an HTTP error, an empty file, or an `OSError` with errno ENOSPC from the write), when `backup_qdrant.py` runs, then: `main` exits 1 with a one-line stderr message naming the error, with no traceback; no `.partial` file remains and nothing is pruned; a DELETE is sent for the snapshot it created. | tests/unit/test_ops78_acceptance.py::test_ac3_* (HTTP error, mid-stream reset, empty file, ENOSPC, failing DELETE, second collection) | yes |
+| AC4 | unit | Given Qdrant holds snapshots left in a collection by an earlier run, when `backup_qdrant.py` runs, then for each collection it backs up it calls `GET /collections/{c}/snapshots` and deletes every snapshot listed. It does this before creating a new snapshot and again on the way out, on success or failure. A failing list or delete is printed and does not change the exit code by itself. | tests/unit/test_ops78_acceptance.py::test_ac4_* (before and after, after failure, failing or malformed list/delete) | yes |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_ops78_acceptance.py tests/unit/test_ops77_acceptance.py tests/unit/test_ops67_acceptance.py tests/unit/test_run_scheduled_health_check.py -q`
@@ -25,6 +25,19 @@ Contract frozen: 2026-12-13
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | AC3 | With the per-download DELETE moved back after the `try`, every test stays green (the way-out sweep covers it). No test fails the list and the download together, where that DELETE is the only cleanup: HEAD sends it, the mutant leaves the new snapshot in the container. | noted |
+| N2 | 1 | NIT | -- | One byte under the limit reads "20.00 GB free, under the limit of 20 GB" (and "only 20.00 GB free; need 20.00 GB"): the display rounds. | noted |
+| N3 | 1 | NIT | -- | `decimal` is imported inside `disk_space.limit_bytes` so the frozen test's list of module-level imports still passes. | noted |
+| N4 | 1 | NIT | -- | A bare `backup_qdrant.py` takes no lock, so its sweep can delete another run's in-container snapshot (already in the Dev log and OPERATIONS.md). | noted |
+
+## QA round 1 (2026-12-13, audited 54507ed) -- PASS
+- Tamper: `git diff 8ae61df..HEAD -- tests/unit/test_ops78_acceptance.py` empty; the seven protected files since 675f18e empty. `.env.example`, `KEEP = 7` and the dense message are unchanged (Out of scope held).
+- `ticket.py verify OPS-78`: 119 passed, exit 0. The ten targeted files: 245 passed (249 run, the extra 4 are `test_ops71_core_layer.py`). `repo_rules`: exit 0, empty. `pytest tests/unit`: 5664 passed, 6 skipped. No DB code or migration changed, so no integration run.
+- Low-disk proof (scratch `git archive`, `shutil.disk_usage` free=0): with `_plenty_of_disk` the six suites that touch the health check are green; without it 36 tests fail (health check 24, ops77 10, ops67 1, crawl-log orphans 1).
+- Mutants: 33 run, 31 red. Survivors: the DELETE one (N1), and dropping only the `OSError` wrap in `_download_one`, which `main`'s own `OSError` catch makes equivalent for AC3 (dropping both is red).
+- Real script and real `requests` against a stub server on a random port: refusal makes 0 requests; success sweeps, sends `Accept-Encoding: identity`, keeps 7 per collection; short body, HTTP 500 and failing list behave per AC3/AC4. `_low_disk_message` on the real C: drive names it, its free GB and the limit.
+- Not re-run by QA: the identity header against a real Qdrant (the dev's `:6399` container check).
+- No prod database, `:6333` or `:8000` contact; no `.env`; no LLM calls; scratch copies removed.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-13 dev: Claude + Antigravity Interrogate of 44d424d; six verified findings fixed in 703237e, F3 ruled unchanged; 44 regressions in `tests/unit/test_ops78_regressions.py`. Handed to QA.
