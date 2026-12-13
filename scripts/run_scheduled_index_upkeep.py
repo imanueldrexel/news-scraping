@@ -13,6 +13,9 @@ One crawl_log row (task='index_upkeep') carries the counts; the 05:30 health che
 Exit 0: every step ran clean with 0 drift. Exit 1: a step failed or the check found drift.
 Exit 2: the lock was still held after --wait-for-crawl, or a bad argument.
 
+Run log: logs/scheduled_index_upkeep_<YYYY-MM-DD_HHMM>.log (OPS-79; SCHEDULE_LOG_DIR, the newest
+SCHEDULE_LOG_KEEP are kept), because Task Scheduler drops stderr.
+
 Task Scheduler, 01:30 WIB daily, 3 h ExecutionTimeLimit -- not registered yet (owner's go):
     schtasks /Create /TN "NewsAggregator Index Upkeep" /SC DAILY /ST 01:30 ^
         /TR "<repo>\venv\Scripts\python.exe <repo>\scripts\run_scheduled_index_upkeep.py --wait-for-crawl 90 --max-minutes 120" ^
@@ -38,7 +41,7 @@ from dotenv import load_dotenv
 
 load_dotenv(os.path.join(REPO_ROOT, ".env"))
 
-from newscrawler.tools import index_upkeep
+from newscrawler.tools import index_upkeep, schedule_log
 from newscrawler.tools.index_reconciler import DEFAULT_BATCH_SIZE, build_reconciler
 from newscrawler.tools.run_lock import RunLock, RunLockHeld, refused_by_run_lock
 
@@ -116,6 +119,14 @@ def main(argv=None) -> int:
                     help="Sweep budget: start no reconcile batch after this long")
     ap.add_argument("--batch-size", type=int, default=None, help="Rows per reconcile batch")
     args = ap.parse_args(argv)
+    _, handler = schedule_log.open_job_log("scheduled_index_upkeep", logger)
+    try:
+        return _main(args)
+    finally:
+        schedule_log.close_job_log(handler)
+
+
+def _main(args) -> int:
     for flag, value in (("--wait-for-crawl", args.wait_for_crawl), ("--max-minutes", args.max_minutes),
                         ("--batch-size", args.batch_size)):
         if value is not None and (not math.isfinite(value) or value <= 0):

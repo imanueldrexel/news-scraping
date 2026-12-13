@@ -49,6 +49,10 @@ carried next to the ADR-040 trigger line.
 OPS-78: when the drive holding the repo has less free space than
 HOST_MIN_FREE_GB (default 20), a message of its own says so. It is not a dense
 cause and does not change the exit code.
+
+OPS-79: each run writes logs/scheduled_health_check_<YYYY-MM-DD_HHMM>.log (SCHEDULE_LOG_DIR; the
+newest SCHEDULE_LOG_KEEP are kept), because Task Scheduler drops stderr. It holds every line the
+run logs, notify_telegram's included, and the text of each message before it is sent.
 """
 import json
 import logging
@@ -65,6 +69,8 @@ try:
     load_dotenv(os.path.join(REPO_ROOT, ".env"))
 except Exception:
     pass
+
+from newscrawler.tools import schedule_log
 
 # The summary now carries emoji; under Task Scheduler (and any cp1252 console) the
 # default stderr encoding would make logging it a UnicodeEncodeError traceback.
@@ -103,6 +109,13 @@ FILTER_AUDIT_TIMEOUT_S = int(os.getenv("FILTER_AUDIT_TIMEOUT_S", 1800))
 INDEX_QUEUE_MAX_AGE_HOURS = float(os.getenv("INDEX_QUEUE_MAX_AGE_HOURS", "26"))
 
 
+def _send(text):
+    """Log the message, then send it: a send that hangs or fails still leaves the text in the run log."""
+    logger.info("telegram: %s", text)
+    from notify_telegram import send
+    return send(text)
+
+
 def filter_audit_due(today) -> bool:
     return FILTER_AUDIT_WEEKDAY >= 0 and today.weekday() == FILTER_AUDIT_WEEKDAY
 
@@ -124,9 +137,8 @@ def run_filter_audit() -> int:
         logger.info(f"filter drift audit exit 0: {tail}")
         return 0
     logger.error(f"filter drift audit exit {returncode}: {tail}")
-    from notify_telegram import send
-    send(f"🔎 Filter drift audit (OPS-18) FAILED, exit {returncode}: nothing was measured this week. "
-         f"{tail[-600:]}")
+    _send(f"🔎 Filter drift audit (OPS-18) FAILED, exit {returncode}: nothing was measured this week. "
+          f"{tail[-600:]}")
     return returncode
 
 
@@ -237,10 +249,17 @@ def _dense_status():
 
 
 def main() -> int:
+    _, handler = schedule_log.open_job_log("scheduled_health_check", logger)
+    try:
+        return _main()
+    finally:
+        schedule_log.close_job_log(handler)
+
+
+def _main() -> int:
     gap_hours = _hours_since_last_health_check()
     if gap_hours is not None and gap_hours > MISSED_RUN_GAP_HOURS:
-        from notify_telegram import send
-        send(
+        _send(
             f"⏰ NewsAggregator health check gap: the last recorded run was "
             f"{gap_hours:.1f}h ago (expected ~daily) -- the scheduled job may not "
             f'be firing. Check `schtasks /Query /TN "NewsAggregator Crawler '
@@ -250,20 +269,17 @@ def main() -> int:
 
     stale_backup = _stale_backup_message()
     if stale_backup:
-        from notify_telegram import send
-        send(f"💾 NewsAggregator DB backup: {stale_backup}")
+        _send(f"💾 NewsAggregator DB backup: {stale_backup}")
         logger.warning(stale_backup)
 
     orphaned = _orphaned_crawl_log_message()
     if orphaned:
-        from notify_telegram import send
-        send(f"📋 NewsAggregator crawl_log: {orphaned}")
+        _send(f"📋 NewsAggregator crawl_log: {orphaned}")
         logger.warning(orphaned)
 
     low_disk = _low_disk_message()
     if low_disk:
-        from notify_telegram import send
-        send(f"💽 NewsAggregator disk: {low_disk}")
+        _send(f"💽 NewsAggregator disk: {low_disk}")
         logger.warning(low_disk)
 
     trigger_line = _adr040_trigger_line()
@@ -272,8 +288,7 @@ def main() -> int:
 
     dense_causes, dense_line = _dense_status()
     if dense_causes:
-        from notify_telegram import send
-        send("🧭 NewsAggregator dense index (ADR-040):\n- " + "\n- ".join(dense_causes))
+        _send("🧭 NewsAggregator dense index (ADR-040):\n- " + "\n- ".join(dense_causes))
         logger.warning("dense index: %s", "; ".join(dense_causes))
     else:
         print(dense_line)
@@ -302,9 +317,8 @@ def main() -> int:
 
     decision = decide_notification(result.returncode, report, HEALTH_ALERT_ON_NO_CHANGE)
     if decision["send"]:
-        from notify_telegram import send
         body = summary or "check_crawlers.py reported unhealthy source(s) but produced no output."
-        send(f"{decision['headline']}\n\n{body}\n{trigger_line}" + (f"\n{dense_line}" if dense_line else ""))
+        _send(f"{decision['headline']}\n\n{body}\n{trigger_line}" + (f"\n{dense_line}" if dense_line else ""))
     else:
         logger.info(f"No notification sent: {decision['reason']}")
 

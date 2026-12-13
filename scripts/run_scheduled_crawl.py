@@ -75,6 +75,9 @@ every source with chunk rows still waiting for vectors (a crashed or killed
 source; they are re-embedded on its next full_text) and any check that grew for
 another reason.
 
+Alerts (OPS-79): after the summary, one more message names Qdrant down (the drain's "Qdrant
+reconcile failed (<n> queued)") and disk full (the sources whose detail says so), when either is so.
+
 Exit code: 0 when every scheduled source completed, 1 when any failed or timed
 out -- so Task Scheduler's own "Last Run Result" reflects it independently of the
 Telegram notification.
@@ -89,6 +92,7 @@ import glob
 import logging
 import math
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -513,6 +517,26 @@ def summary_line(phase_results, deltas, zero_savers, skipped, extra=()):
     return " · ".join(parts)
 
 
+# OPS-79 (#642): the drain's count form only. The count-less "Qdrant reconcile failed: <ExcType>" is any
+# failure of the drain, the database's included.
+QDRANT_DOWN_RE = re.compile(r"^Qdrant reconcile failed \((\d+) queued\)")
+# A source detail's words for a full disk; the last two are Windows' own.
+DISK_FULL_MARKERS = ("Errno 28", "No space left on device", "WinError 112", "not enough space on the disk")
+
+
+def alert_causes(phase_results, reconcile_note) -> list:
+    """OPS-79: what must not stay a trailing clause of the summary, Qdrant first. Pure."""
+    causes = []
+    down = QDRANT_DOWN_RE.match(reconcile_note or "")
+    if down:
+        causes.append("Qdrant down: %s queued" % down.group(1))
+    full = sorted({source for results in phase_results.values() for source, (_, detail) in results.items()
+                   if any(marker in (detail or "") for marker in DISK_FULL_MARKERS)})
+    if full:
+        causes.append("disk full: " + ", ".join(full))
+    return causes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--website", default=None, help="Comma-separated override of the scheduled list")
@@ -745,6 +769,9 @@ def _run(args, log_path=None) -> int:
                                "log %s" % log_path if log_path else ""))
     logger.info("SUMMARY: %s", line)
     _notify(line)
+    causes = alert_causes(phase_results, reconcile_note)
+    if causes:
+        _notify(" · ".join(causes))
 
     failed = [s for results in phase_results.values() for s, (st, _) in results.items() if st != "ok"]
     return 1 if failed or stopped else 0
