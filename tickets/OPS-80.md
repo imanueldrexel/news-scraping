@@ -1,8 +1,8 @@
 # OPS-80 (#643) -- Repair backups and container logs grow without bound
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
 Red commit: a9e0f04
-Fix commit: 44feedb
+Fix commit: 44feedb, da6a702 (Interrogate F1-F5)
 Contract frozen: 2026-12-13
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -26,6 +26,7 @@ Contract frozen: 2026-12-13
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-13 dev (Interrogate rulings). Two cross-vendor passes on 59941d0 (Antigravity ctx_07bf43432691, Claude ctx_caafce3ca8b8) converged on F1-F5 and the AC3/docs nuances. Fixed in da6a702. Ready for QA; not pushed.
 - 2026-12-13 dev (dev from 7d39ab1; Shape A). Red a9e0f04: 29 cases on the base tree, 4 failed and 25 errored at "prune_repair_backups.py is not built", 0 passed. Fix 44feedb. Not pushed, #643 labels untouched; next is the cross-vendor Interrogate.
 
 ### Design calls (Shape A)
@@ -35,9 +36,25 @@ Contract frozen: 2026-12-13
 - A `scan()` error during the listing is not caught: traceback, exit 1, nothing deleted.
 - Stdlib only, no `.env`, no env knob. No edit to `store_repair.py`, `rechunk_stale_chunks.py`, `repair_store_consistency.py` or `requeue_cascaded_articles.py`.
 
-### For Interrogate (observed, not changed: the spec is locked)
+### Interrogate rulings (both passes; fixed in da6a702, proof in tests/unit/test_ops80_regressions.py)
+| # | Sev | Finding at 59941d0 | Fix | Tests |
+|---|-----|--------------------|-----|-------|
+| F1 | high | `--backup-dir ""` was `Path(".")`: the current directory; `--a` abbreviated `--apply` | an empty or blank value is refused (exit 2); `allow_abbrev=False` | `test_f1_*` |
+| F2 | med | an old junction swapped in after the listing: `_chmod_retry` swallowed rmtree's `os.path.islink` refusal, so it printed `deleted` and exited 0 | `--apply` checks for a link again and skips it; `_chmod_retry` retries only unlink/remove/rmdir and re-raises the rest | `test_f2_*` |
+| F3 | med | a dir name cp1252 cannot encode raised mid-run, after earlier deletes | stdout and stderr use `errors="backslashreplace"` | `test_f3_*` |
+| F4 | low | a huge `--keep-days` overflowed float | compare `now - newest` with `keep_days * DAY`, in the listing and the re-check | `test_f4_*` |
+| F5 | low | a pre-1970 mtime crashed `time.localtime()` on Windows | the line shows `epoch <seconds>` | `test_f5_*` |
+
+13 cases. Against the 59941d0 script in a scratch copy: `13 failed`. At da6a702: all 13 pass.
+
+### AC3 owner checklist
+1. Run `--apply` on the existing backups? Today it deletes 12 dirs, 25.05 GiB (dry run below). The 13th, 10.36 GiB, passes 14 days about 2026-12-14 22:38 WIB.
+2. Schedule it? Not while a store repair is in progress. A newly made `faiss_<stamp>/` can already read as old (first note below), so check it before `--apply`.
+3. When to recreate the containers? Once this is merged, the next `docker compose up -d` recreates `postgres` and `qdrant`, which turns log rotation on. So the merge and that command set the time.
+
+### Observed while building (AC1 age rule kept as frozen)
 - `copytree` keeps the source's mtimes. A `faiss_<stamp>` dir (`repair_store_consistency.py`, no rows file) holds only copies, so one made today from an index untouched for 14+ days reads as old at once. This follows AC1's "newest file" rule. It matters for AC3 if the prune is scheduled. In OPERATIONS.md.
-- `--backup-dir ""` resolves to the current directory (checked, dry run: `nothing older than 14 days in .`). With `--apply`, any dir passed is treated as a backup dir. The default is unaffected.
+- `--backup-dir ""` resolved to the current directory (F1, fixed). A dir that is named explicitly, `.` included, is still treated as a backup dir. The default is unaffected.
 
 ### AC3 evidence: dry run on the main checkout's backups/ (2026-12-13, read-only, no --apply)
 `venv\Scripts\python.exe scripts/prune_repair_backups.py --backup-dir "C:\Users\bdrex\Documents\Personal\news-scraping 2\backups"`, exit 0:
@@ -58,6 +75,15 @@ sys91_ALL_20261012T182959Z  4.16 GiB (4471128347 bytes)  newest 2026-10-13 01:30
 total: 12 dir(s), 25.05 GiB (26894442833 bytes); kept 1 dir(s)
 ```
 The one kept is `sys91_ALL_20261130T153743Z` (10.36 GiB), which passes 14 days about 2026-12-14 22:38 WIB.
+
+### Verification at da6a702
+- `git diff a9e0f04..HEAD -- tests/unit/test_ops80_acceptance.py`: empty. `git diff dev..HEAD --` the four protected files: empty.
+- `scripts/ticket.py verify OPS-80`: `32 passed, 1 warning`, exit 0.
+- test_run_lock, ops80 acceptance + regressions, ops67, ops71, dbt92, vector_writer_guard: `125 passed, 9 warnings`.
+- `docker compose -f docker/docker-compose.yaml config --quiet`: exit 0. No `up`, no container touched.
+- Dry run on the main checkout's backups/ (no `--apply`): exit 0, the same 12 dirs and `26894442833 bytes` as below, `kept 1 dir(s)`.
+- `pytest -p no:cacheprovider tests/unit`: `5706 passed, 6 skipped, 27 warnings` (645 s).
+- No prod Postgres, Qdrant or `:8000` contact; no `.env`; nothing pushed.
 
 ### Verification at 44feedb
 - `git diff a9e0f04..HEAD -- tests/unit/test_ops80_acceptance.py`: empty. `git diff dev..HEAD --` the four protected files: empty.
