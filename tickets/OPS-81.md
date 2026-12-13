@@ -1,6 +1,6 @@
 # OPS-81 (#645) -- A full disk during a full_text batch save is swallowed: the source reports ok and no disk-full alert is sent
-Status: in-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: fd7406b
 Fix commit: 0c5dc44, a2640bf (Interrogate F1-F6)
 Contract frozen: 2026-12-13
@@ -8,9 +8,9 @@ Contract frozen: 2026-12-13
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given a full_text crawl whose batch save raises `OSError` errno 28, when the scheduled crawl reports, then its extra message names `disk full: <source>`. | tests/unit/test_ops81_acceptance.py::test_ac1_* (errno 28 with text, bare, empty strerror; winerror 112 on win32) | no |
-| AC2 | unit | Given a full_text crawl whose batch save raises a database `DiskFull` error, when the scheduled crawl reports, then its extra message names `disk full: <source>`. | tests/unit/test_ops81_acceptance.py::test_ac2_* (raw, no-marker-text, SQLAlchemy long and DBAPIError, message-less `.orig` wrapper, article commit) and the batch-2 / 200-char tests | no |
-| AC3 | unit | Given a batch save that raises any other error on batch 1 of 2, when the source is crawled, then batch 2 is still saved and the source's result is `ok`, as today. | tests/unit/test_ops81_acceptance.py::test_ac3_* (RuntimeError, SQLAlchemy non-DiskFull, EACCES) | no |
+| AC1 | unit | Given a full_text crawl whose batch save raises `OSError` errno 28, when the scheduled crawl reports, then its extra message names `disk full: <source>`. | tests/unit/test_ops81_acceptance.py::test_ac1_* (errno 28 with text, bare, empty strerror; winerror 112 on win32) |yes |
+| AC2 | unit | Given a full_text crawl whose batch save raises a database `DiskFull` error, when the scheduled crawl reports, then its extra message names `disk full: <source>`. | tests/unit/test_ops81_acceptance.py::test_ac2_* (raw, no-marker-text, SQLAlchemy long and DBAPIError, message-less `.orig` wrapper, article commit) and the batch-2 / 200-char tests |yes |
+| AC3 | unit | Given a batch save that raises any other error on batch 1 of 2, when the source is crawled, then batch 2 is still saved and the source's result is `ok`, as today. | tests/unit/test_ops81_acceptance.py::test_ac3_* (RuntimeError, SQLAlchemy non-DiskFull, EACCES) |yes |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_ops81_acceptance.py -q`
@@ -22,6 +22,21 @@ Contract frozen: 2026-12-13
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | -- | The 32-node bound of the walk is not pinned: `_MAX_NODES` 31, 33, 8 and unbounded all survive the dev suite. A scratch test (31 context hops found, 32 not) passes at HEAD and kills all four. | noted |
+| N2 | 1 | NIT | -- | A broken `__str__` with no other evidence is untested in the detector and in the worker: dropping the guard (`DF13`) or using `str(e)` in the worker (`SW3`) survives. HEAD is safe (scratch tests pass at HEAD, kill both). | noted |
+| N3 | 1 | NIT | -- | Untested negatives, each correct at HEAD: `ValueError(28)` is not a disk error (OSError guard), a hostile `statement` property, an unhashable `.errno`, the worker adds no `DiskFullError: ` prefix when a marker is already present. Scratch tests pass at HEAD and kill the mutants. | noted |
+| N4 | 1 | NIT | -- | Wrapper predicate variants (`statement` only, `params` only, `orig` check dropped), the lone `not enough space on the disk` marker (as OPS-79 N3), the `repr` fallback of `safe_exc_text`, the exception type raised by the batch save (`DiskFullError` vs `RuntimeError`: the worker's detail matches either), `from e`, and the batch number and site name inside the message are unpinned. None is an AC. | noted |
+| N5 | 1 | NIT | -- | The crawl's own marker test (`run_scheduled_crawl.py:534`, OPS-79, untouched here) is a plain substring, so a detail containing `[Errno 280]` still reads as `errno 28`; the new detector uses word boundaries, the crawl does not. Out of scope (OPS-79 wording); no input seen. | noted |
+
+## QA round 1 (2026-12-14, audited 755fae4) -- PASS
+- Preconditions: HEAD 755fae4, worktree clean, Python 3.9.19, #645 `status: ready-for-qa`. `ticket.py held`: SYS-135 (#312) due (not this ticket). All checks ran with `QDRANT_URL=http://127.0.0.1:1`, `PYTHONDONTWRITEBYTECODE=1`.
+- Tamper (rule 10): `git diff fd7406b..755fae4 -- tests/unit/test_ops81_acceptance.py` empty. `git diff 950f11c..755fae4 -- scripts/run_scheduled_crawl.py newscrawler/application/ newscrawler/infrastructure/services/crawler_service.py newscrawler/domain/services/crawler_service.py` empty. Diff is 3 source files (disk_full.py new, crawler_service_impl.py +8, source_worker.py), 2 test files, the ledger; Out of scope untouched (no sitemap phase, repository, OPS-78 or OPS-79 wording change).
+- Layer: `core/disk_full.py` AST imports `{errno, re}`; `source_worker.DISK_FULL_MARKERS is core.disk_full.DISK_FULL_MARKERS` True; `repo_rules.check_all('.')` `[]`.
+- `ticket.py verify OPS-81`: 19 passed. `pytest tests/unit/test_run_lock.py`: 36 passed. run_lock + ops81 acceptance + ops81 regressions + ops71 acceptance + ops71 core layer + dbt92: 165 passed. Full `pytest tests/unit`: 5867 passed, 6 skipped, 28 warnings (15m17s). No DB code or migration changed, so no integration run.
+- AC1 (errno 28 batch save -> `disk full: <source>`): acceptance `test_ac1_*` pass; independent probe: `OSError(28, ...)`, bare `OSError(28)`, a `__context__` chain and a real spawned `SourceWorker` child (`DiskFullError`, `OSError(28)`, `OSError(28, 400 chars)`) each give a detail that matches a marker; `RuntimeError("boom")` does not. AC2 (`DiskFull`): a real `psycopg2.errors.DiskFull` and a SQLAlchemy `OperationalError` wrapping one are disk full; an `IntegrityError` whose params contain "errno 28 no space left on device" is not. AC3 (other error): `test_ac3_*` pass; mutant `continue -> raise` and `is_disk_full -> True` go red.
+- Mutants (scratch `git archive HEAD` in %TEMP%, deleted in `finally`, worktree untouched): 60 run, 34 red (the cycle-protection mutant hangs and is cut by timeout), 26 survived: N1 (4), N2 (2), N3 (5), N4 (11), and 4 equivalents (`err is None` dropped, `type(args[0]) is int` -> isinstance, `len(args) == 1` -> `>= 1`, tuple membership of an unhashable `winerror`; `SW4` and `SW9` are equivalent: `clip_detail` re-appends any marker it cuts, and `tuple()` of a tuple is the same object). Eleven N1-N3 survivors were killed by 8 scratch tests that pass at HEAD (scratch only, nothing committed). No survivor is a blocker.
+- Every fixed behaviour has a red mutant: the SQLAlchemy wrapper text skip, boundary regex (`errno 28`, `diskfull`), `DiskFullError` short-circuit, BFS order, cycle protection, `.orig`/`__cause__`/`__context__` walk, winerror 112 and 39, ENOSPC and EDQUOT, pgcode, `DiskFull` class name, bare `OSError(ENOSPC)`, `DiskFullError: ` prefix and its `not any` test, 200-char survival, `safe_exc_text` in the service, `disk full` in the message, `is_disk_full` in the batch save, non-disk errors still swallowed.
+- Isolation: no prod DB, `newsaggregator_test`, `:6333`, Docker, Telegram, `:8000`, or main `logs/` contact; the real-child probe ran against a stub crawler. `git status --short` clean after the run. #645 stays open: the branch is not merged or pushed.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-14 dev (Interrogate F1-F6, from 1aa2ddc). Fix a2640bf, regressions `tests/unit/test_ops81_regressions.py`. Status in-qa; nothing pushed; `status: ready-for-qa` on #645.
