@@ -24,6 +24,7 @@ printed.
 import argparse
 from datetime import datetime, timezone
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -41,6 +42,13 @@ if str(REPO_ROOT) not in sys.path:
 load_dotenv(REPO_ROOT / ".env")
 
 from newscrawler.tools import disk_space  # noqa: E402  -- after load_dotenv (repo_rules)
+
+# OPS-82: a caller's run log (the 01:30 upkeep) records why a run failed. Run by hand, nothing configures
+# logging, and the NullHandler keeps logging.lastResort from echoing the stderr line a second time. The
+# guard keeps a repeated exec of this file (the unit tests do) from stacking handlers.
+logger = logging.getLogger("backup_qdrant")
+if not any(isinstance(h, logging.NullHandler) for h in logger.handlers):
+    logger.addHandler(logging.NullHandler())
 
 QDRANT_URL = "http://127.0.0.1:6333"
 CONTAINER = "newsaggregator-qdrant"
@@ -336,7 +344,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"wrote {p} ({p.stat().st_size} bytes)")
         return 0
     except (QdrantBackupError, OSError) as e:
-        print(f"backup_qdrant: {_one_line(e)}", file=sys.stderr)
+        line = f"backup_qdrant: {_one_line(e)}"
+        logger.error("%s", line)
+        print(line, file=sys.stderr)
         return 1
 
 
