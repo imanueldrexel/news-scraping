@@ -1153,8 +1153,14 @@ M = [
  ('sys103_order_recency', 'newscrawler/web/query_processor.py',
   "ORDER BY {order}, ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC",
   'ORDER BY w.keyword_score DESC, (SELECT posted_at FROM sitemaps WHERE sitemap_id = c.sitemap_id) DESC'),
+ # retargeted 2026-12-13 (SYS-307 #644 V8): WHERE's tsquery is built by _precise_tsquery; its bare form is :anchors
  ('sys103_back_to_and', 'newscrawler/web/query_processor.py',
-  "WHERE c.fts_vector @@ to_tsquery('simple', :anchors)", "WHERE c.fts_vector @@ to_tsquery('simple', replace(:anchors, ' | ', ' & '))"),
+  'anchor_expr = "to_tsquery(\'simple\', :anchors)"\n', 'anchor_expr = "to_tsquery(\'simple\', replace(:anchors, \' | \', \' & \'))"\n'),
+ # SYS-307 (#644) V8: the precise tsquery. The names' conjunction dropped; the need-subsets ORed instead of ANDed.
+ ('sys307v8_names_dropped', 'newscrawler/web/query_processor.py',
+  '        if names and len(names) <= cls._PRECISE_MAX_TERMS and not (', '        if False and names and not ('),
+ ('sys307v8_subset_is_an_or', 'newscrawler/web/query_processor.py',
+  '"(" + " && ".join(q(w) for w in combo) + ")"', '"(" + " || ".join(q(w) for w in combo) + ")"'),
  ('sys103_any_keyword_kept', 'newscrawler/web/query_processor.py',
   'or hit.get("keyword_score", 0.0) >= RAG_MIN_KEYWORD_COVERAGE)', 'or hit.get("keyword_score", 0.0) > 0)'),
  ('sys103_rerank_x10', 'newscrawler/web/query_processor.py',

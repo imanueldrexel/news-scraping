@@ -15,7 +15,9 @@ daily quota, or the page's own daily cap), `failed` (this call failed; retry),
 `web:<model>` with tokens and dollars, apart from the extraction's budget.
 """
 import dataclasses
+import itertools
 import logging
+import math
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
@@ -476,6 +478,35 @@ class QueryProcessor:
         score = " + ".join(f"CAST(:w{i} AS float8) * {has[w]}" for i, w in enumerate(kq.words))
         return score, has, params
 
+    _PRECISE_MAX_TERMS = 20     # a compound tsquery holds at most this many operands per part
+
+    @classmethod
+    def _precise_tsquery(cls, kq: "keywords.KeywordQuery") -> str:
+        """SYS-307 (V8): the tsquery `WHERE` hands the GIN index, as fixed SQL over the per-word bind
+        parameters `:t<i>`. `:anchors` (any anchor) selects every paragraph holding one rare word; the rule
+        below keeps only those holding `need` anchors and one name. This asks the index for exactly that:
+        an OR of the `need`-subsets of anchors ANDed, then ANDed with an OR of the names. The rows it
+        returns are the rule's, so ids and order are unchanged. Past 20 operands (or C(n, need) > 20)
+        it falls back to `:anchors`."""
+        idx = {w: i for i, w in enumerate(kq.words)}
+
+        def q(w):
+            return f"to_tsquery('simple', :t{idx[w]})"
+        anchors, names, need = list(kq.anchors), list(kq.names), kq.need
+        anchor_expr = "to_tsquery('simple', :anchors)"
+        if anchors and need > 1 and len(anchors) >= 2:
+            if need > len(anchors):
+                if len(anchors) <= cls._PRECISE_MAX_TERMS:
+                    anchor_expr = "(" + " && ".join(q(a) for a in anchors) + ")"
+            elif math.comb(len(anchors), need) <= cls._PRECISE_MAX_TERMS:
+                anchor_expr = "(" + " || ".join(
+                    "(" + " && ".join(q(w) for w in combo) + ")"
+                    for combo in itertools.combinations(anchors, need)) + ")"
+        if names and len(names) <= cls._PRECISE_MAX_TERMS and not (
+                need >= 1 and anchors and set(anchors) <= set(names)):
+            return f"{anchor_expr} && (" + " || ".join(q(n) for n in names) + ")"
+        return anchor_expr
+
     @classmethod
     def _fts_sql(cls, kq: "keywords.KeywordQuery", k: int, filters: Filters, today: date, recent: bool = False):
         """The keyword query as fixed SQL fragments; every word and weight is a bind parameter.
@@ -506,10 +537,13 @@ class QueryProcessor:
         params.update({name: v for name, v in filter_values.items() if v is not None})
         join = "LEFT JOIN articles a ON a.sitemap_id = c.sitemap_id" if filters.topic else ""
         card = "c.text_content, c.sitemap_id, c.embedding_id"      # a hit, besides its id and score
+        precise = cls._precise_tsquery(kq)
+        if precise != "to_tsquery('simple', :anchors)":
+            precise = f"({precise})"          # `@@` and `&&` share a precedence: the query is one operand
         matched = f"""FROM chunks c
                     JOIN sitemaps s ON c.sitemap_id = s.sitemap_id
                     {join}
-                    WHERE c.fts_vector @@ to_tsquery('simple', :anchors)
+                    WHERE c.fts_vector @@ {precise}
                       AND c.chunk_level = 2
                       {rule}
                       {where}"""

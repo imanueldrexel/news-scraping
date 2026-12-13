@@ -349,7 +349,9 @@ class TestFtsSearch:
         _search(qp, BI)
         sql = " ".join(calls[0][0].split())
         assert "plainto_tsquery" not in sql
-        assert "c.fts_vector @@ to_tsquery('simple', :anchors)" in sql
+        # SYS-307 V8: the index is asked for the rule itself, per-word binds: both anchors (need 2; both are
+        # names, so the name rule adds nothing to the tsquery)
+        assert "c.fts_vector @@ (((to_tsquery('simple', :t1) && to_tsquery('simple', :t3))))" in sql
         assert ">= :need" in sql
         # SYS-307: the final order is over the contenders `w`
         assert "ORDER BY w.keyword_score DESC, ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC" in sql

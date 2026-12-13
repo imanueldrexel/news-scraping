@@ -203,3 +203,137 @@ class _Rows:
 
     def execute(self, sql, params=None):
         return SimpleNamespace(fetchall=lambda: self.rows)
+
+
+# ── V8: WHERE asks the GIN index for the rule itself (`_precise_tsquery`) ────
+
+BARE = "to_tsquery('simple', :anchors)"
+
+
+def _w(n):
+    return tuple(f"zzw{i}" for i in range(n))
+
+
+def _kqn(words, anchors, need, names=()):
+    return keywords.KeywordQuery(words=list(words), weights={w: 1.0 / len(words) for w in words},
+                                 anchors=list(anchors), names=list(names), need=need)
+
+
+def _t(kq, *words):
+    return [f"to_tsquery('simple', :t{kq.words.index(w)})" for w in words]
+
+
+def _where(kq, recent=False):
+    sql = _sql(kq, recent)
+    start = sql.index("WHERE c.fts_vector @@ ") + len("WHERE c.fts_vector @@ ")
+    return sql[start:sql.index(" AND c.chunk_level = 2")]
+
+
+@pytest.mark.parametrize("n, need", [(1, 1), (2, 1), (3, 1), (5, 1)])
+def test_v8_need_one_or_a_single_anchor_keeps_the_anchors_tsquery_byte_for_byte(n, need):
+    kq = _kqn(_w(n), _w(n), need)
+    assert QueryProcessor._precise_tsquery(kq) == BARE
+    assert _where(kq) == BARE
+
+
+def test_v8_need_two_of_two_is_the_conjunction():
+    kq = _kqn(_w(2), _w(2), 2)
+    a, b = _t(kq, *kq.words[:2])
+    assert QueryProcessor._precise_tsquery(kq) == f"(({a} && {b}))"
+    assert _where(kq) == f"((({a} && {b})))"
+
+
+def test_v8_need_two_of_three_is_an_or_of_the_three_pairs():
+    kq = _kqn(_w(3), _w(3), 2)
+    a, b, c = _t(kq, *kq.words[:3])
+    assert QueryProcessor._precise_tsquery(kq) == f"(({a} && {b}) || ({a} && {c}) || ({b} && {c}))"
+
+
+def test_v8_need_three_of_four_is_the_four_triples():
+    kq = _kqn(_w(4), _w(4), 3)
+    got = QueryProcessor._precise_tsquery(kq)
+    assert got.count(" || ") == 3 and got.count(" && ") == 8
+    for combo in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)):
+        assert "(" + " && ".join(f"to_tsquery('simple', :t{i})" for i in combo) + ")" in got
+
+
+def test_v8_a_need_above_the_anchors_asks_for_all_of_them():
+    """The rule can never hold; the index is still asked for a superset of the empty set, in per-word binds."""
+    kq = _kqn(_w(2), _w(2), 3)
+    a, b = _t(kq, *kq.words[:2])
+    assert QueryProcessor._precise_tsquery(kq) == f"({a} && {b})"
+
+
+def test_v8_a_need_above_twenty_anchors_falls_back_to_the_anchors_tsquery():
+    kq = _kqn(_w(21), _w(21), 22)
+    assert QueryProcessor._precise_tsquery(kq) == BARE
+    kq = _kqn(_w(20), _w(20), 21)
+    assert QueryProcessor._precise_tsquery(kq).count(" && ") == 19
+
+
+@pytest.mark.parametrize("n, need, cap_ok", [(6, 2, True), (7, 2, False), (6, 3, True), (7, 3, False), (6, 4, True),
+                                              (6, 5, True), (6, 6, True)])
+def test_v8_more_than_twenty_combinations_fall_back_to_the_anchors_tsquery(n, need, cap_ok):
+    kq = _kqn(_w(n), _w(n), need)
+    # C(6,3) = 20 is the cap; C(7, 2) = 21 and C(7, 3) = 35 are over it
+    assert (QueryProcessor._precise_tsquery(kq) != BARE) is cap_ok
+
+
+def test_v8_the_names_are_anded_when_they_are_not_all_the_anchors():
+    kq = _kqn(_w(3), _w(3), 2, names=_w(1))
+    a, b, c = _t(kq, *kq.words[:3])
+    got = QueryProcessor._precise_tsquery(kq)
+    assert got == f"(({a} && {b}) || ({a} && {c}) || ({b} && {c})) && ({a})"
+    assert _where(kq) == f"({got})"            # `@@` and `&&` share a precedence: one parenthesised operand
+
+
+def test_v8_two_names_are_an_or_inside_the_conjunction():
+    kq = _kqn(_w(3), _w(3), 1, names=(_w(3)[0], _w(3)[2]))
+    a, _, c = _t(kq, *kq.words[:3])
+    assert QueryProcessor._precise_tsquery(kq) == f"{BARE} && ({a} || {c})"
+    assert _where(kq) == f"({BARE} && ({a} || {c}))"
+
+
+@pytest.mark.parametrize("anchors, names, need", [((0,), (0,), 1), ((0, 1), (0, 1), 2), ((0, 1), (1, 0, 2), 2)])
+def test_v8_names_that_hold_every_anchor_are_redundant_and_left_out(anchors, names, need):
+    kq = _kqn(_w(3), [_w(3)[i] for i in anchors], need, names=[_w(3)[i] for i in names])
+    plain = _kqn(_w(3), [_w(3)[i] for i in anchors], need)
+    assert QueryProcessor._precise_tsquery(kq) == QueryProcessor._precise_tsquery(plain)
+
+
+def test_v8_more_than_twenty_names_are_left_to_the_rule():
+    words = _w(22)
+    kq = _kqn(words, words[:3], 1, names=words[1:])           # 21 names
+    assert QueryProcessor._precise_tsquery(kq) == BARE
+
+
+def test_v8_duplicate_anchors_stay_valid_sql_fragments():
+    kq = _kqn(("zzw0", "zzw1"), ("zzw0", "zzw0", "zzw1"), 2)
+    a, b = _t(kq, "zzw0", "zzw1")
+    assert QueryProcessor._precise_tsquery(kq) == f"(({a} && {a}) || ({a} && {b}) || ({a} && {b}))"
+
+
+@pytest.mark.parametrize("kq", [
+    _kqn(("zz-rare", "bi-rate", "o'brien", "back\\slash"), ("zz-rare", "bi-rate", "o'brien"), 2, names=("bi-rate",)),
+    _kqn(_w(3), _w(3), 2, names=_w(2)[1:]), _kqn(_w(3), _w(3), 1)], ids=["hyphen_quote", "names", "bare"])
+@pytest.mark.parametrize("recent", [False, True])
+def test_v8_no_user_word_is_ever_sql_text(kq, recent):
+    sql, params = QueryProcessor._fts_sql(kq, 20, Filters(), TODAY, recent)
+    text_ = " ".join(sql.text.split())
+    for word in kq.words:
+        assert f"'{word}'" not in text_ and f" {word} " not in text_
+    for i, w in enumerate(kq.words):
+        assert params[f"t{i}"] == keywords.lexeme(w)
+    assert re.findall(r":t\d+", text_) and set(re.findall(r":t(\d+)", text_)) <= {str(i) for i in range(len(kq.words))}
+
+
+@pytest.mark.parametrize("recent", [False, True])
+def test_v8_the_order_the_filters_and_the_rule_are_unchanged(recent):
+    kq = _kqn(_w(3), _w(3), 2, names=_w(1))
+    sql, params = QueryProcessor._fts_sql(kq, 20, Filters(topic="markets", source="X", days=7), TODAY, recent)
+    flat = " ".join(sql.text.split())
+    assert "AND c.chunk_level = 2 AND ((c.fts_vector @@ to_tsquery('simple', :t0))::int + " in flat
+    assert ">= :need AND ((c.fts_vector @@ to_tsquery('simple', :t0))::int) >= 1" in flat
+    assert "AND a.topic = :topic AND s.sources = :source AND s.posted_at >= :from_day" in flat
+    assert "ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC" in flat
+    assert params["anchors"] == " | ".join(keywords.lexeme(w) for w in kq.anchors) and params["need"] == 2
