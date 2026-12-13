@@ -1330,8 +1330,8 @@ M = [
   '        if cached is None or cached[0] is not vs:\n', '        if cached is None:\n'),
  # retargeted 2026-12-13 (SYS-307 #644): the statement ranks its contenders in an outer query
  ('sys106_embedding_id_not_selected', 'newscrawler/web/query_processor.py',
-  'w.sitemap_id, w.embedding_id, w.keyword_score',
-  'w.sitemap_id, NULL AS embedding_id, w.keyword_score'),
+  'c.sitemap_id, c.embedding_id, c.fts_vector',
+  'c.sitemap_id, NULL AS embedding_id, c.fts_vector'),
  ('sys104_thread_not_recorded', 'newscrawler/web/app.py',
   '        _sessions.record_question(sid, question)\n', ''),
  ('sys104_json_thread_not_recorded', 'newscrawler/web/app.py',
