@@ -12,6 +12,18 @@ def _isolated_run_lock(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _plenty_of_disk(monkeypatch):
+    """OPS-78 (#641): the health check alarms and backup_qdrant.py refuses on low free space. Unit
+    tests see unlimited space, so they pass on any machine; a test about a full disk patches
+    disk_space.disk_usage itself, after this."""
+    from types import SimpleNamespace
+
+    from newscrawler.tools import disk_space
+    unlimited = SimpleNamespace(total=2**63 - 1, used=0, free=2**63 - 1)
+    monkeypatch.setattr(disk_space, "disk_usage", lambda path: unlimited)
+
+
+@pytest.fixture(autouse=True)
 def _no_real_backoff_sleep(monkeypatch):
     """SYS-66/SYS-70: the page loader sleeps between retries and to pace a host.
     Unit tests never wait for real; a test that needs the delays patches
