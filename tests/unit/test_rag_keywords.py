@@ -352,7 +352,7 @@ class TestFtsSearch:
         assert "c.fts_vector @@ to_tsquery('simple', :anchors)" in sql
         assert ">= :need" in sql
         # SYS-307: the final order is over the contenders `w`
-        assert "ORDER BY w.keyword_score DESC, ts_rank_cd(w.fts_vector, to_tsquery('simple', :anchors)) DESC" in sql
+        assert "ORDER BY w.keyword_score DESC, ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC" in sql
         # the name rule: one of the names must be present
         assert sql.count(">= 1") == 1
         # DBT-62: paragraphs only; an L1 lead repeats the article's first two paragraphs

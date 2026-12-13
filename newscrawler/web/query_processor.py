@@ -489,7 +489,9 @@ class QueryProcessor:
 
         SYS-307: `ts_rank_cd` is computed only for the rows that can still reach the top `k`: those whose
         `rank()` over the leading keys (coverage, then newest) is <= k. `rank()`, so every row tied at
-        place `k` stays in; a row ranked past it has `k` rows ahead whatever its later keys say."""
+        place `k` stays in; a row ranked past it has `k` rows ahead whatever its later keys say. The window
+        sorts ids and keys only, the paragraphs are joined back after it. Without a recency cue, when
+        `WHERE` already requires every word, every match ties and the statement has no window."""
         start_day, end_day = filters.bounds(today)
         score, has, params = cls._word_tests(kq, "c.fts_vector")
         params.update({"k": k, "anchors": " | ".join(keywords.lexeme(w) for w in kq.anchors), "need": kq.need})
@@ -503,27 +505,38 @@ class QueryProcessor:
         where = " ".join(sql for name, sql in cls._FTS_FILTERS if filter_values[name] is not None)
         params.update({name: v for name, v in filter_values.items() if v is not None})
         join = "LEFT JOIN articles a ON a.sitemap_id = c.sitemap_id" if filters.topic else ""
-        newest = f", CASE WHEN ({score}) > 0.9999 THEN s.posted_at END AS newest" if recent else ""
-        lead = "q.keyword_score DESC" + (", q.newest DESC NULLS LAST" if recent else "")
-        order = "w.keyword_score DESC" + (", w.newest DESC NULLS LAST" if recent else "")
-        sql = text(f"""
-            SELECT w.chunk_id, w.text_content, w.sitemap_id, w.embedding_id, w.keyword_score
-            FROM (
-                SELECT q.*, rank() OVER (ORDER BY {lead}) AS pos
-                FROM (
-                    SELECT c.chunk_id, c.text_content, c.sitemap_id, c.embedding_id, c.fts_vector,
-                           ({score}) AS keyword_score{newest}
-                    FROM chunks c
+        card = "c.text_content, c.sitemap_id, c.embedding_id"      # a hit, besides its id and score
+        matched = f"""FROM chunks c
                     JOIN sitemaps s ON c.sitemap_id = s.sitemap_id
                     {join}
                     WHERE c.fts_vector @@ to_tsquery('simple', :anchors)
                       AND c.chunk_level = 2
                       {rule}
-                      {where}
+                      {where}"""
+        if not recent and kq.need >= len(kq.anchors) and set(kq.words) <= set(kq.anchors):
+            sql = text(f"""
+                SELECT c.chunk_id, {card}, ({score}) AS keyword_score
+                {matched}
+                ORDER BY keyword_score DESC, ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC,
+                         c.chunk_id DESC
+                LIMIT :k
+            """)
+            return sql, params
+        newest = f", CASE WHEN ({score}) > 0.9999 THEN s.posted_at END AS newest" if recent else ""
+        lead = "q.keyword_score DESC" + (", q.newest DESC NULLS LAST" if recent else "")
+        order = "w.keyword_score DESC" + (", w.newest DESC NULLS LAST" if recent else "")
+        sql = text(f"""
+            SELECT w.chunk_id, {card}, w.keyword_score
+            FROM (
+                SELECT q.*, rank() OVER (ORDER BY {lead}) AS pos
+                FROM (
+                    SELECT c.chunk_id, ({score}) AS keyword_score{newest}
+                    {matched}
                 ) q
             ) w
+            JOIN chunks c ON c.chunk_id = w.chunk_id
             WHERE w.pos <= :k
-            ORDER BY {order}, ts_rank_cd(w.fts_vector, to_tsquery('simple', :anchors)) DESC,
+            ORDER BY {order}, ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC,
                      w.chunk_id DESC
             LIMIT :k
         """)
@@ -575,7 +588,7 @@ class QueryProcessor:
         if not self._uses_port_dense():
             return None
         ids = [h.get("chunk_id") for h in hits]
-        return ids if all(isinstance(i, int) for i in ids) else None
+        return ids if all(isinstance(i, int) and not isinstance(i, bool) for i in ids) else None
 
     def _by_chunk(self, expression: str, params: dict, ids: List[int], hits: List[dict], by_text) -> list:
         """`expression` for each hit's stored chunk; a chunk deleted since the search is scored from the

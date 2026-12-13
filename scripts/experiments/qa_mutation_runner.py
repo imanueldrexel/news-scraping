@@ -1151,8 +1151,8 @@ M = [
   '        if kq.names:\n            rule +=', '        if False:\n            rule +='),
  # retargeted 2026-12-13 (SYS-307 #644): the statement ranks its contenders in an outer query
  ('sys103_order_recency', 'newscrawler/web/query_processor.py',
-  "ORDER BY {order}, ts_rank_cd(w.fts_vector, to_tsquery('simple', :anchors)) DESC",
-  'ORDER BY w.keyword_score DESC, (SELECT posted_at FROM sitemaps WHERE sitemap_id = w.sitemap_id) DESC'),
+  "ORDER BY {order}, ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC",
+  'ORDER BY w.keyword_score DESC, (SELECT posted_at FROM sitemaps WHERE sitemap_id = c.sitemap_id) DESC'),
  ('sys103_back_to_and', 'newscrawler/web/query_processor.py',
   "WHERE c.fts_vector @@ to_tsquery('simple', :anchors)", "WHERE c.fts_vector @@ to_tsquery('simple', replace(:anchors, ' | ', ' & '))"),
  ('sys103_any_keyword_kept', 'newscrawler/web/query_processor.py',
@@ -1330,8 +1330,8 @@ M = [
   '        if cached is None or cached[0] is not vs:\n', '        if cached is None:\n'),
  # retargeted 2026-12-13 (SYS-307 #644): the statement ranks its contenders in an outer query
  ('sys106_embedding_id_not_selected', 'newscrawler/web/query_processor.py',
-  'c.sitemap_id, c.embedding_id, c.fts_vector',
-  'c.sitemap_id, NULL AS embedding_id, c.fts_vector'),
+  'c.text_content, c.sitemap_id, c.embedding_id',
+  'c.text_content, c.sitemap_id, NULL AS embedding_id'),
  ('sys104_thread_not_recorded', 'newscrawler/web/app.py',
   '        _sessions.record_question(sid, question)\n', ''),
  ('sys104_json_thread_not_recorded', 'newscrawler/web/app.py',
@@ -2375,6 +2375,9 @@ M = [
  ('sys194_no_unique_key', 'newscrawler/web/query_processor.py',
   ' DESC,\n                     w.chunk_id DESC\n            LIMIT :k',
   ' DESC\n            LIMIT :k'),
+ ('sys194_no_unique_key_flat', 'newscrawler/web/query_processor.py',
+  ' DESC,\n                         c.chunk_id DESC\n                LIMIT :k',
+  ' DESC\n                LIMIT :k'),
  # DBT-60 send-back (2026-10-19): every numeric form is a yyyymmdd or refused.
  ('dbt60b_decimal_not_numeric', 'newscrawler/domain/dtos/dataflow/details/site_map_dto.py',
   '    if isinstance(value, (numbers.Real, Decimal)):', '    if isinstance(value, (int, float)):'),
