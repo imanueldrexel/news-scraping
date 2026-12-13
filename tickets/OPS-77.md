@@ -1,6 +1,6 @@
 # OPS-77 (#635) -- ADR-040: nightly index upkeep -- bounded queue sweep, Postgres-vs-Qdrant check, daily Qdrant snapshots, and dense + 26 h queue-age alarm on the health line
 Status: qa-held
-Held until: 2026-12-15 (AC5: 3 consecutive clean 01:30 WIB nights; the 12-12 night failed because Qdrant is down, so the streak restarts once Qdrant is back; earliest third night 12-15 if restored on 12-12)
+Held until: 2026-12-15 (AC5: 3 consecutive clean 01:30 WIB nights; 12-12 failed (Qdrant down), the streak restarted with 12-13 (clean, night 1); nights 2-3 are 12-14 and 12-15, plus the 12-15 05:30 health line)
 Round: 0 / 3
 Red commit: f9f2ea8
 Fix commit: 1ce5de6
@@ -15,7 +15,7 @@ Contract frozen: 2026-12-09
 | AC2 | unit | Given Postgres chunks and a fake Qdrant with one missing point, one extra point and one payload mismatch per level, when `check_store_consistency.py` runs its Qdrant section, then: it prints per level `live_chunks`, `qdrant_count`, `missing`, `extra` and `payload_mismatch` (`sitemap_id`, `posted_at`, `topic`, `source`), plus the queue size and oldest age; it exits `1`, and `0` when every count is `0`; it calls no port write and passes `test_vector_writer_guard.py`. | tests/unit/test_ops77_acceptance.py::test_ac2_* (drift exit 1, clean exit 0, queued-diff exclusion, streamed merge-join, Qdrant unavailable, --json report, writer guard) | yes |
 | AC3 | unit | Given the daily health run, when any of these holds, then the Telegram message is sent and names each cause; with all four clean, it carries one `dense=ok queue=<n> oldest=<h>h` line: the oldest `enqueued_at` is older than `26 h`; `health()` is not `ok`; `backup_qdrant.py --check` fails; the last nightly consistency counts are not `0`. | tests/unit/test_ops77_acceptance.py::test_ac3_* (each cause alone, all four in one message, young queue, dense=ok printed/logged/next to trigger line, never raises) | yes |
 | AC4 | unit | Given `scripts/run_scheduled_index_upkeep.py` with mocked steps, when it runs, then: it waits for and takes `.scheduled_crawl.lock` (`--wait-for-crawl`, as the 21:00 extraction does); it runs the bounded sweep, the consistency check and `backup_qdrant.py`, in that order; it writes one `crawl_log` row with their counts, and exits non-zero when a step fails. | tests/unit/test_ops77_acceptance.py::test_ac4_* (wait then lock held per step, order, backup after check failure/drift, one crawl_log row, exit 1/2) | yes |
-| AC5 | run: 3 | After the nightly task is registered, each of three consecutive nights shows: the queue at `0` after the sweep; `0` count and `0` payload mismatches on both levels; a new snapshot per collection in `backups/qdrant/`, with the newest 7 kept; `dense=ok` on the next morning's health line. | 3 nights after the owner registers the 01:30 WIB task: crawl_log task='index_upkeep' notes, backups/qdrant/, 05:30 dense=ok line | no (task registered 12-09; nights 12-10 and 12-11 clean, 12-12 failed: Qdrant down since 12-11 ~07:22 WIB; streak restarts) |
+| AC5 | run: 3 | After the nightly task is registered, each of three consecutive nights shows: the queue at `0` after the sweep; `0` count and `0` payload mismatches on both levels; a new snapshot per collection in `backups/qdrant/`, with the newest 7 kept; `dense=ok` on the next morning's health line. | 3 nights after the owner registers the 01:30 WIB task: crawl_log task='index_upkeep' notes, backups/qdrant/, 05:30 dense=ok line | no (task registered 12-09; 12-10 and 12-11 clean, 12-12 failed (Qdrant down 12-11 07:22 to 12-12 22:57 WIB), 12-13 clean: streak 1 of 3) |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_ops77_acceptance.py -q`
@@ -33,6 +33,32 @@ Contract frozen: 2026-12-09
 | N3 | 0 (held) | NIT | - | Dev's candidate follow-up, a stale `completed` `index_upkeep` row still reading clean: the window is bounded, because this job takes the daily snapshots, so a task that stops firing trips the `backup_qdrant.py --check` cause after 48 h, and the 26 h queue-age cause once rows wait. Not filed (no AC; bounded by an existing cause). | noted |
 
 ## QA log (newest first)
+- 2026-12-13 QA (independent; audited branch tip af0f211, code identical to dev b5f7673) -- VERDICT: HELD (AC5). Round not consumed (qa-rules 12).
+  - AC5 evidence. Sources, all read-only: prod `crawl_log` (task='index_upkeep', SELECT in a read-only session; times stored in UTC, 18:30 UTC = 01:30 WIB next day); `backups/qdrant/`; Task Scheduler; `docker inspect`/`docker logs` of `newsaggregator-qdrant`.
+
+    | Night (01:30 WIB) | log_id | status | queue after sweep | l1 live/qdrant, missing/extra/payload | l2 live/qdrant, missing/extra/payload | new snapshot per collection | next 05:30 dense line | Night |
+    |---|---|---|---|---|---|---|---|---|
+    | 12-10 | 9966 | completed (18:30:03-18:33:44 UTC) | remaining=0 | 342195/342195, 0/0/0 | 2447307/2447307, 0/0/0 | news_l1_20261209T183147Z (877,847,040 B), news_l2_20261209T183243Z (6,290,494,464 B) | not recorded (stdout + Telegram only) | clean |
+    | 12-11 | 10110 | completed (18:30:04-18:33:45 UTC) | remaining=0 | 347711/347711, 0/0/0 | 2487451/2487451, 0/0/0 | news_l1_20261210T183158Z (904,481,280 B), news_l2_20261210T183246Z (6,372,055,552 B) | not recorded (stdout + Telegram only) | clean |
+    | 12-12 | 10254 | **failed** after 6 s | remaining=33402, oldest_h=18.1 | check=failed | check=failed | none (backup=failed) | dense alarm (failed row is a cause) | **failed** (Qdrant down) |
+    | 12-13 | 10398 | completed (18:30:04-18:58:14 UTC), article_count 63172 | swept=63172 batches=247 remaining=0 stopped=drained | 355565/355565, 0/0/0 | 2544423/2544423, 0/0/0 | news_l1_20261212T185627Z (938,259,968 B), news_l2_20261212T185713Z (6,527,816,192 B) | reconstructed ok (below) | clean |
+
+  - Verbatim 12-13 note (log 10398): `sweep=ok swept=63172 batches=247 remaining=0 oldest_h=0.0 stopped=drained check=done l1_live=355565 l1_qdrant=355565 l1_missing=0 l1_extra=0 l1_payload=0 l1_queued=0 l2_live=2544423 l2_qdrant=2544423 l2_missing=0 l2_extra=0 l2_payload=0 l2_queued=0 backup=ok`. The 63,172-row backlog left by the outage drained in one bounded run (28 min, within `--max-minutes 120`).
+  - Verbatim 12-12 note (log 10254): `sweep=error swept=0 batches=0 remaining=33402 oldest_h=18.1 stopped=error check=failed backup=failed`.
+  - `backups/qdrant/` now holds 4 snapshots per collection, the 12-09 10:38 WIB manual pair plus one per clean night (none for 12-12). At most 7 are kept, so nothing has been pruned yet.
+  - Task Scheduler: `Get-ScheduledTaskInfo '\NewsAggregator Index Upkeep'` gives LastRunTime 13/12/2026 01:30:01, LastTaskResult 0, NextRunTime 14/12/2026 01:30:00, NumberOfMissedRuns 0. The Operational log for 12-13 shows event 107 (time trigger), 100/129/200 at 01:30:01 (pid 110820), and 201 "return code 0"/102 at 01:58:19. Earlier events have rolled out of the log.
+  - 05:30 health line: `run_scheduled_health_check.py` only prints and logs `dense=ok` to stdout (not captured) and sends it with the crawler message on Telegram, so no file or crawl_log row records it. The 12-13 05:30 run's LastTaskResult 1 is `check_crawlers.py`'s exit code (unhealthy outlets), not the dense status. Each `dense_status` cause was absent at 05:30 12-13, which reconstructs `dense=ok`:
+    - the latest upkeep row (10398) is completed with all DRIFT_KEYS 0;
+    - the newest snapshots were about 3.5 h old;
+    - the queue was drained to 0 at 01:58, so no row could be 26 h old by 05:30;
+    - `newsaggregator-qdrant` started 2026-12-12T15:57:09Z (22:57 WIB) with 0 restarts and is healthy. Its log shows the health check's `GET /collections/news_l1|news_l2[/exists]` at 22:30:07 UTC, all 200.
+    - This is a reconstruction, not the line itself.
+  - AC5 verdict: the 12-12 failure breaks both 3-night windows (12-10..12-12 and 12-11..12-13), so AC5 cannot pass today. The cause is the 12-11/12-12 Qdrant outage, which the 12-12 round already classified as an ops incident; the code reported it as AC3/AC4 require.
+    - Not BLOCKED: there is no failing reproduction against the code (rule 3).
+    - HELD: the streak restarted with 12-13 as night 1. Nights 2 and 3 are 12-14 and 12-15 01:30 WIB, plus the 12-15 05:30 line.
+  - Checks at af0f211, one after another: `ticket.py verify OPS-77` 38 passed (exit 0); `python -m newscrawler.tools.repo_rules` exit 0, empty output. Tamper: `git diff f9f2ea8..HEAD -- tests/unit/test_ops77_acceptance.py` is still exactly the 3 lines of 1eb6946. Full suites were not re-run: there is no code change since the landing run on dev b5f7673.
+  - Ledger: dev's 12-12 round (c180851) was not on this branch, so it was cherry-picked here first (75bf8d9) to keep one ledger history.
+  - Blockers: none. Follow-ups: none. NITs: N1-N3 unchanged.
 - 2026-12-12 QA (independent; HEAD b5f7673 + af0f211) -- VERDICT: HELD (AC5). Round not consumed (qa-rules 12).
   - AC5 evidence, read-only from prod crawl_log (task='index_upkeep'), `backups/qdrant/` and Task Scheduler:
     - Night 1, 12-10 01:30 WIB (log 9966): completed. `sweep=ok remaining=0`; l1 347711/347711 and l2 2487451/2487451 (live/qdrant); missing, extra, payload all 0; `backup=ok`. Snapshots `news_l1_20261209T183147Z`, `news_l2_20261209T183243Z`.
