@@ -543,8 +543,13 @@ class QueryProcessor:
     def _holds_subject(self, kq: "keywords.KeywordQuery", texts: List[str]) -> List[bool]:
         """Whether each text holds one of the question's subject words (ADR-013), by the same
         tokenization as `_coverage`."""
-        _, has, params = self._word_tests(kq, "x.v")
-        return [bool(v) for v in self._per_text(f"({' + '.join(has[w] for w in kq.subject)}) >= 1", params, texts)]
+        expression, params = self._subject_test(kq, "x.v")
+        return [bool(v) for v in self._per_text(expression, params, texts)]
+
+    def _subject_test(self, kq: "keywords.KeywordQuery", vector: str):
+        """(SQL that is true when `vector` holds one of the question's subject words, bind parameters)."""
+        _, has, params = self._word_tests(kq, vector)
+        return f"({' + '.join(has[w] for w in kq.subject)}) >= 1", params
 
     def _coverage_of(self, kq: "keywords.KeywordQuery", hits: List[dict]) -> List[float]:
         """`_coverage` of each hit's paragraph. SYS-307: from the stored `fts_vector` when the hits carry
@@ -560,8 +565,7 @@ class QueryProcessor:
         ids = self._stored_chunk_ids(hits)
         if ids is None:
             return self._holds_subject(kq, [h.get("text_content") or "" for h in hits])
-        _, has, params = self._word_tests(kq, "c.fts_vector")
-        expression = f"({' + '.join(has[w] for w in kq.subject)}) >= 1"
+        expression, params = self._subject_test(kq, "c.fts_vector")
         return [bool(v) for v in self._by_chunk(expression, params, ids, hits,
                                                 lambda texts: self._holds_subject(kq, texts))]
 
