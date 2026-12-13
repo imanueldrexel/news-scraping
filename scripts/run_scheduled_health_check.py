@@ -198,10 +198,11 @@ def _low_disk_message():
         drive = disk_space.drive_of(REPO_ROOT)
         limit_gb = disk_space.min_free_gb(warn=logger.warning)
         free = disk_space.free_bytes(REPO_ROOT)
+        limit = disk_space.limit_bytes(limit_gb)
     except Exception as e:
         logger.warning(f"Could not check free disk space: {e}")
         return None
-    if free >= limit_gb * disk_space.GB:
+    if free >= limit:
         return None
     return (f"drive {drive} has {disk_space.fmt_gb(free)} GB free, under the limit of "
             f"HOST_MIN_FREE_GB={limit_gb:g} GB. Free space before the next crawl or backup.")

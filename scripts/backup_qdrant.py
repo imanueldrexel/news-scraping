@@ -13,7 +13,8 @@ downloaded to `backups/qdrant/` on the Windows disk, beside `backup_db.py`'s dum
    newest snapshot set (OPS-78);
 2. delete every snapshot an earlier run left in the container;
 3. ask Qdrant for a snapshot of the collection;
-4. stream it to `<collection>_<UTC stamp>.snapshot.partial`, refuse an empty file, rename to `.snapshot`;
+4. stream it to `<collection>_<UTC stamp>.snapshot.partial`, refuse an empty file or one shorter or
+   longer than its Content-Length, rename to `.snapshot`;
 5. delete the in-container copy, whether or not the download worked;
 6. only after every collection has a verified snapshot, keep the newest KEEP per collection;
 7. on the way out, success or failure, delete what is still listed in the container.
@@ -48,7 +49,8 @@ BACKUP_DIR = REPO_ROOT / "backups" / "qdrant"
 KEEP = 7
 MAX_AGE_HOURS = float(os.getenv("QDRANT_BACKUP_MAX_AGE_HOURS", "48"))
 DEFAULT_COLLECTIONS = ("news_l1", "news_l2")
-TIMEOUT_S = 600
+TIMEOUT_S = 600  # snapshot create, download, restore
+CONTROL_TIMEOUT_S = 30  # in-container list and delete
 DRILL_POINTS = 200
 DRILL_DIM = 8
 WSLCONFIG = Path(os.path.expanduser("~")) / ".wslconfig"
@@ -71,9 +73,9 @@ def _snapshots(collection: str, backup_dir: Path) -> List[Path]:
     return sorted(p for p in Path(backup_dir).glob("*.snapshot") if rx.fullmatch(p.name))
 
 
-def _call(method, url: str, **kw):
+def _call(method, url: str, timeout: Optional[float] = None, **kw):
     try:
-        resp = method(url, timeout=TIMEOUT_S, **kw)
+        resp = method(url, timeout=TIMEOUT_S if timeout is None else timeout, **kw)
         resp.raise_for_status()
     except requests.RequestException as e:
         raise QdrantBackupError(f"{url}: {e}") from e
@@ -92,7 +94,7 @@ def _warn(message: str) -> None:
 def _delete_remote(http, collection: str, name: str) -> None:
     """Delete an in-container snapshot. Never raises, so it cannot hide the error being handled."""
     try:
-        _call(http.delete, f"{QDRANT_URL}/collections/{collection}/snapshots/{name}")
+        _call(http.delete, f"{QDRANT_URL}/collections/{collection}/snapshots/{name}", timeout=CONTROL_TIMEOUT_S)
     except Exception as e:
         _warn(f"could not delete in-container snapshot {name}: {e}")
 
@@ -100,14 +102,18 @@ def _delete_remote(http, collection: str, name: str) -> None:
 def _clear_remote(http, collection: str) -> None:
     """Delete every snapshot the container lists for `collection`. Never raises."""
     try:
-        listed = _call(http.get, f"{QDRANT_URL}/collections/{collection}/snapshots").json()["result"]
+        listed = _call(http.get, f"{QDRANT_URL}/collections/{collection}/snapshots",
+                       timeout=CONTROL_TIMEOUT_S).json()["result"]
         if not isinstance(listed, list):
             raise ValueError(f"'result' is {type(listed).__name__}, not a list")
-        names = [s["name"] for s in listed]
     except Exception as e:
         _warn(f"{collection}: could not list in-container snapshots: {e}")
         return
-    for name in names:
+    for item in listed:
+        name = item.get("name") if isinstance(item, dict) else None
+        if not isinstance(name, str) or not name.strip():
+            _warn(f"{collection}: skipping a malformed in-container snapshot entry: {item!r}")
+            continue
         _delete_remote(http, collection, name)
 
 
@@ -121,7 +127,7 @@ def _preflight(collections: Sequence[str], backup_dir: Path) -> None:
     """Refuse to start a set the disk cannot hold (OPS-78)."""
     limit_gb = disk_space.min_free_gb(warn=_warn)
     newest = _newest_set_bytes(collections, backup_dir)
-    needed = max(limit_gb * disk_space.GB, 1.5 * newest)
+    needed = max(disk_space.limit_bytes(limit_gb), (3 * newest + 1) // 2)  # 1.5x, rounded up
     free = disk_space.free_bytes(backup_dir)
     if free < needed:
         raise QdrantBackupError(
@@ -129,25 +135,47 @@ def _preflight(collections: Sequence[str], backup_dir: Path) -> None:
             f"(HOST_MIN_FREE_GB={limit_gb:g}; newest snapshot set {disk_space.fmt_gb(newest)} GB x 1.5)")
 
 
+def _content_length(resp) -> int:
+    """The response's Content-Length if it is a positive integer, else 0."""
+    try:
+        return max(int((getattr(resp, "headers", None) or {}).get("Content-Length")), 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def _download_one(http, collection: str, backup_dir: Path) -> Path:
     created = _call(http.post, f"{QDRANT_URL}/collections/{collection}/snapshots", params={"wait": "true"})
-    name = created.json()["result"]["name"]
+    try:
+        name = created.json()["result"]["name"]
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"'name' is {name!r}")
+    except (ValueError, KeyError, TypeError) as e:
+        raise QdrantBackupError(f"{collection}: malformed snapshot response: {e!r}") from e
     final = Path(backup_dir) / f"{collection}_{_stamp()}.snapshot"
     partial = final.with_name(final.name + ".partial")
     try:
         try:
-            with _call(http.get, f"{QDRANT_URL}/collections/{collection}/snapshots/{name}", stream=True) as resp, \
-                    open(partial, "wb") as f:
+            # identity: Qdrant gzips for requests' default Accept-Encoding and then sends no Content-Length
+            with _call(http.get, f"{QDRANT_URL}/collections/{collection}/snapshots/{name}", stream=True,
+                       headers={"Accept-Encoding": "identity"}) as resp, open(partial, "wb") as f:
+                expected = _content_length(resp)
                 for chunk in resp.iter_content(chunk_size=1 << 20):
                     f.write(chunk)
-            if partial.stat().st_size == 0:
+            written_bytes = partial.stat().st_size
+            if expected and written_bytes != expected:
+                raise QdrantBackupError(
+                    f"{collection}: truncated snapshot {name}: got {written_bytes} of {expected} bytes")
+            if written_bytes == 0:
                 raise QdrantBackupError(f"{collection}: downloaded snapshot {name} is empty")
             os.replace(partial, final)
         except OSError as e:  # a full disk, and requests' errors mid-stream
             raise QdrantBackupError(f"{collection}: saving snapshot {name}: {e}") from e
         finally:
-            if partial.exists():
-                partial.unlink()
+            try:
+                if partial.exists():
+                    partial.unlink()
+            except OSError as e:  # must not replace the error being handled
+                _warn(f"could not remove {partial}: {e}")
     finally:
         _delete_remote(http, collection, name)
     return final
