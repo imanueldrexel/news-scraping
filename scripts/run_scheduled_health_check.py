@@ -45,6 +45,10 @@ Qdrant health() not ok, `backup_qdrant.py --check` failing, or the latest
 `index_upkeep` crawl_log row missing, not completed, unreadable or with drift.
 With none of them, `dense=ok queue=<n> oldest=<h>h` is printed, logged and
 carried next to the ADR-040 trigger line.
+
+OPS-78: when the drive holding the repo has less free space than
+HOST_MIN_FREE_GB (default 20), a message of its own says so. It is not a dense
+cause and does not change the exit code.
 """
 import json
 import logging
@@ -186,6 +190,23 @@ def _orphaned_crawl_log_message():
             f"{crawl_log_orphans.describe(rows)}. Close them with scripts/close_abandoned_crawl_log.py.")
 
 
+def _low_disk_message():
+    """OPS-78 (#641): a message when the repo's drive has less than HOST_MIN_FREE_GB free, else
+    None. Never raises: a monitoring check must not crash the health check."""
+    try:
+        from newscrawler.tools import disk_space
+        drive = disk_space.drive_of(REPO_ROOT)
+        limit_gb = disk_space.min_free_gb(warn=logger.warning)
+        free = disk_space.free_bytes(REPO_ROOT)
+    except Exception as e:
+        logger.warning(f"Could not check free disk space: {e}")
+        return None
+    if free >= limit_gb * disk_space.GB:
+        return None
+    return (f"drive {drive} has {disk_space.fmt_gb(free)} GB free, under the limit of "
+            f"HOST_MIN_FREE_GB={limit_gb:g} GB. Free space before the next crawl or backup.")
+
+
 def _adr040_trigger_line() -> str:
     """OPS-65: ADR-040 memory trigger line from the newest 07:00 crawl_memory row. Never raises."""
     from newscrawler.tools.memory_monitor import adr040_trigger_line, latest_crawl_peak_gb
@@ -237,6 +258,12 @@ def main() -> int:
         from notify_telegram import send
         send(f"📋 NewsAggregator crawl_log: {orphaned}")
         logger.warning(orphaned)
+
+    low_disk = _low_disk_message()
+    if low_disk:
+        from notify_telegram import send
+        send(f"💽 NewsAggregator disk: {low_disk}")
+        logger.warning(low_disk)
 
     trigger_line = _adr040_trigger_line()
     print(trigger_line)
