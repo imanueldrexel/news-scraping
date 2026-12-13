@@ -43,6 +43,7 @@ from newscrawler.core.constants import (
 from newscrawler.core.newsletter_copy import outlet
 from newscrawler.core.peak_hours import cost_usd, is_peak
 from newscrawler.core.summarizer import QuotaExhausted, SummarizerError, build_summarizer
+from newscrawler.domain.repositories.chunk_search_repository import SearchFilters
 from newscrawler.web import answer as answer_text
 from newscrawler.web import abbreviations, followup, keywords
 from newscrawler.web.filters import Filters
@@ -253,8 +254,14 @@ class QueryProcessor:
         """Both retrievers under `filters`, merged per article, filtered, scored on both signals and
         ranked. Returns (ranked hits, {"semantic", "fts"})."""
         embedded = abbreviations.expand(text_)     # SYS-207: the keyword query below keeps the original words
-        def search(q):
-            return substantial(self.faiss_ds.search_l2(q, k=RAG_FILTERED_K if filters.active else SEMANTIC_K))
+        if self._uses_port_dense():
+            pushed = self._to_search_filters(filters, today)
+
+            def search(q):
+                return substantial(self.faiss_ds.search_l2(q, k=SEMANTIC_K, filters=pushed))
+        else:
+            def search(q):
+                return substantial(self.faiss_ds.search_l2(q, k=RAG_FILTERED_K if filters.active else SEMANTIC_K))
         # SYS-285 (ADR-040): the keyword half runs on its own connection while FAISS searches
         with ThreadPoolExecutor(max_workers=1, thread_name_prefix="rag-fts") as pool:
             fts_future = (pool.submit(self._fts_search, kq, SEARCH_K, filters, today, cue is not None)
@@ -271,6 +278,20 @@ class QueryProcessor:
         ranked = self._re_rank(merged, today, cue)
         ranked = self._about_first(text_, kq, ranked)
         return self._names_first(kq, ranked), {"semantic": len(semantic_hits), "fts": len(fts_hits)}
+
+    def _uses_port_dense(self) -> bool:
+        return getattr(self.faiss_ds, "pushes_filters", False) is True
+
+    @staticmethod
+    def _to_search_filters(filters: Filters, today: date) -> Optional[SearchFilters]:
+        start, end = filters.bounds(today)
+        pushed = SearchFilters(
+            posted_from=int(start.strftime("%Y%m%d")) if start else None,
+            posted_to=int(end.strftime("%Y%m%d")) if end else None,
+            sources=[filters.source] if filters.source else None,
+            topics=[filters.topic] if filters.topic else None,
+        )
+        return None if pushed == SearchFilters() else pushed
 
     @staticmethod
     def _is_score_list(seq, n: int) -> bool:
@@ -294,7 +315,11 @@ class QueryProcessor:
         l1_texts = [h.get("l1_text") or "" for h in pool]
         l1_ids = [h.get("l1_embedding_id") for h in pool]
         try:
-            sem_scores = self.faiss_ds.opening_similarity(queries, titles, l1_texts, l1_ids)
+            if self._uses_port_dense():
+                sem_scores = self.faiss_ds.opening_similarity(queries, titles, l1_texts, l1_ids,
+                                                              sitemap_ids=[h.get("sitemap_id") for h in pool])
+            else:
+                sem_scores = self.faiss_ds.opening_similarity(queries, titles, l1_texts, l1_ids)
         except Exception as e:  # noqa: BLE001 -- keep the weighted-sum ranking on failure
             logger.warning(f"Opening similarity of candidates failed: {type(e).__name__}: {e}")
             return ranked
@@ -492,8 +517,13 @@ class QueryProcessor:
         keyword_only = [h for h in hits if h.get("origin") == KEYWORD]
         if keyword_only:
             try:
-                scores = self.faiss_ds.similarity(text_, [h.get("text_content") or "" for h in keyword_only],
-                                                  [h.get("embedding_id") for h in keyword_only])
+                texts = [h.get("text_content") or "" for h in keyword_only]
+                embedding_ids = [h.get("embedding_id") for h in keyword_only]
+                if self._uses_port_dense():
+                    scores = self.faiss_ds.similarity(text_, texts, embedding_ids,
+                                                      chunk_ids=[h.get("chunk_id") for h in keyword_only])
+                else:
+                    scores = self.faiss_ds.similarity(text_, texts, embedding_ids)
                 for h, s in zip(keyword_only, scores):
                     h["semantic_score"] = s
             except Exception as e:  # noqa: BLE001 -- the hits keep their keyword score
