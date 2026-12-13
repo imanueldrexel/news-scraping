@@ -1,8 +1,9 @@
 # OPS-82 (#646) -- The 01:30 upkeep run log says backup=failed but not why: backup_qdrant prints the reason to stderr
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
 Red commit: a53d975
 Fix commit: f7d8d89
+Regression commit: 5c97a65
 Contract frozen: 2026-12-13
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -23,6 +24,10 @@ Contract frozen: 2026-12-13
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-14 dev (from 60dd8f3). Status in-qa, handed off on #646 (`status: ready-for-qa`). Regression tests 5c97a65. Nothing pushed.
+  - Interrogate, cross-vendor, both seats at 60dd8f3: Antigravity CLEAN PASS; Claude CLEAN PASS with one LOW (LOW-1: the NullHandler guard and the fixed logger name were unpinned). LOW-1 is now pinned in `tests/unit/test_ops82_regressions.py` (4 tests). Mutants: M2 (unguarded `addHandler`) fails 2 of the 4, M7 (`getLogger(__name__)`) fails 3 of the 4; the unmutated file passes 4. Checked in a throwaway `git archive` copy, since removed; `scripts/backup_qdrant.py` was never edited.
+  - `scripts/ticket.py verify OPS-82`: `10 passed, 1 warning`. Guard files (test_run_lock, ops82 acceptance + regressions, ops78/79/71 acceptance, dbt92): `191 passed`. Full `tests/unit`: `5797 passed, 6 skipped` (5803 collected), exit 0. Note `pytest tests/unit/test_run_lock.py tests/unit` collects only 36 tests (the directory argument is dropped after the file argument), so the full run used `pytest tests/unit`.
+  - Protected diffs empty: `a53d975..HEAD` on test_ops82_acceptance.py, `950f11c..HEAD` on run_scheduled_index_upkeep.py, `60dd8f3..HEAD` on backup_qdrant.py. Every run used `QDRANT_URL=http://127.0.0.1:1` and `PYTHONDONTWRITEBYTECODE=1`; no :6333, `backups/qdrant`, `.env` or main `logs/` contact.
 - 2026-12-13 dev (from 950f11c; Shape A). Red a53d975, fix f7d8d89. Status stays in-dev: cross-vendor Interrogate is next. Nothing pushed; #646 not edited.
   - On unmodified 950f11c the red file gave `3 failed, 7 passed`. The 3 failures are the AC1 cases (QdrantBackupError, OSError, multi-line message: the run log lacks the reason). The 7 passes are the AC2 in-process and real-process cases (3 + 3, today's behaviour) and the out-of-scope guard.
 
