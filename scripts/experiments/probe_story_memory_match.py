@@ -56,8 +56,10 @@ def main(argv=None) -> int:
         rows = {id(a): k for k, a in enumerate(articles)}
         v = np.asarray(vectors, dtype=float)[[rows[id(a)] for a in shown]].mean(axis=0)
         centroid = (v / np.linalg.norm(v)).tolist()
+        search = generator._search_l1
+        search = search.for_day(day) if hasattr(search, "for_day") else search     # SYS-303: the port's
         timeline = find_thread(centroid, day, [a["sitemap_id"] for a in cluster],
-                               generator._search_l1, generator.ds.get_timeline_rows)
+                               search, generator.ds.get_timeline_rows)
         story[day] = {"cluster": {a["sitemap_id"] for a in cluster}, "shown": {a["sitemap_id"] for a in shown}}
         print(f"{day}: cluster {len(cluster)} articles, pick_articles {len(shown)}, timeline {len(timeline)} days")
         prev = story.get(day - timedelta(days=1))

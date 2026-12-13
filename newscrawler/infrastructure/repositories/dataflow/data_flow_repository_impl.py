@@ -1,3 +1,4 @@
+import logging
 from contextlib import contextmanager
 from dataclasses import replace
 from datetime import date
@@ -28,7 +29,10 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source import SQLAlchemyKnowledgeDataSource
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_newsletter_data_source import SQLAlchemyNewsletterDataSource
 from newscrawler.core.newsletter_generator import NewsletterGenerator
+from newscrawler.infrastructure.repositories.chunk_search import dense_backend
 from newscrawler.tools.run_lock import RunLockHeld, reconcile_lock
+
+logger = logging.getLogger(__name__)
 
 
 class DataFlowRepositoryImpl(DataFlowRepository):
@@ -39,18 +43,29 @@ class DataFlowRepositoryImpl(DataFlowRepository):
         self.knowledge_datasource         = SQLAlchemyKnowledgeDataSource(sql_alchemy_client)
         self.knowledge_extractor          = KnowledgeExtractor(self.knowledge_datasource)
         self.newsletter_datasource        = SQLAlchemyNewsletterDataSource(sql_alchemy_client)
+        from newscrawler.tools.index_reconciler import build_reconciler
+        self.index_reconciler = build_reconciler(
+            sql_alchemy_client,
+            embed_documents=self.chunk_faiss_datasource.embedding_model.embed_documents,
+        )
+        # SYS-303: the arcs read NEWS_L1 from the reconciler's Qdrant; FAISS is still written (P2-c)
+        try:
+            dense = dense_backend.backend()
+        except ValueError as e:
+            # The web and the newsletter refuse a mistyped value; the crawl and store_repair must run.
+            logger.warning(f"{e}; this process reads NEWS_L1 from Qdrant")
+            dense = dense_backend.QDRANT
+        if dense == dense_backend.FAISS:
+            search_l1 = l1_search(self.chunk_faiss_datasource.vs_l1)
+        else:
+            search_l1 = dense_backend.L1PortSearch(self.index_reconciler.chunk_search)
         # DBT-02 (#21): one MiniLM per process -- the newsletter embeds with the
         # model the FAISS store already loaded (same model, normalized, batch 64).
         # SYS-68 / ADR-001: the summarizer's calls are counted in api_usage_log
         # through the same datasource knowledge extraction uses.
         self.newsletter_generator         = NewsletterGenerator(
             self.newsletter_datasource, embed_documents=self.chunk_faiss_datasource.embedding_model.embed_documents,
-            usage=self.knowledge_datasource, search_l1=l1_search(self.chunk_faiss_datasource.vs_l1))
-        from newscrawler.tools.index_reconciler import build_reconciler
-        self.index_reconciler = build_reconciler(
-            sql_alchemy_client,
-            embed_documents=self.chunk_faiss_datasource.embedding_model.embed_documents,
-        )
+            usage=self.knowledge_datasource, search_l1=search_l1)
 
     def load_sitemap_data(self, website: str, n_limit: int) -> List[NewsDetailsDTO]:
         news_sitemap_model =  self.news_data_source.load_sitemap(website=website, n_limit=n_limit)

@@ -78,3 +78,10 @@ def _isolated_schedule_logs(tmp_path_factory, monkeypatch):
     tmp_path, which some tests list."""
     monkeypatch.setenv("SCHEDULE_LOG_DIR", str(tmp_path_factory.mktemp("schedule_logs")))
     monkeypatch.delenv("SCHEDULE_LOG_KEEP", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_qdrant(monkeypatch):
+    """SYS-303: the web and the newsletter read Qdrant by default, and the default URL is the
+    production store. A unit test that does not inject a repository reaches nothing."""
+    monkeypatch.setenv("QDRANT_URL", "http://127.0.0.1:1")

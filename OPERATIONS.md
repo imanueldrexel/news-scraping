@@ -60,10 +60,12 @@
 | `PRICE_LAKE_DIR` | _(none)_ | SYS-120: the owner's price lake, Springboard's `data/clean` folder (`<TICKER>.JK/<year>.parquet`, IHSG in `_idx_JKSE`). Read-only; no price copy is kept here. `scripts/experiments/probe_price_source.py` checks it |
 | `RAG_ANSWER_TIMEOUT_S` / `RAG_ANSWER_MAX_TOKENS` | `30` / `600` | SYS-98: per-answer timeout and output bound (OpenAI-compatible provider) |
 | `RAG_REWRITE_TIMEOUT_S` / `RAG_REWRITE_MAX_TOKENS` | `6` / `80` | SYS-104 (ADR-010): a follow-up question is rewritten into a standalone one by one `RAG_LLM_PROVIDER` call before its cards are retrieved (measured 0.9-2.9 s, ~$0.0001 each, counted under `web:<model>` and `RAG_DAILY_COST_LIMIT_USD`). One attempt: no SDK retry, no wait on a 429. Past the timeout, on any error or an unusable reply, the follow-up falls back: a back-reference (`-nya`, *dia/mereka/beliau/tersebut*) is retrieved with the thread, anything else on its own words. The `rag follow-up rewrite=llm|kept|fallback-thread|fallback-own` log line names which |
-| `RAG_FILTERED_K` | `200` | SYS-92/SYS-100: paragraphs the semantic search fetches when a topic / portal / date filter is set, before filtering on the database's metadata (the keyword search filters in SQL) |
+| `RAG_FILTERED_K` | `200` | SYS-92/SYS-100: only under `RAG_DENSE_BACKEND=faiss`: paragraphs the semantic search fetches when a topic / portal / date filter is set, before filtering on the database's metadata (the keyword search filters in SQL). Qdrant applies the filters itself |
 | `RAG_MIN_KEYWORD_COVERAGE` | `0.6` | SYS-103 (#273, ADR-006): a keyword hit below `RAG_MIN_SEMANTIC_SCORE` is still a source when it covers this share of the question's IDF-weighted words (0..1). Every candidate is scored on both signals (ADR-007); the log's `keyword_only=` counts the sources only the keyword half found. The words' document frequencies come from `pg_stats` (common words) and exact counts (rare words), cached per process for 24 h |
 | `RAG_QUESTION_MAX_CHARS` | `500` | Longest question the page accepts |
-| `RAG_WARM_AT_STARTUP` | `1` | SYS-102: load MiniLM and both FAISS indexes when the web app starts (a background thread; the log says `RAG warm-up done in Ns`). `0` = load on the first question |
+| `RAG_WARM_AT_STARTUP` | `1` | SYS-102: load MiniLM (and under `RAG_DENSE_BACKEND=faiss` both FAISS indexes) when the web app starts (a background thread; the log says `RAG warm-up done in Ns`). `0` = load on the first question |
+| `RAG_DENSE_BACKEND` | `qdrant` | SYS-303 (ADR-040 P2-b): where the web search and the newsletter's story arcs read vectors. `qdrant`, or `faiss` to roll back (see "Rolling back the dense reads"). Any other value is refused |
+| `QDRANT_URL` | `http://127.0.0.1:6333` | ADR-040: the Qdrant the crawl writes and the web and newsletter read. Reads time out after 5 s |
 | `WEB_DB_WAIT_TIMEOUT_S` | `120` | OPS-61: seconds `scripts/run_web_server.py` waits for Postgres (`SELECT 1`) on cold boot before logging an error and exiting `1` |
 | `WEB_LOG_DIR` | `logs/` | OPS-61: directory where `scripts/run_web_server.py` writes rotating logs (`web_server.log`, 5 MB × 5 backups) |
 | `SITEMAP_RECRAWL_COOLDOWN_DAYS` | `7` | Days before a sitemap with no `articles` row is offered to the article crawl again |
@@ -166,7 +168,7 @@ uvicorn newscrawler.web.app:app --port 8000
 4. The error itself goes to the log only. Each question logs `rag retrieve ms=… semantic=… fts=… articles=… kept=… keyword_only=… recent=… followup=… filters=…` and `rag answer status=… ms=… tokens=…/… cost=$…`.
 
 **Retrieval (ADR-007):**
-- FAISS (100 paragraphs, `RAG_FILTERED_K` with a filter) and the keyword half (20); paragraphs under 15 words are skipped.
+- Qdrant (100 paragraphs, with the topic / portal / date filters applied in the search) and the keyword half (20); paragraphs under 15 words are skipped.
 - An article only one retriever found is scored on the other signal too: its stored vector's cosine, or its coverage.
 - A question that asks for recent news re-ranks by recency for articles relevant by meaning. The cue sets the horizon and weight, logged as `recent=`: "hari ini / sekarang" 1 day 0.3, "pekan ini" 3 days 0.2, "terbaru" 7 days 0.1.
 - A follow-up (`followup=True`) is retrieved with the session's last two questions, answered or not.
@@ -178,7 +180,11 @@ uvicorn newscrawler.web.app:app --port 8000
 
 **Replay check:** `scripts/experiments/replay_rag_answers.py --base http://127.0.0.1:8000 --out <dir>` asks 15 fixed questions and a follow-up and checks each answer: citations in range, at most 120 words, no Markdown, English months or internal names.
 
-The UI loads NEWS_L1/NEWS_L2 at start-up (`RAG_WARM_AT_STARTUP`). The crawler (another process) saves them after every source. Before a query, at most every `FAISS_RELOAD_CHECK_S` seconds (default 30), the UI compares the files' generation with the one it loaded and reloads a level that changed, so no restart is needed after a crawl (DBT-16, #51). `/api/health` shows both sides: `faiss_docs` is on disk, and `faiss_in_memory` (`loaded_at`, `docs`) is what this process searches. They differ only until the next query after a save.
+**Dense reads (SYS-303, ADR-040).** The UI and the newsletter's story arcs search Qdrant; the process loads the encoder and no FAISS index. The crawler writes Qdrant through its reconciler (and FAISS too, until P2-c). `/api/health` shows `dense` (`ok`, `unavailable`, `encoder_mismatch`) and `dense_points` per level next to `faiss_docs`; it stays HTTP 200 during a dense outage. The health answer is reused for 30 s: while it is not `ok`, a question is answered from the keyword search alone. Each `rag retrieve` line ends with `dense=… dense_ms=… dense_calls=…`, plus `dense_reason=health_unavailable|encoder_mismatch|search_failed` when dense was not used. `encoder_mismatch` means this process embeds with another model or revision than the stored vectors.
+
+**Rolling back the dense reads.** Put `RAG_DENSE_BACKEND=faiss` in `.env` and restart the web server; the 12:00 newsletter reads it on its next run. The web app loads `.env` with `override=True`, so a value in `.env` wins over one set in the shell or the task: to go back to Qdrant, remove the line from `.env`. Under `faiss` the process loads NEWS_L1/NEWS_L2 (13-16 GB) at start-up; before a query, at most every `FAISS_RELOAD_CHECK_S` seconds (default 30), it reloads a level the crawler saved (DBT-16, #51), and `/api/health` shows `faiss_in_memory` (`loaded_at`, `docs`) next to `faiss_docs` instead of the dense fields.
+
+**Footprint and latency check (SYS-303 AC3/AC4).** `venv\Scripts\python.exe scripts\measure_rag_footprint.py` starts a private server on a free port and gates cold start, private commit and warm `retrieve()` p95; `--during-crawl` gates the dense path's p99 while a scheduled crawl is saving. Exit 0 = PASS, 1 = a bar was missed, 2 = not measured. Server logs land under `reports/rag_footprint/`.
 
 #### Auto-start & Remote Access over Tailscale (OPS-61)
 

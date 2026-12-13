@@ -12,6 +12,8 @@ import threading
 import time
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 import newscrawler.web.app as app_mod
 
 
@@ -67,6 +69,11 @@ class TestQueryRoutesRunOffTheEventLoop:
 
 
 class TestSingletonConstructionIsLockedAgainstConcurrentFirstRequests:
+    @pytest.fixture(autouse=True)
+    def _faiss_backend(self, monkeypatch):
+        """SYS-303: these count ChunkFAISSDatasource builds; the port's twin is in test_sys303_acceptance."""
+        monkeypatch.setenv("RAG_DENSE_BACKEND", "faiss")
+
     def setup_method(self):
         _reset_singletons()
 
