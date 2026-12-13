@@ -1,7 +1,6 @@
 # OPS-80 (#643) -- Repair backups and container logs grow without bound
-Status: qa-held
-Held until: 2026-12-14 (AC3: the owner's three decisions -- `--apply`, scheduling, recreating the containers; none answered yet)
-Round: 0 / 3
+Status: passed
+Round: 1 / 3
 Red commit: a9e0f04
 Fix commit: 44feedb, da6a702 (Interrogate F1-F5)
 Contract frozen: 2026-12-13
@@ -11,7 +10,7 @@ Contract frozen: 2026-12-13
 |----|------|-----------|-------|--------|
 | AC1 | unit | Given `backups/` with repair dirs older and newer than `--keep-days` (default 14; a dir's age is its newest file), plus `pg_dump/` and `qdrant/`, when `scripts/prune_repair_backups.py` runs, then: it lists each old dir with its size and deletes nothing; with `--apply` it deletes exactly those dirs; it never touches `pg_dump/`, `qdrant/` or a top-level file. | tests/unit/test_ops80_acceptance.py::test_ac1_* (dry run, --apply, protected names in any case, top-level files, newest file, 14 d boundary, --keep-days, junctions, read-only and locked files, missing dir, re-check before delete, static guards) | yes |
 | AC2 | unit | Given `docker/docker-compose.yaml`, when it is parsed, then `postgres` and `qdrant` each have `logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}`, and `test_ops67_acceptance.py::test_ac1_*` still passes. | tests/unit/test_ops80_acceptance.py::test_ac2_*; tests/unit/test_ops67_acceptance.py::test_ac1_* | yes |
-| AC3 | owner | The owner decides three things: whether to run `prune_repair_backups.py --apply` on the existing 35.41 GiB, whether to schedule it, and when to recreate the two containers so the log limits take effect. | | no |
+| AC3 | owner | The owner decides three things: whether to run `prune_repair_backups.py --apply` on the existing 35.41 GiB, whether to schedule it, and when to recreate the two containers so the log limits take effect. | | yes |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_ops80_acceptance.py tests/unit/test_ops67_acceptance.py -q`
@@ -37,6 +36,21 @@ No BLOCKER, no FOLLOW-UP. The round is not consumed (rule 12).
 - Dry run on the main checkout's `backups/` (no `--apply`, 16:21 WIB): 12 dirs, 25.05 GiB, `26894442833` bytes, kept `sys91_ALL_20261130T153743Z` (11120121768 bytes, passes 14 d 2026-12-14 22:38 WIB). An independent walk gave the same figures; its hash of all 234 entries (path, size, mtime) was identical before and after.
 - Guards (`test_run_lock` first): `125 passed`. Full `tests/unit`: `5706 passed, 6 skipped` (709 s). No DB code or migration changed, so no integration run.
 - Tampering: acceptance-test diff from a9e0f04 empty; the four trimmed FAISS files unchanged from `dev`. Out of scope respected (diff is 6 files). `OPERATIONS.md` doc-path violations: 16 on `dev`, 16 on HEAD, none new; `repo_rules.check_all`: 0.
+
+### QA round 1, AC3 cleared (2026-12-13, audited 7c62831): PASS
+The HELD evidence above is committed at c98c31f. `git diff 7c62831..c98c31f` outside this ledger is empty, so AC1 and AC2 stand; the full suite and the mutants were not re-run.
+
+Owner's AC3 decisions, 2026-12-13 (Orca item 23, event e427, relayed in the QA follow-up task), verbatim:
+1. **Run `prune_repair_backups.py --apply`:** Yes — run `--apply` now on the existing 12 dirs / 25.05 GiB (keeping `sys91_ALL_20261130T153743Z` / 10.36 GiB until 2026-12-14 22:38 WIB). This will be executed during post-QA `dev` landing (explicitly out of scope of `#643` QA).
+2. **Schedule `prune_repair_backups.py`:** One-off only — do NOT create a Task Scheduler job (`SYS-304` retires FAISS repair copies next; avoids repair overlap).
+3. **Recreate `newsaggregator-postgres` and `newsaggregator-qdrant`:** Yes — recreate both right after landing `OPS-80` to `dev` (outside crawl windows, verified via `docker inspect`). This will be executed during post-QA `dev` landing (explicitly out of scope of `#643` QA).
+
+The owner also approved landing OPS-80 to `dev` and closing #643 once QA posts PASS. #643 stays open until that landing.
+
+- AC3 PASS: all three decisions are recorded. QA ran no `--apply`, created no scheduled task and recreated no container.
+- Re-run at c98c31f: `ticket.py verify OPS-80` `32 passed`, exit 0; `docker compose -f docker/docker-compose.yaml config --quiet` exit 0; acceptance-test diff from a9e0f04 and the four trimmed FAISS files against `dev` empty.
+
+VERDICT: PASS
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-13 dev (Interrogate rulings). Two cross-vendor passes on 59941d0 (Antigravity ctx_07bf43432691, Claude ctx_caafce3ca8b8) converged on F1-F5 and the AC3/docs nuances. Fixed in da6a702. Ready for QA; not pushed.
