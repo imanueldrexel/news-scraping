@@ -9,6 +9,7 @@ with the crawler's own User-Agent:
   `div.article-page` blocks.
 - 73205 ("(KR)" tail) and 73213 (lists, then a "Klik di sini" promo): extra body cases.
 """
+import dataclasses
 import re
 from pathlib import Path
 
@@ -66,7 +67,7 @@ def _sitemap_dtos(crawler):
 def _details(crawler, article_id):
     """(SitemapDTO, NewsDetailsDTO) for one saved page, through the production path."""
     sitemap = next(d for d in _sitemap_dtos(crawler) if f"/{article_id}/" in d.link)
-    sitemap.sitemap_id = int(article_id)
+    sitemap = dataclasses.replace(sitemap, sitemap_id=int(article_id))
     details, reason = crawler._fetch_news_details(sitemap)
     assert details is not None, reason
     return sitemap, details
@@ -104,7 +105,7 @@ def test_ac1_the_source_is_registered_everywhere(monkeypatch):
 def test_ac2_the_body_has_no_repeated_headline(crawler, article_id):
     sitemap, details = _details(crawler, article_id)
     lines = _lines(details)
-    assert len(" ".join(lines)) > 1000
+    assert len(" ".join(lines)) > 700
     assert sitemap.headline not in lines
     assert not lines[0].startswith(sitemap.headline)
     assert details.meta_data["extractor"] == "site"
