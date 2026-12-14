@@ -76,6 +76,7 @@ class TestBody:
         " (*) <strong>Steven Widjaja</strong>",
         " Editor: Galih Pratama",
         " (*)<br>Editor: Galih Pratama",
+        " Editor: Galih Pratama. Editor: M. Rifqi",
     ])
     def test_a_tail_inside_the_last_paragraph_is_cut(self, ending):
         assert _body(f"<p>{FIRST}</p><p>{LAST}{ending}</p>") == [FIRST, LAST]
@@ -93,6 +94,120 @@ class TestBody:
     def test_a_page_without_the_container_yields_none(self):
         assert InfobanknewsCrawler._get_whole_text(
             BeautifulSoup("<article><p>Halaman lain.</p></article>", "html.parser")) is None
+
+
+SUMMARY = "<ul><li>Ringkasan artikel.</li></ul>"
+
+
+class TestSummaryBox:
+    """Interrogate F1: the box is matched however the heading is typed, and only where it opens the body."""
+
+    @pytest.mark.parametrize("box", [
+        f"<p><strong>Poin&nbsp;Penting</strong></p>{SUMMARY}",
+        f"<p><strong>Poin Penting&nbsp;:</strong></p>{SUMMARY}",
+        f"<p><strong>Poin </strong><strong>Penting</strong></p>{SUMMARY}",
+        f"<p><strong>Poin Penting</strong></p><p>&nbsp;</p>\n{SUMMARY}",
+        "<h4>Poin Penting</h4><ol><li>Ringkasan artikel.</li></ol>",
+        f"<figure><figcaption>Foto: Istimewa</figcaption></figure><h3>Poin  Penting</h3>{SUMMARY}",
+    ])
+    def test_the_opening_box_is_dropped(self, box):
+        assert _body(f"{box}<p>{FIRST}</p><p>{LAST}</p>") == [FIRST, LAST]
+
+    def test_a_section_of_that_name_further_down_stays(self):
+        assert _body(f"<p>{FIRST}</p><h2>Poin Penting</h2><ul><li>Satu</li></ul><p>{LAST}</p>") == \
+            [FIRST, "Poin Penting", "Satu", LAST]
+
+    def test_the_box_is_removed_from_the_soup_for_a_fallback_extractor(self):
+        soup = BeautifulSoup(
+            f'<div class="article-content"><p>Poin&nbsp;Penting</p>{SUMMARY}<p>{FIRST}</p></div>',
+            "html.parser")
+        InfobanknewsCrawler._get_whole_text(soup)
+        assert soup.find("ul") is None
+        assert soup.find("div").get_text(strip=True) == FIRST
+
+
+class TestTailAndLineBreaks:
+    """Interrogate F2: a <br> is a line boundary for the tail, and prose keeps its "(*)" and "Editor:"."""
+
+    @pytest.mark.parametrize("ending", [
+        "<br>Editor: Galih Pratama<br>Editor: M. Rifqi",
+        "<br/>Editor: Galih Pratama<br/><br/>",
+        " (*) <strong>Alfi Salima Puteri</strong><br>Editor: Galih Pratama",
+    ])
+    def test_tail_lines_after_a_br_are_cut(self, ending):
+        assert _body(f"<p>{FIRST}</p><p>{LAST}{ending}</p>") == [FIRST, LAST]
+
+    @pytest.mark.parametrize("label", ["Editor", "editor", "EDITOR"])
+    def test_unpunctuated_prose_before_the_editor_line_keeps_only_the_prose(self, label):
+        prose = "Perseroan menargetkan pertumbuhan dua digit"
+        assert _body(f"<p>{FIRST}</p><p>{prose}<br>{label}: Galih Pratama</p>") == [FIRST, prose]
+
+    @pytest.mark.parametrize("ending", [
+        "Angka bertanda (*) merupakan data sementara.",
+        "BBCA (*) saham pilihan hari ini",
+        "Catatan (*) berlaku untuk seluruh angka yang belum diaudit oleh kantor akuntan publik perseroan.",
+        "Ia resmi dilantik. Editor: Majalah Infobank ikut hadir.",
+    ])
+    def test_prose_in_the_last_paragraph_is_not_truncated(self, ending):
+        assert _body(f"<p>{FIRST}</p><p>{ending}</p>") == [FIRST, ending]
+
+    def test_a_newline_in_the_page_source_is_not_a_br(self):
+        assert _body(f"<p>{FIRST}</p><p>Ia menjabat sebagai\nEditor: majalah sejak 2020</p>") == \
+            [FIRST, "Ia menjabat sebagai Editor: majalah sejak 2020"]
+
+    def test_a_br_between_two_words_becomes_one_space(self):
+        assert _body("<p>First<br>Second</p>") == ["First Second"]
+
+    def test_inline_markup_adds_no_space(self):
+        prose = "Kasus itu diduga penipuan (fraud) besar."
+        assert _body("<p>Kasus itu diduga penipuan (<em>fraud</em>) besar.</p>") == [prose]
+
+    def test_subheadings_stay_in_the_body(self):
+        assert _body(f"<p>{FIRST}</p><h2>Kinerja</h2><p>Satu.</p><h3>Target</h3><p>{LAST}</p>") == \
+            [FIRST, "Kinerja", "Satu.", "Target", LAST]
+
+
+def _article(name: str, extra: str = "") -> str:
+    return f'{{"@type":"NewsArticle"{extra},"author":[{{"@type":"Person","name":"{name}"}}]}}'
+
+
+class TestJsonLdShapes:
+    """Interrogate F3: the shapes a WordPress SEO plugin emits."""
+
+    @pytest.mark.parametrize("block", [
+        '{"@context":"https://schema.org","@graph":[' + _article("Irawati") + "]}",
+        "[" + _article("Irawati") + "]",
+        "<!--" + _article("Irawati") + "-->",
+        "<!-- schema -->\n" + _article("Irawati"),
+        _article("Irawati") + "\n<!-- /schema -->",
+        '{"@type":["NewsArticle"],"author":{"@type":["Person"],"name":"Irawati"}}',
+    ])
+    def test_the_author_is_found(self, block):
+        assert _reporters(block) == ["Irawati"]
+
+    def test_a_comment_marker_inside_a_json_string_is_left_alone(self):
+        block = ('{"@type":"NewsArticle","headline":"<!--",'
+                 '"author":{"@type":"Person","name":"Irawati"},"description":"-->"}')
+        assert _reporters(block) == ["Irawati"]
+
+    def test_a_single_author_object_adds_its_name(self):
+        assert _reporters(
+            _article("Irawati"),
+            '{"@type":"NewsArticle","author":{"@type":"Person","name":"Galih Pratama"}}',
+        ) == ["Irawati", "Galih Pratama"]
+
+    def test_every_script_is_read(self):
+        assert _reporters(_article("Irawati"), _article("Steven Widjaja"), _article("Irawati")) == \
+            ["Irawati", "Steven Widjaja"]
+
+    def test_a_reader_comment_in_the_graph_is_not_an_author(self):
+        comment = '{"@type":"Comment","author":{"@type":"Person","name":"Pembaca"}}'
+        assert _reporters('{"@graph":[' + comment + "," + _article("Irawati") + "]}") == ["Irawati"]
+
+    def test_an_organization_in_the_graph_is_not_an_author(self):
+        assert _reporters(
+            '{"@graph":[{"@type":"NewsArticle","author":{"@type":["Organization"],"name":"Infobanknews"}}]}'
+        ) == []
 
 
 class TestBrokenSitemap:
