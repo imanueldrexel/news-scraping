@@ -44,3 +44,4 @@ class URL(enum.Enum):
     # the live index is /sitemap.xml -> <section>/sitemap-news.xml.
     IDNTIMES = "https://www.idntimes.com/sitemap.xml"
     EMITENNEWS = "https://www.emitennews.com/sitemap.xml"
+    INILAH = "https://www.inilah.com/sitemap.xml"
