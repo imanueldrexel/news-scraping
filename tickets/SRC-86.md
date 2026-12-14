@@ -1,0 +1,89 @@
+# SRC-86 (#653) -- INFOBANKNEWS: register infobanknews.com -- news-sitemap.xml only (Yoast index ignored), Poin Penting box stripped
+Status: in-dev
+Round: 0 / 3
+Red commit: 435ea01
+Contract frozen: 2026-12-14
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given saved copies of `news-sitemap.xml` and the Yoast `sitemap.xml`, when `_get_branches` and `_scrape` run, then: the key set is exactly `{news}`, pointing at `news-sitemap.xml`; none of the 128 Yoast children is a key, and no key is a URL; all 32 entries are parsed, each with a title and a `+07:00` timestamp; INFOBANKNEWS is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name` returns it. | test_src86_acceptance.py::TestAC1Registration, TestAC1Listing (10 tests, green) | no |
+| AC2 | unit | Given 3 saved article pages, when the crawler extracts them, then: the body starts with the lede ("Jakarta – …"), with no "Poin Penting" heading or bullets; the body has no "(*)" or "Editor: …" tail; `_get_reporter_from_text` returns the JSON-LD author names; `published_at` equals the sitemap instant, at +07:00. | test_src86_acceptance.py::TestAC2Extraction (6 tests x 3 pages, green) | no |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website INFOBANKNEWS --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=1, soft_branches=0, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website INFOBANKNEWS --fail-on-url-keys` exits 0. | pre-merge live run below: NOT stable, HTTP 429 on article pages | no |
+| AC4 | run: 1 | Given the first scheduled crawl after the merge, then INFOBANKNEWS's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | waits for the first scheduled crawl after merge | no |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_src86_acceptance.py tests/unit/test_website_name_validation.py -q`
+
+## Out of scope
+- The Yoast post archive (backfill); Infobank's events and magazine pages; Using the "Poin Penting" summary as a newsletter summary; The SYS-37 probe threshold.
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+
+## Dev log (newest first, 1-3 lines per session)
+
+## SRC-86 dev round 0 -- built and committed locally, nothing pushed, #653 untouched (2026-12-14)
+
+Status stays `in-dev`: a cross-vendor Interrogate comes next. **Open item before QA: AC3 is not met reliably (HTTP 429, below).**
+
+### Commits (base 52fc51d)
+- 435ea01 `test(SRC-86): red acceptance tests and fixtures` -- `test_src86_acceptance.py` unchanged since.
+- deaba87 `feat(SRC-86): register INFOBANKNEWS crawler` -- crawler, the five registrations, `test_src86_regressions.py`.
+- the ledger commit that adds this section (see `git log`).
+
+### Tests (`QDRANT_URL=http://127.0.0.1:1`)
+- Red on 52fc51d, the Verify command: 6 failed, 22 errors (`KeyError`: source not registered), 14 passed (existing `test_website_name_validation.py`).
+- Verify on deaba87: 42 passed. Acceptance + regressions: 58 passed.
+- `test_run_lock.py` alone: 29 passed. Guard batch (run_lock first): 773 passed, 6 skipped. `repo_rules.check_all('.') == []`.
+- Full `tests/unit`: 5924 passed, 6 skipped, 877 s.
+
+### Fixtures (captured 2026-12-14 ~10:55 WIB, `NewsAggregatorBot/1.0`, 1.6 s apart)
+- `news-sitemap.xml` 32 entries; `/sitemap.xml` redirects to `sitemap_index.xml`, 128 children.
+- 3 of 8 articles read. Seen on the real pages and not in the issue: a contributor name after the marker (`(*) Alfi Salima Puteri`), cut with it; `<title>` is "Loading..." (headline comes from `news:title`).
+- The committed extractor run offline on all 8 saved pages: each starts at the "Jakarta – " lede, none keeps "Poin Penting", "(*)", "Editor:" or "Baca juga", each has its JSON-LD author.
+
+### AC3, live, pre-merge (read-only; no `.env`, no `--log-db`)
+Politeness was set by env (`HOST_MAX_CONCURRENCY=infobanknews.com=1`, `HOST_MIN_INTERVAL_S` as noted). Production has no spacing for this host and fetches in parallel threads.
+
+Run 1, 11:01 WIB, 1.6 s spacing, exit 1:
+```
+INFOBANKNEWS   PARTIAL  news         1/0         33     3     0/3 (0ch)       6.9    listing OK but article body extraction returned empty
+Crawler health: OK=0, FALLBACK=0, PARTIAL=1, BROKEN=0, ERROR=0 (of 1) | needs attention: INFOBANKNEWS
+```
+(all three: `Status Code: 429`)
+
+Run 2, 11:05 WIB, 1.6 s spacing, exit 0:
+```
+INFOBANKNEWS   OK       news         1/0         33     3     2/3 (3199ch)    6.9
+Crawler health: OK=1, FALLBACK=0, PARTIAL=0, BROKEN=0, ERROR=0 (of 1)
+```
+(one `Status Code: 429`)
+
+Run 3, 11:08 WIB, 5 s spacing, exit 0:
+```
+SOURCE         STATUS   BRANCH       LISTED/SOFT LINKS  DTOs  DETAIL(ok/tot)  SECS   NOTE
+INFOBANKNEWS   OK       news         1/0         33     3     3/3 (2610ch)    20.5
+Crawler health: OK=1, FALLBACK=0, PARTIAL=0, BROKEN=0, ERROR=0 (of 1)
+```
+
+Branch probe, `probe_branch_scope.py --website INFOBANKNEWS --fail-on-url-keys`, exit 0:
+```
+source           status        n soft arch crawl fin  keys
+INFOBANKNEWS     OK            1    0    0     1   0  news
+fleet: 1 branches listed, 0 dropped as soft, 0 dropped as archive, 1 crawled, 0 keyed by URL
+```
+
+Two more passes of the same script at 5 s spacing (11:10 and 11:15, wrapped to print bodies): each got 429 on 2 of 3 articles. The two bodies served (harga emas Pegadaian, DPR Minta Wapres Amran) used the site extractor and start at the lede with no "Poin Penting", "(*)" or "Editor:". So 2 distinct live bodies were read, not 3.
+
+### The 429 (open)
+- Crawler article fetches: 8 of 15 answered 429 (runs above). Sitemap fetches: never. No `Retry-After`; Cloudflare in front of Next.js.
+- Plain `requests` with only the User-Agent: 12 of 12 article fetches answered 200 (8 at 1.6 s, 1 after 90 s, 3 at 5 s; some of the URLs that 429'd).
+- So 5 s spacing alone does not fix it. Untested: whether the loader's request headers (`Accept*`, `Cache-Control`, `Upgrade-Insecure-Requests`) or a shared origin limit cause it. No pacing or header change was made.
+- If it persists, AC3 ("all 3 samples have text") can fail at QA. In the crawl a 429 does not lose rows at once (SRC-55 guard, SYS-62 transient strikes), but repeated 429s delay and can retire articles.
+
+### Other notes
+- AC4 (`run: 1`) waits for the first scheduled crawl after the merge.
+- No "before" health line exists (the source was unregistered); the after line is above and was not posted to #653.
+- If `div.article-content` ever drifts, the trafilatura fallback would keep the "Poin Penting" box; `check_crawlers.py` would report FALLBACK.
