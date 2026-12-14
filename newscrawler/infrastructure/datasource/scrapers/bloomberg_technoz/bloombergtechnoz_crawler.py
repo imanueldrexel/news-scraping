@@ -25,6 +25,10 @@ _DATELINE_RE = re.compile(r"^(Bloomberg Technoz,[^-–—]{0,40}[-–—]|Bloomb
 # "(lav)", the editor's initials closing a page, and the wire story's "-Dengan asistensi ..." credit.
 _CREDIT_RE = re.compile(r"^(\([a-z]{2,5}\)$|[-\u2013\u2014]+\s*Dengan asistensi\b)")
 _MAX_PAGES = 20
+# The article's text containers, by layout: news/referensi/green, longform chapters, 2023-24 longform.
+_BODIES = (("div", "detail-in"), ("article", "detail-artikel"), ("article", "details"))
+# Inside them: related headlines, the repeated headline, page numbers.
+_NOT_BODY = ["box-baca", "title-box", "pagging"]
 
 
 class BloombergTechnozCrawler(Crawler):
@@ -50,50 +54,61 @@ class BloombergTechnozCrawler(Crawler):
         return branches
 
     def _load_page(self, url):
-        """An article is cut into pages (news: `<url>/2`; longform: `<url>/page02.php`) and the
-        site ignores `?page=all`, so every page's text blocks are appended to the first. A page
-        that does not load fails the whole fetch: a cut article is not stored."""
+        """An article is cut into pages (news `<url>/2`, static longform `page02.php`, 2023-24
+        longform `?page=2`) and the site ignores `?page=all`, so every page's text is appended to
+        the first. Every page or nothing: a cut article is not stored."""
         soup, reason = super()._load_page(url)
         if not soup:
             return soup, reason
-        news = soup.find("div", class_="detail-in")
-        chapters = soup.find_all("article", class_="detail-artikel")
-        if news is None and not chapters:
-            return soup, reason  # a sitemap, or a layout this crawler does not know
-        body, tag, css = (news, "div", "detail-in") if news is not None else \
-            (chapters[-1].parent, "article", "detail-artikel")
         article = url.split("?")[0].rstrip("/") + "/"
-        next_href, seen = self._next_page(soup), {article}
-        for number in range(2, _MAX_PAGES + 1):
-            next_url = urljoin(article, next_href)
-            if not next_url.startswith(article) or next_url in seen:
+        next_url = self._next_page(soup, article, 2)
+        if not next_url:
+            return soup, None  # a sitemap, or an article on one page
+        for tag, css in _BODIES:
+            blocks = soup.find_all(tag, class_=css)
+            if blocks:
                 break
+        else:
+            return None, "paginated page of an unknown layout"
+        # chapters are siblings; the other two layouts have one container to fill
+        target = blocks[-1].parent if css == "detail-artikel" else blocks[0]
+        number, seen = 2, {article}
+        while next_url and next_url not in seen:
+            if number > _MAX_PAGES:
+                return None, f"more than {_MAX_PAGES} pages"
             seen.add(next_url)
             page, reason = super()._load_page(next_url)
             if page is None:
                 return None, f"page {number}: {reason}"
-            next_href = self._next_page(page)  # read first: a longform's nav moves with its chapter
-            for block in page.find_all(tag, class_=css):
-                body.append(block)
+            number += 1
+            next_url = self._next_page(page, article, number)  # read first: a chapter's nav moves with it
+            blocks = page.find_all(tag, class_=css)
+            if not blocks:
+                return None, f"page {number - 1}: no article body"
+            for block in blocks:
+                target.append(block)
         return soup, None
 
     @staticmethod
-    def _next_page(soup) -> str:
-        """The next page's href, or "" on the last page."""
+    def _next_page(soup, article: str, number: int) -> str:
+        """The URL of page `number` of this article, or "" when this page is the last."""
         pager = soup.find("a", class_="pager__next", href=True)
-        if pager:
-            return pager["href"]
-        for nav in soup.find_all("ul", class_="pagging"):
-            for link in nav.find_all("a", href=True):
-                if link.get_text(" ", strip=True).startswith("Selanjutnya"):
-                    return link["href"]
+        hrefs = [pager["href"]] if pager else [
+            link["href"] for nav in soup.find_all("ul", class_="pagging") for link in nav.find_all("a", href=True)
+            if link.get_text(" ", strip=True).startswith("Selanjutnya") or link["href"].endswith(f"?page={number}")]
+        for href in hrefs:
+            url = urljoin(article, href)
+            if url.startswith(article):
+                return url
         return ""
 
     def _get_whole_text(self, soup) -> List[str]:
         body = soup.find("div", class_="detail-in")
+        if body is None:
+            body = soup.find("article", class_="details")
         if body is not None:
-            # every descendant: referensi pages nest most of the body in extra divs
-            blocks = [b for b in body.find_all(["p", "li"]) if not b.find_parent(class_="box-baca")]
+            # every descendant: referensi pages nest their text in extra divs, 2023-24 longforms in tables
+            blocks = [b for b in body.find_all(["p", "li"]) if not b.find_parent(class_=_NOT_BODY)]
         else:
             # longform: one <article> per chapter; pull quotes, charts and the staff box are divs
             blocks = []

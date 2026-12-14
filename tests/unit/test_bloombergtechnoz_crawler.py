@@ -3,6 +3,7 @@ desk accounts and the lines that are not article text. Markup copied from the li
 from bs4 import BeautifulSoup
 
 from newscrawler.core.crawler_dict_list import CRAWLER_DICT
+from newscrawler.infrastructure.datasource.scrapers.bloomberg_technoz import bloombergtechnoz_crawler as module
 
 BASE = "https://www.bloombergtechnoz.com/longform/panas-bumi/"
 
@@ -76,3 +77,60 @@ def test_wire_credit_and_initials_are_not_body_text():
                          "html.parser")
     assert CRAWLER_DICT["BLOOMBERGTECHNOZ"]._get_whole_text(soup) == [
         "Isi berita.", "Dengan asistensi pemerintah, ekspor naik."]
+
+
+# -- #658: the 2023-24 longform layout, cut into numbered `?page=N` pages ----
+
+OLD = "https://www.bloombergtechnoz.com/longform/anggaran-janji-kampanye/"
+
+
+def _old_page(body, pages=3):
+    links = "".join(f'<li><a href="{OLD}{"?page=" + str(n) if n > 1 else ""}">{n}</a></li>' for n in range(1, pages + 1))
+    return ('<main class="cd-main-content"><article class="details">'
+            '<div class="title-box"><div class="title-details"><h1 class="title">Judul</h1><p class="desc">Judul lagi</p></div></div>'
+            f'<div class="container smaller padding-top-lg">{body}</div></article>'
+            f'<ul class="pagging centerpos">{links}</ul></main>')
+
+
+def _old_longform():
+    return {
+        f"{OLD}?page=all": _old_page('<p>Bloomberg Technoz, Jakarta - Halaman satu.</p>'
+                                     '<div class="box-quote"><h3 class="title-quote">Kutipan</h3></div>'),
+        f"{OLD}?page=2": _old_page('<p>Halaman dua.</p><div><table><tr><td><p>Sel tabel.</p></td></tr></table></div>'),
+        f"{OLD}?page=3": _old_page('<p>Halaman tiga.</p><ul><li>Butir program.</li></ul>'),
+    }
+
+
+def test_every_numbered_page_of_an_old_layout_longform_is_kept(monkeypatch):
+    crawler, loader, soup, _ = _load(monkeypatch, _old_longform(), f"{OLD}?page=all")
+    assert crawler._get_whole_text(soup) == ["Halaman satu.", "Halaman dua.", "Sel tabel.", "Halaman tiga.",
+                                             "Butir program."]
+    assert loader.asked == [f"{OLD}?page=all", f"{OLD}?page=2", f"{OLD}?page=3"]
+
+
+def test_a_numbered_page_that_does_not_load_fails_the_fetch(monkeypatch):
+    pages = _old_longform()
+    del pages[f"{OLD}?page=3"]
+    _, _, soup, reason = _load(monkeypatch, pages, f"{OLD}?page=all")
+    assert soup is None and reason.startswith("page 3:")
+
+
+def test_a_later_page_without_the_article_body_fails_the_fetch(monkeypatch):
+    pages = _old_longform()
+    pages[f"{OLD}?page=2"] = "<html><body><p>Halaman tidak ditemukan.</p></body></html>"
+    _, _, soup, reason = _load(monkeypatch, pages, f"{OLD}?page=all")
+    assert soup is None and reason == "page 2: no article body"
+
+
+def test_a_paginated_page_of_an_unknown_layout_fails_the_fetch(monkeypatch):
+    pages = {f"{OLD}?page=all": f'<div class="baru"><p>Halaman satu.</p></div>'
+                                f'<ul class="pagging"><li><a href="{OLD}?page=2">2</a></li></ul>'}
+    _, _, soup, reason = _load(monkeypatch, pages, f"{OLD}?page=all")
+    assert soup is None and "unknown layout" in reason
+
+
+def test_an_article_over_the_page_cap_is_not_stored_cut(monkeypatch):
+    monkeypatch.setattr(module, "_MAX_PAGES", 2)
+    _, _, soup, reason = _load(monkeypatch, _old_longform(), f"{OLD}?page=all")
+    assert soup is None and reason == "more than 2 pages"
+
