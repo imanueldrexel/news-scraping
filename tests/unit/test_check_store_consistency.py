@@ -39,7 +39,8 @@ class TestComputeDivergence:
         )
         assert all(counts[k] == 0 for k in csc.CHECK_KEYS)
         assert set(counts) == set(csc.CHECK_KEYS) == {
-            "articles_no_chunks", "chunks_pending_embedding", "sitemaps_url_category", "l2_over_max_tokens"}
+            "articles_no_chunks", "l1_not_in_l2", "chunks_pending_embedding", "sitemaps_url_category",
+            "l2_over_max_tokens"}
 
     def test_stored_url_categories_are_a_check(self):
         """SRC-53 (#173): 657 INEWS rows kept a sitemap URL as their category
@@ -72,6 +73,21 @@ class TestComputeDivergence:
             articles_ids={1, 2}, chunks_l1_ids=[1], chunks_l2_ids=[2], pending_embedding_count=0,
         )
         assert counts["articles_no_chunks"] == 0
+
+    def test_a_sitemap_with_l1_chunks_and_no_l2_chunks_is_a_check(self):
+        """SYS-304 (F5): the SQL half of the old `l1_not_in_l2` stays: both levels live in `chunks`."""
+        counts = csc.compute_divergence(
+            articles_ids={1, 2, 3}, chunks_l1_ids=[1, 2, 3], chunks_l2_ids=[1], pending_embedding_count=0,
+        )
+        assert counts["l1_not_in_l2"] == 2
+        assert counts["articles_no_chunks"] == 0
+        assert csc.growing_checks(counts) == ["l1_not_in_l2"]
+
+    def test_l2_without_l1_is_not_l1_not_in_l2(self):
+        counts = csc.compute_divergence(
+            articles_ids={1}, chunks_l1_ids=[], chunks_l2_ids=[1], pending_embedding_count=0,
+        )
+        assert counts["l1_not_in_l2"] == 0
 
     def test_pending_embedding_passes_through_unchanged(self):
         counts = csc.compute_divergence(

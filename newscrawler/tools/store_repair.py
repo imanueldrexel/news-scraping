@@ -77,8 +77,8 @@ ENTITY_FIX_SQL = text("""
 def sitemap_state(session, sitemap_ids) -> dict:
     """sitemap_id -> "article" (has an articles row), "terminal" (no row, and settled rejected_filter or at
     the SITEMAP_MAX_FETCH_FAILURES cap: it can never get one) or "queued". The one definition of
-    "terminal" (OPS-25), read by repair_store_consistency and by check_store_consistency, which the
-    scheduled crawl runs (DBT-70 #332: it used to import this from the repair script). A sitemap_id with
+    "terminal" (OPS-25), read by the repair scripts here. (SYS-304 deleted repair_store_consistency, and
+    check_store_consistency no longer imports it: its checks are plain SQL counts, DBT-70 #332.) A sitemap_id with
     no sitemaps row is left out; each caller decides what that means."""
     from newscrawler.core.constants import SITEMAP_MAX_FETCH_FAILURES
 
@@ -254,6 +254,9 @@ def rechunk(client, source, block, deadline, make_repo=None, now=datetime.now, g
             return repaired, empty, failed, len(orphans) - start
         with repo.deferred_embeddings(source):
             r, e, f = rechunk_articles(repo, chunker, orphans[start:start + block], group_size=group_size)
+        note = repo.pop_reconcile_note()
+        if note:
+            logger.warning("%s: %s", source, note)
         repaired, empty, failed = repaired + r, empty + e, failed + f
         logger.info("%s: %d/%d re-chunked (%d empty, %d failed)", source, start + len(orphans[start:start + block]),
                     len(orphans), empty, failed)

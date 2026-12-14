@@ -83,6 +83,11 @@ def load_l1_search(embeddings):
 def build_newsletter_service(with_l1: bool = True, client=None, summarizer=None) -> NewsletterService:
     """`summarizer`: a replay's own (SYS-150: metered, its calls not counted in
     api_usage_log); None builds the configured one, its calls counted (ADR-001)."""
+    from newscrawler.infrastructure.repositories.chunk_search import dense_backend
+    # SYS-304: a retired or mistyped RAG_DENSE_BACKEND refuses before MiniLM (~1 GB) loads, with or without
+    # NEWS_L1 (OPERATIONS.md: "the web server and the newsletter fail with that message").
+    dense_backend.backend()
+
     from langchain_community.embeddings import HuggingFaceEmbeddings
 
     from newscrawler.core.constants import EMBEDDING_MODEL_HF

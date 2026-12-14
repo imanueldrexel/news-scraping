@@ -79,7 +79,13 @@ def main(argv=None) -> dict:
     chunker = HierarchicalChunker()
     repo = DataFlowRepositoryImpl(client)
 
-    repaired, empty, failed = rechunk_articles(repo, chunker, rows)
+    # SYS-304: the saved rows are only queued; the block's exit reconciles them to Qdrant, and a failed
+    # or skipped reconcile (the rows stay queued) is named here instead of vanishing.
+    with repo.deferred_embeddings(args.website or "backfill_orphan_chunks"):
+        repaired, empty, failed = rechunk_articles(repo, chunker, rows)
+    note = repo.pop_reconcile_note()
+    if note:
+        logger.warning("%s", note)
 
     logger.info("Done. repaired=%d empty=%d failed=%d (of %d)", repaired, empty, failed, len(rows))
     summary.update(repaired=repaired, empty=empty, failed=failed)

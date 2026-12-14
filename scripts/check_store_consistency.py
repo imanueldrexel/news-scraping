@@ -6,11 +6,15 @@ the newsletter silently drops chunks-less articles, and none of it showed in che
 /api/health, or the runbook SQL.
 
 SYS-304 (ADR-040 P2-c): the FAISS stores no longer exist, so this default mode reads Postgres
-only (five cheap SQL COUNTs, seconds). The vector index is checked against Postgres by `--qdrant`.
+only (six cheap SQL queries, seconds). The vector index is checked against Postgres by `--qdrant`.
 
 Status per check: OK (0), KNOWN (at or below its BASELINE), GROWING (above it).
 Since the 2026-09-26 repairs (OPS-04, OPS-25, SRC-54) every baseline is 0: a
 stale baseline hid growth up to its size.
+
+l1_not_in_l2 counts sitemaps with chunk rows at level 1 and none at level 2 (the SYS-25 partial write
+and the state `drop_oversized_queued_chunks.py` exists to leave nothing in); both levels come from the
+same Postgres `chunks` table, so it needs no index.
 
 l2_over_max_tokens (SYS-137) counts L2 chunk rows longer than CHUNK_MAX_TOKENS words:
 a window MiniLM cannot see whole (ADR-008). The chunker never writes one; a row
@@ -73,6 +77,7 @@ def compute_divergence(articles_ids, chunks_l1_ids, chunks_l2_ids,
     chunks_any = set(chunks_l1_ids) | set(chunks_l2_ids)
     return {
         "articles_no_chunks":       len(articles_ids - chunks_any),
+        "l1_not_in_l2":             len(set(chunks_l1_ids) - set(chunks_l2_ids)),
         "chunks_pending_embedding": pending_embedding_count,
         "sitemaps_url_category":    url_category_rows,
         "l2_over_max_tokens":       oversized_l2_rows,
@@ -81,6 +86,7 @@ def compute_divergence(articles_ids, chunks_l1_ids, chunks_l2_ids,
 
 LABELS = {
     "articles_no_chunks":       "articles rows with no chunks row",
+    "l1_not_in_l2":             "chunks sitemap_ids at L1 but not at L2",
     "chunks_pending_embedding": "chunks rows with status pending_embedding",
     # SRC-53 (#173): a URL where a section name belongs blinds the category
     # gate, SYS-34's first-save warning and every per-category count. The live

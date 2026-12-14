@@ -69,6 +69,9 @@ async def _lifespan(_app):
     # SYS-102: build the search reader (the embedding model) while the server starts accepting requests, so the first
     # question is not the slow one. A thread: start-up does not wait for it, and a
     # request that arrives first waits on _singleton_lock.
+    # SYS-304: a retired or mistyped RAG_DENSE_BACKEND stops the server here, not at the first question
+    # (OPERATIONS.md: "the web server ... fail[s] with that message").
+    dense_backend.backend()
     if RAG_WARM_AT_STARTUP:
         threading.Thread(target=_warm_up, name="rag-warm-up", daemon=True).start()
     yield
@@ -385,6 +388,7 @@ def _health_payload() -> dict:
     unreachable for the failure it was written for. It now reports which metrics
     failed, and the caller turns that into a non-200."""
     try:
+        dense_backend.backend()   # SYS-304: a retired or mistyped RAG_DENSE_BACKEND is a 503, never `dense: ok`
         stats = _get_stats_ds().get_stats()
         errors = stats.get(SQLAlchemyNewsletterDataSource.ERRORS_KEY) or {}
         payload = {

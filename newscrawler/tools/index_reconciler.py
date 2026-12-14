@@ -6,6 +6,7 @@ Only this module calls `ChunkSearchRepository.upsert`/`set_payload`/`delete`
 import logging
 import math
 import os
+import threading
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -100,19 +101,26 @@ class _LazyEmbedder:
     def __init__(self, model_name: str = EMBEDDING_MODEL_HF):
         self._model_name = model_name
         self._fn: Optional[Callable[[List[str]], List[List[float]]]] = None
+        # The reconciler and the newsletter share one instance (DBT-02): two threads' first calls must
+        # not both see `_fn is None` and both load ~1 GB of MiniLM.
+        self._load_lock = threading.Lock()
 
     def __call__(self, texts: List[str]) -> List[List[float]]:
         if not texts:
             return []
-        if self._fn is None:
-            from langchain_community.embeddings import HuggingFaceEmbeddings
+        fn = self._fn
+        if fn is None:
+            with self._load_lock:
+                fn = self._fn
+                if fn is None:
+                    from langchain_community.embeddings import HuggingFaceEmbeddings
 
-            emb = HuggingFaceEmbeddings(
-                model_name=resolve_model(self._model_name),
-                encode_kwargs={"batch_size": 64, "normalize_embeddings": True},
-            )
-            self._fn = emb.embed_documents
-        return self._fn(texts)
+                    emb = HuggingFaceEmbeddings(
+                        model_name=resolve_model(self._model_name),
+                        encode_kwargs={"batch_size": 64, "normalize_embeddings": True},
+                    )
+                    fn = self._fn = emb.embed_documents
+        return fn(texts)
 
 
 def build_lazy_embedder(model_name: str = EMBEDDING_MODEL_HF) -> Callable[[List[str]], List[List[float]]]:

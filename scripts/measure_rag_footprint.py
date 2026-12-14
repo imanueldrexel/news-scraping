@@ -65,6 +65,8 @@ READY_TIMEOUT_S = 180
 REQUEST_TIMEOUT_S = 180
 GIB = 1024 ** 3
 READ_ONLY = "-c default_transaction_read_only=on"
+# SYS-304: nothing logs this any more and `faiss_in_memory` is gone from /api/health. Both checks stay: they are
+# a guard against a build that brings the FAISS path back, and test_sys303_acceptance pins them (AC3).
 INDEX_LOAD_LINE = "Loading existing FAISS index"
 LOG_ROOT = ROOT / "reports" / "rag_footprint"
 QUERIES_PATH = ROOT / "reports" / "rag_latency" / "queries_v1.json"    # the frozen SYS-302 query set

@@ -28,6 +28,7 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_newsletter_data_source import SQLAlchemyNewsletterDataSource
 from newscrawler.core.newsletter_generator import NewsletterGenerator
 from newscrawler.infrastructure.repositories.chunk_search import dense_backend
+from newscrawler.core.disk_full import is_disk_full
 from newscrawler.tools.run_lock import RunLockHeld, reconcile_lock
 
 logger = logging.getLogger(__name__)
@@ -102,20 +103,34 @@ class DataFlowRepositoryImpl(DataFlowRepository):
         """A source's write block. The chunk rows it saves, and the rows its SYS-54 discards delete, are
         queued by the same transactions; on exit, even after an exception, the outermost block reconciles
         exactly those ids to Qdrant (SYS-298), and the failure note, if any, waits in `pop_reconcile_note`.
-        `website` is kept for the interface."""
+        An exception that is a full disk (OPS-81) skips the reconcile: the rows stay queued in Postgres, and
+        the drain or the next run embeds them, so nothing writes to the full disk and nothing replaces the
+        `DiskFullError` in the crawl log. A note never outlives its block: the outermost entry clears one a
+        previous source left. `website` is kept for the interface."""
         depth = self.__dict__.get("_deferred_depth", 0)
+        if depth == 0:
+            self.__dict__.pop("_reconcile_note", None)
         self.__dict__["_deferred_depth"] = depth + 1
+        unwinding = None
         try:
             yield self
+        except BaseException as exc:
+            unwinding = exc
+            raise
         finally:
             self.__dict__["_deferred_depth"] = depth
             if depth == 0:
-                note = self.reconcile_index()
-                if note:
-                    self.__dict__["_reconcile_note"] = note
+                if unwinding is not None and is_disk_full(unwinding):
+                    self.__dict__.pop("_queued_chunk_ids", None)
+                else:
+                    note = self.reconcile_index()
+                    if note:
+                        self.__dict__["_reconcile_note"] = note
 
     def reconcile_index(self, chunk_ids: Optional[List[int]] = None, drain: bool = False) -> Optional[str]:
-        """SYS-293 (ADR-040 P1-c): reconcile queued chunks to Qdrant; returns a failure note without raising."""
+        """SYS-293 (ADR-040 P1-c): reconcile queued chunks to Qdrant; returns a failure note without raising.
+        Whatever the reconcile raises (the lazy embedder's model load, a Postgres error) is a note too: the
+        rows stay queued, and an error must not replace the exception the caller is unwinding."""
         reconciler = getattr(self, "index_reconciler", None)
         if reconciler is None:
             return None
@@ -127,6 +142,9 @@ class DataFlowRepositoryImpl(DataFlowRepository):
                 res = reconciler.reconcile(chunk_ids=None if drain else ids)
         except RunLockHeld as exc:
             return f"Qdrant reconcile skipped (rows stay queued, SYS-301): {exc}"
+        except Exception as exc:  # noqa: BLE001 -- see the docstring
+            logger.error(f"Qdrant reconcile failed (rows stay queued): {type(exc).__name__}: {exc}")
+            return f"Qdrant reconcile failed (rows stay queued): {type(exc).__name__}: {exc}"
         if res.error:
             return f"Qdrant reconcile failed (rows stay queued): {res.error}"
         return None

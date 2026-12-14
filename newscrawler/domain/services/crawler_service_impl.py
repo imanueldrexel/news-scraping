@@ -143,12 +143,22 @@ class CrawlerServiceImpl(CrawlerService):
             note = "; ".join(all_notes)[:1000] if all_notes else None
             self.data_flow_repo.log_crawl_complete(log_id, total_saved, note=note)
         except Exception as e:
+            # A block that unwound may have left its reconcile note on the repo: a SourceWorker reuses the
+            # repo for the next source, which must not report this source's note as its own.
+            pop_note = getattr(self.data_flow_repo, "pop_reconcile_note", None)
+            if callable(pop_note):
+                stale = pop_note()
+                if isinstance(stale, str) and stale:
+                    logger.warning(f"{website_name}: {stale}")
             self.data_flow_repo.log_crawl_failed(log_id, str(e))
             raise
 
     def _crawl_newsdetails_inner(self, website_name: str, specific_sitemaps: List[SitemapDTO] = None,
                                  deadline: Optional[float] = None) -> int:
-        # DBT-10 (#45): one reconcile per source run, not one per batch.
+        # DBT-10 (#45) / SYS-298: every saved batch reconciles the chunk ids queued so far (the SYS-54 discards
+        # ride with the first one) once it has committed, and its failure note joins `_reconcile_notes`; the
+        # block's exit reconciles whatever is still queued (no batch, or one that raised) and parks its
+        # note for `pop_reconcile_note`.
         with self.data_flow_repo.deferred_embeddings(website_name):
             # SYS-57 (#191): a run of this source killed before its end (OPS-22's
             # timeout, a worker crash) had settled sitemaps as terminal without
