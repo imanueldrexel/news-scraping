@@ -353,23 +353,18 @@ def test_ac4_dual_write_chunk_save_terminal_delete_and_qdrant_failure_note():
     assert any("INSERT INTO chunk_index_queue" in s and "ON CONFLICT (chunk_id) DO UPDATE" in s for s in sqls2)
     session2.commit.assert_called_once()
 
-    # 3) DataFlowRepositoryImpl.save_chunk_data keeps FAISS writes intact and returns all sitemap_ids
+    # 3) DataFlowRepositoryImpl.save_chunk_data writes SQL + queue only (SYS-304: no FAISS write) and returns all sitemap_ids
     repo = DataFlowRepositoryImpl.__new__(DataFlowRepositoryImpl)
     dto = ChunkDTO(sitemap_id=7, chunk_level=2, chunk_index=0, chunk_total=1, is_first_chunk=True,
                    is_last_chunk=True, text_content="t", token_count=1, title="h", source="KOMPAS",
                    category="ekonomi", posted_at=20261207)
-    repo.chunk_faiss_datasource = MagicMock()
-    repo.chunk_faiss_datasource.is_deferred = False
-    repo.chunk_faiss_datasource.save.return_value = [
-        ChunkDTO(sitemap_id=7, chunk_level=2, chunk_index=0, chunk_total=1, is_first_chunk=True,
-                 is_last_chunk=True, text_content="t", token_count=1, title="h", source="KOMPAS",
-                 category="ekonomi", posted_at=20261207, embedding_id="uuid-7", chunk_status="embedded")
-    ]
     repo.sql_alchemy_chunk_datasource = MagicMock()
     repo.sql_alchemy_chunk_datasource.get_existing_sitemap_level_pairs.return_value = set()
     repo.sql_alchemy_chunk_datasource.save_chunks.return_value = [301]
     assert repo.save_chunk_data([dto]) == [7]
-    repo.chunk_faiss_datasource.save.assert_called_once()
+    (saved,), _ = repo.sql_alchemy_chunk_datasource.save_chunks.call_args
+    assert [(m.embedding_id, m.chunk_status) for m in saved] == [(None, "embedded")]
+    assert repo._queued_chunk_ids == {301}, "this run's reconcile set (SYS-298)"
 
     # 4) CrawlerServiceImpl records a Qdrant reconcile failure note without failing the run
     with patch("newscrawler.domain.services.crawler_service_impl.SemanticImportanceFilter"):

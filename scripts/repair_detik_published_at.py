@@ -9,7 +9,7 @@ articles.meta_data.posted_at to the WIB date of the shifted instant.
 
 A dry run is the default and writes nothing. --apply (after scripts/backup_db.py) updates in one transaction with a
 crawl_log row (website DETIK, task repair_published_at): that row is how a re-run knows the shift is done, since a
-shifted published_at looks like any other. FAISS docstore dates are left to scripts/repair_faiss_posted_at.py.
+shifted published_at looks like any other.
 
 Usage:
     python scripts/repair_detik_published_at.py            # dry run

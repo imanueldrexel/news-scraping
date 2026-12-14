@@ -29,10 +29,7 @@ def _no_real_backoff_sleep(monkeypatch):
     Unit tests never wait for real; a test that needs the delays patches
     requests_page_loader._sleep with a recorder of its own."""
     from newscrawler.core.page_loader import requests_page_loader
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import index_generation
     monkeypatch.setattr(requests_page_loader, "_sleep", lambda seconds: None)
-    # SYS-64: the FAISS rename retry's backoff, likewise.
-    monkeypatch.setattr(index_generation, "_sleep", lambda seconds: None)
 
 
 @pytest.fixture(autouse=True)

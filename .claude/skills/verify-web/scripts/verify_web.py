@@ -359,7 +359,7 @@ def main(argv=None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("launch")
     sp.add_argument("--port", type=int)
-    sp.add_argument("--warm", action="store_true", help="load MiniLM + FAISS at start (needed by `drive search`)")
+    sp.add_argument("--warm", action="store_true", help="load MiniLM at start (needed by `drive search`)")
     sub.add_parser("doctor")
     sp = sub.add_parser("drive")
     sp.add_argument("journey", choices=["home", "entitas", "search"])

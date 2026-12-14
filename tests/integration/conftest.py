@@ -155,3 +155,29 @@ def _without_ticker_index(request):
         conn.commit()
     finally:
         conn.close()
+
+
+# SYS-304: the acceptance tests drain the queue through the real reconciler and assert what it leaves,
+# but many older fixtures commit chunk rows (and their trigger-made queue rows) without cleaning up.
+# This module starts each test from an empty outbox; the test DB is disposable.
+CLEAN_OUTBOX_MODULES = {"test_sys304_acceptance"}
+
+
+@pytest.fixture(autouse=True)
+def _empty_outbox_for_sys304(request):
+    if psycopg2 is None or request.module.__name__.rsplit(".", 1)[-1] not in CLEAN_OUTBOX_MODULES:
+        yield
+        return
+    conn = psycopg2.connect(host=os.environ["POSTGRES_DB_HOST"], port=int(os.environ["POSTGRES_DB_PORT"]),
+                            user=os.environ["POSTGRES_DB_USER"], password=os.environ["POSTGRES_DB_PASS"],
+                            dbname=os.environ["POSTGRES_DB_NAME"])
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT current_database()")
+            if cur.fetchone()[0] != "newsaggregator_test":
+                raise RuntimeError("refusing to clear chunk_index_queue outside newsaggregator_test")
+            cur.execute("DELETE FROM chunk_index_queue")
+        conn.commit()
+    finally:
+        conn.close()
+    yield

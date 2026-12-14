@@ -4,9 +4,8 @@
 `future.result(timeout=...)`. That timeout never freed the caller: the executor's
 context exit waited for the thread anyway. Waiting less would not have been a fix
 either. Python cannot kill a thread, so an abandoned source keeps running against
-the same `CrawlerServiceImpl` (per-run state such as `_source_failure_verdict`) and
-the same in-memory FAISS stores as the next source, and both would write
-`NEWS_L1/`/`NEWS_L2/`.
+the same `CrawlerServiceImpl` (per-run state such as `_source_failure_verdict`) as
+the next source, and both would save chunks and reconcile them at once.
 
 A process can be killed. The contract:
 
@@ -14,18 +13,17 @@ A process can be killed. The contract:
   (`init_crawler()`, ~2 min, ~4 GB) and then runs source after source.
 * **A timeout is a kill, not an abandonment.** On timeout the parent terminates
   the child and waits for it to exit *before* it returns. The next source goes
-  to a freshly spawned child, which reloads the stores from disk. So a timed-out
+  to a freshly spawned child, which rebuilds the crawler. So a timed-out
   source cannot write concurrently with the next one: by the time `run()`
   returns, its process no longer exists.
 * **A soft deadline comes before the kill** (SYS-139, ADR-011). Given
   `soft_margin_s`, a job carries `timeout - soft_margin_s` seconds; the child
   hands `crawl_website` the `time.monotonic()` deadline that gives, and the
   full-text crawl starts no batch that would end after it. The run then
-  flushes its vectors and completes; the kill is for a batch that overran.
-* **A kill is safe for the stores.** FAISS saves are atomic (DBT-10: tmp dir +
-  `os.replace`). Chunk dedup is keyed on SQL rather than FAISS (SYS-17/SYS-25),
-  so a kill between the FAISS save and the SQL insert is re-inserted on the
-  sitemap's next attempt. A sitemap with no `articles` row stays in the queue.
+  reconciles its chunks and completes; the kill is for a batch that overran.
+* **A kill is safe for the stores.** A chunk save is one SQL transaction that also
+  queues its rows for Qdrant (SYS-293); chunk dedup is keyed on SQL (SYS-17/SYS-25).
+  A kill before the reconcile leaves queue rows the next reconcile or the sweeper drains. A sitemap with no `articles` row stays in the queue.
   The one thing a kill leaves behind is the source's `crawl_log` row in
   `started`. The caller closes it (`run_scheduled_crawl._close_abandoned_log_rows`).
 * **An orphan cannot outlive the scheduler.** If the parent is killed (Task

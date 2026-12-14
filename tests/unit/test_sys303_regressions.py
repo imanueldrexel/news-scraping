@@ -1,9 +1,6 @@
 """SYS-303 (#637) regressions for the Interrogate findings on the read cutover. Offline like
 test_sys303_acceptance.py, whose fakes it reuses (that file is frozen and not edited here)."""
 import logging
-import subprocess
-import sys
-import textwrap
 import threading
 import time
 from types import SimpleNamespace
@@ -32,7 +29,6 @@ from tests.unit.test_sys303_acceptance import (
     _web,
 )
 
-FAISS_LOGGER = "newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source"
 STATS = {"total_articles": 7, "total_chunks": 9, "last_crawl": None, "digests_generated": 1}
 
 
@@ -104,42 +100,22 @@ def test_concurrent_first_getters_share_one_database_client(monkeypatch):
     assert built == [1]
 
 
-# ── 2: a FAISS index load shows in a real server's log ──────────────────────
-
-def test_a_faiss_load_line_is_written_under_uvicorns_warning_root():
-    """A fresh interpreter, configured as uvicorn configures it, running the datasource's own load path."""
-    code = textwrap.dedent(f"""
-        import logging, logging.config
-        from uvicorn.config import LOGGING_CONFIG
-        logging.config.dictConfig(LOGGING_CONFIG)
-        from newscrawler.web import app
-        from {FAISS_LOGGER} import ChunkFAISSDatasource, index_generation
-        assert logging.getLogger().level == logging.WARNING, logging.getLogger().level
-        index_generation.has_index = lambda name: True
-        index_generation.load_index = lambda name, embeddings: "STORE"
-        store = object.__new__(ChunkFAISSDatasource)
-        store.embedding_model = None
-        store._check_encoder = lambda name: None
-        store._load_or_create("NEWS_L2")
-    """)
-    done = subprocess.run([sys.executable, "-c", code], cwd=REPO, capture_output=True, text=True, timeout=100)
-    assert done.returncode == 0, done.stderr[-2000:]
-    assert "Loading existing FAISS index: NEWS_L2" in done.stderr
+# ── 2: retired in SYS-304 (the FAISS index load and its log line are gone with the datasource) ──
 
 
 # ── 3: a mistyped RAG_DENSE_BACKEND does not stop the crawl ─────────────────
 
-def test_a_mistyped_backend_leaves_the_crawl_on_qdrant_with_a_warning(monkeypatch, caplog):
+@pytest.mark.parametrize("value", ["fais", "faiss"])
+def test_a_mistyped_or_retired_backend_leaves_the_crawl_on_qdrant_with_a_warning(monkeypatch, caplog, value):
     repo = FakeRepo(l1=L1_HITS)
-    impl, faiss_ds, built = _data_flow(monkeypatch, repo)
-    monkeypatch.setenv("RAG_DENSE_BACKEND", "fais")
-    monkeypatch.setattr(impl, "l1_search", lambda vs: pytest.fail("a typo selected FAISS"))
+    impl = _data_flow(monkeypatch, repo)
+    monkeypatch.setenv("RAG_DENSE_BACKEND", value)
     with caplog.at_level("WARNING"):
         flow = impl.DataFlowRepositoryImpl(MagicMock())
     search = flow.newsletter_generator._search_l1
     assert isinstance(search, _load(DENSE_MOD).L1PortSearch) and search.repo is repo
-    assert built == [1] and flow.chunk_faiss_datasource is faiss_ds
-    assert any(r.levelname == "WARNING" and "RAG_DENSE_BACKEND='fais'" in r.getMessage() for r in caplog.records)
+    assert not hasattr(flow, "chunk_faiss_datasource")
+    assert any(r.levelname == "WARNING" and f"RAG_DENSE_BACKEND='{value}'" in r.getMessage() for r in caplog.records)
 
 
 # ── 4: psutil refusing access ───────────────────────────────────────────────

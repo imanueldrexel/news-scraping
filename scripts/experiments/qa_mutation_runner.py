@@ -36,16 +36,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 import tempfile
 SCRATCH = tempfile.mkdtemp(prefix="qa_mutants_")
 M = [
+# SYS-304 (ADR-040 P2-c) retired 55 mutants whose target code is deleted with the FAISS stores:
+#   dbt16_never_reload, dbt16_no_web_refresh, dbt21_no_present_filter, dbt43_pending_embeddings_unguarded
+#   dbt70_import_from_repair_script, null_embedding_ignored, ops32_faiss_model_by_hub_id, qa1012_no_clamp
+#   qa1012_similarity_no_clamp, qa1013_sys91_missing_sitemap_written, qa1013_sys91_sid_not_int, store_note_exempt_all
+#   store_note_no_exemption, sys106_positions_never_refreshed, sys106_stored_vector_ignored, sys110_squared_distance_back
+#   sys141_reads_vs_l2_twice, sys147_l1_cosine_is_distance, sys53_load_records_disk_at_save_time, sys53_no_generation_check
+#   sys53_no_reload_after_refusal, sys53_no_save_lock, sys53_own_save_not_tracked, sys53_refused_ids_kept
+#   sys53_run_lock_check_deleted, sys53_run_lock_moved_outside_save_lock, sys54_discard_not_flushed, sys54_refused_flush_still_deletes_rows
+#   sys54_rows_before_flush, sys56_bak_not_in_the_commit, sys56_has_index_ignores_journal, sys56_load_does_not_roll_forward
+#   sys56_load_skips_pair_check, sys56_save_does_not_roll_forward, sys56_store_check_drops_mismatch, sys56_swap_file_by_file
+#   sys58_failed_flush_forgets_discards, sys58_redo_keeps_rows, sys58_redo_rows_without_vectors, sys58_unsaved_discards_not_redone
+#   sys60_any_journal_is_mine, sys60_committed_generation_unknown, sys60_save_leaves_its_journal, sys60_tracks_only_after_its_own_roll_forward
+#   sys61_crawl_saves_without_encoder, sys61_encoder_not_rolled_forward, sys61_faiss_encoder_unchecked, sys61_faiss_model_unchecked
+#   sys64_commit_not_retried, sys64_rollforward_not_retried, sys91_agreeing_rewritten, sys91_every_kind_written
+#   sys91_no_backup, sys91_no_crawl_check, sys91_not_saved
+# Their replacements: tests/unit/test_sys304_acceptance.py (the AC1 scan and the AC2 save path: NULL embedding_id,
+# 'embedded', queued in the same transaction, DO NOTHING) and the SYS-293 queue mutants below.
  ("starvation_order_by_name", "scripts/run_scheduled_crawl.py",
   "    return sorted(sources, key=key)\n\n\ndef projected_seconds", "    return sorted(sources)\n\n\ndef projected_seconds"),
  ("timeout_for_no_max", "scripts/run_scheduled_crawl.py",
   "return max(default, SOURCE_TIMEOUTS.get(website, 0))", "return SOURCE_TIMEOUTS.get(website, default)"),
  ("timeout_for_ignore_table", "scripts/run_scheduled_crawl.py",
   "return max(default, SOURCE_TIMEOUTS.get(website, 0))", "return default"),
- ("store_note_no_exemption", "scripts/run_scheduled_crawl.py",
-  'and not (k == "chunks_not_in_faiss" and counts.get(k, 0) <= pending_sitemaps)]', ']'),
- ("store_note_exempt_all", "scripts/run_scheduled_crawl.py",
-  'and not (k == "chunks_not_in_faiss" and counts.get(k, 0) <= pending_sitemaps)]', 'and not (k == "chunks_not_in_faiss")]'),
  ("sample_order_identity", "scripts/check_crawlers.py",
   "    return settled + rest\n", "    return list(articles or [])\n"),
  ("abandon_reason_always_killed", "scripts/run_scheduled_crawl.py",
@@ -81,30 +94,10 @@ M = [
   "                    timeout = timeout_for(website, args.timeout)", "                    timeout = args.timeout"),
  ("log_prune_keeps_all", "scripts/run_scheduled_crawl.py",
   "    for old in (logs[:-keep] if keep > 0 else []):", "    for old in []:"),
- ("null_embedding_ignored", "scripts/run_scheduled_crawl.py",
-  "            pending = null_embedding_by_source(session)", "            pending = {}"),
  # --- 2026-09-27: the fixes for the QA list above (SYS-53, OPS-31, DBT-43, SYS-54) ---
- ("sys53_no_generation_check", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            index_generation.check_fresh(vs, db_name)\n", "            pass\n"),
- ("sys53_no_save_lock", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "        with index_generation.save_lock(db_name):\n            # OPS-26",
-  "        import contextlib\n        with contextlib.nullcontext():\n            # OPS-26"),
  # Re-targeted after SYS-60: a save tracks the generation it committed.
- ("sys53_own_save_not_tracked", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            index_generation.track(vs, db_name, committed)\n", ""),
- ("sys53_load_records_disk_at_save_time", "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-  "    if disk_generation(db_name) != recorded[1]:", "    if False:"),
- ("sys53_no_reload_after_refusal", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            self._reload(db_name)\n            raise", "            raise"),
- ("sys53_refused_ids_kept", "newscrawler/infrastructure/repositories/dataflow/data_flow_repository_impl.py",
-  "                self.__dict__.pop(\"_pending_embedding_ids\", None)\n", "                pass\n"),
  # Renamed 2026-09-27 from sys53_run_lock_outside_save_lock: it deletes the call (DBT-47).
- ("sys53_run_lock_check_deleted", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            refuse_foreign_writer()\n            # SYS-56", "            # SYS-56"),
  # DBT-47 (#195): QA's runlock_truly_moved -- the check above the save lock, not inside it.
- ("sys53_run_lock_moved_outside_save_lock", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "        with index_generation.save_lock(db_name):\n            # OPS-26",
-  "        refuse_foreign_writer()\n        with index_generation.save_lock(db_name):\n            # OPS-26"),
  ("ops31_access_denied_escapes", "newscrawler/tools/run_lock.py",
   "    except psutil.AccessDenied:\n", "    except ZeroDivisionError:\n"),
  ("ops31_link_is_replace", "newscrawler/tools/run_lock.py",
@@ -114,8 +107,6 @@ M = [
   "payload = json.dumps({\"pid\": os.getpid(),"),
  ("ops31_legacy_lock_never_stale", "newscrawler/tools/run_lock.py",
   "    return created <= written + CREATE_TIME_SLACK_S", "    return True"),
- ("dbt43_pending_embeddings_unguarded", "scripts/backfill_pending_embeddings.py",
-  "    if not args.dry_run and refused_by_run_lock(logger):", "    if False:"),
  ("dbt43_process_event_unguarded", "newscrawler/application/api/lambda_function/lambda_handler.py",
   "    if task in FAISS_WRITING_TASKS:", "    if False:"),
  # SYS-57 replaced the in-memory candidates with a per-source sweep of the store; these two
@@ -128,40 +119,12 @@ M = [
  ('sys54_failed_fetches_not_candidates', 'newscrawler/domain/services/crawler_service_impl.py',
   '        failure_note = self._record_fetch_failures(website_name, attempted, run_failures)\n        self._source_failure_verdict = "; ".join(\n            n for n in (throttle_note, deadline_note, failure_note) if n) or None\n        # After _record_fetch_failures, so a failure that reached the cap counts.\n        self._discard_terminal_embeddings(website_name, "settled terminal this run (SYS-54)")\n',
   '        self._discard_terminal_embeddings(website_name, "settled terminal this run (SYS-54)")\n        failure_note = self._record_fetch_failures(website_name, attempted, run_failures)\n        self._source_failure_verdict = "; ".join(\n            n for n in (throttle_note, deadline_note, failure_note) if n) or None\n'),
- ("sys54_rows_before_flush", "newscrawler/infrastructure/repositories/dataflow/data_flow_repository_impl.py",
-  "        if self.chunk_faiss_datasource.is_deferred:\n            self.__dict__.setdefault",
-  "        if False:\n            self.__dict__.setdefault"),
  # Re-targeted after SYS-58: a failed flush deletes the rows of its discards instead of keeping them.
- ("sys54_refused_flush_still_deletes_rows", "newscrawler/infrastructure/repositories/dataflow/data_flow_repository_impl.py",
-  "                self.__dict__.setdefault(\"_unsaved_discards\", set()).update(\n"
-  "                    self.__dict__.pop(\"_discarded_sitemaps\", set()))\n",
-  "                self._delete_discarded_chunk_rows()\n"),
- ("sys54_discard_not_flushed", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            if self.is_deferred:\n                self._dirty().add(db_name)\n            else:\n                self._persist(vs, db_name)\n            deleted",
-  "            deleted"),
  # --- 2026-09-27 night: the QA list of 44df5b7 (SYS-56..58, OPS-32/33, DBT-47) ---
- ("sys56_load_does_not_roll_forward", "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-  "        recover(db_name)\n        generation = disk_generation(db_name)", "        generation = disk_generation(db_name)"),
- ("sys56_load_skips_pair_check", "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-  "    if problem:\n        raise CorruptIndexError(", "    if False:\n        raise CorruptIndexError("),
  # Re-targeted after SYS-60: commit_staged returns the generation; the caller rolls forward.
- ("sys56_swap_file_by_file", "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-  "    _retry_on_permission_error(os.rename, staged, journal_dir(db_name))\n    return committed",
-  "    os.makedirs(db_name, exist_ok=True)\n"
-  "    for name in INDEX_FILES:\n        os.replace(os.path.join(staged, name), os.path.join(db_name, name))\n"
-  "    return committed"),
  # Re-targeted after SYS-60 removed SYS-59's owner comparison.
- ("sys56_save_does_not_roll_forward", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            index_generation.recover(db_name)\n            # SYS-53 (#182)", "            # SYS-53 (#182)"),
- ("sys56_has_index_ignores_journal", "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-  " or os.path.isdir(journal_dir(db_name))", ""),
- ("sys56_bak_not_in_the_commit", "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-  "    return tuple(name + BACKUP_SUFFIX for name in INDEX_FILES) + (ENCODER_FILE,) + INDEX_FILES",
-  "    return (ENCODER_FILE,) + INDEX_FILES"),
  ("sys57_no_sweep_when_the_block_opens", "newscrawler/domain/services/crawler_service_impl.py",
   "            self._discard_terminal_embeddings(website_name, \"an earlier run settled terminal (SYS-57)\")\n", ""),
- ("ops32_faiss_model_by_hub_id", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "model_name=resolve_model(EMBEDDING_MODEL_HF),", "model_name=EMBEDDING_MODEL_HF,"),
  ("ops32_probe_by_hub_id", "newscrawler/core/importance_filter.py",
   "SentenceTransformer(resolve_model(self.model_name))", "SentenceTransformer(self.model_name)"),
  ("ops32_newsletter_by_hub_id", "newscrawler/core/newsletter_generator.py",
@@ -196,31 +159,7 @@ M = [
  ('ops33_body_not_redacted', 'scripts/notify_telegram.py',
   'json={"chat_id": TELEGRAM_CHAT_ID, "text": text},\n            timeout=10,\n        )\n    except Exception as e:  # noqa: BLE001\n        return False, True, f"{type(e).__name__}: {redact(e)}"\n    if response.status_code == 200:\n        return True, False, ""\n    retryable = response.status_code == 429 or response.status_code >= 500\n    return False, retryable, f"Telegram API returned {response.status_code}: {redact(response.text[:500])}"',
   'json={"chat_id": TELEGRAM_CHAT_ID, "text": text},\n            timeout=10,\n        )\n    except Exception as e:  # noqa: BLE001\n        return False, True, f"{type(e).__name__}: {redact(e)}"\n    if response.status_code == 200:\n        return True, False, ""\n    retryable = response.status_code == 429 or response.status_code >= 500\n    return False, retryable, f"Telegram API returned {response.status_code}: {response.text[:500]}"'),
- ("sys58_failed_flush_forgets_discards", "newscrawler/infrastructure/repositories/dataflow/data_flow_repository_impl.py",
-  "                self.__dict__.setdefault(\"_unsaved_discards\", set()).update(\n",
-  "                set().update(\n"),
- ("sys58_unsaved_discards_not_redone", "newscrawler/infrastructure/repositories/dataflow/data_flow_repository_impl.py",
-  "                if outermost:\n                    self._redo_unsaved_discards()\n", ""),
- ("sys58_redo_keeps_rows", "newscrawler/infrastructure/repositories/dataflow/data_flow_repository_impl.py",
-  "        self.__dict__.setdefault(\"_discarded_sitemaps\", set()).update(unsaved)\n        del self.__dict__",
-  "        del self.__dict__"),
- ("sys58_redo_rows_without_vectors", "newscrawler/infrastructure/repositories/dataflow/data_flow_repository_impl.py",
-  "        self.chunk_faiss_datasource.discard(unsaved)\n", ""),
  # SYS-60 (2026-09-28) replaced SYS-59's owner file, and these replace its two mutants.
- ("sys60_tracks_only_after_its_own_roll_forward", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            index_generation.track(vs, db_name, committed)\n            index_generation.roll_forward(db_name)\n",
-  "            index_generation.roll_forward(db_name)\n            index_generation.track_disk(vs, db_name)\n"),
- ("sys60_committed_generation_unknown", "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-  "    committed = disk_generation(staged)\n", "    committed = None\n"),
- ("sys60_save_leaves_its_journal", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            index_generation.track(vs, db_name, committed)\n            index_generation.roll_forward(db_name)\n",
-  "            index_generation.track(vs, db_name, committed)\n"),
- ("sys60_any_journal_is_mine", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            index_generation.recover(db_name)\n            # SYS-53 (#182)",
-  "            if index_generation.roll_forward(db_name):\n                index_generation.track_disk(vs, db_name)\n"
-  "            # SYS-53 (#182)"),
- ("sys56_store_check_drops_mismatch", "scripts/check_store_consistency.py",
-  "pair_mismatch_levels=sum(1 for p in (l1_problem, l2_problem) if p))", "pair_mismatch_levels=0)"),
  ("sys62_count_everything_below_the_ratio", "newscrawler/domain/services/crawler_service_impl.py",
   "        return self._record_transient_failures(website_name, attempted, by_class[self.FAILURE_TRANSIENT])\n",
   "        for reason, ids in by_class[self.FAILURE_TRANSIENT].items():\n"
@@ -251,14 +190,6 @@ M = [
  ("sys61_probe_missing_revision_accepted", "newscrawler/core/importance_filter.py",
   "        if not self.probe.encoder_revision:\n            raise ProbeArtifactError(",
   "        if False:\n            raise ProbeArtifactError("),
- ("sys61_faiss_encoder_unchecked", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            self._check_encoder(db_name)\n", ""),
- ("sys61_faiss_model_unchecked", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "        if recorded.get(\"model\") != loaded.get(\"model\"):", "        if False:"),
- ("sys61_encoder_not_rolled_forward", "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-  " + (ENCODER_FILE,) + INDEX_FILES", " + INDEX_FILES"),
- ("sys61_crawl_saves_without_encoder", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "self._atomic_save_local(vs, db_name, encoder=self.encoder_record)", "self._atomic_save_local(vs, db_name)"),
  ("sys61_trainer_cache_ignores_revision", "scripts/train_importance_probe.py",
   "    key = hashlib.sha256((encoder + revision + sha256_of_file(gold_path)",
   "    key = hashlib.sha256((encoder + sha256_of_file(gold_path)"),
@@ -283,11 +214,7 @@ M = [
  ("src32_oldest_first", "newscrawler/infrastructure/datasource/scrapers/tirto/tirto_crawler.py", "dated.sort(reverse=True)", "dated.sort()"),
  # DBT-21 (#72)
  ("dbt21_no_refusal", "scripts/dedupe_chunks.py", "if divergent and not args.allow_divergent:", "if False:"),
- ("dbt21_no_present_filter", "scripts/dedupe_chunks.py", "present = [i for i in ids if i in vs.docstore._dict]", "present = list(ids)"),
  # DBT-16 (#51)
- ("dbt16_never_reload", "newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py",
-  "            if not index_generation.is_current(self._store(db_name), db_name):", "            if False:"),
- ("dbt16_no_web_refresh", "newscrawler/web/app.py", "    _refresh_faiss_if_stale()\n    return processor.query", "    return processor.query"),
  # DBT-02 (#21)
  # DBT-80 (#369): retargeted 2026-10-16 -- DBT-74 moved the 12:00 job's wiring to newsletter_app.
  ('dbt02_not_wired', 'newscrawler/application/newsletter_app.py',
@@ -334,8 +261,6 @@ M = [
   '        if False:\n            parts.append(f"{len(failures)} of'),
  ('ops35_branch_failure_not_counted', 'newscrawler/infrastructure/datasource/scrapers/crawler.py', '            failures.append((branch_name, reason or "page loader returned no document"))', '            pass'),
  # SYS-64 (#208)
- ('sys64_commit_not_retried', 'newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py', '    _retry_on_permission_error(os.rename, staged, journal_dir(db_name))', '    os.rename(staged, journal_dir(db_name))'),
- ('sys64_rollforward_not_retried', 'newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py', '            _retry_on_permission_error(os.replace, src, os.path.join(db_name, name))', '            os.replace(src, os.path.join(db_name, name))'),
  # OPS-37 (#210) + OPS-18 (#123) send-back
  ('ops37_shortfall_ignored', 'scripts/audit_filter_drift.py', '        if shortfall:', '        if False:'),
  ('ops37_systemexit_escapes', 'scripts/audit_filter_drift.py', '    except BaseException as e:  # noqa: BLE001 -- recorded, then re-raised for the exit code', '    except Exception as e:  # noqa: BLE001 -- recorded, then re-raised for the exit code'),
@@ -1328,12 +1253,6 @@ M = [
   'HEADER_LINES = 5\n', 'HEADER_LINES = 50\n'),
  ('src61_promo_kept', 'newscrawler/core/utils/utils.py',
   '    r"|ikuti\\s+kumparan\\s+di\\s+google(?:\\s+news)?"         # KUMPARAN (SRC-61), the outlet\'s name as the object\n', ''),
- ('sys110_squared_distance_back', 'newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py',
-  'semantic_score = max(0.0, 1.0 - float(score) / 2.0)', 'semantic_score = max(0.0, 1.0 - float(score) ** 2 / 2.0)'),
- ('sys106_stored_vector_ignored', 'newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py',
-  '            position = positions.get(embedding_id) if embedding_id else None\n', '            position = None\n'),
- ('sys106_positions_never_refreshed', 'newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py',
-  '        if cached is None or cached[0] is not vs:\n', '        if cached is None:\n'),
  # retargeted 2026-12-13 (SYS-307 #644): the statement ranks its contenders in an outer query
  ('sys106_embedding_id_not_selected', 'newscrawler/web/query_processor.py',
   'c.text_content, c.sitemap_id, c.embedding_id',
@@ -1376,10 +1295,6 @@ M = [
   '< timedelta(minutes=MIN_RUN_MINUTES)', '<= timedelta(minutes=MIN_RUN_MINUTES)'),
  # QA 2026-10-12: QA's own mutants for the 2026-10-08/09 tickets, from the tickets' wording
  # (scripts/experiments/qa_2026_10_12/). Neighbouring boundaries the dev's mutants do not touch.
- ('qa1012_no_clamp', 'newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py',
-  'semantic_score = max(0.0, 1.0 - float(score) / 2.0)', 'semantic_score = 1.0 - float(score) / 2.0'),
- ('qa1012_similarity_no_clamp', 'newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py',
-  'return [max(0.0, float(np.dot(v, query))) for v in vectors]', 'return [float(np.dot(v, query)) for v in vectors]'),
  ('qa1012_gate_strict', 'newscrawler/web/query_processor.py',
   'cue.weight if semantic >= RAG_MIN_SEMANTIC_SCORE else 0.0', 'cue.weight if semantic > RAG_MIN_SEMANTIC_SCORE else 0.0'),
  ('qa1012_thread_three', 'newscrawler/web/followup.py',
@@ -1453,8 +1368,6 @@ M = [
   '        if not previous:\n            return followup.alone(question)\n', ''),
  ('sys140_joined_for_keywords', 'newscrawler/web/query_processor.py',
   'kq = self._keyword_query(*query.questions)', 'kq = self._keyword_query(" ".join(query.questions))'),
- ('sys141_reads_vs_l2_twice', 'newscrawler/infrastructure/datasource/dataflow/write/faiss/chunk_faiss_data_source.py',
-  'vectors[i] = vs.index.reconstruct(int(position))', 'vectors[i] = self.vs_l2.index.reconstruct(int(position))'),
  ('dbt65_vertical_tab_back', 'EXPERIMENTS.md', 'rmdir <wt>\\venv', 'rmdir <wt>\x0benv'),
  ('sys137_store_check_never', 'scripts/check_store_consistency.py',
   '"l2_over_max_tokens":       oversized_l2_rows,', '"l2_over_max_tokens":       0,'),
@@ -1539,8 +1452,8 @@ M = [
  ('dbt67_a_script_copies_a_step', 'scripts/repair_boilerplate_bodies.py',
   'def rewrite_rows(session, targets):', 'def parse_until(value, now=None):\n    return None\n\n\ndef rewrite_rows(session, targets):'),
  ('dbt67_backup_dir_copied', 'scripts/drop_oversized_queued_chunks.py',
-  'from newscrawler.tools.store_repair import backup, crawl_running, delete_vectors, faiss_dirs  # noqa: E402\n',
-  'from newscrawler.tools.store_repair import backup, crawl_running, delete_vectors, faiss_dirs  # noqa: E402\n'
+  'from newscrawler.tools.store_repair import backup, crawl_running  # noqa: E402\n',
+  'from newscrawler.tools.store_repair import backup, crawl_running  # noqa: E402\n'
   'BACKUP_DIR = os.path.join(ROOT, "backups")\n'),
  # Dev 2026-10-12 night: DBT-60 (date rule), SRC-59 (INVESTORID), SYS-91 (FAISS posted_at repair).
  # DBT-60 send-back (2026-10-19): retargeted to _as_number.
@@ -1564,18 +1477,7 @@ M = [
   'return cls._link_has_article_id(sitemap.link)', 'return cls._slug_has_id_tail(sitemap.link)'),
  ('src59_title_spaces_kept', 'newscrawler/infrastructure/datasource/scrapers/crawler.py',
   'return " ".join(unescape_headline(og_title["content"]).split())', 'return unescape_headline(og_title["content"].strip())'),
- ('sys91_every_kind_written', 'scripts/repair_faiss_posted_at.py',
-  'return [t for t in mismatches if not only_1970 or t[4] == "19xx"]', 'return list(mismatches)'),
- ('sys91_agreeing_rewritten', 'scripts/repair_faiss_posted_at.py',
-  '        if old == new:\n            continue\n', ''),
  # Integration (QA_MUTANT_TESTS=tests/integration/test_repair_faiss_posted_at_live.py; the test DB).
- ('sys91_no_crawl_check', 'scripts/repair_faiss_posted_at.py',
-  '        if crawl_running(session):', '        if False:'),
- ('sys91_not_saved', 'scripts/repair_faiss_posted_at.py',
-  '            ChunkFAISSDatasource._atomic_save_local(stores[db], db)\n', '            pass\n'),
- ('sys91_no_backup', 'scripts/repair_faiss_posted_at.py',
-  '        summary["backup"] = backup(client, "ALL", pairs, dirs, stamp, tag="sys91")',
-  '        summary["backup"] = None'),
  # QA_MUTANT_TESTS=tests/unit/test_repo_hygiene.py is enough for this one.
  ('dbt68_duplicate_class_back', 'tests/unit/test_source_worker.py',
   'class TestSoftDeadline:', 'class TestSoftDeadline:\n    pass\n\n\nclass TestSoftDeadline:'),
@@ -1600,10 +1502,6 @@ M = [
  # itself, so the strip it removed is gone; ' 20260918\n' stays tested in test_sitemap_dto_dates.py.
  ('qa1013_dbt60_bool_is_a_date', 'newscrawler/domain/dtos/dataflow/details/site_map_dto.py',
   'isinstance(value, (bool, datetime))', 'isinstance(value, datetime)'),
- ('qa1013_sys91_missing_sitemap_written', 'scripts/repair_faiss_posted_at.py',
-  '        if not want:\n            continue\n', ''),
- ('qa1013_sys91_sid_not_int', 'scripts/repair_faiss_posted_at.py',
-  'want = stored.get(int(sid)) if sid is not None else None', 'want = stored.get(sid) if sid is not None else None'),
  ('qa1013_src59_title_tag_spaces_kept', 'newscrawler/infrastructure/datasource/scrapers/crawler.py',
   'return " ".join(unescape_headline(title_tag.get_text(" ")).split())',
   'return unescape_headline(title_tag.get_text(" ")).strip()'),
@@ -1656,8 +1554,6 @@ M = [
  ('sys147_not_chronological', 'newscrawler/core/thread_finder.py', '    for p in sorted(kept):', '    for p in kept:'),
  ('sys147_byline_kept', 'newscrawler/core/thread_finder.py',
   '        stripped = _BYLINE.sub("", text, count=1)', '        stripped = text'),
- ('sys147_l1_cosine_is_distance', 'newscrawler/infrastructure/datasource/dataflow/write/faiss/l1_search.py',
-  '1.0 - float(distance) / 2.0', '1.0 - float(distance)'),
  ('dbt74_failure_not_logged', 'newscrawler/application/newsletter_app.py',
   '        repo.log_crawl_failed(log_id, str(e)[:500])\n', ''),
  ('dbt74_script_builds_the_crawler', 'scripts/run_scheduled_newsletter.py',
@@ -2392,9 +2288,6 @@ M = [
  ('dbt60b_fraction_truncated', 'newscrawler/domain/dtos/dataflow/details/site_map_dto.py',
   'digits = str(int(number)) if number == number.to_integral_value() else ""', 'digits = str(int(number))'),
  # DBT-70 (#332): "terminal" lives in store_repair; no script imports a toolkit script.
- ('dbt70_import_from_repair_script', 'scripts/check_store_consistency.py',
-  '    from newscrawler.tools.store_repair import sitemap_state  # one definition of "terminal" (OPS-25, DBT-70)',
-  '    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n    from repair_store_consistency import sitemap_state'),
  ('dbt70_cap_off_by_one', 'newscrawler/tools/store_repair.py',
   'r.fetch_failures >= SITEMAP_MAX_FETCH_FAILURES', 'r.fetch_failures > SITEMAP_MAX_FETCH_FAILURES'),
  # SRC-62 (#333): INVESTORID's section by re.match; money-lab denied for INVESTORID.

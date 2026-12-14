@@ -36,4 +36,4 @@ Preconditions:
 - Calling `/api/answer/<turn_id>` or `/api/query` costs DeepSeek money and counts against `RAG_DAILY_COST_LIMIT_USD`. Do it only when the change is in the answer path, say so first, and use `scripts/experiments/replay_rag_answers.py --base <base>`.
 - A follow-up with a `session_id` may make one model call to rewrite the question (`web/followup.py`, ADR-010), so it is not free either.
 - Turns and sessions live in the instance's memory. A relaunch drops them, and the expired-turn state is what the reader would see.
-- Dense search reads Qdrant, which the crawl updates while it runs; `/api/health` shows `dense` and `dense_points`. Under `RAG_DENSE_BACKEND=faiss` the instance instead reloads NEWS_L1/L2 at most every `FAISS_RELOAD_CHECK_S` (30 s), and `faiss_in_memory` against `faiss_docs` shows which snapshot is being served.
+- Dense search reads Qdrant, which the crawl updates while it runs; `/api/health` shows `dense` and `dense_points`.

@@ -172,17 +172,16 @@ class _ScriptedWorker:
         self.alive = False
 
 
-CLEAN_COUNTS = {"chunks_pending_embedding": 0, "chunks_not_in_faiss": 0}
+CLEAN_COUNTS = {"chunks_pending_embedding": 0, "articles_no_chunks": 0}
 
 
 @pytest.fixture
 def harness(monkeypatch, tmp_path):
     """_run with every DB, model and Telegram touch replaced; returns what it saw.
-    `seen["last_runs"]`, `seen["store"]` and `seen["pending"]` script the
-    crawl_log history, the store check and the NULL-embedding query."""
+    `seen["last_runs"]` and `seen["store"]` script the crawl_log history and the store check."""
     import newscrawler.infrastructure.network.clients.sqlalchemy_client as sac
     seen = {"closed_rows": [], "notified": [], "last_runs": {}, "store": (CLEAN_COUNTS, [], "r.json"),
-            "pending": {}, "store_checks": 0}
+            "store_checks": 0}
     monkeypatch.setattr(sac, "SQLAlchemyClient", _FakeClient)
     monkeypatch.setattr(rc, "_healthy_list", lambda: ["KOMPAS", "TEMPO", "CNBC"])
     monkeypatch.setattr(rc, "_counts", lambda session: {})
@@ -194,7 +193,6 @@ def harness(monkeypatch, tmp_path):
     monkeypatch.setattr(rc, "_notify", seen["notified"].append)
     monkeypatch.setattr(rc, "LOG_DIR", str(tmp_path / "logs"))
     monkeypatch.setattr(rc, "last_full_text_runs", lambda session: dict(seen["last_runs"]))
-    monkeypatch.setattr(rc, "null_embedding_by_source", lambda session: seen["pending"])
 
     def store_check():
         seen["store_checks"] += 1
@@ -577,43 +575,35 @@ class TestStoreCheck:
         assert seen["store_checks"] == 1
         assert "vectors pending" not in seen["notified"][-1] and "STORE" not in seen["notified"][-1]
 
-    def test_a_crashed_source_is_named_with_its_null_embedding_count(self, harness):
-        """The 2026-09-26 morning run: PIKIRANRAKYAT's worker crashed, 269 saved
-        articles / 666 chunk rows had no vector, and Telegram said only
-        "FAILED: PIKIRANRAKYAT"."""
+    def test_a_crashed_source_is_named_and_a_growing_check_is_divergence(self, harness):
+        """The 2026-09-26 morning run: PIKIRANRAKYAT's worker crashed and Telegram said only "FAILED: ...". Since
+        SYS-304 a crash leaves no half-saved vectors (a chunk save is one transaction that also queues the rows),
+        so the old "vectors pending (re-embedded on the source's next full_text)" line is gone; a growing check
+        is plain divergence."""
         crash = "worker process crashed (exit code 3221225477 = 0xC0000005 access violation)"
-        harness.seen["pending"] = {"TEMPO": (269, 666)}
-        harness.seen["store"] = ({"chunks_pending_embedding": 666, "chunks_not_in_faiss": 269},
-                                 ["chunks_pending_embedding", "chunks_not_in_faiss"], "r.json")
+        harness.seen["store"] = ({"chunks_pending_embedding": 666, "articles_no_chunks": 0},
+                                 ["chunks_pending_embedding"], "r.json")
         seen = harness(outcomes={("TEMPO", "full_text"): ("failed", crash)}, argv=("--phase", "full_text"))
         line = seen["notified"][-1]
         assert "FAILED: TEMPO" in line
-        assert "vectors pending (re-embedded on the source's next full_text): TEMPO 269 articles/666 chunk rows" in line
-        assert "STORE DIVERGENT" not in line
+        assert "STORE DIVERGENT: chunks_pending_embedding 666" in line
+        assert "vectors pending" not in line
 
-    def test_store_note_pending_heals_divergence_is_named(self):
-        counts = {"chunks_pending_embedding": 666, "chunks_not_in_faiss": 269, "l1_no_articles_terminal": 4}
-        note = rc.store_note(counts, ["l1_no_articles_terminal", "chunks_pending_embedding", "chunks_not_in_faiss"],
-                             {"PIKIRANRAKYAT": (269, 666)})
-        assert "PIKIRANRAKYAT 269 articles/666 chunk rows" in note
-        assert "STORE DIVERGENT: l1_no_articles_terminal 4" in note
-        assert "chunks_not_in_faiss" not in note, "the pending sitemaps explain all 269"
-
-    def test_chunks_not_in_faiss_beyond_the_pending_ones_is_divergence(self):
-        counts = {"chunks_pending_embedding": 10, "chunks_not_in_faiss": 50}
-        note = rc.store_note(counts, ["chunks_pending_embedding", "chunks_not_in_faiss"], {"TEMPO": (5, 10)})
-        assert "STORE DIVERGENT: chunks_not_in_faiss 50" in note
+    def test_store_note_names_every_growing_check(self):
+        counts = {"chunks_pending_embedding": 666, "articles_no_chunks": 4, "sitemaps_url_category": 0}
+        note = rc.store_note(counts, ["articles_no_chunks", "chunks_pending_embedding"])
+        assert note == "STORE DIVERGENT: articles_no_chunks 4, chunks_pending_embedding 666"
 
     def test_nothing_to_act_on_is_silent(self):
-        assert rc.store_note(CLEAN_COUNTS, [], {}) == ""
+        assert rc.store_note(CLEAN_COUNTS, []) == ""
 
     def test_a_failing_store_check_is_reported_not_fatal(self, harness, monkeypatch):
         def boom():
-            raise OSError("NEWS_L1/index.pkl missing")
+            raise OSError("database unreachable")
         monkeypatch.setattr(rc, "_store_check", boom)
         seen = harness()
         assert seen["rc"] == 0
-        assert "store check FAILED: OSError: NEWS_L1/index.pkl missing" in seen["notified"][-1]
+        assert "store check FAILED: OSError: database unreachable" in seen["notified"][-1]
 
 
 class TestStarvationOrder:

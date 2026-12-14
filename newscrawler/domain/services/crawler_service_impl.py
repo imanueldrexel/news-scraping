@@ -120,7 +120,7 @@ class CrawlerServiceImpl(CrawlerService):
     def crawl_newsdetails(self, website_name: str, specific_sitemaps: List[SitemapDTO] = None,
                           deadline: Optional[float] = None):
         """`deadline` (SYS-139, ADR-011): a `_clock()` value after which no batch is started, so the
-        run ends, flushes its vectors and completes before the scheduler's hard kill."""
+        run ends, reconciles its chunks and completes before the scheduler's hard kill."""
         log_id = self.data_flow_repo.log_crawl_start(website_name, "full_text")
         # OPS-16 (c): `_record_fetch_failures` decides whether this run was a
         # source-wide failure, and that verdict has to outlive the log line. The
@@ -143,16 +143,26 @@ class CrawlerServiceImpl(CrawlerService):
             note = "; ".join(all_notes)[:1000] if all_notes else None
             self.data_flow_repo.log_crawl_complete(log_id, total_saved, note=note)
         except Exception as e:
+            # A block that unwound may have left its reconcile note on the repo: a SourceWorker reuses the
+            # repo for the next source, which must not report this source's note as its own.
+            pop_note = getattr(self.data_flow_repo, "pop_reconcile_note", None)
+            if callable(pop_note):
+                stale = pop_note()
+                if isinstance(stale, str) and stale:
+                    logger.warning(f"{website_name}: {stale}")
             self.data_flow_repo.log_crawl_failed(log_id, str(e))
             raise
 
     def _crawl_newsdetails_inner(self, website_name: str, specific_sitemaps: List[SitemapDTO] = None,
                                  deadline: Optional[float] = None) -> int:
-        # DBT-10 (#45): one vector-store save per source run, not one per batch.
+        # DBT-10 (#45) / SYS-298: every saved batch reconciles the chunk ids queued so far (the SYS-54 discards
+        # ride with the first one) once it has committed, and its failure note joins `_reconcile_notes`; the
+        # block's exit reconciles whatever is still queued (no batch, or one that raised) and parks its
+        # note for `pop_reconcile_note`.
         with self.data_flow_repo.deferred_embeddings(website_name):
             # SYS-57 (#191): a run of this source killed before its end (OPS-22's
             # timeout, a worker crash) had settled sitemaps as terminal without
-            # removing their vectors. The store still says so; clean up first.
+            # removing their chunk rows. The store still says so; clean up first.
             self._discard_terminal_embeddings(website_name, "an earlier run settled terminal (SYS-57)")
             return self._crawl_newsdetails_batches(website_name, specific_sitemaps, deadline)
 
@@ -447,9 +457,9 @@ class CrawlerServiceImpl(CrawlerService):
 
     def _discard_terminal_embeddings(self, website_name: str, whose: str) -> None:
         """SYS-54 (#185): this source's sitemaps that are settled for good
-        (rejected, or a fetch failure at the cap) lose any vectors and chunk
-        rows they still have. Runs inside the source's deferred block, so the
-        deletions are flushed with its adds. SYS-57 (#191): the sitemaps come
+        (rejected, or a fetch failure at the cap) lose any chunk rows they still
+        have; the DELETE queues them, and the block's exit reconciles their
+        points out of Qdrant (SYS-304). SYS-57 (#191): the sitemaps come
         from the store, so this runs when the block opens (whatever a killed run
         left) and at the end (what this run settled). A failure here costs
         nothing the store check does not report, so it is logged, not raised:
@@ -457,12 +467,11 @@ class CrawlerServiceImpl(CrawlerService):
         try:
             deleted = self.data_flow_repo.discard_terminal_embeddings(website_name)
         except Exception as e:  # noqa: BLE001
-            logger.error(f"{website_name}: could not remove the vectors of settled sitemaps (SYS-54): {e!r}; "
-                         f"the next run of this source retries, check_store_consistency reports them and "
-                         f"repair_store_consistency removes them")
+            logger.error(f"{website_name}: could not remove the chunk rows of settled sitemaps (SYS-54): {e!r}; "
+                         f"the next run of this source retries")
             return
         if deleted:
-            logger.info(f"{website_name}: removed {deleted} vector(s) of sitemaps {whose}")
+            logger.info(f"{website_name}: removed {deleted} chunk row(s) of sitemaps {whose}")
 
     @staticmethod
     def _split_denied_by_category(website_name: str, sitemaps):

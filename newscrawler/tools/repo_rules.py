@@ -33,11 +33,8 @@ FROZEN_LAYERS = {
 }
 # The scraper registry is the one composition root: CRAWLER_DICT imports every scraper by design.
 SCRAPER_REGISTRY = ("newscrawler/core/crawler_dict_list.py", "newscrawler.infrastructure.datasource.scrapers.")
-# A writer loads through index_generation.load_index (SYS-53 generation check), never FAISS.load_local.
-FROZEN_LOAD_LOCAL = {
-    "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-    "newscrawler/infrastructure/datasource/dataflow/write/faiss/faiss_news_data_source.py",
-}
+# No module loads a FAISS store any more (ADR-040 P2-c, SYS-304): the frozen set is empty.
+FROZEN_LOAD_LOCAL = set()
 
 
 def _rel(root, path):
@@ -163,8 +160,7 @@ def create_all_violations(root):
 
 
 def load_local_violations(root):
-    return [(_rel(root, p), f"{_rel(root, p)}:{ln}: FAISS.load_local outside index_generation.load_index "
-                            "(SYS-53: a save would skip the generation check)")
+    return [(_rel(root, p), f"{_rel(root, p)}:{ln}: FAISS.load_local (the FAISS stores retired in ADR-040 P2-c, SYS-304)")
             for p, ln in _calls(root, "load_local")]
 
 

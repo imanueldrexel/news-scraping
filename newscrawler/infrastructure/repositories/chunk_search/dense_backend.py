@@ -1,7 +1,7 @@
 """SYS-303 (#637, ADR-040 P2-b): which dense reader the web and the newsletter use, and the port-side builders.
 
-`RAG_DENSE_BACKEND` (`qdrant`, the default, or `faiss`, the rollback) is read when a reader is built,
-so a restart picks up a change. The crawl keeps writing FAISS until P2-c, whatever this says.
+`RAG_DENSE_BACKEND` (`qdrant`, the default) is read when a reader is built, so a restart picks up a
+change. The `faiss` rollback retired in SYS-304 (ADR-040 P2-c): the crawl no longer writes the stores.
 """
 import logging
 import os
@@ -19,17 +19,21 @@ from newscrawler.domain.repositories.chunk_search_repository import (
 
 logger = logging.getLogger(__name__)
 
-QDRANT, FAISS = "qdrant", "faiss"
+QDRANT = "qdrant"
 DEFAULT_QDRANT_URL = "http://127.0.0.1:6333"
 # A read answers a waiting reader: a hung container must not hold a request for the reconciler's 30 s.
 READ_TIMEOUT_S = 5.0
 
 
 def backend() -> str:
-    """`qdrant` or `faiss`. Anything else raises: a typo must not load the FAISS indexes silently."""
+    """`qdrant`. Anything else raises: `faiss` is retired (SYS-304), so a stale `.env` line fails
+    loudly instead of serving an index the crawl no longer grows."""
     value = os.getenv("RAG_DENSE_BACKEND") or QDRANT
-    if value not in (QDRANT, FAISS):
-        raise ValueError(f"RAG_DENSE_BACKEND={value!r}: use {QDRANT!r} or {FAISS!r}")
+    if value == "faiss":
+        raise ValueError("RAG_DENSE_BACKEND='faiss': retired in SYS-304 (ADR-040 P2-c); remove the line, "
+                         f"dense reads use {QDRANT!r}")
+    if value != QDRANT:
+        raise ValueError(f"RAG_DENSE_BACKEND={value!r}: use {QDRANT!r}")
     return value
 
 

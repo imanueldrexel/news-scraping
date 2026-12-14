@@ -569,8 +569,8 @@ class SemanticImportanceFilter:
 
     def classify_batch(self, texts: Sequence[str], categories: Sequence[Optional[str]],
                        sources: Optional[Sequence[Optional[str]]] = None) -> List[FilterDecision]:
-        """THE decision function -- the live filter, backfill_sitemap_crawl_status.py,
-        the topic backfill and SYS-38's re-queue all go through here, so "same
+        """THE decision function -- the live filter (and the retired
+        backfill_sitemap_crawl_status.py), the topic backfill and SYS-38's re-queue all go through here, so "same
         decision as the live filter" is true by construction. Category gate
         first: `deny` rejects without embedding; `allow` and mixed buckets are
         embedded once as a batch and decided by the probe.

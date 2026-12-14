@@ -6,25 +6,20 @@ when upstream has moved, and the next crawl would then embed with the new
 revision, silently: the probe's tau and gates were measured on the old one,
 and new vectors would land in a different space from the stored ones.
 
-Now the probe's sidecar records `embedding_revision` and each FAISS pair
-carries `encoder.json`; building either against another revision raises a
-named error (ProbeArtifactError / EncoderRevisionError), which the OPS-32
-breaker turns into one STOPPED reason.
+Now the probe's sidecar records `embedding_revision`; building it against another
+revision raises a named error (ProbeArtifactError / EncoderRevisionError), which the
+OPS-32 breaker turns into one STOPPED reason. SYS-304 retired the FAISS pair's
+`encoder.json` half: the Qdrant collection carries the encoder record (SYS-292).
 
 Offline: a fake Hugging Face cache in tmp_path stands in for the real one.
 """
 import json
 import os
-from unittest.mock import patch
 
 import pytest
-from langchain_community.embeddings import FakeEmbeddings
 
 from newscrawler.core.utils import hf_cache
 from newscrawler.core.utils.hf_cache import EncoderRevisionError, cached_revision, check_revision
-from newscrawler.infrastructure.datasource.dataflow.write.faiss import chunk_faiss_data_source as cfds
-from newscrawler.infrastructure.datasource.dataflow.write.faiss import index_generation
-from newscrawler.tools import run_lock
 
 E5 = "intfloat/multilingual-e5-large"
 MINILM = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -110,84 +105,6 @@ class TestTheProbeRefusesAnotherEncoderRevision:
         probe.sidecar = {k: v for k, v in probe.sidecar.items() if k != "embedding_revision"}
         with pytest.raises(ProbeArtifactError, match="records no embedding_revision"):
             self._build(monkeypatch, probe=probe)
-
-
-@pytest.fixture
-def faiss_paths(tmp_path, monkeypatch, hub):
-    l1, l2 = str(tmp_path / "NEWS_L1"), str(tmp_path / "NEWS_L2")
-    monkeypatch.setattr(cfds, "VECTOR_DB_NAME_L1", l1)
-    monkeypatch.setattr(cfds, "VECTOR_DB_NAME_L2", l2)
-    monkeypatch.setattr(cfds, "EMBEDDING_MODEL_HF", MINILM)
-    monkeypatch.setattr(cfds, "HuggingFaceEmbeddings", lambda **kwargs: FakeEmbeddings(size=8))
-    monkeypatch.setattr(run_lock, "LOCK_PATH", str(tmp_path / "scheduled_crawl.lock"))
-    return l1, l2
-
-
-def _build_and_save(texts):
-    ds = cfds.ChunkFAISSDatasource()
-    for vs, db in ((ds.vs_l1, cfds.VECTOR_DB_NAME_L1), (ds.vs_l2, cfds.VECTOR_DB_NAME_L2)):
-        vs.add_texts(texts)
-        ds._persist(vs, db)
-    return ds
-
-
-class TestTheFaissIndexRefusesAnotherEncoderRevision:
-    def test_a_save_commits_the_encoder_with_the_pair(self, faiss_paths):
-        _build_and_save(["a"])
-        for db in faiss_paths:
-            assert index_generation.read_encoder(db) == {"model": MINILM, "revision": "minilm1"}
-
-    def test_refs_main_moved_to_another_snapshot_stops_the_build(self, faiss_paths, hub):
-        _build_and_save(["a"])
-        _point_main(hub, MINILM, "minilm2")
-        with pytest.raises(EncoderRevisionError, match="revision minilm1.*resolves it to minilm2"):
-            cfds.ChunkFAISSDatasource()
-        _point_main(hub, MINILM, "minilm1")
-        ds = cfds.ChunkFAISSDatasource()
-        assert ds.vs_l1.index.ntotal == 1
-
-    def test_an_index_embedded_with_another_model_is_refused(self, faiss_paths):
-        _build_and_save(["a"])
-        with open(os.path.join(faiss_paths[0], index_generation.ENCODER_FILE), "w", encoding="utf-8") as f:
-            json.dump({"model": "org/other", "revision": "minilm1"}, f)
-        with pytest.raises(EncoderRevisionError, match="embedded with org/other"):
-            cfds.ChunkFAISSDatasource()
-
-    def test_an_index_saved_before_sys61_loads_and_its_next_save_records_the_encoder(self, faiss_paths, caplog):
-        _build_and_save(["a"])
-        for db in faiss_paths:
-            os.remove(os.path.join(db, index_generation.ENCODER_FILE))
-        with caplog.at_level("WARNING"):
-            ds = cfds.ChunkFAISSDatasource()
-        assert "records no encoder revision" in caplog.text
-        ds.vs_l1.add_texts(["b"])
-        ds._persist(ds.vs_l1, faiss_paths[0])
-        assert index_generation.read_encoder(faiss_paths[0])["revision"] == "minilm1"
-
-    def test_a_save_that_embeds_nothing_keeps_the_record(self, faiss_paths):
-        """The repair and dedupe scripts save through _atomic_save_local
-        without an encoder: the pair keeps the record it had."""
-        ds = _build_and_save(["a", "b"])
-        vs = ds.vs_l1
-        vs.delete([vs.index_to_docstore_id[0]])
-        cfds.ChunkFAISSDatasource._atomic_save_local(vs, faiss_paths[0])
-        assert index_generation.read_encoder(faiss_paths[0]) == {"model": MINILM, "revision": "minilm1"}
-
-    def test_the_record_travels_in_the_journal(self, faiss_paths):
-        """Committed with the pair (SYS-56): a save killed right after its
-        commit leaves the record in the journal, and the next load finishes it."""
-        ds = _build_and_save(["a"])
-        with open(os.path.join(faiss_paths[0], index_generation.ENCODER_FILE), "w", encoding="utf-8") as f:
-            json.dump({"model": MINILM, "revision": "stale"}, f)
-        ds.vs_l1.add_texts(["b"])
-        with patch.object(index_generation, "roll_forward", return_value=False):  # killed after the commit
-            cfds.ChunkFAISSDatasource._atomic_save_local(ds.vs_l1, faiss_paths[0], encoder=ds.encoder_record)
-        journal = index_generation.journal_dir(faiss_paths[0])
-        with open(os.path.join(journal, index_generation.ENCODER_FILE), encoding="utf-8") as f:
-            assert json.load(f)["revision"] == "minilm1"
-        assert index_generation.read_encoder(faiss_paths[0])["revision"] == "stale"
-        assert index_generation.load_index(faiss_paths[0], FakeEmbeddings(size=8)).index.ntotal == 2
-        assert index_generation.read_encoder(faiss_paths[0])["revision"] == "minilm1"
 
 
 class TestTheTrainerKeysItsEmbeddingsByRevision:

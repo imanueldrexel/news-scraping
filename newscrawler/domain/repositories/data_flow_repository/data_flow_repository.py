@@ -31,14 +31,14 @@ class DataFlowRepository:
         raise NotImplementedError
 
     def deferred_embeddings(self, website: Optional[str] = None):
-        """DBT-10: a context manager under which vector-store writes are persisted
-        once, at exit. The default does nothing special (every save persists)."""
+        """DBT-10 / SYS-304: a context manager for one source's write block; on exit the
+        chunks it saved or deleted are reconciled into the vector index. The default does nothing special."""
         from contextlib import nullcontext
         return nullcontext(self)
 
     def discard_terminal_embeddings(self, website: str) -> int:
-        """SYS-54/SYS-57: remove the vectors and chunk rows of this source's
-        sitemaps that can never get an article. The default has no vector store."""
+        """SYS-54/SYS-57: remove the chunk rows of this source's sitemaps that can never get an
+        article (the reconciler removes their points). The default has none."""
         return 0
 
     def mark_sitemaps_attempted(self, sitemap_ids: List[int]) -> None:

@@ -21,12 +21,10 @@ Articles that already adopted such chunks are not this script's: `rechunk_stale_
       venv\Scripts\python.exe scripts\drop_oversized_queued_chunks.py [--source VIVA]
 
   Step 2, `--apply`, holding the run lock throughout:
-    1. back up NEWS_L1/NEWS_L2 and the rows about to change (backups/sys137_<source>_<stamp>/);
-    2. delete those sitemaps' vectors from both indexes (atomic, generation-checked saves). Vectors
-       go first: a kill then leaves rows without vectors, and a second run deletes them;
-    3. one SQL transaction: delete their chunk rows.
-  A second run finds nothing. The store check's `l2_over_max_tokens` and `l1_not_in_l2` count what
-  is left.
+    1. back up the rows about to change (backups/sys137_<source>_<stamp>/rows.json);
+    2. one SQL transaction: delete their chunk rows; the DELETE queues each for Qdrant (SYS-293), and
+       the reconciler removes its point (SYS-304).
+  A second run finds nothing. The store check's `l2_over_max_tokens` counts what is left.
 
       venv\Scripts\python.exe scripts\drop_oversized_queued_chunks.py --source VIVA --apply
 
@@ -53,7 +51,7 @@ from sqlalchemy import text  # noqa: E402
 from newscrawler.core.constants import CHUNK_MAX_TOKENS  # noqa: E402
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient  # noqa: E402
 # DBT-67 (ADR-015): the shared repair steps, imported by name (redirect store_repair.BACKUP_DIR, not a copy).
-from newscrawler.tools.store_repair import backup, crawl_running, delete_vectors, faiss_dirs  # noqa: E402
+from newscrawler.tools.store_repair import backup, crawl_running  # noqa: E402
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -111,7 +109,7 @@ def _apply_locked(args, client) -> int:
     with client.get_session() as session:
         logger.info("database: %s", session.execute(text("SELECT current_database()")).scalar())
         if crawl_running(session):
-            logger.error("a crawl_log row is 'started' in the last 4 h; refusing to rewrite FAISS under a running crawl")
+            logger.error("a crawl_log row is 'started' in the last 4 h; refusing to rewrite chunks under a running crawl")
             return 2
     targets = load(client, args.source)
     print(report(targets))
@@ -121,11 +119,9 @@ def _apply_locked(args, client) -> int:
     ids = [t.sitemap_id for t in targets]
     summary = {"sitemaps": len(ids)}
     if ids:
-        dirs = faiss_dirs()
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         pairs = [(sid, None) for sid in ids]
-        summary["backup"] = backup(client, args.source or "ALL", pairs, dirs, stamp, tag="sys137")
-        summary["vectors_deleted"] = sum(delete_vectors(pairs, dirs).values())
+        summary["backup"] = backup(client, args.source or "ALL", pairs, stamp, tag="sys137")
         with client.get_session() as session:
             summary["chunk_rows_deleted"] = drop_rows(session, ids)
     logger.info("SUMMARY: %s", json.dumps(summary))
@@ -138,8 +134,8 @@ def main(argv=None) -> int:
     parser.add_argument("--apply", action="store_true", help="Write (default: the dry run)")
     args = parser.parse_args(argv)
     if args.apply:
-        # OPS-26/DBT-43: this writes NEWS_L1/L2 (through repair_boilerplate_bodies' helpers); refuse at
-        # the door while a crawl holds the run lock, before the database or the indexes are touched.
+        # OPS-26/DBT-43: this rewrites chunks (through repair_boilerplate_bodies' helpers); refuse at
+        # the door while a crawl holds the run lock, before the database is touched.
         from newscrawler.tools.run_lock import refused_by_run_lock
         if refused_by_run_lock(logger):
             return 2
