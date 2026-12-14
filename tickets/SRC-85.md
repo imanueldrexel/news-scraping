@@ -1,5 +1,5 @@
 # SRC-85 (#652) -- BLOOMBERGTECHNOZ: register bloombergtechnoz.com -- news/longform/referensi/green kept, z_zone + infografis denied
-Status: qa-failed (round 1, 2026-12-15)
+Status: in-qa
 Round: 1 / 3
 Red commit: 61caa8b
 Contract frozen: 2026-12-15
@@ -24,7 +24,7 @@ AC3 says `branches=4, soft_branches=4`. `check_crawlers.py` reports `branches` =
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
-| B1 #658 | 1 | BLOCKER | LOSS | `venv\Scripts\python.exe -m pytest tests/qa/qa_20261215/test_qa_src85_longform_pages.py -q` -> 1 failed, 1 passed (control). Live: 3 old-layout longforms store page 1 of 4-7 only, as a success | open |
+| B1 #658 | 1 | BLOCKER | LOSS | `venv\Scripts\python.exe -m pytest tests/qa/qa_20261215/test_qa_src85_longform_pages.py -q` -> 1 failed, 1 passed (control). Live: 3 old-layout longforms store page 1 of 4-7 only, as a success | fixed 2f4b7e7 (dev), awaiting round 2 |
 | F1 SRC-91 #659 | 1 | FOLLOW-UP | -- | `test_qa_src85_followups.py::test_a_three_author_wire_byline_is_not_body_text` fails, one-author control passes; live `detail-news/130638` (1 of 30 sampled) | filed |
 | F2 SRC-92 #660 | 1 | FOLLOW-UP | -- | `test_qa_src85_followups.py::test_an_old_layout_longform_body_starts_with_the_lede` fails, control passes; 4 of 9 `longform` entries start with headline + dateline | filed |
 | N1 | 1 | NIT | AC2 | mutant B2 (no `box-baca` filter) survives: 3 related headlines enter the nadjwa body and no test goes red (the test looks only for the words "Baca Juga"); HEAD is correct | noted |
@@ -32,6 +32,8 @@ AC3 says `branches=4, soft_branches=4`. `check_crawlers.py` reports `branches` =
 | N3 | 1 | NIT | -- | the team byline "Tim Riset Bloomberg Technoz" is stored as reporter; no AC names it | noted |
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-15 dev, B1 #658 fixed in 2f4b7e7: `article.details` selector + numbered `?page=N` chain; every page or nothing. Live: 9/9 longforms, 0 paragraphs missing against each page fetched separately (1,653/1,565/5,205 -> 22,180/18,164/13,871 chars). QA repro passes; 5 dev tests added (red first).
+- 2026-12-15 dev verification: ticket.py verify 25 passed; tests/unit 5888 passed, 6 skipped; repo_rules []; probe rc 0; red test unchanged since 61caa8b. Side effect: old-layout bodies now start at the lede, so #660's repro passes (ticket left open); #659's still fails (not touched).
 - 2026-12-15 dev: red 61caa8b, fix 9378d72 (branch imanueldrexel/src-85-bloombergtechnoz, not pushed or merged). Beyond the ACs: articles are paginated (`?page=all` ignored), so `_load_page` joins every page (tests/unit/test_bloombergtechnoz_crawler.py and test_guard_*). First crawl lists 251 entries, incl. 42 `green` (2023) and 100 `referensi` (up to 2026-02-25).
 - 2026-12-15 dev verification on 9378d72: ticket.py verify 25 passed; tests/unit 5883 passed, 6 skipped; repo_rules []; red test file unchanged since 61caa8b.
 
