@@ -1,6 +1,7 @@
 # SRC-85 (#652) -- BLOOMBERGTECHNOZ: register bloombergtechnoz.com -- news/longform/referensi/green kept, z_zone + infografis denied
-Status: in-qa
-Round: 1 / 3
+Status: qa-held
+Held until: 2026-12-15 (AC3: needs the merge to dev and the owner's `branches=4` reading; AC4: the first scheduled crawl after the merge)
+Round: 1 / 3 (the 2026-12-15 round-2 check ended HELD, so it is not consumed: rule 12)
 Red commit: 61caa8b
 Contract frozen: 2026-12-15
 
@@ -24,12 +25,14 @@ AC3 says `branches=4, soft_branches=4`. `check_crawlers.py` reports `branches` =
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
-| B1 #658 | 1 | BLOCKER | LOSS | `venv\Scripts\python.exe -m pytest tests/qa/qa_20261215/test_qa_src85_longform_pages.py -q` -> 1 failed, 1 passed (control). Live: 3 old-layout longforms store page 1 of 4-7 only, as a success | fixed 2f4b7e7 (dev), awaiting round 2 |
+| B1 #658 | 1 | BLOCKER | LOSS | `venv\Scripts\python.exe -m pytest tests/qa/qa_20261215/test_qa_src85_longform_pages.py -q` -> 1 failed, 1 passed (control). Live: 3 old-layout longforms store page 1 of 4-7 only, as a success | verified (round 2, 2f4b7e7); #658 closed |
 | F1 SRC-91 #659 | 1 | FOLLOW-UP | -- | `test_qa_src85_followups.py::test_a_three_author_wire_byline_is_not_body_text` fails, one-author control passes; live `detail-news/130638` (1 of 30 sampled) | filed |
-| F2 SRC-92 #660 | 1 | FOLLOW-UP | -- | `test_qa_src85_followups.py::test_an_old_layout_longform_body_starts_with_the_lede` fails, control passes; 4 of 9 `longform` entries start with headline + dateline | filed |
+| F2 SRC-92 #660 | 1 | FOLLOW-UP | -- | `test_qa_src85_followups.py::test_an_old_layout_longform_body_starts_with_the_lede` fails, control passes; 4 of 9 `longform` entries start with headline + dateline | filed; its repro passes at e6ecc8c |
+| F3 SRC-93 #661 | 2 | FOLLOW-UP | -- | `test_qa_src85_chapter_widgets.py::test_a_timeline_and_a_list_inside_a_chapter_are_body_text` fails, control passes; live `panas-bumi` `page02.php`: 8 timeline paragraphs and a 7-item list absent (1 of 9 `longform` entries; unchanged since 9378d72) | filed |
 | N1 | 1 | NIT | AC2 | mutant B2 (no `box-baca` filter) survives: 3 related headlines enter the nadjwa body and no test goes red (the test looks only for the words "Baca Juga"); HEAD is correct | noted |
 | N2 | 1 | NIT | -- | `scripts/backfill_missing_articles.py` `DEFAULT_WEBSITES` gains the source although Backfill is out of scope; it only extends the manual script's default list, no backfill runs | noted |
 | N3 | 1 | NIT | -- | the team byline "Tim Riset Bloomberg Technoz" is stored as reporter; no AC names it | noted |
+| N4 | 2 | NIT | -- | mutant M12 (`pagging` removed from `_NOT_BODY`) survives: no test puts a pager inside a body container; HEAD is correct | noted |
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-15 dev, B1 #658 fixed in 2f4b7e7: `article.details` selector + numbered `?page=N` chain; every page or nothing. Live: 9/9 longforms, 0 paragraphs missing against each page fetched separately (1,653/1,565/5,205 -> 22,180/18,164/13,871 chars). QA repro passes; 5 dev tests added (red first).
@@ -45,3 +48,10 @@ AC3 says `branches=4, soft_branches=4`. `check_crawlers.py` reports `branches` =
 - AC3 not judged (needs the merge). Pre-merge from a `git archive ee52e47` copy: check_crawlers `OK news 8/4 100 links 3/3 (1631ch)`, probe `--fail-on-url-keys` rc 0 (4 crawled). `branches` reads 8, not the AC's 4: owner's wording decision, see the AC3 note.
 - AC4 not judged: waits for the first scheduled crawl after the merge.
 - Out of scope: no paywall, media-page, stale-leaf or ticker-lane change (N2 for the backfill list).
+
+## QA round 2 (2026-12-15, audited e6ecc8c, fix 2f4b7e7) -- HELD (AC3, AC4)
+- Verify `ticket.py verify SRC-85`: 25 passed. `tests/unit`: 5888 passed, 6 skipped. `repo_rules.check_all('.')`: [] (needs `newscrawler/tools` on `sys.path`; a bare `import repo_rules` at the root raises ModuleNotFoundError). No DB code or migration changed. Tampering: `git diff 61caa8b..HEAD -- tests/unit/test_src85_acceptance.py` is empty.
+- B1 #658 verified. QA repro and control pass; with the f85bb08 crawler the repro and 5 dev tests fail (6 failed, 7 passed). Mutants of the fix, scratch copy: 13 of 14 red (ignored `?page=N`, failed or bodiless later page accepted, unknown layout accepted, page cap cut, pages appended as siblings, only page 2 read); M12 -> N4.
+- Live, read-only, no DB: 37 entries (news 12, referensi 8, green 8, longform 9) through list -> extract, against every page found by link URL, not by the crawler's pager or selectors. 0 failed fetches; every page found was fetched. Old-layout longforms 4/4, 4/4 and 7/7 pages, 0 missing paragraphs (13,871 / 18,164 / 22,180 chars). The one article with missing prose is `panas-bumi` -> F3 (not class (d): all 3 pages are stored, a widget inside one page is not extracted).
+- Regression, pre-merge AC3 from a `git archive e6ecc8c` copy: check_crawlers `OK news 8/4 100 links 3/3 (1631ch)`, probe `--fail-on-url-keys` rc 0 (4 crawled, 0 URL keys).
+- AC3 held: needs the merge; `branches` still reads 8, not 4 (owner's wording call, see the AC3 note). AC4 held: first scheduled crawl after the merge.
