@@ -19,6 +19,9 @@ from newscrawler.infrastructure.datasource.scrapers.idx_channel.idxchannel_crawl
 from newscrawler.infrastructure.datasource.scrapers.inews.inews_crawler import (
     INewsCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.infobanknews.infobanknews_crawler import (
+    InfobanknewsCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.detik.detik_crawler import (
     DetikCrawler,
 )
@@ -109,4 +112,5 @@ CRAWLER_DICT = {
     WebsiteName.TVONENEWS.value: TVOneNewsCrawler(),
     WebsiteName.IDNTIMES.value: IDNTimesCrawler(),
     WebsiteName.EMITENNEWS.value: EmitennewsCrawler(),
+    WebsiteName.INFOBANKNEWS.value: InfobanknewsCrawler(),
 }

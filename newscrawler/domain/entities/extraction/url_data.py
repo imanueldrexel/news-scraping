@@ -44,3 +44,5 @@ class URL(enum.Enum):
     # the live index is /sitemap.xml -> <section>/sitemap-news.xml.
     IDNTIMES = "https://www.idntimes.com/sitemap.xml"
     EMITENNEWS = "https://www.emitennews.com/sitemap.xml"
+    # SRC-86 (#653): the rolling Google-News sitemap; the Yoast /sitemap.xml index is not read.
+    INFOBANKNEWS = "https://infobanknews.com/news-sitemap.xml"

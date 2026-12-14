@@ -54,6 +54,7 @@ OUTLET_NAMES = {
     "IDNTIMES":       "IDN Times",
     "IDXCHANNEL":     "IDX Channel",
     "INEWS":          "iNews",
+    "INFOBANKNEWS":   "Infobanknews",
     "INVESTORID":     "Investor.id",
     "JPNN":           "JPNN",
     "KOMPAS":         "Kompas.com",
