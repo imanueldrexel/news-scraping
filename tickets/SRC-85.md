@@ -1,14 +1,14 @@
 # SRC-85 (#652) -- BLOOMBERGTECHNOZ: register bloombergtechnoz.com -- news/longform/referensi/green kept, z_zone + infografis denied
-Status: in-qa
-Round: 0 / 3
+Status: qa-failed (round 1, 2026-12-15)
+Round: 1 / 3
 Red commit: 61caa8b
 Contract frozen: 2026-12-15
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given a saved copy of the 11-child index, when `_get_branches` then `drop_soft_branches` run, then: the listed keys are `{news, green, referensi, z_zone, longform, foto, video, infografis}`; the kept keys are exactly `{news, green, referensi, longform}`; `web`, `images` and `tag` are never keys, and no key is a URL; BLOOMBERGTECHNOZ is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name` returns it. | tests/unit/test_src85_acceptance.py::test_ac1_* (4 tests) | no |
-| AC2 | unit | Given 2 saved `detail-news` pages and 1 `longform` page, when the crawler extracts them, then: the body starts with the lede, with no author or date line and no "Bloomberg Technoz, Jakarta -" prefix; `_get_reporter_from_text` returns ["Nadjwa Dwi Yulianita"] for the first page and [] for the "Redaksi" page; `published_at` equals the sitemap instant, at +07:00. | tests/unit/test_src85_acceptance.py::test_ac2_* (3 tests) | no |
+| AC1 | unit | Given a saved copy of the 11-child index, when `_get_branches` then `drop_soft_branches` run, then: the listed keys are `{news, green, referensi, z_zone, longform, foto, video, infografis}`; the kept keys are exactly `{news, green, referensi, longform}`; `web`, `images` and `tag` are never keys, and no key is a URL; BLOOMBERGTECHNOZ is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name` returns it. | tests/unit/test_src85_acceptance.py::test_ac1_* (4 tests) | yes |
+| AC2 | unit | Given 2 saved `detail-news` pages and 1 `longform` page, when the crawler extracts them, then: the body starts with the lede, with no author or date line and no "Bloomberg Technoz, Jakarta -" prefix; `_get_reporter_from_text` returns ["Nadjwa Dwi Yulianita"] for the first page and [] for the "Redaksi" page; `published_at` equals the sitemap instant, at +07:00. | tests/unit/test_src85_acceptance.py::test_ac2_* (3 tests) | yes |
 | AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website BLOOMBERGTECHNOZ --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=4, soft_branches=4, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website BLOOMBERGTECHNOZ --fail-on-url-keys` exits 0. | Dev pre-merge 12-15: OK, news, 100 links, 3/3; probe rc 0 (4 crawled, 0 URL keys). See AC3 note below | no |
 | AC4 | run: 1 | Given the first scheduled crawl after the merge, then BLOOMBERGTECHNOZ's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | waits for the first scheduled crawl after the merge | no |
 
@@ -24,7 +24,22 @@ AC3 says `branches=4, soft_branches=4`. `check_crawlers.py` reports `branches` =
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| B1 #658 | 1 | BLOCKER | LOSS | `venv\Scripts\python.exe -m pytest tests/qa/qa_20261215/test_qa_src85_longform_pages.py -q` -> 1 failed, 1 passed (control). Live: 3 old-layout longforms store page 1 of 4-7 only, as a success | open |
+| F1 SRC-91 #659 | 1 | FOLLOW-UP | -- | `test_qa_src85_followups.py::test_a_three_author_wire_byline_is_not_body_text` fails, one-author control passes; live `detail-news/130638` (1 of 30 sampled) | filed |
+| F2 SRC-92 #660 | 1 | FOLLOW-UP | -- | `test_qa_src85_followups.py::test_an_old_layout_longform_body_starts_with_the_lede` fails, control passes; 4 of 9 `longform` entries start with headline + dateline | filed |
+| N1 | 1 | NIT | AC2 | mutant B2 (no `box-baca` filter) survives: 3 related headlines enter the nadjwa body and no test goes red (the test looks only for the words "Baca Juga"); HEAD is correct | noted |
+| N2 | 1 | NIT | -- | `scripts/backfill_missing_articles.py` `DEFAULT_WEBSITES` gains the source although Backfill is out of scope; it only extends the manual script's default list, no backfill runs | noted |
+| N3 | 1 | NIT | -- | the team byline "Tim Riset Bloomberg Technoz" is stored as reporter; no AC names it | noted |
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-15 dev: red 61caa8b, fix 9378d72 (branch imanueldrexel/src-85-bloombergtechnoz, not pushed or merged). Beyond the ACs: articles are paginated (`?page=all` ignored), so `_load_page` joins every page (tests/unit/test_bloombergtechnoz_crawler.py and test_guard_*). First crawl lists 251 entries, incl. 42 `green` (2023) and 100 `referensi` (up to 2026-02-25).
 - 2026-12-15 dev verification on 9378d72: ticket.py verify 25 passed; tests/unit 5883 passed, 6 skipped; repo_rules []; red test file unchanged since 61caa8b.
+
+## QA round 1 (2026-12-15, audited ee52e47, red 61caa8b) -- BLOCKED (1)
+- Verify `ticket.py verify SRC-85`: 25 passed. `tests/unit`: 5883 passed, 6 skipped. `repo_rules.check_all('.')` (`newscrawler/tools/repo_rules.py`): []. No DB code or migration changed, so no integration run. Tampering: `git diff 61caa8b..HEAD -- tests/unit/test_src85_acceptance.py` is empty.
+- AC1 PASS: 4 tests green; mutants A1-A11 (web/images/tag listed, URL keys, z_zone/infografis kept, deny set ignored, HEALTHY, OUTLET_NAMES, CRAWLER_DICT, index URL) each turn an AC1 test red.
+- AC2 PASS: 3 tests green; mutants B1, B3-B9 (dateline, site extractor, Redaksi, reporter, published_at missing/UTC, longform body, pull-quote divs) each turn an AC2 test red; B2 -> N1.
+- Beyond the ACs (page join): mutants C1-C10 each turn a guard test red. Live sample, 55 entries through list -> extract: 0 failed, 0 cut where the pager is `pager__next`/"Selanjutnya" (news 30/30 joined 2 pages); old-layout longforms -> B1, F2.
+- AC3 not judged (needs the merge). Pre-merge from a `git archive ee52e47` copy: check_crawlers `OK news 8/4 100 links 3/3 (1631ch)`, probe `--fail-on-url-keys` rc 0 (4 crawled). `branches` reads 8, not the AC's 4: owner's wording decision, see the AC3 note.
+- AC4 not judged: waits for the first scheduled crawl after the merge.
+- Out of scope: no paywall, media-page, stale-leaf or ticker-lane change (N2 for the backfill list).
