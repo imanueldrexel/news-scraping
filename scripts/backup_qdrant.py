@@ -62,6 +62,10 @@ CONTROL_TIMEOUT_S = 30  # in-container list and delete
 DRILL_POINTS = 200
 DRILL_DIM = 8
 WSLCONFIG = Path(os.path.expanduser("~")) / ".wslconfig"
+# SYS-305 (ADR-040 P2-d): the restore drill writes only throwaway collections, never these.
+PRODUCTION_COLLECTIONS = frozenset(DEFAULT_COLLECTIONS)
+THROWAWAY_RX = re.compile(r"sys305_drill_l[12]_\d{8}t\d{6}z")
+UPLOAD_TIMEOUT_S = 3600  # a multi-GB upload answers only after the collection has recovered (wait=true)
 
 
 class QdrantBackupError(RuntimeError):
@@ -249,6 +253,69 @@ def restore(path: Path, http=None) -> str:
         _call(http.post, f"{QDRANT_URL}/collections/{m.group(1)}/snapshots/upload",
               params={"priority": "snapshot", "wait": "true"}, files={"snapshot": (path.name, f)})
     return m.group(1)
+
+
+def assert_throwaway(name: str) -> None:
+    """Raise unless `name` is a drill collection. Every write this module makes on a collection's
+    name (restore_into, drop_collection) goes through here."""
+    if str(name).strip().lower() in PRODUCTION_COLLECTIONS or not THROWAWAY_RX.fullmatch(str(name)):
+        raise QdrantBackupError(f"refusing collection {name!r}: not a sys305_drill_l[12]_<stamp> throwaway")
+
+
+def _status(http, url: str) -> int:
+    try:
+        return http.get(url, timeout=CONTROL_TIMEOUT_S).status_code
+    except requests.RequestException as e:
+        raise QdrantBackupError(f"{url}: {e}") from e
+
+
+def restore_into(path: Path, collection: str, http=None, timeout: float = UPLOAD_TIMEOUT_S,
+                 before_post=None) -> str:
+    """Recover a snapshot file into the throwaway `collection`, which must not exist yet.
+
+    Unlike restore(), the caller names the target (the file's own name is a live collection) and the
+    body is streamed: requests' `files=` holds the whole snapshot in memory twice. `before_post` is
+    called right before the upload is sent, so the caller knows from when the collection may exist."""
+    from requests_toolbelt import MultipartEncoder
+
+    assert_throwaway(collection)
+    path = Path(path)
+    if not path.is_file():
+        raise QdrantBackupError(f"{path} does not exist")
+    http = http or _http()
+    url = f"{QDRANT_URL}/collections/{collection}"
+    status = _status(http, url)
+    if status != 404:
+        raise QdrantBackupError(f"refusing to restore into {collection}: GET answered {status}, not 404")
+    with open(path, "rb") as f:
+        body = MultipartEncoder(fields={"snapshot": (path.name, f, "application/octet-stream")})
+        if before_post is not None:
+            before_post()
+        _call(http.post, f"{url}/snapshots/upload", timeout=timeout,
+              params={"priority": "snapshot", "wait": "true"}, data=body,
+              headers={"Content-Type": body.content_type})
+    return collection
+
+
+def drop_collection(name: str, http=None) -> bool:
+    """Delete a throwaway collection and check it is gone. An HTTP failure returns False and prints
+    the command to delete it by hand: it runs in a `finally`, where raising would hide the first error."""
+    assert_throwaway(name)
+    http = http or _http()
+    url = f"{QDRANT_URL}/collections/{name}"
+    try:
+        try:
+            _call(http.delete, url)
+        except Exception as e:  # noqa: BLE001 -- the GET below decides whether it is gone
+            _warn(f"could not delete {name}: {e}")
+        status = _status(http, url)
+    except Exception as e:  # noqa: BLE001
+        _warn(f"could not check that {name} is gone: {e}")
+        status = None
+    if status == 404:
+        return True
+    print(f"LEFTOVER: curl -X DELETE {url}")
+    return False
 
 
 def _wsl_memory_cap() -> Optional[str]:
