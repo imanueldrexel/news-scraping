@@ -25,6 +25,9 @@ from newscrawler.infrastructure.datasource.scrapers.detik.detik_crawler import (
 from newscrawler.infrastructure.datasource.scrapers.era_id.eraid_crawler import (
     EraIDCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.idn_financials.idnfinancials_crawler import (
+    IDNFinancialsCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.idntimes.idntimes_crawler import (
     IDNTimesCrawler,
 )
@@ -109,4 +112,5 @@ CRAWLER_DICT = {
     WebsiteName.TVONENEWS.value: TVOneNewsCrawler(),
     WebsiteName.IDNTIMES.value: IDNTimesCrawler(),
     WebsiteName.EMITENNEWS.value: EmitennewsCrawler(),
+    WebsiteName.IDNFINANCIALS.value: IDNFinancialsCrawler(),
 }
