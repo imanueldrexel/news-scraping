@@ -344,6 +344,10 @@ SOURCE_SOFT_LEAVES = {
     "INVESTORID": frozenset({
         "money-lab",
     }),
+    # SRC-88 (#655): KATADATA sections, 3 titles each 2026-12-14. info = sponsored copy by "Tim
+    # Publikasi Katadata" ("TASPEN Raih Predikat Most Trusted Company"); infografik = the same,
+    # as images ("IPAK Capai 91,84"); podcast = audio episodes, newest 2023-02-17.
+    "KATADATA": frozenset({"info", "infografik", "podcast"}),
 }
 
 # SYS-35 (#118): the category gate was asymmetric by accident -- a category

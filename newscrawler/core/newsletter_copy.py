@@ -56,6 +56,7 @@ OUTLET_NAMES = {
     "INEWS":          "iNews",
     "INVESTORID":     "Investor.id",
     "JPNN":           "JPNN",
+    "KATADATA":       "Katadata",
     "KOMPAS":         "Kompas.com",
     "KONTAN":         "Kontan",
     "KUMPARAN":       "kumparan",
