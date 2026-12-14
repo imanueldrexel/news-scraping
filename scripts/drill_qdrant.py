@@ -14,7 +14,8 @@ into two throwaway collections, checks those against Postgres and drops them. It
 .scheduled_crawl.lock from before the snapshot until the check ends.
 
 Both refuse (exit 2) while the run lock is held, when the next --max-minutes overlap a crawl window or a
-quiet slot, or when Qdrant or chunk_index_queue is not in a clean state. Exit 1 is a failed step, 0 a
+quiet slot, or when Qdrant or chunk_index_queue is not in a clean state. --outage also refuses a source
+the scheduled crawl excludes. Exit 1 is a failed step, 0 a
 PASS; the last stdout line says which.
 """
 import argparse
@@ -73,7 +74,10 @@ RESTORE_STEPS = (
     "preflight_queue", "live_baseline", "snapshot", "preflight_vm_disk", "restore_l1", "restore_l2",
     "check_l1", "check_l2", "drop")
 
-DB_NOW_SQL = text("SELECT NOW()::timestamp")  # crawl_log.started_at is the database's clock
+# The database's clock, once per column type: crawl_log.started_at is timestamp, chunk_index_queue.enqueued_at
+# timestamptz. NOW() is the transaction's start, so both read the same instant in one session.
+DB_NOW_SQL = text("SELECT NOW()::timestamp")
+DB_NOW_TZ_SQL = text("SELECT NOW()")
 CRAWL_ROWS_SQL = text(
     "SELECT log_id, task, status, article_count FROM crawl_log "
     "WHERE website = :website AND started_at >= :since ORDER BY log_id")
@@ -190,7 +194,7 @@ def _ready(http) -> bool:
 def _dense(http, web_url: str) -> Optional[str]:
     """/api/health's `dense`; None when the web server does not answer or has no such key."""
     try:
-        return http.get(f"{web_url}/api/health", timeout=30).json().get("dense")
+        return http.get(f"{web_url.rstrip('/')}/api/health", timeout=30).json().get("dense")
     except (requests.RequestException, ValueError, AttributeError):
         return None
 
@@ -288,6 +292,8 @@ class _Drill:
             if step in self.REFUSABLE and isinstance(error, Exception):
                 _say(f"{self.NAME} DRILL: REFUSED ({reason})")
                 return 2
+            if problem is not None:  # the cleanup failed too: the last line must not hide it
+                reason += f"; cleanup {problem[0]}: {problem[1]}"
         _say(f"{self.NAME} DRILL: FAIL step={step}: {reason}{self.suffix()}")
         if error is not None and not isinstance(error, Exception):
             raise error
@@ -331,9 +337,9 @@ class RestoreDrill(_Drill):
             _check(status == 404, f"{name} already exists (GET answered {status})")
 
     def take_lock(self):
-        lock = run_lock.RunLock(purpose=LOCK_PURPOSE)
-        lock.__enter__()
-        self.lock = lock
+        # kept before it is taken: a Ctrl-C right after still releases it (release() skips an untaken lock)
+        self.lock = run_lock.RunLock(purpose=LOCK_PURPOSE)
+        self.lock.__enter__()
 
     def preflight_queue(self):
         self.sql = _sql()
@@ -356,7 +362,11 @@ class RestoreDrill(_Drill):
         size = sum(p.stat().st_size for p in self.paths)
         df = _docker(["exec", CONTAINER, "df", "-B1", "-P", "/qdrant/storage"])
         _check(df.returncode == 0, f"df in {CONTAINER} failed: {_one_line(df.stderr)[:200]}")
-        vm_free = int(df.stdout.split()[-3])  # ... Available Capacity Mounted-on
+        try:
+            vm_free = int(df.stdout.split()[-3])  # ... Available Capacity Mounted-on
+        except (IndexError, ValueError):
+            raise DrillStepFailed(f"df in {CONTAINER} printed no free-bytes figure: "
+                                  f"{_one_line(df.stdout)[-200:]!r}") from None
         vm_need = math.ceil(VM_HEADROOM * size)
         _check(vm_free >= vm_need, f"/qdrant/storage has {disk_space.fmt_gb(vm_free)} GB free; "
                                    f"need {disk_space.fmt_gb(vm_need)} GB ({VM_HEADROOM} x the snapshot set)")
@@ -402,7 +412,7 @@ class RestoreDrill(_Drill):
         return " | ".join(_counts(level, self.diffs.get(level)) for level in (1, 2))
 
     def suffix(self):
-        return " | " + self.summary()
+        return f" | elapsed={_monotonic() - self.started:.1f}s | {self.summary()}"
 
     def _compare(self, names: Optional[Dict[int, str]], levels: Sequence[int]):
         """OPS-77's check of the collections `names` (None: the live pair) against live Postgres."""
@@ -416,8 +426,14 @@ class RestoreDrill(_Drill):
     def _restore(self, level: int) -> None:
         name = self.names[level]
         begin = _monotonic()
-        backup_qdrant.restore_into(self.paths[level - 1], name, http=self.http,
-                                   before_post=lambda: self.created.append(name))
+        try:
+            backup_qdrant.restore_into(self.paths[level - 1], name, http=self.http,
+                                       before_post=lambda: self.created.append(name))
+        except BaseException as e:
+            if name in self.created and not isinstance(e.__cause__, requests.HTTPError):  # no answer
+                _say(f"restore: the upload of {name} got no answer, so Qdrant may finish it after the drop; "
+                     f"check again later: curl {backup_qdrant.QDRANT_URL}/collections/{name}")
+            raise
         _say(f"restore: {name} {_monotonic() - begin:.1f}s")
 
     def _check_restored(self, level: int) -> str:
@@ -434,9 +450,11 @@ class OutageDrill(_Drill):
     def __init__(self, args):
         super().__init__()
         self.args = args
-        self.http = self.sql = self.proc = self.since = None
+        self.http = self.sql = self.proc = self.since = self.since_tz = None
         self.crawl_deadline = 0.0
-        self.stop_sent = self.start_sent = False
+        self.stop_sent = False
+        # the step's `docker start`: issued, answered 0, and followed by a ready /readyz
+        self.start_tried = self.start_accepted = self.start_sent = False
         self.cards: List[dict] = []
         self.log_id = None
         self.queued = self.drained = 0
@@ -472,6 +490,7 @@ class OutageDrill(_Drill):
     def crawl_started(self):
         with self.sql.get_session() as session:
             self.since = session.execute(DB_NOW_SQL).scalar()
+            self.since_tz = session.execute(DB_NOW_TZ_SQL).scalar()
         self.crawl_deadline = _monotonic() + CRAWL_TIMEOUT_S
         self.proc = _spawn([sys.executable, str(SCRIPTS / "run_scheduled_crawl.py"),
                             "--website", self.args.website, "--phase", self.args.phase])
@@ -510,31 +529,35 @@ class OutageDrill(_Drill):
         self.queued = _queued(self.sql)
         with self.sql.get_session() as session:
             mine = int(session.execute(RUN_QUEUED_SQL,
-                                       {"website": self.args.website, "since": self.since}).scalar() or 0)
+                                       {"website": self.args.website, "since": self.since_tz}).scalar() or 0)
         _check(self.queued >= 1 and mine >= 1,
                f"chunk_index_queue holds {self.queued} rows, {mine} of them this run's {self.args.website} chunks")
 
     def start_qdrant(self):
         deadline = _monotonic() + START_WAIT_S
+        self.start_tried = True
         done = _docker(["start", CONTAINER])
-        self.start_sent = True
         _check(done.returncode == 0, f"docker start failed: {_one_line(done.stderr)[:200]}; {RECOVERY}")
+        self.start_accepted = True
         _check(_poll(lambda: _ready(self.http), START_WAIT_S),
                f"/readyz did not answer 200 within {START_WAIT_S} s; {RECOVERY}")
-        _check(_poll(lambda: _dense(self.http, self.args.web_url) == "ok", max(0.0, deadline - _monotonic())),
-               f"/api/health did not report dense: ok within {START_WAIT_S} s")
+        self.start_sent = True
+        wait = max(HEALTH_WAIT_S, deadline - _monotonic())  # a slow start must leave the web server time
+        _check(_poll(lambda: _dense(self.http, self.args.web_url) == "ok", wait),
+               f"/api/health did not report dense: ok within {wait:.0f} s of /readyz")
 
     def reconcile_drained(self):
         done = _run([sys.executable, str(SCRIPTS / "reconcile_index.py")], timeout=RECONCILE_TIMEOUT_S)
         _say(done.stdout.strip())
         _check(done.returncode == 0, f"reconcile_index.py exited rc={done.returncode}: "
-                                     f"{_one_line(done.stdout or done.stderr)[-200:]}")
+                                     f"{_one_line(done.stdout.strip() or done.stderr)[-200:]}")
         summary = re.search(r"reconcile_index: .*\bdrained=(\d+)\b.*\bremaining=(\d+)\b", done.stdout)
         _check(summary, "reconcile_index.py printed no summary line")
         self.drained, remaining = int(summary.group(1)), int(summary.group(2))
         _check(remaining == 0, f"reconcile_index.py reports remaining={remaining}")
         left = _queued(self.sql)
         _check(left == 0, f"chunk_index_queue still holds {left} rows")
+        _check(self.drained >= 1, "reconcile_index.py reports drained=0: something else emptied the queue")
 
     def cleanup(self):
         """Qdrant first (search is keyword-only until it is back), then any crawl still running."""
@@ -562,15 +585,26 @@ class OutageDrill(_Drill):
     def _restart(self) -> Optional[Tuple[str, str]]:
         _say("cleanup: starting Qdrant again")
         try:
-            done = _docker(["start", CONTAINER])
-            self.start_sent = True
-            if done.returncode == 0 and _poll(lambda: _ready(self.http), START_WAIT_S):
+            # After a start of the step's own, ask first: one that timed out may have worked. Before it,
+            # always send one: a `docker stop` still in flight lands after a /readyz that answers now.
+            ready = self.start_tried and _ready(self.http)
+            if not ready:
+                rc = 0 if self.start_accepted else _docker(["start", CONTAINER]).returncode
+                ready = rc == 0 and _poll(lambda: _ready(self.http), START_WAIT_S)
+            if ready:
                 _say("cleanup: Qdrant is ready")
                 return None
         except Exception as e:  # noqa: BLE001 -- it runs in a `finally`: report, do not replace the error
             _say(f"cleanup: docker start failed: {type(e).__name__}: {_one_line(e)}")
         _say(f"cleanup: Qdrant did NOT come back. {RECOVERY}")
         return ("start_qdrant", "Qdrant did not come back")
+
+
+def _follow_env_url() -> None:
+    """One Qdrant for the whole run. retrieve() and reconcile_index.py read QDRANT_URL, so the drill and
+    every backup_qdrant call must read it too. The CLI only: a caller of main() sets
+    backup_qdrant.QDRANT_URL itself."""
+    backup_qdrant.QDRANT_URL = os.getenv("QDRANT_URL") or backup_qdrant.QDRANT_URL
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -597,6 +631,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if website not in {w.value for w in WebsiteName}:
         _say(f"{name} DRILL: REFUSED (--website must name one source, got {args.website!r})")
         return 2
+    from run_scheduled_crawl import DEFAULT_EXCLUDED
+
+    if website in DEFAULT_EXCLUDED:  # its crawl would exit at once, with Qdrant already stopped
+        _say(f"{name} DRILL: REFUSED ({website} is excluded from scheduled crawls: {DEFAULT_EXCLUDED[website]})")
+        return 2
     args.website = website
     return OutageDrill(args).run()
 
@@ -605,4 +644,5 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _follow_env_url()
     sys.exit(main())

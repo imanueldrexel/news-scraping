@@ -27,8 +27,11 @@ def crawl_window(now: datetime) -> Optional[str]:
 
 def next_conflict(now: datetime, minutes: float) -> Optional[str]:
     """The first crawl window or quiet slot that [now, now + minutes) overlaps, else None."""
+    if minutes <= 0:
+        return None
     begin = _wib(now)
-    end = begin + timedelta(minutes=minutes)
+    # every slot is daily, so one day finds the first overlap however long the interval is
+    end = begin + timedelta(minutes=min(float(minutes), 1440.0))
     found = []
     for offset in range((end.date() - begin.date()).days + 1):
         day = begin.date() + timedelta(days=offset)

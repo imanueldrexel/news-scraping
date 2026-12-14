@@ -64,7 +64,7 @@ DRILL_DIM = 8
 WSLCONFIG = Path(os.path.expanduser("~")) / ".wslconfig"
 # SYS-305 (ADR-040 P2-d): the restore drill writes only throwaway collections, never these.
 PRODUCTION_COLLECTIONS = frozenset(DEFAULT_COLLECTIONS)
-THROWAWAY_RX = re.compile(r"sys305_drill_l[12]_\d{8}t\d{6}z")
+THROWAWAY_RX = re.compile(r"sys305_drill_l[12]_[0-9]{8}t[0-9]{6}z", re.ASCII)
 UPLOAD_TIMEOUT_S = 3600  # a multi-GB upload answers only after the collection has recovered (wait=true)
 
 
@@ -256,9 +256,10 @@ def restore(path: Path, http=None) -> str:
 
 
 def assert_throwaway(name: str) -> None:
-    """Raise unless `name` is a drill collection. Every write this module makes on a collection's
-    name (restore_into, drop_collection) goes through here."""
-    if str(name).strip().lower() in PRODUCTION_COLLECTIONS or not THROWAWAY_RX.fullmatch(str(name)):
+    """Raise unless `name` is a drill collection. restore_into() and drop_collection() go through here;
+    restore() and drill() name their collections themselves and do not."""
+    if (not isinstance(name, str) or name.strip().lower() in PRODUCTION_COLLECTIONS
+            or not THROWAWAY_RX.fullmatch(name)):
         raise QdrantBackupError(f"refusing collection {name!r}: not a sys305_drill_l[12]_<stamp> throwaway")
 
 
