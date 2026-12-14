@@ -1,5 +1,6 @@
 # SRC-87 (#654) -- IDNFINANCIALS: register idnfinancials.com -- sitemap-news-id.xml only, 0 non-Indonesian entries
-Status: in-qa
+Status: qa-held
+Held until: 2026-12-15 (AC3, AC4: the owner's merge, then the live command and the first scheduled crawl after it)
 Round: 0 / 3
 Red commit: 75f5ea0 (test fixes e01bd8f, see Dev log)
 Contract frozen: 2026-12-14
@@ -7,8 +8,8 @@ Contract frozen: 2026-12-14
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given a saved copy of the 63-child index, when `_get_branches` then `drop_soft_branches` run, then: the key set is exactly `{news}`, pointing at `sitemap-news-id.xml`; no other language, video, company, main or archive child is a key, and no key is a URL; parsing the saved `-id` sitemap yields 45 entries, all with an `/id/` URL; IDNFINANCIALS is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name` returns it. | tests/unit/test_src87_acceptance.py::test_ac1_* (3) | no |
-| AC2 | unit | Given 3 saved `/id/news/` pages, when the crawler extracts them, then: the body has no repeated headline; the body's last line ends at the sentence, without "(DH)" or "(KR)"; `_get_reporter_from_text` returns ["Ramdhani Pratama"]; `published_at` equals the sitemap instant, at +07:00. | tests/unit/test_src87_acceptance.py::test_ac2_* (16) | no |
+| AC1 | unit | Given a saved copy of the 63-child index, when `_get_branches` then `drop_soft_branches` run, then: the key set is exactly `{news}`, pointing at `sitemap-news-id.xml`; no other language, video, company, main or archive child is a key, and no key is a URL; parsing the saved `-id` sitemap yields 45 entries, all with an `/id/` URL; IDNFINANCIALS is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name` returns it. | tests/unit/test_src87_acceptance.py::test_ac1_* (3) | yes |
+| AC2 | unit | Given 3 saved `/id/news/` pages, when the crawler extracts them, then: the body has no repeated headline; the body's last line ends at the sentence, without "(DH)" or "(KR)"; `_get_reporter_from_text` returns ["Ramdhani Pratama"]; `published_at` equals the sitemap instant, at +07:00. | tests/unit/test_src87_acceptance.py::test_ac2_* (16) | yes |
 | AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website IDNFINANCIALS --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=1, soft_branches=0, links listed > 0, all 3 samples have text, and every sampled URL contains `/id/`. `scripts/experiments/probe_branch_scope.py --website IDNFINANCIALS --fail-on-url-keys` exits 0. | owner merge, then the live command; branch run in the Dev log | no |
 | AC4 | run: 1 | Given the first scheduled crawl after the merge, then IDNFINANCIALS's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | first scheduled crawl after the merge | no |
 
@@ -21,6 +22,29 @@ Contract frozen: 2026-12-14
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| F1 | 1 | FOLLOW-UP | none (no AC names this form) | SRC-90 (#657): `_get_whole_text` keeps "(DH/MT)"; "(DH)" control is stripped. Live: 1 of 76 articles (`/id/news/73158/`) | filed |
+| N1 | 1 | NIT | none | mutant `recursive=False` -> `True` survives Verify: the direct-children filter is not pinned by a test | noted |
+| N2 | 1 | NIT | none | mutant dropping the `_get_link` override (base adds `?page=all`) survives Verify | noted |
+| N3 | 1 | NIT | none | `scripts/backfill_missing_articles.py` `DEFAULT_WEBSITES` does not list IDNFINANCIALS (manual tool) | noted |
+
+## QA audit 1 (2026-12-14, pre-merge, audited 5a0b630) -- VERDICT: HELD (AC3, AC4)
+
+Round not consumed (rule 12). No source or test file edited. No database write; the :8000 server was not touched.
+
+| Check | Result |
+|---|---|
+| `ticket.py verify SRC-87` | 33 passed, rc 0 |
+| `tests/unit` (`QDRANT_URL=http://127.0.0.1:1`) | 5885 passed, 6 skipped, 0 failed |
+| `repo_rules.check_all('.')` | `[]` |
+| Tampering, `75f5ea0..HEAD` on the acceptance test | only e01bd8f (`dataclasses.replace`, its import, `> 1000` -> `> 700`), in the Dev log; no AC weakened; fixtures unchanged since red |
+| Out of scope | pass: one crawler, five registrations, fixtures, test, ledger |
+| AC1 | pass: Verify tests; live index gives 1 branch `news`, 0 soft, 0 URL keys; 78 listed, all `/id/` |
+| AC2 | pass: Verify tests; live, 76 of 78 listed articles fetched (2 HTTP 404: 73206, 73174), all with a body and a reporter |
+| Mutants (scratch copy, control 33 passed before and after) | 12 of 14 red: all-children branches, English sitemap, no site extractor, initials kept, first page block only, lists skipped, promo kept, no reporter, naive `published_at`, HEALTHY / OUTLET_NAMES / CRAWLER_DICT removed. Survivors: N1, N2 |
+| AC3 on the branch (not the AC's "prod after the merge") | `check_crawlers` IDNFINANCIALS OK, 1/0, 78 links, 3/3 (3662ch), rc 0; `probe_branch_scope --fail-on-url-keys` rc 0 |
+| AC3, AC4 | held: need the merge |
+
+Next QA: after the owner merges, run the AC3 live commands; after the first scheduled crawl, read `crawl_log` for AC4.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-14 test fix e01bd8f (rule 10; coordinator approved, run_effae394dbf8): (1) `_details` assigned `sitemap_id` on the frozen SitemapDTO, so every page test raised FrozenInstanceError; now `dataclasses.replace`. (2) the body-length guard was `> 1000`, above 73162's whole body (889 chars); now `> 700`. Two assertion-setup lines and an import; no AC changed.
