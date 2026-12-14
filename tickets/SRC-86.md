@@ -1,5 +1,5 @@
 # SRC-86 (#653) -- INFOBANKNEWS: register infobanknews.com -- news-sitemap.xml only (Yoast index ignored), Poin Penting box stripped
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
 Red commit: 435ea01
 Contract frozen: 2026-12-14
@@ -9,7 +9,7 @@ Contract frozen: 2026-12-14
 |----|------|-----------|-------|--------|
 | AC1 | unit | Given saved copies of `news-sitemap.xml` and the Yoast `sitemap.xml`, when `_get_branches` and `_scrape` run, then: the key set is exactly `{news}`, pointing at `news-sitemap.xml`; none of the 128 Yoast children is a key, and no key is a URL; all 32 entries are parsed, each with a title and a `+07:00` timestamp; INFOBANKNEWS is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name` returns it. | test_src86_acceptance.py::TestAC1Registration, TestAC1Listing (10 tests, green) | no |
 | AC2 | unit | Given 3 saved article pages, when the crawler extracts them, then: the body starts with the lede ("Jakarta – …"), with no "Poin Penting" heading or bullets; the body has no "(*)" or "Editor: …" tail; `_get_reporter_from_text` returns the JSON-LD author names; `published_at` equals the sitemap instant, at +07:00. | test_src86_acceptance.py::TestAC2Extraction (6 tests x 3 pages, green) | no |
-| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website INFOBANKNEWS --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=1, soft_branches=0, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website INFOBANKNEWS --fail-on-url-keys` exits 0. | pre-merge live run below: NOT stable, HTTP 429 on article pages | no |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website INFOBANKNEWS --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=1, soft_branches=0, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website INFOBANKNEWS --fail-on-url-keys` exits 0. | pre-merge: 2/2 OK on a quiet IP at 543eace (before 6cec5e4); earlier busy-IP runs hit HTTP 429. QA re-runs it once | no |
 | AC4 | run: 1 | Given the first scheduled crawl after the merge, then INFOBANKNEWS's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | waits for the first scheduled crawl after merge | no |
 
 ## Verify
@@ -23,6 +23,21 @@ Contract frozen: 2026-12-14
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+
+## SRC-86 Interrogate F1-F4 fixed offline, handed to QA (2026-12-14)
+
+Fix commit 6cec5e4. No request to infobanknews.com, no Postgres, Qdrant or `:8000` access in this pass.
+
+- F1: the "Poin Penting" box is matched through `&nbsp;`, a trailing colon, split `<strong>`, `p`/`h2`/`h3`/`h4`, with `ul`/`ol` after blank spacers, and only where it opens the body; a later section of that name stays.
+- F2: `<br>` stays a line boundary (a newline in the page source does not), the tail is cut line by line until nothing changes, and `_END_MARK`/`_EDITOR` are anchored so "(*)" footnotes and "Editor:" prose stay.
+- F3: `@graph`, top-level list, list `@type` and HTML comments are read; non-article graph nodes (`Comment`) are not; `Organization` stays rejected. **Not as briefed:** `script.get_text()` returns `''` for a `<script>` on the pinned bs4 4.9.3, which would have dropped every author, so `"".join(script.contents)` is read instead.
+- F4: 34 new regression cases; 23 of them fail on a `git archive` export of 55f105f, the rest are guards. 13 of 13 mutants of the fixed crawler turn the file red.
+- Bodies and reporter names of the 3 saved fixtures are identical before and after.
+- Known limit of the anchored tail, not seen on the real pages: these are now kept, and were cut before: "(*) Name Editor: X" on one line with no `<br>`; "(*) Name" after unpunctuated prose; an inline lowercase name after "Editor:". A bare trailing "(*)" is still cut.
+- Pacing: no `HOST_MIN_INTERVAL_S` entry, per `constants.py:31-33` ("pace only where measured"). Watch `crawl_log` and the log for HTTP 429 at AC4; the first crawl fetches about 32 articles unpaced.
+- AC3: the 2/2 live pass below ran at 543eace, before this fix. QA should run it once on a quiet IP.
+
+Offline at 6cec5e4 (`QDRANT_URL=http://127.0.0.1:1`): Verify 42 passed; `test_run_lock.py` alone 29 passed; batch with run_lock first (acceptance, regressions, website names, repo hygiene, newsletter copy) 172 passed; `repo_rules.check_all('.') == []`; full `tests/unit` 5958 passed, 6 skipped, 578 s (the `test_sys278` CRLF case did not occur); the frozen acceptance test and the out-of-scope files are unchanged.
 
 ## SRC-86 429 diagnosis and quiet-IP AC3 re-check -- 2/2 green on the unchanged build (2026-12-14)
 
