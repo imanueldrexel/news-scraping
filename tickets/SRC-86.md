@@ -24,6 +24,40 @@ Contract frozen: 2026-12-14
 
 ## Dev log (newest first, 1-3 lines per session)
 
+## SRC-86 429 diagnosis and quiet-IP AC3 re-check -- 2/2 green on the unchanged build (2026-12-14)
+
+Supersedes the AC3 "Check" cell, the "Open item" line and the "Untested: ... request headers" line below. No code changed.
+
+### 429 diagnosis (11:23-11:24 WIB, 10 GETs, 2.5 s apart)
+10/10 answered HTTP 200, including 5/5 article fetches with the loader's exact headers (one of them a URL that had 429'd three times) and 4/4 with only the User-Agent; no 403, no challenge page. The request headers do not by themselves cause the 429. The 429 did not reproduce, so its cause is unknown and it can recur.
+
+### AC3, unmodified default command (no env overrides, no `.env`, 11:37-11:38 WIB, on 543eace)
+Run A, 11:37:30, exit 0, wall 13.2 s:
+```
+2026-12-14 11:37:41,443 INFO Scrape news on INFOBANKNEWS
+SOURCE         STATUS   BRANCH       LISTED/SOFT LINKS  DTOs  DETAIL(ok/tot)  SECS   NOTE
+------------------------------------------------------------------------------------------------------------------------------------
+INFOBANKNEWS   OK       news         1/0         32     3     3/3 (2610ch)    1.5    
+
+Crawler health: OK=1, FALLBACK=0, PARTIAL=0, BROKEN=0, ERROR=0 (of 1)
+```
+Run B, 11:38:02 (15 s pause), exit 0, wall 13.0 s:
+```
+2026-12-14 11:38:13,582 INFO Scrape news on INFOBANKNEWS
+SOURCE         STATUS   BRANCH       LISTED/SOFT LINKS  DTOs  DETAIL(ok/tot)  SECS   NOTE
+------------------------------------------------------------------------------------------------------------------------------------
+INFOBANKNEWS   OK       news         1/0         32     3     3/3 (3114ch)    1.5    
+
+Crawler health: OK=1, FALLBACK=0, PARTIAL=0, BROKEN=0, ERROR=0 (of 1)
+```
+`probe_branch_scope.py --website INFOBANKNEWS --fail-on-url-keys`, exit 0:
+```
+source           status        n soft arch crawl fin  keys
+INFOBANKNEWS     OK            1    0    0     1   0  news
+
+fleet: 1 branches listed, 0 dropped as soft, 0 dropped as archive, 1 crawled, 0 keyed by URL
+```
+
 ## SRC-86 dev round 0 -- built and committed locally, nothing pushed, #653 untouched (2026-12-14)
 
 Status stays `in-dev`: a cross-vendor Interrogate comes next. **Open item before QA: AC3 is not met reliably (HTTP 429, below).**
