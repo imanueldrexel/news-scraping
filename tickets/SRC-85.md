@@ -1,7 +1,6 @@
 # SRC-85 (#652) -- BLOOMBERGTECHNOZ: register bloombergtechnoz.com -- news/longform/referensi/green kept, z_zone + infografis denied
-Status: qa-held
-Held until: 2026-12-15 (AC4: the first scheduled crawl after the merge, 19:00 WIB)
-Round: 1 / 3 (the 2026-12-15 round-2 check ended HELD, so it is not consumed: rule 12)
+Status: qa-passed
+Round: 2 / 3 (2026-12-15 final AC4 check: PASS)
 Red commit: 61caa8b
 Contract frozen: 2026-12-15
 
@@ -10,8 +9,8 @@ Contract frozen: 2026-12-15
 |----|------|-----------|-------|--------|
 | AC1 | unit | Given a saved copy of the 11-child index, when `_get_branches` then `drop_soft_branches` run, then: the listed keys are `{news, green, referensi, z_zone, longform, foto, video, infografis}`; the kept keys are exactly `{news, green, referensi, longform}`; `web`, `images` and `tag` are never keys, and no key is a URL; BLOOMBERGTECHNOZ is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name` returns it. | tests/unit/test_src85_acceptance.py::test_ac1_* (4 tests) | yes |
 | AC2 | unit | Given 2 saved `detail-news` pages and 1 `longform` page, when the crawler extracts them, then: the body starts with the lede, with no author or date line and no "Bloomberg Technoz, Jakarta -" prefix; `_get_reporter_from_text` returns ["Nadjwa Dwi Yulianita"] for the first page and [] for the "Redaksi" page; `published_at` equals the sitemap instant, at +07:00. | tests/unit/test_src85_acceptance.py::test_ac2_* (3 tests) | yes |
-| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website BLOOMBERGTECHNOZ --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=8, soft_branches=4, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website BLOOMBERGTECHNOZ --fail-on-url-keys` exits 0. | Dev pre-merge 12-15: OK, news, 100 links, 3/3; probe rc 0 (4 crawled, 0 URL keys). See AC3 note below | no |
-| AC4 | run: 1 | Given the first scheduled crawl after the merge, then BLOOMBERGTECHNOZ's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | waits for the first scheduled crawl after the merge | no |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website BLOOMBERGTECHNOZ --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=8, soft_branches=4, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website BLOOMBERGTECHNOZ --fail-on-url-keys` exits 0. | Dev pre-merge 12-15: OK, news, 100 links, 3/3; probe rc 0 (4 crawled, 0 URL keys). See AC3 note below | yes (QA post-merge, dev 35433e1) |
+| AC4 | run: 1 | Given the first scheduled crawl after the merge, then BLOOMBERGTECHNOZ's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | waits for the first scheduled crawl after the merge | yes (QA 2026-12-15, 19:00 WIB crawl) |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_src85_acceptance.py tests/unit/test_website_name_validation.py -q`
@@ -33,6 +32,15 @@ AC3 says `branches=4, soft_branches=4`. `check_crawlers.py` reports `branches` =
 | N2 | 1 | NIT | -- | `scripts/backfill_missing_articles.py` `DEFAULT_WEBSITES` gains the source although Backfill is out of scope; it only extends the manual script's default list, no backfill runs | noted |
 | N3 | 1 | NIT | -- | the team byline "Tim Riset Bloomberg Technoz" is stored as reporter; no AC names it | noted |
 | N4 | 2 | NIT | -- | mutant M12 (`pagging` removed from `_NOT_BODY`) survives: no test puts a pager inside a body container; HEAD is correct | noted |
+
+## QA final AC4 -- PASS, 2026-12-15, audited 8dd52b8 (dev, nothing pushed)
+
+Run source: `logs/scheduled_crawl_2026-12-15_1900.log` (19:00-20:21 WIB, `SUMMARY: 32 sources`, 31 crawled, TEMPO skipped by SRC-56) and read-only `crawl_log` (UTC rows started 12:0x-13:2x). No source or test edited; no database write; `:8000` untouched.
+- AC4: `BLOOMBERGTECHNOZ` `crawl_log` sitemap 251 / full_text 187; both rows `completed`, `article_count` 187 > 0. Log: attempted=251 extracted=251; first article saved under `news`, `longform`, `referensi`, `green` (as expected, 4 kept branches); no 429 or error lines.
+- Every other source keeps its previous status: all 30 other crawled sources have the same status as in their previous run (29 `completed` on both rows) (2026-12-15 00:xx UTC / 07:03 WIB). KUMPARAN `sitemap` `failed` (`sitemap index did not load: SSLError after 3 retries`) is pre-existing: it failed at 00:07 UTC too. TEMPO skipped (SRC-56), pre-existing.
+- Checks at 8dd52b8: `ticket.py verify SRC-85` all green (counts in the report), `repo_rules.check_all('.') == []`. AC1-AC3 pass (ledger above); no open blocker.
+
+VERDICT: PASS
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-15 dev, B1 #658 fixed in 2f4b7e7: `article.details` selector + numbered `?page=N` chain; every page or nothing. Live: 9/9 longforms, 0 paragraphs missing against each page fetched separately (1,653/1,565/5,205 -> 22,180/18,164/13,871 chars). QA repro passes; 5 dev tests added (red first).

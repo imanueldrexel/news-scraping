@@ -1,7 +1,6 @@
 # SRC-86 (#653) -- INFOBANKNEWS: register infobanknews.com -- news-sitemap.xml only (Yoast index ignored), Poin Penting box stripped
-Status: qa-held
-Held until: 2026-12-15 (AC4: the first scheduled crawl after the merge, 19:00 WIB)
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3 (2026-12-15 final AC4 check: PASS)
 Red commit: 435ea01
 Contract frozen: 2026-12-14
 
@@ -11,7 +10,7 @@ Contract frozen: 2026-12-14
 | AC1 | unit | Given saved copies of `news-sitemap.xml` and the Yoast `sitemap.xml`, when `_get_branches` and `_scrape` run, then: the key set is exactly `{news}`, pointing at `news-sitemap.xml`; none of the 128 Yoast children is a key, and no key is a URL; all 32 entries are parsed, each with a title and a `+07:00` timestamp; INFOBANKNEWS is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name` returns it. | test_src86_acceptance.py::TestAC1Registration, TestAC1Listing (10 tests, green) | yes (QA r1) |
 | AC2 | unit | Given 3 saved article pages, when the crawler extracts them, then: the body starts with the lede ("Jakarta – …"), with no "Poin Penting" heading or bullets; the body has no "(*)" or "Editor: …" tail; `_get_reporter_from_text` returns the JSON-LD author names; `published_at` equals the sitemap instant, at +07:00. | test_src86_acceptance.py::TestAC2Extraction (6 tests x 3 pages, green) | yes (QA r1) |
 | AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website INFOBANKNEWS --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=1, soft_branches=0, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website INFOBANKNEWS --fail-on-url-keys` exits 0. | pre-merge: 2/2 OK on a quiet IP at 543eace (before 6cec5e4); earlier busy-IP runs hit HTTP 429. QA re-runs it once | yes (QA r1, pre-merge at 6cec5e4) |
-| AC4 | run: 1 | Given the first scheduled crawl after the merge, then INFOBANKNEWS's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | waits for the first scheduled crawl after merge | no (HELD) |
+| AC4 | run: 1 | Given the first scheduled crawl after the merge, then INFOBANKNEWS's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | waits for the first scheduled crawl after merge | yes (QA 2026-12-15, 19:00 WIB crawl) |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_src86_acceptance.py tests/unit/test_website_name_validation.py -q`
@@ -38,6 +37,15 @@ No blocker, no follow-up. Round not consumed (rule 12). Offline with `QDRANT_URL
 - AC4 HELD: first scheduled crawl after the merge. Also check its log and `crawl_log` for HTTP 429: the host is not paced and no 429 here does not rule one out on about 33 article fetches.
 
 VERDICT: HELD (AC4)
+
+## QA final AC4 -- PASS, 2026-12-15, audited 8dd52b8 (dev, nothing pushed)
+
+Run source: `logs/scheduled_crawl_2026-12-15_1900.log` (19:00-20:21 WIB, `SUMMARY: 32 sources`, 31 crawled, TEMPO skipped by SRC-56) and read-only `crawl_log` (UTC rows started 12:0x-13:2x). No source or test edited; no database write; `:8000` untouched.
+- AC4: `INFOBANKNEWS` `crawl_log` sitemap 13 / full_text 6; both rows `completed`, `article_count` 6 > 0. Log: 19:03:39 sitemap ok; 19:13:36 full_text ok (8 s). 7 of 13 article fetches got HTTP 429 (all `?page=all`, 19:13:41-44), logged `7 not counted (first transient failure, cooldown-stamped)`; 6 saved. The status is `completed` and `article_count` 6 > 0, so AC4 holds. The 429 burst is the one the dev log predicted (no `HOST_MIN_INTERVAL_S` for this host, ~13 unpaced fetches); the 7 skipped articles are retried by the next crawl. NIT, not filed: if the 429 share stays near 50% on later runs, a pacing entry is the owner's call.
+- Every other source keeps its previous status: all 30 other crawled sources have the same status as in their previous run (29 `completed` on both rows) (2026-12-15 00:xx UTC / 07:03 WIB). KUMPARAN `sitemap` `failed` (`sitemap index did not load: SSLError after 3 retries`) is pre-existing: it failed at 00:07 UTC too. TEMPO skipped (SRC-56), pre-existing.
+- Checks at 8dd52b8: `ticket.py verify SRC-86` all green (counts in the report), `repo_rules.check_all('.') == []`. AC1-AC3 pass (ledger above); no open blocker.
+
+VERDICT: PASS
 
 ## Dev log (newest first, 1-3 lines per session)
 
