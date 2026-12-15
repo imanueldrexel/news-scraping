@@ -24,14 +24,14 @@ Three invariants in `model/IndexQueue.tla` state the promise:
 
 Chunks whose sitemap has no article are exempt: readers drop those hits (ADR-005).
 
-**Status at sync (6bbe568):** all three **pass** on HEAD, with and without the SYS-294 backfill (`IndexReconciler.backfill`; SYS-304 deleted its script `scripts/backfill_qdrant.py`, and nothing calls it now) taking part, and `fixed_overrides` is empty. The backfill writes Qdrant without acking the queue and only under `.scheduled_crawl.lock`; either guard removed breaks `NoGhostPoints`. The two findings of the first sync (622a6e4) are fixed:
+**Status at sync (0ef9e04):** all three **pass** on HEAD, with and without the SYS-294 backfill (`IndexReconciler.backfill`; SYS-304 deleted its script `scripts/backfill_qdrant.py`, and nothing calls it now) taking part, and `fixed_overrides` is empty. The backfill writes Qdrant without acking the queue and only under `.scheduled_crawl.lock`; either guard removed breaks `NoGhostPoints`. The two findings of the first sync (622a6e4) are fixed:
 - **SYS-300 (#616).** `save_newsdetails` enqueues the sitemap's chunks in the article's transaction, so a chunk reconciled before its article row existed gets the topic on the next reconcile.
 - **SYS-301 (#617).** `DataFlowRepositoryImpl.reconcile_index` runs each reconcile inside `run_lock.reconcile_lock()`, so a manual crawl, `scripts/reconcile_index.py` and a scheduled crawl never reconcile at the same time.
 
 ## Does my change touch it?
 
 ```powershell
-git diff --name-only 6bbe5687086e7d791be6a9e6f1f3f303152b2c2b -- (Get-Content .claude\skills\verify-index-queue\coverage.json | ConvertFrom-Json).files.PSObject.Properties.Name
+git diff --name-only 0ef9e047dcc5beb58cb4182a792b179c98f26e04 -- (Get-Content .claude\skills\verify-index-queue\coverage.json | ConvertFrom-Json).files.PSObject.Properties.Name
 ```
 
 Run the check in any of these cases:

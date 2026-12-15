@@ -88,11 +88,14 @@ def build_encoder_record(model_name: str = EMBEDDING_MODEL_HF) -> EncoderRecord:
 def build_qdrant_repository(
     url: str = QDRANT_URL,
     encoder: Optional[EncoderRecord] = None,
+    collections: Optional[Dict[int, str]] = None,
 ) -> QdrantChunkSearchRepository:
+    """`collections` maps level -> collection name (SYS-305's restore drill); None keeps the live pair."""
     from qdrant_client import QdrantClient
 
     client = QdrantClient(url=url, timeout=30, check_compatibility=False)
-    return QdrantChunkSearchRepository(client, encoder or build_encoder_record())
+    named = {} if collections is None else {"collections": collections}
+    return QdrantChunkSearchRepository(client, encoder or build_encoder_record(), **named)
 
 
 class _LazyEmbedder:
