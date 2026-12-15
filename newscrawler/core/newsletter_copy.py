@@ -51,6 +51,7 @@ OUTLET_NAMES = {
     "DETIK":          "detikcom",
     "EMITENNEWS":     "Emitennews",
     "ERAID":          "Era.id",
+    "IDNFINANCIALS":  "IDNFinancials",
     "IDNTIMES":       "IDN Times",
     "IDXCHANNEL":     "IDX Channel",
     "INEWS":          "iNews",

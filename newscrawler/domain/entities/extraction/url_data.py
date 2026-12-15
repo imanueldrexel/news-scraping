@@ -46,3 +46,4 @@ class URL(enum.Enum):
     EMITENNEWS = "https://www.emitennews.com/sitemap.xml"
     # SRC-86 (#653): the rolling Google-News sitemap; the Yoast /sitemap.xml index is not read.
     INFOBANKNEWS = "https://infobanknews.com/news-sitemap.xml"
+    IDNFINANCIALS = "https://www.idnfinancials.com/sitemap.xml"
