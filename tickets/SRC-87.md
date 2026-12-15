@@ -1,6 +1,6 @@
 # SRC-87 (#654) -- IDNFINANCIALS: register idnfinancials.com -- sitemap-news-id.xml only, 0 non-Indonesian entries
 Status: qa-held
-Held until: 2026-12-15 (AC3, AC4: the owner's merge, then the live command and the first scheduled crawl after it)
+Held until: 2026-12-15 (AC4: the first scheduled crawl after the merge, 19:00 WIB)
 Round: 0 / 3
 Red commit: 75f5ea0 (test fixes e01bd8f, see Dev log)
 Contract frozen: 2026-12-14
@@ -52,3 +52,11 @@ Next QA: after the owner merges, run the AC3 live commands; after the first sche
 - 2026-12-14 health on the branch (new source, no "before"): `IDNFINANCIALS OK news 1/0 links 77 DTOs 3 detail 3/3 (3662ch)`; probe_branch_scope --fail-on-url-keys exit 0.
 - 2026-12-14 seen, not handled: `curl` with the same NewsAggregatorBot/1.0 got a Cloudflare 403 challenge on 14/14 article pages while the crawler's `requests` got 200; 1 of 30 sampled sitemap URLs (73206) answered 404; robots.txt says model training is not permitted (it blocks AI-training bots by name, not ours).
 - 2026-12-14 handoff at 86741f5: ticket.py verify SRC-87 33 passed rc 0 (also with CRLF fixtures); tests/unit 5885 passed, 6 skipped, 0 failed (QDRANT_URL=http://127.0.0.1:1); repo_rules.check_all [].
+
+## QA post-merge AC3 -- HELD (AC4), 2026-12-15, audited 35433e1
+
+Round not consumed (rule 12). No source or test edited; no database write; :8000 and Qdrant untouched. Audited dev 35433e1 (merged). Offline: no conflict markers, acceptance tamper diff empty, `ticket.py verify` 33 passed, `repo_rules.check_all('.') == []`, NEWS_L1/NEWS_L2 absent, tree clean.
+- AC3 on dev: `IDNFINANCIALS OK news 1/0 links 112 DTOs 3 detail 3/3 (1809ch)`; probe exit 0 (`1 listed, 0 soft, 1 crawled, 0 keyed by URL`). `/id/`: an in-process read-only listing fetch showed 112/112 listed links contain `/id/`; samples `/id/news/73199/...`, `/id/news/73180/...`, `/id/news/73162/...`.
+- AC4 HELD: first scheduled crawl after the merge (tonight 19:00 WIB). Held until: 2026-12-15.
+
+VERDICT: HELD (AC4)

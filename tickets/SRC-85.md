@@ -1,6 +1,6 @@
 # SRC-85 (#652) -- BLOOMBERGTECHNOZ: register bloombergtechnoz.com -- news/longform/referensi/green kept, z_zone + infografis denied
 Status: qa-held
-Held until: 2026-12-15 (AC3: needs the merge to dev and the owner's `branches=4` reading; AC4: the first scheduled crawl after the merge)
+Held until: 2026-12-15 (AC4: the first scheduled crawl after the merge, 19:00 WIB)
 Round: 1 / 3 (the 2026-12-15 round-2 check ended HELD, so it is not consumed: rule 12)
 Red commit: 61caa8b
 Contract frozen: 2026-12-15
@@ -55,3 +55,11 @@ AC3 says `branches=4, soft_branches=4`. `check_crawlers.py` reports `branches` =
 - Live, read-only, no DB: 37 entries (news 12, referensi 8, green 8, longform 9) through list -> extract, against every page found by link URL, not by the crawler's pager or selectors. 0 failed fetches; every page found was fetched. Old-layout longforms 4/4, 4/4 and 7/7 pages, 0 missing paragraphs (13,871 / 18,164 / 22,180 chars). The one article with missing prose is `panas-bumi` -> F3 (not class (d): all 3 pages are stored, a widget inside one page is not extracted).
 - Regression, pre-merge AC3 from a `git archive e6ecc8c` copy: check_crawlers `OK news 8/4 100 links 3/3 (1631ch)`, probe `--fail-on-url-keys` rc 0 (4 crawled, 0 URL keys).
 - AC3 held: needs the merge; `branches` still reads 8, not 4 (owner's wording call, see the AC3 note). AC4 held: first scheduled crawl after the merge.
+
+## QA post-merge AC3 -- HELD (AC4), 2026-12-15, audited 35433e1
+
+Round not consumed (rule 12). No source or test edited; no database write; :8000 and Qdrant untouched. Audited dev 35433e1 (merged). Offline: no conflict markers, acceptance tamper diff empty, `ticket.py verify` 25 passed, `repo_rules.check_all('.') == []`, NEWS_L1/NEWS_L2 absent, tree clean.
+- AC3 on dev with the owner-amended counts (#652 reads branches=8, soft_branches=4): `BLOOMBERGTECHNOZ OK news 8/4 links 100 DTOs 3 detail 3/3 (4105ch)`, soft dropped = foto, infografis, video, z_zone; probe exit 0 (`8 listed, 4 soft, 4 crawled, 0 keyed by URL`).
+- AC4 HELD: first scheduled crawl after the merge (tonight 19:00 WIB). Held until: 2026-12-15.
+
+VERDICT: HELD (AC4)

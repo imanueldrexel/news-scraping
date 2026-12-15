@@ -1,6 +1,6 @@
 # SRC-82 (#649) -- INILAH: register inilah.com -- one flat sitemap-news.xml branch, per-category sitemaps skipped
 Status: qa-held
-Held until: 2026-12-15 (AC3, AC4: the owner-approved merge of this branch into dev, then the live check and the first scheduled crawl)
+Held until: 2026-12-15 (AC4: the first scheduled crawl after the merge, 19:00 WIB)
 Round: 0 / 3
 Red commit: ac0dd94
 Contract frozen: 2026-12-14
@@ -33,3 +33,11 @@ Round 1 (2026-12-15, audited 8f03208), no blocker, no follow-up. Verify 22 passe
 - 2026-12-15 dev: red ac0dd94, feat d005f17. Verify 22 passed; tests/unit 5874 passed, 6 skipped; repo_rules [] ; no DB code or migration. Not pushed or merged.
 - AC1 fixture note: `sitemap-news.xml` is trimmed to its newest 228 of 301 entries (fetched 00:49 WIB). The probe's 10:30 WIB window had rolled off; all 301 also parsed live (check_crawlers: 301 links).
 - Fetch note: inilah.com answered 522 / failed DNS from about 23:45 to 00:46 WIB on 12-14/15, then 200.
+
+## QA post-merge AC3 -- HELD (AC4), 2026-12-15, audited 35433e1
+
+Round not consumed (rule 12). No source or test edited; no database write; :8000 and Qdrant untouched. Audited dev 35433e1 (merged). Offline: no conflict markers, acceptance tamper diff empty, `ticket.py verify` 22 passed, `repo_rules.check_all('.') == []`, NEWS_L1/NEWS_L2 absent, tree clean.
+- AC3 on dev (single run, no 502): `INILAH OK news 1/0 links 332 DTOs 3 detail 3/3 (3392ch)`; probe exit 0 (`1 listed, 0 soft, 1 crawled, 0 keyed by URL`).
+- AC4 HELD: first scheduled crawl after the merge (tonight 19:00 WIB). Held until: 2026-12-15.
+
+VERDICT: HELD (AC4)

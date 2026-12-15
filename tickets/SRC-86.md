@@ -1,6 +1,6 @@
 # SRC-86 (#653) -- INFOBANKNEWS: register infobanknews.com -- news-sitemap.xml only (Yoast index ignored), Poin Penting box stripped
-Status: held
-Held until: 2026-12-15 (AC4: the first scheduled crawl after the merge to dev)
+Status: qa-held
+Held until: 2026-12-15 (AC4: the first scheduled crawl after the merge, 19:00 WIB)
 Round: 0 / 3
 Red commit: 435ea01
 Contract frozen: 2026-12-14
@@ -153,3 +153,12 @@ Two more passes of the same script at 5 s spacing (11:10 and 11:15, wrapped to p
 - AC4 (`run: 1`) waits for the first scheduled crawl after the merge.
 - No "before" health line exists (the source was unregistered); the after line is above and was not posted to #653.
 - If `div.article-content` ever drifts, the trafilatura fallback would keep the "Poin Penting" box; `check_crawlers.py` would report FALLBACK.
+
+## QA post-merge AC3 -- HELD (AC4), 2026-12-15, audited 35433e1
+
+Round not consumed (rule 12). No source or test edited; no database write; :8000 and Qdrant untouched. Audited dev 35433e1 (merged). Offline: no conflict markers, acceptance tamper diff empty, `ticket.py verify` 42 passed, `repo_rules.check_all('.') == []`, NEWS_L1/NEWS_L2 absent, tree clean.
+- AC3 on dev: run 1 (16:22 WIB): `INFOBANKNEWS OK news 1/0 links 14 DTOs 3 detail 2/3 (3192ch)`, log `Failed to get ...?page=all. Status Code: 429`. Run 2 after 60 s (16:26 WIB): `INFOBANKNEWS OK news 1/0 links 14 DTOs 3 detail 3/3 (2673ch)`. Probe `--fail-on-url-keys` exit 0 (`1 branches listed, 0 dropped as soft, 1 crawled, 0 keyed by URL`).
+- Classification: run 1's miss is the host's HTTP 429 burst limit, already diagnosed pre-merge (see Dev log); run 2 clean, so AC3 passes at this head. Not a blocker (rule 3: no reproducible failure). FOLLOW-UP none; AC4 watch for 429 stays as in round 1.
+- AC4 HELD: first scheduled crawl after the merge (tonight 19:00 WIB). Held until: 2026-12-15.
+
+VERDICT: HELD (AC4)

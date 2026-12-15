@@ -1,6 +1,6 @@
 # SRC-88 (#655) -- KATADATA: register katadata.co.id -- 7 hard-news sections; info/infografik/podcast denied; indepth/opini denied by category
 Status: qa-held
-Held until: 2026-12-15 (AC3, AC4: the owner's merge, then the live commands and the first scheduled crawl after it; AC3 also needs the owner's branches=7 vs 13 wording call)
+Held until: 2026-12-15 (AC4: the first scheduled crawl after the merge, 19:00 WIB)
 Round: 0 / 3
 Red commit: 3fb28d2
 Contract frozen: 2026-12-15
@@ -52,3 +52,11 @@ Next QA: after the owner's merge and wording call, run the AC3 live commands; af
 - 2026-12-15 health, before: `Unknown outlet(s): KATADATA` (new source). After, on the branch: `KATADATA OK ekonomi-hijau 13/6 links 100 DTOs 3 detail 3/3 (3924ch)`; probe_branch_scope --fail-on-url-keys exit 0 (7 crawled, 0 keyed by URL).
 - 2026-12-15 dev: red 3fb28d2, fix f341ad2. Trafilatura is the extractor (ticket evidence), so KATADATA joins `TRAFILATURA_FIRST` in tests/unit/test_primary_extractor.py (DBT-05 fleet list; the only edit to an older test). Its bodies usually start with the headline line.
 - 2026-12-15 handoff at f341ad2: ticket.py verify SRC-88 31 passed rc 0; tests/unit 5882 passed, 7 skipped; repo_rules.check_all [].
+
+## QA post-merge AC3 -- HELD (AC4), 2026-12-15, audited 35433e1
+
+Round not consumed (rule 12). No source or test edited; no database write; :8000 and Qdrant untouched. Audited dev 35433e1 (merged). Offline: no conflict markers, acceptance tamper diff empty, `ticket.py verify` 31 passed, `repo_rules.check_all('.') == []`, NEWS_L1/NEWS_L2 absent, tree clean.
+- AC3 on dev with the owner-amended counts (#655 reads branches=13, soft_branches=6): `KATADATA OK ekonomi-hijau 13/6 links 100 DTOs 3 detail 3/3 (4414ch)`; probe exit 0 (`13 listed, 6 soft, 7 crawled, 0 keyed by URL`).
+- AC4 HELD: first scheduled crawl after the merge (tonight 19:00 WIB). Held until: 2026-12-15.
+
+VERDICT: HELD (AC4)
