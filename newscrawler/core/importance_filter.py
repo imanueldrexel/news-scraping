@@ -239,6 +239,10 @@ SOURCE_SOFT_LEAVES = {
     # (3 titles each): gaya = recipes and WhatsApp-etiquette tips, artis = Korean
     # drama, music and film promos. `trending` (home tips) stays the probe's.
     "MERDEKA": frozenset({"gaya", "artis"}),
+    # SRC-85 (#652), sampled 2026-12-14: z_zone = readers' and experts' opinion column
+    # ("Punya opini menarik?", SYS-49's class); infografis = 485-char caption pages that
+    # repeat `news` (SRC-45's class).
+    "BLOOMBERGTECHNOZ": frozenset({"z_zone", "infografis"}),
     # SRC-73 (#571): IDNTIMES widened past `business`, every live leaf sampled
     # 2026-12-03 (3 titles each). men = serums and houseplants, life = quotes and
     # self-help (`men`/`life` are also denied fleet-wide, SYS-34). Their news leaves

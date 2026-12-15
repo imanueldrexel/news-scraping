@@ -46,6 +46,7 @@ OUTLET_NAMES = {
     "ANTARANEWS":     "Antara",
     "BERITASATU":     "Beritasatu",
     "BISNIS":         "Bisnis.com",
+    "BLOOMBERGTECHNOZ": "Bloomberg Technoz",
     "CNBC":           "CNBC Indonesia",
     "CNN":            "CNN Indonesia",
     "DETIK":          "detikcom",

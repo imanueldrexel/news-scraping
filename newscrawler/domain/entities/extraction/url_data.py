@@ -48,3 +48,4 @@ class URL(enum.Enum):
     INFOBANKNEWS = "https://infobanknews.com/news-sitemap.xml"
     IDNFINANCIALS = "https://www.idnfinancials.com/sitemap.xml"
     INILAH = "https://www.inilah.com/sitemap.xml"
+    BLOOMBERGTECHNOZ = "https://www.bloombergtechnoz.com/sitemap.xml"

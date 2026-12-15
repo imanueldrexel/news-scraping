@@ -8,6 +8,9 @@ from newscrawler.infrastructure.datasource.scrapers.berita_satu.beritasatu_crawl
 from newscrawler.infrastructure.datasource.scrapers.bisnis.bisnis_crawler import (
     BisnisCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.bloomberg_technoz.bloombergtechnoz_crawler import (
+    BloombergTechnozCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.cnbc.cnbc_crawler import CNBCCrawler
 from newscrawler.infrastructure.datasource.scrapers.cnn.cnn_crawler import CNNCrawler
 from newscrawler.infrastructure.datasource.scrapers.emitennews.emitennews_crawler import (
@@ -121,4 +124,5 @@ CRAWLER_DICT = {
     WebsiteName.INFOBANKNEWS.value: InfobanknewsCrawler(),
     WebsiteName.IDNFINANCIALS.value: IDNFinancialsCrawler(),
     WebsiteName.INILAH.value: InilahCrawler(),
+    WebsiteName.BLOOMBERGTECHNOZ.value: BloombergTechnozCrawler(),
 }
