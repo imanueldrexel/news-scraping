@@ -305,6 +305,11 @@ History: the first prod backfill from FAISS (`backfill_qdrant.py`, since deleted
 
 **Restore drill.** `venv\Scripts\python.exe scripts\backup_qdrant.py --drill` runs on a throwaway collection, never during a crawl (it refuses while `.scheduled_crawl.lock` is held). It seeds 200 points, snapshots them to `backups/qdrant/`, drops the collection, restores it from the Windows file, checks the point count and payloads, then deletes the collection and the file. It prints `RESTORE DRILL: PASS` only when that check passes, the named volume is mounted and `.wslconfig` has a memory cap. First run, 2026-12-07 16:06 WIB: PASS in 0.8 s (a 284 KB snapshot).
 
+**Live drills (SYS-305, `scripts/drill_qdrant.py`).** Both hold `.scheduled_crawl.lock`, refuse inside 06:50-10:30 and 18:50-22:00 WIB or with a non-empty queue, and print `<NAME> DRILL: PASS` only when every step passed.
+- `--outage --website <SOURCE>`: stops `newsaggregator-qdrant`, checks `/api/health` is not `ok` and search answers keyword-only, crawls one full-text source, checks the queue grew and the OPS-79 `Qdrant down: <n> queued` alert, restarts Qdrant and drains the queue. If it dies: `docker compose -f docker/docker-compose.yaml up -d qdrant`, then `scripts\reconcile_index.py`.
+- `--restore [--max-minutes 90]`: snapshots `news_l1` and `news_l2` to `backups/qdrant/`, restores them into throwaway `sys305_drill_*` collections, runs the consistency check against Postgres (`missing=0 extra=0 payload_mismatch=0`), then drops the throwaways.
+- 2026-12-15 (14:03 WIB, dev `71d0564`): outage on `--website CNN` PASS in 165.7 s (518 queued, 518 drained, 5 keyword-only cards). Restore PASS in 551.5 s: snapshots `news_l1_20261215T070746Z` 941.7 MB and `news_l2_20261215T070836Z` 6.68 GB (93.0 s), restore L1 31.4 s and L2 208.4 s, 364,556 and 2,607,419 points each with 0 missing / 0 extra / 0 mismatch. Qdrant RAM peaked at 4.07 GiB (1.84 GiB before). C: free fell 113.08 -> 104.83 GB (the two snapshots); `docker_data.vhdx` stayed 136.08 GB.
+
 ---
 
 ## Recommended Schedule (Windows Task Scheduler)
