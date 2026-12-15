@@ -44,6 +44,9 @@ from newscrawler.infrastructure.datasource.scrapers.investor_id.investorid_crawl
     InvestorIDCrawler,
 )
 from newscrawler.infrastructure.datasource.scrapers.jpnn.jpnn_crawler import JPNNCrawler
+from newscrawler.infrastructure.datasource.scrapers.katadata.katadata_crawler import (
+    KatadataCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.kompas.kompas_crawler import (
     KompasCrawler,
 )
@@ -125,4 +128,5 @@ CRAWLER_DICT = {
     WebsiteName.IDNFINANCIALS.value: IDNFinancialsCrawler(),
     WebsiteName.INILAH.value: InilahCrawler(),
     WebsiteName.BLOOMBERGTECHNOZ.value: BloombergTechnozCrawler(),
+    WebsiteName.KATADATA.value: KatadataCrawler(),
 }
