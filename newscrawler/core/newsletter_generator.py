@@ -210,7 +210,7 @@ class NewsletterGenerator:
         sections = self.build_sections(articles, vectors)
         calls: list = []
         # Summaries only for the clusters that are shown.
-        stats = self._summarize_sections(sections, trace=calls)
+        stats = self._summarize_sections(sections, trace=calls, digest_date=target_date)
         return DayPlan(target_date, articles, vectors, sections, stats, calls)
 
     def build_edition(self, plan: DayPlan, arcs: Optional[bool] = None, previous: Optional[str] = None):
@@ -475,19 +475,21 @@ class NewsletterGenerator:
         return "\n".join(f"- {a['headline']}" for a in self._top_articles(articles))
 
     def summarize_cluster(self, cluster: Story, rejections: list,
-                          trace: Optional[list] = None) -> Optional[story_summary.StorySummary]:
+                          trace: Optional[list] = None,
+                          digest_date: Optional[date] = None) -> Optional[story_summary.StorySummary]:
         """SYS-82 (#239): the cluster's structured summary, or None when the
         model's answer was refused twice (each refusal's reason is appended to
         `rejections`). An accepted summary is applied to the cluster (SYS-80).
         Raises QuotaExhausted or SummarizerError; the caller decides what a
         failure costs."""
         shown = story_summary.pick_articles(cluster.articles)
-        story = story_summary.summarize_story(self._summarizer, shown, rejections, trace)
+        story = story_summary.summarize_story(self._summarizer, shown, rejections, trace, digest_date=digest_date)
         if story is not None:
             cluster.apply(story, shown)
         return story
 
-    def _summarize_sections(self, sections: list, trace: Optional[list] = None) -> SummaryStats:
+    def _summarize_sections(self, sections: list, trace: Optional[list] = None,
+                            digest_date: Optional[date] = None) -> SummaryStats:
         """SYS-68 (#216): summarize every shown cluster, counting the real
         summaries. A quota error stops the calls at once (the provider refuses
         all of them today); NEWSLETTER_MAX_CONSECUTIVE_SUMMARY_ERRORS failures
@@ -506,7 +508,7 @@ class NewsletterGenerator:
             story, rejections = None, []
             if not stats.stopped:
                 try:
-                    story = self.summarize_cluster(cluster, rejections, trace)
+                    story = self.summarize_cluster(cluster, rejections, trace, digest_date=digest_date)
                     consecutive_errors = 0
                 except QuotaExhausted as e:
                     stats.stopped = "quota"

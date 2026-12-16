@@ -279,10 +279,10 @@ M = [
  ('sys67_grouping_errors_never_stop', 'newscrawler/core/newsletter_generator.py',
   'Showing the ranked clusters.")\n                if consecutive_errors >= NEWSLETTER_MAX_CONSECUTIVE_SUMMARY_ERRORS:',
   'Showing the ranked clusters.")\n                if False:'),
- # DBT-80 (#369): retargeted 2026-10-16 -- the summary loop now builds a story.
+ # SYS-309 (#664): retargeted 2026-12-16 -- summarize_cluster now takes digest_date.
  ('sys68_success_keeps_error_streak', 'newscrawler/core/newsletter_generator.py',
-  '                    story = self.summarize_cluster(cluster, rejections, trace)\n                    consecutive_errors = 0\n',
-  '                    story = self.summarize_cluster(cluster, rejections, trace)\n'),
+  '                    story = self.summarize_cluster(cluster, rejections, trace, digest_date=digest_date)\n                    consecutive_errors = 0\n',
+  '                    story = self.summarize_cluster(cluster, rejections, trace, digest_date=digest_date)\n'),
  ('sys68_floor_exclusive', 'newscrawler/core/newsletter_generator.py',
   'stats.share >= NEWSLETTER_MIN_SUMMARY_SHARE', 'stats.share > NEWSLETTER_MIN_SUMMARY_SHARE'),
  ('sys68_never_degraded', 'newscrawler/core/newsletter_generator.py',
@@ -635,7 +635,7 @@ M = [
  ('sys82_length_check_dropped', 'newscrawler/core/story_summary.py',
   '        if words(value) > limit:', '        if False:'),
  ('sys82_long_poin_kept_on_retry', 'newscrawler/core/story_summary.py',   # DBT-73: the retry is attempt 1
-  'drop_long_poin=attempt > 0, demote_strays=attempt > 0)', 'drop_long_poin=False, demote_strays=attempt > 0)'),
+  'drop_long_poin=attempt > 0, demote_strays=attempt > 0,', 'drop_long_poin=False, demote_strays=attempt > 0,'),
  ('sys82_poin_cut_instead_of_dropped', 'newscrawler/core/story_summary.py',
   'kept = [p for p in poin if words(p) <= LIMITS["poin"]][:MAX_POIN]',
   'kept = [" ".join(p.split()[:LIMITS["poin"]]) for p in poin][:MAX_POIN]'),
@@ -729,7 +729,7 @@ M = [
  ('sys80_one_judul_word_anchors', 'newscrawler/core/source_check.py',
   'ANCHOR_MIN_JUDUL_WORDS = 2 ', 'ANCHOR_MIN_JUDUL_WORDS = 1 '),
  ('sys80_retry_refuses_strays', 'newscrawler/core/story_summary.py',     # DBT-73: the retry is attempt 1
-  'drop_long_poin=attempt > 0, demote_strays=attempt > 0)', 'drop_long_poin=attempt > 0, demote_strays=False)'),
+  'drop_long_poin=attempt > 0, demote_strays=attempt > 0,', 'drop_long_poin=attempt > 0, demote_strays=False,'),
  ('sys80_demoted_not_counted', 'newscrawler/core/newsletter_generator.py',
   '                stats.strays_demoted += story.demoted', '                pass'),
  ('sys80_numbers_checked_before_demotion', 'newscrawler/core/story_summary.py',
@@ -766,7 +766,8 @@ M = [
   '        self.source_text = story_summary.source_text(related)',
   '        self.source_text = story_summary.source_text(shown)'),
  ('sys80_subject_reason_is_number', 'newscrawler/core/story_summary.py',
-  'raise Rejected("number" if not numbers_ok else "subject",', 'raise Rejected("number",'),
+  'reason = "number" if not numbers_ok else "date" if dates else "entity" if entities else "subject"',
+  'reason = "number" if not numbers_ok else "date" if dates else "entity" if entities else "number"'),
  ('sys80_vocabulary_without_hyphen_parts', 'newscrawler/core/story_words.py',
   '        out.update(part for part in word.split("-") if part)', '        pass'),
  ('sys87_digits_only', 'newscrawler/core/source_check.py',
@@ -1526,7 +1527,8 @@ M = [
  ('dbt72_dates_in_keeps_scores', 'newscrawler/core/source_check.py',
   ' for _, day, month, _ in _dates(text) if 1 <= month <= 12]', ' for _, day, month, _ in _dates(text)]'),
  ('dbt72_dates_not_in_text_order', 'newscrawler/core/source_check.py',
-  '    return sorted(found)\n', '    return found\n'),
+  '              for m in _LONG_DATE.finditer(text)]\n    return sorted(found)\n',
+  '              for m in _LONG_DATE.finditer(text)]\n    return found\n'),
  # DBT-73 (#345) ask_json. QA_MUTANT_TESTS="tests/unit/test_llm_json.py tests/unit/test_story_summary.py
  #   tests/unit/test_newsletter_edition.py tests/unit/test_story_grouping.py tests/unit/test_newsletter_summaries.py"
  ('dbt73_raise_mode_swallows_errors', 'newscrawler/core/llm_json.py',
@@ -1596,7 +1598,8 @@ M = [
  ('dbt75_directory_ignored', 'newscrawler/core/newsletter_generator.py',
   '        digests_dir = digests_dir or DIGESTS_DIR\n\n        plan = self.plan', '        digests_dir = DIGESTS_DIR\n\n        plan = self.plan'),
  ('dbt75_calls_not_traced', 'newscrawler/core/newsletter_generator.py',
-  'stats = self._summarize_sections(sections, trace=calls)', 'stats = self._summarize_sections(sections)'),
+  'stats = self._summarize_sections(sections, trace=calls, digest_date=target_date)',
+  'stats = self._summarize_sections(sections, digest_date=target_date)'),
  ('dbt75_edition_not_traced', 'newscrawler/core/newsletter_generator.py',
   'trace={"plan": plan, "edition": edition})', 'trace={"plan": plan, "edition": None})'),
  ('dbt75_refusal_detail_lost', 'newscrawler/core/story_summary.py',
@@ -1804,7 +1807,7 @@ M = [
   '\n                                 or future_phrases(agenda))', ')'),
  # DBT-78 (#362): QA's survivors of 2026-10-15 (scripts/experiments/qa_2026_10_15/qa_mutants_1015.py).
  ('qa15_stated_today_all_articles', 'newscrawler/core/story_arc.py',
-  'stated_today = "\\n\\n".join(shown_texts[i] for i in terkait)', 'stated_today = "\\n\\n".join(shown_texts)'),
+  'stated_today = "\\n\\n".join(terkait_texts)', 'stated_today = "\\n\\n".join(shown_texts)'),
  ('qa15_agenda_told_latar_only', 'newscrawler/core/story_arc.py', 'told = f"{latar} {hari_ini}"', 'told = latar'),
  ('qa15_agenda_share_strict', 'newscrawler/core/story_arc.py',
   '>= AGENDA_REPEAT_SHARE * len(words)', '> AGENDA_REPEAT_SHARE * len(words)'),
@@ -1974,7 +1977,7 @@ M = [
  ('sys152_quote_from_any_article', 'newscrawler/core/story_arc.py',
   'quotable = {**{i: shown_texts[i] for i in terkait},', 'quotable = {**dict(enumerate(shown_texts)),'),
  ('sys152_not_checked', 'newscrawler/core/story_arc.py',
-  '+ numbers + dates + causes\n', '+ numbers + dates\n'),
+  '+ numbers + dates + entities + causes\n', '+ numbers + dates + entities\n'),
  ('sys152_lenient_skips', 'newscrawler/core/story_arc.py',
   '    causes = causal_check.unbacked_causes(', '    causes = [] if lenient else causal_check.unbacked_causes('),
  # SYS-152 send-back (ADR-019): a forward connective's halves are swapped.
