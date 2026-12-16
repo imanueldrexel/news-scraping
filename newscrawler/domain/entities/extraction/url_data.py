@@ -50,3 +50,4 @@ class URL(enum.Enum):
     INILAH = "https://www.inilah.com/sitemap.xml"
     BLOOMBERGTECHNOZ = "https://www.bloombergtechnoz.com/sitemap.xml"
     KATADATA = "https://katadata.co.id/sitemap.xml"
+    RRI = "https://rri.co.id/sitemap.xml"

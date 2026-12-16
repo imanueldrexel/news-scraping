@@ -69,6 +69,7 @@ OUTLET_NAMES = {
     "MERDEKA":        "Merdeka.com",
     "OKEZONE":        "Okezone",
     "PIKIRANRAKYAT":  "Pikiran Rakyat",
+    "RRI":            "RRI",
     "SINDONEWS":      "SINDOnews",
     "SUARA":          "Suara.com",
     "TEMPO":          "Tempo",

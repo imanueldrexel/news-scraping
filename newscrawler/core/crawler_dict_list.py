@@ -71,6 +71,9 @@ from newscrawler.infrastructure.datasource.scrapers.okezone.okezone_crawler impo
 from newscrawler.infrastructure.datasource.scrapers.pikiran_rakyat.pikiran_rakyat_crawler import (
     PikiranRakyatCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.rri.rri_crawler import (
+    RriCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.sindonews.sindonews_crawler import (
     SindonewsCrawler,
 )
@@ -129,4 +132,5 @@ CRAWLER_DICT = {
     WebsiteName.INILAH.value: InilahCrawler(),
     WebsiteName.BLOOMBERGTECHNOZ.value: BloombergTechnozCrawler(),
     WebsiteName.KATADATA.value: KatadataCrawler(),
+    WebsiteName.RRI.value: RriCrawler(),
 }
