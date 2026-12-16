@@ -71,6 +71,7 @@ OUTLET_NAMES = {
     "PIKIRANRAKYAT":  "Pikiran Rakyat",
     "SINDONEWS":      "SINDOnews",
     "SUARA":          "Suara.com",
+    "SUARAMERDEKA":   "Suara Merdeka",
     "TEMPO":          "Tempo",
     "TIRTO":          "Tirto",
     "TRIBUN":         "Tribunnews",
