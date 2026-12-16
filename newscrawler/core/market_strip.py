@@ -56,7 +56,7 @@ _DOWN_RE = re.compile(
     r"\b(?:melemah|turun|anjlok|terkoreksi|merosot|ambrol|tertekan|merah|negatif|berkurang)\b",
     re.IGNORECASE,
 )
-_FLAT_RE = re.compile(r"\b(?:stagnan|stabil|bertahan|tidak\s+berubah|tetap|datar)\b", re.IGNORECASE)
+_FLAT_RE = re.compile(r"\b(?:stagnan|stabil|bertahan|tidak\s+berubah|tetap|datar|mendatar)\b", re.IGNORECASE)
 
 # SYS-313 (#670): factual extraction guards for Papan Pasar.
 _ICP_RE = re.compile(
@@ -64,10 +64,18 @@ _ICP_RE = re.compile(
     re.IGNORECASE,
 )
 _SPOT_OIL_BENCHMARK_RE = re.compile(r"\b(?:brent|wti)\b", re.IGNORECASE)
+_IHSG_CLAUSE_RE = re.compile(r"\b(?:ihsg|indeks(?:\s+harga\s+saham\s+gabungan)?)\b", re.IGNORECASE)
+_NON_IHSG_WEALTH_RE = re.compile(
+    r"\b(?:orang\s+terkaya|harta\s+\d+|kekayaan\s+(?:gabungan|kolektif|\d+)|konglomerat|forbes|miliarder)\b",
+    re.IGNORECASE,
+)
+_CURRENCY_PREFIX_RE = re.compile(r"(?:Rp|IDR|US\$|USD|\$)\s*$", re.IGNORECASE)
+_SCALE_SUFFIX_RE = re.compile(r"^\s*(?:triliun|miliar|juta|ribu|poin|persen|%|T\b|M\b|B\b)", re.IGNORECASE)
 _NON_DAILY_PERIOD_RE = re.compile(
     r"\b(?:"
     r"dari\s+posisi\s+awal\s+tahun|awal\s+tahun|sejak\s+awal(?:\s+(?:tahun|20\d{2}))?|"
-    r"sepanjang\s+(?:tahun|20\d{2}|pekan|bulan|kuartal|semester)|"
+    r"sepanjang\s+(?:tahun|20\d{2}|pekan|bulan|kuartal|semester|\d{1,2}\s*[-–]\s*\d{1,2})|"
+    r"(?:pada|di|tahun)\s+20\d{2}|"
     r"ytd|year[- ]to[- ]date|"
     r"secara\s+tahunan|yoy|year[- ]on[- ]year|"
     r"secara\s+bulanan|mom|month[- ]on[- ]month|"
@@ -93,7 +101,7 @@ _FORECAST_NOUN_RE = re.compile(
     re.IGNORECASE,
 )
 _CLAUSE_SPLIT_RE = re.compile(
-    r"(?:\n+|(?<=[.!?])\s+|;\s*|\b(?:sementara\s+itu|sedangkan|sebaliknya|di\s+sisi\s+lain)\b[,\s]*)",
+    r"(?:\n+|(?<=[.!?])\s+|;\s*|,\s*(?=(?:kapitalisasi\s+pasar|nilai\s+transaksi|volume\s+transaksi|asing\s+net|dengan\s+asing)\b)|\b(?:sementara\s+itu|sedangkan|sebaliknya|di\s+sisi\s+lain)\b[,\s]*)",
     re.IGNORECASE,
 )
 _OIL_SPLIT_RE = re.compile(r"(?=\b(?:brent|wti)\b)", re.IGNORECASE)
@@ -190,6 +198,10 @@ def classify_benchmark(cluster) -> Optional[str]:
 
     if chosen == "MINYAK" and _is_icp_only(icp_scope):
         return None
+    if chosen == "IHSG" and _NON_IHSG_WEALTH_RE.search(icp_scope):
+        judul = summary.judul if summary is not None and summary.judul else ""
+        if not judul or not _IHSG_CLAUSE_RE.search(judul):
+            return None
     return chosen
 
 
@@ -277,8 +289,15 @@ def _detect_direction(text: str, change_str: str) -> str:
 
 def _extract_value_from_clause(symbol: str, clause: str) -> str:
     if symbol == "IHSG":
-        m = _IHSG_LEVEL_RE.search(clause) or _IHSG_FALLBACK_RE.search(clause)
-        return m.group(1).strip() if m else ""
+        if not _IHSG_CLAUSE_RE.search(clause):
+            return ""
+        for pat in (_IHSG_LEVEL_RE, _IHSG_FALLBACK_RE):
+            for m in pat.finditer(clause):
+                num_span = m.span(1)
+                if _CURRENCY_PREFIX_RE.search(clause[:num_span[0]]) or _SCALE_SUFFIX_RE.match(clause[num_span[1]:]):
+                    continue
+                return m.group(1).strip()
+        return ""
     if symbol == "USD/IDR":
         m = _RUPIAH_LEVEL_RE.search(clause) or _RUPIAH_FALLBACK_RE.search(clause)
         return m.group(1).strip() if m else ""
@@ -291,7 +310,24 @@ def _extract_value_from_clause(symbol: str, clause: str) -> str:
     return ""
 
 
-def _extract_daily_change_from_clause(symbol: str, clause: str, src: str) -> str:
+def _collect_non_daily_pct_mags(texts: Sequence[str]) -> set:
+    mags = set()
+    for text in texts:
+        for clause in _split_clauses(text, ""):
+            for m in _PCT_RE.finditer(clause):
+                if _is_non_daily_pct(clause, m):
+                    mag = _parse_float_id(m.group(1))
+                    if mag is not None:
+                        mags.add(abs(mag))
+    return mags
+
+
+def _extract_daily_change_from_clause(
+    symbol: str,
+    clause: str,
+    src: str,
+    non_daily_mags: Optional[set] = None,
+) -> str:
     if symbol == "EMAS_ANTAM":
         cm = _EMAS_CHANGE_RP_RE.search(clause)
         if cm:
@@ -301,6 +337,10 @@ def _extract_daily_change_from_clause(symbol: str, clause: str, src: str) -> str
     for cm in _PCT_RE.finditer(clause):
         if _is_non_daily_pct(clause, cm):
             continue
+        if non_daily_mags:
+            mag = _parse_float_id(cm.group(1))
+            if mag is not None and abs(mag) in non_daily_mags:
+                continue
         cand = cm.group(1).strip()
         if unsupported_number(cand, src) is None:
             return cand
@@ -311,13 +351,14 @@ def _extract_from_clause(
     symbol: str,
     clause: str,
     src: str,
+    non_daily_mags: Optional[set] = None,
 ) -> Optional[Tuple[str, str, Optional[float], str, str]]:
     if _is_forecast_clause(clause):
         return None
     value = _extract_value_from_clause(symbol, clause)
     if not value or unsupported_number(value, src) is not None:
         return None
-    change = _extract_daily_change_from_clause(symbol, clause, src)
+    change = _extract_daily_change_from_clause(symbol, clause, src, non_daily_mags=non_daily_mags)
     direction = _detect_direction(clause, change)
     if direction == "flat" and change and ("%" in change or "persen" in change.lower()):
         mag = _parse_float_id(change)
@@ -355,9 +396,10 @@ def _pick_best_clause_match(
 
 def _extract_figures(symbol: str, text: str, src: str) -> Tuple[str, str, Optional[float], str]:
     """Return (value, change, change_pct, direction), all grounded via `unsupported_number`."""
+    non_daily_mags = _collect_non_daily_pct_mags([text])
     matches = []
     for clause in _split_clauses(text, symbol):
-        hit = _extract_from_clause(symbol, clause, src)
+        hit = _extract_from_clause(symbol, clause, src, non_daily_mags=non_daily_mags)
         if hit is not None:
             matches.append(hit)
     if not matches:
@@ -400,10 +442,12 @@ def _extract_cluster_figures(
     cluster,
     src: str,
 ) -> Tuple[str, str, Optional[float], str, str]:
+    primary_segments = _cluster_primary_segments(cluster)
+    non_daily_mags = _collect_non_daily_pct_mags(primary_segments)
     primary_matches = []
-    for seg in _cluster_primary_segments(cluster):
+    for seg in primary_segments:
         for clause in _split_clauses(seg, symbol):
-            hit = _extract_from_clause(symbol, clause, src)
+            hit = _extract_from_clause(symbol, clause, src, non_daily_mags=non_daily_mags)
             if hit is not None:
                 primary_matches.append(hit)
     if primary_matches:
@@ -412,9 +456,10 @@ def _extract_cluster_figures(
         return "", "", None, "flat", ""
 
     src_text = getattr(cluster, "source_text", None) or ""
+    src_non_daily = non_daily_mags | _collect_non_daily_pct_mags([src_text])
     src_matches = []
     for clause in _split_clauses(src_text, symbol):
-        hit = _extract_from_clause(symbol, clause, src)
+        hit = _extract_from_clause(symbol, clause, src, non_daily_mags=src_non_daily)
         if hit is not None:
             src_matches.append(hit)
     if not src_matches:
