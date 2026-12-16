@@ -228,6 +228,8 @@ NEWSLETTER_MAX_CLUSTERS_PER_STORY = int(os.getenv("NEWSLETTER_MAX_CLUSTERS_PER_S
 NEWSLETTER_SECONDARY_MIN_PORTALS = int(os.getenv("NEWSLETTER_SECONDARY_MIN_PORTALS", 5))
 NEWSLETTER_SECONDARY_UNANCHORED_MIN_PORTALS = int(os.getenv("NEWSLETTER_SECONDARY_UNANCHORED_MIN_PORTALS", 8))
 NEWSLETTER_SEKILAS_MIN_PORTALS = int(os.getenv("NEWSLETTER_SEKILAS_MIN_PORTALS", 2))
+# DBT-95 (#669): summarize only edition-eligible clusters by default (0); set 1 for full-archive summarization.
+NEWSLETTER_SUMMARIZE_ALL = os.getenv("NEWSLETTER_SUMMARIZE_ALL", "0").strip().lower() in ("1", "true", "yes")
 
 # Story arcs (tracker #336, ADR-016). NEWSLETTER_ARCS=1 tells the edition's 3-4 top stories with their
 # back-story; 0 keeps today's edition byte for byte (SYS-149). The thread finder (SYS-147) searches

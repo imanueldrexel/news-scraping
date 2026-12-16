@@ -37,7 +37,9 @@ class TestOpenAICompatSummarizer:
         usage = MagicMock()
         s, _ = _openai("  - a\n- b  ", usage=usage)
         assert s.summarize("p") == "- a\n- b"
-        usage.increment_api_call_count.assert_called_once_with("deepseek-test")
+        usage.increment_api_call_count.assert_called_once_with(
+            "newsletter:deepseek-test", input_tokens=0, output_tokens=0, cost_usd=0.0
+        )
 
     def test_thinking_is_off_and_the_output_is_bounded(self):
         s, client = _openai("- a")
@@ -76,7 +78,9 @@ class TestOpenAICompatSummarizer:
         assert s.summarize("p") == "- ok"
         assert sleeps == [7.0]
         assert client.chat.completions.create.call_count == 2
-        usage.increment_api_call_count.assert_called_once_with("deepseek-test")   # only the answered call
+        usage.increment_api_call_count.assert_called_once_with(
+            "newsletter:deepseek-test", input_tokens=0, output_tokens=0, cost_usd=0.0
+        )   # only the answered call
 
     def test_a_rate_limit_twice_is_a_plain_error_not_a_daily_quota(self):
         sleeps = []
@@ -240,7 +244,9 @@ class TestCompleteReturnsTokensWithoutCounting:
         usage = MagicMock()
         s, _ = _openai("- a", usage=usage)
         s.summarize("p")
-        usage.increment_api_call_count.assert_called_once_with("deepseek-test")
+        usage.increment_api_call_count.assert_called_once_with(
+            "newsletter:deepseek-test", input_tokens=0, output_tokens=0, cost_usd=0.0
+        )
 
     def test_the_error_names_the_setting(self):
         with pytest.raises(ValueError, match="RAG_LLM_PROVIDER"):

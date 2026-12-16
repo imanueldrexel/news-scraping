@@ -308,10 +308,10 @@ M = [
   '    if not text:\n        raise SummarizerError("empty answer")\n', ''),
  ('ops20_thinking_left_on', 'newscrawler/core/summarizer.py',
   'extra_body={"thinking": {"type": "disabled"}}', 'extra_body={}'),
- # DBT-80 (#369): retargeted 2026-10-16 -- summarize goes through complete; the OpenAI-compatible path.
+ # DBT-95 (#669): retargeted 2026-12-16 -- OpenAICompatSummarizer.summarize counts tokens and cost under newsletter:<model>.
  ('ops20_call_not_counted', 'newscrawler/core/summarizer.py',
-  '_tokens(getattr(usage, "completion_tokens", 0)))\n\n    def summarize(self, prompt: str) -> str:\n        reply = self.complete(prompt)\n        _count(self._usage, self.name)\n',
-  '_tokens(getattr(usage, "completion_tokens", 0)))\n\n    def summarize(self, prompt: str) -> str:\n        reply = self.complete(prompt)\n'),
+  '        dollars = cost_usd(reply.input_tokens, reply.output_tokens, is_peak(), model=self.name)\n        _count(self._usage, f"newsletter:{self.name}", input_tokens=reply.input_tokens,\n               output_tokens=reply.output_tokens, call_cost_usd=dollars)\n',
+  '        dollars = cost_usd(reply.input_tokens, reply.output_tokens, is_peak(), model=self.name)\n'),
   ('ops20_default_prefers_gemini', 'newscrawler/core/summarizer.py',
   '    if provider in ("", "openai") and OPENAI_API_KEY:', '    if provider in ("", "openai") and OPENAI_API_KEY and provider:'),
   ('ops20_extractor_uses_other_budget', 'newscrawler/core/knowledge_extractor.py',

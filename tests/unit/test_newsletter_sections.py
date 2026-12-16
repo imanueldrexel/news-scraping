@@ -69,6 +69,8 @@ class TestSections:
 
 class TestGenerate:
     def test_render_order_cap_and_the_digest_row(self, monkeypatch, tmp_path):
+        # DBT-95: fixture includes a 1-portal law_crime cluster; opt in to full-archive summarization.
+        monkeypatch.setenv("NEWSLETTER_SUMMARIZE_ALL", "1")
         gen, ds = _gen(monkeypatch, cap=1)
         monkeypatch.setattr(ng, "DIGESTS_DIR", str(tmp_path))
         arts = [_art(1, "law_crime", cluster=0), _art(2, "law_crime", cluster=0),
