@@ -173,23 +173,105 @@ def _run(target_date, log_path) -> int:
     return 1 if row is not None and not row.article_count else 0
 
 
-def _deliver(target_date, digest_path, edition_path, row) -> None:
-    """OPS-43 (#243): what the reader gets. Normally a message with the edition's
-    60-second block, then the edition's phone PDF; the full digest stays in
-    digests/ (the archive) and is not sent. Without an edition: a message that
-    says so (and why some stories have no summary, when that is the reason) and
-    the full digest's PDF, as before OPS-43. Each step's failure is reported
-    and never stops the next one or changes the exit code.
+def _send_pdf_enabled() -> bool:
+    return os.getenv("NEWSLETTER_SEND_PDF", "1").strip().lower() not in ("0", "false", "no")
 
-    OPS-44 (#248): a message that promised a PDF ("Buka PDF ...", "terlampir
-    edisi lengkapnya") is followed by "PDF tidak tersedia hari ini." when that
-    PDF is then not delivered -- its upload failed, or the digest's could not
-    be rendered after the message went out."""
+
+def _email_enabled() -> bool:
+    return os.getenv("NEWSLETTER_EMAIL_ENABLED", "0").strip().lower() in ("1", "true", "yes")
+
+
+def _web_url(target_date) -> str:
+    base = os.getenv("NEWSLETTER_WEB_BASE_URL", "").strip().rstrip("/")
+    path = f"/edisi/{target_date.isoformat()}"
+    return f"{base}{path}" if base else path
+
+
+def _load_edition_doc(digest_path):
+    """Load EditionDoc from digests/YYYY-MM-DD-edition.json if present; None otherwise."""
+    try:
+        from newscrawler.core.newsletter_edition import edition_json_path
+        from newscrawler.core.newsletter_schema import EditionDoc
+        json_path = edition_json_path(digest_path)
+        if not os.path.exists(json_path):
+            return None
+        with open(json_path, encoding="utf-8") as f:
+            return EditionDoc.from_json(f.read())
+    except Exception as e:  # noqa: BLE001
+        logger.warning("edition JSON unreadable: %s: %s", type(e).__name__, e)
+        return None
+
+
+def _write_whatsapp_teaser(digest_path, doc, web_url: str):
+    """Write digests/YYYY-MM-DD-whatsapp.txt next to digest_path; never raises."""
+    try:
+        from newscrawler.core.newsletter_teaser import render_whatsapp_teaser
+        out_path = os.path.splitext(digest_path)[0] + "-whatsapp.txt"
+        text = render_whatsapp_teaser(doc, web_url)
+        tmp = out_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, out_path)
+        logger.info("WhatsApp teaser written: %s", out_path)
+        return out_path
+    except Exception as e:  # noqa: BLE001
+        logger.warning("WhatsApp teaser could not be written: %s: %s", type(e).__name__, e)
+        _notify("WhatsApp teaser not written: %s: %s" % (type(e).__name__, str(e)[:200]))
+        return None
+
+
+def _send_email_edition(target_date, doc, web_url: str) -> bool:
+    """Render and send the HTML email edition; failure is logged and reported, never raised."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import notify_email
+
+        from newscrawler.core.newsletter_copy import caption
+        from newscrawler.core.newsletter_html import render_email_html
+        from newscrawler.core.newsletter_teaser import render_whatsapp_teaser
+
+        html_body = render_email_html(doc, web_url)
+        text_body = render_whatsapp_teaser(doc, web_url)
+        ok = notify_email.send_email(caption(target_date), html_body, text_body=text_body)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("Email delivery failed: %s: %s", type(e).__name__, e)
+        ok = False
+    if ok:
+        logger.info("Email edition sent for %s", target_date)
+    else:
+        logger.warning("Email edition not delivered for %s", target_date)
+        _notify("email edition not delivered for %s" % target_date)
+    return ok
+
+
+def _deliver(target_date, digest_path, edition_path, row) -> None:
+    """OPS-43 (#243) & OPS-84 (#668): what the reader gets. When EditionDoc JSON
+    is present alongside the edition, sends the Telegram teaser card, writes
+    YYYY-MM-DD-whatsapp.txt, optionally sends the HTML email (NEWSLETTER_EMAIL_ENABLED),
+    and gates PDF rendering/upload behind NEWSLETTER_SEND_PDF. Without EditionDoc,
+    preserves the OPS-43/OPS-44 60-second message + PDF flow. Each step's failure
+    is logged and reported and never stops the next one or changes the exit code."""
     from html import escape
 
     from newscrawler.core import newsletter_copy as copy
+
+    send_pdf = _send_pdf_enabled()
+    doc = _load_edition_doc(digest_path) if edition_path else None
+    if doc is not None:
+        web_url = _web_url(target_date)
+        from newscrawler.core.newsletter_teaser import render_telegram_teaser
+        _send_message(render_telegram_teaser(doc, web_url))
+        _write_whatsapp_teaser(digest_path, doc, web_url)
+        if _email_enabled():
+            _send_email_edition(target_date, doc, web_url)
+        if send_pdf:
+            edition_pdf = _render_pdf(target_date, edition_path, edition=True)
+            if edition_pdf is not None:
+                _send_pdf_file(target_date, edition_pdf)
+        return
+
     if edition_path:
-        pdf_path = _render_pdf(target_date, edition_path, edition=True)
+        pdf_path = _render_pdf(target_date, edition_path, edition=True) if send_pdf else None
         try:
             from newscrawler.core.newsletter_edition import briefing
             with open(edition_path, encoding="utf-8") as f:
@@ -201,8 +283,8 @@ def _deliver(target_date, digest_path, edition_path, row) -> None:
         _send_message(edition_message(target_date, sentences, top, pdf_ok=promised))
     else:
         _send_message(no_edition_message(target_date, row))
-        promised = True
-        pdf_path = _render_pdf(target_date, digest_path, edition=False)
+        promised = send_pdf
+        pdf_path = _render_pdf(target_date, digest_path, edition=False) if send_pdf else None
     delivered = pdf_path is not None and _send_pdf_file(target_date, pdf_path)
     if promised and not delivered:
         _send_message(escape(copy.MESSAGE_NO_PDF))
