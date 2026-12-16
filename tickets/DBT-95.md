@@ -1,6 +1,6 @@
 # DBT-95 (#669) -- Edition-first newsletter summarization & api_usage_log token/cost tracking
-Status: ready-for-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: 23bf6511fb880b7776a7d3941d59561c9bd47b7d
 Contract frozen: 2026-12-16
 
@@ -23,6 +23,9 @@ Contract frozen: 2026-12-16
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+
+## QA log (newest first, 1-3 lines per round)
+- 2026-12-16 QA Round 1 (Candidate `63cb2ea`, Dev ledger `d12e0dc`): tamper check clean (`git diff 23bf6511fb880b7776a7d3941d59561c9bd47b7d..63cb2ead3b2aa6d5e87671927086252318ae8f2f -- tests/unit/test_dbt95_acceptance.py` empty); `ticket.py verify DBT-95` -> `57 passed in 10.39s` (`rc=0`); `repo_rules.py check_all` (`rc=0`); 19-file regression/integration suite -> `282 passed in 41.48s` (`rc=0`); throwaway TEMP behavioral mutation testing `7/7 KILLED` (6 AC1–AC3 mutants + retargeted `ops20_call_not_counted`, `match=1`, TEMP cleaned). 0 BLOCKER, 0 FOLLOW-UP, 0 NIT. `VERDICT: PASS`.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-16 dev (branch `imanueldrexel/dbt-95-edition-first-summarization`, Red `23bf651`, Candidate `63cb2ea`): added `NEWSLETTER_SUMMARIZE_ALL` (`constants.py`, default `0`) and filtered `_summarize_sections()` (`newsletter_generator.py`) via `newsletter_edition.relevance.edition_eligible` with headline fallback for skipped archive-only clusters; updated `OpenAICompatSummarizer.summarize()` (`summarizer.py`) to log `input_tokens`, `output_tokens`, and `peak_hours.cost_usd()` under `newsletter:<model>` (leaving `GeminiSummarizer` untouched); retargeted `ops20_call_not_counted` in `qa_mutation_runner.py`; updated 3 OpenAI count assertions in `test_summarizer.py` and added `NEWSLETTER_SUMMARIZE_ALL=1` to 7 pre-SYS-308 full-archive tests (`test_newsletter_summaries.py`, `test_newsletter_copy.py`, `test_newsletter_plan.py`, `test_newsletter_sections.py`, `test_story_grouping.py`).
