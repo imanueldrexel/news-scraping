@@ -1,5 +1,6 @@
 # SRC-81 (#648) -- METROTVNEWS: register metrotvnews.com -- nasional/internasional/ekonomi leaves, play + mtvn-corner denied, read/news aggregates skipped
-Status: ready-for-qa
+Status: qa-held
+Held until: 2026-12-16 (AC3, AC4: merge to dev, post-merge live AC3, then first scheduled crawl)
 Round: 0 / 3
 Red commit: 3af3b31
 Contract frozen: 2026-12-16
@@ -22,6 +23,20 @@ Contract frozen: 2026-12-16
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | none | AC3 wording watchout (owner-only amendment): `scripts/check_crawlers.py` reports `branches=len(raw_branches)=5, soft_branches=2` (5 - 2 = 3 crawled), whereas frozen AC3 text says `branches=3, soft_branches=2`. Frozen AC3 left untouched. | noted |
+
+## QA audit 1 (2026-12-16, pre-merge offline, audited 4425cd8) -- VERDICT: HELD (AC3, AC4)
+
+Round not consumed (rule 12). No source or acceptance test edited. No database write; `:8000` untouched.
+- Tamper diff `3af3b31..HEAD -- tests/unit/test_src81_acceptance.py`: empty.
+- `ticket.py verify SRC-81`: `27 passed, 1 warning in 47.66s` (rc 0).
+- `repo_rules.check_all('.')`: `[]` (rc 0).
+- Unit batch (`test_website_name_validation.py`, `test_repo_hygiene.py`, `test_run_lock.py`, `test_primary_extractor.py`): `94 passed, 1 warning in 35.56s` (rc 0); related module batch (`test_importance_filter.py`, `test_newsletter_copy.py`, `test_crawler_base.py`, `test_soft_branch_drop.py`, `test_check_crawlers.py`): `546 passed, 7 skipped, 4 warnings in 50.95s` (rc 0). No DB code or migration changed, so `tests/integration` not run.
+- Mutation testing (8 mutants in temporary copy under `$env:TEMP`, cleaned up): `8 / 8` killed (aggregates kept, URL branch key, empty soft deny, missing HEALTHY, missing OUTLET_NAMES, no noise decompose, body chrome leak, author parens kept).
+- AC1 (`yes`), AC2 (`yes`), AC5 (`yes`, owner comment on `#648` Orca Item 31 e624/e778) pass; Out of scope respected.
+- AC3 (live post-merge; note N1 on `branches=5, soft_branches=2` vs frozen `branches=3, soft_branches=2`) and AC4 (`run: 1` first scheduled crawl post-merge) held.
+
+VERDICT: HELD (AC3, AC4)
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-16 AC3 wording watchout (owner-only amendment): `check_crawlers.py` reports total listed branches (`kept + soft`) as `branches=`, printing `LISTED/SOFT = 5/2` (`branches=5, soft_branches=2`, 5 - 2 = 3 crawled) while frozen AC3 text says `branches=3, soft_branches=2`. Left AC3 text untouched for owner amendment.
