@@ -360,9 +360,10 @@ class NewsletterGenerator:
             else:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(edition.markdown)
-                if edition.doc is not None:
+                edition_doc = getattr(edition, "doc", None)
+                if edition_doc is not None:
                     with open(json_path, "w", encoding="utf-8") as f:
-                        f.write(edition.doc.to_json())
+                        f.write(edition_doc.to_json())
                 logger.info(f"Edition written to {path} ({edition.words} words, {edition.utama} top stories, "
                             f"{edition.sekilas} Sekilas lines, editor fallback: {edition.editor_fallback})")
                 self._nli_shadow(edition, plan.date)

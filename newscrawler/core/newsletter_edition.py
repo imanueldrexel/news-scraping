@@ -946,10 +946,14 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     cands = candidates(sections)
     if not any(c.summarized for c in cands):
         return None          # the caller reports it (the operator's note, at ERROR)
+    cands = market_strip_mod.drop_superseded_stale_benchmarks(cands, digest_date)
     strip = market_strip_mod.build_market_strip(sections, digest_date, price_source=price_source)
     mode = _edition_format(fmt)
     policy = POLICY_TODAY if arcs is None else POLICY_ARCS
-    choice, fallback, reasons = choose(summarizer, cands, digest_date, no_call_reason, policy, market_strip=strip)
+    choice, fallback, reasons = choose(
+        summarizer, cands, digest_date, no_call_reason, policy,
+        market_strip=strip if mode == "v2" else (),
+    )
     before = shown_before(previous)
     drop_repeated_tops(cands, choice, before, policy)
     written, arc_stats, arc_trace = None, None, None

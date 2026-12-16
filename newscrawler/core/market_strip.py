@@ -323,6 +323,32 @@ def build_market_strip(
     return strip
 
 
+def drop_superseded_stale_benchmarks(cands: Sequence, digest_date: date) -> List:
+    """Drop stale previous-day benchmark wraps when a same-day wrap for that
+    exact benchmark exists in `cands`."""
+    fresh_symbols = {
+        sym
+        for c in cands
+        if getattr(c, "topic", None) in MARKET_STRIP_TOPICS
+        and (sym := classify_benchmark(c.cluster)) is not None
+        and not _is_stale_cluster(c.cluster, digest_date)
+    }
+    if not fresh_symbols:
+        return list(cands)
+    filtered = [
+        c
+        for c in cands
+        if not (
+            getattr(c, "topic", None) in MARKET_STRIP_TOPICS
+            and classify_benchmark(c.cluster) in fresh_symbols
+            and _is_stale_cluster(c.cluster, digest_date)
+        )
+    ]
+    if not any(getattr(c, "summarized", False) for c in filtered):
+        return list(cands)
+    return filtered
+
+
 def filter_berita_utama_candidates(cands: Sequence, market_strip: Sequence[MarketTicker]) -> List:
     """Exclude routine single-benchmark wraps already represented in `market_strip`
     from competing as separate `Berita Utama` slots.
