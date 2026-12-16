@@ -1,0 +1,44 @@
+# SRC-81 (#648) -- METROTVNEWS: register metrotvnews.com -- nasional/internasional/ekonomi leaves, play + mtvn-corner denied, read/news aggregates skipped
+Status: qa-held
+Held until: 2026-12-16 (AC3, AC4: merge to dev, post-merge live AC3, then first scheduled crawl)
+Round: 0 / 3
+Red commit: 3af3b31
+Contract frozen: 2026-12-16
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given a saved copy of the 7-child index, when `_get_branches` then `drop_soft_branches` run, then: the kept keys are exactly `{nasional, internasional, ekonomi}`; `play` and `mtvn-corner` are dropped as soft; `read` and `news` are never keys, and no key is a URL; METROTVNEWS is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `newsletter_copy.OUTLET_NAMES`, and `validate_website_name("METROTVNEWS")` returns it. | tests/unit/test_src81_acceptance.py::test_ac1_* (4) | yes |
+| AC2 | unit | Given saved article HTML from each kept leaf and a saved leaf sitemap, when the crawler extracts them, then: the body starts with the lede: no caption, no repeated headline, no "• <date>" line; `_get_reporter_from_text` returns the `div#author` name without parentheses; `published_at` equals the sitemap instant, at +07:00. | tests/unit/test_src81_acceptance.py::test_ac2_* (9) | yes |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website METROTVNEWS --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=3, soft_branches=2, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website METROTVNEWS --fail-on-url-keys` exits 0 with no URL-KEYS. | branch dry-run in Dev log; post-merge QA pending | no |
+| AC4 | run: 1 | Given the first scheduled crawl after the merge, then METROTVNEWS's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | first scheduled crawl after merge | no |
+| AC5 | owner | Given that robots.txt blocks GPTBot, OpenAI, CCBot and ChatGPT-User by name but allows `*`, the owner decides whether to onboard metrotvnews.com before `status: ready-for-dev` is applied. | #648 owner comment (Orca Item 31 e624/e778) | yes |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_src81_acceptance.py tests/unit/test_website_name_validation.py -q`
+
+## Out of scope
+- Cross-source dedup with MEDIAINDONESIA (about 1% overlap measured); The `/play/` video desk; English items; Backfill beyond the sitemap window; The SYS-37 probe threshold; Any anti-bot measure.
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | none | AC3 wording watchout (owner-only amendment): `scripts/check_crawlers.py` reports `branches=len(raw_branches)=5, soft_branches=2` (5 - 2 = 3 crawled), whereas frozen AC3 text says `branches=3, soft_branches=2`. Frozen AC3 left untouched. | noted |
+
+## QA audit 1 (2026-12-16, pre-merge offline, audited 4425cd8) -- VERDICT: HELD (AC3, AC4)
+
+Round not consumed (rule 12). No source or acceptance test edited. No database write; `:8000` untouched.
+- Tamper diff `3af3b31..HEAD -- tests/unit/test_src81_acceptance.py`: empty.
+- `ticket.py verify SRC-81`: `27 passed, 1 warning in 47.66s` (rc 0).
+- `repo_rules.check_all('.')`: `[]` (rc 0).
+- Unit batch (`test_website_name_validation.py`, `test_repo_hygiene.py`, `test_run_lock.py`, `test_primary_extractor.py`): `94 passed, 1 warning in 35.56s` (rc 0); related module batch (`test_importance_filter.py`, `test_newsletter_copy.py`, `test_crawler_base.py`, `test_soft_branch_drop.py`, `test_check_crawlers.py`): `546 passed, 7 skipped, 4 warnings in 50.95s` (rc 0). No DB code or migration changed, so `tests/integration` not run.
+- Mutation testing (8 mutants in temporary copy under `$env:TEMP`, cleaned up): `8 / 8` killed (aggregates kept, URL branch key, empty soft deny, missing HEALTHY, missing OUTLET_NAMES, no noise decompose, body chrome leak, author parens kept).
+- AC1 (`yes`), AC2 (`yes`), AC5 (`yes`, owner comment on `#648` Orca Item 31 e624/e778) pass; Out of scope respected.
+- AC3 (live post-merge; note N1 on `branches=5, soft_branches=2` vs frozen `branches=3, soft_branches=2`) and AC4 (`run: 1` first scheduled crawl post-merge) held.
+
+VERDICT: HELD (AC3, AC4)
+
+## Dev log (newest first, 1-3 lines per session)
+- 2026-12-16 AC3 wording watchout (owner-only amendment): `check_crawlers.py` reports total listed branches (`kept + soft`) as `branches=`, printing `LISTED/SOFT = 5/2` (`branches=5, soft_branches=2`, 5 - 2 = 3 crawled) while frozen AC3 text says `branches=3, soft_branches=2`. Left AC3 text untouched for owner amendment.
+- 2026-12-16 health (branch live AC3 dry-run): `METROTVNEWS OK ekonomi 5/2 183 3 3/3 (4871ch) 3.6` (`Crawler health: OK=1, FALLBACK=0, PARTIAL=0, BROKEN=0, ERROR=0 (of 1)`); `probe_branch_scope.py --website METROTVNEWS --fail-on-url-keys` exit 0 (`fleet: 5 branches listed, 2 dropped as soft, 0 dropped as archive, 3 crawled, 0 keyed by URL`).
+- 2026-12-16 dev & handoff at 878dc41 (red 3af3b31): `ticket.py verify SRC-81` -> `27 passed, 1 warning in 27.44s` (rc 0); `repo_rules.check_all('.')` -> `[]`; unit batch (`test_website_name_validation.py`, `test_repo_hygiene.py`, `test_run_lock.py`, `test_primary_extractor.py`) -> `94 passed, 1 warning in 21.91s` (rc 0). Site extractor (`div.news-text, div.news-content`) keeps `PRIMARY_EXTRACTOR = "site"` with no changes to `test_primary_extractor.py`.

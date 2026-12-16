@@ -68,6 +68,9 @@ from newscrawler.infrastructure.datasource.scrapers.media_indonesia.mediaindones
 from newscrawler.infrastructure.datasource.scrapers.merdeka.merdeka_crawler import (
     MerdekaCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.metrotvnews.metrotvnews_crawler import (
+    MetroTVNewsCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.okezone.okezone_crawler import (
     OkezoneCrawler,
 )
@@ -141,4 +144,5 @@ CRAWLER_DICT = {
     WebsiteName.SUARAMERDEKA.value: SuaraMerdekaCrawler(),
     WebsiteName.RRI.value: RriCrawler(),
     WebsiteName.FORTUNEIDN.value: FortuneIdnCrawler(),
+    WebsiteName.METROTVNEWS.value: MetroTVNewsCrawler(),
 }

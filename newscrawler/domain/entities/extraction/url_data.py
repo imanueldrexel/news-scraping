@@ -53,3 +53,4 @@ class URL(enum.Enum):
     SUARAMERDEKA = "https://www.suaramerdeka.com/sitemap.xml"
     RRI = "https://rri.co.id/sitemap.xml"
     FORTUNEIDN = "https://www.fortuneidn.com/sitemap.xml"
+    METROTVNEWS = "https://www.metrotvnews.com/sitemap/sitemap.xml"
