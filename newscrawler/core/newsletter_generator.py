@@ -19,10 +19,12 @@ from newscrawler.core.constants import (
     NLI_MODEL,
     NLI_SHADOW,
     NLI_TIME_BUDGET_S,
+    PRICE_LAKE_DIR,
     SOURCE_AUTHORITY,
 )
 from newscrawler.core.filter_rubric import TOPICS_FINANCE, TOPICS_NEWS
 from newscrawler.core.link_graph import Edge, build_groups
+from newscrawler.core.price_source import LakePriceSource
 from newscrawler.core.story_grouping import group_clusters, pick_shown
 from newscrawler.core.summarizer import QuotaExhausted, Summarizer, SummarizerError, build_summarizer
 
@@ -225,7 +227,19 @@ class NewsletterGenerator:
                                         len(self._unique_sources(plan.articles)),
                                         no_call_reason=plan.stats.stopped or "no_provider",
                                         arcs=self._arc_inputs(plan) if use_arcs else None, previous=previous,
-                                        group_news=self._group_news(plan.date))
+                                        group_news=self._group_news(plan.date),
+                                        price_source=self._price_source())
+
+    @staticmethod
+    def _price_source():
+        """Optional local LakePriceSource for IHSG (_idx_JKSE) verification (SYS-310)."""
+        lake_dir = os.getenv("PRICE_LAKE_DIR", PRICE_LAKE_DIR).strip()
+        if not lake_dir or not os.path.isdir(lake_dir):
+            return None
+        try:
+            return LakePriceSource(lake_dir)
+        except OSError:
+            return None
 
     def _group_news(self, day: date) -> Optional["newsletter_edition.GroupNews"]:
         """SYS-135: KSEI owner groups and the listed companies named in the week ending `day`. None (no
@@ -337,6 +351,7 @@ class NewsletterGenerator:
         A failure here never costs the digest: it is logged and reported, and a
         stale edition file of the same date is removed so it cannot be sent as today's."""
         path = newsletter_edition.edition_path(digest_path)
+        json_path = newsletter_edition.edition_json_path(digest_path)
         edition = None
         try:
             edition = self.build_edition(plan, previous=self._previous_edition(plan.date, path))
@@ -345,6 +360,10 @@ class NewsletterGenerator:
             else:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(edition.markdown)
+                edition_doc = getattr(edition, "doc", None)
+                if edition_doc is not None:
+                    with open(json_path, "w", encoding="utf-8") as f:
+                        f.write(edition_doc.to_json())
                 logger.info(f"Edition written to {path} ({edition.words} words, {edition.utama} top stories, "
                             f"{edition.sekilas} Sekilas lines, editor fallback: {edition.editor_fallback})")
                 self._nli_shadow(edition, plan.date)
@@ -352,6 +371,8 @@ class NewsletterGenerator:
         except Exception as e:  # noqa: BLE001 -- the archive digest is already written and must be saved
             logger.exception("5-minute edition failed")
             result = {"built": False, "reason": f"{type(e).__name__}: {e}"[:300]}
+        if os.path.exists(json_path):
+            os.remove(json_path)
         if os.path.exists(path):
             os.remove(path)
         return result, None, edition
