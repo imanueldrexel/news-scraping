@@ -40,7 +40,7 @@ DAY = [("markets", [("m1", 11), ("m2", 6), ("m3", 4), ("m4", 1)]),
        ("macro_policy", [("p1", 8), ("p2", 3)]),
        ("corporate", [("c1", 5)]),
        ("politics_government", [("g1", 7), ("g2", 2)]),
-       ("law_crime", [("l1", 4), ("l2", 3)]),
+       ("tech_science", [("l1", 4), ("l2", 3)]),
        ("international", [("i1", 2)])]
 
 
@@ -135,7 +135,7 @@ class TestParseEditor:
         assert choice.groups == [{3, 5, 8}]
 
     def test_a_small_day_needs_fewer_top_stories(self):
-        cands = ne.candidates(_sections([("markets", [("m1", 5), ("m2", 4)]), ("law_crime", [("l1", 3), ("l2", 3)])]))
+        cands = ne.candidates(_sections([("markets", [("m1", 5), ("m2", 4)]), ("tech_science", [("l1", 3), ("l2", 3)])]))
         choice = ne.parse_editor(_editor(utama=(1, 3, 2, 4)), cands)          # capacity is 4: 2 per section
         assert choice.utama == [1, 3, 2, 4]
 
@@ -217,7 +217,7 @@ class TestRenderAndBudget:
         assert "### [Judul m1](http://x/m1)\n\nInti m1 senilai Rp2.574.000.\n\n- Poin m1." in md
         assert "**Diberitakan 11 portal** · [Baca di Kontan →](http://x/m1)" in md
         assert [s.line for s in sekilas] == ["- **Pasar ·** Sekilas m3.", "- **Makro ·** Sekilas p2.",
-                                             "- **Politik ·** Sekilas g2.", "- **Hukum ·** Sekilas l2.",
+                                             "- **Politik ·** Sekilas g2.", "- **Teknologi ·** Sekilas l2.",
                                              "- **Internasional ·** Sekilas i1."]
         assert [s.id for s in sekilas] == [3, 5, 8, 10, 11]
         assert "Disarikan dari 1.798 artikel di 24 portal." in md and "Edisi lengkap memuat 90 berita." in md
@@ -451,7 +451,7 @@ def _a(i, topic, cluster, source):
 
 
 ARTS = [_a(10 * c + k, topic, c, src)
-        for c, topic in enumerate(["markets", "markets", "law_crime", "politics_government"])
+        for c, topic in enumerate(["markets", "markets", "tech_science", "politics_government"])
         for k, src in enumerate(["KONTAN", "DETIK", "KOMPAS"])]
 
 
