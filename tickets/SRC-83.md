@@ -1,5 +1,6 @@
 # SRC-83 (#650) -- SUARAMERDEKA: register suaramerdeka.com -- flat sitemap-news.xml, per-article category from the URL section
-Status: ready-for-qa
+Status: HELD (AC3, AC4)
+Held until: 2026-12-16 (AC3: post-merge live check_crawlers + probe_branch_scope on dev; AC4: first scheduled crawl after merge)
 Round: 0 / 3
 Red commit: c32140d
 Contract frozen: 2026-12-16
@@ -22,6 +23,10 @@ Contract frozen: 2026-12-16
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+
+QA Round 1 (2026-12-16, audited `9856ae6` / feat `8d873cd` / red `c32140d`; round not consumed per rule 12): 0 blockers, 0 follow-ups, 0 nits. `ticket.py verify SRC-83`: `23 passed, 1 warning in 21.88s`; `repo_rules.check_all('.')`: `[]`; unit batch (`test_website_name_validation.py`, `test_repo_hygiene.py`, `test_run_lock.py`): `53 passed, 1 warning in 30.62s`; no DB code/migration so `tests/integration` skipped. Acceptance tamper diff (`git diff c32140d..HEAD -- tests/unit/test_src83_acceptance.py`): empty. Mutation testing in isolated temp copy (`%TEMP%\src83-qa-mutants`, cleaned up): `6 / 6 killed` (`M1_url_key_branch`, `M2_include_all_sitemaps`, `M3_no_url_section_category`, `M4_missing_healthy_registration`, `M5_trafilatura_fallback`, `M6_keep_outlet_suffix`). AC1 PASS, AC2 PASS, AC5 PASS (owner approval in `#650` comment 2). Out of scope (`religi`, `sitemap-web.xml`, `sitemap-image.xml`, Backfill, `SUARA`): untouched. AC3 (post-merge live) and AC4 (`run: 1` post-merge scheduled crawl) held.
+
+VERDICT: HELD (AC3, AC4)
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-16 dev: red `c32140d`, feat `8d873cd`. Verify (`ticket.py verify SRC-83`): `23 passed, 1 warning in 14.36s`; `repo_rules.check_all('.')`: `[]`; unit batch (`test_website_name_validation.py`, `test_repo_hygiene.py`, `test_run_lock.py`): `53 passed, 1 warning in 22.95s`. Not pushed or merged.
