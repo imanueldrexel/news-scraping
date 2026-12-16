@@ -1,6 +1,6 @@
 # SRC-84 (#651) -- RRI: register rri.co.id -- 36 top-level section sitemaps (26 kept); 5,814 per-station copies and /en/ never listed
 Status: HELD (AC4)
-Held until: 2026-12-16 (AC4: completion of in-flight 2026-12-16 19:00 WIB scheduled crawl -- sitemap and full_text pending)
+Held until: 2026-12-17 (AC4: full 36-source fleet full_text completion on next scheduled crawl 2026-12-17 07:00 WIB; RRI sitemap + full_text passed, but 2026-12-16 19:00 WIB run was terminated by Task Scheduler PT4H / 0x41306 mid-MERDEKA leaving 24/32 other sources incomplete in full_text)
 Round: 0 / 3
 Red commit: 72d8490
 Contract frozen: 2026-12-16
@@ -30,6 +30,10 @@ Post-merge live AC3 QA (2026-12-16 10:22 WIB, independent audit on `dev` `9b91d0
 VERDICT: HELD (AC4)
 
 Post-merge AC4 QA check (2026-12-16 21:21 WIB, independent audit on `dev` `6f9ecc64e218ae06a126ff55be3c4b4710798cc8`; round not consumed per rule 12): tonight's `2026-12-16 19:00 WIB` scheduled crawl (`logs/scheduled_crawl_2026-12-16_1908.log`, PID 6140 / worker 42820) is still in progress at `[sitemap 27/36] PIKIRANRAKYAT` (projected `full_text` 6,886s not yet started). `repo_rules.check_all('.')`: `[]`; combined Wave 2 pytest: `67 passed, 1 warning in 59.26s` (rc 0); tamper diff (`72d8490..HEAD -- tests/unit/test_src84_acceptance.py`): empty. `RRI` has not yet been reached in Phase 1 (`sitemap`, queued next at 28/36 after `PIKIRANRAKYAT`) or Phase 2 (`full_text`, queued 3rd); 0 `crawl_log`, `sitemaps`, and `articles` rows so far. Fleet status check pending completion (note: `KUMPARAN` `sitemap` `failed` `SSLError` matches pre-existing 07:00 WIB baseline). Holding on AC4 until the scheduled crawl finishes.
+
+VERDICT: HELD (AC4)
+
+Final Wave 2 AC4 QA audit (2026-12-17 00:20 WIB, independent audit on `dev` `6c6b9cd7e0ed1d1e48a7fe33377e08a7fc8dccb4`; round not consumed per rule 12): 0 blockers, 0 follow-ups, 0 new nits. `repo_rules.py check_all`: exit 0; tamper diff (`72d8490..HEAD -- tests/unit/test_src84_acceptance.py`): empty; combined Wave 2 pytest: `67 passed, 1 warning in 33.48s` (rc 0). `RRI` scheduled-crawl evidence (`logs/scheduled_crawl_2026-12-16_1908.log` + read-only PostgreSQL): Phase 1 (`sitemap`, `log_id=11003`) `completed` (`21:24:00..21:25:02 WIB`, 62s, `article_count=1206`, 0 errors; 1,206 distinct links across 25 active kept sections, 0 null `published_at`, 0 `/en/` or 10-soft-branch leaks); Phase 2 (`full_text`, `log_id=11014`) `completed` (`21:52:08..22:08:56 WIB`, 1,008s, SYS-139 soft deadline: 4/10 batches, 600 pending for next run, `article_count=352`); `articles` = 352 (`internasional` 49, `nataru` 49, `nasional` 47, `regional` 45, `bisnis` 43, `keuangan` 29, `hukum` 26, `makro` 21, + 11 other kept sections), length 864–9,098ch (avg 2,779ch, p50 2,617.5ch), 0 short `<200ch`, 352/352 clean writers, 0 repeated headlines / `Pusat Pemberitaan` / `Poin Utama` / `Kata Kunci` footer / cookie-wall leaks. Fleet-wide status preservation: Phase 1 `sitemap` preserved 32/32 pre-existing sources (35 `completed`, 1 `KUMPARAN` pre-existing `SSLError` `failed`), but Phase 2 `full_text` was terminated by Windows Task Scheduler at `PT4H` (`22:59:54 WIB`, `0x41306`) mid-`MERDEKA` (`log_id=11024` left `started`), leaving 24/32 pre-existing sources incomplete in `full_text` (all 4 Wave 2 + 8 pre-existing sources before kill `completed`). Operational timeout (not a `SRC-84` defect), so 0 blockers; holding on AC4 until a full 36-source scheduled crawl completes (`2026-12-17 07:00 WIB`).
 
 VERDICT: HELD (AC4)
 
