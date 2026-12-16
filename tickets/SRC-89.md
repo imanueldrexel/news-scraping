@@ -1,6 +1,6 @@
 # SRC-89 (#656) -- FORTUNEIDN: register fortuneidn.com -- 7 sections; c-timmy robot leaf denied and its -00-k4c38- pages skipped in market
 Status: HELD (AC4)
-Held until: 2026-12-16 (AC4: first scheduled crawl after merge, 2026-12-16 19:00 WIB)
+Held until: 2026-12-16 (AC4: completion of in-flight 2026-12-16 19:00 WIB scheduled crawl -- sitemap ok, full_text pending)
 Round: 0 / 3 (the 2026-12-16 round-1 check ended HELD on AC3, AC4, so the round is not consumed: rule 12)
 Red commit: ed4991d
 Contract frozen: 2026-12-16
@@ -25,6 +25,10 @@ Contract frozen: 2026-12-16
 | — | 1 (HELD) | — | — | Zero blockers, zero follow-ups, zero nits. Offline AC1 & AC2 pass (verify 30 passed; unit batch 462 passed, 7 skipped; repo_rules `[]`; tamper diff empty; 7/7 mutants killed in isolated temp copy). AC3 & AC4 held pending owner merge to `dev` and first scheduled crawl. Owner wording note (non-blocking, frozen AC3 untouched): `check_crawlers.py` reports `branches=9, soft_branches=2` (total listed vs soft-dropped; 7 crawled), whereas frozen AC3 states `branches=7, soft_branches=2`. | verified |
 
 Post-merge live AC3 QA (2026-12-16 10:22 WIB, independent audit on `dev` `9b91d0e9583c24ae95f82437621b04a038cd4bb9`; round not consumed per rule 12): 0 blockers, 0 follow-ups, 0 nits. `repo_rules.check_all('.')`: `[]`; `ticket.py verify SRC-89`: `30 passed, 1 warning in 12.25s` (rc 0); tamper diff (`ed4991d..HEAD -- tests/unit/test_src89_acceptance.py`): empty; `NEWS_L1/` and `NEWS_L2/` absent. Live `check_crawlers.py --website FORTUNEIDN --sample-size 3`: `FORTUNEIDN OK finance 9/2 13 3 3/3 (3117ch) 2.3` (`extractors=['site', 'site', 'site']`, `out_of_scope=0`, `cascaded=0`, rc 0); 0/3 sampled URLs on `finance` contain `-00-k4c38-` (and on `market`, 23/38 robot URLs filtered via `out_of_scope_reason`, 0/15 kept contain `-00-k4c38-`); `probe_branch_scope.py --website FORTUNEIDN --fail-on-url-keys`: rc 0 (`9 branches listed, 2 dropped as soft, 0 dropped as archive, 7 crawled, 0 keyed by URL`; soft: `c-timmy, english`). AC3 PASS. Holding solely for AC4 (`run: 1`, 2026-12-16 19:00 WIB scheduled crawl).
+
+VERDICT: HELD (AC4)
+
+Post-merge AC4 QA check (2026-12-16 21:21 WIB, independent audit on `dev` `6f9ecc64e218ae06a126ff55be3c4b4710798cc8`; round not consumed per rule 12): tonight's `2026-12-16 19:00 WIB` scheduled crawl (`logs/scheduled_crawl_2026-12-16_1908.log`, PID 6140 / worker 42820) is still in progress at `[sitemap 27/36] PIKIRANRAKYAT` (projected `full_text` 6,886s not yet started). `repo_rules.check_all('.')`: `[]`; combined Wave 2 pytest: `67 passed, 1 warning in 59.26s` (rc 0); tamper diff (`ed4991d..HEAD -- tests/unit/test_src89_acceptance.py`): empty. Phase 1 (`sitemap`) evidence (read-only DB + log): `crawl_log` `log_id=10984` `completed` (`2026-12-16 20:34:44..20:34:51 WIB`, 7s), `article_count=110`, 0 fatal errors; dropped 2 soft branches (`c-timmy, english`); filtered 24 out-of-scope robot URLs (`timmy si robot (AI-generated market summary)`); `sitemaps` rows = 110 (`news` 31, `business` 30, `market` 19, `finance` 17, `tech` 7, `luxury` 6), 0 duplicate links, 0 null `published_at`, 0 `-00-k4c38-` or denied-category leaks. Phase 2 (`full_text`) not yet started (`articles` rows = 0; `FORTUNEIDN` is queued 1st in Phase 2) and fleet status check pending completion (note: `KUMPARAN` `sitemap` `failed` `SSLError` matches pre-existing 07:00 WIB baseline). Holding on AC4 until Phase 2 `full_text` and the full scheduled crawl finish.
 
 VERDICT: HELD (AC4)
 
