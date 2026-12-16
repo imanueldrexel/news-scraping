@@ -1,6 +1,6 @@
 # SRC-81 (#648) -- METROTVNEWS: register metrotvnews.com -- nasional/internasional/ekonomi leaves, play + mtvn-corner denied, read/news aggregates skipped
 Status: HELD (AC4)
-Held until: 2026-12-16 (AC4: completion of in-flight 2026-12-16 19:00 WIB scheduled crawl -- sitemap ok, full_text pending)
+Held until: 2026-12-17 (AC4: full 36-source fleet full_text completion on next scheduled crawl 2026-12-17 07:00 WIB; METROTVNEWS sitemap + full_text passed, but 2026-12-16 19:00 WIB run was terminated by Task Scheduler PT4H / 0x41306 mid-MERDEKA leaving 24/32 other sources incomplete in full_text)
 Round: 0 / 3
 Red commit: 3af3b31
 Contract frozen: 2026-12-16
@@ -55,6 +55,20 @@ Round not consumed (rule 12): tonight's `2026-12-16 19:00 WIB` scheduled crawl (
 - Phase 1 (`sitemap`) evidence (read-only DB + log): `crawl_log` `log_id=11000` `completed` (`2026-12-16 21:16:47..21:17:04 WIB`, 17s), `article_count=664`, 0 errors; dropped 2 soft branches (`mtvn-corner, play`); 186 undated entries skipped cleanly; `sitemaps` rows = 664 (`nasional` 389, `ekonomi` 177, `internasional` 98), 0 duplicate links, 0 null `published_at`, 0 `/play/` or `mtvn-corner` or denied-category leaks.
 - Phase 2 (`full_text`) & fleet check: `articles` rows = 0 (`full_text` not yet started; `METROTVNEWS` is queued 2nd in Phase 2); 10 Phase-1 sources and all 36 Phase-2 sources still pending (note: `KUMPARAN` `sitemap` `failed` `SSLError` matches pre-existing 07:00 WIB baseline).
 - Cannot mark AC4 PASS until Phase 2 `full_text` completes with `article_count > 0`, saved article body quality is verified, and the full scheduled run finishes.
+
+VERDICT: HELD (AC4)
+
+## Final Wave 2 AC4 QA audit (2026-12-17 00:20 WIB, independent audit on `dev` `6c6b9cd7e0ed1d1e48a7fe33377e08a7fc8dccb4`) -- VERDICT: HELD (AC4)
+
+Round not consumed (rule 12). 0 blockers, 0 follow-ups, 0 new nits.
+- Regression/hygiene at `6c6b9cd7`: `repo_rules.py check_all`: exit 0 (no violations); tamper diff (`3af3b31..HEAD -- tests/unit/test_src81_acceptance.py`): empty; combined Wave 2 pytest (`test_src81/83/84/89_acceptance.py` + `test_website_name_validation.py`): `67 passed, 1 warning in 33.48s` (rc 0).
+- `METROTVNEWS` scheduled-crawl evidence (`logs/scheduled_crawl_2026-12-16_1908.log` + read-only PostgreSQL):
+  - Phase 1 (`sitemap`, `log_id=11000`): `completed` (`2026-12-16 21:16:47..21:17:04 WIB`, 17s), `article_count=664`, 0 errors; `sitemaps` = 664 (664 distinct, 0 null `published_at`; `nasional` 389, `ekonomi` 177, `internasional` 98), 0 `/play/` / `mtvn-corner` / `read` / `news` leaks.
+  - Phase 2 (`full_text`, `log_id=11013`): `completed` (`2026-12-16 21:36:22..21:52:08 WIB`, 946s, SYS-139 soft deadline: 4/10 batches, 396 pending for next run), `article_count=239`; `articles` = 239 (`nasional` 148, `ekonomi` 60, `internasional` 31), length 1,029–9,493ch (avg 2,589ch, p50 2,326ch), 0 short `<200ch`, 239/239 clean writers (0 parens), 0 repeated headlines / bullet-dates / cookie walls.
+- Fleet-wide status preservation (reason for HELD):
+  - Phase 1 (`sitemap`): 35/36 `completed`, 1/36 `failed` (`KUMPARAN` `SSLError`, matching 07:00 WIB & 12-15 19:00 WIB baseline) -> 32/32 pre-existing sources preserved status.
+  - Phase 2 (`full_text`): Windows Task Scheduler terminated `NewsAggregator Scheduled Crawl (evening)` at its `PT4H` limit (`22:59:54 WIB`, `0x41306`) during `[full_text 13/36] MERDEKA`, leaving `MERDEKA` (`log_id=11024`) in `status='started'` (`finished_at=NULL`) and 23/32 pre-existing sources without a `full_text` row (all 4 Wave 2 + 8 pre-existing sources that ran before termination `completed`).
+  - Operational timeout (not a `SRC-81` defect), so 0 blockers; however AC4's second clause ("every other source's row keeps its previous status") cannot be signed off until a full 36-source scheduled crawl completes (`2026-12-17 07:00 WIB`).
 
 VERDICT: HELD (AC4)
 
