@@ -1,6 +1,7 @@
 # SRC-89 (#656) -- FORTUNEIDN: register fortuneidn.com -- 7 sections; c-timmy robot leaf denied and its -00-k4c38- pages skipped in market
-Status: ready-for-qa
-Round: 0 / 3
+Status: qa-held
+Held until: 2026-12-16 (AC3: owner merge to dev + post-merge live check_crawlers/probe_branch_scope; AC4: first scheduled crawl after the merge)
+Round: 0 / 3 (the 2026-12-16 round-1 check ended HELD on AC3, AC4, so the round is not consumed: rule 12)
 Red commit: ed4991d
 Contract frozen: 2026-12-16
 
@@ -21,6 +22,7 @@ Contract frozen: 2026-12-16
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| — | 1 (HELD) | — | — | Zero blockers, zero follow-ups, zero nits. Offline AC1 & AC2 pass (verify 30 passed; unit batch 462 passed, 7 skipped; repo_rules `[]`; tamper diff empty; 7/7 mutants killed in isolated temp copy). AC3 & AC4 held pending owner merge to `dev` and first scheduled crawl. Owner wording note (non-blocking, frozen AC3 untouched): `check_crawlers.py` reports `branches=9, soft_branches=2` (total listed vs soft-dropped; 7 crawled), whereas frozen AC3 states `branches=7, soft_branches=2`. | verified |
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-16 AC3 wording, owner's call (only the owner changes an AC): `check_crawlers.py` `branches` counts total LISTED sections (`len(raw_branches)`), so it prints `branches=9, soft_branches=2` (9 - 2 = 7 crawled). Frozen AC3 text says `branches=7, soft_branches=2`, which cannot be printed while AC1 lists 9 keys and `soft_branches=2`.
