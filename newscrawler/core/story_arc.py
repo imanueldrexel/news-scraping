@@ -69,8 +69,9 @@ from newscrawler.core import story_words
 from newscrawler.core.llm_json import Rejected, ask_json, json_object
 from newscrawler.core.source_check import (dates_in, future_periods, future_phrases, future_times, off_subject,
                                            ordinal_claims, relative_name, relative_times, relative_times_at, resolve,
-                                           stated_claims, stated_periods, unbacked_changes, unbacked_end_times,
-                                           unstated_future_times, unsupported_number, without_dates)
+                                           stated_claims, stated_periods, suspicious_entity_slashes, unbacked_changes,
+                                           unbacked_end_times, unhedged_future_dates, unstated_future_times,
+                                           unsupported_number, without_dates)
 from newscrawler.core.story_summary import article_text, guard_text, words
 from newscrawler.core.summarizer import SummarizerError
 from newscrawler.core.thread_finder import TimelineItem
@@ -80,7 +81,7 @@ logger.setLevel(logging.INFO)
 
 LIMITS = {"judul": 12, "hari_ini": 60, "latar": 70, "agenda": 20, "sekilas": 15}     # accepted
 ASKED = {**LIMITS, "judul": 10, "latar": 60}                                            # what PROMPT asks
-REASONS = ("json", "length", "style", "number", "date", "sebab", "subject", "alur", "repeat")
+REASONS = ("json", "length", "style", "number", "date", "entity", "sebab", "subject", "alur", "repeat")
 ALUR_MIN_EVENT_WORDS = 1
 MAX_LATAR_DATES = 2     # SYS-156: calendar dates in a latar (13 of 19 replayed latar held >= 3)
 # SYS-156: sentences of a latar that open on a date ("Pada 24/9, ...") or, since SYS-164, a relative time
@@ -544,8 +545,9 @@ def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[
     days = ({digest_date} | {t.day for t in chosen.values()}
             | {resolve(d, m, digest_date) for d, m in dates_in(source)}) - {None}
     claims = stated_claims(source)
-    stated_today = "\n\n".join(shown_texts[i] for i in terkait)   # where a relative phrase may be stated
-    numbers, dates = [], []
+    terkait_texts = [shown_texts[i] for i in terkait]
+    stated_today = "\n\n".join(terkait_texts)   # where a relative phrase may be stated
+    numbers, dates, entities = [], [], []
     for key, value in [("judul", judul), ("hari_ini", hari_ini), ("latar", latar), ("agenda", agenda),
                        ("sekilas", sekilas)]:
         # Numbers and dates are named apart, so the one retry hears about both.
@@ -577,6 +579,13 @@ def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[
         dates += [f'"{phrase}" di {key} menyebut batas akhir yang tidak tertulis begitu di artikel atau cuplikan '
                   'alur: tulis waktunya persis seperti di sumber (mis. "setelah", "hingga")'
                   for phrase in unbacked_end_times(value, source)]
+        if key in ("judul", "hari_ini", "latar", "sekilas"):
+            dates += [f'tanggal "{written}" di {key} sesudah tanggal edisi ({digest_date.isoformat()}): '
+                      "gunakan kata rencana/jadwal (akan/bakal/siapkan/dijadwalkan)"
+                      for written in unhedged_future_dates(value, digest_date)]
+            entities += [f'entitas "{slash}" di {key} hanya muncul di <=1 artikel terkait: '
+                         "pisahkan atau pakai nama yang disepakati mayoritas artikel"
+                         for slash in suspicious_entity_slashes(value, terkait_texts)]
     if not chosen:
         own = (digest_date.day, digest_date.month)
         stray_dates = [d for d in dates_in(latar) if d != own]
@@ -591,7 +600,7 @@ def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[
                                            ("agenda", agenda), ("sekilas", sekilas)], sebab, quotable)
     if sebab:      # SYS-152's measurement on the live editions: does the model copy its quotes verbatim?
         logger.info(f"Arc sebab quotes {causal_check.match_counts(sebab, quotable)}, refused: {bool(causes)}")
-    problems = ([f"{'; '.join(style)} -- {STYLE_ASK}"] if style else []) + numbers + dates + causes
+    problems = ([f"{'; '.join(style)} -- {STYLE_ASK}"] if style else []) + numbers + dates + entities + causes
     problems += [f'artikel [{i}] tidak menyebut {", ".join(anchors)}: jika membahas peristiwa lain, pindahkan ke '
                  f'"tidak_terkait" dan jangan memakai faktanya' for i in strays]
     repeated = repeated_sentences(latar, previous_latar) if previous_latar else []
@@ -602,8 +611,8 @@ def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[
     problems += [f"cuplikan [{i}] bukan bagian dari alur peristiwa ini (\"{timeline[i - n].headline[:60]}\"): "
                  "keluarkan dari alur dan jangan memakai faktanya" for i in off]
     if problems:
-        reason = ("repeat" if repeated else "style" if style else "number" if numbers else "date" if dates else "sebab" if causes
-                  else "subject" if strays else "alur")
+        reason = ("repeat" if repeated else "style" if style else "number" if numbers else "date" if dates
+                  else "entity" if entities else "sebab" if causes else "subject" if strays else "alur")
         raise Rejected(reason, "; ".join(problems))
     positions = sorted(i - n for i in alur)
     return StoryArc(judul, hari_ini, latar, agenda, sekilas, terkait, tidak, positions,
