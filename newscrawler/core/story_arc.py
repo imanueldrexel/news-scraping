@@ -81,6 +81,10 @@ logger.setLevel(logging.INFO)
 
 LIMITS = {"judul": 12, "hari_ini": 60, "latar": 70, "agenda": 20, "sekilas": 15}     # accepted
 ASKED = {**LIMITS, "judul": 10, "latar": 60}                                            # what PROMPT asks
+# SYS-311 (#666): Smart Brevity v2 arc limits.
+LIMITS_V2 = {"judul": 12, "what": 60, "why_it_matters": 55, "timeline": 60, "watch_next": 20, "sekilas": 15}
+ASKED_V2 = {**LIMITS_V2, "judul": 10, "what": 50, "why_it_matters": 45, "timeline": 50}
+PRESENT_FIELDS_V2 = ("judul", "what", "why_it_matters", "sekilas")
 REASONS = ("json", "length", "style", "number", "date", "entity", "sebab", "subject", "alur", "repeat")
 ALUR_MIN_EVENT_WORDS = 1
 MAX_LATAR_DATES = 2     # SYS-156: calendar dates in a latar (13 of 19 replayed latar held >= 3)
@@ -216,6 +220,55 @@ PROMPT = (
     "{timeline}"
 )
 
+# SYS-311 (#666): Morning Brew + Smart Brevity v2 prompt returning structured
+# what / why_it_matters / timeline / watch_next while keeping all fact, causal,
+# and SYS-309 modality/entity-slash guards active.
+PROMPT_V2 = (
+    "Kamu redaktur briefing berita harian berbahasa Indonesia dengan gaya Smart Brevity dan Morning Brew:\n"
+    "ringkas, jernih, percakapan cerdas, langsung ke inti, tanpa jargon kaku, tanpa clickbait, tanpa tanda seru.\n"
+    "Pembacamu profesional sibuk yang membaca di ponsel dalam 5 menit.\n"
+    "\n"
+    "Di bawah ada dua bagian:\n"
+    "- HARI INI: {n} artikel {tanggal} yang dikelompokkan mesin sebagai satu berita. Pengelompokan ini bisa salah.\n"
+    "- LINI MASA: {m} cuplikan berita bertanggal dari 30 hari sebelumnya. Mirip belum tentu satu alur.\n"
+    "\n"
+    "LANGKAH\n"
+    "1. Tentukan SATU peristiwa hari ini yang dibahas paling banyak artikel HARI INI. Artikel lain masukkan ke\n"
+    "   \"tidak_terkait\".\n"
+    "2. Dari LINI MASA, pilih HANYA cuplikan tahap sebelumnya dari peristiwa yang sama (jika tidak ada, \"alur\": []).\n"
+    "3. Tulis HANYA dari teks di bawah. Jangan menambah fakta, angka, nama, tanggal, sebab, atau dampak yang tidak\n"
+    "   tertulis.\n"
+    "\n"
+    "ATURAN FAKTA & GAYA\n"
+    "- Kalimat aktif, lugas, percakapan cerdas berbahasa Indonesia.\n"
+    "- Kata sebab-akibat (\"karena\", \"akibat\", \"dipicu\", \"memicu\", \"disebabkan\", \"menyebabkan\", \"sehingga\",\n"
+    "  \"imbas\", \"didorong\", \"dipengaruhi\", \"ditopang\", \"seiring\", \"menekan\", \"tertekan\", \"terkerek\")\n"
+    "  HANYA boleh dipakai jika SATU kalimat sumber memuat sebab DAN akibatnya; salin kalimat itu persis ke \"sebab\".\n"
+    "- Proyeksi atau tanggal masa depan wajib memakai kata rencana/jadwal (\"akan\", \"bakal\", \"dijadwalkan\", \"siapkan\").\n"
+    "- Jangan menggabungkan dua nama tokoh dengan garis miring (\"A/B\") kecuali mayoritas artikel menulisnya.\n"
+    "- Salin angka persis seperti di teks. Rp tanpa spasi (Rp2.574.000), kode saham sekali dalam kurung: Telkom (TLKM).\n"
+    "\n"
+    "Balas HANYA dengan JSON valid, tanpa teks lain:\n"
+    "{{\"sebab\": [{{\"artikel\": 1, \"kutipan\": \"...\"}}], \"judul\": \"...\", \"what\": \"...\",\n"
+    "  \"why_it_matters\": \"...\", \"timeline\": \"...\", \"watch_next\": \"...\", \"sekilas\": \"...\",\n"
+    "  \"terkait\": [0, 1], \"tidak_terkait\": [2], \"alur\": [3, 5]}}\n"
+    "\n"
+    "- judul: maks 10 kata. Tajam, langsung ke perubahan hari ini.\n"
+    "- what: 1-2 kalimat, maks 50 kata. Apa yang terjadi hari ini, siapa pelakunya, dan angka terpenting.\n"
+    "- why_it_matters: 1-2 kalimat, maks 45 kata. Mengapa penting bagi pembaca, pasar, atau publik — HANYA dampak\n"
+    "  yang disebut artikel atau narasumbernya.\n"
+    "- timeline: 0-2 kalimat, maks 50 kata. Konteks singkat dari cuplikan \"alur\" (\"\" jika \"alur\" kosong).\n"
+    "- watch_next: maks 20 kata. HANYA langkah terjadwal/diumumkan yang tertulis di artikel (\"\" jika tidak ada).\n"
+    "- sekilas: 1 kalimat, maks 15 kata.\n"
+    "- terkait / tidak_terkait / alur: indeks artikel dan cuplikan yang dipakai.\n"
+    "\n"
+    "HARI INI\n"
+    "{articles}\n"
+    "\n"
+    "LINI MASA\n"
+    "{timeline}"
+)
+
 
 @dataclass(frozen=True)
 class StoryArc:
@@ -232,6 +285,10 @@ class StoryArc:
     demoted_alur: int = 0               # timeline items moved out on the retry
     agenda_dropped: bool = False
     repaired: str = ""                  # SYS-203: the refusal `repair` fixed, "" when the model's answer passed
+    what: str = ""                      # SYS-311: Smart Brevity v2 "what happened"
+    why_it_matters: str = ""            # SYS-311: Smart Brevity v2 "why it matters"
+    timeline_prose: str = ""            # SYS-311: Smart Brevity v2 optional timeline prose
+    watch_next: str = ""                # SYS-311: Smart Brevity v2 optional scheduled next step
 
     @property
     def back_story(self) -> str:
@@ -273,6 +330,18 @@ def build_prompt(shown: Sequence[dict], timeline: Sequence[TimelineItem], digest
     articles = "\n\n".join(f"[{i}] {article_text(a)}" for i, a in enumerate(shown))
     lines = "\n\n".join(f"[{n + k}] {timeline_text(t, digest_date)}" for k, t in enumerate(timeline)) or "(kosong)"
     prompt = PROMPT.format(n=n, m=len(timeline), tanggal=copy.tanggal(digest_date), articles=articles, timeline=lines)
+    if previous:
+        prompt += PREVIOUS.format(tanggal=copy.tanggal(previous[0]), latar=previous[1])
+    return prompt
+
+
+def build_prompt_v2(shown: Sequence[dict], timeline: Sequence[TimelineItem], digest_date: date,
+                    previous: Optional[tuple] = None) -> str:
+    """SYS-311 (#666): Smart Brevity v2 arc prompt."""
+    n = len(shown)
+    articles = "\n\n".join(f"[{i}] {article_text(a)}" for i, a in enumerate(shown))
+    lines = "\n\n".join(f"[{n + k}] {timeline_text(t, digest_date)}" for k, t in enumerate(timeline)) or "(kosong)"
+    prompt = PROMPT_V2.format(n=n, m=len(timeline), tanggal=copy.tanggal(digest_date), articles=articles, timeline=lines)
     if previous:
         prompt += PREVIOUS.format(tanggal=copy.tanggal(previous[0]), latar=previous[1])
     return prompt
@@ -619,6 +688,113 @@ def parse(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[
                     [timeline[p] for p in positions], demoted, demoted_alur, agenda_dropped)
 
 
+def _validate_v2_why(why_it_matters: str, arc: StoryArc, shown_texts: Sequence[str],
+                     digest_date: date, sebab: List[tuple], n: int) -> None:
+    """Validate `why_it_matters` when `timeline` is also populated (otherwise `parse` checks it directly as `latar`)."""
+    terkait_texts = [shown_texts[i] for i in arc.terkait]
+    chosen_map = {n + p: item for p, item in zip(arc.alur, arc.alur_items)}
+    known_days = {(digest_date.day, digest_date.month)} | {(t.day.day, t.day.month) for t in arc.alur_items}
+    merged_src = "\n\n".join(terkait_texts + [item_source(t) for t in arc.alur_items])
+    today_src = "\n\n".join(terkait_texts)
+    valid_days = ({digest_date} | {t.day for t in arc.alur_items}
+                  | {resolve(d, m_val, digest_date) for d, m_val in dates_in(merged_src)}) - {None}
+
+    num_errs, date_errs, ent_errs = [], [], []
+    num = unsupported_number(without_dates(why_it_matters), merged_src)
+    if num:
+        num_errs.append(f'angka "{num}" di why_it_matters tidak ada di artikel atau cuplikan alur')
+    bad = unsupported_number(why_it_matters, merged_src, known_days)
+    if bad and dates_in(bad):
+        date_errs.append(f'tanggal "{bad}" di why_it_matters bukan tanggal yang didukung sumber')
+    elif bad and not num:
+        num_errs.append(f'"{bad}" di why_it_matters tidak ada di artikel atau cuplikan alur')
+    for claim in overcounted(why_it_matters, len(arc.alur_items), stated_claims(merged_src)):
+        num_errs.append(f'"{claim}" di why_it_matters tidak didukung sumber')
+    for claim in unbacked_changes(why_it_matters, merged_src):
+        num_errs.append(f'"{claim}" di why_it_matters tidak disebut sebagai total atau perubahan')
+    for phrase in unbacked_times(why_it_matters, digest_date, valid_days, today_src, schedule=False, present=True):
+        date_errs.append(f'waktu "{phrase}" di why_it_matters tidak cocok dengan tanggal sumber')
+    for phrase in unstated_future_times(why_it_matters, today_src):
+        date_errs.append(f'waktu "{phrase}" di why_it_matters tidak tertulis di artikel hari ini')
+    for phrase in unstated_periods(why_it_matters, digest_date, today_src, "hari_ini"):
+        date_errs.append(f'waktu "{phrase}" di why_it_matters tidak tertulis di artikel hari ini')
+    for phrase in unbacked_end_times(why_it_matters, merged_src):
+        date_errs.append(f'"{phrase}" di why_it_matters menyebut batas akhir yang tidak didukung sumber')
+    for written in unhedged_future_dates(why_it_matters, digest_date):
+        date_errs.append(f'tanggal "{written}" di why_it_matters sesudah tanggal edisi tanpa kata rencana/jadwal')
+    for slash in suspicious_entity_slashes(why_it_matters, terkait_texts):
+        ent_errs.append(f'entitas "{slash}" di why_it_matters hanya muncul di <=1 artikel terkait')
+
+    quote_pool = {**{i: shown_texts[i] for i in arc.terkait}, **{k: item_source(v) for k, v in chosen_map.items()}}
+    cause_errs = causal_check.unbacked_causes([("why_it_matters", why_it_matters)], sebab, quote_pool)
+    errs = num_errs + date_errs + ent_errs + cause_errs
+    if errs:
+        reason = "number" if num_errs else "date" if date_errs else "entity" if ent_errs else "sebab"
+        raise Rejected(reason, "; ".join(errs))
+
+
+def parse_v2(answer: Optional[str], shown_texts: Sequence[str], timeline: Sequence[TimelineItem], digest_date: date,
+             lenient: bool = False, previous_latar: str = "") -> StoryArc:
+    """SYS-311 (#666): parse Smart Brevity v2 JSON (`what`, `why_it_matters`, `timeline`, `watch_next`)
+    by delegating core fact/date/causal/SYS-309 checks to `parse`."""
+    data = json_object(answer)
+    judul = _text(data, "judul", True)
+    what = _text(data, "what", True)
+    why_it_matters = _text(data, "why_it_matters", True)
+    timeline_prose = _text(data, "timeline", False)
+    watch_next = _text(data, "watch_next", False)
+    sekilas = _text(data, "sekilas", True)
+    sebab = _sebab(data)
+
+    v2_fields = [
+        ("judul", judul),
+        ("what", what),
+        ("why_it_matters", why_it_matters),
+        ("timeline", timeline_prose),
+        ("watch_next", watch_next),
+        ("sekilas", sekilas),
+    ]
+    too_long = [
+        f"{key} {words(val)} kata, maks {LIMITS_V2[key]} -- buang paling sedikit {words(val) - ASKED_V2[key]} kata"
+        for key, val in v2_fields
+        if words(val) > LIMITS_V2[key]
+    ]
+    if too_long:
+        raise Rejected("length", "; ".join(too_long))
+
+    delegated = {
+        "sebab": data.get("sebab") or [],
+        "judul": judul,
+        "hari_ini": what,
+        "latar": timeline_prose if timeline_prose else why_it_matters,
+        "agenda": watch_next,
+        "sekilas": sekilas,
+        "terkait": data.get("terkait"),
+        "tidak_terkait": data.get("tidak_terkait"),
+        "alur": data.get("alur"),
+    }
+    arc = parse(
+        json.dumps(delegated, ensure_ascii=False),
+        shown_texts,
+        timeline,
+        digest_date,
+        lenient=lenient,
+        previous_latar=previous_latar if timeline_prose else "",
+    )
+    if timeline_prose:
+        _validate_v2_why(why_it_matters, arc, shown_texts, digest_date, sebab, len(shown_texts))
+
+    combined_latar = " ".join(t for t in (why_it_matters, timeline_prose) if t)
+    return replace(
+        arc,
+        latar=combined_latar,
+        what=what,
+        why_it_matters=why_it_matters,
+        timeline_prose=timeline_prose,
+        watch_next=arc.agenda,
+    )
+
+
 REPAIRABLE = ("length", "style", "json")     # SYS-203: the refusals that are not about facts
 # A sentence that may qualify what came before it: dropping it could leave an earlier claim stronger than the source.
 _CONTRAST = re.compile(r"\b(?:namun|tetapi|tapi|meski|meskipun|walau|walaupun|padahal|sementara|kendati|kendatipun|sebaliknya|hanya saja|biarpun)\b", re.IGNORECASE)
@@ -730,12 +906,26 @@ def repair(answers: Sequence[str], refusals: Sequence[Rejected], shown_texts: Se
 
 
 def write_arc(summarizer, shown: Sequence[dict], timeline: Sequence[TimelineItem], digest_date: date,
-              rejections: list, previous: Optional[tuple] = None) -> Optional[StoryArc]:
+              rejections: list, previous: Optional[tuple] = None, fmt: str = "v1") -> Optional[StoryArc]:
     """Ask once, and once more with the reason (lenient: strays and off-thread
     items moved out); after two refusals, `repair` (SYS-203), else None. Each
     reason is appended to `rejections`. Provider errors pass through
     (llm_json, on_error="raise")."""
     texts = [guard_text(a) for a in shown]
+
+    if fmt == "v2":
+        def check_v2(answer: str, attempt: int) -> StoryArc:
+            return parse_v2(answer, texts, timeline, digest_date, lenient=attempt > 0,
+                            previous_latar=previous[1] if previous else "")
+
+        try:
+            outcome = ask_json(summarizer, build_prompt_v2(shown, timeline, digest_date, previous), check_v2,
+                               on_error="raise", label=f"Arc v2 of {shown[0]['headline'][:80]!r}")
+        except SummarizerError as e:
+            rejections.extend(getattr(e, "refusals", []))
+            raise
+        rejections.extend(outcome.reasons)
+        return outcome.value
 
     def check(answer: str, attempt: int) -> StoryArc:
         return parse(answer, texts, timeline, digest_date, lenient=attempt > 0,

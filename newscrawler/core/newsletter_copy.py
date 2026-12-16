@@ -145,6 +145,10 @@ MARKET_STRIP = "Papan Pasar"
 TOP_STORIES = "Berita Utama"
 AT_A_GLANCE = "Sekilas"
 WHY_IT_MATTERS = "Mengapa penting:"
+WHAT_HAPPENED = "Yang terjadi:"
+WATCH_NEXT = "Pantau berikutnya:"
+STAT_OF_DAY = "Angka Hari Ini"
+SOURCES_LABEL = "Sumber:"
 REPORTED_BY = "Diberitakan {n} portal"
 READ_AT = "Baca di {outlet} →"
 RELATED = "Artikel terkait:"
@@ -155,6 +159,12 @@ FOOTER = ("Disarikan dari {articles} artikel di {outlets} portal. "
 FOOTER_ARCS = ("Disarikan dari {articles} artikel di {outlets} portal. "
                "Ringkasan dan alur cerita ditulis AI dari artikel 30 hari terakhir dan bisa keliru; "
                "cek artikel aslinya.")
+# SYS-311 (#666): source-backed Smart Brevity v2 footer (no self-undermining disclaimer).
+FOOTER_V2 = ("Disarikan dari {articles} artikel di {outlets} portal berita Indonesia. "
+             "Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas.")
+FOOTER_ARCS_V2 = ("Disarikan dari {articles} artikel di {outlets} portal berita Indonesia "
+                  "dengan konteks 30 hari terakhir. "
+                  "Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas.")
 FOOTER_FULL_EDITION = "Edisi lengkap memuat {n} berita."     # the edition's pointer to the archive
 DEGRADED = "Sebagian ringkasan tidak tersedia hari ini. {n} berita hanya ditampilkan judulnya."
 # The edition shows no story without a summary (its headline is a portal's, unchecked, and the
@@ -175,6 +185,11 @@ def footer(articles: int, outlets: int, arcs: bool = False) -> str:
     """The edition's footer. With the story arcs (SYS-149) the disclosure also says the
     stories draw on the past 30 days (PM copy, 2026-10-13)."""
     return (FOOTER_ARCS if arcs else FOOTER).format(articles=angka(articles), outlets=angka(outlets))
+
+
+def footer_v2(articles: int, outlets: int, arcs: bool = False) -> str:
+    """SYS-311 (#666): Smart Brevity v2 edition footer with source-backed attribution."""
+    return (FOOTER_ARCS_V2 if arcs else FOOTER_V2).format(articles=angka(articles), outlets=angka(outlets))
 
 
 def degraded(n: int) -> str:

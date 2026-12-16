@@ -92,6 +92,9 @@ class LeadStory:
     timeline: List[TimelinePoint] = field(default_factory=list)
     terkait_tickers: List[str] = field(default_factory=list)
     is_arc: bool = False
+    what: str = ""
+    why_it_matters: str = ""
+    watch_next: str = ""
 
     @classmethod
     def from_dict(cls, data: dict) -> "LeadStory":
@@ -109,6 +112,9 @@ class LeadStory:
             timeline=[TimelinePoint.from_dict(t) for t in data.get("timeline", [])],
             terkait_tickers=[str(t) for t in data.get("terkait_tickers", [])],
             is_arc=bool(data.get("is_arc", False)),
+            what=str(data.get("what", "")),
+            why_it_matters=str(data.get("why_it_matters", "")),
+            watch_next=str(data.get("watch_next", "")),
         )
 
 
@@ -154,6 +160,8 @@ class EditionDoc:
     footer: str = ""
     format: str = "v1"
     schema_version: str = SCHEMA_VERSION
+    hook: str = ""
+    stat_of_day: str = ""
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -183,6 +191,8 @@ class EditionDoc:
             footer=str(data.get("footer", "")),
             format=str(data.get("format", "v1")),
             schema_version=str(data.get("schema_version", SCHEMA_VERSION)),
+            hook=str(data.get("hook", "")),
+            stat_of_day=str(data.get("stat_of_day", "")),
         )
 
     @classmethod
