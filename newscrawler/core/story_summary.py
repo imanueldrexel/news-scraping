@@ -245,8 +245,8 @@ def parse(answer: Optional[str], n: int, sources: Union[str, Sequence[str]],
     demoted = 0
     if strays and demote_strays:
         terkait, tidak, demoted, strays = [i for i in terkait if i not in strays], tidak + strays, len(strays), []
+    source = "\n\n".join(texts[i] for i in terkait)
     terkait_texts = [texts[i] for i in terkait]
-    source = "\n\n".join(terkait_texts)
     for key, value in fields:
         bad = unsupported_number(value, source)
         if bad:
