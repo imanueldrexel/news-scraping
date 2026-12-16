@@ -144,6 +144,40 @@ SECTOR_NAMES = {
     "I": "Teknologi", "J": "Infrastruktur", "K": "Transportasi & Logistik",
 }
 
+# ── Daily edition reader (SYS-312 #667) ─────────────────────────────────────
+EDISI_TITLE = "Edisi Harian"
+EDISI_ARCHIVE_TITLE = "Edisi Harian · NewsAggregator"
+EDISI_PAGE_TITLE = "{title} · {dateline} · NewsAggregator"
+EDISI_ARCHIVE_HEADING = "Arsip Edisi Harian"
+EDISI_ARCHIVE_SUBTITLE = "Ringkasan berita pilihan lintas portal Indonesia dalam format ringkas lima menit."
+EDISI_ARCHIVE_EMPTY = "Belum ada edisi harian yang tersedia."
+EDISI_ARCHIVE_LATEST = "Edisi terbaru"
+EDISI_ARCHIVE_OPEN = "Baca edisi →"
+EDISI_ARCHIVE_BACK = "← Semua edisi"
+EDISI_ARCHIVE_COUNTS = "{articles} artikel · {portals} portal"
+EDISI_ARCHIVE_LEGACY_BADGE = "Format arsip"
+EDISI_MARKET_TITLE = "Papan Pasar"
+EDISI_MARKET_LABEL = "Ringkasan pergerakan pasar"
+EDISI_MARKET_AS_OF = "per {waktu}"
+EDISI_SIXTY_TITLE = "Dalam 60 Detik"
+EDISI_STORIES_TITLE = "Berita Utama"
+EDISI_WHY_MATTERS = "Mengapa penting:"
+EDISI_SOURCES_LABEL = "Sumber berita"
+EDISI_TERKAIT_LABEL = "Terkait"
+EDISI_TIMELINE_LABEL = "Jejak peristiwa"
+EDISI_QUICK_HITS_TITLE = "Sekilas Lainnya"
+EDISI_STAT_TITLE = "Angka Hari Ini"
+EDISI_WATCH_NEXT_TITLE = "Pantauan Berikutnya"
+EDISI_POLL_TITLE = "Jajak Pendapat Pembaca"
+EDISI_POLL_TOTAL = "{n} suara"
+EDISI_POLL_VOTED = "Terima kasih, suara Anda sudah tercatat."
+EDISI_POLL_SUBMIT_LABEL = "Pilih jawaban: {label}"
+EDISI_SPONSOR_DEFAULT_LABEL = "Mitra Edisi"
+EDISI_FALLBACK_NOTICE = "Edisi ini ditampilkan dari arsip ringkasan teks sebelumnya."
+EDISI_NOT_FOUND = "Edisi untuk tanggal tersebut tidak ditemukan."
+EDISI_INVALID_DATE = "Format tanggal tidak valid. Gunakan format YYYY-MM-DD."
+EDISI_FOOTER_DEFAULT = "Disusun oleh NewsAggregator dari portal berita Indonesia."
+
 
 def persen(value: float) -> str:
     """55.25 -> '55,25%', 6.1 -> '6,1%'."""

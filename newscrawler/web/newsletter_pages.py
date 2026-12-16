@@ -1,0 +1,672 @@
+"""SYS-312 (#667): Web edition reader (/edisi) data layer and poll persistence.
+
+Reads canonical `digests/YYYY-MM-DD-edition.json` files (SYS-310) with clean
+fallback to pre-v2 `digests/YYYY-MM-DD-ringkas.md` archives and optional
+Postgres `newsletter_digests` discovery. Resolves `terkait_tickers` safely to
+`/entitas/{id}` for PERSON/ORGANIZATION entities only, sanitizes external links,
+loads optional `sponsor_slot`, and stores aggregate-only poll counts (no PII)
+in `newsletter_poll_votes`.
+
+Postgres/file-only: never imports or loads MiniLM, Qdrant, or e5-large.
+"""
+import json
+import logging
+import re
+import threading
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from newscrawler.core import web_copy as copy
+from newscrawler.core.newsletter_copy import tanggal
+from newscrawler.core.newsletter_schema import EditionDoc, MarketTicker, QuickHit
+from newscrawler.web.query_processor import safe_link
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_DIGESTS_DIR = Path(__file__).resolve().parents[2] / "digests"
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_JSON_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-edition\.json$")
+_MD_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-ringkas\.md$")
+_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+_PAGE_ENTITY_TYPES = ("PERSON", "ORGANIZATION")
+
+
+def parse_digest_date(raw: str) -> Optional[date]:
+    """Strictly parse YYYY-MM-DD; returns None on malformed input."""
+    if not raw or not _ISO_DATE_RE.match(raw):
+        return None
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        return None
+
+
+@dataclass(frozen=True)
+class EditionSummary:
+    digest_date: date
+    iso_date: str
+    dateline: str
+    title: str
+    has_json: bool
+    has_markdown: bool
+    article_count: int = 0
+    outlet_count: int = 0
+
+
+@dataclass(frozen=True)
+class EntityLinkView:
+    ticker: str
+    entity_id: Optional[int] = None
+
+    @property
+    def href(self) -> Optional[str]:
+        return f"/entitas/{self.entity_id}" if self.entity_id is not None else None
+
+
+@dataclass(frozen=True)
+class SourceLinkView:
+    outlet: str
+    url: str
+    headline: str = ""
+
+
+@dataclass(frozen=True)
+class StoryView:
+    id: int
+    topic: str
+    section_name: str
+    judul: str
+    inti: str
+    poin: Tuple[str, ...] = ()
+    mengapa_penting: str = ""
+    prose: str = ""
+    portals: int = 0
+    sources: Tuple[SourceLinkView, ...] = ()
+    timeline: Tuple[dict, ...] = ()
+    terkait_links: Tuple[EntityLinkView, ...] = ()
+    is_arc: bool = False
+
+
+@dataclass(frozen=True)
+class StatView:
+    value: str
+    label: str = ""
+    context: str = ""
+
+
+@dataclass(frozen=True)
+class SponsorView:
+    label: str
+    title: str
+    body: str
+    cta_text: str = ""
+    cta_url: str = ""
+
+
+@dataclass(frozen=True)
+class PollOptionView:
+    key: str
+    label: str
+    votes: int = 0
+    pct: int = 0
+    selected: bool = False
+
+
+@dataclass(frozen=True)
+class PollView:
+    digest_date: str
+    question: str
+    options: Tuple[PollOptionView, ...]
+    total_votes: int = 0
+    voted_key: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class FallbackBlock:
+    kind: str  # "h2", "h3", "p", "ul", "link"
+    text: str = ""
+    items: Tuple[str, ...] = ()
+    href: str = ""
+
+
+@dataclass
+class EditionView:
+    iso_date: str
+    digest_date: date
+    title: str
+    dateline: str
+    hook: str = ""
+    sixty_seconds: List[str] = field(default_factory=list)
+    market_strip: List[MarketTicker] = field(default_factory=list)
+    lead_stories: List[StoryView] = field(default_factory=list)
+    quick_hits: List[QuickHit] = field(default_factory=list)
+    stat_of_day: Optional[StatView] = None
+    watch_next: List[str] = field(default_factory=list)
+    poll: Optional[PollView] = None
+    sponsor_slot: Optional[SponsorView] = None
+    article_count: int = 0
+    outlet_count: int = 0
+    degraded_notice: str = ""
+    footer: str = ""
+    is_fallback: bool = False
+    fallback_blocks: List[FallbackBlock] = field(default_factory=list)
+
+
+def _safe_url(raw: str) -> str:
+    return safe_link(raw) or ""
+
+
+def _parse_stat(raw) -> Optional[StatView]:
+    if not raw:
+        return None
+    if isinstance(raw, str):
+        val = raw.strip()
+        return StatView(value=val) if val else None
+    if isinstance(raw, dict):
+        value = str(raw.get("value") or raw.get("number") or raw.get("stat") or "").strip()
+        label = str(raw.get("label") or raw.get("caption") or "").strip()
+        context = str(raw.get("context") or raw.get("detail") or "").strip()
+        if not (value or label):
+            return None
+        return StatView(value=value, label=label, context=context)
+    return None
+
+
+def _parse_watch_next(raw) -> List[str]:
+    if not raw:
+        return []
+    if isinstance(raw, str):
+        val = raw.strip()
+        return [val] if val else []
+    if isinstance(raw, list):
+        out = []
+        for item in raw:
+            if isinstance(item, str) and item.strip():
+                out.append(item.strip())
+            elif isinstance(item, dict):
+                txt = str(item.get("text") or item.get("title") or "").strip()
+                if txt:
+                    out.append(txt)
+        return out
+    return []
+
+
+def _parse_sponsor(raw) -> Optional[SponsorView]:
+    if not isinstance(raw, dict):
+        return None
+    title = str(raw.get("title") or raw.get("sponsor") or "").strip()
+    body = str(raw.get("body") or raw.get("text") or "").strip()
+    if not (title or body):
+        return None
+    label = str(raw.get("label") or copy.EDISI_SPONSOR_DEFAULT_LABEL).strip()
+    cta_text = str(raw.get("cta_text") or "").strip()
+    cta_url = _safe_url(str(raw.get("cta_url") or raw.get("url") or ""))
+    return SponsorView(label=label, title=title, body=body, cta_text=cta_text, cta_url=cta_url)
+
+
+def _parse_poll_config(raw) -> Optional[Tuple[str, List[Tuple[str, str]]]]:
+    if not isinstance(raw, dict):
+        return None
+    question = str(raw.get("question") or "").strip()
+    raw_opts = raw.get("options")
+    if not question or not isinstance(raw_opts, list):
+        return None
+    options: List[Tuple[str, str]] = []
+    seen = set()
+    for item in raw_opts:
+        if not isinstance(item, dict):
+            continue
+        key = str(item.get("key") or "").strip()
+        label = str(item.get("label") or "").strip()
+        if key and label and key not in seen:
+            seen.add(key)
+            options.append((key, label))
+    if not options:
+        return None
+    return question, options
+
+
+def build_poll_view(
+    iso_date: str,
+    question: str,
+    options: Sequence[Tuple[str, str]],
+    counts: Dict[str, int],
+    voted_key: Optional[str] = None,
+) -> PollView:
+    total = sum(max(0, int(counts.get(k, 0))) for k, _ in options)
+    views = []
+    for key, label in options:
+        votes = max(0, int(counts.get(key, 0)))
+        pct = round((votes * 100) / total) if total > 0 else 0
+        views.append(PollOptionView(
+            key=key,
+            label=label,
+            votes=votes,
+            pct=pct,
+            selected=(voted_key == key),
+        ))
+    return PollView(
+        digest_date=iso_date,
+        question=question,
+        options=tuple(views),
+        total_votes=total,
+        voted_key=voted_key,
+    )
+
+
+def _parse_ringkas_markdown(raw: str, digest_date: date) -> Tuple[str, str, List[FallbackBlock]]:
+    """Convert pre-v2 `-ringkas.md` into safe structured blocks (no raw HTML)."""
+    title = copy.EDISI_TITLE
+    dateline = tanggal(digest_date)
+    blocks: List[FallbackBlock] = []
+    bullet_buf: List[str] = []
+
+    def _flush_bullets():
+        if bullet_buf:
+            blocks.append(FallbackBlock(kind="ul", items=tuple(bullet_buf)))
+            bullet_buf.clear()
+
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s or s == "---":
+            _flush_bullets()
+            continue
+        if s.startswith("# "):
+            _flush_bullets()
+            title = s[2:].strip() or title
+            continue
+        if s.startswith("*") and s.endswith("*") and len(s) > 2 and not s.startswith("**"):
+            _flush_bullets()
+            dateline = s.strip("*").strip() or dateline
+            continue
+        if s.startswith("## "):
+            _flush_bullets()
+            blocks.append(FallbackBlock(kind="h2", text=s[3:].strip()))
+            continue
+        if s.startswith("### "):
+            _flush_bullets()
+            blocks.append(FallbackBlock(kind="h3", text=s[4:].strip()))
+            continue
+        if s.startswith("- ") or s.startswith("* "):
+            bullet_buf.append(s[2:].strip())
+            continue
+        _flush_bullets()
+        m = _MD_LINK_RE.fullmatch(s)
+        if m:
+            href = _safe_url(m.group(2).strip())
+            if href:
+                blocks.append(FallbackBlock(kind="link", text=m.group(1).strip(), href=href))
+            else:
+                blocks.append(FallbackBlock(kind="p", text=m.group(1).strip()))
+            continue
+        blocks.append(FallbackBlock(kind="p", text=s))
+
+    _flush_bullets()
+    return title, dateline, blocks
+
+
+class NewsletterStore:
+    """File + Postgres store for `/edisi` and `/api/edisi/{date}/poll`."""
+
+    def __init__(
+        self,
+        db_client=None,
+        digests_dir: Optional[Path] = None,
+        sponsor_path: Optional[Path] = None,
+    ):
+        self._db = db_client
+        self.digests_dir = Path(digests_dir) if digests_dir is not None else DEFAULT_DIGESTS_DIR
+        self.sponsor_path = Path(sponsor_path) if sponsor_path is not None else None
+        self._mem_lock = threading.Lock()
+        self._mem_votes: Dict[Tuple[date, str], int] = {}
+
+    def _json_path(self, iso_date: str) -> Path:
+        return self.digests_dir / f"{iso_date}-edition.json"
+
+    def _md_path(self, iso_date: str) -> Path:
+        return self.digests_dir / f"{iso_date}-ringkas.md"
+
+    def _load_external_sponsor(self, iso_date: str) -> Optional[SponsorView]:
+        if self.sponsor_path is None or not self.sponsor_path.is_file():
+            return None
+        try:
+            raw = json.loads(self.sponsor_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            logger.warning("Could not read sponsor config %s: %s", self.sponsor_path, exc)
+            return None
+        if isinstance(raw, dict):
+            if iso_date in raw and isinstance(raw[iso_date], dict):
+                return _parse_sponsor(raw[iso_date])
+            if "default" in raw and isinstance(raw["default"], dict):
+                return _parse_sponsor(raw["default"])
+            return _parse_sponsor(raw)
+        return None
+
+    def _db_digest_rows(self, limit: int = 60) -> Dict[str, dict]:
+        if self._db is None:
+            return {}
+        try:
+            with self._db.get_session() as session:
+                rows = session.execute(
+                    text(
+                        "SELECT digest_date, file_path, article_count, source_ids "
+                        "FROM newsletter_digests "
+                        "ORDER BY digest_date DESC "
+                        "LIMIT :limit"
+                    ),
+                    {"limit": limit},
+                ).fetchall()
+        except SQLAlchemyError as exc:
+            logger.warning("Could not read newsletter_digests: %s", exc)
+            return {}
+        out: Dict[str, dict] = {}
+        for row in rows:
+            d = row[0]
+            if isinstance(d, date):
+                iso = d.isoformat()
+                src_ids = row[3] if isinstance(row[3], list) else []
+                out[iso] = {
+                    "digest_date": d,
+                    "file_path": str(row[1] or ""),
+                    "article_count": int(row[2] or 0),
+                    "outlet_count": len(src_ids),
+                }
+        return out
+
+    def list_editions(self, limit: int = 60) -> List[EditionSummary]:
+        by_date: Dict[str, dict] = {}
+        if self.digests_dir.is_dir():
+            for entry in self.digests_dir.iterdir():
+                if not entry.is_file():
+                    continue
+                mj = _JSON_FILE_RE.match(entry.name)
+                if mj:
+                    iso = mj.group(1)
+                    d = parse_digest_date(iso)
+                    if d is None:
+                        continue
+                    rec = by_date.setdefault(iso, {
+                        "digest_date": d, "has_json": False, "has_markdown": False,
+                        "title": copy.EDISI_TITLE, "dateline": tanggal(d),
+                        "article_count": 0, "outlet_count": 0,
+                    })
+                    rec["has_json"] = True
+                    try:
+                        payload = json.loads(entry.read_text(encoding="utf-8"))
+                        if isinstance(payload, dict):
+                            rec["title"] = str(payload.get("title") or rec["title"])
+                            rec["dateline"] = str(payload.get("dateline") or rec["dateline"])
+                            rec["article_count"] = int(payload.get("article_count") or 0)
+                            rec["outlet_count"] = int(payload.get("outlet_count") or 0)
+                    except (OSError, ValueError):
+                        pass
+                    continue
+                mm = _MD_FILE_RE.match(entry.name)
+                if mm:
+                    iso = mm.group(1)
+                    d = parse_digest_date(iso)
+                    if d is None:
+                        continue
+                    rec = by_date.setdefault(iso, {
+                        "digest_date": d, "has_json": False, "has_markdown": False,
+                        "title": copy.EDISI_TITLE, "dateline": tanggal(d),
+                        "article_count": 0, "outlet_count": 0,
+                    })
+                    rec["has_markdown"] = True
+
+        for iso, row in self._db_digest_rows(limit=limit).items():
+            if iso in by_date:
+                if not by_date[iso]["article_count"] and row["article_count"]:
+                    by_date[iso]["article_count"] = row["article_count"]
+                if not by_date[iso]["outlet_count"] and row["outlet_count"]:
+                    by_date[iso]["outlet_count"] = row["outlet_count"]
+            else:
+                fp = Path(row["file_path"]) if row["file_path"] else None
+                if fp and fp.is_file():
+                    by_date[iso] = {
+                        "digest_date": row["digest_date"],
+                        "has_json": False,
+                        "has_markdown": True,
+                        "title": copy.EDISI_TITLE,
+                        "dateline": tanggal(row["digest_date"]),
+                        "article_count": row["article_count"],
+                        "outlet_count": row["outlet_count"],
+                    }
+
+        ordered = sorted(by_date.items(), key=lambda kv: kv[1]["digest_date"], reverse=True)[:limit]
+        return [
+            EditionSummary(
+                digest_date=rec["digest_date"],
+                iso_date=iso,
+                dateline=rec["dateline"],
+                title=rec["title"],
+                has_json=rec["has_json"],
+                has_markdown=rec["has_markdown"],
+                article_count=rec["article_count"],
+                outlet_count=rec["outlet_count"],
+            )
+            for iso, rec in ordered
+        ]
+
+    def resolve_entity_links(self, tickers: Sequence[str]) -> Dict[str, int]:
+        """Resolve IDX tickers to `/entitas/{id}` for PERSON/ORGANIZATION entities only."""
+        cleaned = sorted({t.strip().upper() for t in tickers if t and t.strip()})
+        if not cleaned or self._db is None:
+            return {}
+        try:
+            with self._db.get_session() as session:
+                rows = session.execute(
+                    text(
+                        "SELECT UPPER(ticker), entity_id "
+                        "FROM entities "
+                        "WHERE UPPER(ticker) = ANY(:tickers) "
+                        "  AND entity_type = ANY(:types)"
+                    ),
+                    {"tickers": cleaned, "types": list(_PAGE_ENTITY_TYPES)},
+                ).fetchall()
+            return {str(r[0]).upper(): int(r[1]) for r in rows if r[0] and r[1] is not None}
+        except SQLAlchemyError as exc:
+            logger.warning("Could not resolve entity links for %s: %s", cleaned, exc)
+            return {}
+
+    def get_poll_counts(self, digest_date: date) -> Dict[str, int]:
+        if self._db is None:
+            with self._mem_lock:
+                return {
+                    key: count
+                    for (d, key), count in self._mem_votes.items()
+                    if d == digest_date
+                }
+        try:
+            with self._db.get_session() as session:
+                rows = session.execute(
+                    text(
+                        "SELECT option_key, vote_count "
+                        "FROM newsletter_poll_votes "
+                        "WHERE digest_date = :d"
+                    ),
+                    {"d": digest_date},
+                ).fetchall()
+            return {str(r[0]): int(r[1]) for r in rows}
+        except SQLAlchemyError as exc:
+            logger.warning("Could not read poll counts for %s: %s", digest_date, exc)
+            return {}
+
+    def record_poll_vote(self, digest_date: date, option_key: str) -> Dict[str, int]:
+        """Atomically increment aggregate vote count (no PII) and return updated counts."""
+        if self._db is None:
+            with self._mem_lock:
+                self._mem_votes[(digest_date, option_key)] = (
+                    self._mem_votes.get((digest_date, option_key), 0) + 1
+                )
+                return {
+                    key: count
+                    for (d, key), count in self._mem_votes.items()
+                    if d == digest_date
+                }
+        with self._db.get_session() as session:
+            session.execute(
+                text(
+                    "INSERT INTO newsletter_poll_votes (digest_date, option_key, vote_count, updated_at) "
+                    "VALUES (:d, :k, 1, NOW()) "
+                    "ON CONFLICT (digest_date, option_key) "
+                    "DO UPDATE SET vote_count = newsletter_poll_votes.vote_count + 1, updated_at = NOW()"
+                ),
+                {"d": digest_date, "k": option_key},
+            )
+            session.commit()
+            rows = session.execute(
+                text(
+                    "SELECT option_key, vote_count "
+                    "FROM newsletter_poll_votes "
+                    "WHERE digest_date = :d"
+                ),
+                {"d": digest_date},
+            ).fetchall()
+        return {str(r[0]): int(r[1]) for r in rows}
+
+    def load_poll_config(self, digest_date: date) -> Optional[Tuple[str, List[Tuple[str, str]]]]:
+        json_path = self._json_path(digest_date.isoformat())
+        if not json_path.is_file():
+            return None
+        try:
+            data = json.loads(json_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(data, dict):
+            return None
+        return _parse_poll_config(data.get("poll"))
+
+    def load_edition(self, digest_date: date) -> Optional[EditionView]:
+        iso = digest_date.isoformat()
+        json_path = self._json_path(iso)
+        if json_path.is_file():
+            try:
+                raw_data = json.loads(json_path.read_text(encoding="utf-8"))
+                doc = EditionDoc.from_dict(raw_data)
+            except (OSError, ValueError, KeyError) as exc:
+                logger.warning("Invalid edition JSON %s: %s", json_path, exc)
+                return None
+
+            all_tickers = [t for s in doc.lead_stories for t in s.terkait_tickers]
+            ticker_map = self.resolve_entity_links(all_tickers)
+
+            stories: List[StoryView] = []
+            for s in doc.lead_stories:
+                sources = tuple(
+                    SourceLinkView(outlet=src.outlet, url=_safe_url(src.url), headline=src.headline)
+                    for src in s.sources
+                )
+                terkait = tuple(
+                    EntityLinkView(ticker=t, entity_id=ticker_map.get(t.strip().upper()))
+                    for t in s.terkait_tickers
+                    if t and t.strip()
+                )
+                timeline = tuple(
+                    {"date": tp.date, "label": tp.label, "source": tp.source}
+                    for tp in s.timeline
+                )
+                stories.append(StoryView(
+                    id=s.id,
+                    topic=s.topic,
+                    section_name=s.section_name,
+                    judul=s.judul,
+                    inti=s.inti,
+                    poin=tuple(s.poin),
+                    mengapa_penting=s.mengapa_penting,
+                    prose=s.prose,
+                    portals=s.portals,
+                    sources=sources,
+                    timeline=timeline,
+                    terkait_links=terkait,
+                    is_arc=s.is_arc,
+                ))
+
+            safe_strip = [
+                MarketTicker(
+                    symbol=m.symbol,
+                    label=m.label,
+                    value=m.value,
+                    change=m.change,
+                    change_pct=m.change_pct,
+                    direction=m.direction if m.direction in ("up", "down", "flat") else "flat",
+                    source_url=_safe_url(m.source_url),
+                    source_name=m.source_name,
+                    verified_by_lake=m.verified_by_lake,
+                    as_of=m.as_of,
+                )
+                for m in doc.market_strip
+            ]
+            safe_hits = [
+                QuickHit(
+                    id=q.id,
+                    topic=q.topic,
+                    section_short=q.section_short,
+                    text=q.text,
+                    guaranteed=q.guaranteed,
+                    source_url=_safe_url(q.source_url),
+                    source_name=q.source_name,
+                )
+                for q in doc.quick_hits
+            ]
+
+            poll_cfg = _parse_poll_config(raw_data.get("poll"))
+            poll_view: Optional[PollView] = None
+            if poll_cfg is not None:
+                question, options = poll_cfg
+                counts = self.get_poll_counts(digest_date)
+                poll_view = build_poll_view(iso, question, options, counts)
+
+            sponsor = _parse_sponsor(raw_data.get("sponsor_slot")) or self._load_external_sponsor(iso)
+
+            return EditionView(
+                iso_date=iso,
+                digest_date=digest_date,
+                title=doc.title or copy.EDISI_TITLE,
+                dateline=doc.dateline or tanggal(digest_date),
+                hook=str(raw_data.get("hook") or "").strip(),
+                sixty_seconds=list(doc.sixty_seconds),
+                market_strip=safe_strip,
+                lead_stories=stories,
+                quick_hits=safe_hits,
+                stat_of_day=_parse_stat(raw_data.get("stat_of_day")),
+                watch_next=_parse_watch_next(raw_data.get("watch_next")),
+                poll=poll_view,
+                sponsor_slot=sponsor,
+                article_count=doc.article_count,
+                outlet_count=doc.outlet_count,
+                degraded_notice=doc.degraded_notice,
+                footer=doc.footer or copy.EDISI_FOOTER_DEFAULT,
+                is_fallback=False,
+            )
+
+        md_path = self._md_path(iso)
+        if not md_path.is_file():
+            db_row = self._db_digest_rows(limit=120).get(iso)
+            if db_row and db_row.get("file_path"):
+                candidate = Path(db_row["file_path"])
+                if candidate.is_file():
+                    md_path = candidate
+        if md_path.is_file():
+            try:
+                raw_md = md_path.read_text(encoding="utf-8")
+            except OSError as exc:
+                logger.warning("Could not read fallback markdown %s: %s", md_path, exc)
+                return None
+            title, dateline, blocks = _parse_ringkas_markdown(raw_md, digest_date)
+            return EditionView(
+                iso_date=iso,
+                digest_date=digest_date,
+                title=title,
+                dateline=dateline,
+                footer=copy.EDISI_FOOTER_DEFAULT,
+                is_fallback=True,
+                fallback_blocks=blocks,
+            )
+
+        return None
