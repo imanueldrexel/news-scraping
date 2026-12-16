@@ -50,6 +50,7 @@ from newscrawler.infrastructure.repositories.chunk_search.port_dense_client impo
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 from newscrawler.web import entity_pages
 from newscrawler.web import filters as web_filters
+from newscrawler.web import newsletter_pages
 from newscrawler.web.query_processor import FAILED, OK, AnswerResult, QueryProcessor, card
 from newscrawler.web.session_manager import SessionManager
 from newscrawler.web.site_stats import SiteStatsCache
@@ -93,6 +94,7 @@ _processor: Optional[QueryProcessor]         = None
 _stats_ds:  Optional[SQLAlchemyNewsletterDataSource] = None
 _site_stats: Optional[SiteStatsCache] = None
 _entity_store: Optional[entity_pages.EntityStore] = None
+_newsletter_store: Optional[newsletter_pages.NewsletterStore] = None
 _dense_repo: Optional[ChunkSearchRepository] = None
 _sessions = SessionManager()
 _turns = TurnStore()
@@ -108,6 +110,7 @@ _singleton_lock = threading.Lock()
 _db_client_lock = threading.Lock()
 _stats_ds_lock = threading.Lock()
 _dense_repo_lock = threading.Lock()
+_newsletter_store_lock = threading.Lock()
 # How long one Qdrant health() answer gates the dense half of the search.
 DENSE_HEALTH_TTL_S = 30.0
 
@@ -180,6 +183,16 @@ def _get_entity_store() -> entity_pages.EntityStore:
             if _entity_store is None:
                 _entity_store = entity_pages.EntityStore(_get_db_client())
     return _entity_store
+
+
+def _get_newsletter_store() -> newsletter_pages.NewsletterStore:
+    """SYS-312: Postgres/file only; /edisi routes never load MiniLM, Qdrant, or e5-large."""
+    global _newsletter_store
+    if _newsletter_store is None:
+        with _newsletter_store_lock:
+            if _newsletter_store is None:
+                _newsletter_store = newsletter_pages.NewsletterStore(_get_db_client())
+    return _newsletter_store
 
 
 def _retrieve(question: str, filters, history: list) -> list:
@@ -296,6 +309,73 @@ async def entitas_timeline(request: Request, entity_id: int,
     if timeline is None:
         return HTMLResponse("", status_code=200)
     return templates.TemplateResponse(request, "_entitas_timeline.html", {"timeline": timeline})
+
+
+@app.get("/edisi", response_class=HTMLResponse)
+async def edisi_archive(request: Request):
+    """SYS-312 (#667): Daily edition archive; Postgres/file only, never loads MiniLM/Qdrant."""
+    editions = await run_in_threadpool(lambda: _get_newsletter_store().list_editions())
+    return templates.TemplateResponse(request, "edisi_arsip.html", {
+        "editions": editions,
+        "notice": None,
+        "active_nav": "edisi",
+    })
+
+
+@app.get("/edisi/{digest_date}", response_class=HTMLResponse)
+async def edisi_detail(request: Request, digest_date: str):
+    """SYS-312 (#667): Daily edition reader; 400 on malformed date, 404 on missing date."""
+    parsed = newsletter_pages.parse_digest_date(digest_date)
+    if parsed is None:
+        editions = await run_in_threadpool(lambda: _get_newsletter_store().list_editions())
+        return templates.TemplateResponse(request, "edisi_arsip.html", {
+            "editions": editions,
+            "notice": web_copy.EDISI_INVALID_DATE,
+            "active_nav": "edisi",
+        }, status_code=400)
+
+    edition = await run_in_threadpool(lambda: _get_newsletter_store().load_edition(parsed))
+    if edition is None:
+        editions = await run_in_threadpool(lambda: _get_newsletter_store().list_editions())
+        return templates.TemplateResponse(request, "edisi_arsip.html", {
+            "editions": editions,
+            "notice": web_copy.EDISI_NOT_FOUND,
+            "active_nav": "edisi",
+        }, status_code=404)
+
+    return templates.TemplateResponse(request, "edisi.html", {
+        "edition": edition,
+        "dateline": edition.dateline,
+        "active_nav": "edisi",
+    })
+
+
+@app.post("/api/edisi/{digest_date}/poll", response_class=HTMLResponse)
+async def api_edisi_poll(request: Request, digest_date: str, option_key: str = Form("")):
+    """SYS-312 (#667): Record an aggregate poll vote (no PII) and return the HTMX partial."""
+    parsed = newsletter_pages.parse_digest_date(digest_date)
+    if parsed is None:
+        return HTMLResponse("", status_code=400)
+
+    def _vote():
+        store = _get_newsletter_store()
+        poll_cfg = store.load_poll_config(parsed)
+        if poll_cfg is None:
+            return 404, None
+        question, options = poll_cfg
+        valid_keys = {k for k, _ in options}
+        cleaned = option_key.strip()
+        if not cleaned or cleaned not in valid_keys:
+            return 400, None
+        counts = store.record_poll_vote(parsed, cleaned)
+        return 200, newsletter_pages.build_poll_view(
+            parsed.isoformat(), question, options, counts, voted_key=cleaned
+        )
+
+    status_code, poll_view = await run_in_threadpool(_vote)
+    if status_code != 200 or poll_view is None:
+        return HTMLResponse("", status_code=status_code)
+    return templates.TemplateResponse(request, "_edisi_poll.html", {"poll": poll_view})
 
 
 @app.post("/api/query/form", response_class=HTMLResponse)

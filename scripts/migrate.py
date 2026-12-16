@@ -74,6 +74,7 @@ MIGRATIONS = [
     "migrate_fts_lexeme_df.sql",
     "migrate_chunks_fts_l2_index.sql",
     "migrate_chunk_index_queue.sql",
+    "migrate_newsletter_polls.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the

@@ -248,6 +248,16 @@ class ChunkIndexQueueTable(Base):
     enqueued_at = Column(DateTime(timezone=True), nullable=False)
 
 
+class NewsletterPollVotesTable(Base):
+    """SYS-312 (#667, migrate_newsletter_polls.sql): aggregate-only daily edition poll counts (no PII)."""
+    __tablename__ = "newsletter_poll_votes"
+
+    digest_date = Column(Date, primary_key=True)
+    option_key = Column(String, primary_key=True)
+    vote_count = Column(Integer, nullable=False, default=0)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+
 # Columns the database owns and the ORM deliberately does not declare, and
 # tables that are tooling rather than schema. The reflection test allows
 # exactly these; anything else present in one side only is drift.

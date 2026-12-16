@@ -1,0 +1,51 @@
+{#- SYS-312 (#667): Daily edition archive (/edisi) with Coastal Sky & Sunlit Butter styling. -#}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ copy.EDISI_ARCHIVE_TITLE }}</title>
+<script>try{var t=localStorage.getItem("na-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/page.js" defer></script>
+</head>
+<body class="edisi-body">
+{% include "_header.html" %}
+<main class="page edisi-page">
+  <section class="edisi-archive-hero">
+    <h1 class="edisi-title" id="edisi-archive-heading">{{ copy.EDISI_ARCHIVE_HEADING }}</h1>
+    <p class="edisi-hook">{{ copy.EDISI_ARCHIVE_SUBTITLE }}</p>
+  </section>
+
+  {% if notice %}
+  <div class="edisi-notice" role="alert">{{ notice }}</div>
+  {% endif %}
+
+  {% if editions %}
+  <ol class="edisi-archive-list" id="edisi-archive-list">
+    {% for item in editions %}
+    <li class="edisi-archive-card{% if loop.first %} is-latest{% endif %}">
+      <div class="edisi-archive-meta">
+        <span class="edisi-dateline">{{ item.dateline }}</span>
+        {% if loop.first %}<span class="edisi-badge-coral">{{ copy.EDISI_ARCHIVE_LATEST }}</span>{% endif %}
+        {% if not item.has_json %}<span class="edisi-badge-mint">{{ copy.EDISI_ARCHIVE_LEGACY_BADGE }}</span>{% endif %}
+      </div>
+      <h2 class="edisi-archive-item-title">
+        <a href="/edisi/{{ item.iso_date }}">{{ item.title }}</a>
+      </h2>
+      {% if item.article_count and item.outlet_count %}
+      <p class="edisi-meta-line">{{ copy.EDISI_ARCHIVE_COUNTS.format(articles=copy.angka(item.article_count), portals=copy.angka(item.outlet_count)) }}</p>
+      {% endif %}
+      <a class="edisi-archive-cta" href="/edisi/{{ item.iso_date }}">{{ copy.EDISI_ARCHIVE_OPEN }}</a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="edisi-empty">{{ copy.EDISI_ARCHIVE_EMPTY }}</p>
+  {% endif %}
+</main>
+</body>
+</html>
