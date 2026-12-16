@@ -56,7 +56,55 @@ _DOWN_RE = re.compile(
     r"\b(?:melemah|turun|anjlok|terkoreksi|merosot|ambrol|tertekan|merah|negatif|berkurang)\b",
     re.IGNORECASE,
 )
-_FLAT_RE = re.compile(r"\b(?:stagnan|stabil|bertahan|tidak\s+berubah|tetap|datar)\b", re.IGNORECASE)
+_FLAT_RE = re.compile(r"\b(?:stagnan|stabil|bertahan|tidak\s+berubah|tetap|datar|mendatar)\b", re.IGNORECASE)
+
+# SYS-313 (#670): factual extraction guards for Papan Pasar.
+_ICP_RE = re.compile(
+    r"\b(?:icp|indonesian\s+crude\s+price|minyak\s+mentah\s+indonesia)\b",
+    re.IGNORECASE,
+)
+_SPOT_OIL_BENCHMARK_RE = re.compile(r"\b(?:brent|wti)\b", re.IGNORECASE)
+_IHSG_CLAUSE_RE = re.compile(r"\b(?:ihsg|indeks(?:\s+harga\s+saham\s+gabungan)?)\b", re.IGNORECASE)
+_NON_IHSG_WEALTH_RE = re.compile(
+    r"\b(?:orang\s+terkaya|harta\s+\d+|kekayaan\s+(?:gabungan|kolektif|\d+)|konglomerat|forbes|miliarder)\b",
+    re.IGNORECASE,
+)
+_CURRENCY_PREFIX_RE = re.compile(r"(?:Rp|IDR|US\$|USD|\$)\s*$", re.IGNORECASE)
+_SCALE_SUFFIX_RE = re.compile(r"^\s*(?:triliun|miliar|juta|ribu|poin|persen|%|T\b|M\b|B\b)", re.IGNORECASE)
+_NON_DAILY_PERIOD_RE = re.compile(
+    r"\b(?:"
+    r"dari\s+posisi\s+awal\s+tahun|awal\s+tahun|sejak\s+awal(?:\s+(?:tahun|20\d{2}))?|"
+    r"sepanjang\s+(?:tahun|20\d{2}|pekan|bulan|kuartal|semester|\d{1,2}\s*[-–]\s*\d{1,2})|"
+    r"(?:pada|di|tahun)\s+20\d{2}|"
+    r"ytd|year[- ]to[- ]date|"
+    r"secara\s+tahunan|yoy|year[- ]on[- ]year|"
+    r"secara\s+bulanan|mom|month[- ]on[- ]month|"
+    r"sepekan|pekan\s+(?:ini|lalu)|mingguan|"
+    r"sebulan|bulanan|setahun|tahunan|kuartal|semester"
+    r")\b",
+    re.IGNORECASE,
+)
+_FORECAST_VERB_RE = re.compile(
+    r"\b(?:"
+    r"diproyeksikan|diproyeksi|memproyeksikan|memproyeksi|"
+    r"diprediksi|memprediksi|"
+    r"diperkirakan|memperkirakan|"
+    r"diramal|diramalkan|meramal|meramalkan|"
+    r"berpotensi|berpeluang|"
+    r"apbn\s+20\d{2}"
+    r")\b",
+    re.IGNORECASE,
+)
+_FORECAST_NOUN_RE = re.compile(
+    r"(?<!di tengah\s)(?<!akibat\s)(?<!karena\s)\b(?:proyeksi|prediksi|perkiraan)\s+"
+    r"(?:harga|rupiah|ihsg|minyak|emas|kurs|nilai\s+tukar)\b",
+    re.IGNORECASE,
+)
+_CLAUSE_SPLIT_RE = re.compile(
+    r"(?:\n+|(?<=[.!?])\s+|;\s*|,\s*(?=(?:kapitalisasi\s+pasar|nilai\s+transaksi|volume\s+transaksi|asing\s+net|dengan\s+asing)\b)|\b(?:sementara\s+itu|sedangkan|sebaliknya|di\s+sisi\s+lain)\b[,\s]*)",
+    re.IGNORECASE,
+)
+_OIL_SPLIT_RE = re.compile(r"(?=\b(?:brent|wti)\b)", re.IGNORECASE)
 
 
 def _cluster_headline(cluster) -> str:
@@ -89,22 +137,72 @@ def _source_text(cluster) -> str:
     return " ".join(f"{a.get('headline', '')} {a.get('l1_text', '')}" for a in arts)
 
 
+def _is_icp_only(text: str) -> bool:
+    return bool(_ICP_RE.search(text) and not _SPOT_OIL_BENCHMARK_RE.search(text))
+
+
+def _is_forecast_clause(text: str) -> bool:
+    return bool(_FORECAST_VERB_RE.search(text) or _FORECAST_NOUN_RE.search(text))
+
+
+def _split_clauses(text: str, symbol: str) -> List[str]:
+    clauses: List[str] = []
+    for raw in _CLAUSE_SPLIT_RE.split(text or ""):
+        part = raw.strip()
+        if not part:
+            continue
+        if symbol == "MINYAK":
+            low = part.lower()
+            if "brent" in low and "wti" in low:
+                for sub in _OIL_SPLIT_RE.split(part):
+                    sub = sub.strip(" ,")
+                    if sub:
+                        clauses.append(sub)
+                continue
+        clauses.append(part)
+    return clauses
+
+
+def _is_non_daily_pct(clause: str, match: re.Match) -> bool:
+    start = max(0, match.start() - 35)
+    end = min(len(clause), match.end() + 55)
+    # Keep window bounded by other % tokens so a daily % isn't tainted by a later YTD %
+    for other in _PCT_RE.finditer(clause):
+        if other.end() <= match.start() and other.end() > start:
+            start = other.end()
+        elif other.start() >= match.end() and other.start() < end:
+            end = other.start()
+    return bool(_NON_DAILY_PERIOD_RE.search(clause[start:end]))
+
+
 def classify_benchmark(cluster) -> Optional[str]:
     """Return the primary benchmark symbol ('IHSG', 'USD/IDR', 'EMAS_ANTAM', 'MINYAK')
     for a single-benchmark cluster, or None if it is not a benchmark wrap."""
     head = _cluster_headline(cluster)
-    head_hits = [sym for sym, pat in _BENCHMARK_PATTERNS if pat.search(head)]
-    if len(head_hits) == 1:
-        return head_hits[0]
-    if len(head_hits) > 1:
-        # Prefer IHSG when headline leads with IHSG + rupiah (e.g. market crash lead)
-        return head_hits[0]
     summary = getattr(cluster, "summary", None)
     inti = summary.inti if summary is not None else ""
-    inti_hits = [sym for sym, pat in _BENCHMARK_PATTERNS if pat.search(inti)]
-    if len(inti_hits) == 1:
-        return inti_hits[0]
-    return None
+    sekilas = summary.sekilas if summary is not None else ""
+    icp_scope = " ".join(p for p in (head, inti, sekilas) if p)
+
+    head_hits = [sym for sym, pat in _BENCHMARK_PATTERNS if pat.search(head)]
+    chosen: Optional[str] = None
+    if len(head_hits) == 1:
+        chosen = head_hits[0]
+    elif len(head_hits) > 1:
+        # Prefer IHSG when headline leads with IHSG + rupiah (e.g. market crash lead)
+        chosen = head_hits[0]
+    else:
+        inti_hits = [sym for sym, pat in _BENCHMARK_PATTERNS if pat.search(inti)]
+        if len(inti_hits) == 1:
+            chosen = inti_hits[0]
+
+    if chosen == "MINYAK" and _is_icp_only(icp_scope):
+        return None
+    if chosen == "IHSG" and _NON_IHSG_WEALTH_RE.search(icp_scope):
+        judul = summary.judul if summary is not None and summary.judul else ""
+        if not judul or not _IHSG_CLAUSE_RE.search(judul):
+            return None
+    return chosen
 
 
 def _parse_posted_date(raw) -> Optional[date]:
@@ -189,37 +287,84 @@ def _detect_direction(text: str, change_str: str) -> str:
     return hits[0][1]
 
 
-def _extract_figures(symbol: str, text: str, src: str) -> Tuple[str, str, Optional[float], str]:
-    """Return (value, change, change_pct, direction), all grounded via `unsupported_number`."""
-    value = ""
-    change = ""
+def _extract_value_from_clause(symbol: str, clause: str) -> str:
     if symbol == "IHSG":
-        m = _IHSG_LEVEL_RE.search(text) or _IHSG_FALLBACK_RE.search(text)
-        value = m.group(1).strip() if m else ""
-        cm = _PCT_RE.search(text)
-        change = cm.group(1).strip() if cm else ""
-    elif symbol == "USD/IDR":
-        m = _RUPIAH_LEVEL_RE.search(text) or _RUPIAH_FALLBACK_RE.search(text)
-        value = m.group(1).strip() if m else ""
-        cm = _PCT_RE.search(text)
-        change = cm.group(1).strip() if cm else ""
-    elif symbol == "EMAS_ANTAM":
-        m = _EMAS_LEVEL_RE.search(text)
-        value = m.group(1).strip() if m else ""
-        cm = _EMAS_CHANGE_RP_RE.search(text) or _PCT_RE.search(text)
-        change = cm.group(1).strip() if cm else ""
-    elif symbol == "MINYAK":
-        m = _OIL_LEVEL_RE.search(text)
-        value = m.group(1).strip() if m else ""
-        cm = _PCT_RE.search(text)
-        change = cm.group(1).strip() if cm else ""
+        if not _IHSG_CLAUSE_RE.search(clause):
+            return ""
+        for pat in (_IHSG_LEVEL_RE, _IHSG_FALLBACK_RE):
+            for m in pat.finditer(clause):
+                num_span = m.span(1)
+                if _CURRENCY_PREFIX_RE.search(clause[:num_span[0]]) or _SCALE_SUFFIX_RE.match(clause[num_span[1]:]):
+                    continue
+                return m.group(1).strip()
+        return ""
+    if symbol == "USD/IDR":
+        m = _RUPIAH_LEVEL_RE.search(clause) or _RUPIAH_FALLBACK_RE.search(clause)
+        return m.group(1).strip() if m else ""
+    if symbol == "EMAS_ANTAM":
+        m = _EMAS_LEVEL_RE.search(clause)
+        return m.group(1).strip() if m else ""
+    if symbol == "MINYAK":
+        m = _OIL_LEVEL_RE.search(clause)
+        return m.group(1).strip() if m else ""
+    return ""
 
-    if value and unsupported_number(value, src) is not None:
-        value = ""
-    if change and unsupported_number(change, src) is not None:
-        change = ""
 
-    direction = _detect_direction(text, change)
+def _collect_non_daily_pct_mags(texts: Sequence[str]) -> set:
+    mags = set()
+    for text in texts:
+        for clause in _split_clauses(text, ""):
+            for m in _PCT_RE.finditer(clause):
+                if _is_non_daily_pct(clause, m):
+                    mag = _parse_float_id(m.group(1))
+                    if mag is not None:
+                        mags.add(abs(mag))
+    return mags
+
+
+def _extract_daily_change_from_clause(
+    symbol: str,
+    clause: str,
+    src: str,
+    non_daily_mags: Optional[set] = None,
+) -> str:
+    if symbol == "EMAS_ANTAM":
+        cm = _EMAS_CHANGE_RP_RE.search(clause)
+        if cm:
+            cand = cm.group(1).strip()
+            if unsupported_number(cand, src) is None:
+                return cand
+    for cm in _PCT_RE.finditer(clause):
+        if _is_non_daily_pct(clause, cm):
+            continue
+        if non_daily_mags:
+            mag = _parse_float_id(cm.group(1))
+            if mag is not None and abs(mag) in non_daily_mags:
+                continue
+        cand = cm.group(1).strip()
+        if unsupported_number(cand, src) is None:
+            return cand
+    return ""
+
+
+def _extract_from_clause(
+    symbol: str,
+    clause: str,
+    src: str,
+    non_daily_mags: Optional[set] = None,
+) -> Optional[Tuple[str, str, Optional[float], str, str]]:
+    if _is_forecast_clause(clause):
+        return None
+    value = _extract_value_from_clause(symbol, clause)
+    if not value or unsupported_number(value, src) is not None:
+        return None
+    change = _extract_daily_change_from_clause(symbol, clause, src, non_daily_mags=non_daily_mags)
+    direction = _detect_direction(clause, change)
+    if direction == "flat" and change and ("%" in change or "persen" in change.lower()):
+        mag = _parse_float_id(change)
+        if mag is None or abs(mag) > 0.0:
+            change = ""
+
     change_pct: Optional[float] = None
     if change and ("%" in change or "persen" in change.lower()):
         mag = _parse_float_id(change)
@@ -231,7 +376,100 @@ def _extract_figures(symbol: str, text: str, src: str) -> Tuple[str, str, Option
                 change_pct = mag
             else:
                 change_pct = 0.0
+    return value, change, change_pct, direction, clause
+
+
+def _pick_best_clause_match(
+    symbol: str,
+    matches: List[Tuple[str, str, Optional[float], str, str]],
+) -> Tuple[str, str, Optional[float], str, str]:
+    pool = matches
+    if symbol == "MINYAK":
+        brent_matches = [m for m in matches if "brent" in m[4].lower()]
+        if brent_matches:
+            pool = brent_matches
+    for m in pool:
+        if m[1]:
+            return m
+    return pool[0]
+
+
+def _extract_figures(symbol: str, text: str, src: str) -> Tuple[str, str, Optional[float], str]:
+    """Return (value, change, change_pct, direction), all grounded via `unsupported_number`."""
+    non_daily_mags = _collect_non_daily_pct_mags([text])
+    matches = []
+    for clause in _split_clauses(text, symbol):
+        hit = _extract_from_clause(symbol, clause, src, non_daily_mags=non_daily_mags)
+        if hit is not None:
+            matches.append(hit)
+    if not matches:
+        return "", "", None, "flat"
+    value, change, change_pct, direction, _ = _pick_best_clause_match(symbol, matches)
     return value, change, change_pct, direction
+
+
+def _cluster_primary_segments(cluster) -> List[str]:
+    segments: List[str] = []
+    summary = getattr(cluster, "summary", None)
+    if summary is not None:
+        for field in (summary.judul, summary.inti, summary.sekilas):
+            if field:
+                segments.append(field)
+    headline = getattr(cluster, "headline", None)
+    if headline:
+        segments.append(headline)
+    return segments
+
+
+def _is_forecast_cluster(cluster) -> bool:
+    """True when the cluster's own summary/headline frames the story as a forecast/projection."""
+    summary = getattr(cluster, "summary", None)
+    checks: List[str] = []
+    if summary is not None:
+        if summary.judul:
+            checks.append(summary.judul)
+        if summary.inti:
+            checks.append(summary.inti)
+    if not checks:
+        headline = getattr(cluster, "headline", None)
+        if headline:
+            checks.append(headline)
+    return bool(checks) and all(_is_forecast_clause(text) for text in checks)
+
+
+def _extract_cluster_figures(
+    symbol: str,
+    cluster,
+    src: str,
+) -> Tuple[str, str, Optional[float], str, str]:
+    primary_segments = _cluster_primary_segments(cluster)
+    non_daily_mags = _collect_non_daily_pct_mags(primary_segments)
+    primary_matches = []
+    saw_ungrounded_primary_value = False
+    for seg in primary_segments:
+        for clause in _split_clauses(seg, symbol):
+            if not _is_forecast_clause(clause):
+                cand_value = _extract_value_from_clause(symbol, clause)
+                if cand_value and unsupported_number(cand_value, src) is not None:
+                    saw_ungrounded_primary_value = True
+            hit = _extract_from_clause(symbol, clause, src, non_daily_mags=non_daily_mags)
+            if hit is not None:
+                primary_matches.append(hit)
+    if primary_matches:
+        return _pick_best_clause_match(symbol, primary_matches)
+    if saw_ungrounded_primary_value or _is_forecast_cluster(cluster):
+        return "", "", None, "flat", ""
+
+    src_text = getattr(cluster, "source_text", None) or ""
+    src_non_daily = non_daily_mags | _collect_non_daily_pct_mags([src_text])
+    src_matches = []
+    for clause in _split_clauses(src_text, symbol):
+        hit = _extract_from_clause(symbol, clause, src, non_daily_mags=src_non_daily)
+        if hit is not None:
+            src_matches.append(hit)
+    if not src_matches:
+        return "", "", None, "flat", ""
+    return _pick_best_clause_match(symbol, src_matches)
 
 
 def _label_for(symbol: str, text: str) -> str:
@@ -289,14 +527,17 @@ def build_market_strip(
                 continue
             src = _source_text(cluster)
             text = _cluster_body(cluster)
-            value, change, change_pct, direction = _extract_figures(symbol, text, src)
+            value, change, change_pct, direction, matched_clause = _extract_cluster_figures(symbol, cluster, src)
             if not value:
                 continue
             links = getattr(cluster, "links", None) or []
             lead = links[0] if links else None
+            label = _label_for(symbol, matched_clause)
+            if symbol == "MINYAK" and label == "Minyak":
+                label = _label_for(symbol, text)
             ticker = MarketTicker(
                 symbol=symbol,
-                label=_label_for(symbol, text),
+                label=label,
                 value=value,
                 change=change,
                 change_pct=change_pct,
