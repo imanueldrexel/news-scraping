@@ -1,6 +1,6 @@
 # OPS-84 (#668) -- Responsive HTML email, Telegram/WhatsApp teaser card & phone-PDF whitespace fix
-Status: ready-for-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: 0769c6b81904d66f15dcd842b1fe0e4213c75905
 Contract frozen: 2026-12-16
 
@@ -23,6 +23,10 @@ Contract frozen: 2026-12-16
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| NIT-1 | 1 | NIT | AC2 | `_sample_edition_doc(giant=True)` in `test_ops84_acceptance.py` pads `sixty_seconds[0]` (~2,000 chars) and `inti` (not `judul`), so un-capped teaser is ~2,450 chars; 4,096-char cap is verified and mutation-killed by `tests/unit/test_newsletter_teaser.py::test_extreme_inputs_never_exceed_4096_chars`. | noted |
+
+## QA log (newest first, 1-3 lines per round)
+- 2026-12-16 QA Round 1 (Candidate `ba4117a`, Dev ledger `2d9882c`): tamper check clean (`git diff 0769c6b..HEAD -- tests/unit/test_ops84_acceptance.py` empty); `ticket.py verify OPS-84` -> `71 passed` (`rc=0`); `repo_rules.py check_all` (`rc=0`); targeted 9-file pytest suite -> `104 passed` (`rc=0`); temp-copy mutation testing `8/8 KILLED` (incl. retargeted `ops42_story_never_breaks` & `ops44_digest_not_promised`). 0 BLOCKER, 0 FOLLOW-UP, 1 NIT. `VERDICT: PASS`.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-16 dev (branch `imanueldrexel/ops-84-email-teaser-pdf`, Red `0769c6b`, Candidate `ba4117a`): added `newsletter_html.py` (`render_email_html` with Coastal Sky & Sunlit Butter inline CSS), `newsletter_teaser.py` (`render_telegram_teaser`, `render_whatsapp_teaser`), and `scripts/notify_email.py` (SMTP/Resend adapter); wired `_deliver()` in `scripts/run_scheduled_newsletter.py` for Telegram teaser, optional HTML email, `YYYY-MM-DD-whatsapp.txt`, `NEWSLETTER_SEND_PDF` gate, and non-raising failure reporting; updated `_flow_phone_story` in `newsletter_pdf.py` to split 3-4-flowable arc stories; retargeted `ops42_story_never_breaks` and `ops44_digest_not_promised` in `qa_mutation_runner.py`.
