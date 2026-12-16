@@ -27,11 +27,22 @@ from typing import TYPE_CHECKING, Callable, Dict, FrozenSet, Hashable, List, Nam
 if TYPE_CHECKING:
     from newscrawler.core.newsletter_generator import Story
 
+from newscrawler.core import market_strip as market_strip_mod
 from newscrawler.core import newsletter_copy as copy
 from newscrawler.core import newsletter_relevance as relevance
 from newscrawler.core import story_words
+from newscrawler.core.constants import NEWSLETTER_FORMAT
 from newscrawler.core.filter_rubric import TOPICS_FINANCE
 from newscrawler.core.llm_json import Rejected, ask_json, json_object
+from newscrawler.core.newsletter_schema import (
+    EditionDoc,
+    LeadStory,
+    MarketTicker,
+    QuickHit,
+    SourceRef,
+    TimelinePoint,
+)
+from newscrawler.core.price_source import PriceSource
 from newscrawler.core.source_check import unsupported_number
 from newscrawler.core.story_arc import REASONS as ARC_REASONS
 from newscrawler.core.story_arc import StoryArc, write_arc
@@ -46,6 +57,7 @@ CANDIDATES_PER_SECTION = 3
 SEKILAS_PER_SECTION = 3
 WORD_BUDGET = 1200
 EDITION_SUFFIX = "-ringkas"
+EDITION_JSON_SUFFIX = "-edition.json"
 # CTO/owner decision 2026-10-05 (.10x/decisions/cto/newsletter-5min-edition.md):
 # the day's GUARANTEED_TOP largest stories (by portal count) are always candidates and,
 # when not a top story, always get a Sekilas line; and a Sekilas line that repeats a top
@@ -170,6 +182,7 @@ class Edition:
     # terkait and alur sitemap ids, Terkait tickers) are stored with or without arcs (SYS-151, SYS-231).
     arcs: Optional[dict] = None
     stories: Optional[list] = None
+    doc: Optional[EditionDoc] = None
 
     def stats(self) -> dict:
         """The `_edition` entry of newsletter_digests.categories."""
@@ -227,6 +240,19 @@ def edition_path(digest_path: str) -> str:
     """digests/2026-10-04.md -> digests/2026-10-04-ringkas.md"""
     root, ext = os.path.splitext(digest_path)
     return f"{root}{EDITION_SUFFIX}{ext or '.md'}"
+
+
+def edition_json_path(digest_path: str) -> str:
+    """digests/2026-10-04.md -> digests/2026-10-04-edition.json"""
+    root, _ = os.path.splitext(digest_path)
+    return f"{root}{EDITION_JSON_SUFFIX}"
+
+
+def _edition_format(fmt: Optional[str] = None) -> str:
+    if fmt is not None:
+        return fmt.strip().lower() or "v1"
+    env = os.getenv("NEWSLETTER_FORMAT")
+    return (env if env is not None else NEWSLETTER_FORMAT).strip().lower() or "v1"
 
 
 def candidates(sections: Sequence[dict]) -> List[Candidate]:
@@ -393,11 +419,14 @@ def parse_editor(answer: Optional[str], cands: Sequence[Candidate], policy: Edit
 
 
 def choose(summarizer, cands: Sequence[Candidate], digest_date: date,
-           no_call_reason: str = "no_provider", policy: EditorPolicy = POLICY_TODAY) -> Tuple[Choice, bool, List[str]]:
+           no_call_reason: str = "no_provider", policy: EditorPolicy = POLICY_TODAY,
+           market_strip: Sequence[MarketTicker] = ()) -> Tuple[Choice, bool, List[str]]:
     """(choice, fallback used, reasons). One editor call, one retry with the
     reason (a failed call is retried without one); a daily quota stops at once
     (`llm_json.ask_json`, on_error="retry"). No summarizer: the fallback, no
     call, and `no_call_reason` says why (no provider, or the summaries' calls stopped)."""
+    if market_strip:
+        cands = market_strip_mod.filter_berita_utama_candidates(cands, market_strip)
     if summarizer is None:
         return deterministic(cands, policy=policy), True, [no_call_reason]
     outcome = ask_json(summarizer, build_prompt(cands, digest_date, policy),
@@ -685,9 +714,140 @@ def _sekilas(cands: Sequence[Candidate], choice: Choice, previous: Sequence[Show
     return lines, echoed
 
 
+def _build_doc(by_id: Dict[int, Candidate], choice: Choice, sekilas: Sequence[SekilasLine],
+               unsummarized: int, digest_date: date, article_count: int, outlet_count: int,
+               digest_stories: int, arcs: Optional[Dict[int, StoryArc]] = None,
+               group_news: Optional[GroupNews] = None,
+               market_strip: Sequence[MarketTicker] = (),
+               editor_fallback: bool = False, fmt: str = "v1") -> EditionDoc:
+    lead_stories: List[LeadStory] = []
+    for cid in choice.utama:
+        cand = by_id[cid]
+        arc = arcs.get(cid) if arcs is not None else None
+        story = cand.story
+        sources = [
+            SourceRef(
+                outlet=copy.outlet(link["source"]),
+                url=link["link"],
+                headline=link.get("headline", ""),
+            )
+            for link in (cand.cluster.links or [])
+        ]
+        timeline = [
+            TimelinePoint(
+                date=t.day.isoformat(),
+                label=t.headline,
+                sitemap_id=t.sitemap_id,
+                source=copy.outlet(t.source),
+            )
+            for t in (arc.alur_items if arc is not None else ())
+        ]
+        lead_stories.append(
+            LeadStory(
+                id=cid,
+                topic=cand.topic,
+                section_name=copy.SECTION_NAMES.get(cand.topic, cand.topic),
+                judul=arc.judul if arc is not None else story.judul,
+                inti=story.inti,
+                poin=list(story.poin),
+                mengapa_penting=story.mengapa_penting,
+                prose=arc.prose if arc is not None else "",
+                portals=cand.portals,
+                sources=sources,
+                timeline=timeline,
+                terkait_tickers=group_members(cand, group_news) if group_news else [],
+                is_arc=arc is not None,
+            )
+        )
+
+    quick_hits: List[QuickHit] = []
+    for item in sekilas:
+        cand = by_id[item.id]
+        lead = cand.cluster.links[0] if cand.cluster.links else None
+        quick_hits.append(
+            QuickHit(
+                id=item.id,
+                topic=cand.topic,
+                section_short=copy.SECTION_SHORT.get(cand.topic, cand.topic),
+                text=cand.story.sekilas,
+                guaranteed=item.guaranteed,
+                source_url=lead["link"] if lead else "",
+                source_name=copy.outlet(lead["source"]) if lead else "",
+            )
+        )
+
+    archive = copy.FOOTER_FULL_EDITION.format(n=copy.angka(digest_stories))
+    footer_text = f"{copy.footer(article_count, outlet_count, arcs=arcs is not None)} {archive}"
+    return EditionDoc(
+        date=digest_date.isoformat(),
+        title=copy.TITLE,
+        dateline=copy.DATELINE_EDITION.format(tanggal=copy.tanggal(digest_date)),
+        sixty_seconds=[sentence for _, sentence in choice.sixty],
+        market_strip=list(market_strip),
+        lead_stories=lead_stories,
+        quick_hits=quick_hits,
+        article_count=article_count,
+        outlet_count=outlet_count,
+        digest_stories=digest_stories,
+        unsummarized=unsummarized,
+        editor_fallback=editor_fallback,
+        arcs_enabled=arcs is not None,
+        degraded_notice=copy.degraded_edition(unsummarized) if unsummarized else "",
+        footer=footer_text,
+        format=fmt,
+    )
+
+
+_DIRECTION_ARROW = {"up": "▲", "down": "▼", "flat": "•"}
+
+
+def _render_v2_markdown(doc: EditionDoc) -> str:
+    """SYS-310 (#665): Smart-Brevity v2 markdown rendered directly from `EditionDoc`."""
+    lines = [f"# {doc.title}", "", f"> {doc.dateline}", ""]
+    if doc.degraded_notice:
+        lines += [f"> {doc.degraded_notice}", ""]
+    if doc.market_strip:
+        lines += [f"## {copy.MARKET_STRIP}", ""]
+        for ticker in doc.market_strip:
+            arrow = _DIRECTION_ARROW.get(ticker.direction, "•")
+            delta = f" ({ticker.change})" if ticker.change else ""
+            label = f"[{_md(ticker.label)}]({ticker.source_url})" if ticker.source_url else ticker.label
+            lines.append(f"- **{label}:** {ticker.value} {arrow}{delta}")
+        lines.append("")
+    lines += [f"## {copy.SIXTY_SECONDS}", ""] + [f"- {sentence}" for sentence in doc.sixty_seconds] + [""]
+    lines += [f"## {copy.TOP_STORIES}", ""]
+    for story in doc.lead_stories:
+        lead = story.sources[0] if story.sources else None
+        lines += [f"### [{_md(story.judul)}]({lead.url})" if lead else f"### {story.judul}", ""]
+        if story.is_arc and story.prose:
+            for paragraph in story.prose.split("\n\n"):
+                lines += [paragraph, ""]
+        else:
+            lines += [story.inti, ""]
+            lines += [f"- {p}" for p in story.poin]
+            if story.poin:
+                lines.append("")
+            if story.mengapa_penting:
+                lines.append(f"**{copy.WHY_IT_MATTERS}** {story.mengapa_penting}")
+        if story.terkait_tickers:
+            lines += [f"**{copy.GROUP_TERKAIT}** {', '.join(story.terkait_tickers)}", ""]
+        reported = f"**{copy.REPORTED_BY.format(n=copy.angka(story.portals))}**"
+        if lead:
+            reported += f" · [{copy.READ_AT.format(outlet=lead.outlet)}]({lead.url})"
+        lines += [reported, ""]
+    if doc.quick_hits:
+        lines += [f"## {copy.AT_A_GLANCE}", ""]
+        for hit in doc.quick_hits:
+            lines.append(f"- **{hit.section_short} ·** {hit.text}")
+        lines.append("")
+    lines += ["---", "", f"*{doc.footer}*"]
+    return "\n".join(lines) + "\n"
+
+
 def render(cands: Sequence[Candidate], choice: Choice, digest_date: date, article_count: int, outlet_count: int,
            digest_stories: int, arcs: Optional[Dict[int, StoryArc]] = None, previous: Sequence[Shown] = (),
-           group_news: Optional[GroupNews] = None) -> Tuple[str, int, List[SekilasLine]]:
+           group_news: Optional[GroupNews] = None, market_strip: Sequence[MarketTicker] = (),
+           fmt: Optional[str] = None) -> Tuple[str, int, List[SekilasLine]]:
     """(markdown, words, sekilas lines kept). While the edition is over
     WORD_BUDGET the lowest Sekilas line that is not one of the day's largest
     stories is dropped; top stories and guaranteed lines never are. With the
@@ -697,9 +857,15 @@ def render(cands: Sequence[Candidate], choice: Choice, digest_date: date, articl
     by_id = {c.id: c for c in cands}
     sekilas = _sekilas(cands, choice, previous)[0]
     unsummarized = sum(1 for c in cands if not c.summarized)
+    mode = _edition_format(fmt)
     while True:
-        markdown = _markdown(by_id, choice, sekilas, unsummarized, digest_date, article_count, outlet_count,
-                             digest_stories, arcs, group_news)
+        if mode == "v2":
+            doc = _build_doc(by_id, choice, sekilas, unsummarized, digest_date, article_count, outlet_count,
+                             digest_stories, arcs, group_news, market_strip, fmt="v2")
+            markdown = _render_v2_markdown(doc)
+        else:
+            markdown = _markdown(by_id, choice, sekilas, unsummarized, digest_date, article_count, outlet_count,
+                                 digest_stories, arcs, group_news)
         count = reader_words(markdown)
         droppable = [k for k, s in enumerate(sekilas) if not s.guaranteed]
         if count <= WORD_BUDGET:
@@ -769,7 +935,9 @@ def drop_repeated_tops(cands: Sequence[Candidate], choice: Choice, previous: Seq
 def build(summarizer, sections: Sequence[dict], digest_date: date, article_count: int,
           outlet_count: int, no_call_reason: str = "no_provider",
           arcs: Optional[ArcInputs] = None, previous: Optional[str] = None,
-          group_news: Optional[GroupNews] = None) -> Optional[Edition]:
+          group_news: Optional[GroupNews] = None,
+          price_source: Optional[PriceSource] = None,
+          fmt: Optional[str] = None) -> Optional[Edition]:
     """The edition, or None when no shown story has a summary (nothing to edit).
     `arcs` (SYS-149, NEWSLETTER_ARCS): the 3-4 top stories told as arcs, in
     prose; None is today's edition, byte for byte. `previous` (SYS-89): the previous edition's
@@ -778,8 +946,10 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     cands = candidates(sections)
     if not any(c.summarized for c in cands):
         return None          # the caller reports it (the operator's note, at ERROR)
+    strip = market_strip_mod.build_market_strip(sections, digest_date, price_source=price_source)
+    mode = _edition_format(fmt)
     policy = POLICY_TODAY if arcs is None else POLICY_ARCS
-    choice, fallback, reasons = choose(summarizer, cands, digest_date, no_call_reason, policy)
+    choice, fallback, reasons = choose(summarizer, cands, digest_date, no_call_reason, policy, market_strip=strip)
     before = shown_before(previous)
     drop_repeated_tops(cands, choice, before, policy)
     written, arc_stats, arc_trace = None, None, None
@@ -793,7 +963,7 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
             written, arc_stats, arc_trace = write_arcs(summarizer, cands, choice, digest_date, arcs)
     digest_stories = sum(len(s["clusters"]) for s in sections)
     markdown, count, sekilas = render(cands, choice, digest_date, article_count, outlet_count, digest_stories,
-                                      written, before, group_news)
+                                      written, before, group_news, market_strip=strip, fmt=mode)
     by_id = {c.id: c for c in cands}
     hidden = _sekilas(cands, choice, before)[1]
     echoed = [by_id[i].story.sekilas for i in hidden]
@@ -804,8 +974,12 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
         trace["arcs"] = arc_trace
     # SYS-231: stored with the arcs off too, so the next editions read the Terkait line it showed
     stories = _stories(cands, choice, written or {}, group_news)
-    return Edition(markdown, count, len(choice.utama), len(sekilas), sum(1 for c in cands if not c.summarized),
-                   fallback, reasons, choice.sixty_trimmed, echoed, trace=trace, arcs=arc_stats, stories=stories)
+    unsummarized = sum(1 for c in cands if not c.summarized)
+    doc = _build_doc(by_id, choice, sekilas, unsummarized, digest_date, article_count, outlet_count,
+                     digest_stories, written, group_news, strip, editor_fallback=fallback, fmt=mode)
+    return Edition(markdown, count, len(choice.utama), len(sekilas), unsummarized,
+                   fallback, reasons, choice.sixty_trimmed, echoed, trace=trace, arcs=arc_stats, stories=stories,
+                   doc=doc)
 
 
 def briefing(markdown: str) -> Tuple[List[str], int]:

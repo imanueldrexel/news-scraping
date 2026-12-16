@@ -234,6 +234,9 @@ NEWSLETTER_SEKILAS_MIN_PORTALS = int(os.getenv("NEWSLETTER_SEKILAS_MIN_PORTALS",
 # NEWS_L1 for the ARC_LOOKBACK_DAYS before the date, keeps items at or over ARC_FLOOR (wide on purpose:
 # the arc writer decides membership, EXPERIMENTS.md 2026-10-13), one per day, at most ARC_MAX_ITEMS days.
 NEWSLETTER_ARCS = os.getenv("NEWSLETTER_ARCS", "0").strip() == "1"
+# SYS-310 (#665): "v1" keeps digests/YYYY-MM-DD-ringkas.md byte-compatible with existing v1 tests;
+# "v2" renders Smart-Brevity v2 markdown with the Papan Pasar strip from EditionDoc.
+NEWSLETTER_FORMAT = os.getenv("NEWSLETTER_FORMAT", "v1").strip().lower()
 # SYS-198 (ADR-024): the NLI faithfulness check over the arcs' sentences, shadow only -- it records a verdict in
 # nli_shadow and changes nothing in the edition. NLI_MODEL is a Hugging Face sequence-classification NLI checkpoint;
 # NLI_TIME_BUDGET_S bounds the whole pass, the sentences left over get no verdict.
