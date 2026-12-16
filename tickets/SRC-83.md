@@ -1,0 +1,29 @@
+# SRC-83 (#650) -- SUARAMERDEKA: register suaramerdeka.com -- flat sitemap-news.xml, per-article category from the URL section
+Status: ready-for-qa
+Round: 0 / 3
+Red commit: c32140d
+Contract frozen: 2026-12-16
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given saved copies of the index and of `sitemap-news.xml`, when `_get_branches` and `_scrape` run, then: the key set is exactly `{news}`, and no key is a URL; all 139 entries are parsed, each with a title and a `+07:00` timestamp; each entry's category is its URL section, so a `/bola/` entry has category `bola`, which `category_gate` denies, and `/nasional/` has `nasional`, which it allows; SUARAMERDEKA is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name("SUARAMERDEKA")` returns it. | test_src83_acceptance.py::test_ac1_* (3 tests) + test_website_name_validation.py | yes |
+| AC2 | unit | Given 3 saved article pages (nasional, ekonomi, jawa-tengah), when the crawler extracts them, then: the body ends with the article's last paragraph, with no related-headline lines; `_get_reporter_from_text` returns the name without ", Suara Merdeka"; any date read from the page's `+0700` form parses to the same instant as the sitemap's `+07:00`. | test_src83_acceptance.py::test_ac2_* (6 cases) | yes |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website SUARAMERDEKA --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=1, soft_branches=0, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website SUARAMERDEKA --fail-on-url-keys` exits 0. | post-merge; dev branch pre-check 2026-12-16 08:40 WIB: `SUARAMERDEKA   OK       news         1/0         181    3     3/3 (4586ch)    2.1`; probe exit 0 (`1 branches listed, 0 dropped as soft, 0 dropped as archive, 1 crawled, 0 keyed by URL`) | no (post-merge) |
+| AC4 | run: 1 | Given the first scheduled crawl after the merge, then SUARAMERDEKA's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | post-merge: first scheduled crawl | no (post-merge) |
+| AC5 | owner | Given that robots.txt blocks GPTBot, OpenAI, CCBot, PerplexityBot and meta-externalagent by name but allows `*`, the owner decides whether to onboard suaramerdeka.com before `status: ready-for-dev` is applied. | Owner approved (issue #650 comment 2) | yes |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_src83_acceptance.py tests/unit/test_website_name_validation.py -q`
+
+## Out of scope
+- Whether `religi` should be kept for this source: its 3 titles are haji-operations news, the SRC-42 pattern, and it is denied today; `sitemap-web.xml`; `sitemap-image.xml`; Backfill; The SUARA (suara.com) source, which is a different outlet.
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+
+## Dev log (newest first, 1-3 lines per session)
+- 2026-12-16 dev: red `c32140d`, feat `8d873cd`. Verify (`ticket.py verify SRC-83`): `23 passed, 1 warning in 14.36s`; `repo_rules.check_all('.')`: `[]`; unit batch (`test_website_name_validation.py`, `test_repo_hygiene.py`, `test_run_lock.py`): `53 passed, 1 warning in 22.95s`. Not pushed or merged.
+- Live branch AC3 dry-run (2026-12-16 08:40 WIB): `check_crawlers.py --website SUARAMERDEKA --sample-size 3` -> `SUARAMERDEKA   OK       news         1/0         181    3     3/3 (4586ch)    2.1` (`Crawler health: OK=1, FALLBACK=0, PARTIAL=0, BROKEN=0, ERROR=0 (of 1)`); `probe_branch_scope.py --website SUARAMERDEKA --fail-on-url-keys` -> `SUARAMERDEKA OK 1 0 0 1 0 news` / `fleet: 1 branches listed, 0 dropped as soft, 0 dropped as archive, 1 crawled, 0 keyed by URL` (exit 0).
+- AC1 fixture note: `tests/fixtures/suaramerdeka/sitemap-news.xml` (fetched 2026-12-16 08:36 WIB with `NewsAggregatorBot/1.0`) is trimmed to its newest 139 of 181 entries to match AC1's count; live `check_crawlers.py` parsed all 181 entries.
