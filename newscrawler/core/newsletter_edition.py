@@ -31,7 +31,7 @@ from newscrawler.core import market_strip as market_strip_mod
 from newscrawler.core import newsletter_copy as copy
 from newscrawler.core import newsletter_relevance as relevance
 from newscrawler.core import story_words
-from newscrawler.core.constants import NEWSLETTER_FORMAT
+from newscrawler.core.constants import NEWSLETTER_FORMAT, SOURCE_AUTHORITY
 from newscrawler.core.filter_rubric import TOPICS_FINANCE
 from newscrawler.core.llm_json import Rejected, ask_json, json_object
 from newscrawler.core.newsletter_schema import (
@@ -43,7 +43,7 @@ from newscrawler.core.newsletter_schema import (
     TimelinePoint,
 )
 from newscrawler.core.price_source import PriceSource
-from newscrawler.core.source_check import unsupported_number
+from newscrawler.core.source_check import suspicious_entity_slashes, unhedged_future_dates, unsupported_number
 from newscrawler.core.story_arc import REASONS as ARC_REASONS
 from newscrawler.core.story_arc import StoryArc, write_arc
 from newscrawler.core.story_summary import pick_articles, words
@@ -126,6 +126,38 @@ PROMPT = (
     "{kandidat}"
 )
 
+HOOK_MAX_WORDS = 25
+STAT_OF_DAY_MAX_WORDS = 20
+
+# SYS-311 (#666): Morning Brew + Smart Brevity v2 editor prompt returning hook,
+# stat_of_day, utama, and ringkas_60_detik.
+PROMPT_V2 = (
+    "Kamu pemimpin redaksi briefing berita harian berbahasa Indonesia dengan gaya Smart Brevity dan Morning Brew:\n"
+    "ringkas, jernih, percakapan cerdas, tanpa clickbait, tanpa tanda seru. Seluruh edisi harus terbaca dalam 5 menit.\n"
+    "\n"
+    "Di bawah ada {n} kandidat berita {tanggal}, satu per baris:\n"
+    "id | rubrik | jumlah portal | judul | inti\n"
+    "\n"
+    "TUGAS\n"
+    "1. duplikat: kelompokkan id yang membahas peristiwa YANG SAMA, bukan sekadar topik mirip.\n"
+    "2. hook: 1 kalimat pembuka bernada percakapan cerdas tentang benang merah hari ini (maks 25 kata, tanpa fakta baru\n"
+    "   atau angka yang tidak ada di kandidat).\n"
+    "3. stat_of_day: 1 angka paling mencolok hari ini beserta konteks singkatnya dari salah satu berita utama\n"
+    "   (maks 20 kata, salin angka persis seperti di teks kandidat).\n"
+    "4. utama: pilih {utama_min}-{utama_max} id terpenting, urut dari yang terpenting. Utamakan keputusan resmi, dampak\n"
+    "   luas bagi ekonomi, pasar, atau publik, dan jumlah portal tinggi. Maks {max_per_section} dari rubrik yang sama.\n"
+    "   Satu id per peristiwa. Sertakan paling sedikit {min_non_finance} berita dari rubrik non-ekonomi bila ada.\n"
+    "5. ringkas_60_detik: {sixty_min}-{sixty_max} kalimat SAJA (bukan satu kalimat untuk setiap berita utama),\n"
+    "   masing-masing maks {sixty_words} kata, tiap kalimat tentang satu berita utama berbeda, tanpa fakta baru.\n"
+    "\n"
+    "Balas HANYA dengan JSON valid:\n"
+    "{{\"duplikat\": [[3, 7]], \"hook\": \"...\", \"stat_of_day\": \"...\", \"utama\": [{contoh_utama}],\n"
+    "  \"ringkas_60_detik\": [{{\"id\": 12, \"kalimat\": \"...\"}}]}}\n"
+    "\n"
+    "KANDIDAT\n"
+    "{kandidat}"
+)
+
 
 @dataclass
 class Candidate:
@@ -162,6 +194,8 @@ class Choice:
     sixty: List[Tuple[int, str]]
     groups: List[set] = field(default_factory=list)
     sixty_trimmed: int = 0        # 60-second sentences past SIXTY_MAX that were left out (whole)
+    hook: str = ""                # SYS-311: v2 conversational opening hook
+    stat_of_day: str = ""         # SYS-311: v2 highlighted figure of the day
 
 
 @dataclass
@@ -274,14 +308,16 @@ def candidates(sections: Sequence[dict]) -> List[Candidate]:
     return out
 
 
-def build_prompt(cands: Sequence[Candidate], digest_date: date, policy: EditorPolicy = POLICY_TODAY) -> str:
+def build_prompt(cands: Sequence[Candidate], digest_date: date, policy: EditorPolicy = POLICY_TODAY,
+                 fmt: str = "v1") -> str:
     lines = [f"{c.id} | {copy.SECTION_NAMES.get(c.topic, c.topic)} | {c.portals} | {c.story.judul} | {c.story.inti}"
              for c in cands if c.summarized]
     example = ", ".join(str(i) for i in _EXAMPLE_UTAMA[:policy.utama_min])
-    return PROMPT.format(n=len(lines), tanggal=copy.tanggal(digest_date), kandidat="\n".join(lines),
-                         utama_min=policy.utama_min, utama_max=policy.utama_max, max_per_section=policy.max_per_section,
-                         min_non_finance=policy.min_non_finance, sixty_min=policy.sixty_min, sixty_max=policy.sixty_max,
-                         sixty_words=policy.sixty_words, contoh_utama=example)
+    template = PROMPT_V2 if fmt == "v2" else PROMPT
+    return template.format(n=len(lines), tanggal=copy.tanggal(digest_date), kandidat="\n".join(lines),
+                           utama_min=policy.utama_min, utama_max=policy.utama_max, max_per_section=policy.max_per_section,
+                           min_non_finance=policy.min_non_finance, sixty_min=policy.sixty_min, sixty_max=policy.sixty_max,
+                           sixty_words=policy.sixty_words, contoh_utama=example)
 
 
 # ── Rules ───────────────────────────────────────────────────────────────────
@@ -361,8 +397,9 @@ def _ids(value, known: set, what: str) -> List[int]:
     return value
 
 
-def parse_editor(answer: Optional[str], cands: Sequence[Candidate], policy: EditorPolicy = POLICY_TODAY) -> Choice:
-    """The editor's answer as a Choice, or Rejected (reason json, rules, length or number)."""
+def parse_editor(answer: Optional[str], cands: Sequence[Candidate], policy: EditorPolicy = POLICY_TODAY,
+                 fmt: str = "v1", digest_date: Optional[date] = None) -> Choice:
+    """The editor's answer as a Choice, or Rejected (reason json, rules, length, number, date or entity)."""
     data = json_object(answer)
     by_id: Dict[int, Candidate] = {c.id: c for c in cands if c.summarized}
     known = set(by_id)
@@ -415,12 +452,60 @@ def parse_editor(answer: Optional[str], cands: Sequence[Candidate], policy: Edit
         bad = unsupported_number(sentence, by_id[cid].cluster.source_text)
         if bad:
             raise Rejected("number", f'angka "{bad}" di kalimat untuk id {cid} tidak ada di artikelnya')
-    return Choice(utama, sixty, groups, trimmed)
+        if fmt == "v2":
+            if digest_date is not None:
+                unhedged = unhedged_future_dates(sentence, digest_date)
+                if unhedged:
+                    raise Rejected("date", f'tanggal "{unhedged[0]}" di ringkas_60_detik untuk id {cid} tanpa kata rencana/jadwal')
+            related_texts = [
+                f"{a.get('headline', '')}\n{a.get('l1_text', '')}"
+                for a in (by_id[cid].cluster.related or by_id[cid].cluster.articles)
+            ] or [by_id[cid].cluster.source_text]
+            slashes = suspicious_entity_slashes(sentence, related_texts)
+            if slashes:
+                raise Rejected("entity", f'entitas "{slashes[0]}" di ringkas_60_detik untuk id {cid} tidak didukung mayoritas artikel')
+
+    hook = ""
+    stat_of_day = ""
+    if fmt == "v2":
+        raw_hook = data.get("hook", "")
+        raw_stat = data.get("stat_of_day", "")
+        if not isinstance(raw_hook, str):
+            raise Rejected("json", '"hook" harus teks')
+        if not isinstance(raw_stat, str):
+            raise Rejected("json", '"stat_of_day" harus teks')
+        hook = " ".join(raw_hook.split())
+        stat_of_day = " ".join(raw_stat.split())
+        if words(hook) > HOOK_MAX_WORDS:
+            raise Rejected("length", f"hook {words(hook)} kata, maks {HOOK_MAX_WORDS}")
+        if words(stat_of_day) > STAT_OF_DAY_MAX_WORDS:
+            raise Rejected("length", f"stat_of_day {words(stat_of_day)} kata, maks {STAT_OF_DAY_MAX_WORDS}")
+        utama_source = "\n\n".join(by_id[i].cluster.source_text for i in utama)
+        utama_texts = [
+            f"{a.get('headline', '')}\n{a.get('l1_text', '')}"
+            for i in utama
+            for a in (by_id[i].cluster.related or by_id[i].cluster.articles)
+        ] or [utama_source]
+        for key, text in (("hook", hook), ("stat_of_day", stat_of_day)):
+            if not text:
+                continue
+            bad = unsupported_number(text, utama_source)
+            if bad:
+                raise Rejected("number", f'angka "{bad}" di {key} tidak ada di berita utama')
+            if digest_date is not None:
+                unhedged = unhedged_future_dates(text, digest_date)
+                if unhedged:
+                    raise Rejected("date", f'tanggal "{unhedged[0]}" di {key} tanpa kata rencana/jadwal')
+            slashes = suspicious_entity_slashes(text, utama_texts)
+            if slashes:
+                raise Rejected("entity", f'entitas "{slashes[0]}" di {key} tidak didukung mayoritas artikel')
+
+    return Choice(utama, sixty, groups, trimmed, hook=hook, stat_of_day=stat_of_day)
 
 
 def choose(summarizer, cands: Sequence[Candidate], digest_date: date,
            no_call_reason: str = "no_provider", policy: EditorPolicy = POLICY_TODAY,
-           market_strip: Sequence[MarketTicker] = ()) -> Tuple[Choice, bool, List[str]]:
+           market_strip: Sequence[MarketTicker] = (), fmt: str = "v1") -> Tuple[Choice, bool, List[str]]:
     """(choice, fallback used, reasons). One editor call, one retry with the
     reason (a failed call is retried without one); a daily quota stops at once
     (`llm_json.ask_json`, on_error="retry"). No summarizer: the fallback, no
@@ -429,8 +514,8 @@ def choose(summarizer, cands: Sequence[Candidate], digest_date: date,
         cands = market_strip_mod.filter_berita_utama_candidates(cands, market_strip)
     if summarizer is None:
         return deterministic(cands, policy=policy), True, [no_call_reason]
-    outcome = ask_json(summarizer, build_prompt(cands, digest_date, policy),
-                       lambda answer, attempt: parse_editor(answer, cands, policy),
+    outcome = ask_json(summarizer, build_prompt(cands, digest_date, policy, fmt=fmt),
+                       lambda answer, attempt: parse_editor(answer, cands, policy, fmt=fmt, digest_date=digest_date),
                        on_error="retry", label="Editor answer")
     reasons = outcome.reasons
     if outcome.value is not None:
@@ -510,7 +595,7 @@ def fell_back_match(timeline: Sequence, past: Sequence[dict]) -> Optional[date]:
 
 
 def write_arcs(summarizer, cands: Sequence[Candidate], choice: "Choice", digest_date: date,
-               inputs: ArcInputs) -> Tuple[Dict[int, StoryArc], dict, list]:
+               inputs: ArcInputs, fmt: str = "v1") -> Tuple[Dict[int, StoryArc], dict, list]:
     """(arcs by candidate id, the arcs' stats, the trace) for the top stories.
     Each: thread_finder over NEWS_L1 from the centroid of the story's related
     articles (excluding today's own), then one arc call and one retry
@@ -542,7 +627,7 @@ def write_arcs(summarizer, cands: Sequence[Candidate], choice: "Choice", digest_
                     else:
                         found = "no match"
                     logger.info(f"Story memory for {cand.story.judul!r}: {found}")
-                arc = write_arc(summarizer, shown, timeline, digest_date, rejections, previous)
+                arc = write_arc(summarizer, shown, timeline, digest_date, rejections, previous, fmt=fmt)
             except QuotaExhausted:
                 stats["stopped"] = "quota"
                 logger.warning("Arc calls stopped: the daily quota is spent; the rest are summaries as prose.")
@@ -714,6 +799,44 @@ def _sekilas(cands: Sequence[Candidate], choice: Choice, previous: Sequence[Show
     return lines, echoed
 
 
+def _select_v2_sources(cand: Candidate, arc: Optional[StoryArc], limit: int = 3) -> List[SourceRef]:
+    """SYS-311 (#666): 2-3 multi-outlet sources drawn strictly from `terkait` articles,
+    ordered by `SOURCE_AUTHORITY` descending."""
+    if arc is not None and arc.terkait and cand.cluster.articles:
+        shown = pick_articles(cand.cluster.articles)
+        pool = [shown[i] for i in arc.terkait if 0 <= i < len(shown)]
+    elif cand.cluster.related:
+        pool = list(cand.cluster.related)
+    elif cand.cluster.articles:
+        pool = list(cand.cluster.articles)
+    else:
+        pool = list(cand.cluster.links or [])
+
+    with_links = [a for a in pool if a.get("link")]
+    ranked = sorted(
+        enumerate(with_links),
+        key=lambda item: (-SOURCE_AUTHORITY.get((item[1].get("source") or "").upper(), 0.5), item[0]),
+    )
+    seen_outlets: Set[str] = set()
+    sources: List[SourceRef] = []
+    for _, art in ranked:
+        src_key = (art.get("source") or "").upper()
+        if src_key in seen_outlets:
+            continue
+        seen_outlets.add(src_key)
+        sources.append(
+            SourceRef(
+                outlet=copy.outlet(art.get("source", "")),
+                url=art["link"],
+                headline=art.get("headline", ""),
+                sitemap_id=art.get("sitemap_id"),
+            )
+        )
+        if len(sources) >= limit:
+            break
+    return sources
+
+
 def _build_doc(by_id: Dict[int, Candidate], choice: Choice, sekilas: Sequence[SekilasLine],
                unsummarized: int, digest_date: date, article_count: int, outlet_count: int,
                digest_stories: int, arcs: Optional[Dict[int, StoryArc]] = None,
@@ -725,14 +848,27 @@ def _build_doc(by_id: Dict[int, Candidate], choice: Choice, sekilas: Sequence[Se
         cand = by_id[cid]
         arc = arcs.get(cid) if arcs is not None else None
         story = cand.story
-        sources = [
-            SourceRef(
-                outlet=copy.outlet(link["source"]),
-                url=link["link"],
-                headline=link.get("headline", ""),
+        if fmt == "v2":
+            sources = _select_v2_sources(cand, arc, limit=3)
+            what = (arc.what or arc.hari_ini) if arc is not None else story.inti
+            why_it_matters = (
+                (arc.why_it_matters or arc.latar)
+                if arc is not None
+                else (story.mengapa_penting or (story.poin[0] if story.poin else story.sekilas))
             )
-            for link in (cand.cluster.links or [])
-        ]
+            watch_next = (arc.watch_next or arc.agenda) if arc is not None else ""
+        else:
+            sources = [
+                SourceRef(
+                    outlet=copy.outlet(link["source"]),
+                    url=link["link"],
+                    headline=link.get("headline", ""),
+                )
+                for link in (cand.cluster.links or [])
+            ]
+            what = ""
+            why_it_matters = ""
+            watch_next = ""
         timeline = [
             TimelinePoint(
                 date=t.day.isoformat(),
@@ -757,6 +893,9 @@ def _build_doc(by_id: Dict[int, Candidate], choice: Choice, sekilas: Sequence[Se
                 timeline=timeline,
                 terkait_tickers=group_members(cand, group_news) if group_news else [],
                 is_arc=arc is not None,
+                what=what,
+                why_it_matters=why_it_matters,
+                watch_next=watch_next,
             )
         )
 
@@ -777,7 +916,10 @@ def _build_doc(by_id: Dict[int, Candidate], choice: Choice, sekilas: Sequence[Se
         )
 
     archive = copy.FOOTER_FULL_EDITION.format(n=copy.angka(digest_stories))
-    footer_text = f"{copy.footer(article_count, outlet_count, arcs=arcs is not None)} {archive}"
+    if fmt == "v2":
+        footer_text = f"{copy.footer_v2(article_count, outlet_count, arcs=arcs is not None)} {archive}"
+    else:
+        footer_text = f"{copy.footer(article_count, outlet_count, arcs=arcs is not None)} {archive}"
     return EditionDoc(
         date=digest_date.isoformat(),
         title=copy.TITLE,
@@ -795,6 +937,8 @@ def _build_doc(by_id: Dict[int, Candidate], choice: Choice, sekilas: Sequence[Se
         degraded_notice=copy.degraded_edition(unsummarized) if unsummarized else "",
         footer=footer_text,
         format=fmt,
+        hook=choice.hook if fmt == "v2" else "",
+        stat_of_day=choice.stat_of_day if fmt == "v2" else "",
     )
 
 
@@ -802,10 +946,12 @@ _DIRECTION_ARROW = {"up": "▲", "down": "▼", "flat": "•"}
 
 
 def _render_v2_markdown(doc: EditionDoc) -> str:
-    """SYS-310 (#665): Smart-Brevity v2 markdown rendered directly from `EditionDoc`."""
+    """SYS-310 (#665) / SYS-311 (#666): Smart-Brevity v2 markdown rendered directly from `EditionDoc`."""
     lines = [f"# {doc.title}", "", f"> {doc.dateline}", ""]
     if doc.degraded_notice:
         lines += [f"> {doc.degraded_notice}", ""]
+    if doc.hook:
+        lines += [doc.hook, ""]
     if doc.market_strip:
         lines += [f"## {copy.MARKET_STRIP}", ""]
         for ticker in doc.market_strip:
@@ -814,12 +960,20 @@ def _render_v2_markdown(doc: EditionDoc) -> str:
             label = f"[{_md(ticker.label)}]({ticker.source_url})" if ticker.source_url else ticker.label
             lines.append(f"- **{label}:** {ticker.value} {arrow}{delta}")
         lines.append("")
+    if doc.stat_of_day:
+        lines += [f"**{copy.STAT_OF_DAY}:** {doc.stat_of_day}", ""]
     lines += [f"## {copy.SIXTY_SECONDS}", ""] + [f"- {sentence}" for sentence in doc.sixty_seconds] + [""]
     lines += [f"## {copy.TOP_STORIES}", ""]
     for story in doc.lead_stories:
         lead = story.sources[0] if story.sources else None
         lines += [f"### [{_md(story.judul)}]({lead.url})" if lead else f"### {story.judul}", ""]
-        if story.is_arc and story.prose:
+        if story.what:
+            lines += [story.what, ""]
+            if story.why_it_matters:
+                lines += [f"**{copy.WHY_IT_MATTERS}** {story.why_it_matters}", ""]
+            if story.watch_next:
+                lines += [f"**{copy.WATCH_NEXT}** {story.watch_next}", ""]
+        elif story.is_arc and story.prose:
             for paragraph in story.prose.split("\n\n"):
                 lines += [paragraph, ""]
         else:
@@ -832,7 +986,10 @@ def _render_v2_markdown(doc: EditionDoc) -> str:
         if story.terkait_tickers:
             lines += [f"**{copy.GROUP_TERKAIT}** {', '.join(story.terkait_tickers)}", ""]
         reported = f"**{copy.REPORTED_BY.format(n=copy.angka(story.portals))}**"
-        if lead:
+        if len(story.sources) > 1:
+            source_links = " · ".join(f"[{_md(src.outlet)}]({src.url})" for src in story.sources[:3])
+            reported += f" · **{copy.SOURCES_LABEL}** {source_links}"
+        elif lead:
             reported += f" · [{copy.READ_AT.format(outlet=lead.outlet)}]({lead.url})"
         lines += [reported, ""]
     if doc.quick_hits:
@@ -878,6 +1035,9 @@ def render(cands: Sequence[Candidate], choice: Choice, digest_date: date, articl
             choice.sixty[:] = [(i, sentence) for i, sentence in choice.sixty if i != last]
             logger.info(f"Edition over budget: top story {by_id[last].story.judul!r} moved to Sekilas.")
             sekilas = [s._replace(guaranteed=True) if s.id == last else s for s in _sekilas(cands, choice, previous)[0]]
+            continue
+        if mode == "v2" and sekilas:
+            sekilas = sekilas[:-1]
             continue
         logger.warning(f"Edition is {count} words with nothing left to trim (budget {WORD_BUDGET}).")
         return markdown, count, sekilas
@@ -953,6 +1113,7 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     choice, fallback, reasons = choose(
         summarizer, cands, digest_date, no_call_reason, policy,
         market_strip=strip if mode == "v2" else (),
+        fmt=mode,
     )
     before = shown_before(previous)
     drop_repeated_tops(cands, choice, before, policy)
@@ -964,7 +1125,7 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
                          "alur_items": 0, "no_history": 0, "agenda": 0, "demoted": 0, "repaired": 0, "errors": 0,
                          "stopped": no_call_reason}
         else:
-            written, arc_stats, arc_trace = write_arcs(summarizer, cands, choice, digest_date, arcs)
+            written, arc_stats, arc_trace = write_arcs(summarizer, cands, choice, digest_date, arcs, fmt=mode)
     digest_stories = sum(len(s["clusters"]) for s in sections)
     markdown, count, sekilas = render(cands, choice, digest_date, article_count, outlet_count, digest_stories,
                                       written, before, group_news, market_strip=strip, fmt=mode)
