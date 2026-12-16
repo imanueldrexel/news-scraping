@@ -1,6 +1,6 @@
 # SRC-83 (#650) -- SUARAMERDEKA: register suaramerdeka.com -- flat sitemap-news.xml, per-article category from the URL section
 Status: HELD (AC4)
-Held until: 2026-12-16 (AC4: completion of in-flight 2026-12-16 19:00 WIB scheduled crawl -- sitemap and full_text pending)
+Held until: 2026-12-17 (AC4: full 36-source fleet full_text completion on next scheduled crawl 2026-12-17 07:00 WIB; SUARAMERDEKA sitemap + full_text passed, but 2026-12-16 19:00 WIB run was terminated by Task Scheduler PT4H / 0x41306 mid-MERDEKA leaving 24/32 other sources incomplete in full_text)
 Round: 0 / 3
 Red commit: c32140d
 Contract frozen: 2026-12-16
@@ -23,6 +23,7 @@ Contract frozen: 2026-12-16
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 0 (held) | NIT | none | 3/87 saved articles (`articles_id` `375253`, `375232`, `375287`) contain an inline mid-body `Baca Juga:` link inside a prose `<p>` tag; body still ends cleanly with the article's last paragraph (AC2 unaffected). | noted |
 
 QA Round 1 (2026-12-16, audited `9856ae6` / feat `8d873cd` / red `c32140d`; round not consumed per rule 12): 0 blockers, 0 follow-ups, 0 nits. `ticket.py verify SRC-83`: `23 passed, 1 warning in 21.88s`; `repo_rules.check_all('.')`: `[]`; unit batch (`test_website_name_validation.py`, `test_repo_hygiene.py`, `test_run_lock.py`): `53 passed, 1 warning in 30.62s`; no DB code/migration so `tests/integration` skipped. Acceptance tamper diff (`git diff c32140d..HEAD -- tests/unit/test_src83_acceptance.py`): empty. Mutation testing in isolated temp copy (`%TEMP%\src83-qa-mutants`, cleaned up): `6 / 6 killed` (`M1_url_key_branch`, `M2_include_all_sitemaps`, `M3_no_url_section_category`, `M4_missing_healthy_registration`, `M5_trafilatura_fallback`, `M6_keep_outlet_suffix`). AC1 PASS, AC2 PASS, AC5 PASS (owner approval in `#650` comment 2). Out of scope (`religi`, `sitemap-web.xml`, `sitemap-image.xml`, Backfill, `SUARA`): untouched. AC3 (post-merge live) and AC4 (`run: 1` post-merge scheduled crawl) held.
 
@@ -31,6 +32,10 @@ Post-merge live AC3 QA (2026-12-16 10:21 WIB, independent audit on `dev` `9b91d0
 VERDICT: HELD (AC4)
 
 Post-merge AC4 QA check (2026-12-16 21:21 WIB, independent audit on `dev` `6f9ecc64e218ae06a126ff55be3c4b4710798cc8`; round not consumed per rule 12): tonight's `2026-12-16 19:00 WIB` scheduled crawl (`logs/scheduled_crawl_2026-12-16_1908.log`, PID 6140 / worker 42820) is still in progress at `[sitemap 27/36] PIKIRANRAKYAT` (projected `full_text` 6,886s not yet started). `repo_rules.check_all('.')`: `[]`; combined Wave 2 pytest: `67 passed, 1 warning in 59.26s` (rc 0); tamper diff (`c32140d..HEAD -- tests/unit/test_src83_acceptance.py`): empty. `SUARAMERDEKA` has not yet been reached in Phase 1 (`sitemap`, queued at 31/36) or Phase 2 (`full_text`, queued 4th); 0 `crawl_log`, `sitemaps`, and `articles` rows so far. Fleet status check pending completion (note: `KUMPARAN` `sitemap` `failed` `SSLError` matches pre-existing 07:00 WIB baseline). Holding on AC4 until the scheduled crawl finishes.
+
+VERDICT: HELD (AC4)
+
+Final Wave 2 AC4 QA audit (2026-12-17 00:20 WIB, independent audit on `dev` `6c6b9cd7e0ed1d1e48a7fe33377e08a7fc8dccb4`; round not consumed per rule 12): 0 blockers, 0 follow-ups, 1 nit (`N1`). `repo_rules.py check_all`: exit 0; tamper diff (`c32140d..HEAD -- tests/unit/test_src83_acceptance.py`): empty; combined Wave 2 pytest: `67 passed, 1 warning in 33.48s` (rc 0). `SUARAMERDEKA` scheduled-crawl evidence (`logs/scheduled_crawl_2026-12-16_1908.log` + read-only PostgreSQL): Phase 1 (`sitemap`, `log_id=11006`) `completed` (`21:25:42..21:25:46 WIB`, 4s, `article_count=179`, 0 errors; 179 distinct links, 0 null `published_at`, 0 non-canonical links); Phase 2 (`full_text`, `log_id=11015`) `completed` (`22:08:56..22:16:40 WIB`, 465s, `article_count=87`, `pre_denied=61`, `attempted=118`, `extracted=118`); `articles` = 87 (`nasional` 24, `semarang-raya` 19, `ekonomi` 14, `internasional` 14, `jawa-tengah` 14, `otomotif` 2), 0 denied-category leaks (`bola`/`olahraga`/`hiburan`/`religi`/`gaya-hidup` all pre-denied), length 788–6,047ch (avg 3,334ch, p50 3,261ch), 0 short `<200ch`, 87/87 clean writers (0 `, Suara Merdeka` suffix), 0 repeated headlines / cookie walls (3/87 inline mid-body `Baca Juga:` noted as `N1`). Fleet-wide status preservation: Phase 1 `sitemap` preserved 32/32 pre-existing sources (35 `completed`, 1 `KUMPARAN` pre-existing `SSLError` `failed`), but Phase 2 `full_text` was terminated by Windows Task Scheduler at `PT4H` (`22:59:54 WIB`, `0x41306`) mid-`MERDEKA` (`log_id=11024` left `started`), leaving 24/32 pre-existing sources incomplete in `full_text` (all 4 Wave 2 + 8 pre-existing sources before kill `completed`). Operational timeout (not a `SRC-83` defect), so 0 blockers; holding on AC4 until a full 36-source scheduled crawl completes (`2026-12-17 07:00 WIB`).
 
 VERDICT: HELD (AC4)
 
