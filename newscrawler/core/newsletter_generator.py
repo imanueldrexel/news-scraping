@@ -15,6 +15,7 @@ from newscrawler.core.constants import (
     NEWSLETTER_MAX_CONSECUTIVE_SUMMARY_ERRORS,
     NEWSLETTER_MIN_CLUSTER_SIZE,
     NEWSLETTER_MIN_SUMMARY_SHARE,
+    NEWSLETTER_SUMMARIZE_ALL,
     NEWSLETTER_ARCS,
     NLI_MODEL,
     NLI_SHADOW,
@@ -509,20 +510,40 @@ class NewsletterGenerator:
             cluster.apply(story, shown)
         return story
 
+    @staticmethod
+    def _summarize_all() -> bool:
+        env = os.getenv("NEWSLETTER_SUMMARIZE_ALL")
+        if env is not None:
+            return env.strip().lower() in ("1", "true", "yes")
+        return bool(NEWSLETTER_SUMMARIZE_ALL)
+
     def _summarize_sections(self, sections: list, trace: Optional[list] = None,
                             digest_date: Optional[date] = None) -> SummaryStats:
-        """SYS-68 (#216): summarize every shown cluster, counting the real
-        summaries. A quota error stops the calls at once (the provider refuses
-        all of them today); NEWSLETTER_MAX_CONSECUTIVE_SUMMARY_ERRORS failures
-        in a row stop them too (an outage). A refused answer (SYS-82) is not an
-        outage: the provider answered. Every cluster without a summary shows
-        its headlines, and the stats say how many."""
+        """SYS-68 (#216) / DBT-95 (#669): summarize edition-eligible clusters by
+        default (or every shown cluster when NEWSLETTER_SUMMARIZE_ALL=1),
+        counting the real summaries. A quota error stops the calls at once (the
+        provider refuses all of them today); NEWSLETTER_MAX_CONSECUTIVE_SUMMARY_ERRORS
+        failures in a row stop them too (an outage). A refused answer (SYS-82)
+        is not an outage: the provider answered. Every cluster without a summary
+        shows its headlines, and the stats say how many."""
         stats = SummaryStats(provider=getattr(self._summarizer, "name", None))
         if self._summarizer is None:
             stats.stopped = "no_provider"
         else:
             self._diversify(sections, stats)
-        clusters = [c for section in sections for c in section["clusters"]]
+        if self._summarize_all():
+            clusters = [c for section in sections for c in section["clusters"]]
+        else:
+            clusters = []
+            for section in sections:
+                topic = section["topic"]
+                for cluster in section["clusters"]:
+                    cand = newsletter_edition.Candidate(0, topic, cluster)
+                    if newsletter_edition.relevance.edition_eligible(cand):
+                        clusters.append(cluster)
+                    else:
+                        cluster.summary = None
+                        cluster.fallback = self.headline_summary(cluster.articles)
         stats.total = len(clusters)
         consecutive_errors = 0
         for cluster in clusters:

@@ -91,6 +91,8 @@ class TestSummaryAccounting:
         assert (stats["summarized"], stats["total"], stats["stopped"]) == (0, 6, "quota")
 
     def test_quota_mid_run_keeps_the_summaries_already_written(self, monkeypatch, tmp_path):
+        # DBT-95: _day(10) includes 2 secondary 1-portal topics; opt in to full-archive summarization.
+        monkeypatch.setenv("NEWSLETTER_SUMMARIZE_ALL", "1")
         s = FakeNewsroom(story=[VALID, VALID, QuotaExhausted("429")])
         gen, ds = _gen(monkeypatch, s)
         path = _run(gen, ds, monkeypatch, tmp_path, _day(10))
