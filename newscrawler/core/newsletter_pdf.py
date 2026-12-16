@@ -322,14 +322,19 @@ def _edition_story(block: Block, s: dict, lead: bool) -> list:
 
 
 def _flow_phone_story(out: "_Flow", flowables: list) -> None:
-    """Owner decision 2026-10-05 (OPS-42): on the phone page a top story may run
-    on to the next page -- keeping each whole left one story per page and a
-    12-page edition -- but never from a bare heading or into a bare link: the
-    title stays with the first sentence (and with a section band before it),
-    and the 'Baca di' line stays with the line before it. A short story is one
-    block, as before."""
-    if len(flowables) <= 4:
+    """Owner decision 2026-10-05 (OPS-42) & OPS-84 (#668): on the phone page a top
+    story may run on to the next page -- keeping each whole left one story per page
+    and large blank gaps on pages 1-4 for 3-4-flowable arc stories -- but never
+    from a bare heading or into a bare link: the title stays with the first
+    sentence (and with a section band before it), and for 4+-flowable stories the
+    'Baca di' line stays with the line before it. Only a 1-2-flowable story is
+    wrapped in one indivisible KeepTogether."""
+    if len(flowables) <= 2:
         out.keep(flowables)
+        return
+    if len(flowables) == 3:
+        out.keep(flowables[:2])
+        out.free(flowables[2:])
         return
     out.keep(flowables[:2])
     out.free(flowables[2:-2])
