@@ -1,6 +1,6 @@
 # SRC-84 (#651) -- RRI: register rri.co.id -- 36 top-level section sitemaps (26 kept); 5,814 per-station copies and /en/ never listed
 Status: HELD (AC4)
-Held until: 2026-12-16 (AC4: first scheduled crawl after merge, 2026-12-16 19:00 WIB)
+Held until: 2026-12-16 (AC4: completion of in-flight 2026-12-16 19:00 WIB scheduled crawl -- sitemap and full_text pending)
 Round: 0 / 3
 Red commit: 72d8490
 Contract frozen: 2026-12-16
@@ -26,6 +26,10 @@ Contract frozen: 2026-12-16
 | N2 | 1 (held) | NIT | AC2 mutation | Temp-copy mutation testing killed 7/9; 2 defensive guards (`M5_keep_noncontent`, `M6_no_kata_kunci_stop`) survived because `.noncontent` has no `_BODY_TAGS` children and `Kata Kunci` is outside `#body-berita` in the 3 fixtures. | noted |
 
 Post-merge live AC3 QA (2026-12-16 10:22 WIB, independent audit on `dev` `9b91d0e9583c24ae95f82437621b04a038cd4bb9`; round not consumed per rule 12): 0 blockers, 0 follow-ups, 0 new nits. `repo_rules.check_all('.')`: `[]`; `ticket.py verify SRC-84`: `29 passed, 1 warning in 13.57s` (rc 0); tamper diff (`72d8490..HEAD -- tests/unit/test_src84_acceptance.py`): empty; `NEWS_L1/` and `NEWS_L2/` absent. Live `check_crawlers.py --website RRI --sample-size 3`: `RRI OK bisnis 36/10 50 3 3/3 (3172ch) 3.0` (`extractors=['site', 'site', 'site']`, `out_of_scope=0`, `cascaded=0`, rc 0); `probe_branch_scope.py --website RRI --fail-on-url-keys`: rc 0 (`36 branches listed, 10 dropped as soft, 0 dropped as archive, 26 crawled, 0 keyed by URL`; soft: `advertorial, hiburan, hobi, kuliner, olimpik, otosport, piala-dunia-2026, sepak-bola, sudut-pandang, wisata`). AC3 PASS. Holding solely for AC4 (`run: 1`, 2026-12-16 19:00 WIB scheduled crawl).
+
+VERDICT: HELD (AC4)
+
+Post-merge AC4 QA check (2026-12-16 21:21 WIB, independent audit on `dev` `6f9ecc64e218ae06a126ff55be3c4b4710798cc8`; round not consumed per rule 12): tonight's `2026-12-16 19:00 WIB` scheduled crawl (`logs/scheduled_crawl_2026-12-16_1908.log`, PID 6140 / worker 42820) is still in progress at `[sitemap 27/36] PIKIRANRAKYAT` (projected `full_text` 6,886s not yet started). `repo_rules.check_all('.')`: `[]`; combined Wave 2 pytest: `67 passed, 1 warning in 59.26s` (rc 0); tamper diff (`72d8490..HEAD -- tests/unit/test_src84_acceptance.py`): empty. `RRI` has not yet been reached in Phase 1 (`sitemap`, queued next at 28/36 after `PIKIRANRAKYAT`) or Phase 2 (`full_text`, queued 3rd); 0 `crawl_log`, `sitemaps`, and `articles` rows so far. Fleet status check pending completion (note: `KUMPARAN` `sitemap` `failed` `SSLError` matches pre-existing 07:00 WIB baseline). Holding on AC4 until the scheduled crawl finishes.
 
 VERDICT: HELD (AC4)
 
