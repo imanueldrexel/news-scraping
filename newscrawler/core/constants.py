@@ -225,6 +225,9 @@ NEWSLETTER_SUMMARY_MAX_TOKENS = int(os.getenv("NEWSLETTER_SUMMARY_MAX_TOKENS", 6
 # clusters tell one story (core/story_grouping.py), and a section shows at most this many
 # clusters of one story; the rest join its "and N more" line. 0 turns the grouping off.
 NEWSLETTER_MAX_CLUSTERS_PER_STORY = int(os.getenv("NEWSLETTER_MAX_CLUSTERS_PER_STORY", 2))
+NEWSLETTER_SECONDARY_MIN_PORTALS = int(os.getenv("NEWSLETTER_SECONDARY_MIN_PORTALS", 5))
+NEWSLETTER_SECONDARY_UNANCHORED_MIN_PORTALS = int(os.getenv("NEWSLETTER_SECONDARY_UNANCHORED_MIN_PORTALS", 8))
+NEWSLETTER_SEKILAS_MIN_PORTALS = int(os.getenv("NEWSLETTER_SEKILAS_MIN_PORTALS", 2))
 
 # Story arcs (tracker #336, ADR-016). NEWSLETTER_ARCS=1 tells the edition's 3-4 top stories with their
 # back-story; 0 keeps today's edition byte for byte (SYS-149). The thread finder (SYS-147) searches

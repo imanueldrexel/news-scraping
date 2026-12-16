@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from newscrawler.core.newsletter_generator import Story
 
 from newscrawler.core import newsletter_copy as copy
+from newscrawler.core import newsletter_relevance as relevance
 from newscrawler.core import story_words
 from newscrawler.core.filter_rubric import TOPICS_FINANCE
 from newscrawler.core.llm_json import Rejected, ask_json, json_object
@@ -233,13 +234,17 @@ def candidates(sections: Sequence[dict]) -> List[Candidate]:
     day's GUARANTEED_TOP largest (by portal count; ties in section and rank
     order) that rank lower in a crowded section -- 2026-09-28's IHSG close, 14
     portals, was 4th in Pasar behind three 18-19-portal stories."""
-    shown = [c for section in sections for c in section["clusters"]]
+    eligible_sections = [
+        (section["topic"], [c for c in section["clusters"] if relevance.edition_eligible(Candidate(0, section["topic"], c))])
+        for section in sections
+    ]
+    shown = [c for _, clusters in eligible_sections for c in clusters]
     top = {id(c) for c in sorted(shown, key=lambda c: -len(c.outlets))[:GUARANTEED_TOP]}
     out = []
-    for section in sections:
-        for rank, cluster in enumerate(section["clusters"]):
+    for topic, clusters in eligible_sections:
+        for rank, cluster in enumerate(clusters):
             if rank < CANDIDATES_PER_SECTION or id(cluster) in top:
-                out.append(Candidate(len(out) + 1, section["topic"], cluster, guaranteed=id(cluster) in top))
+                out.append(Candidate(len(out) + 1, topic, cluster, guaranteed=id(cluster) in top))
     return out
 
 
@@ -661,7 +666,9 @@ def _sekilas(cands: Sequence[Candidate], choice: Choice, previous: Sequence[Show
     seen_groups, per_section, lines, echoed = set(), {}, [], []
     for c in cands:
         group = _group_of(c.id, choice.groups)
-        if not c.summarized or c.id in choice.utama or group in utama_groups or group in seen_groups:
+        if not c.summarized or not relevance.edition_eligible(c, for_sekilas=True):
+            continue
+        if c.id in choice.utama or group in utama_groups or group in seen_groups:
             continue
         if not c.guaranteed and per_section.get(c.topic, 0) >= SEKILAS_PER_SECTION:
             continue
