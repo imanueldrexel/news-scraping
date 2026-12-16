@@ -1,6 +1,6 @@
 # SRC-84 (#651) -- RRI: register rri.co.id -- 36 top-level section sitemaps (26 kept); 5,814 per-station copies and /en/ never listed
-Status: ready-for-qa (qa-held)
-Held until: 2026-12-17 (AC3, AC4: merge to dev, post-merge live check_crawlers/probe_branch_scope, and first scheduled crawl)
+Status: HELD (AC4)
+Held until: 2026-12-16 (AC4: first scheduled crawl after merge, 2026-12-16 19:00 WIB)
 Round: 0 / 3
 Red commit: 72d8490
 Contract frozen: 2026-12-16
@@ -10,7 +10,7 @@ Contract frozen: 2026-12-16
 |----|------|-----------|-------|--------|
 | AC1 | unit | Given a saved copy of the 5,886-child index, when `_get_branches` then `drop_soft_branches` run, then: 36 keys are listed and the 26 above are kept; the 10 named leaves are dropped as soft; 0 keys contain a station segment, `sitemap_web` or `/en/`, and no key is a URL; RRI is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name("RRI")` returns it. | tests/unit/test_src84_acceptance.py::test_ac1_* (5) | yes |
 | AC2 | unit | Given saved article pages (nasional, internasional, ekonomi/bisnis), when the crawler extracts them, then: the body starts with the lede, with no date, "Pusat Pemberitaan" or "Poin Utama" lines; the body ends before "Kata Kunci"; `_get_reporter_from_text` returns ["Aditya Prabowo"], with no editor; `published_at` equals the sitemap instant, at +07:00. | tests/unit/test_src84_acceptance.py::test_ac2_* (10) | yes |
-| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website RRI --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=36, soft_branches=10, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website RRI --fail-on-url-keys` exits 0 with no URL-KEYS. | owner merge, then live commands; branch dry-run and branches=36 vs 26 note in Dev log | no |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website RRI --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=36, soft_branches=10, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website RRI --fail-on-url-keys` exits 0 with no URL-KEYS. | post-merge on dev `9b91d0e9` (2026-12-16 10:22 WIB): `RRI            OK       bisnis       36/10       50     3     3/3 (3172ch)    3.0` (`extractors=['site','site','site']`, `out_of_scope=0`, `cascaded=0`); probe exit 0 (`36 branches listed, 10 dropped as soft, 0 dropped as archive, 26 crawled, 0 keyed by URL`) | yes |
 | AC4 | run: 1 | Given the first scheduled crawl after the merge, then RRI's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | first scheduled crawl after the merge | no |
 
 ## Verify
@@ -24,6 +24,10 @@ Contract frozen: 2026-12-16
 |----|-------|------|-------|--------------|--------|
 | N1 | 1 (held) | NIT | AC3 wording | `scripts/check_crawlers.py:279-280` reports `branches=36, soft_branches=10` (36 listed, 10 soft, 26 crawled); frozen AC3 says `branches=26, soft_branches=10` (owner's call; frozen AC3 untouched). | noted |
 | N2 | 1 (held) | NIT | AC2 mutation | Temp-copy mutation testing killed 7/9; 2 defensive guards (`M5_keep_noncontent`, `M6_no_kata_kunci_stop`) survived because `.noncontent` has no `_BODY_TAGS` children and `Kata Kunci` is outside `#body-berita` in the 3 fixtures. | noted |
+
+Post-merge live AC3 QA (2026-12-16 10:22 WIB, independent audit on `dev` `9b91d0e9583c24ae95f82437621b04a038cd4bb9`; round not consumed per rule 12): 0 blockers, 0 follow-ups, 0 new nits. `repo_rules.check_all('.')`: `[]`; `ticket.py verify SRC-84`: `29 passed, 1 warning in 13.57s` (rc 0); tamper diff (`72d8490..HEAD -- tests/unit/test_src84_acceptance.py`): empty; `NEWS_L1/` and `NEWS_L2/` absent. Live `check_crawlers.py --website RRI --sample-size 3`: `RRI OK bisnis 36/10 50 3 3/3 (3172ch) 3.0` (`extractors=['site', 'site', 'site']`, `out_of_scope=0`, `cascaded=0`, rc 0); `probe_branch_scope.py --website RRI --fail-on-url-keys`: rc 0 (`36 branches listed, 10 dropped as soft, 0 dropped as archive, 26 crawled, 0 keyed by URL`; soft: `advertorial, hiburan, hobi, kuliner, olimpik, otosport, piala-dunia-2026, sepak-bola, sudut-pandang, wisata`). AC3 PASS. Holding solely for AC4 (`run: 1`, 2026-12-16 19:00 WIB scheduled crawl).
+
+VERDICT: HELD (AC4)
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-16 AC3 wording, owner's call (only the owner changes an AC): `scripts/check_crawlers.py` reports LISTED/SOFT (`len(raw_branches)`), printing `36/10` (`branches=36, soft_branches=10`; 36 - 10 = 26 crawled). Frozen AC3 says `branches=26, soft_branches=10`, which cannot be printed while AC1 lists 36 keys and drops 10 as soft.

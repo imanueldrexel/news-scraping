@@ -1,6 +1,6 @@
 # SRC-81 (#648) -- METROTVNEWS: register metrotvnews.com -- nasional/internasional/ekonomi leaves, play + mtvn-corner denied, read/news aggregates skipped
-Status: qa-held
-Held until: 2026-12-16 (AC3, AC4: merge to dev, post-merge live AC3, then first scheduled crawl)
+Status: HELD (AC4)
+Held until: 2026-12-16 (AC4: first scheduled crawl after merge, 2026-12-16 19:00 WIB)
 Round: 0 / 3
 Red commit: 3af3b31
 Contract frozen: 2026-12-16
@@ -10,7 +10,7 @@ Contract frozen: 2026-12-16
 |----|------|-----------|-------|--------|
 | AC1 | unit | Given a saved copy of the 7-child index, when `_get_branches` then `drop_soft_branches` run, then: the kept keys are exactly `{nasional, internasional, ekonomi}`; `play` and `mtvn-corner` are dropped as soft; `read` and `news` are never keys, and no key is a URL; METROTVNEWS is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `newsletter_copy.OUTLET_NAMES`, and `validate_website_name("METROTVNEWS")` returns it. | tests/unit/test_src81_acceptance.py::test_ac1_* (4) | yes |
 | AC2 | unit | Given saved article HTML from each kept leaf and a saved leaf sitemap, when the crawler extracts them, then: the body starts with the lede: no caption, no repeated headline, no "• <date>" line; `_get_reporter_from_text` returns the `div#author` name without parentheses; `published_at` equals the sitemap instant, at +07:00. | tests/unit/test_src81_acceptance.py::test_ac2_* (9) | yes |
-| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website METROTVNEWS --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=5, soft_branches=2, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website METROTVNEWS --fail-on-url-keys` exits 0 with no URL-KEYS. | branch dry-run in Dev log; post-merge QA pending | no |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website METROTVNEWS --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=5, soft_branches=2, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website METROTVNEWS --fail-on-url-keys` exits 0 with no URL-KEYS. | post-merge on dev `9b91d0e9` (2026-12-16 10:23 WIB): `METROTVNEWS    OK       ekonomi      5/2         186    3     3/3 (2928ch)    3.0` (`extractors=['site','site','site']`, `out_of_scope=0`, `cascaded=0`); probe exit 0 (`5 branches listed, 2 dropped as soft, 0 dropped as archive, 3 crawled, 0 keyed by URL`) | yes |
 | AC4 | run: 1 | Given the first scheduled crawl after the merge, then METROTVNEWS's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | first scheduled crawl after merge | no |
 | AC5 | owner | Given that robots.txt blocks GPTBot, OpenAI, CCBot and ChatGPT-User by name but allows `*`, the owner decides whether to onboard metrotvnews.com before `status: ready-for-dev` is applied. | #648 owner comment (Orca Item 31 e624/e778) | yes |
 
@@ -37,6 +37,16 @@ Round not consumed (rule 12). No source or acceptance test edited. No database w
 - AC3 (live post-merge; note N1 on `branches=5, soft_branches=2` vs frozen `branches=3, soft_branches=2`) and AC4 (`run: 1` first scheduled crawl post-merge) held.
 
 VERDICT: HELD (AC3, AC4)
+
+## Post-merge live AC3 QA (2026-12-16 10:23 WIB, independent audit on `dev` `9b91d0e9583c24ae95f82437621b04a038cd4bb9`) -- VERDICT: HELD (AC4)
+
+Round not consumed (rule 12). 0 blockers, 0 follow-ups, 0 new nits.
+- `repo_rules.check_all('.')`: `[]`; `ticket.py verify SRC-81`: `27 passed, 1 warning in 27.81s` (rc 0); tamper diff (`3af3b31..HEAD -- tests/unit/test_src81_acceptance.py`): empty; `NEWS_L1/` and `NEWS_L2/` absent.
+- Live `check_crawlers.py --website METROTVNEWS --sample-size 3`: `METROTVNEWS OK ekonomi 5/2 186 3 3/3 (2928ch) 3.0` (`extractors=['site', 'site', 'site']`, `out_of_scope=0`, `cascaded=0`, rc 0).
+- Live `probe_branch_scope.py --website METROTVNEWS --fail-on-url-keys`: rc 0 (`5 branches listed, 2 dropped as soft, 0 dropped as archive, 3 crawled, 0 keyed by URL`; soft: `mtvn-corner, play`).
+- AC3 PASS. Holding solely for AC4 (`run: 1`, 2026-12-16 19:00 WIB scheduled crawl).
+
+VERDICT: HELD (AC4)
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-16 AC3 wording watchout (owner-only amendment): `check_crawlers.py` reports total listed branches (`kept + soft`) as `branches=`, printing `LISTED/SOFT = 5/2` (`branches=5, soft_branches=2`, 5 - 2 = 3 crawled) while frozen AC3 text says `branches=3, soft_branches=2`. Left AC3 text untouched for owner amendment.
