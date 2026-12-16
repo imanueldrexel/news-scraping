@@ -1,5 +1,6 @@
 # SRC-84 (#651) -- RRI: register rri.co.id -- 36 top-level section sitemaps (26 kept); 5,814 per-station copies and /en/ never listed
-Status: ready-for-qa
+Status: ready-for-qa (qa-held)
+Held until: 2026-12-17 (AC3, AC4: merge to dev, post-merge live check_crawlers/probe_branch_scope, and first scheduled crawl)
 Round: 0 / 3
 Red commit: 72d8490
 Contract frozen: 2026-12-16
@@ -21,6 +22,8 @@ Contract frozen: 2026-12-16
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 (held) | NIT | AC3 wording | `scripts/check_crawlers.py:279-280` reports `branches=36, soft_branches=10` (36 listed, 10 soft, 26 crawled); frozen AC3 says `branches=26, soft_branches=10` (owner's call; frozen AC3 untouched). | noted |
+| N2 | 1 (held) | NIT | AC2 mutation | Temp-copy mutation testing killed 7/9; 2 defensive guards (`M5_keep_noncontent`, `M6_no_kata_kunci_stop`) survived because `.noncontent` has no `_BODY_TAGS` children and `Kata Kunci` is outside `#body-berita` in the 3 fixtures. | noted |
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-16 AC3 wording, owner's call (only the owner changes an AC): `scripts/check_crawlers.py` reports LISTED/SOFT (`len(raw_branches)`), printing `36/10` (`branches=36, soft_branches=10`; 36 - 10 = 26 crawled). Frozen AC3 says `branches=26, soft_branches=10`, which cannot be printed while AC1 lists 36 keys and drops 10 as soft.
