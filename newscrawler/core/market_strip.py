@@ -445,14 +445,19 @@ def _extract_cluster_figures(
     primary_segments = _cluster_primary_segments(cluster)
     non_daily_mags = _collect_non_daily_pct_mags(primary_segments)
     primary_matches = []
+    saw_ungrounded_primary_value = False
     for seg in primary_segments:
         for clause in _split_clauses(seg, symbol):
+            if not _is_forecast_clause(clause):
+                cand_value = _extract_value_from_clause(symbol, clause)
+                if cand_value and unsupported_number(cand_value, src) is not None:
+                    saw_ungrounded_primary_value = True
             hit = _extract_from_clause(symbol, clause, src, non_daily_mags=non_daily_mags)
             if hit is not None:
                 primary_matches.append(hit)
     if primary_matches:
         return _pick_best_clause_match(symbol, primary_matches)
-    if _is_forecast_cluster(cluster):
+    if saw_ungrounded_primary_value or _is_forecast_cluster(cluster):
         return "", "", None, "flat", ""
 
     src_text = getattr(cluster, "source_text", None) or ""

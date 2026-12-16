@@ -104,3 +104,35 @@ class TestN1SameClauseFlatDirectionAndNonzeroPercent:
             assert oil.direction == "flat"
             assert oil.change == ""
             assert oil.change_pct is None
+
+
+class TestR3UngroundedPrimaryValueRejected:
+    def test_r3_ungrounded_primary_value_does_not_fallback_to_source_text(self):
+        c = _cluster(
+            judul="IHSG ditutup menguat 1,50% ke level 7.999,99",
+            inti="IHSG naik 1,50% ke 7.999,99.",
+            source_text="IHSG ditutup menguat 0,50% ke level 7.300,00 pada Rabu (16/12).",
+            posted_at=20261216,
+            portals=5,
+            sid=12161,
+            slug="ihsg-ungrounded-r3",
+        )
+        strip = build_market_strip([{"topic": "markets", "clusters": [c]}], date(2026, 12, 16))
+        assert strip == []
+
+    def test_r3_valueless_primary_still_falls_back_to_grounded_source_text(self):
+        c = _cluster(
+            judul="IHSG ditutup di zona hijau pada perdagangan hari ini",
+            inti="Indeks Harga Saham Gabungan menguat pada penutupan perdagangan.",
+            source_text="IHSG ditutup menguat 0,50% ke level 7.300,00 pada Rabu (16/12).",
+            posted_at=20261216,
+            portals=5,
+            sid=12162,
+            slug="ihsg-valueless-primary-r3",
+        )
+        strip = build_market_strip([{"topic": "markets", "clusters": [c]}], date(2026, 12, 16))
+        assert len(strip) == 1
+        assert strip[0].symbol == "IHSG"
+        assert strip[0].value == "7.300,00"
+        assert strip[0].change == "0,50%"
+        assert strip[0].direction == "up"
