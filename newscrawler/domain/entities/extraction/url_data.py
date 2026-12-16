@@ -52,3 +52,4 @@ class URL(enum.Enum):
     KATADATA = "https://katadata.co.id/sitemap.xml"
     SUARAMERDEKA = "https://www.suaramerdeka.com/sitemap.xml"
     RRI = "https://rri.co.id/sitemap.xml"
+    FORTUNEIDN = "https://www.fortuneidn.com/sitemap.xml"

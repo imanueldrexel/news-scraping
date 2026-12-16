@@ -31,6 +31,9 @@ from newscrawler.infrastructure.datasource.scrapers.detik.detik_crawler import (
 from newscrawler.infrastructure.datasource.scrapers.era_id.eraid_crawler import (
     EraIDCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.fortune_idn.fortuneidn_crawler import (
+    FortuneIdnCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.idn_financials.idnfinancials_crawler import (
     IDNFinancialsCrawler,
 )
@@ -137,4 +140,5 @@ CRAWLER_DICT = {
     WebsiteName.KATADATA.value: KatadataCrawler(),
     WebsiteName.SUARAMERDEKA.value: SuaraMerdekaCrawler(),
     WebsiteName.RRI.value: RriCrawler(),
+    WebsiteName.FORTUNEIDN.value: FortuneIdnCrawler(),
 }

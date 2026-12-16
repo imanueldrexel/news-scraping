@@ -255,6 +255,7 @@ SOURCE_SOFT_LEAVES = {
     # titles ("7 Spesies Penyu", "[QUIZ] Kucing Peliharaanmu") and all 5 gold rows;
     # the T-Rex trackway find was ruled popular-science packaging (owner 2026-12-03).
     "IDNTIMES": frozenset({"men", "life", "timmysirobot", "lokal-berdaya", "science"}),
+    "FORTUNEIDN": frozenset({"c-timmy"}),
     # SRC-77 (#575): LIPUTAN6 widened past `bisnis`, every live news leaf sampled
     # 2026-12-04. islami = fiqh, khutbah and dzikir guides ("Cara Membayar Fidyah
     # Puasa", "Khutbah Jumat 4 Desember 2026"); citizen6 = self-help listicles ("7

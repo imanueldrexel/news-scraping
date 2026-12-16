@@ -1,0 +1,30 @@
+# SRC-89 (#656) -- FORTUNEIDN: register fortuneidn.com -- 7 sections; c-timmy robot leaf denied and its -00-k4c38- pages skipped in market
+Status: qa-held
+Held until: 2026-12-16 (AC3: owner merge to dev + post-merge live check_crawlers/probe_branch_scope; AC4: first scheduled crawl after the merge)
+Round: 0 / 3 (the 2026-12-16 round-1 check ended HELD on AC3, AC4, so the round is not consumed: rule 12)
+Red commit: ed4991d
+Contract frozen: 2026-12-16
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given a saved copy of the 30-child index, when `_get_branches` then `drop_soft_branches` run, then: the listed keys are the 9 `sitemap-news` sections and the kept keys are exactly `{news, business, market, finance, tech, luxury, sharia}`; `english` and `c-timmy` are dropped as soft; no `-web`, `-image`, `polls`, `post`, `categories` or `tag` child is a key, and no key is a URL; FORTUNEIDN is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `OUTLET_NAMES`, and `validate_website_name` returns it. | tests/unit/test_src89_acceptance.py::test_ac1_* (4) | yes |
+| AC2 | unit | Given a saved `market` sitemap and 3 saved article pages (news, finance, luxury), when the crawler lists and extracts them, then: `out_of_scope_reason` is set for the 8 `-00-k4c38-` URLs and None for the other 6; `_get_reporter_from_text` returns ["Ekarina"] with no trailing " ."; `published_at` equals the sitemap instant, at +07:00; the body has no repeated headline. | tests/unit/test_src89_acceptance.py::test_ac2_* (12) | yes |
+| AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website FORTUNEIDN --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=7, soft_branches=2, links listed > 0, all 3 samples have text and no sampled URL contains `-00-k4c38-`. `scripts/experiments/probe_branch_scope.py --website FORTUNEIDN --fail-on-url-keys` exits 0. | owner merge, then live commands; branch dry-run and branches=9 vs 7 note in Dev log | no |
+| AC4 | run: 1 | Given the first scheduled crawl after the merge, then FORTUNEIDN's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | first scheduled crawl after the merge | no |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_src89_acceptance.py tests/unit/test_website_name_validation.py -q`
+
+## Out of scope
+- The English edition; `polls`; Any other IDN Media property; Ticker-price pages as a data source (ADR-037); Backfill.
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+| — | 1 (HELD) | — | — | Zero blockers, zero follow-ups, zero nits. Offline AC1 & AC2 pass (verify 30 passed; unit batch 462 passed, 7 skipped; repo_rules `[]`; tamper diff empty; 7/7 mutants killed in isolated temp copy). AC3 & AC4 held pending owner merge to `dev` and first scheduled crawl. Owner wording note (non-blocking, frozen AC3 untouched): `check_crawlers.py` reports `branches=9, soft_branches=2` (total listed vs soft-dropped; 7 crawled), whereas frozen AC3 states `branches=7, soft_branches=2`. | verified |
+
+## Dev log (newest first, 1-3 lines per session)
+- 2026-12-16 AC3 wording, owner's call (only the owner changes an AC): `check_crawlers.py` `branches` counts total LISTED sections (`len(raw_branches)`), so it prints `branches=9, soft_branches=2` (9 - 2 = 7 crawled). Frozen AC3 text says `branches=7, soft_branches=2`, which cannot be printed while AC1 lists 9 keys and `soft_branches=2`.
+- 2026-12-16 live branch AC3 dry-run: `FORTUNEIDN     OK       finance      9/2         13     3     3/3 (2178ch)    3.4` (`extractors: ["site", "site", "site"]`, `branches: 9, soft_branches: 2, out_of_scope: 0`, branch `finance` has zero `-00-k4c38-` URLs); `probe_branch_scope.py --website FORTUNEIDN --fail-on-url-keys` exit 0 (`fleet: 9 branches listed, 2 dropped as soft, 0 dropped as archive, 7 crawled, 0 keyed by URL`).
+- 2026-12-16 dev handoff: red `ed4991d`, dev `b08ff17`. `ticket.py verify SRC-89`: `30 passed, 1 warning in 12.56s` (rc 0); `repo_rules.check_all('.')`: `[]`; unit batch (`test_website_name_validation`, `test_repo_hygiene`, `test_run_lock`, `test_primary_extractor`, `test_soft_branch_drop`, `test_kumparan_crawler`): `446 passed, 7 skipped, 3 warnings in 29.36s`. Site selector (`div#article-description` + `div#article-listicle`) extracts clean bodies with no repeated headline (`PRIMARY_EXTRACTOR = "site"`).

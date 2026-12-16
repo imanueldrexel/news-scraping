@@ -38,3 +38,4 @@ class WebsiteName(Enum):
     KATADATA = "KATADATA"
     SUARAMERDEKA = "SUARAMERDEKA"
     RRI = "RRI"
+    FORTUNEIDN = "FORTUNEIDN"
