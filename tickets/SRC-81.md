@@ -1,6 +1,6 @@
 # SRC-81 (#648) -- METROTVNEWS: register metrotvnews.com -- nasional/internasional/ekonomi leaves, play + mtvn-corner denied, read/news aggregates skipped
 Status: HELD (AC4)
-Held until: 2026-12-16 (AC4: first scheduled crawl after merge, 2026-12-16 19:00 WIB)
+Held until: 2026-12-16 (AC4: completion of in-flight 2026-12-16 19:00 WIB scheduled crawl -- sitemap ok, full_text pending)
 Round: 0 / 3
 Red commit: 3af3b31
 Contract frozen: 2026-12-16
@@ -45,6 +45,16 @@ Round not consumed (rule 12). 0 blockers, 0 follow-ups, 0 new nits.
 - Live `check_crawlers.py --website METROTVNEWS --sample-size 3`: `METROTVNEWS OK ekonomi 5/2 186 3 3/3 (2928ch) 3.0` (`extractors=['site', 'site', 'site']`, `out_of_scope=0`, `cascaded=0`, rc 0).
 - Live `probe_branch_scope.py --website METROTVNEWS --fail-on-url-keys`: rc 0 (`5 branches listed, 2 dropped as soft, 0 dropped as archive, 3 crawled, 0 keyed by URL`; soft: `mtvn-corner, play`).
 - AC3 PASS. Holding solely for AC4 (`run: 1`, 2026-12-16 19:00 WIB scheduled crawl).
+
+VERDICT: HELD (AC4)
+
+## Post-merge AC4 QA check (2026-12-16 21:21 WIB, independent audit on `dev` `6f9ecc64e218ae06a126ff55be3c4b4710798cc8`) -- VERDICT: HELD (AC4)
+
+Round not consumed (rule 12): tonight's `2026-12-16 19:00 WIB` scheduled crawl (`logs/scheduled_crawl_2026-12-16_1908.log`, PID 6140 / worker 42820) is still in progress at `[sitemap 27/36] PIKIRANRAKYAT` (projected `full_text` 6,886s not yet started).
+- Regression/hygiene at `6f9ecc6`: `repo_rules.check_all('.')`: `[]`; combined Wave 2 pytest (`test_src81/83/84/89_acceptance.py` + `test_website_name_validation.py`): `67 passed, 1 warning in 59.26s` (rc 0); tamper diff (`3af3b31..HEAD -- tests/unit/test_src81_acceptance.py`): empty.
+- Phase 1 (`sitemap`) evidence (read-only DB + log): `crawl_log` `log_id=11000` `completed` (`2026-12-16 21:16:47..21:17:04 WIB`, 17s), `article_count=664`, 0 errors; dropped 2 soft branches (`mtvn-corner, play`); 186 undated entries skipped cleanly; `sitemaps` rows = 664 (`nasional` 389, `ekonomi` 177, `internasional` 98), 0 duplicate links, 0 null `published_at`, 0 `/play/` or `mtvn-corner` or denied-category leaks.
+- Phase 2 (`full_text`) & fleet check: `articles` rows = 0 (`full_text` not yet started; `METROTVNEWS` is queued 2nd in Phase 2); 10 Phase-1 sources and all 36 Phase-2 sources still pending (note: `KUMPARAN` `sitemap` `failed` `SSLError` matches pre-existing 07:00 WIB baseline).
+- Cannot mark AC4 PASS until Phase 2 `full_text` completes with `article_count > 0`, saved article body quality is verified, and the full scheduled run finishes.
 
 VERDICT: HELD (AC4)
 
