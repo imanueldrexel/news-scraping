@@ -815,12 +815,13 @@ M = [
   'picked = _pick(pool, policy.fallback_utama, required_non_finance(cands, groups, policy), groups,', 'picked = _pick(pool, policy.fallback_utama, 0, groups,'),
  ('sys83_word_budget_ignored', 'newscrawler/core/newsletter_edition.py',
   '        if count <= WORD_BUDGET:\n            return markdown, count, sekilas', '        if True:\n            return markdown, count, sekilas'),
+ # SYS-308 (#663): retargeted -- _sekilas split the summarized/relevance guard from the duplicate-group guard.
  ('sys83_duplicate_in_sekilas', 'newscrawler/core/newsletter_edition.py',
-  '        if not c.summarized or c.id in choice.utama or group in utama_groups or group in seen_groups:',
-  '        if not c.summarized or c.id in choice.utama:'),
+  '        if c.id in choice.utama or group in utama_groups or group in seen_groups:',
+  '        if c.id in choice.utama:'),
  ('sys83_headline_only_in_sekilas', 'newscrawler/core/newsletter_edition.py',
-  '        if not c.summarized or c.id in choice.utama or group in utama_groups or group in seen_groups:',
-  '        if c.summarized and (c.id in choice.utama or group in utama_groups or group in seen_groups):'),
+  '        if not c.summarized or not relevance.edition_eligible(c, for_sekilas=True):',
+  '        if not relevance.edition_eligible(c, for_sekilas=True):'),
  ('sys83_quota_retried', 'newscrawler/core/llm_json.py',                 # DBT-73: the loop moved
   '            reasons.append("quota")\n            break', '            reasons.append("quota")\n            continue'),
  ('sys83_stale_edition_kept', 'newscrawler/core/newsletter_generator.py',
