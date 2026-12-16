@@ -352,6 +352,7 @@ SOURCE_SOFT_LEAVES = {
     # Publikasi Katadata" ("TASPEN Raih Predikat Most Trusted Company"); infografik = the same,
     # as images ("IPAK Capai 91,84"); podcast = audio episodes, newest 2023-02-17.
     "KATADATA": frozenset({"info", "infografik", "podcast"}),
+    "METROTVNEWS": frozenset({"play", "mtvn-corner"}),
 }
 
 # SYS-35 (#118): the category gate was asymmetric by accident -- a category

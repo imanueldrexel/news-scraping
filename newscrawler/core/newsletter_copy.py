@@ -67,6 +67,7 @@ OUTLET_NAMES = {
     "LIPUTAN6":       "Liputan6",
     "MEDIAINDONESIA": "Media Indonesia",
     "MERDEKA":        "Merdeka.com",
+    "METROTVNEWS":    "Metrotvnews.com",
     "OKEZONE":        "Okezone",
     "PIKIRANRAKYAT":  "Pikiran Rakyat",
     "SINDONEWS":      "SINDOnews",
