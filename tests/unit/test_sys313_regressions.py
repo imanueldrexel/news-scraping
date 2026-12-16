@@ -1,5 +1,7 @@
 """SYS-313 (#670) Round 2 regression tests for QA blockers B1, B2, and nit N1."""
+import ast
 from datetime import date
+from pathlib import Path
 
 from newscrawler.core.market_strip import build_market_strip, classify_benchmark
 from tests.unit.test_sys313_acceptance import _cluster
@@ -136,3 +138,47 @@ class TestR3UngroundedPrimaryValueRejected:
         assert strip[0].value == "7.300,00"
         assert strip[0].change == "0,50%"
         assert strip[0].direction == "up"
+
+
+class TestReplayNewsletterV2DotenvOrder:
+    def test_load_dotenv_runs_before_newscrawler_core_imports(self):
+        script_path = (
+            Path(__file__).resolve().parents[2]
+            / "scripts"
+            / "experiments"
+            / "replay_newsletter_v2.py"
+        )
+        tree = ast.parse(script_path.read_text(encoding="utf-8"))
+
+        load_dotenv_line = None
+        first_newscrawler_core_line = None
+
+        for node in tree.body:
+            if (
+                load_dotenv_line is None
+                and isinstance(node, ast.Expr)
+                and isinstance(node.value, ast.Call)
+                and isinstance(node.value.func, ast.Name)
+                and node.value.func.id == "load_dotenv"
+            ):
+                load_dotenv_line = node.lineno
+            elif first_newscrawler_core_line is None:
+                if isinstance(node, ast.Import) and any(
+                    alias.name.startswith("newscrawler.core") for alias in node.names
+                ):
+                    first_newscrawler_core_line = node.lineno
+                elif (
+                    isinstance(node, ast.ImportFrom)
+                    and node.module
+                    and node.module.startswith("newscrawler.core")
+                ):
+                    first_newscrawler_core_line = node.lineno
+
+        assert load_dotenv_line is not None, (
+            "replay_newsletter_v2.py must call load_dotenv() at module top level"
+        )
+        assert first_newscrawler_core_line is not None
+        assert load_dotenv_line < first_newscrawler_core_line, (
+            f"load_dotenv() (line {load_dotenv_line}) must run before newscrawler.core.* "
+            f"imports (line {first_newscrawler_core_line})"
+        )

@@ -24,6 +24,10 @@ SCRIPTS_DIR = os.path.join(ROOT, "scripts")
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv(os.path.join(ROOT, ".env"))
+
 import newscrawler.core.newsletter_edition as ne  # noqa: E402
 import newscrawler.core.newsletter_generator as ng  # noqa: E402
 from newscrawler.core import peak_hours  # noqa: E402
@@ -214,11 +218,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-    from dotenv import load_dotenv
     from preview_newsletter import ReadOnlyNewsletterDataSource
     from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 
-    load_dotenv(os.path.join(ROOT, ".env"))
     ds = ReadOnlyNewsletterDataSource(SQLAlchemyClient())
     generator = ng.NewsletterGenerator(ds, usage=None)
     raw_summarizer = generator._summarizer
