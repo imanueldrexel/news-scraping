@@ -1,7 +1,6 @@
 # SRC-81 (#648) -- METROTVNEWS: register metrotvnews.com -- nasional/internasional/ekonomi leaves, play + mtvn-corner denied, read/news aggregates skipped
-Status: HELD (AC4)
-Held until: 2026-12-17 (AC4: full 36-source fleet full_text completion on next scheduled crawl 2026-12-17 07:00 WIB; METROTVNEWS sitemap + full_text passed, but 2026-12-16 19:00 WIB run was terminated by Task Scheduler PT4H / 0x41306 mid-MERDEKA leaving 24/32 other sources incomplete in full_text)
-Round: 0 / 3
+Status: PASS
+Round: 1 / 3
 Red commit: 3af3b31
 Contract frozen: 2026-12-16
 
@@ -11,7 +10,7 @@ Contract frozen: 2026-12-16
 | AC1 | unit | Given a saved copy of the 7-child index, when `_get_branches` then `drop_soft_branches` run, then: the kept keys are exactly `{nasional, internasional, ekonomi}`; `play` and `mtvn-corner` are dropped as soft; `read` and `news` are never keys, and no key is a URL; METROTVNEWS is in `WebsiteName`, `URL`, `CRAWLER_DICT`, `__main__.HEALTHY` and `newsletter_copy.OUTLET_NAMES`, and `validate_website_name("METROTVNEWS")` returns it. | tests/unit/test_src81_acceptance.py::test_ac1_* (4) | yes |
 | AC2 | unit | Given saved article HTML from each kept leaf and a saved leaf sitemap, when the crawler extracts them, then: the body starts with the lede: no caption, no repeated headline, no "• <date>" line; `_get_reporter_from_text` returns the `div#author` name without parentheses; `published_at` equals the sitemap instant, at +07:00. | tests/unit/test_src81_acceptance.py::test_ac2_* (9) | yes |
 | AC3 | live: `venv\Scripts\python.exe scripts/check_crawlers.py --website METROTVNEWS --sample-size 3` | Given prod after the merge, then the status is OK or FALLBACK, branches=5, soft_branches=2, links listed > 0 and all 3 samples have text. `scripts/experiments/probe_branch_scope.py --website METROTVNEWS --fail-on-url-keys` exits 0 with no URL-KEYS. | post-merge on dev `9b91d0e9` (2026-12-16 10:23 WIB): `METROTVNEWS    OK       ekonomi      5/2         186    3     3/3 (2928ch)    3.0` (`extractors=['site','site','site']`, `out_of_scope=0`, `cascaded=0`); probe exit 0 (`5 branches listed, 2 dropped as soft, 0 dropped as archive, 3 crawled, 0 keyed by URL`) | yes |
-| AC4 | run: 1 | Given the first scheduled crawl after the merge, then METROTVNEWS's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | first scheduled crawl after merge | no |
+| AC4 | run: 1 | Given the first scheduled crawl after the merge, then METROTVNEWS's `crawl_log` row is `completed` with `article_count` > 0, and every other source's row keeps its previous status. | 2026-12-17 07:00 WIB scheduled crawl (`logs/scheduled_crawl_2026-12-17_0700.log`): `sitemap` `log_id=11088` `completed` (`article_count=53`), `full_text` `log_id=11125` `completed` (`article_count=407`); 32/32 pre-existing sources preserved status across both phases | yes |
 | AC5 | owner | Given that robots.txt blocks GPTBot, OpenAI, CCBot and ChatGPT-User by name but allows `*`, the owner decides whether to onboard metrotvnews.com before `status: ready-for-dev` is applied. | #648 owner comment (Orca Item 31 e624/e778) | yes |
 
 ## Verify
@@ -71,6 +70,19 @@ Round not consumed (rule 12). 0 blockers, 0 follow-ups, 0 new nits.
   - Operational timeout (not a `SRC-81` defect), so 0 blockers; however AC4's second clause ("every other source's row keeps its previous status") cannot be signed off until a full 36-source scheduled crawl completes (`2026-12-17 07:00 WIB`).
 
 VERDICT: HELD (AC4)
+
+## Final Wave 2 AC4 QA audit (2026-12-17 09:20 WIB, independent audit on `dev` `4d6126b`) -- VERDICT: PASS
+
+Round 1 / 3 consumed. 0 blockers, 0 follow-ups, 0 new nits.
+- Regression/hygiene at `4d6126b`: `repo_rules.py check_all`: exit 0 (0 violations); tamper diff (`3af3b31..HEAD -- tests/unit/test_src81_acceptance.py`): empty; combined Wave 2 pytest (`test_src81/83/84/89_acceptance.py` + `test_website_name_validation.py`): `67 passed, 1 warning in 25.24s` (rc 0).
+- `METROTVNEWS` scheduled-crawl evidence (`logs/scheduled_crawl_2026-12-17_0700.log`, clean finish `07:00:10..08:31:56 WIB`, no crawl process running, no `PT4H` timeout + read-only PostgreSQL):
+  - Phase 1 (`sitemap`, `log_id=11088`): `completed` (`07:04:58..07:05:02 WIB`, 4s), `article_count=53`, 0 errors (673 listed, 185 undated skipped, 2 soft branches dropped `mtvn-corner, play`; +53 new: `nasional` 42, `ekonomi` 7, `internasional` 4; cumulative 717 distinct sitemaps, 0 null `published_at`, 0 `/play/` / `mtvn-corner` / out-of-scope leaks).
+  - Phase 2 (`full_text`, `log_id=11125`): `completed` (`08:16:53..08:21:18 WIB`, 265s), `article_count=407`, 0 errors (`pre_denied=0, attempted=449, extracted=449, passed_filter=407, saved=407`, draining the 396 evening backlog + new sitemaps).
+  - Article quality: morning 407 (`nasional` 247, `ekonomi` 97, `internasional` 63, length 641–7,619ch, avg 2,589.6ch, p50 2,362ch) / total 646 (641–9,493ch, avg 2,589.2ch, p50 2,338ch), 0 `<200ch`, 0 writer parens, 0 repeated headlines / bullet-dates / cookie walls, 0 leaks.
+- Fleet-wide status preservation (all 36 sources vs `2026-12-16 07:00 WIB` & `2026-12-15 19:00 WIB` baselines): Phase 1 (`sitemap`) 35/36 `completed`, 1/36 `failed` (`KUMPARAN` pre-existing `SSLError` unchanged); Phase 2 (`full_text`) 36/36 `completed`. 32/32 pre-existing sources kept their previous status across both phases.
+- AC1–AC5 all PASS.
+
+VERDICT: PASS
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-16 AC3 wording watchout (owner-only amendment): `check_crawlers.py` reports total listed branches (`kept + soft`) as `branches=`, printing `LISTED/SOFT = 5/2` (`branches=5, soft_branches=2`, 5 - 2 = 3 crawled) while frozen AC3 text says `branches=3, soft_branches=2`. Left AC3 text untouched for owner amendment.
