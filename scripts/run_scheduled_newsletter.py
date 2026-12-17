@@ -265,7 +265,7 @@ def _deliver(target_date, digest_path, edition_path, row) -> None:
         if _email_enabled():
             _send_email_edition(target_date, doc, web_url)
         if send_pdf:
-            edition_pdf = _render_pdf(target_date, edition_path, edition=True)
+            edition_pdf = _render_edition_doc_pdf(target_date, doc, edition_path)
             if edition_pdf is not None:
                 _send_pdf_file(target_date, edition_pdf)
         return
@@ -324,6 +324,18 @@ def no_edition_message(target_date, row) -> str:
     if missing > 0:
         lines.append(escape(copy.degraded(missing)))
     return "\n".join(lines)
+
+
+def _render_edition_doc_pdf(target_date, doc, edition_path):
+    """Render the phone PDF directly from EditionDoc, or None on error."""
+    try:
+        from newscrawler.core import newsletter_pdf
+        pdf_path = os.path.splitext(edition_path)[0] + ".pdf"
+        return newsletter_pdf.render_edition_doc_pdf(doc, pdf_path)
+    except Exception as e:  # noqa: BLE001
+        logger.exception("newsletter EditionDoc PDF could not be rendered")
+        _notify("PDF %s not made: %s: %s" % (target_date, type(e).__name__, str(e)[:200]))
+        return None
 
 
 def _render_pdf(target_date, markdown_path, edition):

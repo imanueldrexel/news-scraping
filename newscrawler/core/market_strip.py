@@ -105,6 +105,14 @@ _CLAUSE_SPLIT_RE = re.compile(
     re.IGNORECASE,
 )
 _OIL_SPLIT_RE = re.compile(r"(?=\b(?:brent|wti)\b)", re.IGNORECASE)
+_POLICY_RATE_PCT_RE = re.compile(
+    r"\b(?:"
+    r"suku\s+bunga(?:\s+acuan)?|bunga\s+acuan|bi[- ]?rate|bi7drr|"
+    r"fed\s+funds?\s+rate|inflasi|ihk|cpi|imbal\s+hasil|yield|kupon|"
+    r"ppn|pajak|tarif\s+(?:impor|bea)|bea\s+masuk"
+    r")\b",
+    re.IGNORECASE,
+)
 
 
 def _cluster_headline(cluster) -> str:
@@ -161,6 +169,23 @@ def _split_clauses(text: str, symbol: str) -> List[str]:
                 continue
         clauses.append(part)
     return clauses
+
+
+def _is_policy_rate_pct(clause: str, match: re.Match) -> bool:
+    start = max(0, match.start() - 50)
+    end = min(len(clause), match.end() + 25)
+    prev_comma = clause.rfind(",", start, match.start())
+    if prev_comma != -1:
+        start = prev_comma + 1
+    next_comma = clause.find(",", match.end(), end)
+    if next_comma != -1:
+        end = next_comma
+    for other in _PCT_RE.finditer(clause):
+        if other.end() <= match.start() and other.end() > start:
+            start = other.end()
+        elif other.start() >= match.end() and other.start() < end:
+            end = other.start()
+    return bool(_POLICY_RATE_PCT_RE.search(clause[start:end]))
 
 
 def _is_non_daily_pct(clause: str, match: re.Match) -> bool:
@@ -335,7 +360,7 @@ def _extract_daily_change_from_clause(
             if unsupported_number(cand, src) is None:
                 return cand
     for cm in _PCT_RE.finditer(clause):
-        if _is_non_daily_pct(clause, cm):
+        if _is_non_daily_pct(clause, cm) or _is_policy_rate_pct(clause, cm):
             continue
         if non_daily_mags:
             mag = _parse_float_id(cm.group(1))

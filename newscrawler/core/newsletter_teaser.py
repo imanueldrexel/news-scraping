@@ -41,10 +41,21 @@ def _escape_md(text: str) -> str:
 
 
 def _hook_text(doc: EditionDoc) -> str:
+    if getattr(doc, "hook", ""):
+        return _one_line(doc.hook)
     if doc.sixty_seconds:
         return _one_line(doc.sixty_seconds[0])
     if doc.lead_stories:
         return _one_line(doc.lead_stories[0].judul or doc.lead_stories[0].inti)
+    return ""
+
+
+def _direction_marker(direction: str) -> str:
+    d = (direction or "").strip().lower()
+    if d == "up":
+        return "▲ "
+    if d == "down":
+        return "▼ "
     return ""
 
 
@@ -56,7 +67,8 @@ def _market_summary_raw(tickers: List[MarketTicker]) -> str:
         chg = _one_line(t.change)
         piece = f"{label} {val}" if val else label
         if chg:
-            piece += f" ({chg})"
+            marker = "" if chg.startswith(("▲", "▼", "+", "-")) else _direction_marker(t.direction)
+            piece += f" ({marker}{chg})"
         if piece:
             parts.append(piece)
     return " · ".join(parts)
@@ -77,14 +89,17 @@ def _assemble_telegram(
     market: str,
     leads: List[str],
     web_url: str,
+    stat: str = "",
 ) -> str:
     lines = [header]
     if hook:
         lines += ["", f"<i>{html_escape(hook, quote=False)}</i>"]
     if market:
         lines += ["", f"<b>{html_escape(copy.MARKET_STRIP, quote=False)}:</b> {html_escape(market, quote=False)}"]
+    if stat:
+        lines += ["", f"<b>{html_escape(copy.STAT_OF_DAY, quote=False)}:</b> {html_escape(stat, quote=False)}"]
     if leads:
-        lines.append("")
+        lines += ["", f"<b>{html_escape(copy.TOP_STORIES, quote=False)}</b>"]
         lines.extend(f"• {html_escape(item, quote=False)}" for item in leads)
     if web_url:
         href = html_escape(web_url, quote=True)
@@ -99,12 +114,15 @@ def _assemble_whatsapp(
     market: str,
     leads: List[str],
     web_url: str,
+    stat: str = "",
 ) -> str:
     lines = [header]
     if hook:
         lines += ["", f"_{_escape_md(hook)}_"]
     if market:
         lines += ["", f"*{copy.MARKET_STRIP}:* {_escape_md(market)}"]
+    if stat:
+        lines += ["", f"*{copy.STAT_OF_DAY}:* {_escape_md(stat)}"]
     if leads:
         lines.append("")
         lines.extend(f"• {_escape_md(item)}" for item in leads)
@@ -120,28 +138,28 @@ def _fit_teaser(
     market: str,
     leads: List[str],
     web_url: str,
+    stat: str = "",
     max_chars: int = TEASER_MAX_CHARS,
 ) -> str:
-    """Progressively tighten dynamic segments so output is always <= max_chars."""
-    text = assembler(header, hook, market, leads, web_url)
+    text = assembler(header, hook, market, leads, web_url, stat)
     if len(text) <= max_chars:
         return text
 
-    for lead_cap, hook_cap, market_cap in (
-        (220, 260, 280),
-        (140, 180, 200),
-        (90, 120, 140),
-        (50, 80, 100),
+    for lead_cap, hook_cap, market_cap, stat_cap in (
+        (220, 260, 280, 180),
+        (140, 180, 200, 120),
+        (90, 120, 140, 80),
+        (50, 80, 100, 0),
     ):
         trimmed_leads = [_truncate(item, lead_cap) for item in leads]
         trimmed_hook = _truncate(hook, hook_cap)
         trimmed_market = _truncate(market, market_cap)
-        text = assembler(header, trimmed_hook, trimmed_market, trimmed_leads, web_url)
+        trimmed_stat = _truncate(stat, stat_cap) if stat_cap else ""
+        text = assembler(header, trimmed_hook, trimmed_market, trimmed_leads, web_url, trimmed_stat)
         if len(text) <= max_chars:
             return text
 
-    # Final safeguard for extreme inputs: keep header + web_url within max_chars.
-    text = assembler(header, "", "", [], web_url)
+    text = assembler(header, "", "", [], web_url, "")
     if len(text) <= max_chars:
         return text
     return text[:max_chars]
@@ -154,8 +172,9 @@ def render_telegram_teaser(doc: EditionDoc, web_url: str = "") -> str:
     header = f"<b>{title}</b> · {dateline}" if dateline else f"<b>{title}</b>"
     hook = _hook_text(doc)
     market = _market_summary_raw(doc.market_strip)
+    stat = _one_line(getattr(doc, "stat_of_day", ""))
     leads = _lead_texts(doc)
-    return _fit_teaser(_assemble_telegram, header, hook, market, leads, (web_url or "").strip())
+    return _fit_teaser(_assemble_telegram, header, hook, market, leads, (web_url or "").strip(), stat)
 
 
 def render_whatsapp_teaser(doc: EditionDoc, web_url: str = "") -> str:
@@ -165,5 +184,6 @@ def render_whatsapp_teaser(doc: EditionDoc, web_url: str = "") -> str:
     header = f"*{title}* · {dateline}" if dateline else f"*{title}*"
     hook = _hook_text(doc)
     market = _market_summary_raw(doc.market_strip)
+    stat = _one_line(getattr(doc, "stat_of_day", ""))
     leads = _lead_texts(doc)
-    return _fit_teaser(_assemble_whatsapp, header, hook, market, leads, (web_url or "").strip())
+    return _fit_teaser(_assemble_whatsapp, header, hook, market, leads, (web_url or "").strip(), stat)
