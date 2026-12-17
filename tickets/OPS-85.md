@@ -1,6 +1,6 @@
 # OPS-85 (#671) -- Restyle Telegram phone PDF & teaser to Coastal Sky and fix USD/IDR BI-Rate % guard
-Status: ready-for-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: 7e5bb2a
 Contract frozen: 2026-12-17
 
@@ -23,6 +23,7 @@ Contract frozen: 2026-12-17
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| NIT-1 | 1 | NIT | AC2 | Removing `hits[-2:] + footer_flow` bundling without forcing a pagebreak still fits on page 5 for the 25-hit fixture; bundling is present in `build_edition_doc_story` and forced orphan-footer mutant is killed. | noted |--------|
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-17: Red `7e5bb2a`, candidate dev `b1708d1`. Implemented `build_edition_doc_story`/`render_edition_doc_pdf` (Coastal Sky & Sunlit Butter, anti-orphan footer, `Mengapa penting:` on all leads with `why_it_matters`), legacy `inline()` bold-link fix, `_deliver()` EditionDoc PDF wiring, Morning Brew Telegram teaser polish, and `market_strip` policy-rate/inflation `%` guard. Verified `ticket.py verify OPS-85` (4 passed), targeted regression (103 passed), and full `tests/unit` (6354 passed, 8 skipped).
