@@ -2802,12 +2802,18 @@ body.is-overlay-open {
     flex-shrink: 0;
     min-height: 38px;
   }
+  #quick-hits-filters,
+  .edisi-topic-chips,
   .edisi-quick-filters {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     gap: .35rem;
+    max-width: 100%;
+    min-width: 0;
   }
+  #quick-hits-filters::-webkit-scrollbar,
+  .edisi-topic-chips::-webkit-scrollbar,
   .edisi-quick-filters::-webkit-scrollbar { display: none; }
   .edisi-topic-chip {
     white-space: nowrap;
