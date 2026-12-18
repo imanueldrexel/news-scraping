@@ -226,7 +226,12 @@ def _timeline_moment(m: MomentRow) -> dict:
         "outlet": outlet(a.source),
         "date": copy.tanggal_kartu(a.posted_at),
     } for a in m.angles]
-    label = (m.label or "").strip() or (angles[0]["headline"] if angles else "")
+    raw_label = (m.label or "").strip()
+    is_single_dup = (
+        len(angles) == 1
+        and (not raw_label or raw_label == angles[0]["headline"].strip())
+    )
+    label = "" if is_single_dup else (raw_label or (angles[0]["headline"] if angles else ""))
     return {
         "event_id": m.event_id,
         "date_range": copy.rentang_tanggal(m.first_date, m.last_date, m.event_date),
