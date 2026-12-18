@@ -30,7 +30,7 @@ class TestPrompt:
     def test_carries_the_fixed_not_enough_sentence_and_the_rules(self):
         prompt = a.build_prompt("q", [_hit()], [], TODAY)
         assert f'tulis persis: "{copy.NOT_ENOUGH}"' in prompt
-        assert "Total maks. 120 kata" in prompt
+        assert "Total maks. 150 kata" in prompt
         assert "tanpa Markdown" in prompt
 
     def test_no_internal_source_name_or_raw_date_in_the_articles(self):
