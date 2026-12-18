@@ -2698,16 +2698,37 @@ body.is-overlay-open {
   }
 
   .hero {
-    padding: 1.05rem 0 .8rem;
+    padding: .65rem 0 .45rem;
     text-align: left;
   }
   .hero h1 {
-    font-size: 1.38rem;
-    margin-bottom: .4rem;
+    font-size: 1.22rem;
+    line-height: 1.25;
+    margin-bottom: .25rem;
   }
   .hero .corpus {
     font-size: var(--step--1);
+    line-height: 1.35;
     margin: 0;
+  }
+
+  .home-edition-card {
+    margin: .55rem 0 .65rem;
+    padding: .55rem .75rem;
+  }
+  .home-edition-head {
+    margin-bottom: .35rem;
+    gap: .35rem;
+    flex-wrap: nowrap;
+  }
+  .home-edition-counts {
+    display: none;
+  }
+  .home-edition-link {
+    min-height: 32px;
+  }
+  .home-market-chip {
+    padding: .28rem .5rem;
   }
 
   .filter-controls {
@@ -2751,10 +2772,13 @@ body.is-overlay-open {
   }
 
   .trending-deck {
-    margin-top: .85rem;
+    margin-top: .55rem;
+  }
+  .deck-header {
+    margin-bottom: .45rem;
   }
   .entity-pill {
-    min-height: 40px;
+    min-height: 38px;
   }
 
   .page:has(#thread .turn) .search-area {
