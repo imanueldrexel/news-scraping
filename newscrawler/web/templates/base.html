@@ -35,12 +35,12 @@
 
     <section class="rail-pinned" aria-labelledby="rail-pinned-heading">
       <h2 class="rail-section-label" id="rail-pinned-heading">{{ copy.RAIL_PINNED_HEADING }}</h2>
-      <ul class="pinned-entities" id="pinned-entities"
-          data-empty-label="{{ copy.RAIL_PINNED_EMPTY }}"
-          data-unpin-label="{{ copy.INSPECTOR_UNPIN }}"
-          data-inspector-prefix="/entitas/">
-        <li class="rail-pinned-empty">{{ copy.RAIL_PINNED_EMPTY }}</li>
-      </ul>
+      <div class="pinned-entities" id="pinned-entities" role="list"
+           data-empty-label="{{ copy.RAIL_PINNED_EMPTY }}"
+           data-unpin-label="{{ copy.INSPECTOR_UNPIN }}"
+           data-inspector-prefix="/entitas/">
+        <p class="rail-pinned-empty">{{ copy.RAIL_PINNED_EMPTY }}</p>
+      </div>
     </section>
 
     <div class="rail-freshness" id="rail-freshness">

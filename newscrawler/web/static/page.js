@@ -143,15 +143,16 @@
     var unpinLabel = list.dataset.unpinLabel || "";
     list.innerHTML = "";
     if (!pins.length) {
-      var emptyLi = document.createElement("li");
-      emptyLi.className = "rail-pinned-empty";
-      emptyLi.textContent = list.dataset.emptyLabel || "";
-      list.appendChild(emptyLi);
+      var emptyEl = document.createElement("p");
+      emptyEl.className = "rail-pinned-empty";
+      emptyEl.textContent = list.dataset.emptyLabel || "";
+      list.appendChild(emptyEl);
       return;
     }
     pins.forEach(function (pin) {
-      var li = document.createElement("li");
-      li.className = "rail-pinned-item";
+      var item = document.createElement("div");
+      item.className = "rail-pinned-item";
+      item.setAttribute("role", "listitem");
       var link = document.createElement("a");
       link.className = "rail-pinned-link";
       link.href = prefix + encodeURIComponent(pin.id);
@@ -174,11 +175,11 @@
       rm.dataset.unpinId = String(pin.id);
       rm.setAttribute("aria-label", unpinLabel);
       rm.textContent = "×";
-      li.appendChild(link);
-      li.appendChild(rm);
-      list.appendChild(li);
+      item.appendChild(link);
+      item.appendChild(rm);
+      list.appendChild(item);
       if (window.htmx && typeof window.htmx.process === "function") {
-        window.htmx.process(li);
+        window.htmx.process(item);
       }
     });
   }
