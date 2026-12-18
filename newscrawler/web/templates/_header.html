@@ -14,6 +14,14 @@
 
     <div class="topbar-actions">
       {% if dateline %}<span class="dateline">{{ dateline }}</span>{% endif %}
+      <button type="button" class="topbar-omni-btn" data-omni-open
+              aria-label="{{ copy.OMNI_OPEN_LABEL }}" title="{{ copy.OMNI_OPEN_LABEL }}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <kbd class="omni-kbd">{{ copy.OMNI_SHORTCUT }}</kbd>
+      </button>
       <button type="button" class="theme-toggle" data-theme-toggle
               aria-label="{{ copy.THEME_TOGGLE }}" title="{{ copy.THEME_TOGGLE }}"
               data-label-light="{{ copy.THEME_LIGHT }}" data-label-dark="{{ copy.THEME_DARK }}">

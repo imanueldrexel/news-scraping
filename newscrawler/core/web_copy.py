@@ -180,6 +180,38 @@ EDISI_NOT_FOUND = "Edisi untuk tanggal tersebut tidak ditemukan."
 EDISI_INVALID_DATE = "Format tanggal tidak valid. Gunakan format YYYY-MM-DD."
 EDISI_FOOTER_DEFAULT = "Disusun oleh NewsAggregator dari portal berita Indonesia."
 
+# ── Phase 2 Workbench, Inspector & Omni-Router (SYS-315 #673) ───────────────
+RAIL_NAV_LABEL = "Navigasi ruang kerja"
+RAIL_EDISI_TODAY = "Edisi Hari Ini"
+RAIL_ENTITAS_IDX = "Entitas & IDX"
+RAIL_EDISI_ARCHIVE = "Arsip Edisi"
+RAIL_PINNED_HEADING = "Entitas disematkan"
+RAIL_PINNED_EMPTY = "Belum ada entitas disematkan."
+RAIL_FRESHNESS_BADGE = "{active}/{total} portal aktif"
+RAIL_FRESHNESS_FALLBACK = "Portal berita aktif"
+INSPECTOR_LABEL = "Panel inspeksi entitas"
+INSPECTOR_CLOSE = "Tutup panel"
+INSPECTOR_PIN = "Sematkan"
+INSPECTOR_UNPIN = "Lepas sematan"
+INSPECTOR_FULL_PAGE = "Buka profil lengkap →"
+INSPECTOR_SPARKBAR_LABEL = "Aktivitas 26 pekan"
+OMNI_OPEN_LABEL = "Buka pencarian cepat"
+OMNI_SHORTCUT = "⌘K"
+OMNI_TITLE = "Pencarian cepat"
+OMNI_PLACEHOLDER = "Cari entitas, kode saham IDX, atau tanya berita…"
+OMNI_CLOSE = "Tutup pencarian cepat"
+OMNI_ENTITIES_HEADING = "Entitas & Emiten IDX"
+OMNI_ASK_HEADING = "Tanya Berita"
+OMNI_ASK_ACTION = "Tanyakan tentang “{q}” di Tanya Berita →"
+OMNI_EMPTY_HINT = "Ketik nama tokoh, lembaga, kode saham (mis. BBCA), atau pertanyaan."
+OMNI_NO_ENTITIES = "Tidak ada entitas atau kode saham yang cocok."
+
+
+def freshness_badge(active_portals: Optional[int], total_portals: Optional[int]) -> str:
+    if active_portals is None or total_portals is None or total_portals <= 0:
+        return RAIL_FRESHNESS_FALLBACK
+    return RAIL_FRESHNESS_BADGE.format(active=angka(active_portals), total=angka(total_portals))
+
 
 def persen(value: float) -> str:
     """55.25 -> '55,25%', 6.1 -> '6,1%'."""

@@ -232,11 +232,41 @@ class QueryRequest(BaseModel):
     session_id: Optional[str] = None
 
 
+def _shell_context(stats=None) -> dict:
+    """SYS-315: Postgres/file-only workbench rail metadata (latest edition + portal freshness)."""
+    if stats is None:
+        try:
+            stats = _get_site_stats().get()
+        except Exception:  # noqa: BLE001 -- shell renders cleanly without stats
+            stats = None
+    latest_date = None
+    try:
+        latest_date = _get_newsletter_store().latest_edition_date()
+    except Exception:  # noqa: BLE001 -- rail falls back to /edisi
+        latest_date = None
+    active = getattr(stats, "active_portals", None) if stats is not None else None
+    total = getattr(stats, "total_portals", None) if stats is not None else None
+    portals = getattr(stats, "portals", None) if stats is not None else None
+    if active is None:
+        active = portals
+    if total is None:
+        total = portals
+    return {
+        "latest_edition_date": latest_date,
+        "active_portals": active,
+        "total_portals": total,
+    }
+
+
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request, q: str = ""):
-    stats = await run_in_threadpool(lambda: _get_site_stats().get())
+    def _load():
+        stats = _get_site_stats().get()
+        return stats, _shell_context(stats)
+
+    stats, shell = await run_in_threadpool(_load)
     today = date.today()
     return templates.TemplateResponse(request, "index.html", {
         "dateline": tanggal(today),
@@ -246,6 +276,7 @@ async def index(request: Request, q: str = ""):
         "rising": getattr(stats, "rising_entities", ()),
         "prefill_q": q.strip()[:RAG_QUESTION_MAX_CHARS],
         "active_nav": "home",
+        "shell": shell,
     })
 
 
@@ -256,15 +287,18 @@ async def entitas_search(request: Request, q: str = "", jenis: str = ""):
     SYS-279: `jenis` PERSON/ORGANIZATION keeps that kind only; anything else shows both."""
     query = q.strip()
     kind = jenis if jenis in entity_pages.PAGE_TYPES else ""
-    if query:
-        results = await run_in_threadpool(lambda: entity_pages.search(_get_entity_store(), query, kind))
-        rising = []
-    else:
-        results = []
-        rising = await run_in_threadpool(lambda: entity_pages.rising(_get_entity_store(), date.today(), kind=kind))
     hx = bool(request.headers.get("HX-Request"))
+
+    def _load():
+        if query:
+            res, ris = entity_pages.search(_get_entity_store(), query, kind), []
+        else:
+            res, ris = [], entity_pages.rising(_get_entity_store(), date.today(), kind=kind)
+        return res, ris, None if hx else _shell_context()
+
+    results, rising, shell = await run_in_threadpool(_load)
     ctx = {"q": query, "jenis": kind, "results": results, "rising": rising, "notice": None,
-           "active_nav": "entitas", "hx": hx}
+           "active_nav": "entitas", "hx": hx, "shell": shell}
     if hx:
         return templates.TemplateResponse(request, "_entitas_results.html", ctx)
     return templates.TemplateResponse(request, "entitas_cari.html", ctx)
@@ -273,14 +307,42 @@ async def entitas_search(request: Request, q: str = "", jenis: str = ""):
 @app.get("/entitas/{entity_id}", response_class=HTMLResponse)
 async def entitas_page(request: Request, entity_id: int):
     """SYS-133 (ADR-034) / SYS-244: one person's or organisation's page across every portal; 404 for a location."""
-    view = await run_in_threadpool(lambda: entity_pages.page(_get_entity_store(), entity_id, date.today()))
+    def _load():
+        return entity_pages.page(_get_entity_store(), entity_id, date.today()), _shell_context()
+
+    view, shell = await run_in_threadpool(_load)
     if view is None:
         return templates.TemplateResponse(request, "entitas_cari.html", {
             "q": "", "results": [], "rising": [], "notice": web_copy.ENTITY_NOT_FOUND,
-            "active_nav": "entitas"}, status_code=404)
+            "active_nav": "entitas", "shell": shell}, status_code=404)
     ask_href = "/?" + urlencode({"q": web_copy.ENTITY_ASK_QUESTION.format(name=view.entity.name)})
     return templates.TemplateResponse(request, "entitas.html", {
-        "page": view, "ask_href": ask_href, "active_nav": "entitas"})
+        "page": view, "ask_href": ask_href, "active_nav": "entitas", "shell": shell})
+
+
+@app.get("/entitas/{entity_id}/inspector", response_class=HTMLResponse)
+async def entitas_inspector(request: Request, entity_id: int):
+    """SYS-315: Postgres-only live Entity/KSEI inspector fragment; 404 for unknown or LOCATION."""
+    view = await run_in_threadpool(lambda: entity_pages.inspector(_get_entity_store(), entity_id, date.today()))
+    if view is None:
+        return HTMLResponse("", status_code=404)
+    ask_href = "/?" + urlencode({"q": web_copy.ENTITY_ASK_QUESTION.format(name=view.entity.name)})
+    return templates.TemplateResponse(request, "_entity_inspector.html", {
+        "page": view, "ask_href": ask_href,
+    })
+
+
+@app.get("/api/omni", response_class=HTMLResponse)
+async def api_omni(request: Request, q: str = ""):
+    """SYS-315: Postgres-only Cmd+K omni-search for entities, IDX tickers, and Tanya Berita routing."""
+    query = q.strip()[:RAG_QUESTION_MAX_CHARS]
+    entities = await run_in_threadpool(lambda: entity_pages.omni_search(_get_entity_store(), query)) if query else []
+    ask_href = "/?" + urlencode({"q": query}) if query else ""
+    return templates.TemplateResponse(request, "_omni_results.html", {
+        "q": query,
+        "entities": entities,
+        "ask_href": ask_href,
+    })
 
 
 @app.get("/entitas/{entity_id}/linimasa", response_class=HTMLResponse)
@@ -314,11 +376,20 @@ async def entitas_timeline(request: Request, entity_id: int,
 @app.get("/edisi", response_class=HTMLResponse)
 async def edisi_archive(request: Request):
     """SYS-312 (#667): Daily edition archive; Postgres/file only, never loads MiniLM/Qdrant."""
-    editions = await run_in_threadpool(lambda: _get_newsletter_store().list_editions())
+    def _load():
+        editions = _get_newsletter_store().list_editions()
+        shell = _shell_context()
+        if editions and not shell["latest_edition_date"]:
+            shell["latest_edition_date"] = editions[0].iso_date
+        return editions, shell
+
+    editions, shell = await run_in_threadpool(_load)
     return templates.TemplateResponse(request, "edisi_arsip.html", {
         "editions": editions,
         "notice": None,
         "active_nav": "edisi",
+        "rail_section": "archive",
+        "shell": shell,
     })
 
 
@@ -327,26 +398,32 @@ async def edisi_detail(request: Request, digest_date: str):
     """SYS-312 (#667): Daily edition reader; 400 on malformed date, 404 on missing date."""
     parsed = newsletter_pages.parse_digest_date(digest_date)
     if parsed is None:
-        editions = await run_in_threadpool(lambda: _get_newsletter_store().list_editions())
+        editions, shell = await run_in_threadpool(lambda: (_get_newsletter_store().list_editions(), _shell_context()))
         return templates.TemplateResponse(request, "edisi_arsip.html", {
             "editions": editions,
             "notice": web_copy.EDISI_INVALID_DATE,
             "active_nav": "edisi",
+            "rail_section": "archive",
+            "shell": shell,
         }, status_code=400)
 
-    edition = await run_in_threadpool(lambda: _get_newsletter_store().load_edition(parsed))
+    edition, shell = await run_in_threadpool(lambda: (_get_newsletter_store().load_edition(parsed), _shell_context()))
     if edition is None:
         editions = await run_in_threadpool(lambda: _get_newsletter_store().list_editions())
         return templates.TemplateResponse(request, "edisi_arsip.html", {
             "editions": editions,
             "notice": web_copy.EDISI_NOT_FOUND,
             "active_nav": "edisi",
+            "rail_section": "archive",
+            "shell": shell,
         }, status_code=404)
 
     return templates.TemplateResponse(request, "edisi.html", {
         "edition": edition,
         "dateline": edition.dateline,
         "active_nav": "edisi",
+        "rail_section": "today" if shell.get("latest_edition_date") == parsed.isoformat() else "archive",
+        "shell": shell,
     })
 
 
