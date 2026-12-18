@@ -14,6 +14,7 @@
 </head>
 <body{% if active_nav == "edisi" %} class="edisi-body"{% endif %}>
 {% include "_header.html" %}
+{% set latest_href = "/edisi/" ~ shell.latest_edition_date if shell and shell.latest_edition_date else "/edisi" %}
 <div class="workbench" id="workbench">
   <aside class="workbench-rail" id="workbench-rail" aria-label="{{ copy.RAIL_NAV_LABEL }}">
     <button type="button" class="rail-omni-btn" data-omni-open aria-label="{{ copy.OMNI_OPEN_LABEL }}">
@@ -27,7 +28,6 @@
 
     <nav class="rail-nav" aria-label="{{ copy.RAIL_NAV_LABEL }}">
       <a class="rail-link" href="/"{% if active_nav == "home" %} aria-current="page"{% endif %}>{{ copy.TITLE }}</a>
-      {% set latest_href = "/edisi/" ~ shell.latest_edition_date if shell and shell.latest_edition_date else "/edisi" %}
       <a class="rail-link" href="{{ latest_href }}"{% if active_nav == "edisi" and rail_section == "today" %} aria-current="page"{% endif %}>{{ copy.RAIL_EDISI_TODAY }}</a>
       <a class="rail-link" href="/entitas"{% if active_nav == "entitas" %} aria-current="page"{% endif %}>{{ copy.RAIL_ENTITAS_IDX }}</a>
       <a class="rail-link" href="/edisi"{% if active_nav == "edisi" and rail_section != "today" %} aria-current="page"{% endif %}>{{ copy.RAIL_EDISI_ARCHIVE }}</a>
@@ -50,6 +50,10 @@
   </aside>
 
   <div class="workbench-center" id="workbench-center">
+    <section class="mobile-pinned-bar" data-pinned-mirror hidden
+             aria-label="{{ copy.MOBILE_PINNED_LABEL }}"
+             data-unpin-label="{{ copy.INSPECTOR_UNPIN }}"
+             data-inspector-prefix="/entitas/"></section>
     {% block content %}{% endblock %}
   </div>
 
@@ -75,6 +79,26 @@
     </div>
     <div class="omni-results" id="omni-results" aria-live="polite">
       <p class="omni-hint">{{ copy.OMNI_EMPTY_HINT }}</p>
+      <div class="omni-quick-hub" id="omni-quick-hub" data-omni-quick-hub>
+        <div class="omni-group" data-omni-pinned-wrap hidden>
+          <div class="omni-group-label">{{ copy.RAIL_PINNED_HEADING }}</div>
+          <div class="omni-pinned-list" data-omni-pinned
+               data-unpin-label="{{ copy.INSPECTOR_UNPIN }}"
+               data-inspector-prefix="/entitas/"></div>
+        </div>
+        <div class="omni-group">
+          <div class="omni-group-label">{{ copy.OMNI_QUICK_HEADING }}</div>
+          <div class="omni-quick-links">
+            <a class="omni-item" href="{{ latest_href }}" data-omni-close-on-click>
+              <span class="omni-item-name">{{ copy.RAIL_EDISI_TODAY }}</span>
+            </a>
+            <div class="omni-freshness">
+              <span class="freshness-dot" aria-hidden="true"></span>
+              <span>{{ copy.freshness_badge(shell.active_portals if shell else None, shell.total_portals if shell else None) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -87,14 +111,23 @@
     </svg>
     <span class="mobile-nav-label">{{ copy.TITLE }}</span>
   </a>
-  <a class="mobile-nav-link" href="/edisi"{% if active_nav == "edisi" %} aria-current="page"{% endif %}>
+  <a class="mobile-nav-link" href="{{ latest_href }}"{% if active_nav == "edisi" and rail_section == "today" %} aria-current="page"{% endif %}>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
       <path d="M18 14h-8"></path>
       <path d="M15 18h-5"></path>
       <path d="M10 6h8v4h-8V6Z"></path>
     </svg>
-    <span class="mobile-nav-label">{{ copy.EDISI_TITLE }}</span>
+    <span class="mobile-nav-label">{{ copy.MOBILE_NAV_TODAY }}</span>
+  </a>
+  <a class="mobile-nav-link" href="/edisi"{% if active_nav == "edisi" and rail_section != "today" %} aria-current="page"{% endif %}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+      <line x1="16" y1="2" x2="16" y2="6"></line>
+      <line x1="8" y1="2" x2="8" y2="6"></line>
+      <line x1="3" y1="10" x2="21" y2="10"></line>
+    </svg>
+    <span class="mobile-nav-label">{{ copy.MOBILE_NAV_ARCHIVE }}</span>
   </a>
   <a class="mobile-nav-link" href="/entitas"{% if active_nav == "entitas" %} aria-current="page"{% endif %}>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -229,6 +229,14 @@ ENTITY_MAKRO_HEADING = "Penggerak Makro 7 Hari"
 ENTITY_MENTIONS_7D = "{n} artikel dalam 7 hari"
 ENTITY_TAB_EMPTY = "Belum ada entitas untuk tab ini."
 
+# ── Phase 4 Mobile Parity & Rearrangement (SYS-317 #676) ────────────────────
+MOBILE_NAV_TODAY = "Hari Ini"
+MOBILE_NAV_ARCHIVE = "Arsip"
+MOBILE_PINNED_LABEL = "Entitas disematkan"
+OMNI_QUICK_HEADING = "Akses cepat"
+EDISI_ARCHIVE_MONTH_JUMP_LABEL = "Loncat ke bulan arsip"
+HOME_EDITION_LABEL = "Ringkasan edisi terbaru"
+
 
 def freshness_badge(active_portals: Optional[int], total_portals: Optional[int]) -> str:
     if active_portals is None or total_portals is None or total_portals <= 0:

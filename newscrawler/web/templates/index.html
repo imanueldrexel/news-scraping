@@ -3,6 +3,13 @@
 {% block content %}
 <main class="page">
   <section class="hero" aria-labelledby="hero-heading">
+    <div class="mobile-meta-bar">
+      {% if dateline %}<span class="mobile-meta-date">{{ dateline }}</span>{% endif %}
+      <span class="mobile-meta-freshness">
+        <span class="freshness-dot" aria-hidden="true"></span>
+        <span>{{ copy.freshness_badge(shell.active_portals if shell else None, shell.total_portals if shell else None) }}</span>
+      </span>
+    </div>
     <h1 id="hero-heading">{{ copy.HERO_HEADING }}</h1>
     <p class="corpus">{{ hero_line }}</p>
   </section>
@@ -80,6 +87,34 @@
       <li><button type="button" class="example" data-question="{{ example }}">{{ example }}</button></li>
       {% endfor %}
     </ul>
+
+    {% if latest_edition %}
+    <section class="home-edition-card" id="home-edition-card" aria-label="{{ copy.HOME_EDITION_LABEL }}">
+      <div class="home-edition-head">
+        <div class="home-edition-meta">
+          <span class="home-edition-kicker">{{ copy.RAIL_EDISI_TODAY }}</span>
+          <span class="home-edition-date">{{ latest_edition.dateline }}</span>
+          {% if latest_edition.article_count and latest_edition.outlet_count %}
+          <span class="home-edition-counts">{{ copy.EDISI_ARCHIVE_COUNTS.format(articles=copy.angka(latest_edition.article_count), portals=copy.angka(latest_edition.outlet_count)) }}</span>
+          {% endif %}
+        </div>
+        <a class="home-edition-link" href="/edisi/{{ latest_edition.iso_date }}">{{ copy.EDISI_ARCHIVE_OPEN }}</a>
+      </div>
+      {% if latest_edition.market_strip %}
+      <ul class="home-market-strip" aria-label="{{ copy.EDISI_MARKET_LABEL }}">
+        {% for item in latest_edition.market_strip %}
+        <li class="home-market-chip edisi-ticker-{{ item.direction }}">
+          <span class="home-market-label">{{ item.label }}</span>
+          <span class="home-market-val">{{ item.value }}</span>
+          {% if item.change or item.direction in ("up", "down") %}
+          <span class="home-market-chg">{% if item.direction == "up" %}<span aria-hidden="true">▲</span> {% elif item.direction == "down" %}<span aria-hidden="true">▼</span> {% endif %}{{ item.change }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
 
     {% if rising %}
     <section class="trending-deck" aria-labelledby="rising-heading">

@@ -12,6 +12,13 @@
   {% endif %}
 
   {% if edition_groups %}
+  {% if edition_groups | length > 1 %}
+  <nav class="edisi-month-jump" id="archive-month-jump" aria-label="{{ copy.EDISI_ARCHIVE_MONTH_JUMP_LABEL }}">
+    {% for group in edition_groups %}
+    <a class="edisi-month-pill" href="#archive-month-{{ loop.index }}">{{ group.month }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
   <div class="edisi-archive-groups" id="edisi-archive-list">
     {% for group in edition_groups %}
     {% set outer_first = loop.first %}
