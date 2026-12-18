@@ -220,7 +220,7 @@ class TestAC1SharedBaseShellAndNavigation:
         for name in FULL_PAGE_TEMPLATES:
             src = (TEMPLATES_DIR / name).read_text(encoding="utf-8")
             assert re.search(r'\{%\s*extends\s+["\']base\.html["\']\s*%\}', src), f"{name} must extend base.html"
-            assert not re.search(r"<head\b", src, re.I), f"{name} must not duplicate <head>"
+            assert "<head" not in src.lower(), f"{name} must not duplicate <head>"
             assert not re.search(r"\|\s*safe\b", src), f"{name} must not use | safe"
 
         test_web_copy.test_templates_have_no_literal_reader_prose()

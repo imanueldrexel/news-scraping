@@ -3,7 +3,7 @@
 {% block content %}
 <main class="page edisi-page">
   <article class="edisi-shell">
-    <header class="edisi-masthead">
+    <section class="edisi-masthead" aria-labelledby="edisi-title">
       <div class="edisi-masthead-top">
         <a class="edisi-back-link" href="/edisi">{{ copy.EDISI_ARCHIVE_BACK }}</a>
         <span class="edisi-dateline">{{ edition.dateline }}</span>
@@ -15,7 +15,7 @@
       {% if edition.article_count and edition.outlet_count %}
       <p class="edisi-meta-line">{{ copy.EDISI_ARCHIVE_COUNTS.format(articles=copy.angka(edition.article_count), portals=copy.angka(edition.outlet_count)) }}</p>
       {% endif %}
-    </header>
+    </section>
 
     {% if edition.degraded_notice %}
     <div class="edisi-notice" role="status">{{ edition.degraded_notice }}</div>

@@ -1318,12 +1318,14 @@ a { color: var(--link); }
   border: 1px solid var(--edisi-border);
   border-radius: var(--radius-md);
   padding: .75rem .85rem;
+  min-width: 0;
 }
 .edisi-ticker-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: .4rem;
+  gap: .15rem .4rem;
   margin-bottom: .25rem;
 }
 .edisi-ticker-label {
@@ -1332,9 +1334,14 @@ a { color: var(--link); }
   color: var(--edisi-ink-muted);
 }
 .edisi-ticker-change {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .2rem;
   font-size: var(--step--1);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .edisi-ticker-arrow { font-size: .72em; }
 .edisi-ticker-up .edisi-ticker-change { color: var(--edisi-up); }
