@@ -2800,28 +2800,42 @@ body.is-overlay-open {
   }
 
   .hero-entity {
-    padding: 1.05rem 0 .75rem;
+    padding: .75rem 0 .5rem;
     text-align: left;
   }
   .hero-entity h1 {
-    font-size: 1.35rem;
-    margin-bottom: .4rem;
+    font-size: 1.2rem;
+    line-height: 1.25;
+    margin-bottom: .3rem;
   }
   .hero-entity .hero-sub {
-    font-size: var(--step--1);
-    margin-bottom: .75rem;
+    display: none;
+  }
+  .entity-filter-bar {
+    margin-top: .5rem;
   }
   .entity-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     gap: .4rem;
+    margin: 0 0 .65rem;
+    padding-bottom: .45rem;
   }
   .entity-tabs::-webkit-scrollbar { display: none; }
   .entity-tab {
     white-space: nowrap;
     flex-shrink: 0;
     min-height: 40px;
+  }
+  .entity-results-head {
+    margin-bottom: .5rem;
+  }
+  .entity-directory {
+    gap: .55rem;
+  }
+  .entity-dir-card {
+    padding: .65rem .8rem;
   }
   .filter-chip {
     min-height: 40px;
