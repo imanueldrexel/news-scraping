@@ -296,11 +296,14 @@ def _load_queries(path) -> List[dict]:
     return queries
 
 
+SYS302_REPLAY_COUNT = 14        # frozen SYS-302 parity prefix of replay_rag_answers.QUESTIONS (SYS-306 appended BNI)
+
+
 def _load_replay_questions() -> List[dict]:
     spec = importlib.util.spec_from_file_location("replay_rag_answers", REPLAY_PATH)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return [dict(q) for q in mod.QUESTIONS]
+    return [dict(q) for q in mod.QUESTIONS[:SYS302_REPLAY_COUNT]]
 
 
 def standalone_turns() -> list:
