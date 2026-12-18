@@ -206,6 +206,29 @@ OMNI_ASK_ACTION = "Tanyakan tentang “{q}” di Tanya Berita →"
 OMNI_EMPTY_HINT = "Ketik nama tokoh, lembaga, kode saham (mis. BBCA), atau pertanyaan."
 OMNI_NO_ENTITIES = "Tidak ada entitas atau kode saham yang cocok."
 
+# ── Phase 3 Edition Consensus, Arcs, Grouped Archive & Entity Discovery (SYS-316 #674)
+EDISI_CONSENSUS_PILL = "Diliput {n} portal"
+EDISI_ARC_LABEL = "Alur 30 Hari"
+EDISI_ARC_COUNT = "{n} titik"
+EDISI_STORY_WATCH_NEXT = "Pantau berikutnya:"
+EDISI_JUMP_LABEL = "Loncat ke bagian edisi"
+EDISI_JUMP_MARKET = "Papan Pasar"
+EDISI_JUMP_SIXTY = "60 Detik"
+EDISI_JUMP_STORIES = "Utama"
+EDISI_JUMP_QUICK = "Sekilas"
+EDISI_QUICK_FILTER_LABEL = "Saring topik sekilas lainnya"
+EDISI_QUICK_FILTER_ALL = "Semua"
+EDISI_ASK_FOLLOWUP = "Tanyakan lanjutan"
+EDISI_ASK_QUESTION = "Apa perkembangan terbaru terkait {title}?"
+ENTITY_TABS_LABEL = "Tab penjelajahan entitas"
+ENTITY_TAB_LONJAKAN = "Lonjakan"
+ENTITY_TAB_EMITEN = "Emiten IDX"
+ENTITY_TAB_MAKRO = "Penggerak Makro 7H"
+ENTITY_EMITEN_HEADING = "Emiten IDX terdaftar (KSEI)"
+ENTITY_MAKRO_HEADING = "Penggerak Makro 7 Hari"
+ENTITY_MENTIONS_7D = "{n} artikel dalam 7 hari"
+ENTITY_TAB_EMPTY = "Belum ada entitas untuk tab ini."
+
 
 def freshness_badge(active_portals: Optional[int], total_portals: Optional[int]) -> str:
     if active_portals is None or total_portals is None or total_portals <= 0:

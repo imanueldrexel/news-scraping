@@ -356,6 +356,24 @@
     var target = event.target.closest("button");
     if (!target) { return; }
 
+    if (target.hasAttribute("data-quick-topic")) {
+      var topic = target.dataset.quickTopic || "";
+      var group = target.closest("#quick-hits-filters");
+      if (group) {
+        group.querySelectorAll("[data-quick-topic]").forEach(function (btn) {
+          var active = btn === target;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      var section = $("sekilas-lainnya");
+      if (section) {
+        section.querySelectorAll(".edisi-quick-item").forEach(function (item) {
+          item.hidden = Boolean(topic && item.dataset.topic !== topic);
+        });
+      }
+      return;
+    }
     if (target.hasAttribute("data-pin-entity")) {
       togglePin(target);
       return;

@@ -281,24 +281,36 @@ async def index(request: Request, q: str = ""):
 
 
 @app.get("/entitas", response_class=HTMLResponse)
-async def entitas_search(request: Request, q: str = "", jenis: str = ""):
-    """SYS-133 / SYS-244 / SYS-267: persons and organisations by name or alias; default rising list and htmx live search.
+async def entitas_search(request: Request, q: str = "", jenis: str = "", tab: str = ""):
+    """SYS-133 / SYS-244 / SYS-267 / SYS-316: entity search and 3-tab Postgres-only discovery.
 
-    SYS-279: `jenis` PERSON/ORGANIZATION keeps that kind only; anything else shows both."""
+    SYS-279: `jenis` PERSON/ORGANIZATION keeps that kind only; anything else shows both.
+    SYS-316: `tab` selects `lonjakan` (default), `emiten` (Emiten IDX), or `makro` (Penggerak Makro 7H)."""
     query = q.strip()
     kind = jenis if jenis in entity_pages.PAGE_TYPES else ""
+    active_tab = tab if tab in entity_pages.DISCOVERY_TABS else "lonjakan"
     hx = bool(request.headers.get("HX-Request"))
 
     def _load():
+        store = _get_entity_store()
+        today = date.today()
+        res, ris, issuers, leaders = [], [], [], []
         if query:
-            res, ris = entity_pages.search(_get_entity_store(), query, kind), []
+            res = entity_pages.search(store, query, kind)
+        elif active_tab == "emiten":
+            issuers = entity_pages.listed_issuers(store)
+        elif active_tab == "makro":
+            leaders = entity_pages.macro_leaders_7d(store, today, kind=kind)
         else:
-            res, ris = [], entity_pages.rising(_get_entity_store(), date.today(), kind=kind)
-        return res, ris, None if hx else _shell_context()
+            ris = entity_pages.rising_with_context(store, today, kind=kind)
+        return res, ris, issuers, leaders, None if hx else _shell_context()
 
-    results, rising, shell = await run_in_threadpool(_load)
-    ctx = {"q": query, "jenis": kind, "results": results, "rising": rising, "notice": None,
-           "active_nav": "entitas", "hx": hx, "shell": shell}
+    results, rising, issuers, leaders, shell = await run_in_threadpool(_load)
+    ctx = {
+        "q": query, "jenis": kind, "tab": active_tab,
+        "results": results, "rising": rising, "issuers": issuers, "leaders": leaders,
+        "notice": None, "active_nav": "entitas", "hx": hx, "shell": shell,
+    }
     if hx:
         return templates.TemplateResponse(request, "_entitas_results.html", ctx)
     return templates.TemplateResponse(request, "entitas_cari.html", ctx)
@@ -313,7 +325,8 @@ async def entitas_page(request: Request, entity_id: int):
     view, shell = await run_in_threadpool(_load)
     if view is None:
         return templates.TemplateResponse(request, "entitas_cari.html", {
-            "q": "", "results": [], "rising": [], "notice": web_copy.ENTITY_NOT_FOUND,
+            "q": "", "jenis": "", "tab": "lonjakan", "results": [], "rising": [], "issuers": [], "leaders": [],
+            "notice": web_copy.ENTITY_NOT_FOUND,
             "active_nav": "entitas", "shell": shell}, status_code=404)
     ask_href = "/?" + urlencode({"q": web_copy.ENTITY_ASK_QUESTION.format(name=view.entity.name)})
     return templates.TemplateResponse(request, "entitas.html", {
@@ -386,6 +399,7 @@ async def edisi_archive(request: Request):
     editions, shell = await run_in_threadpool(_load)
     return templates.TemplateResponse(request, "edisi_arsip.html", {
         "editions": editions,
+        "edition_groups": newsletter_pages.group_editions_by_month(editions),
         "notice": None,
         "active_nav": "edisi",
         "rail_section": "archive",
@@ -401,6 +415,7 @@ async def edisi_detail(request: Request, digest_date: str):
         editions, shell = await run_in_threadpool(lambda: (_get_newsletter_store().list_editions(), _shell_context()))
         return templates.TemplateResponse(request, "edisi_arsip.html", {
             "editions": editions,
+            "edition_groups": newsletter_pages.group_editions_by_month(editions),
             "notice": web_copy.EDISI_INVALID_DATE,
             "active_nav": "edisi",
             "rail_section": "archive",
@@ -412,6 +427,7 @@ async def edisi_detail(request: Request, digest_date: str):
         editions = await run_in_threadpool(lambda: _get_newsletter_store().list_editions())
         return templates.TemplateResponse(request, "edisi_arsip.html", {
             "editions": editions,
+            "edition_groups": newsletter_pages.group_editions_by_month(editions),
             "notice": web_copy.EDISI_NOT_FOUND,
             "active_nav": "edisi",
             "rail_section": "archive",
