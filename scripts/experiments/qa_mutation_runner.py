@@ -1034,7 +1034,7 @@ M = [
   '{{ copy.TITLE }}</a>', 'Tanya Berita</a>'),
  ('sys102_no_warm_up', 'newscrawler/web/app.py',
   '        threading.Thread(target=_warm_up, name="rag-warm-up", daemon=True).start()', '        pass'),
- ('sys102_htmx_from_cdn', 'newscrawler/web/templates/index.html',
+ ('sys102_htmx_from_cdn', 'newscrawler/web/templates/base.html',
   '<script src="/static/htmx.min.js" defer></script>', '<script src="https://unpkg.com/htmx.org@1.9.12" defer></script>'),
  ('sys103_stopwords_kept', 'newscrawler/web/keywords.py',
   'low in STOPWORDS or low in QUESTION_WORDS or ', ''),

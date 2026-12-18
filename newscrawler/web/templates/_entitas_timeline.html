@@ -9,10 +9,12 @@
     <p class="timeline-date">{{ m.date_range }}</p>
     <span class="timeline-counts-pill">{{ m.counts }}</span>
   </div>
+  {% if m.label %}
   <p class="timeline-label">{{ m.label }}</p>
+  {% endif %}
   {% if m.angles|length == 1 %}
   {% set a = m.angles[0] %}
-  <div class="timeline-single-source">
+  <div class="timeline-single-source{% if not m.label %} is-primary{% endif %}">
     {% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}<span>{{ a.headline }}</span>{% endif %}
     <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span>
   </div>

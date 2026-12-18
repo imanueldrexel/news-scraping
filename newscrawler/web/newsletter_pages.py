@@ -161,6 +161,11 @@ def _safe_url(raw: str) -> str:
     return safe_link(raw) or ""
 
 
+def _is_undefined_table(exc: Exception) -> bool:
+    orig = getattr(exc, "orig", exc)
+    return getattr(orig, "pgcode", None) == "42P01" or type(orig).__name__ == "UndefinedTable"
+
+
 def _parse_stat(raw) -> Optional[StatView]:
     if not raw:
         return None
@@ -369,12 +374,11 @@ class NewsletterStore:
             d = row[0]
             if isinstance(d, date):
                 iso = d.isoformat()
-                src_ids = row[3] if isinstance(row[3], list) else []
                 out[iso] = {
                     "digest_date": d,
                     "file_path": str(row[1] or ""),
                     "article_count": int(row[2] or 0),
-                    "outlet_count": len(src_ids),
+                    "outlet_count": 0,
                 }
         return out
 
@@ -474,14 +478,28 @@ class NewsletterStore:
             logger.warning("Could not resolve entity links for %s: %s", cleaned, exc)
             return {}
 
+    def _mem_poll_counts(self, digest_date: date) -> Dict[str, int]:
+        with self._mem_lock:
+            return {
+                key: count
+                for (d, key), count in self._mem_votes.items()
+                if d == digest_date
+            }
+
+    def _record_mem_poll_vote(self, digest_date: date, option_key: str) -> Dict[str, int]:
+        with self._mem_lock:
+            self._mem_votes[(digest_date, option_key)] = (
+                self._mem_votes.get((digest_date, option_key), 0) + 1
+            )
+            return {
+                key: count
+                for (d, key), count in self._mem_votes.items()
+                if d == digest_date
+            }
+
     def get_poll_counts(self, digest_date: date) -> Dict[str, int]:
         if self._db is None:
-            with self._mem_lock:
-                return {
-                    key: count
-                    for (d, key), count in self._mem_votes.items()
-                    if d == digest_date
-                }
+            return self._mem_poll_counts(digest_date)
         try:
             with self._db.get_session() as session:
                 rows = session.execute(
@@ -494,41 +512,40 @@ class NewsletterStore:
                 ).fetchall()
             return {str(r[0]): int(r[1]) for r in rows}
         except SQLAlchemyError as exc:
+            if _is_undefined_table(exc):
+                return self._mem_poll_counts(digest_date)
             logger.warning("Could not read poll counts for %s: %s", digest_date, exc)
             return {}
 
     def record_poll_vote(self, digest_date: date, option_key: str) -> Dict[str, int]:
         """Atomically increment aggregate vote count (no PII) and return updated counts."""
         if self._db is None:
-            with self._mem_lock:
-                self._mem_votes[(digest_date, option_key)] = (
-                    self._mem_votes.get((digest_date, option_key), 0) + 1
+            return self._record_mem_poll_vote(digest_date, option_key)
+        try:
+            with self._db.get_session() as session:
+                session.execute(
+                    text(
+                        "INSERT INTO newsletter_poll_votes (digest_date, option_key, vote_count, updated_at) "
+                        "VALUES (:d, :k, 1, NOW()) "
+                        "ON CONFLICT (digest_date, option_key) "
+                        "DO UPDATE SET vote_count = newsletter_poll_votes.vote_count + 1, updated_at = NOW()"
+                    ),
+                    {"d": digest_date, "k": option_key},
                 )
-                return {
-                    key: count
-                    for (d, key), count in self._mem_votes.items()
-                    if d == digest_date
-                }
-        with self._db.get_session() as session:
-            session.execute(
-                text(
-                    "INSERT INTO newsletter_poll_votes (digest_date, option_key, vote_count, updated_at) "
-                    "VALUES (:d, :k, 1, NOW()) "
-                    "ON CONFLICT (digest_date, option_key) "
-                    "DO UPDATE SET vote_count = newsletter_poll_votes.vote_count + 1, updated_at = NOW()"
-                ),
-                {"d": digest_date, "k": option_key},
-            )
-            session.commit()
-            rows = session.execute(
-                text(
-                    "SELECT option_key, vote_count "
-                    "FROM newsletter_poll_votes "
-                    "WHERE digest_date = :d"
-                ),
-                {"d": digest_date},
-            ).fetchall()
-        return {str(r[0]): int(r[1]) for r in rows}
+                session.commit()
+                rows = session.execute(
+                    text(
+                        "SELECT option_key, vote_count "
+                        "FROM newsletter_poll_votes "
+                        "WHERE digest_date = :d"
+                    ),
+                    {"d": digest_date},
+                ).fetchall()
+            return {str(r[0]): int(r[1]) for r in rows}
+        except SQLAlchemyError as exc:
+            if _is_undefined_table(exc):
+                return self._record_mem_poll_vote(digest_date, option_key)
+            raise
 
     def load_poll_config(self, digest_date: date) -> Optional[Tuple[str, List[Tuple[str, str]]]]:
         json_path = self._json_path(digest_date.isoformat())
@@ -598,7 +615,7 @@ class NewsletterStore:
                     source_url=_safe_url(m.source_url),
                     source_name=m.source_name,
                     verified_by_lake=m.verified_by_lake,
-                    as_of=m.as_of,
+                    as_of=copy.format_as_of(m.as_of),
                 )
                 for m in doc.market_strip
             ]

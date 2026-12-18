@@ -1,20 +1,6 @@
-{#- SYS-133 (ADR-034) / SYS-244: the cross-portal page of one person or organisation.
-    SYS-280: a 2-column dossier, Linimasa and headlines in .entity-main, activity, rail and KSEI in .entity-rail. -#}
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ copy.ENTITY_PAGE_TITLE.format(name=page.entity.name) }}</title>
-<script>try{var t=localStorage.getItem("na-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap">
-<link rel="stylesheet" href="/static/style.css">
-<script src="/static/htmx.min.js" defer></script>
-<script src="/static/page.js" defer></script>
-</head>
-<body>
-{% include "_header.html" %}
+{% extends "base.html" %}
+{% block title %}{{ copy.ENTITY_PAGE_TITLE.format(name=page.entity.name) }}{% endblock %}
+{% block content %}
 <main class="page">
   <section class="entity-head surface-card" aria-labelledby="entity-name">
     <a class="entity-breadcrumb" href="/entitas">{{ copy.ENTITY_BREADCRUMB }}</a>
@@ -202,5 +188,4 @@
     </aside>
   </div>
 </main>
-</body>
-</html>
+{% endblock %}

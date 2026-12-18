@@ -9,7 +9,7 @@
     <li class="edisi-ticker-card edisi-ticker-{{ item.direction }}">
       <div class="edisi-ticker-top">
         <span class="edisi-ticker-label">{{ item.label }}</span>
-        {% if item.change %}<span class="edisi-ticker-change">{{ item.change }}</span>{% endif %}
+        {% if item.change or item.direction in ("up", "down") %}<span class="edisi-ticker-change">{% if item.direction == "up" %}<span class="edisi-ticker-arrow" aria-hidden="true">▲</span> {% elif item.direction == "down" %}<span class="edisi-ticker-arrow" aria-hidden="true">▼</span> {% endif %}{{ item.change }}</span>{% endif %}
       </div>
       <div class="edisi-ticker-value">{{ item.value }}</div>
       {% if item.source_name or item.as_of %}
@@ -19,7 +19,7 @@
         {% elif item.source_name %}
         <span>{{ item.source_name }}</span>
         {% endif %}
-        {% if item.as_of %}<span>{{ copy.EDISI_MARKET_AS_OF.format(waktu=item.as_of) }}</span>{% endif %}
+        {% if item.as_of %}<span>{{ copy.EDISI_MARKET_AS_OF.format(waktu=copy.format_as_of(item.as_of)) }}</span>{% endif %}
       </div>
       {% endif %}
     </li>

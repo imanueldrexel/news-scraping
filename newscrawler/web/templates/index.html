@@ -1,18 +1,6 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ copy.PAGE_TITLE }}</title>
-<script>try{var t=localStorage.getItem("na-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap">
-<link rel="stylesheet" href="/static/style.css">
-<script src="/static/htmx.min.js" defer></script>
-<script src="/static/page.js" defer></script>
-</head>
-<body>
-{% include "_header.html" %}
+{% extends "base.html" %}
+{% block title %}{{ copy.PAGE_TITLE }}{% endblock %}
+{% block content %}
 <main class="page">
   <section class="hero" aria-labelledby="hero-heading">
     <h1 id="hero-heading">{{ copy.HERO_HEADING }}</h1>
@@ -116,5 +104,4 @@
   <div id="thread"></div>
   <div id="followup"></div>
 </main>
-</body>
-</html>
+{% endblock %}

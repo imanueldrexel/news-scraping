@@ -17,6 +17,7 @@ from newscrawler.core import newsletter_copy as nc
 # ── Page, hero, search ──────────────────────────────────────────────────────
 BRAND = "NewsAggregator"
 NAV_LABEL = "Navigasi utama"
+MOBILE_NAV_LABEL = "Navigasi bawah"
 THEME_TOGGLE = "Ganti tema terang atau gelap"
 THEME_LIGHT = "Terang"
 THEME_DARK = "Gelap"
@@ -155,6 +156,7 @@ EDISI_ARCHIVE_LATEST = "Edisi terbaru"
 EDISI_ARCHIVE_OPEN = "Baca edisi →"
 EDISI_ARCHIVE_BACK = "← Semua edisi"
 EDISI_ARCHIVE_COUNTS = "{articles} artikel · {portals} portal"
+EDISI_ARCHIVE_ARTICLES_ONLY = "{articles} artikel"
 EDISI_ARCHIVE_LEGACY_BADGE = "Format arsip"
 EDISI_MARKET_TITLE = "Papan Pasar"
 EDISI_MARKET_LABEL = "Ringkasan pergerakan pasar"
@@ -199,6 +201,17 @@ def angka(n: int) -> str:
 def tanggal_singkat(d: date) -> str:
     """'5 Okt 2026': inside a sentence or a filter chip, where the weekday is noise."""
     return f"{d.day} {nc.MONTHS_SHORT[d.month - 1]} {d.year}"
+
+
+def format_as_of(raw: Optional[str]) -> str:
+    """Format an ISO YYYY-MM-DD date as '16 Des 2026'; pass through non-ISO values unchanged."""
+    text = (raw or "").strip()
+    if len(text) == 10 and text[4] == "-" and text[7] == "-":
+        try:
+            return tanggal_singkat(date.fromisoformat(text))
+        except ValueError:
+            return text
+    return text
 
 
 def bulan_tahun(d: date) -> str:
