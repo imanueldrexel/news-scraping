@@ -45,6 +45,9 @@ TIMELINE_PAGE_SIZE = 20
 INSPECTOR_TIMELINE_LIMIT = 5
 INSPECTOR_PAIR_LIMIT = 6
 OMNI_LIMIT = 8
+DISCOVERY_TABS = ("lonjakan", "emiten", "makro")
+LISTED_ISSUERS_LIMIT = 40
+MACRO_LEADERS_LIMIT = 20
 TIMELINE_OFF_FLAG = Path(__file__).resolve().parents[2] / "timeline_off.flag"
 
 if ENTITY_RAIL not in RAIL_MODES:
@@ -75,6 +78,23 @@ class RisingRow(NamedTuple):
     ticker: Optional[str]
     r7: int                 # articles naming it in the last RISING_RECENT_DAYS days
     base: int               # ... in the RISING_BASE_DAYS days before that
+
+
+class RisingContextRow(NamedTuple):
+    entity_id: int
+    name: str
+    entity_type: str
+    mention_count: int
+    ticker: Optional[str]
+    trigger_headline: str = ""
+
+
+class ListedIssuerRow(NamedTuple):
+    entity_id: int
+    name: str
+    ticker: str
+    sector: str
+    mention_count: int
 
 
 class PairRow(NamedTuple):
@@ -181,6 +201,36 @@ def rising(store, today: date, limit: int = RISING_LIMIT, kind: str = "") -> Lis
             stories.append(r)
     stories = [r for r in stories if kind in ("", r.entity_type)]
     return [EntityRow(r.entity_id, r.name, r.entity_type, r.r7, r.ticker) for r in stories[:limit]]
+
+
+def rising_with_context(store, today: date, limit: int = RISING_LIMIT, kind: str = "") -> List[RisingContextRow]:
+    """SYS-316: ADR-039 bursts enriched with latest 7d trigger headline (Postgres-only)."""
+    rows = rising(store, today, limit=limit, kind=kind)
+    if not rows:
+        return []
+    headlines: Dict[int, str] = {}
+    if hasattr(store, "latest_headlines_for_entities"):
+        headlines = store.latest_headlines_for_entities([r.entity_id for r in rows], today)
+    return [
+        RisingContextRow(r.entity_id, r.name, r.entity_type, r.mention_count, r.ticker, headlines.get(r.entity_id, ""))
+        for r in rows
+    ]
+
+
+def listed_issuers(store, limit: int = LISTED_ISSUERS_LIMIT) -> List[ListedIssuerRow]:
+    """SYS-316: Listed KSEI/IDX issuers with ticker and sector badges (Postgres-only)."""
+    if not hasattr(store, "listed_issuers"):
+        return []
+    return list(store.listed_issuers(limit=limit))
+
+
+def macro_leaders_7d(store, today: date, limit: int = MACRO_LEADERS_LIMIT, kind: str = "") -> List[EntityRow]:
+    """SYS-316: 7-day volume leaders across eligible PERSON/ORGANIZATION entities (Postgres-only)."""
+    if not hasattr(store, "macro_leaders_7d"):
+        return []
+    credited = comentions.load_credited_source_ids()
+    rows = store.macro_leaders_7d(today, limit=limit, kind=kind)
+    return [r for r in rows if _eligible(r, credited) and kind in ("", r.entity_type)][:limit]
 
 
 def article_entities(store, sitemap_ids: Sequence[int],
@@ -450,6 +500,57 @@ class EntityStore:
         for entity_id, sitemap_id in rows:
             out[entity_id].add(sitemap_id)
         return out
+
+    def latest_headlines_for_entities(self, entity_ids: Sequence[int], as_of: date) -> Dict[int, str]:
+        """SYS-316: latest 7-day headline per entity using idx_mentions_entity_posted."""
+        if not entity_ids:
+            return {}
+        rows = self._all(
+            "SELECT x.entity_id, s.headline "
+            "FROM unnest(CAST(:ids AS bigint[])) AS t(eid) "
+            "CROSS JOIN LATERAL ("
+            "  SELECT m.entity_id, m.sitemap_id FROM entity_mentions m "
+            "  WHERE m.entity_id = t.eid AND m.posted_at >= :s7 AND m.posted_at < :as_of "
+            "  ORDER BY m.posted_at DESC, m.sitemap_id DESC LIMIT 1"
+            ") x "
+            "JOIN sitemaps s ON s.sitemap_id = x.sitemap_id",
+            ids=list(entity_ids), s7=as_of - timedelta(days=RISING_RECENT_DAYS), as_of=as_of)
+        return {int(r.entity_id): unescape_headline(r.headline or "") for r in rows if r.headline}
+
+    def listed_issuers(self, limit: int = LISTED_ISSUERS_LIMIT) -> List[ListedIssuerRow]:
+        """SYS-316: Listed IDX/KSEI companies ordered by corpus mention volume."""
+        rows = self._all(
+            "SELECT e.entity_id, e.name, lc.ticker, lc.sector, e.mention_count "
+            "FROM entities e JOIN listed_companies lc ON lc.ticker = e.ticker "
+            "WHERE e.entity_type = 'ORGANIZATION' "
+            "ORDER BY e.mention_count DESC, lc.ticker ASC LIMIT :limit",
+            limit=limit)
+        return [
+            ListedIssuerRow(int(r.entity_id), r.name, r.ticker, copy.sector_name(r.sector), int(r.mention_count or 0))
+            for r in rows
+        ]
+
+    def macro_leaders_7d(self, as_of: date, limit: int = MACRO_LEADERS_LIMIT, kind: str = "") -> List[EntityRow]:
+        """SYS-316: 7-day volume leaders across PERSON/ORGANIZATION entities (Postgres-only)."""
+        types = [kind] if kind in PAGE_TYPES else list(PAGE_TYPES)
+        params = {
+            "as_of": as_of,
+            "s7": as_of - timedelta(days=RISING_RECENT_DAYS),
+            "types": types,
+            "credited": sorted(comentions.load_credited_source_ids()),
+            "limit": limit,
+        }
+        with self.client.get_session() as session:
+            session.execute(text("SET LOCAL jit = off"))
+            rows = session.execute(text(
+                "SELECT e.entity_id, e.name, e.entity_type, count(*) AS r7, e.ticker "
+                "FROM entity_mentions m JOIN entities e ON e.entity_id = m.entity_id "
+                "WHERE m.posted_at >= :s7 AND m.posted_at < :as_of "
+                "  AND e.entity_type = ANY(:types) AND e.entity_id <> ALL(:credited) "
+                "GROUP BY e.entity_id, e.name, e.entity_type, e.ticker "
+                "ORDER BY count(*) DESC, e.entity_id ASC LIMIT :limit"
+            ), params).fetchall()
+        return [EntityRow(int(r.entity_id), r.name, r.entity_type, int(r.r7), r.ticker) for r in rows]
 
     def entities_for_articles(self, sitemap_ids: Sequence[int]) -> Dict[int, List[EntityRow]]:
         """SYS-244: entities mentioned in `sitemap_ids`, using idx_mentions_sitemap_id."""

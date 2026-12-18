@@ -11,16 +11,19 @@ Postgres/file-only: never imports or loads MiniLM, Qdrant, or e5-large.
 """
 import json
 import logging
+import os
 import re
 import threading
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
+from urllib.parse import urlencode
 
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from newscrawler.core import comentions
 from newscrawler.core import web_copy as copy
 from newscrawler.core.newsletter_copy import tanggal
 from newscrawler.core.newsletter_schema import EditionDoc, MarketTicker, QuickHit
@@ -56,16 +59,24 @@ class EditionSummary:
     has_markdown: bool
     article_count: int = 0
     outlet_count: int = 0
+    preview: str = ""
+    month_label: str = ""
 
 
 @dataclass(frozen=True)
 class EntityLinkView:
     ticker: str
     entity_id: Optional[int] = None
+    name: str = ""
+    entity_type: str = ""
 
     @property
     def href(self) -> Optional[str]:
         return f"/entitas/{self.entity_id}" if self.entity_id is not None else None
+
+    @property
+    def display_label(self) -> str:
+        return self.name or self.ticker
 
 
 @dataclass(frozen=True)
@@ -90,6 +101,8 @@ class StoryView:
     timeline: Tuple[dict, ...] = ()
     terkait_links: Tuple[EntityLinkView, ...] = ()
     is_arc: bool = False
+    watch_next: str = ""
+    ask_href: str = ""
 
 
 @dataclass(frozen=True)
@@ -145,6 +158,7 @@ class EditionView:
     market_strip: List[MarketTicker] = field(default_factory=list)
     lead_stories: List[StoryView] = field(default_factory=list)
     quick_hits: List[QuickHit] = field(default_factory=list)
+    quick_hit_topics: List[Tuple[str, str]] = field(default_factory=list)
     stat_of_day: Optional[StatView] = None
     watch_next: List[str] = field(default_factory=list)
     poll: Optional[PollView] = None
@@ -315,6 +329,52 @@ def _parse_ringkas_markdown(raw: str, digest_date: date) -> Tuple[str, str, List
     return title, dateline, blocks
 
 
+def _extract_ringkas_preview(raw: str) -> str:
+    """Extract hook paragraph or first lead headline from pre-v2 `-ringkas.md`."""
+    in_section = False
+    first_h3 = ""
+    first_bullet = ""
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s or s == "---" or s.startswith("# ") or s.startswith(">"):
+            continue
+        if s.startswith("*") and s.endswith("*") and len(s) > 2 and not s.startswith("**"):
+            continue
+        if s.startswith("## "):
+            in_section = True
+            continue
+        if s.startswith("### "):
+            if not first_h3:
+                heading = s[4:].strip()
+                m = _MD_LINK_RE.search(heading)
+                first_h3 = m.group(1).strip() if m else heading
+            continue
+        if s.startswith("- ") or s.startswith("* "):
+            if not first_bullet:
+                item = s[2:].strip()
+                if not item.startswith("**"):
+                    first_bullet = _MD_LINK_RE.sub(r"\1", item)
+            continue
+        if not in_section and not s.startswith("**"):
+            return _MD_LINK_RE.sub(r"\1", s)
+    return first_h3 or first_bullet
+
+
+def group_editions_by_month(editions: Sequence[EditionSummary]) -> List[dict]:
+    """Group ordered EditionSummary items by Indonesian month heading (copy.bulan_tahun)."""
+    groups: List[dict] = []
+    by_month: Dict[str, dict] = {}
+    for item in editions:
+        label = item.month_label or copy.bulan_tahun(item.digest_date)
+        grp = by_month.get(label)
+        if grp is None:
+            grp = {"month": label, "editions": []}
+            by_month[label] = grp
+            groups.append(grp)
+        grp["editions"].append(item)
+    return groups
+
+
 class NewsletterStore:
     """File + Postgres store for `/edisi` and `/api/edisi/{date}/poll`."""
 
@@ -325,7 +385,8 @@ class NewsletterStore:
         sponsor_path: Optional[Path] = None,
     ):
         self._db = db_client
-        self.digests_dir = Path(digests_dir) if digests_dir is not None else DEFAULT_DIGESTS_DIR
+        env_dir = os.environ.get("NEWSLETTER_DIGESTS_DIR", "").strip()
+        self.digests_dir = Path(digests_dir) if digests_dir is not None else (Path(env_dir) if env_dir else DEFAULT_DIGESTS_DIR)
         self.sponsor_path = Path(sponsor_path) if sponsor_path is not None else None
         self._mem_lock = threading.Lock()
         self._mem_votes: Dict[Tuple[date, str], int] = {}
@@ -401,7 +462,7 @@ class NewsletterStore:
                     rec = by_date.setdefault(iso, {
                         "digest_date": d, "has_json": False, "has_markdown": False,
                         "title": copy.EDISI_TITLE, "dateline": tanggal(d),
-                        "article_count": 0, "outlet_count": 0,
+                        "article_count": 0, "outlet_count": 0, "preview": "",
                     })
                     rec["has_json"] = True
                     try:
@@ -411,6 +472,16 @@ class NewsletterStore:
                             rec["dateline"] = str(payload.get("dateline") or rec["dateline"])
                             rec["article_count"] = int(payload.get("article_count") or 0)
                             rec["outlet_count"] = int(payload.get("outlet_count") or 0)
+                            hook = str(payload.get("hook") or "").strip()
+                            if hook:
+                                rec["preview"] = hook
+                            else:
+                                leads = payload.get("lead_stories") or []
+                                sixty = payload.get("sixty_seconds") or []
+                                if leads and isinstance(leads[0], dict) and leads[0].get("judul"):
+                                    rec["preview"] = str(leads[0]["judul"]).strip()
+                                elif sixty and isinstance(sixty[0], str):
+                                    rec["preview"] = sixty[0].strip()
                     except (OSError, ValueError):
                         pass
                     continue
@@ -423,9 +494,14 @@ class NewsletterStore:
                     rec = by_date.setdefault(iso, {
                         "digest_date": d, "has_json": False, "has_markdown": False,
                         "title": copy.EDISI_TITLE, "dateline": tanggal(d),
-                        "article_count": 0, "outlet_count": 0,
+                        "article_count": 0, "outlet_count": 0, "preview": "",
                     })
                     rec["has_markdown"] = True
+                    if not rec["preview"]:
+                        try:
+                            rec["preview"] = _extract_ringkas_preview(entry.read_text(encoding="utf-8"))
+                        except OSError:
+                            pass
 
         for iso, row in self._db_digest_rows(limit=limit).items():
             if iso in by_date:
@@ -436,6 +512,11 @@ class NewsletterStore:
             else:
                 fp = Path(row["file_path"]) if row["file_path"] else None
                 if fp and fp.is_file():
+                    preview = ""
+                    try:
+                        preview = _extract_ringkas_preview(fp.read_text(encoding="utf-8"))
+                    except OSError:
+                        pass
                     by_date[iso] = {
                         "digest_date": row["digest_date"],
                         "has_json": False,
@@ -444,6 +525,7 @@ class NewsletterStore:
                         "dateline": tanggal(row["digest_date"]),
                         "article_count": row["article_count"],
                         "outlet_count": row["outlet_count"],
+                        "preview": preview,
                     }
 
         ordered = sorted(by_date.items(), key=lambda kv: kv[1]["digest_date"], reverse=True)[:limit]
@@ -457,6 +539,8 @@ class NewsletterStore:
                 has_markdown=rec["has_markdown"],
                 article_count=rec["article_count"],
                 outlet_count=rec["outlet_count"],
+                preview=rec.get("preview", ""),
+                month_label=copy.bulan_tahun(rec["digest_date"]),
             )
             for iso, rec in ordered
         ]
@@ -480,6 +564,40 @@ class NewsletterStore:
             return {str(r[0]).upper(): int(r[1]) for r in rows if r[0] and r[1] is not None}
         except SQLAlchemyError as exc:
             logger.warning("Could not resolve entity links for %s: %s", cleaned, exc)
+            return {}
+
+    def resolve_story_entities(self, sitemap_ids: Sequence[int]) -> Dict[int, List[Tuple[int, str, str, Optional[str]]]]:
+        """SYS-316: Postgres-only PERSON/ORGANIZATION entities mentioned in story source articles."""
+        ids = sorted({int(i) for i in sitemap_ids if i is not None})
+        if not ids or self._db is None:
+            return {}
+        try:
+            credited = comentions.load_credited_source_ids()
+            with self._db.get_session() as session:
+                rows = session.execute(
+                    text(
+                        "SELECT m.sitemap_id, e.entity_id, e.name, e.entity_type, e.ticker "
+                        "FROM entity_mentions m "
+                        "JOIN entities e ON e.entity_id = m.entity_id "
+                        "WHERE m.sitemap_id = ANY(:ids) "
+                        "  AND e.entity_type = ANY(:types) "
+                        "ORDER BY e.mention_count DESC, e.name"
+                    ),
+                    {"ids": ids, "types": list(_PAGE_ENTITY_TYPES)},
+                ).fetchall()
+            out: Dict[int, List[Tuple[int, str, str, Optional[str]]]] = {}
+            for r in rows:
+                eid = int(r[1])
+                name = str(r[2] or "").strip()
+                etype = str(r[3] or "")
+                if not name or eid in credited:
+                    continue
+                if etype == "PERSON" and comentions.is_initials_only(name):
+                    continue
+                out.setdefault(int(r[0]), []).append((eid, name, etype, str(r[4]) if r[4] else None))
+            return out
+        except SQLAlchemyError as exc:
+            logger.warning("Could not resolve story entities for %s: %s", ids[:5], exc)
             return {}
 
     def _mem_poll_counts(self, digest_date: date) -> Dict[str, int]:
@@ -576,6 +694,13 @@ class NewsletterStore:
 
             all_tickers = [t for s in doc.lead_stories for t in s.terkait_tickers]
             ticker_map = self.resolve_entity_links(all_tickers)
+            all_sids = [
+                src.sitemap_id
+                for s in doc.lead_stories
+                for src in s.sources
+                if src.sitemap_id is not None
+            ]
+            story_entities_by_sid = self.resolve_story_entities(all_sids)
 
             stories: List[StoryView] = []
             for s in doc.lead_stories:
@@ -583,15 +708,49 @@ class NewsletterStore:
                     SourceLinkView(outlet=src.outlet, url=_safe_url(src.url), headline=src.headline)
                     for src in s.sources
                 )
-                terkait = tuple(
-                    EntityLinkView(ticker=t, entity_id=ticker_map.get(t.strip().upper()))
-                    for t in s.terkait_tickers
-                    if t and t.strip()
-                )
+                terkait_list: List[EntityLinkView] = []
+                seen_entity_ids = set()
+                seen_tickers = set()
+                for t in s.terkait_tickers:
+                    cleaned_t = (t or "").strip()
+                    if not cleaned_t:
+                        continue
+                    upper_t = cleaned_t.upper()
+                    if upper_t in seen_tickers:
+                        continue
+                    seen_tickers.add(upper_t)
+                    eid = ticker_map.get(upper_t)
+                    if eid is not None:
+                        seen_entity_ids.add(eid)
+                    terkait_list.append(EntityLinkView(ticker=cleaned_t, entity_id=eid))
+
+                for src in s.sources:
+                    if src.sitemap_id is None:
+                        continue
+                    for eid, ent_name, ent_type, ent_ticker in story_entities_by_sid.get(src.sitemap_id, ()):
+                        if eid in seen_entity_ids:
+                            continue
+                        if ent_ticker and ent_ticker.upper() in seen_tickers:
+                            continue
+                        seen_entity_ids.add(eid)
+                        if ent_ticker:
+                            seen_tickers.add(ent_ticker.upper())
+                        terkait_list.append(EntityLinkView(
+                            ticker=ent_ticker or "",
+                            entity_id=eid,
+                            name=ent_name,
+                            entity_type=ent_type,
+                        ))
+                        if len(terkait_list) >= 6:
+                            break
+                    if len(terkait_list) >= 6:
+                        break
+
                 timeline = tuple(
                     {"date": tp.date, "label": tp.label, "source": tp.source}
                     for tp in s.timeline
                 )
+                ask_href = "/?" + urlencode({"q": copy.EDISI_ASK_QUESTION.format(title=s.judul)}) if s.judul else ""
                 stories.append(StoryView(
                     id=s.id,
                     topic=s.topic,
@@ -604,8 +763,10 @@ class NewsletterStore:
                     portals=s.portals,
                     sources=sources,
                     timeline=timeline,
-                    terkait_links=terkait,
+                    terkait_links=tuple(terkait_list),
                     is_arc=s.is_arc,
+                    watch_next=s.watch_next.strip(),
+                    ask_href=ask_href,
                 ))
 
             safe_strip = [
@@ -635,6 +796,12 @@ class NewsletterStore:
                 )
                 for q in doc.quick_hits
             ]
+            seen_qh_topics = set()
+            qh_topics: List[Tuple[str, str]] = []
+            for q in safe_hits:
+                if q.topic and q.topic not in seen_qh_topics:
+                    seen_qh_topics.add(q.topic)
+                    qh_topics.append((q.topic, q.section_short or copy.topic_name(q.topic) or q.topic))
 
             poll_cfg = _parse_poll_config(raw_data.get("poll"))
             poll_view: Optional[PollView] = None
@@ -655,6 +822,7 @@ class NewsletterStore:
                 market_strip=safe_strip,
                 lead_stories=stories,
                 quick_hits=safe_hits,
+                quick_hit_topics=qh_topics,
                 stat_of_day=_parse_stat(raw_data.get("stat_of_day")),
                 watch_next=_parse_watch_next(raw_data.get("watch_next")),
                 poll=poll_view,

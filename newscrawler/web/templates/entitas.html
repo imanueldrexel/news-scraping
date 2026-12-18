@@ -22,10 +22,10 @@
     </div>
     <nav class="entity-jump-nav" aria-label="{{ copy.ENTITY_JUMP_LABEL }}">
       {% if page.timeline %}<a class="jump-pill jump-pill-primary" href="#linimasa-section">{{ copy.ENTITY_TIMELINE }}</a>{% endif %}
+      {% if page.listed %}<a class="jump-pill" href="#ksei-section">{{ copy.ENTITY_KSEI }}</a>{% endif %}
       <a class="jump-pill" href="#berita-section">{{ copy.ENTITY_HEADLINES }}</a>
       <a class="jump-pill" href="#aktivitas-section">{{ copy.ENTITY_JUMP_WEEKS }}</a>
       <a class="jump-pill" href="#rail-section">{{ copy.ENTITY_RAIL_STORIES if page.rail_mode == "same_story" else copy.ENTITY_RAIL_PAIRS }}</a>
-      {% if page.listed %}<a class="jump-pill" href="#ksei-section">{{ copy.ENTITY_KSEI }}</a>{% endif %}
     </nav>
   </section>
 
@@ -60,6 +60,58 @@
     </div>
 
     <aside class="entity-rail" aria-label="{{ copy.ENTITY_RAIL_LABEL }}">
+      {% if page.listed %}
+      <section id="ksei-section" class="entity-section surface-card" aria-labelledby="ksei-heading">
+        <h2 id="ksei-heading">{{ copy.ENTITY_KSEI }}</h2>
+        <div class="ksei-block">
+          <div class="ksei-subhead">
+            <h3 id="sector-heading">{{ copy.ENTITY_SECTOR }}</h3>
+            <span class="badge-pill">{{ page.listed.sector }}</span>
+          </div>
+        </div>
+        <div class="ksei-block">
+          <div class="ksei-subhead">
+            <h3 id="holders-heading">{{ copy.ENTITY_HOLDERS }}</h3>
+            {% if page.listed.holders %}<span class="entity-meta">{{ copy.ENTITY_AS_OF.format(tanggal=page.listed.as_of) }}</span>{% endif %}
+          </div>
+          {% if page.listed.holders %}
+          <ul class="ksei-holders" aria-labelledby="holders-heading">
+            {% for h in page.listed.holders %}
+            <li>
+              <div class="ksei-holder-row">
+                <span class="ksei-holder-name">{{ h.name }}</span>
+                <span class="ksei-holder-pct">{{ h.stake }}</span>
+              </div>
+              <div class="ksei-bar-track" aria-hidden="true"><div class="ksei-bar-fill" style="width: {{ h.width }}%"></div></div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="empty">{{ copy.ENTITY_NO_HOLDERS }}</p>
+          {% endif %}
+        </div>
+        <div class="ksei-block">
+          <div class="ksei-subhead">
+            <h3 id="group-heading">{{ copy.ENTITY_GROUP }}</h3>
+          </div>
+          {% if page.listed.group %}
+          <ul class="ksei-group-chips" aria-labelledby="group-heading">
+            {% for g in page.listed.group %}
+            <li>
+              <a class="ksei-group-chip" href="/entitas/{{ g.entity_id }}">
+                <span>{{ g.name }}</span>
+                <span class="badge-pill badge-accent">{{ g.ticker }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="empty">{{ copy.ENTITY_NO_GROUP }}</p>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+
       <section id="aktivitas-section" class="entity-section surface-card" aria-labelledby="weeks-heading">
         <h2 id="weeks-heading">{{ copy.ENTITY_WEEKS }}</h2>
         {#- SYS-282: the readout shows the first busiest week at rest; page.js swaps in a bar's data-readout. -#}
@@ -133,58 +185,6 @@
         {% endif %}
         {% endif %}
       </section>
-
-      {% if page.listed %}
-      <section id="ksei-section" class="entity-section surface-card" aria-labelledby="ksei-heading">
-        <h2 id="ksei-heading">{{ copy.ENTITY_KSEI }}</h2>
-        <div class="ksei-block">
-          <div class="ksei-subhead">
-            <h3 id="sector-heading">{{ copy.ENTITY_SECTOR }}</h3>
-            <span class="badge-pill">{{ page.listed.sector }}</span>
-          </div>
-        </div>
-        <div class="ksei-block">
-          <div class="ksei-subhead">
-            <h3 id="holders-heading">{{ copy.ENTITY_HOLDERS }}</h3>
-            {% if page.listed.holders %}<span class="entity-meta">{{ copy.ENTITY_AS_OF.format(tanggal=page.listed.as_of) }}</span>{% endif %}
-          </div>
-          {% if page.listed.holders %}
-          <ul class="ksei-holders" aria-labelledby="holders-heading">
-            {% for h in page.listed.holders %}
-            <li>
-              <div class="ksei-holder-row">
-                <span class="ksei-holder-name">{{ h.name }}</span>
-                <span class="ksei-holder-pct">{{ h.stake }}</span>
-              </div>
-              <div class="ksei-bar-track" aria-hidden="true"><div class="ksei-bar-fill" style="width: {{ h.width }}%"></div></div>
-            </li>
-            {% endfor %}
-          </ul>
-          {% else %}
-          <p class="empty">{{ copy.ENTITY_NO_HOLDERS }}</p>
-          {% endif %}
-        </div>
-        <div class="ksei-block">
-          <div class="ksei-subhead">
-            <h3 id="group-heading">{{ copy.ENTITY_GROUP }}</h3>
-          </div>
-          {% if page.listed.group %}
-          <ul class="ksei-group-chips" aria-labelledby="group-heading">
-            {% for g in page.listed.group %}
-            <li>
-              <a class="ksei-group-chip" href="/entitas/{{ g.entity_id }}">
-                <span>{{ g.name }}</span>
-                <span class="badge-pill badge-accent">{{ g.ticker }}</span>
-              </a>
-            </li>
-            {% endfor %}
-          </ul>
-          {% else %}
-          <p class="empty">{{ copy.ENTITY_NO_GROUP }}</p>
-          {% endif %}
-        </div>
-      </section>
-      {% endif %}
     </aside>
   </div>
 </main>
