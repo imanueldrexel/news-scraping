@@ -1,0 +1,34 @@
+{#- SYS-315: Postgres-only Cmd+K omni-search results fragment. -#}
+{% if not q %}
+<p class="omni-hint">{{ copy.OMNI_EMPTY_HINT }}</p>
+{% else %}
+<div class="omni-group">
+  <div class="omni-group-label">{{ copy.OMNI_ENTITIES_HEADING }}</div>
+  {% if entities %}
+  <ul class="omni-list">
+    {% for ent in entities %}
+    <li>
+      <a class="omni-item" href="/entitas/{{ ent.entity_id }}"
+         hx-get="/entitas/{{ ent.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML"
+         data-omni-close-on-click>
+        <span class="omni-item-name">{{ ent.name }}</span>
+        <span class="omni-item-badges">
+          {% if ent.ticker %}<span class="badge-pill badge-accent">{{ ent.ticker }}</span>{% endif %}
+          <span class="badge-pill">{{ copy.ENTITY_KINDS[ent.entity_type] }}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="omni-empty">{{ copy.OMNI_NO_ENTITIES }}</p>
+  {% endif %}
+</div>
+
+<div class="omni-group">
+  <div class="omni-group-label">{{ copy.OMNI_ASK_HEADING }}</div>
+  <a class="omni-item omni-ask" href="{{ ask_href }}">
+    <span>{{ copy.OMNI_ASK_ACTION.format(q=q) }}</span>
+  </a>
+</div>
+{% endif %}

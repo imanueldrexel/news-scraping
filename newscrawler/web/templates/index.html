@@ -90,7 +90,7 @@
       <ul class="entity-pills">
         {% for ent in rising %}
         <li>
-          <a class="entity-pill" href="/entitas/{{ ent.entity_id }}">
+          <a class="entity-pill" href="/entitas/{{ ent.entity_id }}" hx-get="/entitas/{{ ent.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">
             <span class="entity-pill-name">{{ ent.name }}</span>
             <span class="entity-pill-kind">{{ copy.ENTITY_KINDS[ent.entity_type] }}</span>
           </a>

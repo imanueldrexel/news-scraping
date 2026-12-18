@@ -99,7 +99,7 @@
             <span class="edisi-terkait-label">{{ copy.EDISI_TERKAIT_LABEL }}</span>
             {% for ent in story.terkait_links %}
               {% if ent.href %}
-              <a class="edisi-entity-chip" href="{{ ent.href }}">{{ ent.ticker }}</a>
+              <a class="edisi-entity-chip" href="{{ ent.href }}" hx-get="/entitas/{{ ent.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">{{ ent.ticker }}</a>
               {% else %}
               <span class="edisi-entity-chip is-static">{{ ent.ticker }}</span>
               {% endif %}

@@ -1,10 +1,12 @@
-// Tanya Berita & Entitas (SYS-101 / SYS-244): client interactions htmx does not cover.
+// Tanya Berita & Entitas (SYS-101 / SYS-244 / SYS-315): client interactions htmx does not cover.
 // Zero hardcoded reader text lives here; every label comes from server-rendered DOM attributes
 // populated by core/web_copy.py.
 (function () {
   "use strict";
 
   var THEME_KEY = "na-theme";
+  var PINNED_KEY = "na-pinned-entities";
+  var MAX_PINS = 8;
   var reducedMotion = function () {
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   };
@@ -103,11 +105,181 @@
     }).catch(function () { /* clipboard denied */ });
   }
 
-  // Initialise theme button pressed state on load
+  // ── Pinned quick-entities (localStorage, SYS-315) ──────────────────────────
+  function loadPins() {
+    try {
+      var raw = localStorage.getItem(PINNED_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) { return []; }
+      return parsed.filter(function (p) { return p && p.id && p.name; }).slice(0, MAX_PINS);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function savePins(pins) {
+    try { localStorage.setItem(PINNED_KEY, JSON.stringify(pins.slice(0, MAX_PINS))); } catch (e) { /* storage unavailable */ }
+  }
+
+  function isPinned(entityId) {
+    var key = String(entityId);
+    return loadPins().some(function (p) { return String(p.id) === key; });
+  }
+
+  function syncInspectorPinButton() {
+    var btn = document.querySelector("[data-pin-entity]");
+    if (!btn) { return; }
+    var pinned = isPinned(btn.dataset.entityId);
+    btn.setAttribute("aria-pressed", pinned ? "true" : "false");
+    btn.classList.toggle("is-pinned", pinned);
+    btn.textContent = pinned ? (btn.dataset.unpinLabel || "") : (btn.dataset.pinLabel || "");
+  }
+
+  function renderPinnedEntities() {
+    var list = $("pinned-entities");
+    if (!list) { return; }
+    var pins = loadPins();
+    var prefix = list.dataset.inspectorPrefix || "";
+    var unpinLabel = list.dataset.unpinLabel || "";
+    list.innerHTML = "";
+    if (!pins.length) {
+      var emptyEl = document.createElement("p");
+      emptyEl.className = "rail-pinned-empty";
+      emptyEl.textContent = list.dataset.emptyLabel || "";
+      list.appendChild(emptyEl);
+      return;
+    }
+    pins.forEach(function (pin) {
+      var item = document.createElement("div");
+      item.className = "rail-pinned-item";
+      item.setAttribute("role", "listitem");
+      var link = document.createElement("a");
+      link.className = "rail-pinned-link";
+      link.href = prefix + encodeURIComponent(pin.id);
+      link.setAttribute("hx-get", prefix + encodeURIComponent(pin.id) + "/inspector");
+      link.setAttribute("hx-target", "#context-inspector");
+      link.setAttribute("hx-swap", "innerHTML");
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "rail-pinned-name";
+      nameSpan.textContent = pin.name;
+      link.appendChild(nameSpan);
+      if (pin.ticker) {
+        var tick = document.createElement("span");
+        tick.className = "rail-pinned-ticker";
+        tick.textContent = pin.ticker;
+        link.appendChild(tick);
+      }
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "rail-unpin-btn";
+      rm.dataset.unpinId = String(pin.id);
+      rm.setAttribute("aria-label", unpinLabel);
+      rm.textContent = "×";
+      item.appendChild(link);
+      item.appendChild(rm);
+      list.appendChild(item);
+      if (window.htmx && typeof window.htmx.process === "function") {
+        window.htmx.process(item);
+      }
+    });
+  }
+
+  function togglePin(btn) {
+    var id = String(btn.dataset.entityId || "");
+    if (!id) { return; }
+    var pins = loadPins();
+    var idx = pins.findIndex(function (p) { return String(p.id) === id; });
+    if (idx >= 0) {
+      pins.splice(idx, 1);
+    } else {
+      pins.unshift({ id: id, name: btn.dataset.entityName || id, ticker: btn.dataset.entityTicker || "" });
+    }
+    savePins(pins);
+    renderPinnedEntities();
+    syncInspectorPinButton();
+  }
+
+  function removePin(entityId) {
+    var key = String(entityId);
+    var pins = loadPins().filter(function (p) { return String(p.id) !== key; });
+    savePins(pins);
+    renderPinnedEntities();
+    syncInspectorPinButton();
+  }
+
+  // ── Context Inspector open/close (SYS-315) ─────────────────────────────────
+  function openInspector() {
+    var pane = $("context-inspector");
+    var wb = $("workbench");
+    var backdrop = $("inspector-backdrop");
+    if (!pane) { return; }
+    pane.hidden = false;
+    if (backdrop) { backdrop.hidden = false; }
+    if (wb) { wb.classList.add("is-inspector-open"); }
+    syncInspectorPinButton();
+  }
+
+  function closeInspector() {
+    var pane = $("context-inspector");
+    var wb = $("workbench");
+    var backdrop = $("inspector-backdrop");
+    if (pane) { pane.hidden = true; }
+    if (backdrop) { backdrop.hidden = true; }
+    if (wb) { wb.classList.remove("is-inspector-open"); }
+  }
+
+  // ── Omni-search modal (Cmd+K / Ctrl+K / /, SYS-315) ────────────────────────
+  function openOmni() {
+    var modal = $("omni-modal");
+    if (!modal) { return; }
+    modal.hidden = false;
+    var input = $("omni-input");
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }
+
+  function closeOmni() {
+    var modal = $("omni-modal");
+    if (modal) { modal.hidden = true; }
+  }
+
+  // ── Citation hover highlighting (a.cite -> #src-{turn_id}-{n}, SYS-315) ────
+  function setCiteHover(cite, active) {
+    if (!cite) { return; }
+    var href = cite.getAttribute("href") || "";
+    if (href.charAt(0) !== "#") { return; }
+    var card = document.getElementById(href.slice(1));
+    cite.classList.toggle("is-cite-active", active);
+    if (card) {
+      card.classList.toggle("is-cite-hover", active);
+    }
+  }
+
+  document.addEventListener("mouseover", function (event) {
+    var cite = event.target.closest && event.target.closest("a.cite");
+    if (cite) { setCiteHover(cite, true); }
+  });
+  document.addEventListener("mouseout", function (event) {
+    var cite = event.target.closest && event.target.closest("a.cite");
+    if (cite) { setCiteHover(cite, false); }
+  });
+  document.addEventListener("focusin", function (event) {
+    var cite = event.target.closest && event.target.closest("a.cite");
+    if (cite) { setCiteHover(cite, true); }
+  });
+  document.addEventListener("focusout", function (event) {
+    var cite = event.target.closest && event.target.closest("a.cite");
+    if (cite) { setCiteHover(cite, false); }
+  });
+
+  // Initialise theme button pressed state & pinned entities on load
   var toggle = document.querySelector("[data-theme-toggle]");
   if (toggle) {
     toggle.setAttribute("aria-pressed", currentTheme() === "dark" ? "true" : "false");
   }
+  renderPinnedEntities();
 
   // SYS-282: hovering or focusing a 26-week bar shows its data-readout; leaving the chart restores the peak.
   var weeksReadout = $("weeks-readout");
@@ -143,6 +315,26 @@
       return;
     }
 
+    // Omni modal triggers & backdrop
+    if (event.target.closest("[data-omni-open]")) {
+      openOmni();
+      return;
+    }
+    if (event.target.closest("[data-omni-close]")) {
+      closeOmni();
+      return;
+    }
+    if (event.target.closest("[data-omni-close-on-click]")) {
+      closeOmni();
+      return;
+    }
+
+    // Inspector close & backdrop
+    if (event.target.closest("[data-inspector-close]") || event.target.id === "inspector-backdrop") {
+      closeInspector();
+      return;
+    }
+
     // Smooth citation jump + pulse highlight on source card
     var cite = event.target.closest("a.cite");
     if (cite) {
@@ -164,6 +356,14 @@
     var target = event.target.closest("button");
     if (!target) { return; }
 
+    if (target.hasAttribute("data-pin-entity")) {
+      togglePin(target);
+      return;
+    }
+    if (target.dataset.unpinId) {
+      removePin(target.dataset.unpinId);
+      return;
+    }
     if (target.hasAttribute("data-copy-answer")) {
       copyAnswer(target);
       return;
@@ -202,25 +402,60 @@
     }
   });
 
-  // Keyboard shortcuts: "/" focuses search input; "Escape" blurs active input
+  // Keyboard shortcuts: Cmd/Ctrl+K or "/" opens omni modal; "Escape" closes modal/inspector or blurs
   document.addEventListener("keydown", function (event) {
     var tag = (event.target && event.target.tagName) || "";
     var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (event.target && event.target.isContentEditable);
+
+    if ((event.metaKey || event.ctrlKey) && event.key && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      var modal = $("omni-modal");
+      if (modal && !modal.hidden) { closeOmni(); } else { openOmni(); }
+      return;
+    }
+
     if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      var input = $("query-input") || $("entity-q");
-      if (input) {
-        event.preventDefault();
-        input.focus();
-        input.select();
+      event.preventDefault();
+      if ($("omni-modal")) {
+        openOmni();
+      } else {
+        var input = $("query-input") || $("entity-q");
+        if (input) {
+          input.focus();
+          input.select();
+        }
       }
-    } else if (event.key === "Escape" && typing) {
-      event.target.blur();
+      return;
+    }
+
+    if (event.key === "Escape") {
+      var omni = $("omni-modal");
+      if (omni && !omni.hidden) {
+        event.preventDefault();
+        closeOmni();
+        return;
+      }
+      var insp = $("context-inspector");
+      if (insp && !insp.hidden) {
+        event.preventDefault();
+        closeInspector();
+        return;
+      }
+      if (typing && event.target && typeof event.target.blur === "function") {
+        event.target.blur();
+      }
     }
   });
 
-  // After a turn is added, move focus to its question so the reader (and a screen reader)
-  // lands on the new answer.
+  // After HTMX swaps: focus new turn or open context inspector
   document.addEventListener("htmx:afterSwap", function (event) {
+    if (!event.detail || !event.detail.target) { return; }
+    if (event.detail.target.id === "context-inspector") {
+      openInspector();
+      var heading = $("inspector-entity-name");
+      if (heading) { heading.focus({ preventScroll: true }); }
+      return;
+    }
     if (event.detail.target.id !== "thread") { return; }
     var headings = event.detail.target.querySelectorAll(".turn-q");
     var last = headings[headings.length - 1];

@@ -42,6 +42,9 @@ HEADLINE_SCAN = 300     # the latest articles of the entity searched for its nam
 RAIL_SIZE = 10
 RAIL_LINKS = 20         # shared articles listed under one rail entry, newest first; the count shows them all
 TIMELINE_PAGE_SIZE = 20
+INSPECTOR_TIMELINE_LIMIT = 5
+INSPECTOR_PAIR_LIMIT = 6
+OMNI_LIMIT = 8
 TIMELINE_OFF_FLAG = Path(__file__).resolve().parents[2] / "timeline_off.flag"
 
 if ENTITY_RAIL not in RAIL_MODES:
@@ -129,6 +132,16 @@ def search(store, q: str, kind: str = "") -> List[EntityRow]:
     return sorted(rows, key=lambda r: (-r.mention_count, r.name))[:SEARCH_LIMIT]
 
 
+def omni_search(store, q: str, limit: int = OMNI_LIMIT) -> List[EntityRow]:
+    """SYS-315: Postgres-only instant entity/IDX ticker matches for Cmd+K omni-router."""
+    cleaned = q.strip()
+    if not cleaned:
+        return []
+    upper = cleaned.upper()
+    rows = search(store, cleaned)
+    return sorted(rows, key=lambda r: (0 if (r.ticker or "").upper() == upper else 1, -r.mention_count, r.name))[:limit]
+
+
 def _eligible(row: EntityRow, credited) -> bool:
     """SYS-244: canonical person/org eligible for discovery strips and source-card chips."""
     return (row.entity_type in PAGE_TYPES
@@ -205,6 +218,23 @@ def page(store, entity_id: int, today: date) -> Optional[Page]:
     return Page(entity, _weeks(store, entity_id, today), _headlines(store, entity_id), rail_mode, pairs, stories,
                 _listed(store, entity) if entity.entity_type == "ORGANIZATION" else None,
                 timeline_page(store, entity_id))
+
+
+def inspector(store, entity_id: int, today: date) -> Optional[Page]:
+    """SYS-315: Postgres-only live Entity/KSEI inspector payload; None for unknown or LOCATION."""
+    entity = store.entity(entity_id)
+    if entity is None or entity.entity_type not in PAGE_TYPES:
+        return None
+    since = today - timedelta(days=WINDOW_DAYS)
+    if ENTITY_RAIL == "same_story":
+        rail_mode, pairs, stories = "same_story", [], _same_story(store, entity_id, since)[:INSPECTOR_PAIR_LIMIT]
+    else:
+        rail_mode, pairs, stories = _rail(store, entity, since)
+        pairs = pairs[:INSPECTOR_PAIR_LIMIT]
+        stories = stories[:INSPECTOR_PAIR_LIMIT]
+    return Page(entity, _weeks(store, entity_id, today), [], rail_mode, pairs, stories,
+                _listed(store, entity) if entity.entity_type == "ORGANIZATION" else None,
+                timeline_page(store, entity_id, limit=INSPECTOR_TIMELINE_LIMIT))
 
 
 def timeline_enabled() -> bool:
@@ -372,12 +402,14 @@ class EntityStore:
     def search(self, q: str) -> List[EntityRow]:
         # entities.normalized_name and entity_aliases.normalized_alias hold EntityNormalizer's form
         like = "%" + re.sub(r"([\\%_])", r"\\\1", EntityNormalizer().normalize(q)) + "%"
+        ticker_like = "%" + re.sub(r"([\\%_])", r"\\\1", q.strip().upper()) + "%"
         rows = self._all(
             "SELECT entity_id, name, entity_type, mention_count, ticker FROM entities "
-            "WHERE entity_type = ANY(:types) AND (normalized_name LIKE :like OR entity_id IN "
+            "WHERE entity_type = ANY(:types) AND (normalized_name LIKE :like "
+            "OR UPPER(COALESCE(ticker, '')) LIKE :ticker_like OR entity_id IN "
             "(SELECT entity_id FROM entity_aliases WHERE normalized_alias LIKE :like)) "
             "ORDER BY mention_count DESC, name LIMIT :limit",
-            types=list(PAGE_TYPES), like=like, limit=SEARCH_LIMIT)
+            types=list(PAGE_TYPES), like=like, ticker_like=ticker_like, limit=SEARCH_LIMIT)
         return [EntityRow(*r) for r in rows]
 
     def rising_entities(self, as_of: date) -> List[RisingRow]:

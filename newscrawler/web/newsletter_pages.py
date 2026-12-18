@@ -382,6 +382,10 @@ class NewsletterStore:
                 }
         return out
 
+    def latest_edition_date(self) -> Optional[str]:
+        editions = self.list_editions(limit=1)
+        return editions[0].iso_date if editions else None
+
     def list_editions(self, limit: int = 60) -> List[EditionSummary]:
         by_date: Dict[str, dict] = {}
         if self.digests_dir.is_dir():
