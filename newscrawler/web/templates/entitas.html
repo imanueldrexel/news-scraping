@@ -17,6 +17,14 @@
         </p>
       </div>
       <div class="entity-head-actions">
+        <button type="button" class="btn btn-secondary inspector-pin-btn"
+                data-pin-entity
+                data-entity-id="{{ page.entity.entity_id }}"
+                data-entity-name="{{ page.entity.name }}"
+                data-entity-ticker="{{ page.listed.ticker if page.listed else (page.entity.ticker or '') }}"
+                data-pin-label="{{ copy.INSPECTOR_PIN }}"
+                data-unpin-label="{{ copy.INSPECTOR_UNPIN }}"
+                aria-pressed="false">{{ copy.INSPECTOR_PIN }}</button>
         <a class="btn btn-primary entity-ask-btn" href="{{ ask_href }}">{{ copy.ENTITY_ASK_ABOUT.format(name=page.entity.name) }}</a>
       </div>
     </div>

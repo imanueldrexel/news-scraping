@@ -447,6 +447,44 @@ class NewsletterStore:
         editions = self.list_editions(limit=1)
         return editions[0].iso_date if editions else None
 
+    def latest_edition_summary(self) -> Optional[dict]:
+        """SYS-317: Lightweight, _reader_leaks-safe latest edition summary (dateline, counts, numeric Papan Pasar)."""
+        editions = self.list_editions(limit=1)
+        if not editions:
+            return None
+        latest = editions[0]
+        market_strip = []
+        if latest.has_json:
+            fp = self.digests_dir / f"{latest.iso_date}-edition.json"
+            try:
+                payload = json.loads(fp.read_text(encoding="utf-8"))
+                if isinstance(payload, dict):
+                    for item in (payload.get("market_strip") or [])[:4]:
+                        if not isinstance(item, dict):
+                            continue
+                        label = str(item.get("label") or "").strip()
+                        value = str(item.get("value") or "").strip()
+                        if not (label and value):
+                            continue
+                        direction = str(item.get("direction") or "flat").strip().lower()
+                        if direction not in ("up", "down", "flat"):
+                            direction = "flat"
+                        market_strip.append({
+                            "label": label,
+                            "value": value,
+                            "change": str(item.get("change") or "").strip(),
+                            "direction": direction,
+                        })
+            except (OSError, ValueError):
+                pass
+        return {
+            "iso_date": latest.iso_date,
+            "dateline": latest.dateline,
+            "article_count": latest.article_count,
+            "outlet_count": latest.outlet_count,
+            "market_strip": market_strip,
+        }
+
     def list_editions(self, limit: int = 60) -> List[EditionSummary]:
         by_date: Dict[str, dict] = {}
         if self.digests_dir.is_dir():
@@ -687,6 +725,18 @@ class NewsletterStore:
         if json_path.is_file():
             try:
                 raw_data = json.loads(json_path.read_text(encoding="utf-8"))
+                if isinstance(raw_data, dict) and isinstance(raw_data.get("quick_hits"), list):
+                    normalized_qh = []
+                    for idx, qh in enumerate(raw_data["quick_hits"], start=1):
+                        if isinstance(qh, dict):
+                            item = dict(qh)
+                            item.setdefault("id", idx)
+                            item.setdefault("section_short", item.get("section_name", ""))
+                            item.setdefault("text", item.get("headline", ""))
+                            item.setdefault("source_url", item.get("url", ""))
+                            item.setdefault("source_name", item.get("outlet", ""))
+                            normalized_qh.append(item)
+                    raw_data = {**raw_data, "quick_hits": normalized_qh}
                 doc = EditionDoc.from_dict(raw_data)
             except (OSError, ValueError, KeyError) as exc:
                 logger.warning("Invalid edition JSON %s: %s", json_path, exc)

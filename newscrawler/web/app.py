@@ -264,9 +264,17 @@ def _shell_context(stats=None) -> dict:
 async def index(request: Request, q: str = ""):
     def _load():
         stats = _get_site_stats().get()
-        return stats, _shell_context(stats)
+        shell = _shell_context(stats)
+        latest_edition = None
+        try:
+            store = _get_newsletter_store()
+            if hasattr(store, "latest_edition_summary"):
+                latest_edition = store.latest_edition_summary()
+        except Exception:  # noqa: BLE001 -- home renders cleanly without edition preview
+            latest_edition = None
+        return stats, shell, latest_edition
 
-    stats, shell = await run_in_threadpool(_load)
+    stats, shell, latest_edition = await run_in_threadpool(_load)
     today = date.today()
     return templates.TemplateResponse(request, "index.html", {
         "dateline": tanggal(today),
@@ -277,6 +285,7 @@ async def index(request: Request, q: str = ""):
         "prefill_q": q.strip()[:RAG_QUESTION_MAX_CHARS],
         "active_nav": "home",
         "shell": shell,
+        "latest_edition": latest_edition,
     })
 
 

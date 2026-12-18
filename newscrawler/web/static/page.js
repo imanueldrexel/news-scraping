@@ -127,60 +127,96 @@
   }
 
   function syncInspectorPinButton() {
-    var btn = document.querySelector("[data-pin-entity]");
-    if (!btn) { return; }
-    var pinned = isPinned(btn.dataset.entityId);
-    btn.setAttribute("aria-pressed", pinned ? "true" : "false");
-    btn.classList.toggle("is-pinned", pinned);
-    btn.textContent = pinned ? (btn.dataset.unpinLabel || "") : (btn.dataset.pinLabel || "");
+    document.querySelectorAll("[data-pin-entity]").forEach(function (btn) {
+      var pinned = isPinned(btn.dataset.entityId);
+      btn.setAttribute("aria-pressed", pinned ? "true" : "false");
+      btn.classList.toggle("is-pinned", pinned);
+      btn.textContent = pinned ? (btn.dataset.unpinLabel || "") : (btn.dataset.pinLabel || "");
+    });
+  }
+
+  function buildPinItem(pin, prefix, unpinLabel, itemClass, linkClass, closeOmniOnClick) {
+    var item = document.createElement("div");
+    item.className = itemClass;
+    item.setAttribute("role", "listitem");
+    var link = document.createElement("a");
+    link.className = linkClass;
+    link.href = prefix + encodeURIComponent(pin.id);
+    link.setAttribute("hx-get", prefix + encodeURIComponent(pin.id) + "/inspector");
+    link.setAttribute("hx-target", "#context-inspector");
+    link.setAttribute("hx-swap", "innerHTML");
+    if (closeOmniOnClick) {
+      link.setAttribute("data-omni-close-on-click", "");
+    }
+    var nameSpan = document.createElement("span");
+    nameSpan.className = "rail-pinned-name";
+    nameSpan.textContent = pin.name;
+    link.appendChild(nameSpan);
+    if (pin.ticker) {
+      var tick = document.createElement("span");
+      tick.className = "rail-pinned-ticker";
+      tick.textContent = pin.ticker;
+      link.appendChild(tick);
+    }
+    var rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "rail-unpin-btn";
+    rm.dataset.unpinId = String(pin.id);
+    rm.setAttribute("aria-label", unpinLabel);
+    rm.textContent = "×";
+    item.appendChild(link);
+    item.appendChild(rm);
+    if (window.htmx && typeof window.htmx.process === "function") {
+      window.htmx.process(item);
+    }
+    return item;
   }
 
   function renderPinnedEntities() {
-    var list = $("pinned-entities");
-    if (!list) { return; }
     var pins = loadPins();
-    var prefix = list.dataset.inspectorPrefix || "";
-    var unpinLabel = list.dataset.unpinLabel || "";
-    list.innerHTML = "";
-    if (!pins.length) {
-      var emptyEl = document.createElement("p");
-      emptyEl.className = "rail-pinned-empty";
-      emptyEl.textContent = list.dataset.emptyLabel || "";
-      list.appendChild(emptyEl);
-      return;
+
+    var list = $("pinned-entities");
+    if (list) {
+      var prefix = list.dataset.inspectorPrefix || "";
+      var unpinLabel = list.dataset.unpinLabel || "";
+      list.innerHTML = "";
+      if (!pins.length) {
+        var emptyEl = document.createElement("p");
+        emptyEl.className = "rail-pinned-empty";
+        emptyEl.textContent = list.dataset.emptyLabel || "";
+        list.appendChild(emptyEl);
+      } else {
+        pins.forEach(function (pin) {
+          list.appendChild(buildPinItem(pin, prefix, unpinLabel, "rail-pinned-item", "rail-pinned-link", false));
+        });
+      }
     }
-    pins.forEach(function (pin) {
-      var item = document.createElement("div");
-      item.className = "rail-pinned-item";
-      item.setAttribute("role", "listitem");
-      var link = document.createElement("a");
-      link.className = "rail-pinned-link";
-      link.href = prefix + encodeURIComponent(pin.id);
-      link.setAttribute("hx-get", prefix + encodeURIComponent(pin.id) + "/inspector");
-      link.setAttribute("hx-target", "#context-inspector");
-      link.setAttribute("hx-swap", "innerHTML");
-      var nameSpan = document.createElement("span");
-      nameSpan.className = "rail-pinned-name";
-      nameSpan.textContent = pin.name;
-      link.appendChild(nameSpan);
-      if (pin.ticker) {
-        var tick = document.createElement("span");
-        tick.className = "rail-pinned-ticker";
-        tick.textContent = pin.ticker;
-        link.appendChild(tick);
-      }
-      var rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "rail-unpin-btn";
-      rm.dataset.unpinId = String(pin.id);
-      rm.setAttribute("aria-label", unpinLabel);
-      rm.textContent = "×";
-      item.appendChild(link);
-      item.appendChild(rm);
-      list.appendChild(item);
-      if (window.htmx && typeof window.htmx.process === "function") {
-        window.htmx.process(item);
-      }
+
+    document.querySelectorAll("[data-pinned-mirror]").forEach(function (mirror) {
+      var prefix = mirror.dataset.inspectorPrefix || "";
+      var unpinLabel = mirror.dataset.unpinLabel || "";
+      mirror.innerHTML = "";
+      mirror.hidden = !pins.length;
+      if (!pins.length) { return; }
+      var strip = document.createElement("div");
+      strip.className = "mobile-pinned-strip";
+      strip.setAttribute("role", "list");
+      pins.forEach(function (pin) {
+        strip.appendChild(buildPinItem(pin, prefix, unpinLabel, "mobile-pinned-chip", "mobile-pinned-link", false));
+      });
+      mirror.appendChild(strip);
+    });
+
+    document.querySelectorAll("[data-omni-pinned]").forEach(function (box) {
+      var wrap = box.closest("[data-omni-pinned-wrap]");
+      var prefix = box.dataset.inspectorPrefix || "";
+      var unpinLabel = box.dataset.unpinLabel || "";
+      box.innerHTML = "";
+      if (wrap) { wrap.hidden = !pins.length; }
+      if (!pins.length) { return; }
+      pins.forEach(function (pin) {
+        box.appendChild(buildPinItem(pin, prefix, unpinLabel, "rail-pinned-item", "rail-pinned-link", true));
+      });
     });
   }
 
@@ -207,16 +243,45 @@
     syncInspectorPinButton();
   }
 
+  // ── Overlay scroll lock & focus restore (SYS-317) ──────────────────────────
+  var inspectorTrigger = null;
+  var omniTrigger = null;
+  var omniEmptyHtml = (function () {
+    var box = $("omni-results");
+    return box ? box.innerHTML : "";
+  })();
+
+  function syncOverlayLock() {
+    var modal = $("omni-modal");
+    var pane = $("context-inspector");
+    var omniOpen = Boolean(modal && !modal.hidden);
+    var mobileSheetOpen = Boolean(
+      pane && !pane.hidden && window.matchMedia && window.matchMedia("(max-width: 1023px)").matches
+    );
+    document.body.classList.toggle("is-overlay-open", omniOpen || mobileSheetOpen);
+  }
+
+  function restoreFocus(el) {
+    if (el && el.isConnected && typeof el.focus === "function") {
+      try { el.focus({ preventScroll: true }); } catch (e) { /* element unfocusable */ }
+    }
+  }
+
   // ── Context Inspector open/close (SYS-315) ─────────────────────────────────
   function openInspector() {
     var pane = $("context-inspector");
     var wb = $("workbench");
     var backdrop = $("inspector-backdrop");
     if (!pane) { return; }
+    if (pane.hidden && document.activeElement && !pane.contains(document.activeElement)) {
+      inspectorTrigger = document.activeElement;
+    }
     pane.hidden = false;
+    pane.scrollTop = 0;
     if (backdrop) { backdrop.hidden = false; }
     if (wb) { wb.classList.add("is-inspector-open"); }
     syncInspectorPinButton();
+    syncOverlayLock();
   }
 
   function closeInspector() {
@@ -226,14 +291,27 @@
     if (pane) { pane.hidden = true; }
     if (backdrop) { backdrop.hidden = true; }
     if (wb) { wb.classList.remove("is-inspector-open"); }
+    syncOverlayLock();
+    var trigger = inspectorTrigger;
+    inspectorTrigger = null;
+    restoreFocus(trigger);
   }
 
   // ── Omni-search modal (Cmd+K / Ctrl+K / /, SYS-315) ────────────────────────
   function openOmni() {
     var modal = $("omni-modal");
     if (!modal) { return; }
+    if (modal.hidden && document.activeElement && !modal.contains(document.activeElement)) {
+      omniTrigger = document.activeElement;
+    }
     modal.hidden = false;
+    syncOverlayLock();
     var input = $("omni-input");
+    var results = $("omni-results");
+    if (input && !input.value.trim() && results && omniEmptyHtml && !results.querySelector("[data-omni-quick-hub]")) {
+      results.innerHTML = omniEmptyHtml;
+    }
+    renderPinnedEntities();
     if (input) {
       input.focus();
       input.select();
@@ -243,6 +321,10 @@
   function closeOmni() {
     var modal = $("omni-modal");
     if (modal) { modal.hidden = true; }
+    syncOverlayLock();
+    var trigger = omniTrigger;
+    omniTrigger = null;
+    restoreFocus(trigger);
   }
 
   // ── Citation hover highlighting (a.cite -> #src-{turn_id}-{n}, SYS-315) ────
@@ -280,8 +362,9 @@
     toggle.setAttribute("aria-pressed", currentTheme() === "dark" ? "true" : "false");
   }
   renderPinnedEntities();
+  syncInspectorPinButton();
 
-  // SYS-282: hovering or focusing a 26-week bar shows its data-readout; leaving the chart restores the peak.
+  // SYS-282 / SYS-317: hovering, focusing, or tapping a 26-week bar shows its data-readout.
   var weeksReadout = $("weeks-readout");
   var weeksBars = $("weeks-bars");
   if (weeksReadout && weeksBars) {
@@ -293,6 +376,7 @@
     var restorePeak = function () { weeksReadout.textContent = peakReadout; };
     weeksBars.addEventListener("mouseover", showWeek);
     weeksBars.addEventListener("focusin", showWeek);
+    weeksBars.addEventListener("click", showWeek);
     weeksBars.addEventListener("mouseleave", restorePeak);
     weeksBars.addEventListener("focusout", restorePeak);
   }
@@ -468,6 +552,14 @@
   // After HTMX swaps: focus new turn or open context inspector
   document.addEventListener("htmx:afterSwap", function (event) {
     if (!event.detail || !event.detail.target) { return; }
+    if (event.detail.target.id === "omni-results") {
+      var omniInput = $("omni-input");
+      if (omniInput && !omniInput.value.trim() && omniEmptyHtml) {
+        event.detail.target.innerHTML = omniEmptyHtml;
+        renderPinnedEntities();
+      }
+      return;
+    }
     if (event.detail.target.id === "context-inspector") {
       openInspector();
       var heading = $("inspector-entity-name");
