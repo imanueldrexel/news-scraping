@@ -12,15 +12,24 @@ def _isolated_run_lock(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _plenty_of_disk(monkeypatch):
+    """OPS-78 (#641): the health check alarms and backup_qdrant.py refuses on low free space. Unit
+    tests see unlimited space, so they pass on any machine; a test about a full disk patches
+    disk_space.disk_usage itself, after this."""
+    from types import SimpleNamespace
+
+    from newscrawler.tools import disk_space
+    unlimited = SimpleNamespace(total=2**63 - 1, used=0, free=2**63 - 1)
+    monkeypatch.setattr(disk_space, "disk_usage", lambda path: unlimited)
+
+
+@pytest.fixture(autouse=True)
 def _no_real_backoff_sleep(monkeypatch):
     """SYS-66/SYS-70: the page loader sleeps between retries and to pace a host.
     Unit tests never wait for real; a test that needs the delays patches
     requests_page_loader._sleep with a recorder of its own."""
     from newscrawler.core.page_loader import requests_page_loader
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import index_generation
     monkeypatch.setattr(requests_page_loader, "_sleep", lambda seconds: None)
-    # SYS-64: the FAISS rename retry's backoff, likewise.
-    monkeypatch.setattr(index_generation, "_sleep", lambda seconds: None)
 
 
 @pytest.fixture(autouse=True)
@@ -56,3 +65,20 @@ def _no_real_database_or_telegram(monkeypatch, tmp_path):
         monkeypatch.setattr(notifier, "TELEGRAM_BOT_TOKEN", "", raising=False)
         monkeypatch.setattr(notifier, "TELEGRAM_CHAT_ID", "", raising=False)
         monkeypatch.setattr(notifier, "OUTBOX_PATH", str(tmp_path / "telegram_outbox.jsonl"), raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_schedule_logs(tmp_path_factory, monkeypatch):
+    """OPS-79 (#642): the health check and the index upkeep write run logs under SCHEDULE_LOG_DIR and
+    prune them. A unit run never writes to or prunes the real logs/. The value is read at call time, so
+    every load of a script (per test, or at collection) sees it. A directory of its own, not under
+    tmp_path, which some tests list."""
+    monkeypatch.setenv("SCHEDULE_LOG_DIR", str(tmp_path_factory.mktemp("schedule_logs")))
+    monkeypatch.delenv("SCHEDULE_LOG_KEEP", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_qdrant(monkeypatch):
+    """SYS-303: the web and the newsletter read Qdrant by default, and the default URL is the
+    production store. A unit test that does not inject a repository reaches nothing."""
+    monkeypatch.setenv("QDRANT_URL", "http://127.0.0.1:1")

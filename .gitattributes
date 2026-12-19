@@ -11,3 +11,5 @@ data/timeline_eval/** text eol=lf
 .githooks/* text eol=lf
 # SYS-295: the ticker_story panel guide is pinned by sha256 in scripts/experiments/ticker_e4_stories.py.
 data/ticker_eval/ticker_story_guide.md text eol=lf
+# DBT-94 (#632): the ticker guide is pinned by sha256 in scripts/experiments/ticker_e1.py (FROZEN_GUIDE_SHA256).
+data/ticker_eval/ticker_guide.md text eol=lf

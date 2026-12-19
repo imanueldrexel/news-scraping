@@ -1,0 +1,29 @@
+# OPS-86 (#691) -- Lightweight top-5 originator fast-lane sitemap/RSS poller (ADR-037 isolated lane)
+Status: ready-for-qa
+Held until: 2026-12-20 (AC3: 24h live polling soak across the 5 originators post-deploy/post-enable; run `venv\Scripts\python.exe scripts/check_fast_lane_lag.py --hours 24`)
+Round: 0 / 3
+Red commit: f8b93db70199ef2b54a3bb5dc607fb1f047d8b75
+Contract frozen: 2026-12-19
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given the unified fast-lane poller configured for `KONTAN`, `DETIK`, `ANTARANEWS`, `CNBC`, and `BLOOMBERGTECHNOZ` against mocked sitemaps/feeds, when executing one poll cycle, then it writes strictly to `fast_lane_items`/`fast_lane_stories` (never `sitemaps`, `articles`, `chunks`, or Qdrant), acquires no `.scheduled_crawl.lock`, imports `0` PyTorch/SentenceTransformer/FAISS modules, and runs no duplicate ADR-037 poller. | `tests/unit/test_ops86_acceptance.py::test_ac1_*` | yes (QA 2026-12-19: passed; 3/3 AC1 mutants red; `test_ops86_integration.py` 2/2 passed) |
+| AC2 | unit | Given the WIB schedule (`06:30-20:00 WIB`: 5-min `07:00-17:30`, 15-min outside) and simulated HTTP `429 Retry-After` responses, when running the poller loop, then per-source backoff is honored and peak RSS stays `< 200 MB`. | `tests/unit/test_ops86_acceptance.py::test_ac2_*` | yes (QA 2026-12-19: passed; 2/2 AC2 mutants red) |
+| AC3 | live: venv\Scripts\python.exe scripts/check_fast_lane_lag.py --hours 24 | Given 24h of live polling across the 5 originators, when measuring `first_seen_at - published_at`, then aggregate listing lag p90 is `<= 30 min`, HTTP `403`/`429` block count is `0`, and scheduled full crawls run with `0` lock collisions. | `scripts/check_fast_lane_lag.py --hours 24` (mocked unit + integration verified; 24h live soak is post-deploy/post-enable) | no (QA 2026-12-19: unit lag checker + 1/1 AC3 mutant red + DB query verified; held for 24h live soak post-deploy/post-enable) |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_ops86_acceptance.py -q`
+
+## Out of scope
+- Running a second duplicate ADR-037 8-portal poller alongside this unified fast lane.
+- Inserting fast-lane articles into corpus `sitemaps`/`articles` tables or provisioning a remote VPS.
+- Writing new HTML category-listing scrapers for non-sitemap portals.
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+
+## Dev log (newest first, 1-3 lines per session)
+- 2026-12-19: Implemented unified top-5 originator fast-lane poller (`newscrawler/core/fast_lane.py`, `scripts/run_fast_lane_poller.py`), staging migration (`scripts/migrate_fast_lane.sql`, registered in `scripts/migrate.py` with ORM parity in `table.py`), and lag checker (`scripts/check_fast_lane_lag.py`); fixed `_test_conn()` helper in `tests/integration/test_ops86_integration.py` to use `SQLAlchemyClient.get_session().get_bind().raw_connection()`.
+- 2026-12-19: Verified `ticket.py verify OPS-86` (7 passed), `tests/unit/test_ops86_acceptance.py` (7 passed; peak RSS `33.23 MB < 200 MB`), `tests/integration/test_ops86_integration.py` (2 passed), full `tests/integration` (780 passed, 1 skipped, 1 failed solely on external parallel sibling-ticket tables `['entity_blast_ppr', 'entity_effective_ownership', 'watch_specs']` in `test_schema_matches_orm.py`; `fast_lane_items`/`fast_lane_stories` matched ORM), and full `tests/unit` with `NEWSLETTER_FORMAT=v1` (6442 passed, 8 skipped + 38 known legacy v1 newsletter dotenv-reload failures verified 229 passed standalone). AC3 24h live polling soak is post-deploy/post-enable.

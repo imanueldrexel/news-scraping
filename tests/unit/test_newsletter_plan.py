@@ -87,6 +87,8 @@ def test_no_script_patches_the_newsletter_modules():
 
 def test_the_replay_reads_the_trace(monkeypatch, tmp_path):
     """replay_newsletter_edition's coverage/stories over a real plan and edition (no LLM: FakeNewsroom)."""
+    # DBT-95: _day(8) includes low-portal secondary topics; opt in to full-archive summarization.
+    monkeypatch.setenv("NEWSLETTER_SUMMARIZE_ALL", "1")
     import importlib.util
     spec = importlib.util.spec_from_file_location(
         "replay", os.path.join(ROOT, "scripts", "experiments", "replay_newsletter_edition.py"))

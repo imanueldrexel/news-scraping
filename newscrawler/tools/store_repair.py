@@ -3,11 +3,12 @@
 A repair that rewrites stored chunks runs, holding the run lock (`run_lock.RunLock`):
   1. refuse while a crawl runs (`crawl_running`) and when its deadline is too close (`too_close`,
      the deadline resolved once by `parse_until`, SYS-111);
-  2. back up NEWS_L1/NEWS_L2 and the rows about to change (`backup`);
-  3. delete the targets' vectors (`delete_vectors`: atomic, generation-checked saves);
-  4. its own SQL, in one transaction;
-  5. re-chunk and re-embed the articles left without chunks, one FAISS flush per block (`rechunk`);
-  6. recompute the counters of entities that lost mentions (`recount_entity_counts`, SYS-20).
+  2. back up the rows about to change (`backup`, `rows.json`);
+  3. its own SQL, in one transaction: the DELETE of the targets' chunk rows queues them for Qdrant
+     (the `chunks` trigger and `enqueue_chunks`, SYS-293), so no step deletes vectors (SYS-304);
+  4. re-chunk the articles left without chunks, one block of articles per reconcile (`rechunk`):
+     the saved rows are queued, and the reconciler embeds them (ADR-040 P2-c);
+  5. recompute the counters of entities that lost mentions (`recount_entity_counts`, SYS-20).
 
 The scripts (repair_boilerplate_bodies, rechunk_stale_chunks, settle_out_of_scope_links,
 drop_oversized_queued_chunks, backfill_orphan_chunks) keep their CLI, dry run, target selection and
@@ -28,8 +29,8 @@ logger.setLevel(logging.INFO)   # the scripts configure the root handler at WARN
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BACKUP_DIR = os.path.join(REPO_ROOT, "backups")
-MIN_FREE_GB_FOR_BACKUP = 8      # the FAISS directories are ~2.1 GB and the backup copies them
-DEFAULT_BLOCK = 1000            # articles per FAISS flush while re-chunking
+MIN_FREE_GB_FOR_BACKUP = 1      # the backup is a rows.json dump
+DEFAULT_BLOCK = 1000            # articles per reconcile while re-chunking
 # SYS-111 (#287): a write path refuses to start its destructive step with less time than this
 # before its deadline; it would delete everything it targets and then stop at once.
 MIN_RUN_MINUTES = 15
@@ -76,8 +77,8 @@ ENTITY_FIX_SQL = text("""
 def sitemap_state(session, sitemap_ids) -> dict:
     """sitemap_id -> "article" (has an articles row), "terminal" (no row, and settled rejected_filter or at
     the SITEMAP_MAX_FETCH_FAILURES cap: it can never get one) or "queued". The one definition of
-    "terminal" (OPS-25), read by repair_store_consistency and by check_store_consistency, which the
-    scheduled crawl runs (DBT-70 #332: it used to import this from the repair script). A sitemap_id with
+    "terminal" (OPS-25), read by the repair scripts here. (SYS-304 deleted repair_store_consistency, and
+    check_store_consistency no longer imports it: its checks are plain SQL counts, DBT-70 #332.) A sitemap_id with
     no sitemaps row is left out; each caller decides what that means."""
     from newscrawler.core.constants import SITEMAP_MAX_FETCH_FAILURES
 
@@ -120,50 +121,6 @@ def too_close(deadline, now=None) -> bool:
     return deadline is not None and deadline - (now or datetime.now()) < timedelta(minutes=MIN_RUN_MINUTES)
 
 
-# ── FAISS ────────────────────────────────────────────────────────────────────
-
-def faiss_dirs():
-    """(NEWS_L1, NEWS_L2) as the datasource resolves them, so a test that redirects them is obeyed."""
-    import newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source as cfd
-    return cfd.VECTOR_DB_NAME_L1, cfd.VECTOR_DB_NAME_L2
-
-
-class NoEmbeddings:
-    """FAISS.load_local needs an embeddings object; a repair that only deletes never embeds."""
-    def embed_documents(self, texts):
-        raise RuntimeError("repair must not embed")
-
-    def embed_query(self, text_):
-        raise RuntimeError("repair must not embed")
-
-
-def vector_ids_for(docstore_dict, sitemap_ids):
-    """Pure. Docstore ids of every vector belonging to one of `sitemap_ids`."""
-    wanted = set(sitemap_ids)
-    return [doc_id for doc_id, doc in docstore_dict.items()
-            if doc.metadata.get("sitemap_id") is not None and int(doc.metadata["sitemap_id"]) in wanted]
-
-
-def delete_vectors(targets, dirs):
-    """Remove the targets' vectors from NEWS_L1/NEWS_L2: atomic save, generation-checked (SYS-53/56).
-    `targets`: (sitemap_id, anything) pairs. They must go before the new chunks are embedded: the reuse
-    path (SYS-17) finds an existing vector by (sitemap, level, index) and would link the new rows to
-    the old ones."""
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import ChunkFAISSDatasource
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.index_generation import load_index
-    ids = [sid for sid, _ in targets]
-    deleted = {}
-    for db in dirs:
-        store = load_index(db, NoEmbeddings())
-        doomed = vector_ids_for(store.docstore._dict, ids)
-        if doomed:
-            store.delete(doomed)
-            ChunkFAISSDatasource._atomic_save_local(store, db)
-        deleted[db] = len(doomed)
-        logger.info("%s: deleted %d vector(s), saved", db, len(doomed))
-    return deleted
-
-
 # ── Backup ───────────────────────────────────────────────────────────────────
 
 def require_free_disk(path):
@@ -174,13 +131,12 @@ def require_free_disk(path):
         raise RuntimeError("only %.1f GB free; the backup needs about %d" % (free_gb, MIN_FREE_GB_FOR_BACKUP))
 
 
-def backup(client, source, targets, dirs, stamp, tag="sys73"):
-    """FAISS directories and the rows about to change, under BACKUP_DIR/<tag>_<source>_<stamp>/.
+def backup(client, source, targets, stamp, tag="sys73"):
+    """The rows about to change, as BACKUP_DIR/<tag>_<source>_<stamp>/rows.json.
     `targets`: (sitemap_id, anything) pairs."""
     require_free_disk(BACKUP_DIR)
     path = os.path.join(BACKUP_DIR, "%s_%s_%s" % (tag, source, stamp))
-    for db in dirs:
-        shutil.copytree(db, os.path.join(path, os.path.basename(db.rstrip("/\\"))))
+    os.makedirs(path, exist_ok=True)
     ids = [sid for sid, _ in targets]
     with client.get_session() as session:
         dump = {
@@ -195,7 +151,7 @@ def backup(client, source, targets, dirs, stamp, tag="sys73"):
         }
     with open(os.path.join(path, "rows.json"), "w", encoding="utf-8") as f:
         json.dump(dump, f, default=str)
-    logger.info("backup: %s (FAISS + %d article, %d chunk, %d mention rows)", path, len(dump["articles"]),
+    logger.info("backup: %s (%d article, %d chunk, %d mention rows)", path, len(dump["articles"]),
                 len(dump["chunks"]), len(dump["entity_mentions"]))
     return path
 
@@ -205,7 +161,7 @@ def backup(client, source, targets, dirs, stamp, tag="sys73"):
 def rechunk_articles(repo, chunker, rows, group_size=1):
     """Re-chunk and save `rows` (articles with an `articles` row but missing chunks) from their
     stored text. Returns (repaired, empty, failed). `rechunk` wraps it in `deferred_embeddings` so a
-    block of articles costs one FAISS save instead of one per article.
+    block of articles is reconciled to Qdrant once, when the block exits.
 
     `group_size`: articles per `save_chunk_data` call, so their chunks are embedded in one batch
     (SYS-109: the whole corpus at ~8 windows an article). A group that fails is saved again
@@ -276,9 +232,9 @@ def rechunk_articles(repo, chunker, rows, group_size=1):
 
 
 def rechunk(client, source, block, deadline, make_repo=None, now=datetime.now, group_size=1):
-    """Re-chunk and re-embed this source's articles that have no chunks, `block` articles per FAISS
-    flush (`deferred_embeddings`: without it every article would rewrite the 2 GB index). Stops starting
-    blocks at the deadline. Returns (repaired, empty, failed, left)."""
+    """Re-chunk this source's articles that have no chunks, `block` articles per reconcile
+    (`deferred_embeddings`: the saved rows are queued, and the block's exit embeds them into Qdrant).
+    Stops starting blocks at the deadline. Returns (repaired, empty, failed, left)."""
     from newscrawler.core.chunker import HierarchicalChunker
     with client.get_session() as session:
         orphans = session.execute(ORPHAN_ARTICLES_SQL, {"website": source}).fetchall()
@@ -298,6 +254,9 @@ def rechunk(client, source, block, deadline, make_repo=None, now=datetime.now, g
             return repaired, empty, failed, len(orphans) - start
         with repo.deferred_embeddings(source):
             r, e, f = rechunk_articles(repo, chunker, orphans[start:start + block], group_size=group_size)
+        note = repo.pop_reconcile_note()
+        if note:
+            logger.warning("%s: %s", source, note)
         repaired, empty, failed = repaired + r, empty + e, failed + f
         logger.info("%s: %d/%d re-chunked (%d empty, %d failed)", source, start + len(orphans[start:start + block]),
                     len(orphans), empty, failed)

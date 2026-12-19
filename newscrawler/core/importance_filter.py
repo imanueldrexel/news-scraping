@@ -239,6 +239,10 @@ SOURCE_SOFT_LEAVES = {
     # (3 titles each): gaya = recipes and WhatsApp-etiquette tips, artis = Korean
     # drama, music and film promos. `trending` (home tips) stays the probe's.
     "MERDEKA": frozenset({"gaya", "artis"}),
+    # SRC-85 (#652), sampled 2026-12-14: z_zone = readers' and experts' opinion column
+    # ("Punya opini menarik?", SYS-49's class); infografis = 485-char caption pages that
+    # repeat `news` (SRC-45's class).
+    "BLOOMBERGTECHNOZ": frozenset({"z_zone", "infografis"}),
     # SRC-73 (#571): IDNTIMES widened past `business`, every live leaf sampled
     # 2026-12-03 (3 titles each). men = serums and houseplants, life = quotes and
     # self-help (`men`/`life` are also denied fleet-wide, SYS-34). Their news leaves
@@ -251,6 +255,7 @@ SOURCE_SOFT_LEAVES = {
     # titles ("7 Spesies Penyu", "[QUIZ] Kucing Peliharaanmu") and all 5 gold rows;
     # the T-Rex trackway find was ruled popular-science packaging (owner 2026-12-03).
     "IDNTIMES": frozenset({"men", "life", "timmysirobot", "lokal-berdaya", "science"}),
+    "FORTUNEIDN": frozenset({"c-timmy"}),
     # SRC-77 (#575): LIPUTAN6 widened past `bisnis`, every live news leaf sampled
     # 2026-12-04. islami = fiqh, khutbah and dzikir guides ("Cara Membayar Fidyah
     # Puasa", "Khutbah Jumat 4 Desember 2026"); citizen6 = self-help listicles ("7
@@ -344,6 +349,14 @@ SOURCE_SOFT_LEAVES = {
     "INVESTORID": frozenset({
         "money-lab",
     }),
+    # SRC-88 (#655): KATADATA sections, 3 titles each 2026-12-14. info = sponsored copy by "Tim
+    # Publikasi Katadata" ("TASPEN Raih Predikat Most Trusted Company"); infografik = the same,
+    # as images ("IPAK Capai 91,84"); podcast = audio episodes, newest 2023-02-17.
+    "KATADATA": frozenset({"info", "infografik", "podcast"}),
+    # SRC-84 (#651): RRI sections, 3 titles each 2026-12-14. olimpik = NBA/sambo,
+    # otosport = F1/MotoGP, hobi = violins/The Game Awards, sudut-pandang = op-eds (SYS-49).
+    "RRI": frozenset({"olimpik", "otosport", "hobi", "sudut-pandang"}),
+    "METROTVNEWS": frozenset({"play", "mtvn-corner"}),
 }
 
 # SYS-35 (#118): the category gate was asymmetric by accident -- a category
@@ -569,8 +582,8 @@ class SemanticImportanceFilter:
 
     def classify_batch(self, texts: Sequence[str], categories: Sequence[Optional[str]],
                        sources: Optional[Sequence[Optional[str]]] = None) -> List[FilterDecision]:
-        """THE decision function -- the live filter, backfill_sitemap_crawl_status.py,
-        the topic backfill and SYS-38's re-queue all go through here, so "same
+        """THE decision function -- the live filter (and the retired
+        backfill_sitemap_crawl_status.py), the topic backfill and SYS-38's re-queue all go through here, so "same
         decision as the live filter" is true by construction. Category gate
         first: `deny` rejects without embedding; `allow` and mixed buckets are
         embedded once as a batch and decided by the probe.

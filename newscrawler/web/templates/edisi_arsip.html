@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ copy.EDISI_ARCHIVE_TITLE }}{% endblock %}
+{% block content %}
+<main class="page edisi-page">
+  <section class="edisi-archive-hero">
+    <h1 class="edisi-title" id="edisi-archive-heading">{{ copy.EDISI_ARCHIVE_HEADING }}</h1>
+    <p class="edisi-hook">{{ copy.EDISI_ARCHIVE_SUBTITLE }}</p>
+  </section>
+
+  {% if notice %}
+  <div class="edisi-notice" role="alert">{{ notice }}</div>
+  {% endif %}
+
+  {% if edition_groups %}
+  {% if edition_groups | length > 1 %}
+  <nav class="edisi-month-jump" id="archive-month-jump" aria-label="{{ copy.EDISI_ARCHIVE_MONTH_JUMP_LABEL }}">
+    {% for group in edition_groups %}
+    <a class="edisi-month-pill" href="#archive-month-{{ loop.index }}">{{ group.month }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  <div class="edisi-archive-groups" id="edisi-archive-list">
+    {% for group in edition_groups %}
+    {% set outer_first = loop.first %}
+    <section class="edisi-archive-group" aria-labelledby="archive-month-{{ loop.index }}">
+      <h2 class="edisi-archive-month" id="archive-month-{{ loop.index }}">{{ group.month }}</h2>
+      <ol class="edisi-archive-list">
+        {% for item in group.editions %}
+        <li class="edisi-archive-card{% if outer_first and loop.first %} is-latest{% endif %}">
+          <div class="edisi-archive-meta">
+            <span class="edisi-dateline">{{ item.dateline }}</span>
+            {% if outer_first and loop.first %}<span class="edisi-badge-coral">{{ copy.EDISI_ARCHIVE_LATEST }}</span>{% endif %}
+            {% if not item.has_json %}<span class="edisi-badge-mint">{{ copy.EDISI_ARCHIVE_LEGACY_BADGE }}</span>{% endif %}
+          </div>
+          <h3 class="edisi-archive-item-title">
+            <a href="/edisi/{{ item.iso_date }}">{{ item.title }}</a>
+          </h3>
+          {% if item.preview %}
+          <p class="edisi-archive-preview">{{ item.preview }}</p>
+          {% endif %}
+          {% if item.article_count and item.outlet_count %}
+          <p class="edisi-meta-line">{{ copy.EDISI_ARCHIVE_COUNTS.format(articles=copy.angka(item.article_count), portals=copy.angka(item.outlet_count)) }}</p>
+          {% elif item.article_count %}
+          <p class="edisi-meta-line">{{ copy.EDISI_ARCHIVE_ARTICLES_ONLY.format(articles=copy.angka(item.article_count)) }}</p>
+          {% endif %}
+          <a class="edisi-archive-cta" href="/edisi/{{ item.iso_date }}">{{ copy.EDISI_ARCHIVE_OPEN }}</a>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="edisi-empty">{{ copy.EDISI_ARCHIVE_EMPTY }}</p>
+  {% endif %}
+</main>
+{% endblock %}

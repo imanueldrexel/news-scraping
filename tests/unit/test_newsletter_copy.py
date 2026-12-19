@@ -154,6 +154,8 @@ class TestReaderDocuments:
                 assert telemetry not in prose, telemetry
 
     def test_a_degraded_day_says_so_at_the_top(self, monkeypatch, tmp_path):
+        # DBT-95: fixture includes a low-portal secondary cluster; opt in to full-archive summarization.
+        monkeypatch.setenv("NEWSLETTER_SUMMARIZE_ALL", "1")
         s = FakeNewsroom(story=[story_answer] * 2 + ["x", "x"])     # the third story is refused twice
         path, _ = _generate(monkeypatch, tmp_path, s)
         digest = open(path, encoding="utf-8").read()

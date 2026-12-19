@@ -1,5 +1,7 @@
 import logging
-from typing import List, Dict
+import re
+from datetime import datetime, timedelta, timezone
+from typing import List, Dict, Optional
 
 from newscrawler.domain.entities.extraction.url_data import URL
 from newscrawler.domain.utils.date_time_reader import DateTimeReader
@@ -97,6 +99,33 @@ class EmitennewsCrawler(Crawler):
             return date_time_reader.convert_date(raw)
         except Exception as e:
             logger.info(f"EMITENNEWS: unparseable lastmod {raw!r}: {e}")
+            return None
+
+    _TIME_POSTED_RE = re.compile(
+        r"(\d{1,2})/(\d{1,2})/(\d{4})\s*,\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(WIB|WITA|WIT)?",
+        re.IGNORECASE,
+    )
+    _TZ_OFFSETS = {"WIB": 7, "WITA": 8, "WIT": 9}
+
+    @classmethod
+    def _get_page_published_at(cls, soup) -> Optional[datetime]:
+        parsed = super()._get_page_published_at(soup)
+        if parsed is not None:
+            return parsed
+        span = soup.find("span", attrs={"class": "time-posted"})
+        if not span:
+            return None
+        match = cls._TIME_POSTED_RE.search(span.get_text(" ", strip=True))
+        if not match:
+            return None
+        day, month, year, hour, minute = (int(match.group(i)) for i in range(1, 6))
+        second = int(match.group(6)) if match.group(6) else 0
+        tz_label = (match.group(7) or "WIB").upper()
+        tz = timezone(timedelta(hours=cls._TZ_OFFSETS.get(tz_label, 7)))
+        wib = timezone(timedelta(hours=7))
+        try:
+            return datetime(year, month, day, hour, minute, second, tzinfo=tz).astimezone(wib)
+        except ValueError:
             return None
 
     @staticmethod

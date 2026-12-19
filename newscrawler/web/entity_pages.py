@@ -42,6 +42,12 @@ HEADLINE_SCAN = 300     # the latest articles of the entity searched for its nam
 RAIL_SIZE = 10
 RAIL_LINKS = 20         # shared articles listed under one rail entry, newest first; the count shows them all
 TIMELINE_PAGE_SIZE = 20
+INSPECTOR_TIMELINE_LIMIT = 5
+INSPECTOR_PAIR_LIMIT = 6
+OMNI_LIMIT = 8
+DISCOVERY_TABS = ("lonjakan", "emiten", "makro")
+LISTED_ISSUERS_LIMIT = 40
+MACRO_LEADERS_LIMIT = 20
 TIMELINE_OFF_FLAG = Path(__file__).resolve().parents[2] / "timeline_off.flag"
 
 if ENTITY_RAIL not in RAIL_MODES:
@@ -72,6 +78,23 @@ class RisingRow(NamedTuple):
     ticker: Optional[str]
     r7: int                 # articles naming it in the last RISING_RECENT_DAYS days
     base: int               # ... in the RISING_BASE_DAYS days before that
+
+
+class RisingContextRow(NamedTuple):
+    entity_id: int
+    name: str
+    entity_type: str
+    mention_count: int
+    ticker: Optional[str]
+    trigger_headline: str = ""
+
+
+class ListedIssuerRow(NamedTuple):
+    entity_id: int
+    name: str
+    ticker: str
+    sector: str
+    mention_count: int
 
 
 class PairRow(NamedTuple):
@@ -129,6 +152,16 @@ def search(store, q: str, kind: str = "") -> List[EntityRow]:
     return sorted(rows, key=lambda r: (-r.mention_count, r.name))[:SEARCH_LIMIT]
 
 
+def omni_search(store, q: str, limit: int = OMNI_LIMIT) -> List[EntityRow]:
+    """SYS-315: Postgres-only instant entity/IDX ticker matches for Cmd+K omni-router."""
+    cleaned = q.strip()
+    if not cleaned:
+        return []
+    upper = cleaned.upper()
+    rows = search(store, cleaned)
+    return sorted(rows, key=lambda r: (0 if (r.ticker or "").upper() == upper else 1, -r.mention_count, r.name))[:limit]
+
+
 def _eligible(row: EntityRow, credited) -> bool:
     """SYS-244: canonical person/org eligible for discovery strips and source-card chips."""
     return (row.entity_type in PAGE_TYPES
@@ -170,6 +203,36 @@ def rising(store, today: date, limit: int = RISING_LIMIT, kind: str = "") -> Lis
     return [EntityRow(r.entity_id, r.name, r.entity_type, r.r7, r.ticker) for r in stories[:limit]]
 
 
+def rising_with_context(store, today: date, limit: int = RISING_LIMIT, kind: str = "") -> List[RisingContextRow]:
+    """SYS-316: ADR-039 bursts enriched with latest 7d trigger headline (Postgres-only)."""
+    rows = rising(store, today, limit=limit, kind=kind)
+    if not rows:
+        return []
+    headlines: Dict[int, str] = {}
+    if hasattr(store, "latest_headlines_for_entities"):
+        headlines = store.latest_headlines_for_entities([r.entity_id for r in rows], today)
+    return [
+        RisingContextRow(r.entity_id, r.name, r.entity_type, r.mention_count, r.ticker, headlines.get(r.entity_id, ""))
+        for r in rows
+    ]
+
+
+def listed_issuers(store, limit: int = LISTED_ISSUERS_LIMIT) -> List[ListedIssuerRow]:
+    """SYS-316: Listed KSEI/IDX issuers with ticker and sector badges (Postgres-only)."""
+    if not hasattr(store, "listed_issuers"):
+        return []
+    return list(store.listed_issuers(limit=limit))
+
+
+def macro_leaders_7d(store, today: date, limit: int = MACRO_LEADERS_LIMIT, kind: str = "") -> List[EntityRow]:
+    """SYS-316: 7-day volume leaders across eligible PERSON/ORGANIZATION entities (Postgres-only)."""
+    if not hasattr(store, "macro_leaders_7d"):
+        return []
+    credited = comentions.load_credited_source_ids()
+    rows = store.macro_leaders_7d(today, limit=limit, kind=kind)
+    return [r for r in rows if _eligible(r, credited) and kind in ("", r.entity_type)][:limit]
+
+
 def article_entities(store, sitemap_ids: Sequence[int],
                      limit_per_article: int = CARD_ENTITY_LIMIT) -> Dict[int, List[dict]]:
     """SYS-244: eligible person/organisation chips per article, capped at `limit_per_article`."""
@@ -207,6 +270,23 @@ def page(store, entity_id: int, today: date) -> Optional[Page]:
                 timeline_page(store, entity_id))
 
 
+def inspector(store, entity_id: int, today: date) -> Optional[Page]:
+    """SYS-315: Postgres-only live Entity/KSEI inspector payload; None for unknown or LOCATION."""
+    entity = store.entity(entity_id)
+    if entity is None or entity.entity_type not in PAGE_TYPES:
+        return None
+    since = today - timedelta(days=WINDOW_DAYS)
+    if ENTITY_RAIL == "same_story":
+        rail_mode, pairs, stories = "same_story", [], _same_story(store, entity_id, since)[:INSPECTOR_PAIR_LIMIT]
+    else:
+        rail_mode, pairs, stories = _rail(store, entity, since)
+        pairs = pairs[:INSPECTOR_PAIR_LIMIT]
+        stories = stories[:INSPECTOR_PAIR_LIMIT]
+    return Page(entity, _weeks(store, entity_id, today), [], rail_mode, pairs, stories,
+                _listed(store, entity) if entity.entity_type == "ORGANIZATION" else None,
+                timeline_page(store, entity_id, limit=INSPECTOR_TIMELINE_LIMIT))
+
+
 def timeline_enabled() -> bool:
     """True only when TIMELINE_ENABLED is on and the monitor's off flag is absent (SYS-262)."""
     return bool(TIMELINE_ENABLED) and not Path(TIMELINE_OFF_FLAG).exists()
@@ -226,7 +306,12 @@ def _timeline_moment(m: MomentRow) -> dict:
         "outlet": outlet(a.source),
         "date": copy.tanggal_kartu(a.posted_at),
     } for a in m.angles]
-    label = (m.label or "").strip() or (angles[0]["headline"] if angles else "")
+    raw_label = (m.label or "").strip()
+    is_single_dup = (
+        len(angles) == 1
+        and (not raw_label or raw_label == angles[0]["headline"].strip())
+    )
+    label = "" if is_single_dup else (raw_label or (angles[0]["headline"] if angles else ""))
     return {
         "event_id": m.event_id,
         "date_range": copy.rentang_tanggal(m.first_date, m.last_date, m.event_date),
@@ -367,12 +452,14 @@ class EntityStore:
     def search(self, q: str) -> List[EntityRow]:
         # entities.normalized_name and entity_aliases.normalized_alias hold EntityNormalizer's form
         like = "%" + re.sub(r"([\\%_])", r"\\\1", EntityNormalizer().normalize(q)) + "%"
+        ticker_like = "%" + re.sub(r"([\\%_])", r"\\\1", q.strip().upper()) + "%"
         rows = self._all(
             "SELECT entity_id, name, entity_type, mention_count, ticker FROM entities "
-            "WHERE entity_type = ANY(:types) AND (normalized_name LIKE :like OR entity_id IN "
+            "WHERE entity_type = ANY(:types) AND (normalized_name LIKE :like "
+            "OR UPPER(COALESCE(ticker, '')) LIKE :ticker_like OR entity_id IN "
             "(SELECT entity_id FROM entity_aliases WHERE normalized_alias LIKE :like)) "
             "ORDER BY mention_count DESC, name LIMIT :limit",
-            types=list(PAGE_TYPES), like=like, limit=SEARCH_LIMIT)
+            types=list(PAGE_TYPES), like=like, ticker_like=ticker_like, limit=SEARCH_LIMIT)
         return [EntityRow(*r) for r in rows]
 
     def rising_entities(self, as_of: date) -> List[RisingRow]:
@@ -413,6 +500,57 @@ class EntityStore:
         for entity_id, sitemap_id in rows:
             out[entity_id].add(sitemap_id)
         return out
+
+    def latest_headlines_for_entities(self, entity_ids: Sequence[int], as_of: date) -> Dict[int, str]:
+        """SYS-316: latest 7-day headline per entity using idx_mentions_entity_posted."""
+        if not entity_ids:
+            return {}
+        rows = self._all(
+            "SELECT x.entity_id, s.headline "
+            "FROM unnest(CAST(:ids AS bigint[])) AS t(eid) "
+            "CROSS JOIN LATERAL ("
+            "  SELECT m.entity_id, m.sitemap_id FROM entity_mentions m "
+            "  WHERE m.entity_id = t.eid AND m.posted_at >= :s7 AND m.posted_at < :as_of "
+            "  ORDER BY m.posted_at DESC, m.sitemap_id DESC LIMIT 1"
+            ") x "
+            "JOIN sitemaps s ON s.sitemap_id = x.sitemap_id",
+            ids=list(entity_ids), s7=as_of - timedelta(days=RISING_RECENT_DAYS), as_of=as_of)
+        return {int(r.entity_id): unescape_headline(r.headline or "") for r in rows if r.headline}
+
+    def listed_issuers(self, limit: int = LISTED_ISSUERS_LIMIT) -> List[ListedIssuerRow]:
+        """SYS-316: Listed IDX/KSEI companies ordered by corpus mention volume."""
+        rows = self._all(
+            "SELECT e.entity_id, e.name, lc.ticker, lc.sector, e.mention_count "
+            "FROM entities e JOIN listed_companies lc ON lc.ticker = e.ticker "
+            "WHERE e.entity_type = 'ORGANIZATION' "
+            "ORDER BY e.mention_count DESC, lc.ticker ASC LIMIT :limit",
+            limit=limit)
+        return [
+            ListedIssuerRow(int(r.entity_id), r.name, r.ticker, copy.sector_name(r.sector), int(r.mention_count or 0))
+            for r in rows
+        ]
+
+    def macro_leaders_7d(self, as_of: date, limit: int = MACRO_LEADERS_LIMIT, kind: str = "") -> List[EntityRow]:
+        """SYS-316: 7-day volume leaders across PERSON/ORGANIZATION entities (Postgres-only)."""
+        types = [kind] if kind in PAGE_TYPES else list(PAGE_TYPES)
+        params = {
+            "as_of": as_of,
+            "s7": as_of - timedelta(days=RISING_RECENT_DAYS),
+            "types": types,
+            "credited": sorted(comentions.load_credited_source_ids()),
+            "limit": limit,
+        }
+        with self.client.get_session() as session:
+            session.execute(text("SET LOCAL jit = off"))
+            rows = session.execute(text(
+                "SELECT e.entity_id, e.name, e.entity_type, count(*) AS r7, e.ticker "
+                "FROM entity_mentions m JOIN entities e ON e.entity_id = m.entity_id "
+                "WHERE m.posted_at >= :s7 AND m.posted_at < :as_of "
+                "  AND e.entity_type = ANY(:types) AND e.entity_id <> ALL(:credited) "
+                "GROUP BY e.entity_id, e.name, e.entity_type, e.ticker "
+                "ORDER BY count(*) DESC, e.entity_id ASC LIMIT :limit"
+            ), params).fetchall()
+        return [EntityRow(int(r.entity_id), r.name, r.entity_type, int(r.r7), r.ticker) for r in rows]
 
     def entities_for_articles(self, sitemap_ids: Sequence[int]) -> Dict[int, List[EntityRow]]:
         """SYS-244: entities mentioned in `sitemap_ids`, using idx_mentions_sitemap_id."""

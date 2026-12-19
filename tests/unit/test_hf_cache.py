@@ -5,6 +5,7 @@ sources were lost. A cached model is loaded from its snapshot directory, which
 is the one form transformers 4.57.3 loads without calling model_info().
 """
 import os
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -67,14 +68,16 @@ class TestResolveModel:
 class TestEveryCrawlerModelLoadGoesThroughTheCache:
     """The three places the pipeline builds a SentenceTransformer."""
 
-    def test_the_faiss_embedding_model(self, monkeypatch):
-        import newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source as fmod
+    def test_the_embedding_model_of_the_reconciler(self, monkeypatch):
+        """SYS-304: MiniLM is loaded by the reconciler's lazy embedder (the FAISS datasource that loaded it is gone)."""
+        import langchain_community.embeddings as emb
+        import newscrawler.tools.index_reconciler as ir
         seen = {}
-        monkeypatch.setattr(fmod, "resolve_model", lambda m: "LOCAL:" + m)
-        monkeypatch.setattr(fmod, "HuggingFaceEmbeddings", lambda **kw: seen.update(kw) or object())
-        monkeypatch.setattr(fmod.ChunkFAISSDatasource, "_load_or_create", lambda self, db: None)
-        fmod.ChunkFAISSDatasource()
-        assert seen["model_name"] == "LOCAL:" + fmod.EMBEDDING_MODEL_HF
+        monkeypatch.setattr(ir, "resolve_model", lambda m: "LOCAL:" + m)
+        monkeypatch.setattr(emb, "HuggingFaceEmbeddings",
+                            lambda **kw: seen.update(kw) or SimpleNamespace(embed_documents=lambda texts: [[0.0]] * len(texts)))
+        ir.build_lazy_embedder()(["teks"])
+        assert seen["model_name"] == "LOCAL:" + ir.EMBEDDING_MODEL_HF
 
     def test_the_probe_encoder_keeps_its_hub_name_for_the_prefix(self, monkeypatch):
         import newscrawler.core.importance_filter as imf

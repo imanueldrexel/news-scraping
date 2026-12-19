@@ -35,18 +35,22 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
-from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import (
-    ChunkFAISSDatasource,
-)
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_newsletter_data_source import (
     SQLAlchemyNewsletterDataSource,
 )
 from newscrawler.core import web_copy
 from newscrawler.core.constants import RAG_QUESTION_MAX_CHARS, RAG_WARM_AT_STARTUP
 from newscrawler.core.newsletter_copy import tanggal
+from newscrawler.domain.repositories.chunk_search_repository import (
+    HEALTH_UNAVAILABLE,
+    ChunkSearchRepository,
+)
+from newscrawler.infrastructure.repositories.chunk_search import dense_backend
+from newscrawler.infrastructure.repositories.chunk_search.port_dense_client import PortDenseClient
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 from newscrawler.web import entity_pages
 from newscrawler.web import filters as web_filters
+from newscrawler.web import newsletter_pages
 from newscrawler.web.query_processor import FAILED, OK, AnswerResult, QueryProcessor, card
 from newscrawler.web.session_manager import SessionManager
 from newscrawler.web.site_stats import SiteStatsCache
@@ -63,9 +67,12 @@ logger.setLevel(logging.INFO)
 
 @asynccontextmanager
 async def _lifespan(_app):
-    # SYS-102: load the embedding model and the FAISS indexes while the server starts
-    # accepting requests, so the first question is not the slow one. A thread: start-up
-    # does not wait for it, and a request that arrives first waits on _singleton_lock.
+    # SYS-102: build the search reader (the embedding model) while the server starts accepting requests, so the first
+    # question is not the slow one. A thread: start-up does not wait for it, and a
+    # request that arrives first waits on _singleton_lock.
+    # SYS-304: a retired or mistyped RAG_DENSE_BACKEND stops the server here, not at the first question
+    # (OPERATIONS.md: "the web server ... fail[s] with that message").
+    dense_backend.backend()
     if RAG_WARM_AT_STARTUP:
         threading.Thread(target=_warm_up, name="rag-warm-up", daemon=True).start()
     yield
@@ -83,32 +90,61 @@ app.mount("/static", StaticFiles(directory=str(_BASE / "static")), name="static"
 # ── Singletons (initialised on first request to avoid slow startup) ───────────
 
 _db_client: Optional[SQLAlchemyClient]       = None
-_faiss_ds:  Optional[ChunkFAISSDatasource]   = None
 _processor: Optional[QueryProcessor]         = None
 _stats_ds:  Optional[SQLAlchemyNewsletterDataSource] = None
 _site_stats: Optional[SiteStatsCache] = None
 _entity_store: Optional[entity_pages.EntityStore] = None
+_newsletter_store: Optional[newsletter_pages.NewsletterStore] = None
+_dense_repo: Optional[ChunkSearchRepository] = None
 _sessions = SessionManager()
 _turns = TurnStore()
 
 # DBT-15 (#50): guards _processor/_stats_ds/_db_client construction. Without
 # it, two simultaneous first requests each pass the `is None` check before
-# either finishes constructing, so both build a ChunkFAISSDatasource (two
-# embedding-model loads, two FAISS index loads, ~1 GB RAM) and one is
-# discarded. Double-checked locking: the lock is only taken while the
+# either finishes constructing, so both build a reader (two
+# embedding-model loads) and one is discarded. Double-checked locking: the lock is only taken while the
 # singleton is still None, so every call after warm-up is lock-free.
 _singleton_lock = threading.Lock()
+# SYS-303: their own locks. /api/health reads Postgres and Qdrant, and must not wait behind
+# _singleton_lock, which the warm-up holds for the whole encoder load.
+_db_client_lock = threading.Lock()
+_stats_ds_lock = threading.Lock()
+_dense_repo_lock = threading.Lock()
+_newsletter_store_lock = threading.Lock()
+# How long one Qdrant health() answer gates the dense half of the search.
+DENSE_HEALTH_TTL_S = 30.0
+
+
+def _get_dense_repo() -> ChunkSearchRepository:
+    global _dense_repo
+    if _dense_repo is None:
+        with _dense_repo_lock:
+            if _dense_repo is None:
+                _dense_repo = dense_backend.build_read_repository()
+    return _dense_repo
+
+
+def _get_db_client() -> SQLAlchemyClient:
+    global _db_client
+    if _db_client is None:
+        with _db_client_lock:
+            if _db_client is None:
+                _db_client = SQLAlchemyClient()
+    return _db_client
 
 
 def _get_processor() -> QueryProcessor:
-    global _db_client, _faiss_ds, _processor
+    global _processor
     if _processor is None:
         with _singleton_lock:
             if _processor is None:
-                if _db_client is None:
-                    _db_client = SQLAlchemyClient()
-                _faiss_ds  = ChunkFAISSDatasource()
-                _processor = QueryProcessor(_faiss_ds, _db_client)
+                db_client = _get_db_client()
+                dense_backend.backend()   # a retired or mistyped RAG_DENSE_BACKEND refuses here (SYS-304)
+                repo = _get_dense_repo()
+                encoder = dense_backend.load_encoder()
+                reader = PortDenseClient(repo, encoder.embed_query, encoder.embed_documents, db_client,
+                                         health_ttl_s=DENSE_HEALTH_TTL_S)
+                _processor = QueryProcessor(reader, db_client)
     return _processor
 
 
@@ -116,69 +152,47 @@ def _warm_up() -> None:
     start = time.monotonic()
     try:
         _get_processor().faiss_ds.search_l2("pemanasan", k=1)
-        logger.info(f"RAG warm-up done in {time.monotonic() - start:.1f}s: the embedding model and FAISS are loaded.")
+        logger.info(f"RAG warm-up done in {time.monotonic() - start:.1f}s: the search reader is built.")
     except Exception as e:  # noqa: BLE001 -- the first request then loads them, as before
         logger.error(f"RAG warm-up failed after {time.monotonic() - start:.1f}s: {type(e).__name__}: {e}")
 
 
 def _get_site_stats() -> SiteStatsCache:
-    global _db_client, _site_stats
+    global _site_stats
     if _site_stats is None:
         with _singleton_lock:
             if _site_stats is None:
-                if _db_client is None:
-                    _db_client = SQLAlchemyClient()
-                _site_stats = SiteStatsCache(_db_client)
+                _site_stats = SiteStatsCache(_get_db_client())
     return _site_stats
 
 
 def _get_stats_ds() -> SQLAlchemyNewsletterDataSource:
-    global _db_client, _stats_ds
+    global _stats_ds
     if _stats_ds is None:
-        with _singleton_lock:
+        with _stats_ds_lock:
             if _stats_ds is None:
-                if _db_client is None:
-                    _db_client = SQLAlchemyClient()
-                _stats_ds = SQLAlchemyNewsletterDataSource(_db_client)
+                _stats_ds = SQLAlchemyNewsletterDataSource(_get_db_client())
     return _stats_ds
 
 
 def _get_entity_store() -> entity_pages.EntityStore:
     """SYS-133: Postgres only; an entity page never loads the embedding model or FAISS."""
-    global _db_client, _entity_store
+    global _entity_store
     if _entity_store is None:
         with _singleton_lock:
             if _entity_store is None:
-                if _db_client is None:
-                    _db_client = SQLAlchemyClient()
-                _entity_store = entity_pages.EntityStore(_db_client)
+                _entity_store = entity_pages.EntityStore(_get_db_client())
     return _entity_store
 
 
-# DBT-16 (#51): the crawler is another process and saves NEWS_L1/L2 after
-# every source; this process loads them once. Before a query, at most every
-# FAISS_RELOAD_CHECK_S, the on-disk generation is compared with the loaded one
-# (two stats) and a changed level is reloaded. One thread reloads at a time;
-# the others keep searching the index they have.
-FAISS_RELOAD_CHECK_S = float(os.getenv("FAISS_RELOAD_CHECK_S", 30))
-_reload_lock = threading.Lock()
-_last_reload_check = 0.0
-
-
-def _refresh_faiss_if_stale() -> None:
-    global _last_reload_check
-    if _faiss_ds is None or time.monotonic() - _last_reload_check < FAISS_RELOAD_CHECK_S:
-        return
-    if not _reload_lock.acquire(blocking=False):
-        return
-    try:
-        _last_reload_check = time.monotonic()
-        _faiss_ds.refresh_stale()
-    except Exception as e:  # noqa: BLE001 -- a failed reload must not fail the query
-        logger.error(f"FAISS reload failed; still serving the index loaded at "
-                     f"{getattr(_faiss_ds, 'loaded_at', {})}: {type(e).__name__}: {e}")
-    finally:
-        _reload_lock.release()
+def _get_newsletter_store() -> newsletter_pages.NewsletterStore:
+    """SYS-312: Postgres/file only; /edisi routes never load MiniLM, Qdrant, or e5-large."""
+    global _newsletter_store
+    if _newsletter_store is None:
+        with _newsletter_store_lock:
+            if _newsletter_store is None:
+                _newsletter_store = newsletter_pages.NewsletterStore(_get_db_client())
+    return _newsletter_store
 
 
 def _retrieve(question: str, filters, history: list) -> list:
@@ -186,7 +200,6 @@ def _retrieve(question: str, filters, history: list) -> list:
     itself must run inside the threadpool too -- calling it before the dispatch would block
     the event loop for the full model/index load if the warm-up has not finished."""
     processor = _get_processor()
-    _refresh_faiss_if_stale()
     return processor.retrieve(question, filters, history=history)
 
 
@@ -196,7 +209,6 @@ def _answer(question: str, hits: list, history: list) -> AnswerResult:
 
 def _run_query(**kwargs) -> dict:
     processor = _get_processor()
-    _refresh_faiss_if_stale()
     return processor.query(**kwargs)
 
 
@@ -220,11 +232,49 @@ class QueryRequest(BaseModel):
     session_id: Optional[str] = None
 
 
+def _shell_context(stats=None) -> dict:
+    """SYS-315: Postgres/file-only workbench rail metadata (latest edition + portal freshness)."""
+    if stats is None:
+        try:
+            stats = _get_site_stats().get()
+        except Exception:  # noqa: BLE001 -- shell renders cleanly without stats
+            stats = None
+    latest_date = None
+    try:
+        latest_date = _get_newsletter_store().latest_edition_date()
+    except Exception:  # noqa: BLE001 -- rail falls back to /edisi
+        latest_date = None
+    active = getattr(stats, "active_portals", None) if stats is not None else None
+    total = getattr(stats, "total_portals", None) if stats is not None else None
+    portals = getattr(stats, "portals", None) if stats is not None else None
+    if active is None:
+        active = portals
+    if total is None:
+        total = portals
+    return {
+        "latest_edition_date": latest_date,
+        "active_portals": active,
+        "total_portals": total,
+    }
+
+
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request, q: str = ""):
-    stats = await run_in_threadpool(lambda: _get_site_stats().get())
+    def _load():
+        stats = _get_site_stats().get()
+        shell = _shell_context(stats)
+        latest_edition = None
+        try:
+            store = _get_newsletter_store()
+            if hasattr(store, "latest_edition_summary"):
+                latest_edition = store.latest_edition_summary()
+        except Exception:  # noqa: BLE001 -- home renders cleanly without edition preview
+            latest_edition = None
+        return stats, shell, latest_edition
+
+    stats, shell, latest_edition = await run_in_threadpool(_load)
     today = date.today()
     return templates.TemplateResponse(request, "index.html", {
         "dateline": tanggal(today),
@@ -234,25 +284,42 @@ async def index(request: Request, q: str = ""):
         "rising": getattr(stats, "rising_entities", ()),
         "prefill_q": q.strip()[:RAG_QUESTION_MAX_CHARS],
         "active_nav": "home",
+        "shell": shell,
+        "latest_edition": latest_edition,
     })
 
 
 @app.get("/entitas", response_class=HTMLResponse)
-async def entitas_search(request: Request, q: str = "", jenis: str = ""):
-    """SYS-133 / SYS-244 / SYS-267: persons and organisations by name or alias; default rising list and htmx live search.
+async def entitas_search(request: Request, q: str = "", jenis: str = "", tab: str = ""):
+    """SYS-133 / SYS-244 / SYS-267 / SYS-316: entity search and 3-tab Postgres-only discovery.
 
-    SYS-279: `jenis` PERSON/ORGANIZATION keeps that kind only; anything else shows both."""
+    SYS-279: `jenis` PERSON/ORGANIZATION keeps that kind only; anything else shows both.
+    SYS-316: `tab` selects `lonjakan` (default), `emiten` (Emiten IDX), or `makro` (Penggerak Makro 7H)."""
     query = q.strip()
     kind = jenis if jenis in entity_pages.PAGE_TYPES else ""
-    if query:
-        results = await run_in_threadpool(lambda: entity_pages.search(_get_entity_store(), query, kind))
-        rising = []
-    else:
-        results = []
-        rising = await run_in_threadpool(lambda: entity_pages.rising(_get_entity_store(), date.today(), kind=kind))
+    active_tab = tab if tab in entity_pages.DISCOVERY_TABS else "lonjakan"
     hx = bool(request.headers.get("HX-Request"))
-    ctx = {"q": query, "jenis": kind, "results": results, "rising": rising, "notice": None,
-           "active_nav": "entitas", "hx": hx}
+
+    def _load():
+        store = _get_entity_store()
+        today = date.today()
+        res, ris, issuers, leaders = [], [], [], []
+        if query:
+            res = entity_pages.search(store, query, kind)
+        elif active_tab == "emiten":
+            issuers = entity_pages.listed_issuers(store)
+        elif active_tab == "makro":
+            leaders = entity_pages.macro_leaders_7d(store, today, kind=kind)
+        else:
+            ris = entity_pages.rising_with_context(store, today, kind=kind)
+        return res, ris, issuers, leaders, None if hx else _shell_context()
+
+    results, rising, issuers, leaders, shell = await run_in_threadpool(_load)
+    ctx = {
+        "q": query, "jenis": kind, "tab": active_tab,
+        "results": results, "rising": rising, "issuers": issuers, "leaders": leaders,
+        "notice": None, "active_nav": "entitas", "hx": hx, "shell": shell,
+    }
     if hx:
         return templates.TemplateResponse(request, "_entitas_results.html", ctx)
     return templates.TemplateResponse(request, "entitas_cari.html", ctx)
@@ -261,14 +328,43 @@ async def entitas_search(request: Request, q: str = "", jenis: str = ""):
 @app.get("/entitas/{entity_id}", response_class=HTMLResponse)
 async def entitas_page(request: Request, entity_id: int):
     """SYS-133 (ADR-034) / SYS-244: one person's or organisation's page across every portal; 404 for a location."""
-    view = await run_in_threadpool(lambda: entity_pages.page(_get_entity_store(), entity_id, date.today()))
+    def _load():
+        return entity_pages.page(_get_entity_store(), entity_id, date.today()), _shell_context()
+
+    view, shell = await run_in_threadpool(_load)
     if view is None:
         return templates.TemplateResponse(request, "entitas_cari.html", {
-            "q": "", "results": [], "rising": [], "notice": web_copy.ENTITY_NOT_FOUND,
-            "active_nav": "entitas"}, status_code=404)
+            "q": "", "jenis": "", "tab": "lonjakan", "results": [], "rising": [], "issuers": [], "leaders": [],
+            "notice": web_copy.ENTITY_NOT_FOUND,
+            "active_nav": "entitas", "shell": shell}, status_code=404)
     ask_href = "/?" + urlencode({"q": web_copy.ENTITY_ASK_QUESTION.format(name=view.entity.name)})
     return templates.TemplateResponse(request, "entitas.html", {
-        "page": view, "ask_href": ask_href, "active_nav": "entitas"})
+        "page": view, "ask_href": ask_href, "active_nav": "entitas", "shell": shell})
+
+
+@app.get("/entitas/{entity_id}/inspector", response_class=HTMLResponse)
+async def entitas_inspector(request: Request, entity_id: int):
+    """SYS-315: Postgres-only live Entity/KSEI inspector fragment; 404 for unknown or LOCATION."""
+    view = await run_in_threadpool(lambda: entity_pages.inspector(_get_entity_store(), entity_id, date.today()))
+    if view is None:
+        return HTMLResponse("", status_code=404)
+    ask_href = "/?" + urlencode({"q": web_copy.ENTITY_ASK_QUESTION.format(name=view.entity.name)})
+    return templates.TemplateResponse(request, "_entity_inspector.html", {
+        "page": view, "ask_href": ask_href,
+    })
+
+
+@app.get("/api/omni", response_class=HTMLResponse)
+async def api_omni(request: Request, q: str = ""):
+    """SYS-315: Postgres-only Cmd+K omni-search for entities, IDX tickers, and Tanya Berita routing."""
+    query = q.strip()[:RAG_QUESTION_MAX_CHARS]
+    entities = await run_in_threadpool(lambda: entity_pages.omni_search(_get_entity_store(), query)) if query else []
+    ask_href = "/?" + urlencode({"q": query}) if query else ""
+    return templates.TemplateResponse(request, "_omni_results.html", {
+        "q": query,
+        "entities": entities,
+        "ask_href": ask_href,
+    })
 
 
 @app.get("/entitas/{entity_id}/linimasa", response_class=HTMLResponse)
@@ -297,6 +393,91 @@ async def entitas_timeline(request: Request, entity_id: int,
     if timeline is None:
         return HTMLResponse("", status_code=200)
     return templates.TemplateResponse(request, "_entitas_timeline.html", {"timeline": timeline})
+
+
+@app.get("/edisi", response_class=HTMLResponse)
+async def edisi_archive(request: Request):
+    """SYS-312 (#667): Daily edition archive; Postgres/file only, never loads MiniLM/Qdrant."""
+    def _load():
+        editions = _get_newsletter_store().list_editions()
+        shell = _shell_context()
+        if editions and not shell["latest_edition_date"]:
+            shell["latest_edition_date"] = editions[0].iso_date
+        return editions, shell
+
+    editions, shell = await run_in_threadpool(_load)
+    return templates.TemplateResponse(request, "edisi_arsip.html", {
+        "editions": editions,
+        "edition_groups": newsletter_pages.group_editions_by_month(editions),
+        "notice": None,
+        "active_nav": "edisi",
+        "rail_section": "archive",
+        "shell": shell,
+    })
+
+
+@app.get("/edisi/{digest_date}", response_class=HTMLResponse)
+async def edisi_detail(request: Request, digest_date: str):
+    """SYS-312 (#667): Daily edition reader; 400 on malformed date, 404 on missing date."""
+    parsed = newsletter_pages.parse_digest_date(digest_date)
+    if parsed is None:
+        editions, shell = await run_in_threadpool(lambda: (_get_newsletter_store().list_editions(), _shell_context()))
+        return templates.TemplateResponse(request, "edisi_arsip.html", {
+            "editions": editions,
+            "edition_groups": newsletter_pages.group_editions_by_month(editions),
+            "notice": web_copy.EDISI_INVALID_DATE,
+            "active_nav": "edisi",
+            "rail_section": "archive",
+            "shell": shell,
+        }, status_code=400)
+
+    edition, shell = await run_in_threadpool(lambda: (_get_newsletter_store().load_edition(parsed), _shell_context()))
+    if edition is None:
+        editions = await run_in_threadpool(lambda: _get_newsletter_store().list_editions())
+        return templates.TemplateResponse(request, "edisi_arsip.html", {
+            "editions": editions,
+            "edition_groups": newsletter_pages.group_editions_by_month(editions),
+            "notice": web_copy.EDISI_NOT_FOUND,
+            "active_nav": "edisi",
+            "rail_section": "archive",
+            "shell": shell,
+        }, status_code=404)
+
+    return templates.TemplateResponse(request, "edisi.html", {
+        "edition": edition,
+        "dateline": edition.dateline,
+        "active_nav": "edisi",
+        "rail_section": "today" if shell.get("latest_edition_date") == parsed.isoformat() else "archive",
+        "shell": shell,
+    })
+
+
+@app.post("/api/edisi/{digest_date}/poll", response_class=HTMLResponse)
+async def api_edisi_poll(request: Request, digest_date: str, option_key: str = Form("")):
+    """SYS-312 (#667): Record an aggregate poll vote (no PII) and return the HTMX partial."""
+    parsed = newsletter_pages.parse_digest_date(digest_date)
+    if parsed is None:
+        return HTMLResponse("", status_code=400)
+
+    def _vote():
+        store = _get_newsletter_store()
+        poll_cfg = store.load_poll_config(parsed)
+        if poll_cfg is None:
+            return 404, None
+        question, options = poll_cfg
+        valid_keys = {k for k, _ in options}
+        cleaned = option_key.strip()
+        if not cleaned or cleaned not in valid_keys:
+            return 400, None
+        counts = store.record_poll_vote(parsed, cleaned)
+        return 200, newsletter_pages.build_poll_view(
+            parsed.isoformat(), question, options, counts, voted_key=cleaned
+        )
+
+    status_code, poll_view = await run_in_threadpool(_vote)
+    if status_code != 200 or poll_view is None:
+        return HTMLResponse("", status_code=status_code)
+    return templates.TemplateResponse(request, "_edisi_poll.html", {"poll": poll_view})
 
 
 @app.post("/api/query/form", response_class=HTMLResponse)
@@ -355,7 +536,7 @@ async def api_query(body: QueryRequest):
     history = _sessions.get_history(session_id)
     thread = _sessions.get_questions(session_id)
     filters = web_filters.parse(body.topic, body.source, body.rentang, body.date_from, body.date_to)
-    # DBT-15 (#50): blocking work (FAISS, the encoder, psycopg2, the model's HTTP call) runs
+    # DBT-15 (#50): blocking work (the dense search, the encoder, psycopg2, the model's HTTP call) runs
     # in the threadpool, never on the event loop that also serves /api/health.
     result = await run_in_threadpool(_run_query, question=body.query.strip(), session_history=history,
                                      filters=filters, thread=thread)
@@ -389,6 +570,7 @@ def _health_payload() -> dict:
     unreachable for the failure it was written for. It now reports which metrics
     failed, and the caller turns that into a non-200."""
     try:
+        dense_backend.backend()   # SYS-304: a retired or mistyped RAG_DENSE_BACKEND is a 503, never `dense: ok`
         stats = _get_stats_ds().get_stats()
         errors = stats.get(SQLAlchemyNewsletterDataSource.ERRORS_KEY) or {}
         payload = {
@@ -397,13 +579,11 @@ def _health_payload() -> dict:
             "chunks_indexed":   stats.get("total_chunks"),
             "last_crawl":       stats.get("last_crawl"),
             "digests_generated": stats.get("digests_generated"),
-            # OPS-04: a gap between this and chunks_indexed is exactly the silent
-            # divergence check_store_consistency.py exists to catch.
-            "faiss_docs":       _faiss_doc_counts(),
-            # DBT-16 (#51): what THIS process searches. When faiss_docs has moved
-            # on and this has not, the process is serving an older snapshot.
-            "faiss_in_memory":  _faiss_in_memory(),
         }
+        # SYS-303: what this process searches (SYS-304: `dense_points` replaces OPS-04's `faiss_docs`; a gap
+        # between it and chunks_indexed is what `check_store_consistency.py --qdrant` reports). A dense
+        # outage is not a "degraded" 503: the page still answers from the keyword search.
+        payload.update(_dense_health())
         if errors:
             # Named per metric: "which number is missing" is the operator's first
             # question, and it distinguishes one absent table from a dead DB.
@@ -413,60 +593,22 @@ def _health_payload() -> dict:
         return {"status": "degraded", "error": f"{type(e).__name__}: {e}"}
 
 
-def _faiss_in_memory() -> Optional[dict]:
-    """{"NEWS_L1": {"loaded_at", "docs"}, ...} for the indexes this process
-    has in memory; None before the first query loads them."""
-    ds = _faiss_ds
-    if ds is None:
-        return None
-    from newscrawler.core.constants import VECTOR_DB_NAME_L1, VECTOR_DB_NAME_L2
-    loaded_at = getattr(ds, "loaded_at", {})
-    return {name: {"loaded_at": loaded_at.get(db_name), "docs": vs.index.ntotal}
-            for name, db_name, vs in (("NEWS_L1", VECTOR_DB_NAME_L1, ds.vs_l1),
-                                      ("NEWS_L2", VECTOR_DB_NAME_L2, ds.vs_l2))}
-
-
-# OPS-14: (index.faiss path) -> ((mtime_ns, size), ntotal). The pipeline rewrites
-# index.faiss on every save_local, so a changed stat is the only invalidation needed.
-_faiss_count_cache: dict = {}
-
-
-def _faiss_doc_counts() -> dict:
-    """{"NEWS_L1": n, "NEWS_L2": n} vector counts, None for an index that can't be
-    read. Never raises -- a broken FAISS dir must not turn a working /api/health
-    into a 500.
-
-    OPS-14: counts come from the FAISS index header (`read_index` with
-    IO_FLAG_MMAP maps the file and reads `ntotal`; ~13 ms + ~44 ms on the
-    2026-09-18 corpus, no allocation), cached on the file's (mtime, size) so a
-    poller pays nothing until the pipeline writes a new index. The previous
-    version unpickled both docstores (37 MB + 83 MB) to call len() -- 2.1 s and
-    304 MB per request, growing with the corpus. ntotal == docstore length for a
-    LangChain FAISS store (add_documents/delete keep them in step), which is also
-    what check_store_consistency.py's "total vectors" line reports.
-    """
-    from newscrawler.core.constants import VECTOR_DB_NAME_L1, VECTOR_DB_NAME_L2
-    counts = {}
-    for name, db_name in (("NEWS_L1", VECTOR_DB_NAME_L1), ("NEWS_L2", VECTOR_DB_NAME_L2)):
-        path = os.path.join(db_name, "index.faiss")
+def _dense_health() -> dict:
+    """{"dense": "ok"|"unavailable"|"encoder_mismatch", "dense_points": {"NEWS_L1": n|None, ...}}.
+    Never raises; needs no embedding model."""
+    points = {"NEWS_L1": None, "NEWS_L2": None}
+    try:
+        repo = _get_dense_repo()
+        state = repo.health()
+    except Exception as e:  # noqa: BLE001 -- reported as the store's state
+        logger.warning(f"Dense health failed: {type(e).__name__}: {e}")
+        return {"dense": HEALTH_UNAVAILABLE, "dense_points": points}
+    for name, level in (("NEWS_L1", 1), ("NEWS_L2", 2)):
         try:
-            counts[name] = _faiss_ntotal(path)
-        except Exception as e:
-            counts[name] = None
-            logger.warning(f"Could not read {name} vector count: {e}")
-    return counts
-
-
-def _faiss_ntotal(path: str) -> int:
-    st = os.stat(path)
-    stamp = (st.st_mtime_ns, st.st_size)
-    cached = _faiss_count_cache.get(path)
-    if cached is not None and cached[0] == stamp:
-        return cached[1]
-    import faiss
-    ntotal = faiss.read_index(path, faiss.IO_FLAG_MMAP | faiss.IO_FLAG_READ_ONLY).ntotal
-    _faiss_count_cache[path] = (stamp, ntotal)
-    return ntotal
+            points[name] = repo.count(level)
+        except Exception as e:  # noqa: BLE001 -- that level's count stays None
+            logger.warning(f"Could not count {name} in Qdrant: {type(e).__name__}: {e}")
+    return {"dense": state, "dense_points": points}
 
 
 @app.get("/api/stats")

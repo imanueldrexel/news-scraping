@@ -14,7 +14,9 @@ from sqlalchemy import (
     JSON,
     ForeignKey,
     UniqueConstraint,
+    text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from datetime import datetime
 
 from newscrawler.infrastructure.datasource.dataflow.model.news_data_model import (
@@ -246,6 +248,60 @@ class ChunkIndexQueueTable(Base):
     chunk_id = Column(BigInteger, primary_key=True, autoincrement=False)
     chunk_level = Column(SmallInteger, nullable=False)
     enqueued_at = Column(DateTime(timezone=True), nullable=False)
+
+
+class NewsletterPollVotesTable(Base):
+    """SYS-312 (#667, migrate_newsletter_polls.sql): aggregate-only daily edition poll counts (no PII)."""
+    __tablename__ = "newsletter_poll_votes"
+
+    digest_date = Column(Date, primary_key=True)
+    option_key = Column(String, primary_key=True)
+    vote_count = Column(Integer, nullable=False, default=0)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+
+class WatchSpecsTable(Base):
+    """SYS-323 (#684, migrate_watch_specs.sql): shared WATCH universe specification."""
+    __tablename__ = "watch_specs"
+
+    watch_id = Column(BigInteger, primary_key=True, autoincrement=True)
+    slug = Column(String, nullable=False, unique=True)
+    name = Column(String, nullable=False)
+    mode = Column(String, nullable=False)
+    seed_entity_ids = Column(ARRAY(BigInteger), nullable=False)
+    expansion_rule = Column(String, nullable=False)
+    facets = Column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    delivery_channel = Column(String, nullable=False, server_default=text("'web'"))
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
+class FastLaneStoriesTable(Base):
+    __tablename__ = "fast_lane_stories"
+
+    story_id = Column(BigInteger, primary_key=True, autoincrement=True)
+    story_key = Column(String, nullable=False, unique=True)
+    canonical_headline = Column(String, nullable=False)
+    primary_item_id = Column(BigInteger, nullable=True)
+    sources = Column(JSON, nullable=True)
+    item_count = Column(Integer, nullable=False, default=1)
+    first_seen_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    last_seen_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+
+class FastLaneItemsTable(Base):
+    __tablename__ = "fast_lane_items"
+
+    item_id = Column(BigInteger, primary_key=True, autoincrement=True)
+    story_id = Column(BigInteger, ForeignKey("fast_lane_stories.story_id"), nullable=True)
+    source = Column(String, nullable=False)
+    link = Column(String, nullable=False, unique=True)
+    headline = Column(String, nullable=False)
+    category = Column(String, nullable=True)
+    published_at = Column(DateTime(timezone=True), nullable=True)
+    first_seen_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    is_paywall = Column(Boolean, nullable=False, default=False)
+    tickers = Column(JSON, nullable=True)
+    badges = Column(JSON, nullable=True)
 
 
 # Columns the database owns and the ORM deliberately does not declare, and

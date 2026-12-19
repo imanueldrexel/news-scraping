@@ -17,6 +17,7 @@ from newscrawler.core import newsletter_copy as nc
 # ── Page, hero, search ──────────────────────────────────────────────────────
 BRAND = "NewsAggregator"
 NAV_LABEL = "Navigasi utama"
+MOBILE_NAV_LABEL = "Navigasi bawah"
 THEME_TOGGLE = "Ganti tema terang atau gelap"
 THEME_LIGHT = "Terang"
 THEME_DARK = "Gelap"
@@ -144,6 +145,104 @@ SECTOR_NAMES = {
     "I": "Teknologi", "J": "Infrastruktur", "K": "Transportasi & Logistik",
 }
 
+# ── Daily edition reader (SYS-312 #667) ─────────────────────────────────────
+EDISI_TITLE = "Edisi Harian"
+EDISI_ARCHIVE_TITLE = "Edisi Harian · NewsAggregator"
+EDISI_PAGE_TITLE = "{title} · {dateline} · NewsAggregator"
+EDISI_ARCHIVE_HEADING = "Arsip Edisi Harian"
+EDISI_ARCHIVE_SUBTITLE = "Ringkasan berita pilihan lintas portal Indonesia dalam format ringkas lima menit."
+EDISI_ARCHIVE_EMPTY = "Belum ada edisi harian yang tersedia."
+EDISI_ARCHIVE_LATEST = "Edisi terbaru"
+EDISI_ARCHIVE_OPEN = "Baca edisi →"
+EDISI_ARCHIVE_BACK = "← Semua edisi"
+EDISI_ARCHIVE_COUNTS = "{articles} artikel · {portals} portal"
+EDISI_ARCHIVE_ARTICLES_ONLY = "{articles} artikel"
+EDISI_ARCHIVE_LEGACY_BADGE = "Format arsip"
+EDISI_MARKET_TITLE = "Papan Pasar"
+EDISI_MARKET_LABEL = "Ringkasan pergerakan pasar"
+EDISI_MARKET_AS_OF = "per {waktu}"
+EDISI_SIXTY_TITLE = "Dalam 60 Detik"
+EDISI_STORIES_TITLE = "Berita Utama"
+EDISI_WHY_MATTERS = "Mengapa penting:"
+EDISI_SOURCES_LABEL = "Sumber berita"
+EDISI_TERKAIT_LABEL = "Terkait"
+EDISI_TIMELINE_LABEL = "Jejak peristiwa"
+EDISI_QUICK_HITS_TITLE = "Sekilas Lainnya"
+EDISI_STAT_TITLE = "Angka Hari Ini"
+EDISI_WATCH_NEXT_TITLE = "Pantauan Berikutnya"
+EDISI_POLL_TITLE = "Jajak Pendapat Pembaca"
+EDISI_POLL_TOTAL = "{n} suara"
+EDISI_POLL_VOTED = "Terima kasih, suara Anda sudah tercatat."
+EDISI_POLL_SUBMIT_LABEL = "Pilih jawaban: {label}"
+EDISI_SPONSOR_DEFAULT_LABEL = "Mitra Edisi"
+EDISI_FALLBACK_NOTICE = "Edisi ini ditampilkan dari arsip ringkasan teks sebelumnya."
+EDISI_NOT_FOUND = "Edisi untuk tanggal tersebut tidak ditemukan."
+EDISI_INVALID_DATE = "Format tanggal tidak valid. Gunakan format YYYY-MM-DD."
+EDISI_FOOTER_DEFAULT = "Disusun oleh NewsAggregator dari portal berita Indonesia."
+
+# ── Phase 2 Workbench, Inspector & Omni-Router (SYS-315 #673) ───────────────
+RAIL_NAV_LABEL = "Navigasi ruang kerja"
+RAIL_EDISI_TODAY = "Edisi Hari Ini"
+RAIL_ENTITAS_IDX = "Entitas & IDX"
+RAIL_EDISI_ARCHIVE = "Arsip Edisi"
+RAIL_PINNED_HEADING = "Entitas disematkan"
+RAIL_PINNED_EMPTY = "Belum ada entitas disematkan."
+RAIL_FRESHNESS_BADGE = "{active}/{total} portal aktif"
+RAIL_FRESHNESS_FALLBACK = "Portal berita aktif"
+INSPECTOR_LABEL = "Panel inspeksi entitas"
+INSPECTOR_CLOSE = "Tutup panel"
+INSPECTOR_PIN = "Sematkan"
+INSPECTOR_UNPIN = "Lepas sematan"
+INSPECTOR_FULL_PAGE = "Buka profil lengkap →"
+INSPECTOR_SPARKBAR_LABEL = "Aktivitas 26 pekan"
+OMNI_OPEN_LABEL = "Buka pencarian cepat"
+OMNI_SHORTCUT = "⌘K"
+OMNI_TITLE = "Pencarian cepat"
+OMNI_PLACEHOLDER = "Cari entitas, kode saham IDX, atau tanya berita…"
+OMNI_CLOSE = "Tutup pencarian cepat"
+OMNI_ENTITIES_HEADING = "Entitas & Emiten IDX"
+OMNI_ASK_HEADING = "Tanya Berita"
+OMNI_ASK_ACTION = "Tanyakan tentang “{q}” di Tanya Berita →"
+OMNI_EMPTY_HINT = "Ketik nama tokoh, lembaga, kode saham (mis. BBCA), atau pertanyaan."
+OMNI_NO_ENTITIES = "Tidak ada entitas atau kode saham yang cocok."
+
+# ── Phase 3 Edition Consensus, Arcs, Grouped Archive & Entity Discovery (SYS-316 #674)
+EDISI_CONSENSUS_PILL = "Diliput {n} portal"
+EDISI_ARC_LABEL = "Alur 30 Hari"
+EDISI_ARC_COUNT = "{n} titik"
+EDISI_STORY_WATCH_NEXT = "Pantau berikutnya:"
+EDISI_JUMP_LABEL = "Loncat ke bagian edisi"
+EDISI_JUMP_MARKET = "Papan Pasar"
+EDISI_JUMP_SIXTY = "60 Detik"
+EDISI_JUMP_STORIES = "Utama"
+EDISI_JUMP_QUICK = "Sekilas"
+EDISI_QUICK_FILTER_LABEL = "Saring topik sekilas lainnya"
+EDISI_QUICK_FILTER_ALL = "Semua"
+EDISI_ASK_FOLLOWUP = "Tanyakan lanjutan"
+EDISI_ASK_QUESTION = "Apa perkembangan terbaru terkait {title}?"
+ENTITY_TABS_LABEL = "Tab penjelajahan entitas"
+ENTITY_TAB_LONJAKAN = "Lonjakan"
+ENTITY_TAB_EMITEN = "Emiten IDX"
+ENTITY_TAB_MAKRO = "Penggerak Makro 7H"
+ENTITY_EMITEN_HEADING = "Emiten IDX terdaftar (KSEI)"
+ENTITY_MAKRO_HEADING = "Penggerak Makro 7 Hari"
+ENTITY_MENTIONS_7D = "{n} artikel dalam 7 hari"
+ENTITY_TAB_EMPTY = "Belum ada entitas untuk tab ini."
+
+# ── Phase 4 Mobile Parity & Rearrangement (SYS-317 #676) ────────────────────
+MOBILE_NAV_TODAY = "Hari Ini"
+MOBILE_NAV_ARCHIVE = "Arsip"
+MOBILE_PINNED_LABEL = "Entitas disematkan"
+OMNI_QUICK_HEADING = "Akses cepat"
+EDISI_ARCHIVE_MONTH_JUMP_LABEL = "Loncat ke bulan arsip"
+HOME_EDITION_LABEL = "Ringkasan edisi terbaru"
+
+
+def freshness_badge(active_portals: Optional[int], total_portals: Optional[int]) -> str:
+    if active_portals is None or total_portals is None or total_portals <= 0:
+        return RAIL_FRESHNESS_FALLBACK
+    return RAIL_FRESHNESS_BADGE.format(active=angka(active_portals), total=angka(total_portals))
+
 
 def persen(value: float) -> str:
     """55.25 -> '55,25%', 6.1 -> '6,1%'."""
@@ -165,6 +264,17 @@ def angka(n: int) -> str:
 def tanggal_singkat(d: date) -> str:
     """'5 Okt 2026': inside a sentence or a filter chip, where the weekday is noise."""
     return f"{d.day} {nc.MONTHS_SHORT[d.month - 1]} {d.year}"
+
+
+def format_as_of(raw: Optional[str]) -> str:
+    """Format an ISO YYYY-MM-DD date as '16 Des 2026'; pass through non-ISO values unchanged."""
+    text = (raw or "").strip()
+    if len(text) == 10 and text[4] == "-" and text[7] == "-":
+        try:
+            return tanggal_singkat(date.fromisoformat(text))
+        except ValueError:
+            return text
+    return text
 
 
 def bulan_tahun(d: date) -> str:

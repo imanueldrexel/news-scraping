@@ -1,8 +1,10 @@
 import collections
+import json
 import logging
 import os
 import re
 import threading
+from datetime import datetime
 from newspaper import Article
 from abc import abstractmethod
 from concurrent.futures.thread import ThreadPoolExecutor
@@ -692,7 +694,7 @@ class Crawler:
             fetch = self._fetch_news_details
             if throttle is not None:
                 def fetch(sitemap):
-                    if not throttle.should_fetch():
+                    if not throttle.begin(sitemap.sitemap_id):
                         return None, NOT_FETCHED_REASON
                     result, reason = self._fetch_news_details(sitemap)
                     throttle.record(sitemap.sitemap_id, None if result else reason)
@@ -831,17 +833,96 @@ class Crawler:
                     "extractor": extractor_used,
                     "headline_from_page": headline_from_page,
                 }
+                try:
+                    published_at = self._get_page_published_at(soup)
+                except Exception as p_err:
+                    logger.warning(f"Published-at extraction raised for {url}: {p_err!r}")
+                    published_at = None
                 return NewsDetailsDTO(
                     sitemap_id=sitemap.sitemap_id,
                     extracted_text=extracted_text,
                     reporter=reporter,
                     meta_data=meta_data,
+                    published_at=published_at,
                 ), None
             # A BeautifulSoup with no content is falsy; nothing to extract from.
             return None, "empty document"
         except BaseException as e:
             logger.info(f"Error in get_content {sitemap.link}. Reason: {e}")
             return None, f"{type(e).__name__}: {e}"[:200]
+
+    _JSONLD_ARTICLE_TYPES = frozenset({
+        "NewsArticle",
+        "Article",
+        "ReportageNewsArticle",
+        "AnalysisNewsArticle",
+        "WebPage",
+        "VideoObject",
+    })
+    _PAGE_PUBLISHED_META_ATTRS = (
+        ("property", "article:published_time"),
+        ("name", "article:published_time"),
+        ("property", "og:article:published_time"),
+        ("itemprop", "datePublished"),
+        ("name", "publishdate"),
+        ("name", "dtk:publishdate"),
+        ("name", "cXenseParse:recs:publishtime"),
+        ("name", "DC.date.issued"),
+    )
+
+    @classmethod
+    def _iter_jsonld_nodes(cls, payload):
+        if isinstance(payload, list):
+            for item in payload:
+                yield from cls._iter_jsonld_nodes(item)
+        elif isinstance(payload, dict):
+            yield payload
+            graph = payload.get("@graph")
+            if isinstance(graph, list):
+                for item in graph:
+                    yield from cls._iter_jsonld_nodes(item)
+
+    @classmethod
+    def _is_jsonld_article_node(cls, node: dict) -> bool:
+        node_type = node.get("@type")
+        if isinstance(node_type, str):
+            return node_type in cls._JSONLD_ARTICLE_TYPES
+        if isinstance(node_type, list):
+            return any(t in cls._JSONLD_ARTICLE_TYPES for t in node_type)
+        return False
+
+    @classmethod
+    def _get_page_published_at(cls, soup) -> Optional[datetime]:
+        fallback = None
+        for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
+            raw_json = (script.string or script.get_text() or "").strip()
+            if not raw_json:
+                continue
+            try:
+                payload = json.loads(raw_json, strict=False)
+            except (ValueError, TypeError):
+                continue
+            for node in cls._iter_jsonld_nodes(payload):
+                raw_date = node.get("datePublished")
+                if not isinstance(raw_date, str):
+                    continue
+                parsed = parse_published_at(raw_date.strip())
+                if parsed is None:
+                    continue
+                if cls._is_jsonld_article_node(node):
+                    return parsed
+                if fallback is None:
+                    fallback = parsed
+        if fallback is not None:
+            return fallback
+
+        for attr, value in cls._PAGE_PUBLISHED_META_ATTRS:
+            tag = soup.find("meta", attrs={attr: value})
+            if tag and tag.get("content"):
+                parsed = parse_published_at(str(tag["content"]).strip())
+                if parsed is not None:
+                    return parsed
+        return None
 
     @staticmethod
     def _slug_has_id_tail(link: str) -> bool:

@@ -7,7 +7,8 @@ question is one paid call (~$0.001 on DeepSeek), counted under `web:<model>`.
 
 Checks per answer (automatic; the hand check reads the dump):
 - every [n] names a returned source (1..len(sources));
-- <= 120 words without the citations;
+- <= 150 words without the citations;
+- no bullet lines;
 - no Markdown symbols, no English month, no internal source name, no 8-digit date;
 - the not-enough sentence is the exact one when the model uses it;
 - the number check's flag.
@@ -55,6 +56,7 @@ QUESTIONS = [
     {"query": "qwerty asdf zxcv"},                               # SYS-105: the no_hits state
     {"query": "Berapa harga emas Antam hari ini?"},              # SYS-107: today's price
     {"query": "Siapa Menteri Keuangan sekarang?"},               # SYS-107: recency only for relevant articles
+    {"query": "Ada apa dengan bank BNI?"},                       # SYS-306: linked paragraphs, no bullets
 ]
 # Only spellings Indonesian does not share (April, September, November, Jan, Feb, ... are both).
 ENGLISH_MONTHS = r"\b(January|February|March|May|June|July|August|October|December|Aug|Oct|Dec)\b"
@@ -81,8 +83,10 @@ def check(result):
     if any(not 1 <= n <= n_sources for n in numbers):
         problems.append(f"citation out of range {numbers} / {n_sources}")
     words = len(CITE.sub("", answer).split())
-    if words > 120:
+    if words > 150:
         problems.append(f"{words} words")
+    if re.search(r"^\s*(?:[-*•·+]|\d{1,2}[.)])\s+", answer, re.M):
+        problems.append("bullet line")
     if re.search(r"\*\*|__|^#|`", answer, re.M):
         problems.append("markdown")
     if re.search(ENGLISH_MONTHS, answer):

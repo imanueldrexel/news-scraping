@@ -75,7 +75,6 @@ def test_ac1_per_query_flag_prints_store_method_timings_for_five_slowest(monkeyp
 
     monkeypatch.setattr(mod, "_select_entities", lambda _session: picked)
     monkeypatch.setattr(app_mod, "_get_entity_store", lambda: store, raising=False)
-    monkeypatch.setattr(app_mod, "_faiss_ds", None)
     monkeypatch.setattr(app_mod, "_processor", None)
     monkeypatch.setattr(entity_pages, "TIMELINE_ENABLED", True)
     monkeypatch.setattr(entity_pages, "TIMELINE_OFF_FLAG", tmp_path / "absent.flag")

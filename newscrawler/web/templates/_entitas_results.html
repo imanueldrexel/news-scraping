@@ -39,19 +39,35 @@
   <p class="empty" role="status">{{ copy.ENTITY_NO_RESULTS.format(q=q) }}</p>
   {% endif %}
 </section>
-{% elif rising %}
-<section class="entity-results" aria-labelledby="rising-heading">
+{% else %}
+<nav class="entity-tabs" id="entity-discovery-tabs" role="tablist" aria-label="{{ copy.ENTITY_TABS_LABEL }}">
+  {% for t_val, t_label in (("emiten", copy.ENTITY_TAB_EMITEN), ("makro", copy.ENTITY_TAB_MAKRO), ("lonjakan", copy.ENTITY_TAB_LONJAKAN)) %}
+  <a class="entity-tab{% if (tab or 'lonjakan') == t_val %} is-active{% endif %}"
+     role="tab"
+     aria-selected="{{ 'true' if (tab or 'lonjakan') == t_val else 'false' }}"
+     href="/entitas?tab={{ t_val }}{% if jenis %}&amp;jenis={{ jenis }}{% endif %}"
+     hx-get="/entitas?tab={{ t_val }}"
+     hx-include="#entity-jenis"
+     hx-target="#entity-results-box"
+     hx-swap="innerHTML"
+     hx-push-url="true">{{ t_label }}</a>
+  {% endfor %}
+</nav>
+{% if (tab or "lonjakan") == "emiten" %}
+<section class="entity-results" id="tab-panel-emiten" aria-labelledby="emiten-heading">
   <div class="entity-results-head">
-    <h2 id="rising-heading">{{ copy.RISING_HEADING }}</h2>
-    <span class="entity-meta">{{ copy.ENTITY_COUNT.format(n=copy.angka(rising | length)) }}</span>
+    <h2 id="emiten-heading">{{ copy.ENTITY_EMITEN_HEADING }}</h2>
+    {% if issuers %}<span class="entity-meta">{{ copy.ENTITY_COUNT.format(n=copy.angka(issuers | length)) }}</span>{% endif %}
   </div>
+  {% if issuers %}
   <ol class="entity-directory">
-    {% for r in rising %}
+    {% for r in issuers %}
     <li>
-      <a class="entity-dir-card" href="/entitas/{{ r.entity_id }}">
+      <a class="entity-dir-card" href="/entitas/{{ r.entity_id }}"
+         hx-get="/entitas/{{ r.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">
         <span class="entity-dir-badges">
-          <span class="badge-pill">{{ copy.ENTITY_KINDS[r.entity_type] }}</span>
-          {% if r.ticker %}<span class="badge-pill badge-accent">{{ r.ticker }}</span>{% endif %}
+          <span class="badge-pill badge-accent">{{ r.ticker }}</span>
+          <span class="badge-pill">{{ r.sector }}</span>
         </span>
         <span class="entity-dir-name">{{ r.name }}</span>
         <span class="entity-meta">{{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
@@ -59,6 +75,59 @@
     </li>
     {% endfor %}
   </ol>
+  {% else %}
+  <p class="empty" role="status">{{ copy.ENTITY_TAB_EMPTY }}</p>
+  {% endif %}
 </section>
+{% elif (tab or "lonjakan") == "makro" %}
+<section class="entity-results" id="tab-panel-makro" aria-labelledby="makro-heading">
+  <div class="entity-results-head">
+    <h2 id="makro-heading">{{ copy.ENTITY_MAKRO_HEADING }}</h2>
+    {% if leaders %}<span class="entity-meta">{{ copy.ENTITY_COUNT.format(n=copy.angka(leaders | length)) }}</span>{% endif %}
+  </div>
+  {% if leaders %}
+  <ol class="entity-directory">
+    {% for r in leaders %}
+    <li>
+      <a class="entity-dir-card" href="/entitas/{{ r.entity_id }}"
+         hx-get="/entitas/{{ r.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">
+        <span class="entity-dir-badges">
+          <span class="badge-pill">{{ copy.ENTITY_KINDS[r.entity_type] }}</span>
+          {% if r.ticker %}<span class="badge-pill badge-accent">{{ r.ticker }}</span>{% endif %}
+        </span>
+        <span class="entity-dir-name">{{ r.name }}</span>
+        <span class="entity-meta">{{ copy.ENTITY_MENTIONS_7D.format(n=copy.angka(r.mention_count)) }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty" role="status">{{ copy.ENTITY_TAB_EMPTY }}</p>
+  {% endif %}
+</section>
+{% elif rising %}
+<section class="entity-results" id="tab-panel-lonjakan" aria-labelledby="rising-heading">
+  <div class="entity-results-head">
+    <h2 id="rising-heading">{{ copy.RISING_HEADING }}</h2>
+    <span class="entity-meta">{{ copy.ENTITY_COUNT.format(n=copy.angka(rising | length)) }}</span>
+  </div>
+  <ol class="entity-directory">
+    {% for r in rising %}
+    <li>
+      <a class="entity-dir-card" href="/entitas/{{ r.entity_id }}"
+         hx-get="/entitas/{{ r.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">
+        <span class="entity-dir-badges">
+          <span class="badge-pill">{{ copy.ENTITY_KINDS[r.entity_type] }}</span>
+          {% if r.ticker %}<span class="badge-pill badge-accent">{{ r.ticker }}</span>{% endif %}
+        </span>
+        <span class="entity-dir-name">{{ r.name }}</span>
+        <span class="entity-meta">{{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
+        {% if r.trigger_headline %}<span class="entity-dir-trigger">{{ r.trigger_headline }}</span>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
 {% endif %}
 {% if hx %}{{ entity_chips(jenis, true) }}{% endif %}

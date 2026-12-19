@@ -86,8 +86,6 @@ VECTOR_DB_NAME = os.getenv("VECTOR_DB_NAME", "NEWS_DEEPSEEK_8B")
 MODEL_NAME = os.getenv("MODEL_NAME", "deepseek-r1:8b")
 EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "nomic-embed-text")
 
-VECTOR_DB_NAME_L1 = os.getenv("VECTOR_DB_NAME_L1", "NEWS_L1")
-VECTOR_DB_NAME_L2 = os.getenv("VECTOR_DB_NAME_L2", "NEWS_L2")
 # DBT-13 (#48): consumed by HierarchicalChunker() as its defaults (validated
 # there: 0 < min <= max, 0 <= overlap < max). Whitespace tokens, not model
 # tokens. Changing them changes the L2 vector count (SYS-41).
@@ -227,12 +225,20 @@ NEWSLETTER_SUMMARY_MAX_TOKENS = int(os.getenv("NEWSLETTER_SUMMARY_MAX_TOKENS", 6
 # clusters tell one story (core/story_grouping.py), and a section shows at most this many
 # clusters of one story; the rest join its "and N more" line. 0 turns the grouping off.
 NEWSLETTER_MAX_CLUSTERS_PER_STORY = int(os.getenv("NEWSLETTER_MAX_CLUSTERS_PER_STORY", 2))
+NEWSLETTER_SECONDARY_MIN_PORTALS = int(os.getenv("NEWSLETTER_SECONDARY_MIN_PORTALS", 5))
+NEWSLETTER_SECONDARY_UNANCHORED_MIN_PORTALS = int(os.getenv("NEWSLETTER_SECONDARY_UNANCHORED_MIN_PORTALS", 8))
+NEWSLETTER_SEKILAS_MIN_PORTALS = int(os.getenv("NEWSLETTER_SEKILAS_MIN_PORTALS", 2))
+# DBT-95 (#669): summarize only edition-eligible clusters by default (0); set 1 for full-archive summarization.
+NEWSLETTER_SUMMARIZE_ALL = os.getenv("NEWSLETTER_SUMMARIZE_ALL", "0").strip().lower() in ("1", "true", "yes")
 
 # Story arcs (tracker #336, ADR-016). NEWSLETTER_ARCS=1 tells the edition's 3-4 top stories with their
 # back-story; 0 keeps today's edition byte for byte (SYS-149). The thread finder (SYS-147) searches
 # NEWS_L1 for the ARC_LOOKBACK_DAYS before the date, keeps items at or over ARC_FLOOR (wide on purpose:
 # the arc writer decides membership, EXPERIMENTS.md 2026-10-13), one per day, at most ARC_MAX_ITEMS days.
 NEWSLETTER_ARCS = os.getenv("NEWSLETTER_ARCS", "0").strip() == "1"
+# SYS-310 (#665) / SYS-311 (#666): "v1" keeps digests/YYYY-MM-DD-ringkas.md byte-compatible with existing v1 tests;
+# "v2" enables Morning Brew + Smart Brevity editorial voice, multi-source attribution, and Papan Pasar from EditionDoc.
+NEWSLETTER_FORMAT = os.getenv("NEWSLETTER_FORMAT", "v1").strip().lower()
 # SYS-198 (ADR-024): the NLI faithfulness check over the arcs' sentences, shadow only -- it records a verdict in
 # nli_shadow and changes nothing in the edition. NLI_MODEL is a Hugging Face sequence-classification NLI checkpoint;
 # NLI_TIME_BUDGET_S bounds the whole pass, the sentences left over get no verdict.

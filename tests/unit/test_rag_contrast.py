@@ -17,10 +17,18 @@ TEXT_PAIRS = [  # (foreground, background) as used in style.css
     ("accent", "bg"), ("accent", "surface"), ("accent", "accent-soft"),
     ("link", "bg"), ("link", "surface"),
     ("warn-ink", "warn-bg"),
+    ("edisi-ink", "edisi-paper"), ("edisi-ink", "edisi-masthead"),
+    ("edisi-ink", "edisi-butter"), ("edisi-ink", "edisi-mint"),
+    ("edisi-ink-muted", "edisi-paper"), ("edisi-ink-muted", "edisi-masthead"),
+    ("edisi-ink-muted", "edisi-butter"), ("edisi-ink-muted", "edisi-mint"),
+    ("edisi-coral-text", "edisi-paper"), ("edisi-coral-text", "edisi-masthead"),
+    ("edisi-coral-text", "edisi-butter"), ("edisi-coral-text", "edisi-mint"),
+    ("edisi-coral-ink", "edisi-coral-text"),
+    ("edisi-up", "edisi-paper"), ("edisi-down", "edisi-paper"),
 ]
 NON_TEXT_PAIRS = [
-    ("control-line", "surface"), ("control-line", "bg"),
-    ("focus", "bg"), ("focus", "surface"),
+    ("control-line", "surface"), ("control-line", "bg"), ("control-line", "edisi-paper"),
+    ("focus", "bg"), ("focus", "surface"), ("focus", "edisi-paper"), ("focus", "edisi-masthead"),
     ("accent", "bg"),
 ]
 
@@ -82,6 +90,10 @@ def test_no_literal_colour_outside_the_token_blocks():
 
 def test_focus_is_visible_on_every_control():
     assert re.search(r":focus-visible\s*\{[^}]*outline:\s*3px solid var\(--focus\)", CSS)
+
+
+def test_btn_secondary_is_defined():
+    assert re.search(r"\.btn-secondary\s*\{", CSS)
 
 
 def test_the_search_indicator_is_hidden_at_rest():

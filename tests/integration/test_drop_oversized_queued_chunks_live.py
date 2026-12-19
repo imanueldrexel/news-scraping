@@ -1,8 +1,8 @@
-"""SYS-137 (#316): scripts/drop_oversized_queued_chunks.py against a live PostgreSQL and a real
-(temp-directory) FAISS store, in the production shape: chunks written by a 450-word chunker
-(VIVA's June backlog), then
+"""SYS-137 (#316): scripts/drop_oversized_queued_chunks.py against a live PostgreSQL, in the production
+shape: chunks written by a 450-word chunker (VIVA's June backlog), then
 
-  * a queued sitemap (no article) loses its chunk rows and vectors, both levels;
+  * a queued sitemap (no article) loses its chunk rows, both levels, and the delete trigger queues their
+    points for removal from Qdrant (SYS-304: there is no FAISS store to delete from);
   * so does one that an earlier run left with L1 only (the 2026-10-12 first run's state);
   * a saved article with the same old chunks is untouched (rechunk_stale_chunks.py owns it);
   * a queued sitemap whose L2 rows fit the limit is untouched;
@@ -11,7 +11,7 @@
   * DBT-69 (#330): `--source` leaves another source's queued stale chunks alone, and a queued L2 row
     of exactly CHUNK_MAX_TOKENS words is not a target (81 words is).
 
-Uses temp FAISS, backup and lock paths, never the real NEWS_L1/NEWS_L2 or backups/."""
+Uses a temp backup path, never the real backups/. The reconciler is stubbed (it needs Qdrant and MiniLM)."""
 import os
 import shutil
 import tempfile
@@ -49,6 +49,8 @@ def client():
             assert s.execute(text("SELECT current_database()")).scalar() == "newsaggregator_test"
     except Exception as exc:
         pytest.skip(f"Cannot connect to test DB: {exc}")
+    with c.get_session() as s:
+        t0 = s.execute(text("SELECT clock_timestamp()")).scalar()
     yield c
     with c.get_session() as s:
         for source in (SOURCE, OTHER):
@@ -56,15 +58,15 @@ def client():
             s.execute(text(f"DELETE FROM chunks WHERE sitemap_id IN {ids}"), {"s": source})
             s.execute(text(f"DELETE FROM articles WHERE sitemap_id IN {ids}"), {"s": source})
             s.execute(text("DELETE FROM sitemaps WHERE sources = :s"), {"s": source})
+        s.execute(text("DELETE FROM chunk_index_queue WHERE enqueued_at >= :t"), {"t": t0})
         s.commit()
 
 
 @pytest.fixture
 def env(monkeypatch, scripts):
     tmp = tempfile.mkdtemp(prefix="sys137_")
-    import newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source as cfd
-    monkeypatch.setattr(cfd, "VECTOR_DB_NAME_L1", f"{tmp}/L1")
-    monkeypatch.setattr(cfd, "VECTOR_DB_NAME_L2", f"{tmp}/L2")
+    from newscrawler.infrastructure.repositories.dataflow.data_flow_repository_impl import DataFlowRepositoryImpl
+    monkeypatch.setattr(DataFlowRepositoryImpl, "reconcile_index", lambda self, chunk_ids=None, drain=False: None)
     monkeypatch.setattr(scripts.store_repair, "BACKUP_DIR", f"{tmp}/backups")
     yield SimpleNamespace(tmp=tmp)
     shutil.rmtree(tmp, ignore_errors=True)
@@ -108,13 +110,26 @@ def _rows(client, sid, level):
                               "ORDER BY chunk_index"), {"i": sid, "l": level}).scalars().all()
 
 
-def _vectors(sid, level):
-    import repair_store_consistency
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import chunk_faiss_data_source as cfd
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.index_generation import load_index
-    db = cfd.VECTOR_DB_NAME_L1 if level == 1 else cfd.VECTOR_DB_NAME_L2
-    return sum(1 for d in load_index(db, repair_store_consistency._NoEmbeddings()).docstore._dict.values()
-               if d.metadata.get("sitemap_id") == sid)
+def _ids(client, sid, level):
+    with client.get_session() as s:
+        return s.execute(text("SELECT chunk_id FROM chunks WHERE sitemap_id = :i AND chunk_level = :l ORDER BY chunk_id"),
+                         {"i": sid, "l": level}).scalars().all()
+
+
+def _queued(client, ids):
+    """Which of these chunk ids the reconciler still has to apply (a new row: embed; a deleted one: remove)."""
+    if not ids:
+        return []
+    with client.get_session() as s:
+        return sorted(s.execute(text("SELECT chunk_id FROM chunk_index_queue WHERE chunk_id = ANY(:ids)"),
+                                {"ids": list(ids)}).scalars().all())
+
+
+def _fresh(client, sid, level):
+    """New rows are saved 'embedded' with a NULL embedding_id (SYS-304)."""
+    with client.get_session() as s:
+        return s.execute(text("SELECT embedding_id, chunk_status FROM chunks WHERE sitemap_id = :i AND chunk_level = :l"),
+                         {"i": sid, "l": level}).fetchall()
 
 
 class TestDropOversizedQueuedChunksLive:
@@ -127,16 +142,18 @@ class TestDropOversizedQueuedChunksLive:
         _unsave(client, fits)
         assert max(_rows(client, queued, 2)) > 80 and max(_rows(client, saved, 2)) > 80
         assert max(_rows(client, fits, 2)) <= 80
-        before_saved = (_rows(client, saved, 1), _rows(client, saved, 2), _vectors(saved, 2))
-        before_fits = (_rows(client, fits, 2), _vectors(fits, 2))
-        assert _vectors(queued, 1) == 1
+        before_saved = (_rows(client, saved, 1), _rows(client, saved, 2), _ids(client, saved, 2))
+        before_fits = (_rows(client, fits, 2), _ids(client, fits, 2))
+        old = _ids(client, queued, 1) + _ids(client, queued, 2)
+        assert len(_ids(client, queued, 1)) == 1
 
         assert scripts.drop.apply(SimpleNamespace(source=SOURCE), client=client) == 0
 
-        assert _rows(client, queued, 2) == [] and _vectors(queued, 2) == 0
-        assert _rows(client, queued, 1) == [] and _vectors(queued, 1) == 0, "both levels go"
-        assert (_rows(client, saved, 1), _rows(client, saved, 2), _vectors(saved, 2)) == before_saved
-        assert (_rows(client, fits, 2), _vectors(fits, 2)) == before_fits
+        assert _rows(client, queued, 2) == [] and _ids(client, queued, 2) == []
+        assert _rows(client, queued, 1) == [] and _ids(client, queued, 1) == [], "both levels go"
+        assert _queued(client, old) == sorted(old), "the delete trigger queued every removed point for Qdrant"
+        assert (_rows(client, saved, 1), _rows(client, saved, 2), _ids(client, saved, 2)) == before_saved
+        assert (_rows(client, fits, 2), _ids(client, fits, 2)) == before_fits
         assert scripts.drop.load(client, SOURCE) == [], "a second run finds nothing"
 
         # The crawl reaches the sitemap: its article is saved through the normal path, and its L2
@@ -150,8 +167,11 @@ class TestDropOversizedQueuedChunksLive:
         with repo.deferred_embeddings(SOURCE):
             assert repo.save_chunk_data(HierarchicalChunker().chunk(news)) == [queued]
         l2 = _rows(client, queued, 2)
-        assert l2 and max(l2) <= 80 and _vectors(queued, 2) == len(l2)
-        assert len(_rows(client, queued, 1)) == 1 and _vectors(queued, 1) == 1
+        assert l2 and max(l2) <= 80
+        assert len(_rows(client, queued, 1)) == 1
+        new = _ids(client, queued, 1) + _ids(client, queued, 2)
+        assert _queued(client, new) == sorted(new), "the fresh rows are queued for the reconciler"
+        assert all(e is None and st == "embedded" for e, st in _fresh(client, queued, 1) + _fresh(client, queued, 2))
 
     def test_a_queued_sitemap_left_with_l1_only_is_a_target(self, client, env, scripts):
         """The first production run dropped L2 only; what it left is finished by the next run."""
@@ -162,21 +182,23 @@ class TestDropOversizedQueuedChunksLive:
             s.execute(text("DELETE FROM chunks WHERE sitemap_id = :i AND chunk_level = 2"), {"i": half})
             s.commit()
         assert [t.sitemap_id for t in scripts.drop.load(client, SOURCE)] == [half]
+        old = _ids(client, half, 1)
 
         assert scripts.drop.apply(SimpleNamespace(source=SOURCE), client=client) == 0
 
-        assert _rows(client, half, 1) == [] and _vectors(half, 1) == 0
+        assert _rows(client, half, 1) == [] and _ids(client, half, 1) == []
+        assert _queued(client, old) == sorted(old)
         assert scripts.drop.load(client, SOURCE) == []
 
     def test_the_dry_run_writes_nothing(self, client, env, scripts, monkeypatch, capsys):
         queued = _sitemap(client, LONG_BODY, "pending")
         _chunk_like_june(client)
         _unsave(client, queued)
-        before = (_rows(client, queued, 2), _vectors(queued, 2))
+        before = (_rows(client, queued, 2), _ids(client, queued, 2))
         monkeypatch.setattr(scripts.drop, "SQLAlchemyClient", lambda: client)
         assert scripts.drop.main(["--source", SOURCE]) == 0
         assert "1 queued sitemap(s) with stale chunks" in capsys.readouterr().out
-        assert (_rows(client, queued, 2), _vectors(queued, 2)) == before
+        assert (_rows(client, queued, 2), _ids(client, queued, 2)) == before
 
     def test_source_scope_leaves_another_sources_queued_chunks_alone(self, client, env, scripts):
         """DBT-69: `--source VIVA --apply` must not drop JPNN's queued stale chunks (QA mutant
@@ -187,13 +209,13 @@ class TestDropOversizedQueuedChunksLive:
         _chunk_like_june(client, OTHER)
         _unsave(client, mine)
         _unsave(client, theirs)
-        before = (_rows(client, theirs, 1), _rows(client, theirs, 2), _vectors(theirs, 1), _vectors(theirs, 2))
+        before = (_rows(client, theirs, 1), _rows(client, theirs, 2), _ids(client, theirs, 1), _ids(client, theirs, 2))
         assert [t.sitemap_id for t in scripts.drop.load(client, OTHER)] == [theirs]
 
         assert scripts.drop.apply(SimpleNamespace(source=SOURCE), client=client) == 0
 
-        assert _rows(client, mine, 2) == [] and _vectors(mine, 2) == 0
-        assert (_rows(client, theirs, 1), _rows(client, theirs, 2), _vectors(theirs, 1), _vectors(theirs, 2)) == before
+        assert _rows(client, mine, 2) == [] and _ids(client, mine, 2) == []
+        assert (_rows(client, theirs, 1), _rows(client, theirs, 2), _ids(client, theirs, 1), _ids(client, theirs, 2)) == before
 
     def test_a_queued_l2_row_at_the_limit_is_not_a_target(self, client, env, scripts):
         """DBT-69: SYS-109 allows an L2 row of exactly CHUNK_MAX_TOKENS words; one word more is stale

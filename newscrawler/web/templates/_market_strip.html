@@ -1,0 +1,29 @@
+{#- SYS-312 (#667): Papan Pasar lemon-butter market strip partial. -#}
+{% if edition.market_strip %}
+<section class="edisi-market-strip" id="papan-pasar" aria-label="{{ copy.EDISI_MARKET_LABEL }}">
+  <div class="edisi-market-head">
+    <h2 class="edisi-section-kicker">{{ copy.EDISI_MARKET_TITLE }}</h2>
+  </div>
+  <ul class="edisi-market-grid">
+    {% for item in edition.market_strip %}
+    <li class="edisi-ticker-card edisi-ticker-{{ item.direction }}">
+      <div class="edisi-ticker-top">
+        <span class="edisi-ticker-label">{{ item.label }}</span>
+        {% if item.change or item.direction in ("up", "down") %}<span class="edisi-ticker-change">{% if item.direction == "up" %}<span class="edisi-ticker-arrow" aria-hidden="true">▲</span> {% elif item.direction == "down" %}<span class="edisi-ticker-arrow" aria-hidden="true">▼</span> {% endif %}{{ item.change }}</span>{% endif %}
+      </div>
+      <div class="edisi-ticker-value">{{ item.value }}</div>
+      {% if item.source_name or item.as_of %}
+      <div class="edisi-ticker-meta">
+        {% if item.source_url and item.source_name %}
+        <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ item.source_name }}</a>
+        {% elif item.source_name %}
+        <span>{{ item.source_name }}</span>
+        {% endif %}
+        {% if item.as_of %}<span>{{ copy.EDISI_MARKET_AS_OF.format(waktu=copy.format_as_of(item.as_of)) }}</span>{% endif %}
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
