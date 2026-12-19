@@ -71,6 +71,9 @@ class NewsDataSource:
     def update_sitemap_headlines(self, headlines_by_id) -> int:
         return self.sql_alchemy_sitemap.update_headlines(headlines_by_id)
 
+    def update_sitemap_published_at(self, published_at_by_id) -> int:
+        return self.sql_alchemy_sitemap.update_published_at(published_at_by_id)
+
     def load_sitemap(
         self, website: str, n_limit: int
     ) -> List[NewsSitemapModel]:

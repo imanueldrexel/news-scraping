@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from datetime import date
+from datetime import date, datetime
 from typing import Dict, List, Optional, Set, Tuple
 
 from newscrawler.domain.dtos.dataflow.details.chunk_dto import ChunkDTO
@@ -72,6 +72,9 @@ class DataFlowRepository:
     def update_sitemap_headlines(self, headlines_by_id: Dict[int, str]) -> int:
         """SYS-33: write the page's real title over a URL-slug placeholder
         headline once the page has been fetched. Returns rows changed."""
+        raise NotImplementedError
+
+    def update_sitemap_published_at(self, published_at_by_id: Dict[int, datetime]) -> int:
         raise NotImplementedError
 
     def extract_knowledge(self, batch_size: Optional[int] = None) -> int:
