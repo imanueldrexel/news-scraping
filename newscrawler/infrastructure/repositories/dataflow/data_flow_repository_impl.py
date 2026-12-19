@@ -1,7 +1,7 @@
 import logging
 from contextlib import contextmanager
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 from typing import Dict, List, Optional, Set, Tuple, Union
 
 from newscrawler.core.constants import KNOWLEDGE_BATCH_SIZE
@@ -193,6 +193,9 @@ class DataFlowRepositoryImpl(DataFlowRepository):
 
     def update_sitemap_headlines(self, headlines_by_id: Dict[int, str]) -> int:
         return self.news_data_source.update_sitemap_headlines(headlines_by_id)
+
+    def update_sitemap_published_at(self, published_at_by_id: Dict[int, datetime]) -> int:
+        return self.news_data_source.update_sitemap_published_at(published_at_by_id)
 
     @staticmethod
     def _to_chunk_model(chunk: ChunkDTO) -> ChunkModel:

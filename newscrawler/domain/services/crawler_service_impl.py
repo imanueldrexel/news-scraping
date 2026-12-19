@@ -296,6 +296,7 @@ class CrawlerServiceImpl(CrawlerService):
             # rejected rows too, since their headline is what SYS-38's
             # re-score and SYS-36's gold set read -- before the filter runs.
             self._write_back_page_headlines(website_name, newsdetails)
+            self._write_back_page_published_at(website_name, newsdetails)
 
             # Build sitemap lookup so the filter and the chunker both get
             # source/category metadata for this batch.
@@ -505,6 +506,25 @@ class CrawlerServiceImpl(CrawlerService):
             logger.warning(f"{website_name}: could not write back {len(headlines)} page headline(s): {e!r}")
             return
         logger.info(f"{website_name}: replaced {changed} URL-slug placeholder headline(s) with the page title")
+
+    def _write_back_page_published_at(self, website_name: str, newsdetails) -> None:
+        published_by_id = {
+            n.sitemap_id: n.published_at
+            for n in newsdetails
+            if getattr(n, "published_at", None) is not None
+        }
+        if not published_by_id:
+            return
+        updater = getattr(self.data_flow_repo, "update_sitemap_published_at", None)
+        if updater is None:
+            return
+        try:
+            changed = updater(published_by_id)
+        except Exception as e:
+            logger.warning(f"{website_name}: could not write back {len(published_by_id)} page published_at(s): {e!r}")
+            return
+        if changed:
+            logger.info(f"{website_name}: updated {changed} sitemap published_at value(s) from article pages")
 
     def _load_known_saved_pairs(self, website_name: str):
         """SYS-34: the (source, category) pairs that have ever produced a saved
