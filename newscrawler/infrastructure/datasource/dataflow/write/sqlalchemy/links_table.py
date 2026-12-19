@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger, Column, Date, DateTime, ForeignKey, Index, Numeric, String, text
+from sqlalchemy import BigInteger, Boolean, Column, Date, DateTime, Float, ForeignKey, Index, Numeric, SmallInteger, String, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy import knowledge_table  # noqa: F401  (registers entities, the foreign keys' target)
@@ -79,3 +79,35 @@ Index("entity_relations_news_uq", EntityRelationsTable.subject_id, EntityRelatio
 Index("entity_relations_ksei_uq", EntityRelationsTable.subject_id, EntityRelationsTable.object_id,
       EntityRelationsTable.as_of, unique=True, postgresql_where=text("source = 'ksei'"))
 Index("entity_relations_object_idx", EntityRelationsTable.object_id)
+
+
+class EntityEffectiveOwnershipTable(Base):
+    __tablename__ = "entity_effective_ownership"
+
+    as_of            = Column(Date, primary_key=True)
+    holder_entity_id = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    target_entity_id = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    direct_pct       = Column(Float, nullable=False)
+    effective_pct    = Column(Float, nullable=False)
+    hop_count        = Column(SmallInteger, nullable=False)
+    top_paths        = Column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    is_cycle_member  = Column(Boolean, nullable=False, server_default=text("false"))
+
+
+Index("idx_entity_eff_own_target_asof", EntityEffectiveOwnershipTable.target_entity_id, EntityEffectiveOwnershipTable.as_of)
+Index("idx_entity_eff_own_holder_asof", EntityEffectiveOwnershipTable.holder_entity_id, EntityEffectiveOwnershipTable.as_of)
+
+
+class EntityBlastPprTable(Base):
+    __tablename__ = "entity_blast_ppr"
+
+    as_of                = Column(Date, primary_key=True)
+    seed_entity_id       = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    neighbor_entity_id   = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    ppr_ksei             = Column(Float, nullable=False, server_default=text("0.0"))
+    ppr_comention_damped = Column(Float, nullable=False, server_default=text("0.0"))
+    rank_ksei            = Column(SmallInteger, nullable=True)
+    rank_comention       = Column(SmallInteger, nullable=True)
+
+
+Index("idx_entity_blast_ppr_seed_asof", EntityBlastPprTable.seed_entity_id, EntityBlastPprTable.as_of)

@@ -120,7 +120,7 @@ class TestSeparatedPprAC2:
             ojk_id: GraphNode(ojk_id, "OJK", "ORGANIZATION"),
             atr_bpn_id: GraphNode(atr_bpn_id, "ATR/BPN", "ORGANIZATION"),
             location_id: GraphNode(location_id, "Jakarta", "LOCATION"),
-            credited_source_id: GraphNode(credited_source_id, "Antara", "ORGANIZATION"),
+            credited_source_id: GraphNode(credited_source_id, "Reuters", "ORGANIZATION"),
             initials_person_id: GraphNode(initials_person_id, "A.B.", "PERSON"),
         }
         spokes = list(range(300, 330))
