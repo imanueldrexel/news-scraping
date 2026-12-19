@@ -5859,3 +5859,36 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
   - **Live host capacity & schedule (`ADR-040`–`054`):** Web commit **`2.43 GB`** (post-Qdrant cutover; not `16.6 GB`), free RAM **`13.12 / 31.37 GB`**, commit `36.5 / 72.1 GB`. Verified daily schedule (WIB): `01:30` upkeep (`3m`), `03:00` crawl (`→04:01`), `05:00` backup, `06:00` newsletter (`→06:10`), `19:00` crawl (`→20:22`), `21:00` extraction/comentions/timeline (`→22:16`). No `07:00` crawl exists; `22:20–01:00` WIB accommodates all new nightly batch jobs sequentially.
 - **Conclusion / do not repeat:** Do not filter on `entity_type = 'ORG'` (use `'ORGANIZATION'`), do not edit `ticker_collisions.txt` by hand (clean `entities.ticker` via `merge_entities.py`), do not use inclusive or LOO centroid residuals on `k < 4` events (use outlet-baseline-centered raw `EVENT_VEC` linear heads for `k >= 2` and LOO residuals only on `k >= 4`), do not leave nullable columns inside PG 12.2 `UNIQUE` constraints, and do not place `idx.co.id`-dependent work (`ADR-046`, `SRC-97`) on the Phase 2/3 critical path while Cloudflare returns `403`.
 - **Links:** Master Tracker `#708`, `ADR-041..054` (`.10x/adrs/041-*.md`..`054-*.md`), tickets `#679..#707`.
+
+### 2026-12-19 — SYS-322 (#682) AC2: `entity_mentions.event_type` gold precision via ADR-035 judge panel — CALIBRATION: PASS (1.000), MACRO: FAIL (LB 0.6340 < 0.80), 0/16 alert-eligible (all locked `browse_only`)
+- **Question / hypothesis:** Does historical `entity_mentions.event_type` across the 16 closed `EVENT_TYPES` clear ADR-041 P0-4's macro precision bar (one-sided 95% Wilson `LB >= 0.80`, `<= 30/200` errors) and per-class alert-eligibility bar (`LB >= 0.85`) under a calibrated ADR-035 strict-AND two-family judge panel?
+- **Method:** `venv\Scripts\python.exe scripts/eval_event_type_precision.py --seed 20261219 --sample 200`, read-only Postgres (`readonly=True, autocommit=True`, `SHOW transaction_read_only = on`), zero corpus/entity/article writes (`eval:<model>` rows logged in `api_usage_log` only).
+  - Registered `scripts/judge_panel.py --task event_type` with `data/intel_eval/event_type_guide.md` (`sha256=69965096d6440dabf4071b697bcc33c217304249fc147a96e2bd8e4b51965e65`) and 40 constructed anchors in `data/intel_eval/event_type_anchors.json` (`20` `canonical_positive` covering all 16 `EVENT_TYPES` + `20` `mismatched_label` failing anchors; zero owner hand-labelling).
+  - Panel: strict-AND `deepseek-v4-flash` + `glm-5.3-flash` (`reasoning_effort="low"`), replies cached in `reports/judge_panel/event_type_cache.jsonl` keyed by `guide_sha256`.
+  - Stratified sample: `n=200` distinct-article mentions (`12–13` per active class) drawn deterministically by `--seed 20261219` across all 16 active `EVENT_TYPES`. One-sided 95% Wilson LB (`z=1.645`).
+- **Result:**
+  - **Calibration (`[constructed-anchored]`):** `agreement = 1.000` (`40/40`), `Cohen's kappa = 1.000`, failing (`wrong`) recall = `1.000` (`20/20`) -> **CALIBRATED** (calibration spend `$0.0109`).
+  - **Macro precision:** **`138/200` (`0.6900`)**, one-sided 95% Wilson **`LB = 0.6340`** (bar `>= 0.80`, `<= 30/200` errors) -> **FAIL** (`62` errors: `37` unanimous `wrong`, `25` strict-AND disagreement/unsure).
+  - **Per-class precision & alert eligibility (`LB >= 0.85`):**
+    | event_type | correct / n | precision | 95% Wilson LB | status |
+    |---|---:|---:|---:|---|
+    | `commodity_price` | 12 / 12 | 1.0000 | 0.8160 | `browse_only` |
+    | `international_relations` | 12 / 12 | 1.0000 | 0.8160 | `browse_only` |
+    | `market_movement` | 11 / 12 | 0.9167 | 0.6988 | `browse_only` |
+    | `disaster` | 11 / 12 | 0.9167 | 0.6988 | `browse_only` |
+    | `earnings_report` | 11 / 13 | 0.8462 | 0.6253 | `browse_only` |
+    | `accident` | 10 / 13 | 0.7692 | 0.5419 | `browse_only` |
+    | `technology` | 10 / 13 | 0.7692 | 0.5419 | `browse_only` |
+    | `crime` | 9 / 12 | 0.7500 | 0.5126 | `browse_only` |
+    | `social_welfare` | 9 / 12 | 0.7500 | 0.5126 | `browse_only` |
+    | `policy_announcement` | 9 / 13 | 0.6923 | 0.4648 | `browse_only` |
+    | `politics_election` | 9 / 13 | 0.6923 | 0.4648 | `browse_only` |
+    | `legal_case` | 8 / 13 | 0.6154 | 0.3926 | `browse_only` |
+    | `regulation_law` | 6 / 13 | 0.4615 | 0.2611 | `browse_only` |
+    | `economic_data` | 5 / 12 | 0.4167 | 0.2200 | `browse_only` |
+    | `corporate_action` | 4 / 12 | 0.3333 | 0.1595 | `browse_only` |
+    | `other` | 2 / 13 | 0.1538 | 0.0523 | `browse_only` |
+  - **Failure modes:** `corporate_action` (`4/12`) frequently misfires on generic business/commodity/government-project articles; `other` (`2/13`) captures articles that belong in specific categories (`policy_announcement`, `technology`, `social_welfare`); `economic_data` (`5/12`) and `regulation_law` (`6/13`) over-trigger on regulator commentary and routine licensing. Note also that at `n=12` per class, even `12/12` (`100%`) has Wilson `LB = 0.8160 < 0.85`, so high-precision classes (`commodity_price`, `international_relations`, `market_movement`, `disaster`) remain conservatively `browse_only` until a larger class-targeted draw (`n >= 30`) is run.
+  - **Spend:** **`$0.0698`** total (`$0.0109` calibration + `$0.0589` stratified `n=200` scoring; cap `<= $1.50`), logged as `eval:deepseek-v4-flash` and `eval:glm-5.3-flash` in `api_usage_log`.
+- **Conclusion / do not repeat:** Do not expose `entity_mentions.event_type` in client-facing alert rules. All 16 classes are frozen as `browse_only` in `data/intel_eval/event_type_eligibility.json` (`alert_eligible_types = []`). If future work wants to promote `commodity_price`, `international_relations`, `market_movement`, or `disaster` to `alert_eligible`, run a targeted `n >= 30` draw for those classes only.
+- **Links:** `SYS-322 #682`, ADR-041 P0-4, ADR-035, `scripts/judge_panel.py`, `scripts/eval_event_type_precision.py`, `data/intel_eval/event_type_guide.md`, `data/intel_eval/event_type_anchors.json`, `data/intel_eval/event_type_eligibility.json`.

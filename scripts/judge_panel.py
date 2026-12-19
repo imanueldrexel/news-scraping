@@ -62,10 +62,60 @@ from newscrawler.core.event_card import LEAD_CHARS  # noqa: E402
 from newscrawler.core import syndication  # noqa: E402
 from newscrawler.core.constants import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL  # noqa: E402
 from newscrawler.core.extraction_provider import OpenAICompatProvider, ProviderQuotaExhausted  # noqa: E402
+from newscrawler.core.knowledge_extractor import EVENT_TYPES  # noqa: E402
+
+EVENT_TYPE_DEFINITIONS = {
+    "earnings_report": "Company financial results or statements reporting quarterly/annual profit (laba), loss (rugi bersih), revenue (pendapatan), or EBITDA.",
+    "corporate_action": "Material corporate actions: M&A (akuisisi/merger), dividends (dividen), rights issue/HMETD, private placement, IPO, bond issuance, stock split, buyback, RUPS, board changes, or major expansion.",
+    "policy_announcement": "Government, ministry, central bank (BI), OJK, or public authority announcing a policy, subsidy, budget priority, or strategic public program.",
+    "regulation_law": "Enactment, amendment, drafting, or enforcement of a law, statute, government regulation, ministerial decree, or formal rule (UU, RUU, PP, Perpres, Permen, POJK).",
+    "market_movement": "Financial market price action and trading recaps: stock index (IHSG, LQ45), share price rally/drop, Rupiah exchange rate, bond yields, or foreign capital flows.",
+    "commodity_price": "Price movements, benchmarks, or market updates for physical commodities (gold, oil, coal, CPO, nickel, tin, or staple food commodities).",
+    "economic_data": "Official macroeconomic statistics and indicators: GDP growth, inflation (inflasi/CPI), PMI, trade balance, foreign reserves, unemployment, or BPS/BI releases.",
+    "legal_case": "Court proceedings, lawsuits, trials, indictments, verdicts, appeals, arbitration, Constitutional Court (MK) rulings, or formal prosecution/KPK judicial proceedings.",
+    "crime": "Criminal acts, police arrests, investigations, theft, robbery, murder, fraud, narcotics, cybercrime, illegal mining/logging, or law-enforcement crackdowns.",
+    "accident": "Unintentional transport, industrial, or workplace mishaps: traffic collisions, plane/train/ship accidents, accidental fires, or drownings.",
+    "disaster": "Natural disasters and severe weather events: earthquakes, floods, landslides, volcanic eruptions, tsunamis, forest/land fires (karhutla), or extreme droughts.",
+    "politics_election": "Elections (Pemilu/Pilpres/Pilkada/KPU), political party dynamics, coalition talks, parliamentary politics (DPR), campaigns, or cabinet reshuffles.",
+    "international_relations": "Diplomacy, foreign policy, bilateral/multilateral summits (ASEAN, G20, UN), foreign wars/geopolitical conflicts, international trade/tariff disputes, or state visits.",
+    "social_welfare": "Public welfare, healthcare (BPJS), education, social assistance (bansos/BLT), poverty alleviation, public housing, labor welfare, or community support programs.",
+    "technology": "Technology products, AI, smartphones/gadgets, software, digital platforms, telecom/5G, cybersecurity, space/science, or EV/tech innovation.",
+    "other": "Articles whose main topic does not fit any of the 15 specific categories (e.g., sports match results, celebrity/entertainment, lifestyle/travel, culinary, or general human interest).",
+}
+
+
+def _event_type_prompt(guide: str, item: dict) -> str:
+    event_type = item["event_type"]
+    defn = item.get("event_type_definition") or EVENT_TYPE_DEFINITIONS.get(event_type, "")
+    entity = item.get("entity_name") or ""
+    entity_line = f"Mentioned entity: {entity}\n" if entity else ""
+    return (
+        f"{guide}\n\n## Judge this event_type assignment\n"
+        f"Proposed event_type: {event_type}\n"
+        f"Definition: {defn}\n"
+        f"{entity_line}"
+        f"Article: [{item['date']}, {item['source']}] {item['headline']}\n"
+        f"     {item['lead']}\n\n"
+        'Answer JSON only: {"label": "correct" (the article\'s primary event accurately matches this event_type), '
+        '"wrong" (it does not match this event_type, belongs to a different event_type, or is off-topic) or '
+        '"unsure", "why": "<= 15 words"}'
+    )
+
+
+EVENT_TYPE = jp.Task(
+    "event_type",
+    ("correct", "wrong"),
+    "wrong",
+    "data/intel_eval/event_type_guide.md",
+    _event_type_prompt,
+    min_each=10,
+)
+jp.TASKS[EVENT_TYPE.name] = EVENT_TYPE
 
 ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_spot_check.csv"),
            "merge": (os.path.join(ROOT, "reports", "SYS-225-handcheck", "merges.csv"),
-                     os.path.join(ROOT, "reports", "SYS-226-tiebreak", "handcheck.csv"))}
+                     os.path.join(ROOT, "reports", "SYS-226-tiebreak", "handcheck.csv")),
+           "event_type": os.path.join(ROOT, "data", "intel_eval", "event_type_anchors.json")}
 CALIBRATE_MAX_USD = 0.10
 PRUNE_MAX_USD = 0.50            # ~750 merges + 180 anchors at ~$0.0002 a row (EXPERIMENTS 2026-11-23, OPS-54)
 GLM_JUDGE = "glm-5.3-flash"     # the second family (ADR-035 amended); priced in jp.JUDGE_PRICE_PER_M
@@ -373,6 +423,29 @@ def badge_anchors(session, seed: int):
     return items, anchors
 
 
+def event_type_anchors(path=ANCHORS["event_type"]):
+    """SYS-322 (#682): constructed positive and mismatched-label anchors for the `event_type` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        et = row["event_type"]
+        if et not in EVENT_TYPES:
+            raise ValueError(f"anchor {item_id} has unknown event_type {et!r}")
+        items[item_id] = {
+            "event_type": et,
+            "event_type_definition": EVENT_TYPE_DEFINITIONS[et],
+            "entity_name": row.get("entity_name", ""),
+            "date": row["date"],
+            "source": row["source"],
+            "headline": row["headline"],
+            "lead": row["lead"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
 def batch_merges(session, batch_id: str):
     """{`survivor_id<-merged_id`: (merge_id, item)} for every open merge of the batch."""
     from sqlalchemy import text
@@ -486,12 +559,12 @@ def main() -> int:
     parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     parser.add_argument("--constructed", action="store_true",
-                        help="--task merge|ticker|badge|ticker_story --calibrate: add constructed anchors "
-                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295)")
+                        help="--task merge|ticker|badge|ticker_story|event_type --calibrate: add constructed anchors "
+                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295 / SYS-322)")
     parser.add_argument("--seed", type=int, default=20261124, help="--constructed / --task moment: the draw's seed")
     args = parser.parse_args()
-    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story") or not args.calibrate):
-        parser.error("--constructed needs --task merge|ticker|badge|ticker_story --calibrate")
+    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story", "event_type") or not args.calibrate):
+        parser.error("--constructed needs --task merge|ticker|badge|ticker_story|event_type --calibrate")
     if args.prune and (args.task != "merge" or not args.batch):
         parser.error("--prune needs --task merge and --batch")
     if args.dry_run and not args.prune:
@@ -517,14 +590,14 @@ def main() -> int:
         with open(cache_path, encoding="utf-8") as f:
             for line in f:
                 row = json.loads(line)
-                if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY) and row.get("guide_sha256") != guide_sha256:
+                if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE) and row.get("guide_sha256") != guide_sha256:
                     continue
                 cache[(row["judge"], row["key"])] = row["reply"]
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
         rec = {"judge": judge, "key": key, "reply": reply}
-        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY):
+        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE):
             rec["guide_sha256"] = guide_sha256
         with open(cache_path, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -559,6 +632,8 @@ def main() -> int:
         if not args.constructed:
             raise SystemExit("--task ticker_story --calibrate needs --constructed")
         items, anchors = ticker_story_anchors(args.seed)
+    elif task is EVENT_TYPE:
+        items, anchors = event_type_anchors()
     elif task.name in ANCHORS:
         items, anchors = rail_anchors(ANCHORS[task.name])
     else:
