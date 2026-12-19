@@ -65,6 +65,7 @@ class EntityMentionsTable(Base):
     chunk_id        = Column(BigInteger, ForeignKey("chunks.chunk_id"), nullable=True)
     context_snippet = Column(String, nullable=True)
     event_type      = Column(String, nullable=True)
+    role_text       = Column(String, nullable=True)
     posted_at       = Column(Date, nullable=False)
     source          = Column(String, nullable=False)
     created_at      = Column(TIMESTAMP, default=datetime.utcnow)
@@ -76,6 +77,7 @@ class EntityMentionsTable(Base):
         self.chunk_id        = model.chunk_id
         self.context_snippet = model.context_snippet
         self.event_type      = model.event_type
+        self.role_text       = model.role_text
         self.posted_at       = model.posted_at
         self.source          = model.source
         self.created_at      = datetime.utcnow()

@@ -63,15 +63,15 @@ def test_ac1_role_text_column_nullable_and_preexisting_rows_stay_null():
 
         with conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO sitemaps (link, source, posted_at) "
-                "VALUES (%s, %s, %s) RETURNING sitemap_id",
-                ("https://example.test/sys319-ac1", "KONTAN", 20261219),
+                "INSERT INTO sitemaps (headline, link, sources, posted_at) "
+                "VALUES (%s, %s, %s, %s) RETURNING sitemap_id",
+                ("SYS-319 AC1", "https://example.test/sys319-ac1", "KONTAN", 20261219),
             )
             sitemap_id = cur.fetchone()[0]
             cur.execute(
-                "INSERT INTO articles (sitemap_id, title, extracted_text) "
-                "VALUES (%s, %s, %s) RETURNING articles_id",
-                (sitemap_id, "SYS-319 AC1", "Dian Ediana Rae di Jakarta."),
+                "INSERT INTO articles (sitemap_id, extracted_text) "
+                "VALUES (%s, %s) RETURNING articles_id",
+                (sitemap_id, "Dian Ediana Rae di Jakarta."),
             )
             article_id = cur.fetchone()[0]
             cur.execute(
