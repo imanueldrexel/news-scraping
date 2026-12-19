@@ -14,7 +14,9 @@ from sqlalchemy import (
     JSON,
     ForeignKey,
     UniqueConstraint,
+    text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from datetime import datetime
 
 from newscrawler.infrastructure.datasource.dataflow.model.news_data_model import (
@@ -256,6 +258,21 @@ class NewsletterPollVotesTable(Base):
     option_key = Column(String, primary_key=True)
     vote_count = Column(Integer, nullable=False, default=0)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+
+class WatchSpecsTable(Base):
+    """SYS-323 (#684, migrate_watch_specs.sql): shared WATCH universe specification."""
+    __tablename__ = "watch_specs"
+
+    watch_id = Column(BigInteger, primary_key=True, autoincrement=True)
+    slug = Column(String, nullable=False, unique=True)
+    name = Column(String, nullable=False)
+    mode = Column(String, nullable=False)
+    seed_entity_ids = Column(ARRAY(BigInteger), nullable=False)
+    expansion_rule = Column(String, nullable=False)
+    facets = Column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    delivery_channel = Column(String, nullable=False, server_default=text("'web'"))
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
 
 
 # Columns the database owns and the ORM deliberately does not declare, and
