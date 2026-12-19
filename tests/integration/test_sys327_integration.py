@@ -31,10 +31,10 @@ def _insert_article(session, link: str, source: str, headline: str, body: str, p
     ).scalar()
     session.execute(
         text(
-            "INSERT INTO articles (sitemap_id, extracted_text, news_source, title) "
-            "VALUES (:sid, :body, :source, :headline)"
+            "INSERT INTO articles (sitemap_id, extracted_text) "
+            "VALUES (:sid, :body)"
         ),
-        {"sid": sid, "body": body, "source": source, "headline": headline},
+        {"sid": sid, "body": body},
     )
     return int(sid)
 
@@ -131,6 +131,7 @@ def test_ac2_migration_idempotent_check_constraint_and_classifier_persistence():
             ev_org: "organic",
         }
         assert set(rows.values()) <= set(ORIGIN_KINDS)
+        session.commit()
 
     # CHECK constraint must reject invalid origin_kind values
     with pytest.raises(IntegrityError):

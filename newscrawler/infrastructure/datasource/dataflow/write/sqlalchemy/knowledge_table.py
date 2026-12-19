@@ -121,7 +121,13 @@ Index("idx_entity_comentions_b", EntityComentionsTable.entity_b)
 class EventsTable(Base):
     """SYS-259 (migrate_entity_timeline.sql): corpus-level events (ADR-036), written by core/timeline_build.py."""
     __tablename__ = "events"
-    __table_args__ = (CheckConstraint("status IN ('active', 'frozen', 'retired')", name="events_status_check"),)
+    __table_args__ = (
+        CheckConstraint("status IN ('active', 'frozen', 'retired')", name="events_status_check"),
+        CheckConstraint(
+            "origin_kind IS NULL OR origin_kind IN ('scoop', 'wire', 'pr_blast', 'organic')",
+            name="events_origin_kind_check",
+        ),
+    )
 
     event_id          = Column(BigInteger, primary_key=True, autoincrement=True)
     status            = Column(String, nullable=False, default="active")
@@ -136,6 +142,7 @@ class EventsTable(Base):
     n_articles        = Column(Integer, nullable=False, default=0)
     n_canonical       = Column(Integer, nullable=False, default=0)
     n_outlets         = Column(Integer, nullable=False, default=0)
+    origin_kind       = Column(String, nullable=True)
     updated_at        = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
 
 

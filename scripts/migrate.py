@@ -79,6 +79,7 @@ MIGRATIONS = [
     "migrate_watch_specs.sql",
     "migrate_conglomerate_graph.sql",
     "migrate_fast_lane.sql",
+    "migrate_events_origin_kind.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the
