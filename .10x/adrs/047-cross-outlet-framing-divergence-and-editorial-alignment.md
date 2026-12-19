@@ -1,6 +1,6 @@
 # ADR-047: Editorial framing divergence and portal alignment blocs are computed at $0/day via within-event EVENT_VEC tangent-plane residuals and frozen .npz linear heads
 
-**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** TBD (Stage 2B) · **Tickets:** SYS-332 #696, SYS-333 #697 · **Related:** ADR-035, ADR-036, ADR-037, ADR-040, ADR-043
+**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** SYS-332 #696, SYS-333 #697 · **Related:** ADR-035, ADR-036, ADR-037, ADR-040, ADR-043
 
 ## Context
 

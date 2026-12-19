@@ -1,6 +1,6 @@
 # ADR-046: Official IDX Keterbukaan Informasi metadata is ingested after a ToS gate to power two-way Disclosure-to-Media reconciliation
 
-**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** TBD (Stage 2B) · **Tickets:** OPS-87 #693, SRC-96 #694, SYS-331 #695 · **Related:** ADR-035, ADR-037 (v1.5 follow-up), ADR-041, ADR-042, ADR-043, #586 (`SYS-278`)
+**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** OPS-87 #693, SRC-96 #694, SYS-331 #695 · **Related:** ADR-035, ADR-037 (v1.5 follow-up), ADR-041, ADR-042, ADR-043, #586 (`SYS-278`)
 
 ## Context
 

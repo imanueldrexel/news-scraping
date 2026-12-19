@@ -1,6 +1,6 @@
 # ADR-045: Top-5 originator fast-lane polling feeds a $0/day Composite Early-Warning Score and copyright-safe Telegram flash cards
 
-**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** TBD (Stage 2B) · **Tickets:** OPS-86 #691, SYS-330 #692 · **Related:** ADR-035, ADR-037, ADR-039, ADR-040, ADR-042, ADR-043, #548 (`DBT-87`), #584, #603, #613 (`SYS-299`)
+**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** OPS-86 #691, SYS-330 #692 · **Related:** ADR-035, ADR-037, ADR-039, ADR-040, ADR-042, ADR-043, #548 (`DBT-87`), #584, #603, #613 (`SYS-299`)
 
 ## Context
 

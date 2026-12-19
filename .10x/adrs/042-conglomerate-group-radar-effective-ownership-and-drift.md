@@ -1,6 +1,6 @@
 # ADR-042: Conglomerate Group Radar computes price-free indirect ownership, separated PPR, structural gaps, and 14-day drift nightly in Postgres
 
-**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** TBD (Stage 2B) · **Tickets:** SYS-323 #684, SYS-324 #685, SYS-325 #686, SYS-326 #687 · **Related:** ADR-009, ADR-034, ADR-035, ADR-037, ADR-040, ADR-041, #312 (`SYS-135`), #315, #479
+**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** SYS-323 #684, SYS-324 #685, SYS-325 #686, SYS-326 #687 · **Related:** ADR-009, ADR-034, ADR-035, ADR-037, ADR-040, ADR-041, #312 (`SYS-135`), #315, #479
 
 ## Context
 

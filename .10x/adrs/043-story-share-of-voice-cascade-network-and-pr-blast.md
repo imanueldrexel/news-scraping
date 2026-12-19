@@ -1,6 +1,6 @@
 # ADR-043: Media reach is measured by conglomerate-deduped story Share of Voice, PR-blast classification, and beat-stratified portal authority
 
-**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** TBD (Stage 2B) · **Tickets:** SYS-327 #688, SYS-328 #689 · **Related:** ADR-035, ADR-036, ADR-037, ADR-041, #584, #663
+**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** SYS-327 #688, SYS-328 #689 · **Related:** ADR-035, ADR-036, ADR-037, ADR-041, #584, #663
 
 ## Context
 

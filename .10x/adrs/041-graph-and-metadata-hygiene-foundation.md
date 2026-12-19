@@ -1,6 +1,6 @@
 # ADR-041: Clean entity resolution, role persistence, calibrated event_type, and exact timestamps precede every graph and media intelligence feature
 
-**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** TBD (Stage 2B) · **Tickets:** SYS-319 #679, SYS-320 #680, SYS-321 #681, SYS-322 #682, SRC-95 #683 · **Related:** ADR-009, ADR-034, ADR-035, ADR-036, ADR-037, #315, #480, #497, #502, #505, #584, #603
+**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** SYS-319 #679, SYS-320 #680, SYS-321 #681, SYS-322 #682, SRC-95 #683 · **Related:** ADR-009, ADR-034, ADR-035, ADR-036, ADR-037, #315, #480, #497, #502, #505, #584, #603
 
 ## Context
 

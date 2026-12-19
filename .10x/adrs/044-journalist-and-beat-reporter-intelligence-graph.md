@@ -1,6 +1,6 @@
 # ADR-044: Populated article bylines are normalized into a beat-stratified Journalist Intelligence Graph with explicit coverage disclosure
 
-**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** TBD (Stage 2B) · **Tickets:** SYS-329 #690 · **Related:** ADR-035, ADR-041, ADR-043, #657 (`SRC-90`), #659 (`SRC-91`)
+**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** SYS-329 #690 · **Related:** ADR-035, ADR-041, ADR-043, #657 (`SRC-90`), #659 (`SRC-91`)
 
 ## Context
 
