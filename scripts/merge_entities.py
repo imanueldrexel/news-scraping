@@ -54,6 +54,11 @@ load_dotenv(os.path.join(ROOT, ".env"))
 
 from sqlalchemy import text  # noqa: E402
 
+from newscrawler.core.batch2_hubs import (  # noqa: E402
+    BATCH2_MANIFEST_NAME,
+    HubMergeGroup,
+    build_batch2_hub_plan,
+)
 from newscrawler.core.clean_graph import (  # noqa: E402
     COLLISION_TICKERS,
     is_verified_listed_entity,
@@ -282,6 +287,18 @@ def apply_batch_group(session, batch_id: str, group) -> None:
     apply_group(session, batch_id, Group(group.survivor.ticker, group.survivor, group.merged, []))
 
 
+def batch2_hubs_plan(session) -> List[HubMergeGroup]:
+    return build_batch2_hub_plan(load_entities(session))
+
+
+def apply_hub_group(session, batch_id: str, group: HubMergeGroup) -> None:
+    effective_ticker = group.canonical_ticker or group.survivor.ticker
+    for row in group.merged:
+        if row.ticker and row.ticker != effective_ticker:
+            raise TickerOnMerged("%d (%s) holds %s" % (row.entity_id, row.name, row.ticker))
+    apply_group(session, batch_id, Group(effective_ticker, group.survivor, group.merged, []))
+
+
 def write_handcheck(session, groups, out_dir: str, seed: int) -> None:
     """ADR-034 §9 / AC4: 100 planned merges drawn weighted by the merged entity's mentions, and 50 articles that
     mention a Prabowo with where each of their Prabowo mentions would go."""
@@ -413,6 +430,10 @@ MERGE_COLUMNS = ("merge_id, survivor_id, merged_entity, repointed_mentions, dele
 def _undo_merge(session, m) -> None:
     """Reverse one entity_merges row. Only exact while it is the survivor's newest merge not yet undone."""
     merged = m.merged_entity
+    session.execute(text(
+        "UPDATE entities e SET ticker = r.ticker, first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
+        "mention_count = r.mention_count, updated_at = r.updated_at FROM jsonb_populate_record(NULL::entities, "
+        "CAST(:j AS jsonb)) r WHERE e.entity_id = :s"), {"j": _jsonb(m.survivor_before), "s": m.survivor_id})
     session.execute(text("INSERT INTO entities SELECT * FROM jsonb_populate_record(NULL::entities, "
                          "CAST(:j AS jsonb))"), {"j": _jsonb(merged)})
     session.execute(text("INSERT INTO entity_ticker_removals SELECT * FROM jsonb_populate_recordset("
@@ -432,10 +453,6 @@ def _undo_merge(session, m) -> None:
                     {"ids": m.aliases_added})
     session.execute(text("UPDATE entity_aliases SET entity_id = :m WHERE alias_id = ANY(CAST(:ids AS bigint[]))"),
                     {"m": merged["entity_id"], "ids": merged.get("_repointed_aliases", [])})
-    session.execute(text(
-        "UPDATE entities e SET ticker = r.ticker, first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
-        "mention_count = r.mention_count, updated_at = r.updated_at FROM jsonb_populate_record(NULL::entities, "
-        "CAST(:j AS jsonb)) r WHERE e.entity_id = :s"), {"j": _jsonb(m.survivor_before), "s": m.survivor_id})
     session.execute(text("UPDATE entity_merges SET undone_at = NOW() WHERE merge_id = :i"), {"i": m.merge_id})
 
 
@@ -483,11 +500,18 @@ def undo_merges(session, batch_id: str, merge_ids) -> int:
         tail = [m for m in group if m.merge_id >= hit[0]]
         for m in reversed(tail):
             _undo_merge(session, m)
+        remerged = False
         for m in tail:
             if m.merge_id not in targets:
                 e = m.merged_entity
                 _merge(session, batch_id, survivor_id, Row(e["entity_id"], e["name"], e["ticker"], 0, 0, None))
-        _recount(session, survivor_id)
+                remerged = True
+        current_mentions = session.execute(
+            text("SELECT count(*) FROM entity_mentions WHERE entity_id = :e"), {"e": survivor_id}
+        ).scalar()
+        before_mentions = tail[0].survivor_before.get("mention_count")
+        if remerged or current_mentions != before_mentions:
+            _recount(session, survivor_id)
     session.commit()
     logger.info("batch %s: undid %d merge(s) on their own", batch_id, len(targets))
     return len(targets)
@@ -574,6 +598,8 @@ def main(argv=None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="--undo-merged: print the merges, change nothing")
     parser.add_argument("--strip-collision-tickers", action="store_true",
                         help="Strip contaminated collision tickers from non-issuer rows via entity_ticker_removals")
+    parser.add_argument("--batch-manifest", choices=[BATCH2_MANIFEST_NAME],
+                        help="Plan/apply a named hub canonicalisation manifest (e.g. batch2_hubs)")
     args = parser.parse_args(argv)
     if args.handcheck and (args.apply or not args.top):
         parser.error("--handcheck needs --top and is a dry run")
@@ -613,6 +639,8 @@ def _run(args) -> int:
         if args.strip_collision_tickers:
             strip_collision_tickers(session, apply=args.apply)
             return 0
+        if args.batch_manifest:
+            return _run_batch_manifest(session, args)
         if args.top:
             return _run_batch(session, args)
         aliases, listed = load_anchors(session)
@@ -655,6 +683,35 @@ def _run_batch(session, args) -> int:
     for group in groups:
         try:
             apply_batch_group(session, batch_id, group)
+            session.commit()
+        except (KseiCollision, TickerOnMerged) as e:
+            session.rollback()
+            skipped += 1
+            print("%s: group skipped, merge of %s: %s" % (group.survivor.name, e,
+                                                          "ksei collision" if isinstance(e, KseiCollision) else "ticker"))
+        except Exception:
+            session.rollback()
+            failed += 1
+            logger.exception("group %s rolled back", group.survivor.name)
+    logger.info("batch %s: %d group(s) applied, %d skipped (ksei collision / ticker), %d failed", batch_id,
+                len(groups) - failed - skipped, skipped, failed)
+    return 1 if failed else 0
+
+
+def _run_batch_manifest(session, args) -> int:
+    groups = batch2_hubs_plan(session)
+    if not args.apply:
+        batch_report(groups)
+        return 0
+    batch_id = "%s-%s-%s" % (
+        args.batch_manifest,
+        datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"),
+        uuid.uuid4().hex[:6],
+    )
+    failed = skipped = 0
+    for group in groups:
+        try:
+            apply_hub_group(session, batch_id, group)
             session.commit()
         except (KseiCollision, TickerOnMerged) as e:
             session.rollback()

@@ -35,6 +35,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +45,11 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(os.path.join(ROOT, ".env"))
 
 from newscrawler.core import judge_panel as jp  # noqa: E402
+from newscrawler.core.batch2_hubs import (  # noqa: E402
+    BATCH2_MANIFEST_NAME,
+    TARGET_HUB_KEYS,
+    build_batch2_hub_plan,
+)
 from newscrawler.core.badge_anchors import (  # noqa: E402
     BADGE_PATTERNS,
     EVENT_BADGES,
@@ -118,6 +124,8 @@ ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_
            "event_type": os.path.join(ROOT, "data", "intel_eval", "event_type_anchors.json")}
 CALIBRATE_MAX_USD = 0.10
 PRUNE_MAX_USD = 0.50            # ~750 merges + 180 anchors at ~$0.0002 a row (EXPERIMENTS 2026-11-23, OPS-54)
+BATCH2_MAX_USD = 1.50
+BATCH2_SAMPLE_CAP = 200
 GLM_JUDGE = "glm-5.3-flash"     # the second family (ADR-035 amended); priced in jp.JUDGE_PRICE_PER_M
 RAIL_OWNER_LABELS = {"ok": "ok", "meaningful": "ok", "noise": "noise"}
 HEADLINES = 5
@@ -173,12 +181,41 @@ def merge_item(session, entity_type: str, a_id: int, a: str, b_id: int, b: str) 
             "b": b, "b_mentions": b_count, "b_headlines": b_headlines}
 
 
+def _common_repo_root():
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--git-common-dir"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        common = os.path.abspath(os.path.join(ROOT, out))
+        if os.path.basename(common) == ".git":
+            return os.path.dirname(common)
+    except Exception:
+        return None
+    return None
+
+
+def _resolve_report_path(path: str) -> str:
+    if os.path.exists(path):
+        return path
+    common = _common_repo_root()
+    if common:
+        rel = os.path.relpath(path, ROOT)
+        alt = os.path.join(common, rel)
+        if os.path.exists(alt):
+            return alt
+    return path
+
+
 def merge_anchors(session, paths=ANCHORS["merge"]):
     """(items by `a_id<-b_id`, anchors) from the delegate's two merge checks: SYS-225's planned merges (`correct
     (y/n)` rates the merge) and SYS-226's tie-break pairs (it rates the model's same/different reason)."""
     from sqlalchemy import text
     items, anchors = {}, []
-    batch_csv, tie_csv = paths
+    batch_csv, tie_csv = (_resolve_report_path(p) for p in paths)
     rows = []
     with open(batch_csv, encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
@@ -505,9 +542,86 @@ def _merge_entities():
     return module
 
 
+def _readonly_batch2_audit_inputs(client):
+    """Load merge calibration anchors and planned Batch 2 hub merges on a strictly read-only Postgres session."""
+    from sqlalchemy import text
+    me = _merge_entities()
+    with client.get_session() as session:
+        raw_conn = session.connection().connection
+        raw_conn.rollback()
+        raw_conn.set_session(readonly=True, autocommit=True)
+        try:
+            ro = session.execute(text("SHOW transaction_read_only")).scalar()
+            if ro != "on":
+                raise RuntimeError(f"Expected transaction_read_only=on, got {ro!r}")
+            anchor_items, anchors = merge_anchors(session)
+            extra_items, extra_anchors = constructed_anchors(session, anchor_items, 20261124)
+            anchor_items.update(extra_items)
+            anchors = list(anchors) + list(extra_anchors)
+            entities = me.load_entities(session)
+            groups = build_batch2_hub_plan(entities)
+            planned = {}
+            hub_survivors = {}
+            cross = []
+            for g in groups:
+                hub_survivors[g.hub_key] = g.survivor.entity_id
+                member_names = {g.survivor.normalized_name} | {m.normalized_name for m in g.merged}
+                if set(CROSS_MERGE) <= member_names:
+                    cross.append(g.survivor.entity_id)
+                for m in g.merged:
+                    if len(planned) >= BATCH2_SAMPLE_CAP:
+                        break
+                    item = merge_item(session, g.survivor.entity_type, g.survivor.entity_id, g.survivor.name,
+                                      m.entity_id, m.name)
+                    item["hub_key"] = g.hub_key
+                    planned[f"{g.survivor.entity_id}<-{m.entity_id}"] = (None, item)
+        finally:
+            raw_conn.set_session(readonly=False, autocommit=False)
+    return anchor_items, anchors, planned, hub_survivors, cross
+
+
 def prune(panel, client, batch_id: str, dry_run: bool) -> int:
-    """SYS-225 AC4: undo each merge of the batch the calibrated panel does not judge correct, on its own."""
+    """SYS-225 AC4 / SYS-321 AC3: undo each merge of the batch the calibrated panel does not judge correct, on its own."""
     task = panel.task
+    if batch_id == BATCH2_MANIFEST_NAME and dry_run:
+        items, anchors, merges, hub_survivors, cross = _readonly_batch2_audit_inputs(client)
+        max_usd = BATCH2_MAX_USD
+        verdicts, unjudged, stopped = judge_all(panel, items, max_usd)
+        cal = jp.calibrate(task, verdicts, anchors)
+        tag = f" {jp.DELEGATE_TAG}" if cal.delegate_only else ""
+        print(f"{task.name}: panel {jp.calibration_text(task, cal)} ({len(anchors)} anchors){tag}")
+        jp.report_calibration(task, verdicts, anchors)
+        if not stopped and not unjudged:
+            if not jp.calibrated(cal):
+                print(f"{task.name}: uncalibrated ({jp.GATE_TEXT}); nothing undone")
+                return 1
+            judged, more, stopped = judge_all(panel, {k: item for k, (_, item) in merges.items()}, max_usd)
+            unjudged += more
+        if stopped or unjudged:
+            print(f"incomplete: {len(unjudged)} without an answer{', stopped: ' + stopped if stopped else ''}; "
+                  f"spend ${panel.spent:.4f}; nothing undone, a rerun resumes from the cache")
+            return 2
+        wrong = [k for k, v in judged.items() if v.label == task.failing]
+        for k in wrong:
+            item = merges[k][1]
+            print(f"undo {k:<16} {item['a']} <- {item['b']}: {judged[k].reason}")
+        n = len(judged)
+        kept = n - len(wrong)
+        precision = kept / n if n else 0.0
+        wilson_lb = (1.0 - jp.wilson_upper(len(wrong), n)) if n else 0.0
+        print(
+            f"{task.name} ({batch_id}): judged {n}, kept {kept}, would undo {len(wrong)}, "
+            f"precision {precision:.4f}, wilson_lb {wilson_lb:.4f}; spend ${panel.spent:.4f}{tag}"
+        )
+        missing_hubs = [h for h in TARGET_HUB_KEYS if h not in hub_survivors]
+        print(
+            f"batch2_hubs targets ({len(TARGET_HUB_KEYS) - len(missing_hubs)}/{len(TARGET_HUB_KEYS)}): "
+            + ", ".join(f"{h}=>{hub_survivors.get(h, 'MISSING')}" for h in TARGET_HUB_KEYS)
+        )
+        print(f"{' ~ '.join(CROSS_MERGE)}: " + (f"joined under survivor(s) {cross}" if cross else
+                                                "no remaining merge joins them"))
+        return 1 if (cross or missing_hubs or n == 0) else 0
+
     with client.get_session() as session:
         items, anchors = merge_anchors(session)
         merges = batch_merges(session, batch_id)
@@ -585,14 +699,16 @@ def main() -> int:
     guide = guide_bytes.decode("utf-8")
 
     cache_path = os.path.join(ROOT, "reports", "judge_panel", f"{task.name}_cache.jsonl")
+    seed_cache_path = _resolve_report_path(cache_path)
     cache = {}
-    if os.path.exists(cache_path):
-        with open(cache_path, encoding="utf-8") as f:
-            for line in f:
-                row = json.loads(line)
-                if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE) and row.get("guide_sha256") != guide_sha256:
-                    continue
-                cache[(row["judge"], row["key"])] = row["reply"]
+    for path_to_load in dict.fromkeys([seed_cache_path, cache_path]):
+        if os.path.exists(path_to_load):
+            with open(path_to_load, encoding="utf-8") as f:
+                for line in f:
+                    row = json.loads(line)
+                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE) and row.get("guide_sha256") != guide_sha256:
+                        continue
+                    cache[(row["judge"], row["key"])] = row["reply"]
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
