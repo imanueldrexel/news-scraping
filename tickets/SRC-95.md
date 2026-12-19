@@ -1,5 +1,6 @@
 # SRC-95 (#683) -- Restore article-page published_at on INVESTORID/EMITENNEWS/OKEZONE and fix :00:00 hour-rounding skew
-Status: in-qa
+Status: HELD (AC3)
+Held until: 2026-12-20 (AC3: 2 scheduled crawls post-deploy at 03:00/19:00 WIB; earliest 2026-12-19 19:00 WIB + 2026-12-20 03:00 WIB)
 Round: 0 / 3
 Red commit: 0c92cc3
 Contract frozen: 2026-12-19
@@ -21,6 +22,21 @@ Contract frozen: 2026-12-19
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+
+QA round 1 (2026-12-19, audited `56ee8c5` / dev `2298276`; round not consumed per rule 12):
+- **Preconditions:** `#683` OPEN with `status: ready-for-qa`; frozen ledger present; `ticket.py held` reported `due SYS-135 (#312) held until 2026-12-14`.
+- **Tampering:** `git diff 0c92cc3..HEAD -- tests/unit/test_src95_acceptance.py` empty (0 edits).
+- **Scope & rules:** `git diff dev..HEAD --stat` touches only the 8 implementation files, 5 HTML fixtures, acceptance test, and ledger. Out-of-scope items (historical backfill, TIRTO/TEMPO Cloudflare, KUMPARAN) untouched; `.claude/rules/scrapers.md` satisfied (no section narrowing).
+- **Checks:**
+  - `venv\Scripts\python.exe scripts/ticket.py verify SRC-95`: `12 passed, 1 warning in 16.37s`.
+  - Targeted scraper/`SYS-114` unit tests (14 files): `152 passed, 1 warning in 34.33s`.
+  - `$env:NEWSLETTER_FORMAT='v1'; venv\Scripts\python.exe -m pytest tests/unit -q`: `6451 passed, 8 skipped, 30 warnings in 937.63s (0:15:37)`.
+  - PostgreSQL `newsaggregator_test` integration (`test_sys114_acceptance.py`, `test_sitemaps_unique_link.py`, `test_update_headlines_live.py`): `10 passed, 1 warning in 1.76s`; direct `timestamptz` smoke test (`:00:00` overwrite, `SYS-114` exact preservation, `NULL` populate) passed (`1 0 1`).
+  - Read-only `scripts/check_crawlers.py --website INVESTORID,EMITENNEWS,OKEZONE,DETIK,BLOOMBERGTECHNOZ,IDNFINANCIALS,WARTAEKONOMI --sample-size 1`: `Crawler health: OK=7, FALLBACK=0, PARTIAL=0, BROKEN=0, ERROR=0 (of 7)`.
+- **Mutants (isolated `%TEMP%` copy, deleted afterward):** 5/5 killed (`M1_base_jsonld_meta`: 7 failed; `M2_emitennews_time_posted`: 1 failed; `M3_disable_00_overwrite`: 4 failed; `M4_remove_sys114_guard`: 5 failed; `M5_disable_service_writeback`: 1 failed).
+- **Per-AC verdict:** AC1 PASS (5/5); AC2 PASS (7/7 + PG integration); AC3 HELD (`run: 2` awaits 2 scheduled crawls post-deploy at 03:00/19:00 WIB; `Held until: 2026-12-20`). Findings: 0 BLOCKER, 0 FOLLOW-UP, 0 NIT.
+
+VERDICT: HELD (AC3)
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-19: Red commit `0c92cc3` (12/12 failed red); Dev commit `2298276` (`NewsDetailsDTO.published_at`, base JSON-LD/meta + EMITENNEWS `span.time-posted` parser, controlled `:00:00`/NULL overwrite guard in `SQLAlchemySitemapDataSource`, and `CrawlerServiceImpl` write-back wiring).
