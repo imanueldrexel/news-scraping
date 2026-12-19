@@ -186,6 +186,7 @@ class TestSys325IntegrationAC1:
             # Verify read-only --dry-run session succeeds cleanly
             ro_conn = _connect_test_db()
             try:
+                ro_conn.rollback()
                 ro_conn.set_session(readonly=True, autocommit=True)
                 ro_summary = run_structural_drift(ro_conn, as_of=as_of, dry_run=True)
                 assert ro_summary.dry_run is True
