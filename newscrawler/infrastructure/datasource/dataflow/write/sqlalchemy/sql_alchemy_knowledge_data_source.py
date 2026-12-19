@@ -209,10 +209,10 @@ class SQLAlchemyKnowledgeDataSource:
             WITH ins AS (
                 INSERT INTO entity_mentions
                     (entity_id, sitemap_id, article_id, chunk_id,
-                     context_snippet, event_type, posted_at, source, created_at)
+                     context_snippet, event_type, role_text, posted_at, source, created_at)
                 VALUES
                     (:entity_id, :sitemap_id, :article_id, :chunk_id,
-                     :context_snippet, :event_type, :posted_at, :source, NOW())
+                     :context_snippet, :event_type, :role_text, :posted_at, :source, NOW())
                 ON CONFLICT (entity_id, sitemap_id) DO NOTHING
                 RETURNING entity_id, posted_at
             )
@@ -231,6 +231,7 @@ class SQLAlchemyKnowledgeDataSource:
             "chunk_id":        model.chunk_id,
             "context_snippet": model.context_snippet,
             "event_type":      model.event_type,
+            "role_text":       model.role_text,
             "posted_at":       model.posted_at,
             "source":          model.source,
         }
