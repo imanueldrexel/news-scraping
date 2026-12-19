@@ -78,6 +78,7 @@ MIGRATIONS = [
     "migrate_entity_mentions_role_text.sql",
     "migrate_watch_specs.sql",
     "migrate_conglomerate_graph.sql",
+    "migrate_fast_lane.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the
