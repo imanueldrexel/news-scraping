@@ -54,9 +54,14 @@ load_dotenv(os.path.join(ROOT, ".env"))
 
 from sqlalchemy import text  # noqa: E402
 
+from newscrawler.core.clean_graph import (  # noqa: E402
+    COLLISION_TICKERS,
+    is_verified_listed_entity,
+    load_verified_ticker_aliases,
+)
 from newscrawler.core.entity_merge_rules import HONORIFICS, Entity, build_batch_plan, strip_name  # noqa: E402
 from newscrawler.core.entity_normalizer import EntityNormalizer  # noqa: E402
-from newscrawler.core.entity_resolution import resolve  # noqa: E402
+from newscrawler.core.entity_resolution import normalise_org, resolve  # noqa: E402
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient  # noqa: E402
 from newscrawler.tools import run_lock  # noqa: E402
 from newscrawler.tools.crawl_log_orphans import limit_hours  # noqa: E402
@@ -509,6 +514,50 @@ def undo_merged(session, batch_id: str, entity_ids, dry_run: bool = False) -> in
     return 0
 
 
+def _merged_verified_aliases(session) -> Dict[str, set]:
+    merged = {t: set(names) for t, names in load_verified_ticker_aliases().items()}
+    for ticker, legal_name in session.execute(text("SELECT ticker, legal_name FROM listed_companies")).fetchall():
+        norm = normalise_org(legal_name or "")
+        if ticker and norm:
+            merged.setdefault(ticker.upper(), set()).add(norm)
+    for norm_alias, ticker, kind in session.execute(
+        text("SELECT normalized_alias, ticker, kind FROM listed_company_aliases")
+    ).fetchall():
+        if ticker and norm_alias and (kind or "").strip().lower() != "ticker":
+            merged.setdefault(ticker.upper(), set()).add(norm_alias)
+    return merged
+
+
+def strip_collision_tickers(session, batch_id: Optional[str] = None, *, apply: bool = False,
+                            tickers=None) -> List[tuple]:
+    target_tickers = sorted(COLLISION_TICKERS if tickers is None else tickers)
+    verified = _merged_verified_aliases(session)
+    rows = session.execute(
+        text(
+            "SELECT entity_id, name, entity_type, ticker FROM entities "
+            "WHERE ticker = ANY(:tickers) ORDER BY entity_id"
+        ),
+        {"tickers": target_tickers},
+    ).fetchall()
+    contaminated = [
+        (r.entity_id, r.name, r.ticker)
+        for r in rows
+        if not is_verified_listed_entity(r.name, r.ticker, entity_type=r.entity_type, verified_aliases=verified)
+    ]
+    if not apply:
+        for entity_id, name, ticker in contaminated:
+            print("%-6s %7d  %s" % (ticker, entity_id, name))
+        print("collision tickers to strip: %d" % len(contaminated))
+        return contaminated
+    if not batch_id:
+        batch_id = "strip-%s-%s" % (datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"), uuid.uuid4().hex[:6])
+    for entity_id, _, _ in contaminated:
+        _set_ticker(session, batch_id, entity_id, None)
+    session.commit()
+    logger.info("batch %s: stripped %d contaminated collision ticker(s)", batch_id, len(contaminated))
+    return contaminated
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--apply", action="store_true", help="Write the plan (default: report only)")
@@ -523,6 +572,8 @@ def main(argv=None) -> int:
                         help="Comma-separated merged entity ids: undo only their merges of --batch, keep the rest")
     parser.add_argument("--batch", metavar="BATCH_ID", help="--undo-merged: the batch the merges belong to")
     parser.add_argument("--dry-run", action="store_true", help="--undo-merged: print the merges, change nothing")
+    parser.add_argument("--strip-collision-tickers", action="store_true",
+                        help="Strip contaminated collision tickers from non-issuer rows via entity_ticker_removals")
     args = parser.parse_args(argv)
     if args.handcheck and (args.apply or not args.top):
         parser.error("--handcheck needs --top and is a dry run")
@@ -559,6 +610,9 @@ def _run(args) -> int:
             return undo_merged(session, args.batch, [int(i) for i in args.undo_merged.split(",")], args.dry_run)
         if args.completeness:
             return completeness(session, args.sample, args.seed)
+        if args.strip_collision_tickers:
+            strip_collision_tickers(session, apply=args.apply)
+            return 0
         if args.top:
             return _run_batch(session, args)
         aliases, listed = load_anchors(session)
