@@ -6,15 +6,15 @@
 
 Our `/tanya` RAG endpoint answers single-hop factual questions cleanly through Qdrant dense + Postgres FTS hybrid search (ADR-005, ADR-040), but it fails on multi-hop Indonesian ownership, policy, and saga questions where the bridge entity never appears in the user's question (for example, *"Which listed bank is indirectly controlled by Danantara through state banks?"* or *"How is a KPK land-bribery case connected to Bakrie property issuers?"*). Full GraphRAG or Neo4j deployments would blow past our single `31.37 GB` host's RAM ceiling and explode LLM spend. Think of it like adding a slim, laminated subway transit map to the inside cover of a dictionary: when someone looks up one word (single-hop), they don't touch the map at all (`0 ms` overhead); when they ask how to get from Station A to Station C, a 10-step finger trace on the tiny map points them straight to the exact transfer station (`bridge chunk`) in milliseconds.
 
-Verified baseline measurements on `newsaggregator` at `HEAD 78a2ccf` (read-only audit):
-- **Web process memory ceiling (ADR-040):** The host has `31.37 GB` visible RAM with the web process already committing `~16.6 GB` before Qdrant cutover headroom; no Neo4j daemon, no new resident transformer encoder, and no Qdrant collection re-indexing are acceptable.
-- **Existing clean graph & vector substrate:** `entities` = `445,672`, `entity_comentions` = `683,277`, `entity_relations` = `6,863` KSEI rows (`5,641`-node sparse matrix solves in `0.06 s`), Qdrant `news_l1` = `389,493` / `news_l2` = `2,792,178` unit-normalized `384-d` vectors, and `scipy 1.13.1` is already installed.
+Verified baseline measurements on `newsaggregator` at `HEAD 78a2ccf` / `51df3f5` (read-only audit; logged in `EXPERIMENTS.md` `2026-12-19`):
+- **Web process memory & schedule headroom (ADR-040):** Post-Qdrant cutover, the live web process sits at **`2.43 GB` commit** with **`13.12 GB` free of `31.37 GB` RAM**; no Neo4j daemon, no new resident transformer encoder, and no Qdrant collection re-indexing are acceptable, and nightly `.npz` builds slot sequentially inside **`22:20–01:00` WIB** (after the `21:00→22:16` extraction/comentions/timeline run).
+- **Existing clean graph & vector substrate:** `entities` = `445,672` (`ORGANIZATION` `175,419`, `PERSON` `145,334`, `LOCATION` `124,918`), `entity_comentions` = `683,277`, `entity_relations` = `6,863` KSEI rows (`5,641`-node sparse matrix solves in `0.02 s`), Qdrant `news_l1` = `389,493` / `news_l2` = `2,792,178` unit-normalized `384-d` vectors, and `scipy 1.13.1` is already installed.
 - **Single-hop latency & quality bar (ADR-040):** Warm hybrid retrieval targets p95 `< 450–500 ms`; upgrading multi-hop recall must preserve `>= 0.98` top-5 overlap on existing single-hop queries with zero extra latency on the fast path.
 
 ## Decision
 
 1. **Nightly compact sparse graph artifact (`scripts/build_hippo_graph.py`, `SYS-339` #705).**
-   - Build a single compact `scipy.sparse` CSR matrix + entity/article index file `data/hippo_graph.npz` (`< 45 MB` on disk) nightly from `SYS-320`-cleaned `entities`, non-custodian KSEI `entity_relations` (plus `W_eff` weights from ADR-042), and filtered `entity_comentions` (`npmi >= 0.2`, `n_art >= 3`).
+   - Build a single compact `scipy.sparse` CSR matrix + entity/article index file `data/hippo_graph.npz` (`< 45 MB` on disk) nightly inside `22:20–01:00` WIB from `SYS-320`-cleaned `entities` (`CLEAN_ENTITY_TYPES = ('PERSON', 'ORGANIZATION')`), non-custodian KSEI `entity_relations` (plus `W_eff` weights from ADR-042), and filtered `entity_comentions` (`npmi >= 0.2`, `n_art >= 3`).
    - Store node specificity weights (`1 / log(1 + degree)`) inside `hippo_graph.npz` so star-hubs (`Prabowo`, `BEI`, `OJK`, `KPK`) cannot hijack Personalized PageRank walks.
    - Require **zero Neo4j**, **zero Qdrant re-indexing**, and **zero extra LLM calls** during nightly build (`< 30 s`, `< 350 MB` transient batch RSS).
 2. **Trigger-gated HippoRAG subgraph retriever in `web/query_processor.py` (`SYS-339` #705).**
@@ -25,14 +25,15 @@ Verified baseline measurements on `newsaggregator` at `HEAD 78a2ccf` (read-only 
      2. Select top-K bridge entities and fetch their connecting canonical `sitemap_id` chunks from Postgres/Qdrant;
      3. **Bridge chunk cosine verification (`>= 0.45`):** Keep only bridge chunks whose query-vector cosine similarity against existing `news_l2`/`news_l1` vectors is `>= 0.45` so off-topic co-mention bridges never pollute the prompt context;
      4. Merge verified bridge chunks with baseline hybrid candidates via deterministic Reciprocal Rank Fusion (`RRF`).
-3. **Deterministic non-LLM graph path block in `web/answer.py`.**
+3. **Deterministic non-LLM graph path block in `web/answer.py` & scripted multi-hop benchmark (`scripts/build_multihop_eval.py`).**
    - Render verified 1-to-2-hop KSEI/co-mention path evidence (e.g., `Danantara AM -> BMRI (26.65%) + BBNI (13.84%) + BBRI (8.05%) -> BRIS (48.54% indirect)`) as a deterministic, structured citation block alongside the `/tanya` answer at **`$0.00/day` extra LLM calls** (zero LLM query decomposition, zero LLM path narration).
+   - Provide deterministic generator `scripts/build_multihop_eval.py` that constructs `data/eval/multihop_40.json` directly from verified multi-hop KSEI ownership chains (`W_eff` / 2-hop `entity_relations`) joined to `entity_events` / `event_members` (frozen seed, reproducible, **zero owner hand-labelling**).
 
 ## Pre-registered gates (ADR-035)
 
 | Gate ID | Metric | Pass Bar | Sample / Method | Cost | Rollback / Off-switch Trigger |
 |---|---|---|---|---|---|
-| **G52-1 (Multi-hop recall)** | `Recall@5` gain on multi-hop Q&A | `>= +25 pp` `Recall@5` improvement over baseline Qdrant+FTS on frozen 40-question `data/eval/multihop_40.json` | `scripts/eval_hipporag_tanya.py` (`SYS-339`), logged in `EXPERIMENTS.md` | `$0` (retrieval eval) | Disable `HIPPORAG_ENABLED` feature flag; `/tanya` reverts cleanly to baseline |
+| **G52-1 (Multi-hop recall)** | `Recall@5` gain on multi-hop Q&A | `>= +25 pp` `Recall@5` improvement over baseline Qdrant+FTS on scripted 40-question `data/eval/multihop_40.json` (generated by `scripts/build_multihop_eval.py` from verified KSEI chains + `entity_events`, zero owner hand-labelling) | `scripts/build_multihop_eval.py` + `scripts/eval_hipporag_tanya.py` (`SYS-339`), logged in `EXPERIMENTS.md` | `$0` (retrieval eval) | Disable `HIPPORAG_ENABLED` feature flag; `/tanya` reverts cleanly to baseline |
 | **G52-2 (Single-hop safety)** | Single-hop parity & latency | `>= 0.98` top-5 overlap on single-hop regression queries (`0 ms` bypass overhead); warm `retrieve()` p95 `< 500 ms` | Unit + `eval_hipporag_tanya.py` (`SYS-339`) | `$0` | Tighten trigger gate or flip `HIPPORAG_ENABLED=0` |
 | **G52-3 (Memory & cost)** | Disk, RAM, and LLM budget | `data/hippo_graph.npz` `< 45 MB` disk; web lazy-load delta `<= +60 MB` RSS; `$0/day` extra LLM calls; `0` Qdrant re-indexing | `newsaggregator_test` integration + RSS probe (`SYS-339`) | `$0` | Prune low-weight co-mention edges to keep `.npz < 45 MB` and RSS `<= +60 MB` |
 
