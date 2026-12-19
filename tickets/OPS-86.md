@@ -1,5 +1,6 @@
 # OPS-86 (#691) -- Lightweight top-5 originator fast-lane sitemap/RSS poller (ADR-037 isolated lane)
 Status: ready-for-qa
+Held until: 2026-12-20 (AC3: 24h live polling soak across the 5 originators post-deploy/post-enable; run `venv\Scripts\python.exe scripts/check_fast_lane_lag.py --hours 24`)
 Round: 0 / 3
 Red commit: f8b93db70199ef2b54a3bb5dc607fb1f047d8b75
 Contract frozen: 2026-12-19
@@ -7,9 +8,9 @@ Contract frozen: 2026-12-19
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given the unified fast-lane poller configured for `KONTAN`, `DETIK`, `ANTARANEWS`, `CNBC`, and `BLOOMBERGTECHNOZ` against mocked sitemaps/feeds, when executing one poll cycle, then it writes strictly to `fast_lane_items`/`fast_lane_stories` (never `sitemaps`, `articles`, `chunks`, or Qdrant), acquires no `.scheduled_crawl.lock`, imports `0` PyTorch/SentenceTransformer/FAISS modules, and runs no duplicate ADR-037 poller. | `tests/unit/test_ops86_acceptance.py::test_ac1_*` | yes |
-| AC2 | unit | Given the WIB schedule (`06:30-20:00 WIB`: 5-min `07:00-17:30`, 15-min outside) and simulated HTTP `429 Retry-After` responses, when running the poller loop, then per-source backoff is honored and peak RSS stays `< 200 MB`. | `tests/unit/test_ops86_acceptance.py::test_ac2_*` | yes |
-| AC3 | live: venv\Scripts\python.exe scripts/check_fast_lane_lag.py --hours 24 | Given 24h of live polling across the 5 originators, when measuring `first_seen_at - published_at`, then aggregate listing lag p90 is `<= 30 min`, HTTP `403`/`429` block count is `0`, and scheduled full crawls run with `0` lock collisions. | `scripts/check_fast_lane_lag.py --hours 24` (mocked unit + integration verified; 24h live soak is post-deploy/post-enable) | no |
+| AC1 | unit | Given the unified fast-lane poller configured for `KONTAN`, `DETIK`, `ANTARANEWS`, `CNBC`, and `BLOOMBERGTECHNOZ` against mocked sitemaps/feeds, when executing one poll cycle, then it writes strictly to `fast_lane_items`/`fast_lane_stories` (never `sitemaps`, `articles`, `chunks`, or Qdrant), acquires no `.scheduled_crawl.lock`, imports `0` PyTorch/SentenceTransformer/FAISS modules, and runs no duplicate ADR-037 poller. | `tests/unit/test_ops86_acceptance.py::test_ac1_*` | yes (QA 2026-12-19: passed; 3/3 AC1 mutants red; `test_ops86_integration.py` 2/2 passed) |
+| AC2 | unit | Given the WIB schedule (`06:30-20:00 WIB`: 5-min `07:00-17:30`, 15-min outside) and simulated HTTP `429 Retry-After` responses, when running the poller loop, then per-source backoff is honored and peak RSS stays `< 200 MB`. | `tests/unit/test_ops86_acceptance.py::test_ac2_*` | yes (QA 2026-12-19: passed; 2/2 AC2 mutants red) |
+| AC3 | live: venv\Scripts\python.exe scripts/check_fast_lane_lag.py --hours 24 | Given 24h of live polling across the 5 originators, when measuring `first_seen_at - published_at`, then aggregate listing lag p90 is `<= 30 min`, HTTP `403`/`429` block count is `0`, and scheduled full crawls run with `0` lock collisions. | `scripts/check_fast_lane_lag.py --hours 24` (mocked unit + integration verified; 24h live soak is post-deploy/post-enable) | no (QA 2026-12-19: unit lag checker + 1/1 AC3 mutant red + DB query verified; held for 24h live soak post-deploy/post-enable) |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_ops86_acceptance.py -q`
