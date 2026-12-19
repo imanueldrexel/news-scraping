@@ -258,6 +258,35 @@ class NewsletterPollVotesTable(Base):
     updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
 
 
+class FastLaneStoriesTable(Base):
+    __tablename__ = "fast_lane_stories"
+
+    story_id = Column(BigInteger, primary_key=True, autoincrement=True)
+    story_key = Column(String, nullable=False, unique=True)
+    canonical_headline = Column(String, nullable=False)
+    primary_item_id = Column(BigInteger, nullable=True)
+    sources = Column(JSON, nullable=True)
+    item_count = Column(Integer, nullable=False, default=1)
+    first_seen_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    last_seen_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+
+class FastLaneItemsTable(Base):
+    __tablename__ = "fast_lane_items"
+
+    item_id = Column(BigInteger, primary_key=True, autoincrement=True)
+    story_id = Column(BigInteger, ForeignKey("fast_lane_stories.story_id"), nullable=True)
+    source = Column(String, nullable=False)
+    link = Column(String, nullable=False, unique=True)
+    headline = Column(String, nullable=False)
+    category = Column(String, nullable=True)
+    published_at = Column(DateTime(timezone=True), nullable=True)
+    first_seen_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    is_paywall = Column(Boolean, nullable=False, default=False)
+    tickers = Column(JSON, nullable=True)
+    badges = Column(JSON, nullable=True)
+
+
 # Columns the database owns and the ORM deliberately does not declare, and
 # tables that are tooling rather than schema. The reflection test allows
 # exactly these; anything else present in one side only is drift.

@@ -76,6 +76,7 @@ MIGRATIONS = [
     "migrate_chunk_index_queue.sql",
     "migrate_newsletter_polls.sql",
     "migrate_entity_mentions_role_text.sql",
+    "migrate_fast_lane.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the

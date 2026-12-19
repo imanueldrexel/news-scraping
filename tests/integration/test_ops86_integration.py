@@ -12,7 +12,9 @@ def _test_conn():
     from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 
     client = SQLAlchemyClient()
-    return client.engine.raw_connection()
+    with client.get_session() as session:
+        engine = session.get_bind()
+    return engine.raw_connection()
 
 
 def test_fast_lane_migration_registered():
