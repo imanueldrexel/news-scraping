@@ -304,6 +304,36 @@ class FastLaneItemsTable(Base):
     badges = Column(JSON, nullable=True)
 
 
+class OutletIntelligenceStatsTable(Base):
+    """SYS-328 (#689, ADR-043, migrate_outlet_intelligence_stats.sql): nightly beat-stratified
+    first-mover, directed follower echo graph, and empirical portal authority scorecard.
+    """
+    __tablename__ = "outlet_intelligence_stats"
+
+    as_of               = Column(Date, primary_key=True)
+    source              = Column(String, primary_key=True)
+    beat                = Column(String, primary_key=True)
+    events_participated = Column(Integer, nullable=False, default=0)
+    first_mover_wins    = Column(Integer, nullable=False, default=0)
+    first_mover_rate    = Column(Float, nullable=False, default=0.0)
+    exclusivity_rate    = Column(Float, nullable=False, default=0.0)
+    follower_out_edges  = Column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    empirical_authority = Column(Float, nullable=False)
+    timestamp_excluded  = Column(Boolean, nullable=False, server_default=text("false"))
+
+
+Index(
+    "idx_outlet_intelligence_stats_source_asof",
+    OutletIntelligenceStatsTable.source,
+    OutletIntelligenceStatsTable.as_of.desc(),
+)
+Index(
+    "idx_outlet_intelligence_stats_asof_beat",
+    OutletIntelligenceStatsTable.as_of,
+    OutletIntelligenceStatsTable.beat,
+)
+
+
 # Columns the database owns and the ORM deliberately does not declare, and
 # tables that are tooling rather than schema. The reflection test allows
 # exactly these; anything else present in one side only is drift.
