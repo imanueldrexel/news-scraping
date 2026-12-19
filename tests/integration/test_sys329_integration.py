@@ -213,6 +213,7 @@ def test_ac2_migration_idempotent_and_nightly_builder_persists_profiles_beats_cl
         _insert_event(session, [sid_k1, sid_d1, sid_i1])
         # Event 2: ANTARANEWS (t0+30m) beats DETIK (t0+40m)
         _insert_event(session, [sid_a1, sid_d2])
+        session.commit()
 
     # Run nightly builder
     raw_conn = psycopg2.connect(

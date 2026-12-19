@@ -149,11 +149,38 @@ PR_BLAST = jp.Task(
 )
 jp.TASKS[PR_BLAST.name] = PR_BLAST
 
+
+def _byline_norm_prompt(guide: str, item: dict) -> str:
+    variants = item.get("raw_variants") or []
+    variants_block = "\n".join(f"  - {v!r}" for v in variants[:5]) or "  (none)"
+    return (
+        f"{guide}\n\n## Judge this promoted individual journalist_profiles row\n"
+        f"Outlet (source): {item.get('source', '')}\n"
+        f"Promoted canonical_name (is_desk_or_wire=false): {item.get('canonical_name', '')}\n"
+        f"Articles (90d): {item.get('articles_90d', 0)}\n"
+        f"Raw articles.writer variants:\n{variants_block}\n\n"
+        'Answer JSON only: {"label": "correct" (valid individual human journalist name with wrappers/editors/outlets '
+        'cleanly stripped), "wrong" (desk/team/wire/outlet/initials token promoted as individual, unstripped wrapper, '
+        'editor misattributed as reporter, or unstripped outlet/city suffix) or "unsure", "why": "<= 15 words"}'
+    )
+
+
+BYLINE_NORM = jp.Task(
+    "byline_norm",
+    ("correct", "wrong"),
+    "wrong",
+    "data/intel_eval/byline_norm_guide.md",
+    _byline_norm_prompt,
+    min_each=10,
+)
+jp.TASKS[BYLINE_NORM.name] = BYLINE_NORM
+
 ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_spot_check.csv"),
            "merge": (os.path.join(ROOT, "reports", "SYS-225-handcheck", "merges.csv"),
                      os.path.join(ROOT, "reports", "SYS-226-tiebreak", "handcheck.csv")),
            "event_type": os.path.join(ROOT, "data", "intel_eval", "event_type_anchors.json"),
-           "pr_blast": os.path.join(ROOT, "data", "intel_eval", "pr_blast_anchors.json")}
+           "pr_blast": os.path.join(ROOT, "data", "intel_eval", "pr_blast_anchors.json"),
+           "byline_norm": os.path.join(ROOT, "data", "intel_eval", "byline_norm_anchors.json")}
 CALIBRATE_MAX_USD = 0.10
 PRUNE_MAX_USD = 0.50            # ~750 merges + 180 anchors at ~$0.0002 a row (EXPERIMENTS 2026-11-23, OPS-54)
 BATCH2_MAX_USD = 1.50
@@ -533,6 +560,23 @@ def pr_blast_anchors(path=ANCHORS["pr_blast"]):
     return items, anchors
 
 
+def byline_norm_anchors(path=ANCHORS["byline_norm"]):
+    """SYS-329 (#690): constructed positive and failing anchors for the `byline_norm` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "source": row["source"],
+            "canonical_name": row["canonical_name"],
+            "raw_variants": row.get("raw_variants", []),
+            "articles_90d": row.get("articles_90d", 0),
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
 def batch_merges(session, batch_id: str):
     """{`survivor_id<-merged_id`: (merge_id, item)} for every open merge of the batch."""
     from sqlalchemy import text
@@ -723,12 +767,12 @@ def main() -> int:
     parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     parser.add_argument("--constructed", action="store_true",
-                        help="--task merge|ticker|badge|ticker_story|event_type|pr_blast --calibrate: add constructed anchors "
-                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295 / SYS-322 / SYS-327)")
+                        help="--task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm --calibrate: add constructed anchors "
+                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295 / SYS-322 / SYS-327 / SYS-329)")
     parser.add_argument("--seed", type=int, default=20261124, help="--constructed / --task moment: the draw's seed")
     args = parser.parse_args()
-    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story", "event_type", "pr_blast") or not args.calibrate):
-        parser.error("--constructed needs --task merge|ticker|badge|ticker_story|event_type|pr_blast --calibrate")
+    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story", "event_type", "pr_blast", "byline_norm") or not args.calibrate):
+        parser.error("--constructed needs --task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm --calibrate")
     if args.prune and (args.task != "merge" or not args.batch):
         parser.error("--prune needs --task merge and --batch")
     if args.dry_run and not args.prune:
@@ -756,14 +800,14 @@ def main() -> int:
             with open(path_to_load, encoding="utf-8") as f:
                 for line in f:
                     row = json.loads(line)
-                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST) and row.get("guide_sha256") != guide_sha256:
+                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM) and row.get("guide_sha256") != guide_sha256:
                         continue
                     cache[(row["judge"], row["key"])] = row["reply"]
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
         rec = {"judge": judge, "key": key, "reply": reply}
-        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST):
+        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM):
             rec["guide_sha256"] = guide_sha256
         with open(cache_path, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -802,6 +846,8 @@ def main() -> int:
         items, anchors = event_type_anchors()
     elif task is PR_BLAST:
         items, anchors = pr_blast_anchors()
+    elif task is BYLINE_NORM:
+        items, anchors = byline_norm_anchors()
     elif task.name in ANCHORS:
         items, anchors = rail_anchors(ANCHORS[task.name])
     else:
