@@ -77,6 +77,7 @@ MIGRATIONS = [
     "migrate_newsletter_polls.sql",
     "migrate_entity_mentions_role_text.sql",
     "migrate_watch_specs.sql",
+    "migrate_conglomerate_graph.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the
