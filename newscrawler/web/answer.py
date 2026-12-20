@@ -57,8 +57,8 @@ class Segment(NamedTuple):
 
 
 class Block(NamedTuple):
-    kind: str               # "p" | "ul"
-    items: List[List[Segment]]  # one segment list for a paragraph, one per bullet for a list
+    kind: str               # "p" | "ul" | "graph_path"
+    items: List[List[Segment]]  # one segment list for a paragraph, one per bullet/path for a list
 
 
 # ── Prompt ──────────────────────────────────────────────────────────────────
@@ -194,3 +194,26 @@ def unverified_number(text: str, hits: Sequence[dict], cited_numbers: Sequence[i
     chosen = [hits[n - 1] for n in cited_numbers if 1 <= n <= len(hits)] or list(hits)
     corpus = "\n".join([tanggal(today)] + [f"{header(h)}\n{excerpt(h)}" for h in chosen])
     return unsupported_number(strip_citations(text), corpus)
+
+
+def graph_path_lines(paths: Sequence[dict]) -> List[str]:
+    """Deterministic plain-text path lines for HippoRAG multi-hop evidence ($0/day LLM)."""
+    lines: List[str] = []
+    seen = set()
+    for p in paths or ():
+        raw = str((p.get("text") if isinstance(p, dict) else p) or "").strip()
+        if not raw:
+            continue
+        cleaned = clean(raw).replace("\n", " ")
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            lines.append(cleaned)
+    return lines
+
+
+def format_graph_path_block(paths: Sequence[dict]) -> Optional[Block]:
+    """Deterministic non-LLM graph path block for multi-hop /tanya answers (SYS-339, ADR-052)."""
+    lines = graph_path_lines(paths)
+    if not lines:
+        return None
+    return Block("graph_path", [[Segment("text", line)] for line in lines])

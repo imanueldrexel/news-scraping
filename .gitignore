@@ -185,3 +185,7 @@ package/*
 
 # SYS-121: KSEI > 1% holder files (monthly downloads, inputs to scripts/ingest_ksei_ownership.py)
 /data/ksei/
+
+# SYS-339 (ADR-052): Nightly HippoRAG sparse graph artifact (never commit binary .npz)
+/data/hippo_graph.npz
+*.npz

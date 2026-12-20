@@ -18,11 +18,14 @@ import dataclasses
 import itertools
 import logging
 import math
+import os
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from pathlib import Path
 from typing import List, Optional, Sequence
 
 from sqlalchemy import text
@@ -42,6 +45,15 @@ from newscrawler.core.constants import (
     RAG_REWRITE_TIMEOUT_S,
     RAG_SEMANTIC_WEIGHT,
     RAG_TOP_K,
+)
+from newscrawler.core.hippo_graph import (
+    HIPPO_GRAPH_PATH,
+    HIPPORAG_MIN_BRIDGE_COSINE,
+    HIPPORAG_PPR_STEPS,
+    HippoGraph,
+    hipporag_enabled,
+    might_trigger_hipporag,
+    rrf_merge,
 )
 from newscrawler.core.newsletter_copy import outlet
 from newscrawler.core.peak_hours import cost_usd, is_peak
@@ -82,6 +94,7 @@ class AnswerResult:
     input_tokens: int = 0
     output_tokens: int = 0
     cost_usd: float = 0.0
+    graph_paths: list = field(default_factory=list)
 
 
 def posted_date(value) -> Optional[date]:
@@ -156,7 +169,7 @@ class QueryProcessor:
     rewriter = None     # no rewrite call: every follow-up takes the fallback (ADR-010)
 
     def __init__(self, faiss_datasource, db_client, summarizer=_FROM_CONFIG, usage=_FROM_CONFIG,
-                 rewriter=_FROM_CONFIG):
+                 rewriter=_FROM_CONFIG, hippo_graph=_FROM_CONFIG, hippo_graph_path: Optional[Path] = None):
         """summarizer: anything with `name`, `priced` and `complete(prompt)` (ADR-005); left out,
         it is built from RAG_LLM_PROVIDER. usage: anything with `increment_api_call_count` and
         `get_today_api_usage` (api_usage_log); left out, the knowledge datasource on this client.
@@ -165,6 +178,14 @@ class QueryProcessor:
         self.faiss_ds = faiss_datasource
         self.client = db_client
         self.keyword_df = keywords.DocFrequency(db_client)
+        self._hippo_lock = threading.Lock()
+        self._hippo_graph: Optional[HippoGraph] = None if hippo_graph is _FROM_CONFIG else hippo_graph
+        self._hippo_loaded: bool = hippo_graph is not _FROM_CONFIG
+        self._hippo_path: Path = (
+            Path(hippo_graph_path)
+            if hippo_graph_path is not None
+            else Path(os.getenv("HIPPORAG_GRAPH_PATH") or HIPPO_GRAPH_PATH)
+        )
         if summarizer is _FROM_CONFIG:
             summarizer = build_summarizer(provider=RAG_LLM_PROVIDER, setting="RAG_LLM_PROVIDER",
                                           timeout_s=RAG_ANSWER_TIMEOUT_S, max_tokens=RAG_ANSWER_MAX_TOKENS)
@@ -197,7 +218,10 @@ class QueryProcessor:
         scope = getattr(self.faiss_ds, "request_scope", nullcontext) if self._uses_port_dense() else nullcontext
         with scope() as dense:
             ranked, counts = self.candidates(question, filters, today, history)
-        relevant = [h for h in ranked if passes_floor(h)][:RAG_TOP_K]
+            relevant = [h for h in ranked if passes_floor(h)][:RAG_TOP_K]
+            # SYS-339 (ADR-052): zero-overhead single-hop bypass; trigger-gated HippoRAG only on multi-hop
+            if hipporag_enabled() and might_trigger_hipporag(question):
+                relevant = self._hippo_augment(question, relevant, filters, today)
         self._attach_entities(relevant)
         for n, hit in enumerate(relevant, 1):
             hit["n"] = n
@@ -771,6 +795,243 @@ class QueryProcessor:
             if "entities" not in h:
                 h["entities"] = by_sid.get(h.get("sitemap_id"), [])
 
+    # ── HippoRAG multi-hop subgraph retrieval (SYS-339, ADR-052) ─────────────
+
+    def _get_hippo_graph(self) -> Optional[HippoGraph]:
+        """Lazy-load `hippo_graph.npz` on first triggered multi-hop query; returns None if absent."""
+        if not hipporag_enabled():
+            return None
+        if not hasattr(self, "_hippo_loaded"):
+            return None
+        if not self._hippo_loaded:
+            with self._hippo_lock:
+                if not self._hippo_loaded:
+                    try:
+                        self._hippo_graph = HippoGraph.load(self._hippo_path)
+                    except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
+                        logger.warning(f"HippoGraph load failed ({self._hippo_path}): {type(e).__name__}: {e}")
+                        self._hippo_graph = None
+                    self._hippo_loaded = True
+        return self._hippo_graph
+
+    def _hippo_augment(self, question: str, baseline: List[dict], filters: Filters, today: date) -> List[dict]:
+        """Run 10-step node-specificity PPR, verify bridge chunks (cosine >= 0.45), and RRF-merge."""
+        graph = self._get_hippo_graph()
+        if graph is None:
+            return baseline
+        triggered, seed_ids = graph.should_trigger(question)
+        if not triggered or not seed_ids:
+            return baseline
+        ppr_ranked = graph.ppr(seed_ids, steps=HIPPORAG_PPR_STEPS, top_k=12)
+        if not ppr_ranked:
+            return baseline
+        bridge_ids = [eid for eid, _ in ppr_ranked]
+        ppr_score_by_eid = {eid: score for eid, score in ppr_ranked}
+        paths = graph.extract_paths(seed_ids, bridge_ids, max_paths=5)
+
+        if self._uses_port_dense():
+            verified_bridge = self._hippo_bridge_via_qdrant(question, bridge_ids, ppr_score_by_eid, filters, today)
+        else:
+            verified_bridge = self._hippo_bridge_via_similarity(question, bridge_ids, ppr_score_by_eid, filters, today)
+
+        if not verified_bridge:
+            if paths and baseline:
+                baseline[0]["_hippo_paths"] = paths
+            return baseline
+
+        merged = rrf_merge(baseline, verified_bridge, top_k=RAG_TOP_K, bridge_weight=1.0)
+        if paths and merged:
+            merged[0]["_hippo_paths"] = paths
+        return merged
+
+    def _hippo_bridge_via_qdrant(self, question: str, bridge_ids: List[int], ppr_score_by_eid: dict,
+                                 filters: Filters, today: date) -> List[dict]:
+        """Resolve bridge canonical sitemaps from entity_events/event_members and run one batched
+        Qdrant search filtered by bridge sitemap_ids (reuses cached query vector, 0 double encoding)."""
+        sid_to_ppr = self._fetch_bridge_sitemaps(bridge_ids, ppr_score_by_eid, per_entity=15)
+        if not sid_to_ppr:
+            return []
+        base_sf = self._to_search_filters(filters, today) or SearchFilters()
+        bridge_sf = dataclasses.replace(base_sf, sitemap_ids=list(sid_to_ppr.keys()))
+        try:
+            raw_hits = substantial(self.faiss_ds.search_l2(question, k=25, filters=bridge_sf))
+        except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
+            logger.warning(f"HippoRAG batched Qdrant bridge search failed: {type(e).__name__}: {e}")
+            return []
+
+        # Strict ADR-052 bridge cosine gate: keep ONLY bridge chunks with cosine >= 0.45
+        verified_by_sid: dict = {}
+        for h in raw_hits:
+            cos_f = float(h.get("semantic_score", 0.0))
+            if cos_f < HIPPORAG_MIN_BRIDGE_COSINE:
+                continue
+            sid = h.get("sitemap_id")
+            if sid is None:
+                continue
+            ppr_s = float(sid_to_ppr.get(int(sid), 0.0))
+            prev = verified_by_sid.get(sid)
+            if prev is None or (cos_f, ppr_s) > (prev["semantic_score"], prev["hippo_ppr_score"]):
+                cand = dict(h, origin="hippo_bridge", keyword_score=0.0, hippo_ppr_score=ppr_s)
+                verified_by_sid[sid] = cand
+
+        if not verified_by_sid:
+            return []
+        attached = self._attach_metadata(list(verified_by_sid.values()))
+        if filters.active:
+            attached = self._apply_filters(attached, filters, today)
+        return sorted(
+            attached,
+            key=lambda h: (-(h["semantic_score"] * 0.75 + min(1.0, h.get("hippo_ppr_score", 0.0) * 10.0) * 0.25),
+                           -h["semantic_score"],
+                           h["sitemap_id"]),
+        )
+
+    def _fetch_bridge_sitemaps(self, entity_ids: List[int], ppr_score_by_eid: dict,
+                               per_entity: int = 15) -> dict:
+        """Fetch canonical sitemap_ids for top PPR bridge entities via entity_events + event_members
+        (with fallback to entity_mentions for entities without events), using SET LOCAL jit = off."""
+        if not entity_ids:
+            return {}
+        sql_events = text("""
+            SELECT e.entity_id, m.canonical_sitemap_id AS sitemap_id
+            FROM unnest(CAST(:entity_ids AS bigint[])) AS e(entity_id)
+            CROSS JOIN LATERAL (
+                SELECT DISTINCT em.canonical_sitemap_id
+                FROM entity_events ee
+                JOIN event_members em ON em.event_id = ee.event_id
+                WHERE ee.entity_id = e.entity_id AND ee.shown = true
+                ORDER BY em.canonical_sitemap_id DESC
+                LIMIT :per_entity
+            ) m
+        """)
+        sql_mentions = text("""
+            SELECT m.entity_id, m.sitemap_id
+            FROM unnest(CAST(:entity_ids AS bigint[])) AS e(entity_id)
+            CROSS JOIN LATERAL (
+                SELECT em.entity_id, em.sitemap_id
+                FROM entity_mentions em
+                WHERE em.entity_id = e.entity_id
+                ORDER BY em.posted_at DESC NULLS LAST, em.sitemap_id DESC
+                LIMIT :per_entity
+            ) m
+        """)
+        sid_to_ppr: dict = {}
+        try:
+            with self.client.get_session() as session:
+                session.execute(text("SET LOCAL jit = off"))
+                ev_rows = session.execute(sql_events, {"entity_ids": [int(i) for i in entity_ids],
+                                                       "per_entity": int(per_entity)}).fetchall()
+                covered_eids = set()
+                for row in ev_rows:
+                    eid, sid = int(row.entity_id), int(row.sitemap_id)
+                    covered_eids.add(eid)
+                    score = float(ppr_score_by_eid.get(eid, 0.0))
+                    if sid not in sid_to_ppr or score > sid_to_ppr[sid]:
+                        sid_to_ppr[sid] = score
+                missing_eids = [int(i) for i in entity_ids if int(i) not in covered_eids]
+                if missing_eids:
+                    m_rows = session.execute(sql_mentions, {"entity_ids": missing_eids,
+                                                            "per_entity": min(6, int(per_entity))}).fetchall()
+                    for row in m_rows:
+                        eid, sid = int(row.entity_id), int(row.sitemap_id)
+                        score = float(ppr_score_by_eid.get(eid, 0.0))
+                        if sid not in sid_to_ppr or score > sid_to_ppr[sid]:
+                            sid_to_ppr[sid] = score
+        except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
+            logger.warning(f"HippoRAG bridge sitemap fetch failed: {type(e).__name__}: {e}")
+            return {}
+        return sid_to_ppr
+
+    def _hippo_bridge_via_similarity(self, question: str, bridge_ids: List[int], ppr_score_by_eid: dict,
+                                     filters: Filters, today: date) -> List[dict]:
+        """Fallback bridge verification path for non-port dense readers / unit-test doubles."""
+        candidates = self._fetch_bridge_chunks(bridge_ids, filters, today, per_entity=4)
+        if not candidates:
+            return []
+        try:
+            texts = [c.get("text_content") or "" for c in candidates]
+            emb_ids = [c.get("embedding_id") for c in candidates]
+            chunk_ids = [c.get("chunk_id") for c in candidates]
+            cosines = self.faiss_ds.similarity(question, texts, emb_ids, chunk_ids=chunk_ids)
+        except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
+            logger.warning(f"HippoRAG bridge cosine verification failed: {type(e).__name__}: {e}")
+            return []
+
+        verified_by_sid: dict = {}
+        for cand, cos in zip(candidates, cosines):
+            cos_f = float(cos)
+            if cos_f < HIPPORAG_MIN_BRIDGE_COSINE:
+                continue
+            sid = cand["sitemap_id"]
+            cand["semantic_score"] = cos_f
+            cand["hippo_ppr_score"] = float(ppr_score_by_eid.get(cand.get("bridge_entity_id"), 0.0))
+            prev = verified_by_sid.get(sid)
+            if prev is None or (cos_f, cand["hippo_ppr_score"]) > (prev["semantic_score"], prev["hippo_ppr_score"]):
+                verified_by_sid[sid] = cand
+
+        return sorted(
+            verified_by_sid.values(),
+            key=lambda h: (-(h["semantic_score"] * 0.65 + min(1.0, h["hippo_ppr_score"] * 10.0) * 0.35),
+                           -h["semantic_score"],
+                           h["sitemap_id"]),
+        )
+
+    def _fetch_bridge_chunks(self, entity_ids: List[int], filters: Filters, today: date,
+                             per_entity: int = 4) -> List[dict]:
+        """Fetch recent substantial L2 chunks mentioning top PPR bridge entities."""
+        if not entity_ids:
+            return []
+        sql = text("""
+            SELECT m.entity_id, c.chunk_id, c.sitemap_id, c.text_content, c.embedding_id,
+                   s.headline, s.link, s.sources, s.posted_at, a.topic,
+                   l1.text_content AS l1_text, l1.embedding_id AS l1_embedding_id
+            FROM unnest(CAST(:entity_ids AS bigint[])) AS e(entity_id)
+            CROSS JOIN LATERAL (
+                SELECT em.entity_id, em.sitemap_id
+                FROM entity_mentions em
+                WHERE em.entity_id = e.entity_id
+                ORDER BY em.posted_at DESC NULLS LAST, em.sitemap_id DESC
+                LIMIT :per_entity
+            ) m
+            JOIN chunks c ON c.sitemap_id = m.sitemap_id AND c.chunk_level = 2 AND c.chunk_index = 0
+            JOIN sitemaps s ON s.sitemap_id = m.sitemap_id
+            JOIN articles a ON a.sitemap_id = m.sitemap_id
+            LEFT JOIN chunks l1 ON l1.sitemap_id = m.sitemap_id AND l1.chunk_level = 1
+        """)
+        try:
+            with self.client.get_session() as session:
+                rows = session.execute(sql, {"entity_ids": [int(i) for i in entity_ids],
+                                             "per_entity": int(per_entity)}).fetchall()
+        except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
+            logger.warning(f"HippoRAG bridge chunk fetch failed: {type(e).__name__}: {e}")
+            return []
+        hits: List[dict] = []
+        for row in rows:
+            body = row.text_content or ""
+            if len(body.split()) < MIN_PARAGRAPH_WORDS:
+                continue
+            hits.append({
+                "bridge_entity_id": int(row.entity_id),
+                "chunk_id": int(row.chunk_id),
+                "sitemap_id": int(row.sitemap_id),
+                "text_content": body,
+                "embedding_id": getattr(row, "embedding_id", None),
+                "title": row.headline or "",
+                "link": row.link or "",
+                "source": row.sources or "",
+                "posted_at": row.posted_at,
+                "posted_date": posted_date(row.posted_at),
+                "topic": getattr(row, "topic", None),
+                "l1_text": getattr(row, "l1_text", None) or "",
+                "l1_embedding_id": getattr(row, "l1_embedding_id", None),
+                "semantic_score": 0.0,
+                "keyword_score": 0.0,
+                "origin": "hippo_bridge",
+            })
+        if filters.active:
+            hits = self._apply_filters(hits, filters, today)
+        return hits
+
     @staticmethod
     def _apply_filters(hits: List[dict], filters: Filters, today: date) -> List[dict]:
         start, end = filters.bounds(today)
@@ -841,11 +1102,17 @@ class QueryProcessor:
             return AnswerResult(FAILED, input_tokens=reply.input_tokens, output_tokens=reply.output_tokens,
                                 cost_usd=dollars)
         blocks = answer_text.parse(cleaned, len(hits))
+        hippo_paths = next((list(h["_hippo_paths"]) for h in hits if h.get("_hippo_paths")), [])
+        if hippo_paths:
+            path_block = answer_text.format_graph_path_block(hippo_paths)
+            if path_block is not None:
+                blocks.append(path_block)
         unverified = answer_text.unverified_number(cleaned, hits, answer_text.cited(blocks), today)
         logger.info(f"rag answer status=ok ms={int((time.monotonic() - start) * 1000)} model={self.summarizer.name} "
                     f"tokens={reply.input_tokens}/{reply.output_tokens} cost=${dollars:.5f} "
                     f"words={len(cleaned.split())} unverified={unverified!r}")
-        return AnswerResult(OK, cleaned, blocks, unverified, reply.input_tokens, reply.output_tokens, dollars)
+        return AnswerResult(OK, cleaned, blocks, unverified, reply.input_tokens, reply.output_tokens, dollars,
+                            graph_paths=hippo_paths)
 
     def _over_daily_cap(self, key: str, what: str = "answer") -> bool:
         try:
@@ -880,4 +1147,5 @@ class QueryProcessor:
             "answer": result.text,
             "numbers_unverified": result.unverified is not None,
             "sources": [card(h["n"], h) for h in hits],
+            "graph_paths": result.graph_paths,
         }
