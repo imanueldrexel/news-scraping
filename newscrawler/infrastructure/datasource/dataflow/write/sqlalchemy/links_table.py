@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, SmallInteger, String, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, SmallInteger, String, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy import knowledge_table  # noqa: F401  (registers entities, the foreign keys' target)
@@ -150,3 +150,43 @@ class EntityDriftBridgesTable(Base):
 Index("idx_entity_drift_bridges_asof_class", EntityDriftBridgesTable.as_of, EntityDriftBridgesTable.pair_class)
 Index("idx_entity_drift_bridges_a_asof", EntityDriftBridgesTable.entity_a, EntityDriftBridgesTable.as_of)
 Index("idx_entity_drift_bridges_b_asof", EntityDriftBridgesTable.entity_b, EntityDriftBridgesTable.as_of)
+
+
+class JournalistProfilesTable(Base):
+    """SYS-329 (#690, ADR-044, migrate_journalist_graph.sql): normalized outlet-scoped journalist profiles."""
+    __tablename__ = "journalist_profiles"
+    __table_args__ = (
+        UniqueConstraint("source", "canonical_name", name="journalist_profiles_source_canonical_name_key"),
+    )
+
+    journalist_id   = Column(BigInteger, primary_key=True, autoincrement=True)
+    source          = Column(String, nullable=False)
+    canonical_name  = Column(String, nullable=False)
+    raw_variants    = Column(ARRAY(String), nullable=False, server_default=text("'{}'::text[]"))
+    is_desk_or_wire = Column(Boolean, nullable=False, server_default=text("false"))
+    articles_90d    = Column(Integer, nullable=False, server_default=text("0"))
+    first_seen      = Column(Date, nullable=True)
+    last_seen       = Column(Date, nullable=True)
+
+
+Index("idx_journalist_profiles_source", JournalistProfilesTable.source)
+Index("idx_journalist_profiles_is_desk_or_wire", JournalistProfilesTable.is_desk_or_wire)
+
+
+class JournalistBeatStatsTable(Base):
+    """SYS-329 (#690, ADR-044, migrate_journalist_graph.sql): per-reporter beat counts, clean entities, speed, and outlet coverage."""
+    __tablename__ = "journalist_beat_stats"
+
+    as_of                      = Column(Date, primary_key=True)
+    journalist_id              = Column(BigInteger, ForeignKey("journalist_profiles.journalist_id", ondelete="CASCADE"), primary_key=True)
+    beat                       = Column(String, primary_key=True)
+    articles_90d               = Column(Integer, nullable=False, server_default=text("0"))
+    first_mover_wins           = Column(Integer, nullable=False, server_default=text("0"))
+    first_mover_eligible       = Column(Integer, nullable=False, server_default=text("0"))
+    first_mover_rate           = Column(Float, nullable=True)
+    top_entity_ids             = Column(ARRAY(BigInteger), nullable=False, server_default=text("'{}'::bigint[]"))
+    outlet_byline_coverage_pct = Column(Float, nullable=False)
+
+
+Index("idx_journalist_beat_stats_asof_beat", JournalistBeatStatsTable.as_of, JournalistBeatStatsTable.beat)
+Index("idx_journalist_beat_stats_journalist", JournalistBeatStatsTable.journalist_id, JournalistBeatStatsTable.as_of)
