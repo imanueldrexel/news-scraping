@@ -191,4 +191,7 @@ def _filter(filters: Optional[SearchFilters]) -> Optional[models.Filter]:
         must.append(models.FieldCondition(key="source", match=models.MatchAny(any=list(filters.sources))))
     if filters.topics:
         must.append(models.FieldCondition(key="topic", match=models.MatchAny(any=list(filters.topics))))
+    if filters.sitemap_ids:
+        must.append(models.FieldCondition(key="sitemap_id",
+                                          match=models.MatchAny(any=[int(s) for s in filters.sitemap_ids])))
     return models.Filter(must=must) if must else None

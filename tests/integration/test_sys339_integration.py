@@ -23,6 +23,7 @@ def _connect_test_db():
     with conn.cursor() as cur:
         cur.execute("SELECT current_database()")
         assert cur.fetchone()[0] == "newsaggregator_test"
+    conn.rollback()
     return conn
 
 
@@ -154,6 +155,7 @@ class TestAC2HippoGraphAndMultihopEvalIntegration:
                 smap = {link: int(sid) for sid, link in cur.fetchall()}
                 created_sitemap_ids.extend(smap.values())
 
+                art_by_sid = {}
                 for link, sid in smap.items():
                     body = f"Artikel lengkap mengenai kinerja operasional dan rencana ekspansi bisnis strategis tahunan untuk {link} dengan dukungan pembiayaan berkelanjutan."
                     cur.execute(
@@ -165,16 +167,16 @@ class TestAC2HippoGraphAndMultihopEvalIntegration:
                         (sid, body),
                     )
                     art_id = int(cur.fetchone()[0])
+                    art_by_sid[sid] = art_id
                     cur.execute(
                         """
                         INSERT INTO chunks (sitemap_id, article_id, chunk_level, chunk_index, chunk_total, is_first_chunk, is_last_chunk, text_content, token_count, chunk_status)
-                        VALUES (%s, %s, 2, 0, 1, true, true, %s, 25, 'done')
+                        VALUES (%s, %s, 2, 0, 1, true, true, %s, 25, 'embedded')
                         """,
                         (sid, art_id, body),
                     )
 
-                # Link target entities to events (entity_events + event_members) without mentioning the root holder
-                ev_base = 9933901
+                # Link target entities to events (events + entity_events + event_members) without mentioning the root holder
                 for idx, (ent_name, link) in enumerate(
                     [
                         ("SYS339 Syariah Target Tbk", "https://example.test/sys339/s1"),
@@ -182,9 +184,17 @@ class TestAC2HippoGraphAndMultihopEvalIntegration:
                         ("SYS339 Bank Bridge Tbk", "https://example.test/sys339/s3"),
                     ]
                 ):
-                    ev_id = ev_base + idx
-                    created_event_ids.append(ev_id)
                     sid = smap[link]
+                    cur.execute(
+                        """
+                        INSERT INTO events (status, first_date, last_date, event_date, label, n_articles, n_canonical, n_outlets)
+                        VALUES ('active', %s, %s, %s, %s, 1, 1, 1)
+                        RETURNING event_id
+                        """,
+                        (date(2026, 12, 10), date(2026, 12, 10), date(2026, 12, 10), f"SYS339 Event {idx}"),
+                    )
+                    ev_id = int(cur.fetchone()[0])
+                    created_event_ids.append(ev_id)
                     cur.execute(
                         """
                         INSERT INTO entity_events (entity_id, event_id, central_count, salience, shown)
@@ -203,10 +213,10 @@ class TestAC2HippoGraphAndMultihopEvalIntegration:
                     )
                     cur.execute(
                         """
-                        INSERT INTO entity_mentions (entity_id, sitemap_id, posted_at, source)
-                        VALUES (%s, %s, %s, 'KONTAN')
+                        INSERT INTO entity_mentions (entity_id, sitemap_id, article_id, posted_at, source)
+                        VALUES (%s, %s, %s, %s, 'KONTAN')
                         """,
-                        (e[ent_name], sid, date(2026, 12, 10)),
+                        (e[ent_name], sid, art_by_sid[sid], date(2026, 12, 10)),
                     )
 
             conn.commit()
@@ -265,11 +275,13 @@ class TestAC2HippoGraphAndMultihopEvalIntegration:
                 assert key in first
             assert len(first["gold_sitemap_ids"]) >= 1
         finally:
+            conn.rollback()
             # Clean up ONLY our synthetic SYS-339 rows; never drop sibling tables
             with conn.cursor() as cur:
                 if created_event_ids:
                     cur.execute("DELETE FROM event_members WHERE event_id = ANY(%s)", (created_event_ids,))
                     cur.execute("DELETE FROM entity_events WHERE event_id = ANY(%s)", (created_event_ids,))
+                    cur.execute("DELETE FROM events WHERE event_id = ANY(%s)", (created_event_ids,))
                 if created_entity_ids:
                     cur.execute("DELETE FROM entity_effective_ownership WHERE holder_entity_id = ANY(%s) OR target_entity_id = ANY(%s)", (created_entity_ids, created_entity_ids))
                     cur.execute("DELETE FROM entity_relations WHERE subject_id = ANY(%s) OR object_id = ANY(%s)", (created_entity_ids, created_entity_ids))

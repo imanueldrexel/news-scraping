@@ -326,7 +326,7 @@ class TestAC1TriggerGatePprAndPathBlock:
         missing = tmp_path / "does_not_exist.npz"
         assert HippoGraph.load(missing) is None
 
-        base_hits = [_make_hit(101, "Danantara", "Danantara Asset Management mengelola aset BUMN strategis nasional dengan tata kelola baik.")]
+        base_hits = [_make_hit(101, "Danantara", "Danantara Asset Management mengelola aset BUMN strategis nasional dengan tata kelola yang baik dan terukur secara berkelanjutan setiap tahun.")]
         meta = {101: _meta_row(101, base_hits[0]["title"], base_hits[0]["text_content"])}
         qp = QueryProcessor(
             _DummyDense(base_hits, {}),

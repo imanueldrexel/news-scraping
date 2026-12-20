@@ -41,6 +41,8 @@ TRENDING_BROWSE = "Jelajahi semua entitas →"
 TRENDING_EMPTY = "Belum ada data tokoh atau lembaga untuk ditampilkan."
 QUESTION_TOO_LONG = "Pertanyaan terlalu panjang; maksimal {n} karakter."
 QUESTION_EMPTY = "Tulis pertanyaan Anda dulu."
+GRAPH_PATH_ARIA = "Jalur keterkaitan entitas"
+GRAPH_PATH_HEADING = "Jalur keterkaitan (KSEI & ko-sebutan):"
 
 # ── Filters (SYS-100) ───────────────────────────────────────────────────────
 FILTER_TOGGLE = "Filter"
