@@ -55,6 +55,17 @@ LOCK_POLL_S = 60
 # A stop that means the provider (not the budget or the clock) ended the run.
 FAILURE_STOPS = ("failed calls in a row", "quota exhausted")
 
+# OPS-90: deterministic Phase 1-2 nightly intelligence builders ($0 LLM spend),
+# each executed in an isolated subprocess with a per-builder timeout.
+NIGHTLY_INTELLIGENCE_BUILDERS = (
+    {"name": "conglomerate_graph", "script": "build_conglomerate_graph.py", "timeout_s": 300},
+    {"name": "structural_drift", "script": "build_structural_drift.py", "timeout_s": 300},
+    {"name": "outlet_intelligence_stats", "script": "build_outlet_intelligence_stats.py", "timeout_s": 300},
+    {"name": "journalist_graph", "script": "build_journalist_graph.py", "timeout_s": 300},
+    {"name": "entity_baselines", "script": "build_entity_baselines.py", "timeout_s": 600},
+    {"name": "affiliations_quotes", "script": "build_affiliations_quotes.py", "timeout_s": 600},
+)
+
 
 def pending_count(session) -> int:
     """Articles the extractor will still select (the SYS-19 attempt cap applies)."""
@@ -189,6 +200,14 @@ def _run(log_path) -> int:
     line += " · timeline %s" % ("built" if timeline else "FAILED (crawl_log task=timeline)")
     lexemes = build_fts_lexeme_df()
     line += " · lexeme df %s" % ("rebuilt" if lexemes else "FAILED (crawl_log task=fts_lexeme_df)")
+    intel = run_nightly_intelligence_builders()
+    if intel:
+        ok_n = sum(1 for v in intel.values() if v)
+        failed_names = [k for k, v in intel.items() if not v]
+        if failed_names:
+            line += " · intel %d/%d ok (failed: %s)" % (ok_n, len(intel), ", ".join(failed_names))
+        else:
+            line += " · intel %d/%d ok" % (ok_n, len(intel))
     logger.info("SUMMARY: %s", line)
     _notify(line + (" · log %s" % log_path if log_path else ""))
     if not lexemes:
@@ -227,6 +246,38 @@ def build_fts_lexeme_df() -> bool:
         for line in out.splitlines():
             logger.info("[fts_lexeme_df] %s", line)
     return done.returncode == 0
+
+
+def run_nightly_intelligence_builders():
+    """OPS-90: run all 6 deterministic nightly intelligence builders in isolated subprocesses.
+
+    Each builder is strictly isolated by try/except + timeout so a failing or timing-out
+    builder logs clearly and never aborts subsequent builders or extraction ($0 LLM spend).
+    """
+    import subprocess
+
+    results = {}
+    for spec in NIGHTLY_INTELLIGENCE_BUILDERS:
+        name = spec["name"]
+        script_name = spec["script"]
+        timeout_s = spec["timeout_s"]
+        cmd = [sys.executable, os.path.join(REPO_ROOT, "scripts", script_name)]
+        try:
+            done = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=timeout_s)
+            for out in (done.stdout, done.stderr):
+                for line in (out or "").splitlines():
+                    logger.info("[%s] %s", name, line)
+            ok = done.returncode == 0
+            if not ok:
+                logger.error("[%s] builder exited with code %s", name, done.returncode)
+            results[name] = ok
+        except subprocess.TimeoutExpired:
+            logger.error("[%s] builder timed out after %ss", name, timeout_s)
+            results[name] = False
+        except Exception as exc:  # noqa: BLE001 -- per-builder isolation
+            logger.error("[%s] builder failed to run: %s: %s", name, type(exc).__name__, exc)
+            results[name] = False
+    return results
 
 
 def _notify(message: str) -> None:
