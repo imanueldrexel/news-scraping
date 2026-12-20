@@ -294,7 +294,12 @@ def make_live_borderline_judge():
     """Lightweight single-call borderline pair judge using configured OpenAI-compatible provider."""
     if not OPENAI_API_KEY:
         return None
-    provider = OpenAICompatProvider(OPENAI_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL)
+    provider = OpenAICompatProvider(
+        OPENAI_MODEL,
+        OPENAI_API_KEY,
+        OPENAI_BASE_URL,
+        max_tokens=BORDERLINE_MAX_OUTPUT_TOKENS,
+    )
 
     def _judge(parent: EventNode, child: EventNode, cos_sim: float, jaccard: float) -> Tuple[str, float]:
         shared_names = sorted(
@@ -310,7 +315,7 @@ def make_live_borderline_judge():
             f"Event B [{child.event_date}]: {child.title}\n  {child.lead[:220]}\n\n"
             'Answer JSON only: {"label": "same_arc" | "different" | "unsure", "why": "<= 12 words"}'
         )
-        res = provider.call(prompt, max_tokens=BORDERLINE_MAX_OUTPUT_TOKENS)
+        res = provider.complete(prompt)
         call_cost = cost_usd(
             res.input_tokens or 0,
             res.output_tokens or 0,
@@ -488,7 +493,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     conn = _connect_db()
     conn.autocommit = False
     try:
-        judge = None if (args.no_judge or args.daily_cap_usd <= 0.0) else make_live_borderline_judge()
+        judge = None if (args.dry_run or args.no_judge or args.daily_cap_usd <= 0.0) else make_live_borderline_judge()
         summary = build_and_persist(
             conn,
             vec_dir=args.vec_dir,
