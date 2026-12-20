@@ -121,6 +121,14 @@ _INDIRECT_POST_VERB_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Fast-path pre-filter for indirect patterns (exact union of both indirect verb lists)
+_INDIRECT_VERB_HINT_RE = re.compile(
+    r"\b(?:kata|ujar|tegas|ungkap|bantah|"
+    r"mengatakan|menegaskan|mengungkapkan|mengungkap|membantah|menjelaskan|"
+    r"mengaku|mengakui|menyebutkan|menyebut|menuturkan|menambahkan|menerangkan)\b",
+    re.IGNORECASE,
+)
+
 _BOILERPLATE_LINE_RE = re.compile(
     r"^\s*(?:baca\s+juga|lihat\s+juga|simak\s+juga|saksikan|tonton|ikuti|advertisement|scroll\s+to)\b",
     re.IGNORECASE,
@@ -248,21 +256,24 @@ def _match_speaker_in_window(
         if not cname:
             continue
         # Full name match (word-bounded)
-        m = re.search(rf"\b{re.escape(cname.lower())}\b", low)
-        if m:
-            pos = m.start() if prefer_side == "start" else (len(low) - m.end())
-            matches.append((pos, -len(cname), cand.entity_id, cand))
-            continue
+        cname_low = cname.lower()
+        if cname_low in low:
+            m = re.search(rf"\b{re.escape(cname_low)}\b", low)
+            if m:
+                pos = m.start() if prefer_side == "start" else (len(low) - m.end())
+                matches.append((pos, -len(cname), cand.entity_id, cand))
+                continue
         # Surname/last-token fallback ONLY for multi-word names >= 5 chars when unique in article
         parts = cname.split()
         if len(parts) >= 2 and len(parts[-1]) >= 5:
             last = parts[-1].lower()
-            same_last = sum(1 for c in candidates if c.name.strip().split()[-1].lower() == last)
-            if same_last == 1:
-                m2 = re.search(rf"\b{re.escape(last)}\b", low)
-                if m2:
-                    pos = m2.start() if prefer_side == "start" else (len(low) - m2.end())
-                    matches.append((pos, -len(last), cand.entity_id, cand))
+            if last in low:
+                same_last = sum(1 for c in candidates if c.name.strip().split()[-1].lower() == last)
+                if same_last == 1:
+                    m2 = re.search(rf"\b{re.escape(last)}\b", low)
+                    if m2:
+                        pos = m2.start() if prefer_side == "start" else (len(low) - m2.end())
+                        matches.append((pos, -len(last), cand.entity_id, cand))
 
     if not matches:
         return None
@@ -414,6 +425,8 @@ def extract_article_quotes(article: ArticleQuoteInput) -> List[ExtractedQuote]:
             continue
 
         for sent in _split_sentences(para):
+            if not _INDIRECT_VERB_HINT_RE.search(sent):
+                continue
             # Pattern B: `[Sementara itu,] kata/ujar/tegas <Speaker>, <clause>`
             pm = _INDIRECT_POST_VERB_RE.search(sent)
             if pm:
