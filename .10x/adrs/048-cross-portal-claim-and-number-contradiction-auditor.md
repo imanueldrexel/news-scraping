@@ -1,6 +1,8 @@
 # ADR-048: Outward numeric-conflict alignment and off-peak NLI subprocess auditing detect cross-portal contradictions at $0/day LLM cost
 
-**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** SYS-334 #698 · **Related:** ADR-024, ADR-035, ADR-036, ADR-037, ADR-040, ADR-047, #429 (`SYS-199`), #430 (`SYS-200`)
+**Status:** rejected (2026-12-20 — empirical gate G48-2: 2/110 = 1.82%, Wilson LB 0.0060; #698 closed not planned) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** SYS-334 #698 (closed `not planned`) · **Related:** ADR-024, ADR-035, ADR-036, ADR-037, ADR-040, ADR-047, #429 (`SYS-199`), #430 (`SYS-200`)
+
+> **2026-12-20 Empirical Gate Outcome (`G48-2`, `EXPERIMENTS.md`):** Decisively rejected on blind held-out live evaluation (`110/150` judged before account-wide SumoPod HTTP 422 `117.3/117.3`): overall precision **`2/110` (`1.82%`, Wilson `LB = 0.0060 < 0.85`, max mathematically possible `42/150 = 28.0%`)** — `numeric_conflict` `2/71` (`2.82%`, `LB = 0.0094`, comparing distinct sub-items/scopes/entities/benchmarks within broad events) and `claim_denial` `0/39` (`0.00%`, `LB = 0.0000`, `mDeBERTa` NLI firing on non-contradicting angles/quotes). Per owner decision (`Item 75 e1617`), dead auditor code was dropped without merging to `dev` and `SYS-334` (`#698`) was closed `not planned`. See `EXPERIMENTS.md` (`2026-12-20 — SYS-334`).
 
 ## Context
 

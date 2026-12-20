@@ -1,6 +1,8 @@
 # ADR-047: Editorial framing divergence and portal alignment blocs are computed at $0/day via outlet-centered EVENT_VEC linear heads, k>=4 LOO residuals, and k>=4 null-normalized alignment
 
-**Status:** proposed (2026-12-19) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** SYS-332 #696, SYS-333 #697 · **Related:** ADR-035, ADR-036, ADR-037, ADR-040, ADR-043
+**Status:** partially rejected (2026-12-20 — `SYS-332` #696 linear framing probes rejected under empirical gate `G47-2`: 0/3 axes passed, Run 1 63/200 = 31.50% LB 0.2637, disjoint Run 2a 35/95 = 36.84% LB 0.2917; `#696` closed `not planned`, dead probe code dropped per owner `Item 74 e1615`; `k >= 4` LOO residual math remains verified if `#697` `SYS-333` is later rescoped) · **Deciders:** owner, architect, PM · **Tracker:** #708 · **Tickets:** SYS-332 #696 (closed `not planned`), SYS-333 #697 · **Related:** ADR-035, ADR-036, ADR-037, ADR-040, ADR-043
+
+> **2026-12-20 Empirical Gate Outcome (`G47-2`, `EXPERIMENTS.md`):** The 3 linear framing probes over frozen `intfloat/multilingual-e5-large` `EVENT_VEC` vectors failed `G47-2` decisively (`0/3` axes passed: Run 1 `63/200` = `31.50%`, Wilson `LB = 0.2637`; disjoint Run 2a `35/95` = `36.84%`, Wilson `LB = 0.2917`, max mathematically possible `LB = 0.6442 < 0.85`; errors overwhelmingly neutral no-contrast pairs: `125/137` Run 1, `60/60` Run 2a). Per owner decision (`Item 74 e1615`), dead probe code was dropped without merging to `dev` and `SYS-332` (`#696`) was closed `not planned`. The `k >= 4` leave-one-out residualization and `-1/(k-1)` null-normalization math remains verified if `SYS-333` (`#697`) is later rescoped without linear framing probes. See `EXPERIMENTS.md` (`2026-12-20 — SYS-332`).
 
 ## Context
 
