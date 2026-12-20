@@ -98,7 +98,7 @@ def test_story_arc_dags_migration_and_idempotent_builder(tmp_path):
                 posted_int = int(ev_day.strftime("%Y%m%d"))
                 cur.execute(
                     "INSERT INTO sitemaps (headline, link, sources, posted_at, crawl_status, fetch_failures) "
-                    "VALUES (%s, %s, 'KOMPAS', %s, 'done', 0) RETURNING sitemap_id",
+                    "VALUES (%s, %s, 'KOMPAS', %s, 'pending', 0) RETURNING sitemap_id",
                     (title, f"https://example.test/sys340/{idx}/{posted_int}", posted_int),
                 )
                 sid = int(cur.fetchone()[0])
