@@ -434,3 +434,73 @@ Index(
 
 Index("idx_event_voice_balance_target", EventVoiceBalanceTable.target_entity_id, EventVoiceBalanceTable.updated_at.desc())
 Index("idx_event_voice_balance_triggered", EventVoiceBalanceTable.silence_gap_triggered, EventVoiceBalanceTable.updated_at.desc())
+
+
+class EventCentroidsTable(Base):
+    """SYS-340 (#706, ADR-053, migrate_story_arc_dags.sql): unit-normalized EVENT_VEC event centroids."""
+    __tablename__ = "event_centroids"
+
+    event_id               = Column(BigInteger, ForeignKey("events.event_id", ondelete="CASCADE"), primary_key=True)
+    event_date             = Column(Date, nullable=False)
+    vector_fp16            = Column(BYTEA, nullable=False)
+    idf_entity_ids         = Column(ARRAY(BigInteger), nullable=False)
+    canonical_outlet_count = Column(Integer, nullable=False)
+    updated_at             = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
+Index("idx_event_centroids_date", EventCentroidsTable.event_date)
+
+
+class StoryArcsTable(Base):
+    """SYS-340 (#706, ADR-053, migrate_story_arc_dags.sql): persistent up-to-180-day cross-event story arc DAGs."""
+    __tablename__ = "story_arcs"
+
+    arc_id            = Column(BigInteger, primary_key=True, autoincrement=True)
+    root_event_id     = Column(BigInteger, ForeignKey("events.event_id", ondelete="CASCADE"), nullable=False, unique=True)
+    title             = Column(String, nullable=False)
+    anchor_entity_ids = Column(ARRAY(BigInteger), nullable=False)
+    start_date        = Column(Date, nullable=False)
+    last_date         = Column(Date, nullable=False)
+    event_count       = Column(Integer, nullable=False)
+    updated_at        = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
+Index("idx_story_arcs_dates", StoryArcsTable.last_date.desc(), StoryArcsTable.start_date.desc())
+
+
+class StoryArcEdgesTable(Base):
+    """SYS-340 (#706, ADR-053, migrate_story_arc_dags.sql): transitively reduced chronological story arc edges."""
+    __tablename__ = "story_arc_edges"
+    __table_args__ = (
+        CheckConstraint("link_method IN ('deterministic_high', 'judge_verified')", name="story_arc_edges_link_method_check"),
+        CheckConstraint("parent_event_id <> child_event_id", name="story_arc_edges_no_self_loop_check"),
+    )
+
+    arc_id          = Column(BigInteger, ForeignKey("story_arcs.arc_id", ondelete="CASCADE"), nullable=False)
+    parent_event_id = Column(BigInteger, ForeignKey("events.event_id", ondelete="CASCADE"), primary_key=True)
+    child_event_id  = Column(BigInteger, ForeignKey("events.event_id", ondelete="CASCADE"), primary_key=True)
+    cosine_sim      = Column(Float, nullable=False)
+    idf_jaccard     = Column(Float, nullable=False)
+    link_method     = Column(String, nullable=False)
+    created_at      = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
+Index("idx_story_arc_edges_arc", StoryArcEdgesTable.arc_id)
+Index("idx_story_arc_edges_child", StoryArcEdgesTable.child_event_id)
+
+
+class StoryArcPairCacheTable(Base):
+    """SYS-340 (#706, ADR-053, migrate_story_arc_dags.sql): cached borderline pair judge verdicts."""
+    __tablename__ = "story_arc_pair_cache"
+    __table_args__ = (
+        CheckConstraint("verdict IN ('same_arc', 'different', 'unsure')", name="story_arc_pair_cache_verdict_check"),
+        CheckConstraint("parent_event_id <> child_event_id", name="story_arc_pair_cache_no_self_loop_check"),
+    )
+
+    parent_event_id = Column(BigInteger, primary_key=True)
+    child_event_id  = Column(BigInteger, primary_key=True)
+    prompt_version  = Column(String, primary_key=True)
+    verdict         = Column(String, nullable=False)
+    model           = Column(String, nullable=False)
+    cost_usd        = Column(Float, nullable=False, server_default=text("0.0"))
+    created_at      = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))

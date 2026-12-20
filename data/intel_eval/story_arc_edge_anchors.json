@@ -1,0 +1,290 @@
+[
+  {
+    "item_id": "arc_pos_01_danantara_launch_direksi",
+    "label": "same_arc",
+    "rule": "corporate_saga",
+    "shared_entities": ["Danantara", "Rosan Roeslani"],
+    "parent": {"date": "2026-11-10", "headline": "Danantara resmi diluncurkan pemerintah untuk kelola aset BUMN strategis", "lead": "Pemerintah resmi meluncurkan Badan Pengelola Investasi Daya Anagata Nusantara atau Danantara guna mengonsolidasikan aset BUMN."},
+    "child": {"date": "2026-11-22", "headline": "Rosan Roeslani umumkan struktur direksi dan komite investasi Danantara", "lead": "Kepala Danantara Rosan Roeslani mengumumkan susunan jajaran direksi serta komite investasi baru pascapeluncuran lembaga tersebut."}
+  },
+  {
+    "item_id": "arc_pos_02_hasto_periksa_tahan",
+    "label": "same_arc",
+    "rule": "legal_progression",
+    "shared_entities": ["KPK", "Hasto Kristiyanto", "Harun Masiku"],
+    "parent": {"date": "2026-11-11", "headline": "KPK tetapkan Hasto Kristiyanto sebagai tersangka kasus suap Harun Masiku", "lead": "Komisi Pemberantasan Korupsi menetapkan Sekjen PDIP Hasto Kristiyanto sebagai tersangka dugaan suap PAW DPR yang melibatkan Harun Masiku."},
+    "child": {"date": "2026-11-25", "headline": "KPK resmi tahan Hasto Kristiyanto usai pemeriksaan lanjutan perkara Harun Masiku", "lead": "Penyidik KPK menahan Hasto Kristiyanto selama 20 hari pertama di Rutan KPK terkait pengembangan kasus suap Harun Masiku."}
+  },
+  {
+    "item_id": "arc_pos_03_syl_tuntutan_vonis",
+    "label": "same_arc",
+    "rule": "legal_progression",
+    "shared_entities": ["KPK", "Syahrul Yasin Limpo", "Kementerian Pertanian"],
+    "parent": {"date": "2026-11-12", "headline": "Jaksa KPK tuntut Syahrul Yasin Limpo 12 tahun penjara kasus pemerasan Kementan", "lead": "Jaksa penuntut umum KPK menuntut mantan Mentan Syahrul Yasin Limpo pidana 12 tahun penjara atas perkara pemerasan di Kementerian Pertanian."},
+    "child": {"date": "2026-11-28", "headline": "Pengadilan Tipikor vonis Syahrul Yasin Limpo 10 tahun penjara kasus Kementan", "lead": "Majelis hakim Pengadilan Tipikor Jakarta menjatuhkan vonis 10 tahun penjara kepada Syahrul Yasin Limpo dalam perkara korupsi Kementan."}
+  },
+  {
+    "item_id": "arc_pos_04_sritex_pailit_kurator",
+    "label": "same_arc",
+    "rule": "corporate_saga",
+    "shared_entities": ["PT Sri Rejeki Isman Tbk", "Sritex"],
+    "parent": {"date": "2026-11-10", "headline": "Pengadilan Niaga Semarang putuskan PT Sri Rejeki Isman Tbk atau Sritex pailit", "lead": "Pengadilan Niaga pada PN Semarang mengabulkan permohonan pembatalan perdamaian sehingga Sritex resmi berstatus pailit."},
+    "child": {"date": "2026-11-24", "headline": "Kurator Sritex gelar rapat kreditur bahas kelanjutan operasional pabrik tekstil", "lead": "Tim kurator PT Sri Rejeki Isman Tbk menggelar rapat kreditur pertama untuk memutuskan skema going concern pascaputusan pailit."}
+  },
+  {
+    "item_id": "arc_pos_05_apple_tkdn_investasi",
+    "label": "same_arc",
+    "rule": "policy_negotiation",
+    "shared_entities": ["Apple", "Kementerian Perindustrian"],
+    "parent": {"date": "2026-11-13", "headline": "Kemenperin larang penjualan iPhone 16 karena Apple belum penuhi komitmen TKDN", "lead": "Kementerian Perindustrian belum menerbitkan sertifikat TKDN bagi iPhone 16 lantaran realisasi investasi Apple masih kurang."},
+    "child": {"date": "2026-12-02", "headline": "Apple ajukan proposal investasi baru USD 1 miliar ke Kemenperin demi sertifikat TKDN", "lead": "Apple menyampaikan proposal pembangunan fasilitas manufaktur komponen di Batam untuk menyelesaikan syarat TKDN iPhone 16."}
+  },
+  {
+    "item_id": "arc_pos_06_indofarma_audit_sanksi",
+    "label": "same_arc",
+    "rule": "regulatory_enforcement",
+    "shared_entities": ["PT Indofarma Tbk", "BPK", "OJK"],
+    "parent": {"date": "2026-11-11", "headline": "BPK temukan indikasi fraud laporan keuangan PT Indofarma Tbk senilai ratusan miliar", "lead": "Audit investigatif BPK mengungkap transaksi fiktif dan rekayasa laporan keuangan di PT Indofarma Tbk."},
+    "child": {"date": "2026-11-29", "headline": "OJK dan kejaksaan tindak lanjuti temuan fraud PT Indofarma Tbk dengan pemeriksaan direksi", "lead": "OJK bersama aparat penegak hukum memeriksa mantan direksi PT Indofarma Tbk menindaklanjuti hasil audit investigatif BPK."}
+  },
+  {
+    "item_id": "arc_pos_07_garuda_restrukturisasi_kreditur",
+    "label": "same_arc",
+    "rule": "corporate_saga",
+    "shared_entities": ["PT Garuda Indonesia Tbk"],
+    "parent": {"date": "2026-11-14", "headline": "Garuda Indonesia ajukan skema restrukturisasi lanjutan untuk pangkas beban sewa pesawat", "lead": "Manajemen PT Garuda Indonesia Tbk menyampaikan proposal restrukturisasi kewajiban baru kepada para lessor internasional."},
+    "child": {"date": "2026-12-03", "headline": "Mayoritas kreditur setujui proposal restrukturisasi utang Garuda Indonesia dalam RUPSLB", "lead": "Para pemegang saham dan kreditur menyetujui paket restrukturisasi utang dan penyehatan ekuitas Garuda Indonesia."}
+  },
+  {
+    "item_id": "arc_pos_08_ruu_bumn_dpr_sah",
+    "label": "same_arc",
+    "rule": "legislative_process",
+    "shared_entities": ["DPR RI", "Kementerian BUMN", "RUU BUMN"],
+    "parent": {"date": "2026-11-12", "headline": "Komisi VI DPR dan pemerintah bahas daftar inventarisasi masalah RUU BUMN", "lead": "Panja Komisi VI DPR RI mulai membahas DIM revisi UU BUMN terkait pengelolaan dividen dan superholding."},
+    "child": {"date": "2026-12-04", "headline": "Rapat Paripurna DPR resmi sahkan revisi RUU BUMN menjadi undang-undang", "lead": "DPR RI dalam rapat paripurna mengetok pengesahan RUU BUMN hasil pembahasan Panja Komisi VI bersama pemerintah."}
+  },
+  {
+    "item_id": "arc_pos_09_timah_harvey_sidang_vonis",
+    "label": "same_arc",
+    "rule": "legal_progression",
+    "shared_entities": ["Kejaksaan Agung", "Harvey Moeis", "PT Timah Tbk"],
+    "parent": {"date": "2026-11-15", "headline": "Jaksa Kejagung bacakan tuntutan terhadap Harvey Moeis dalam perkara tata niaga timah", "lead": "Jaksa menuntut terdakwa Harvey Moeis atas kerugian negara dan kerusakan lingkungan dalam kasus tata niaga PT Timah Tbk."},
+    "child": {"date": "2026-12-05", "headline": "Hakim jatuhkan vonis kepada Harvey Moeis dan perintahkan perampasan aset kasus timah", "lead": "Pengadilan Tipikor memutus bersalah Harvey Moeis dalam perkara korupsi tata niaga timah dengan pidana penjara dan uang pengganti."}
+  },
+  {
+    "item_id": "arc_pos_10_ppn12_rencana_revisi",
+    "label": "same_arc",
+    "rule": "policy_negotiation",
+    "shared_entities": ["Kementerian Keuangan", "Sri Mulyani"],
+    "parent": {"date": "2026-11-16", "headline": "Sri Mulyani pastikan rencana kenaikan tarif PPN 12 persen mulai berlaku awal tahun", "lead": "Menteri Keuangan Sri Mulyani menyatakan pemerintah menyiapkan implementasi kenaikan PPN 12 persen sesuai UU HPP."},
+    "child": {"date": "2026-12-06", "headline": "Pemerintah batasi tarif PPN 12 persen khusus barang mewah usai masukan pelaku usaha", "lead": "Kementerian Keuangan mengumumkan penyesuaian kebijakan PPN 12 persen agar hanya menyasar kelompok barang dan jasa mewah."}
+  },
+  {
+    "item_id": "arc_pos_11_goto_merger_grab_rumor_klarifikasi",
+    "label": "same_arc",
+    "rule": "corporate_saga",
+    "shared_entities": ["PT GoTo Gojek Tokopedia Tbk", "Grab"],
+    "parent": {"date": "2026-11-14", "headline": "GoTo dan Grab dikabarkan kembali jajaki pembicaraan merger bisnis transportasi daring", "lead": "Sumber pasar menyebut manajemen PT GoTo Gojek Tokopedia Tbk dan Grab kembali membahas opsi penggabungan usaha."},
+    "child": {"date": "2026-11-26", "headline": "Manajemen GoTo sampaikan keterbukaan informasi ke BEI terkait isu merger dengan Grab", "lead": "PT GoTo Gojek Tokopedia Tbk memberikan klarifikasi resmi kepada Bursa Efek Indonesia mengenai kabar penjajakan merger dengan Grab."}
+  },
+  {
+    "item_id": "arc_pos_12_pertamina_patra_niaga_sidik_tersangka",
+    "label": "same_arc",
+    "rule": "legal_progression",
+    "shared_entities": ["Kejaksaan Agung", "Pertamina Patra Niaga"],
+    "parent": {"date": "2026-11-17", "headline": "Kejagung geledah kantor Pertamina Patra Niaga terkait dugaan korupsi tata kelola BBM", "lead": "Tim penyidik Kejaksaan Agung menggeledah sejumlah ruangan di PT Pertamina Patra Niaga guna mengumpulkan bukti pengadaan BBM."},
+    "child": {"date": "2026-12-01", "headline": "Kejagung tetapkan tiga pejabat Pertamina Patra Niaga sebagai tersangka kasus tata kelola BBM", "lead": "Usai penggeledahan dan pemeriksaan saksi, Kejagung menetapkan tiga tersangka dalam dugaan korupsi pengadaan BBM Pertamina Patra Niaga."}
+  },
+  {
+    "item_id": "arc_pos_13_waskita_suspensi_restrukturisasi",
+    "label": "same_arc",
+    "rule": "corporate_saga",
+    "shared_entities": ["PT Waskita Karya Tbk", "BEI"],
+    "parent": {"date": "2026-11-13", "headline": "BEI pertahankan suspensi saham Waskita Karya menyusul penundaan pembayaran kupon obligasi", "lead": "Bursa Efek Indonesia memperpanjang penghentian sementara perdagangan saham WSKT karena gagal bayar kupon obligasi."},
+    "child": {"date": "2026-12-07", "headline": "Waskita Karya raih persetujuan RUPO untuk restrukturisasi obligasi demi buka suspensi BEI", "lead": "PT Waskita Karya Tbk memperoleh persetujuan Rapat Umum Pemegang Obligasi untuk merestrukturisasi utang guna memenuhi syarat pencabutan suspensi."}
+  },
+  {
+    "item_id": "arc_pos_14_bi_rate_tahan_kredit",
+    "label": "same_arc",
+    "rule": "policy_negotiation",
+    "shared_entities": ["Bank Indonesia", "Perry Warjiyo"],
+    "parent": {"date": "2026-11-18", "headline": "RDG Bank Indonesia putuskan pangkas suku bunga acuan BI Rate sebesar 25 bps", "lead": "Gubernur Bank Indonesia Perry Warjiyo mengumumkan penurunan BI Rate 25 basis poin untuk mendorong pertumbuhan kredit."},
+    "child": {"date": "2026-12-08", "headline": "Perbankan nasional mulai turunkan bunga kredit merespons pemangkasan BI Rate oleh Perry Warjiyo", "lead": "Sejumlah bank besar mulai menyesuaikan suku bunga dasar kredit menindaklanjuti keputusan pemangkasan BI Rate pada RDG bulan lalu."}
+  },
+  {
+    "item_id": "arc_pos_15_asdp_kpk_periksa_dakwaan",
+    "label": "same_arc",
+    "rule": "legal_progression",
+    "shared_entities": ["KPK", "PT ASDP Indonesia Ferry", "Ira Puspadewi"],
+    "parent": {"date": "2026-11-12", "headline": "KPK tahan eks Dirut ASDP Ira Puspadewi terkait dugaan korupsi akuisisi PT Jembatan Nusantara", "lead": "KPK menahan mantan Direktur Utama PT ASDP Indonesia Ferry Ira Puspadewi dalam kasus proses kerja sama usaha dan akuisisi kapal."},
+    "child": {"date": "2026-12-09", "headline": "Berkas perkara eks Dirut ASDP Ira Puspadewi dilimpahkan KPK ke Pengadilan Tipikor", "lead": "Penyidik KPK merampungkan berkas penyidikan Ira Puspadewi dan melimpahkannya ke jaksa penuntut untuk segera disidangkan."}
+  },
+  {
+    "item_id": "arc_pos_16_bumn_bank_dividen_rups",
+    "label": "same_arc",
+    "rule": "corporate_saga",
+    "shared_entities": ["PT Bank Rakyat Indonesia Tbk"],
+    "parent": {"date": "2026-11-19", "headline": "Direksi BRI usulkan rasio pembagian dividen interim 2026 sebesar Rp 135 per saham", "lead": "PT Bank Rakyat Indonesia Tbk mengumumkan rencana pembagian dividen interim dengan jadwal cum date pada awal Desember."},
+    "child": {"date": "2026-12-10", "headline": "BRI resmi distribusikan dividen interim Rp 20 triliun kepada pemegang saham", "lead": "PT Bank Rakyat Indonesia Tbk menuntaskan pembayaran dividen interim Rp 135 per saham sesuai jadwal yang ditetapkan manajemen."}
+  },
+  {
+    "item_id": "arc_pos_17_ikn_pindah_asn_jadwal",
+    "label": "same_arc",
+    "rule": "policy_negotiation",
+    "shared_entities": ["Otorita IKN", "Basuki Hadimuljono"],
+    "parent": {"date": "2026-11-14", "headline": "Kepala Otorita IKN Basuki Hadimuljono tinjau kesiapan rusun ASN tahap pertama di Nusantara", "lead": "Basuki Hadimuljono memeriksa penyelesaian 47 tower hunian ASN di Ibu Kota Nusantara menjelang pemindahan pegawai."},
+    "child": {"date": "2026-12-05", "headline": "Otorita IKN tetapkan jadwal pemindahan kloter pertama ASN usai kesiapan hunian rampung", "lead": "Basuki Hadimuljono memastikan kloter awal ASN kementerian mulai menempati tower rusun IKN pada kuartal pertama."}
+  },
+  {
+    "item_id": "arc_pos_18_antam_gugatan_budi_said",
+    "label": "same_arc",
+    "rule": "legal_progression",
+    "shared_entities": ["PT Aneka Tambang Tbk", "Budi Said"],
+    "parent": {"date": "2026-11-16", "headline": "Sidang kasus rekayasa jual beli emas Antam hadirkan saksi ahli perhitungan kerugian Budi Said", "lead": "Pengadilan Tipikor memeriksa saksi ahli dalam perkara dugaan rekayasa pembelian 1,1 ton emas PT Aneka Tambang Tbk oleh Budi Said."},
+    "child": {"date": "2026-12-11", "headline": "Pengadilan Tipikor vonis Budi Said bersalah dalam kasus rekayasa jual beli emas Antam", "lead": "Majelis hakim menjatuhkan hukuman penjara dan kewajiban pembayaran uang pengganti kepada Budi Said dalam perkara emas Antam."}
+  },
+  {
+    "item_id": "arc_pos_19_ojk_saham_gorengan_sanksi",
+    "label": "same_arc",
+    "rule": "regulatory_enforcement",
+    "shared_entities": ["OJK", "PT Narada Aset Manajemen"],
+    "parent": {"date": "2026-11-15", "headline": "OJK periksa dugaan manipulasi transaksi saham oleh manajer investasi Narada Aset Manajemen", "lead": "Otoritas Jasa Keuangan melakukan pemeriksaan khusus terhadap transaksi reksa dana PT Narada Aset Manajemen."},
+    "child": {"date": "2026-12-12", "headline": "OJK jatuhkan denda dan cabut izin usaha Narada Aset Manajemen usai pemeriksaan rampung", "lead": "OJK resmi mencabut izin manajer investasi PT Narada Aset Manajemen setelah terbukti melanggar ketentuan transaksi pasar modal."}
+  },
+  {
+    "item_id": "arc_pos_20_ruu_perampasan_aset_surpres",
+    "label": "same_arc",
+    "rule": "legislative_process",
+    "shared_entities": ["DPR RI", "Kementerian Hukum"],
+    "parent": {"date": "2026-11-17", "headline": "Pemerintah dorong DPR masukkan RUU Perampasan Aset dalam Prolegnas Prioritas 2027", "lead": "Kementerian Hukum meminta Badan Legislasi DPR RI memprioritaskan pembahasan RUU Perampasan Aset tindak pidana korupsi."},
+    "child": {"date": "2026-12-13", "headline": "Baleg DPR resmi setujui RUU Perampasan Aset masuk daftar Prolegnas Prioritas", "lead": "Badan Legislasi DPR RI bersama pemerintah menyepakati masuknya RUU Perampasan Aset ke agenda pembahasan prioritas tahun depan."}
+  },
+  {
+    "item_id": "arc_neg_01_kpk_hasto_vs_syl",
+    "label": "different",
+    "rule": "cross_case_kpk",
+    "shared_entities": ["KPK"],
+    "parent": {"date": "2026-11-11", "headline": "KPK periksa Hasto Kristiyanto dalam penyidikan kasus suap Harun Masiku", "lead": "Penyidik KPK memanggil Sekjen PDIP Hasto Kristiyanto terkait dugaan suap penetapan anggota DPR periode 2019-2024."},
+    "child": {"date": "2026-11-20", "headline": "KPK sita aset Syahrul Yasin Limpo terkait perkara pemerasan di Kementerian Pertanian", "lead": "KPK menyita sejumlah kendaraan dan properti milik mantan Mentan Syahrul Yasin Limpo dalam perkara korupsi Kementan."}
+  },
+  {
+    "item_id": "arc_neg_02_kpk_djka_vs_ektp",
+    "label": "different",
+    "rule": "cross_case_kpk",
+    "shared_entities": ["KPK"],
+    "parent": {"date": "2026-11-12", "headline": "KPK tahan kontraktor proyek jalur kereta api DJKA Kementerian Perhubungan", "lead": "KPK menahan seorang pengusaha dalam pengembangan perkara suap pembangunan jalur kereta api di lingkungan DJKA."},
+    "child": {"date": "2026-11-24", "headline": "KPK panggil saksi baru dalam pengembangan kasus korupsi pengadaan e-KTP", "lead": "Penyidik KPK memeriksa saksi dari pihak swasta untuk melengkapi berkas tersangka buron kasus e-KTP Paulus Tannos."}
+  },
+  {
+    "item_id": "arc_neg_03_kpk_asdp_vs_sidoarjo",
+    "label": "different",
+    "rule": "cross_case_kpk",
+    "shared_entities": ["KPK"],
+    "parent": {"date": "2026-11-13", "headline": "KPK usut dugaan korupsi akuisisi kapal oleh PT ASDP Indonesia Ferry", "lead": "KPK memeriksa jajaran direksi ASDP terkait proses kerja sama usaha dan akuisisi armada PT Jembatan Nusantara."},
+    "child": {"date": "2026-11-27", "headline": "KPK tahan Bupati Sidoarjo dalam kasus pemotongan insentif ASN BPPD", "lead": "Penyidik KPK menahan Bupati Sidoarjo atas dugaan pemotongan dana insentif pajak daerah di BPPD Kabupaten Sidoarjo."}
+  },
+  {
+    "item_id": "arc_neg_04_kpk_pertamina_lng_vs_lukas",
+    "label": "different",
+    "rule": "cross_case_kpk",
+    "shared_entities": ["KPK"],
+    "parent": {"date": "2026-11-14", "headline": "KPK usut perkara pengadaan liquefied natural gas di PT Pertamina", "lead": "KPK mendalami kontrak pembelian LNG oleh mantan Direktur Utama Pertamina Karen Agustiawan."},
+    "child": {"date": "2026-11-29", "headline": "KPK lelang barang rampasan perkara gratifikasi mantan Gubernur Papua Lukas Enembe", "lead": "KPK menggelar lelang aset properti hasil rampasan tindak pidana pencucian uang mantan Gubernur Papua."}
+  },
+  {
+    "item_id": "arc_neg_05_kejagung_timah_vs_bts",
+    "label": "different",
+    "rule": "cross_case_kpk",
+    "shared_entities": ["Kejaksaan Agung"],
+    "parent": {"date": "2026-11-15", "headline": "Kejagung periksa saksi kasus tata niaga komoditas timah Bangka Belitung", "lead": "Penyidik Jampidsus Kejaksaan Agung memeriksa direktur smelter swasta dalam perkara korupsi tata niaga timah."},
+    "child": {"date": "2026-12-01", "headline": "Kejagung eksekusi putusan inkrah terpidana korupsi menara BTS 4G Kominfo", "lead": "Jaksa eksekutor Kejagung mengeksekusi pidana denda dan uang pengganti dalam perkara proyek BTS 4G BAKTI Kominfo."}
+  },
+  {
+    "item_id": "arc_neg_06_kpk_pemkot_semarang_vs_dana_hibah",
+    "label": "different",
+    "rule": "cross_case_kpk",
+    "shared_entities": ["KPK"],
+    "parent": {"date": "2026-11-16", "headline": "KPK geledah kantor Pemkot Semarang terkait dugaan korupsi pengadaan barang dan jasa", "lead": "Tim penyidik KPK menyita dokumen pengadaan dari sejumlah dinas di Pemerintah Kota Semarang."},
+    "child": {"date": "2026-12-03", "headline": "KPK tetapkan 21 tersangka baru kasus suap dana hibah pokmas DPRD Jawa Timur", "lead": "KPK mengembangkan penyidikan perkara suap pengurusan dana hibah kelompok masyarakat APBD Provinsi Jawa Timur."}
+  },
+  {
+    "item_id": "arc_neg_07_recap_emas_antam",
+    "label": "different",
+    "rule": "daily_recap",
+    "shared_entities": ["PT Aneka Tambang Tbk"],
+    "parent": {"date": "2026-11-10", "headline": "Harga emas Antam hari ini naik Rp 8.000 menjadi Rp 1.520.000 per gram", "lead": "Harga emas batangan PT Aneka Tambang Tbk pada perdagangan pagi ini tercatat menguat Rp 8.000 per gram."},
+    "child": {"date": "2026-11-13", "headline": "Harga emas Antam hari ini turun Rp 5.000 ke level Rp 1.515.000 per gram", "lead": "Rincian harga emas Antam logam mulia hari ini mengalami koreksi tipis mengikuti pergerakan harga emas dunia."}
+  },
+  {
+    "item_id": "arc_neg_08_recap_ihsg",
+    "label": "different",
+    "rule": "daily_recap",
+    "shared_entities": ["Bursa Efek Indonesia"],
+    "parent": {"date": "2026-11-11", "headline": "IHSG ditutup menguat 0,45 persen ke level 7.310 pada perdagangan hari ini", "lead": "Indeks Harga Saham Gabungan di Bursa Efek Indonesia ditutup di zona hijau ditopang saham perbankan."},
+    "child": {"date": "2026-11-14", "headline": "IHSG ditutup melemah 0,62 persen ke level 7.265 pada penutupan sesi II", "lead": "IHSG terkoreksi pada akhir perdagangan hari ini di tengah aksi jual bersih investor asing di BEI."}
+  },
+  {
+    "item_id": "arc_neg_09_recap_rupiah",
+    "label": "different",
+    "rule": "daily_recap",
+    "shared_entities": ["Bank Indonesia"],
+    "parent": {"date": "2026-11-12", "headline": "Kurs rupiah hari ini dibuka melemah ke Rp 15.890 per dolar AS", "lead": "Nilai tukar rupiah di pasar spot dibuka terkoreksi 0,2 persen seiring penguatan indeks dolar AS."},
+    "child": {"date": "2026-11-15", "headline": "Nilai tukar rupiah hari ini ditutup menguat tipis ke Rp 15.840 per dolar AS", "lead": "Rupiah berhasil berbalik menguat pada penutupan perdagangan sore hari di tengah sentimen data inflasi AS."}
+  },
+  {
+    "item_id": "arc_neg_10_recap_saham_pilihan",
+    "label": "different",
+    "rule": "daily_recap",
+    "shared_entities": ["Bursa Efek Indonesia"],
+    "parent": {"date": "2026-11-13", "headline": "Rekomendasi saham pilihan analis hari ini: BBCA, TLKM, dan ASII", "lead": "Sejumlah sekuritas merekomendasikan saham perbankan dan telekomunikasi untuk perdagangan harian hari ini."},
+    "child": {"date": "2026-11-18", "headline": "Rekomendasi saham hari ini dan daftar top gainers perdagangan BEI", "lead": "Simak menu saham pilihan analis untuk perdagangan Selasa pagi beserta ulasan teknikal IHSG."}
+  },
+  {
+    "item_id": "arc_neg_11_recap_cuaca_bmkg",
+    "label": "different",
+    "rule": "daily_recap",
+    "shared_entities": ["BMKG"],
+    "parent": {"date": "2026-11-14", "headline": "Prakiraan cuaca BMKG hari ini: Jakarta berpotensi hujan ringan pada sore hari", "lead": "BMKG merilis prakiraan cuaca harian untuk wilayah Jabodetabek dengan potensi hujan lokal di Jakarta Selatan."},
+    "child": {"date": "2026-11-19", "headline": "Prakiraan cuaca BMKG hari ini: sebagian wilayah Jawa Barat berawan hingga hujan sedang", "lead": "Update cuaca harian BMKG mengimbau warga mewaspadai hujan sedang disertai angin kencang pada siang hari."}
+  },
+  {
+    "item_id": "arc_neg_12_unrelated_pertamina",
+    "label": "different",
+    "rule": "unrelated_same_entity",
+    "shared_entities": ["Pertamina"],
+    "parent": {"date": "2026-11-12", "headline": "Pertamina luncurkan promo cashback aplikasi MyPertamina untuk pelanggan SPBU", "lead": "PT Pertamina menawarkan program promosi poin dan potongan harga transaksi digital bagi pengguna MyPertamina."},
+    "child": {"date": "2026-11-28", "headline": "Pertamina pastikan pasokan avtur bandara aman jelang libur Natal dan Tahun Baru", "lead": "Pertamina menyiapkan stok avtur dan satgas distribusi energi nasional untuk menghadapi lonjakan penerbangan akhir tahun."}
+  },
+  {
+    "item_id": "arc_neg_13_unrelated_prabowo",
+    "label": "different",
+    "rule": "unrelated_same_entity",
+    "shared_entities": ["Prabowo Subianto"],
+    "parent": {"date": "2026-11-15", "headline": "Presiden Prabowo Subianto hadiri KTT APEC di Lima bahas kerja sama perdagangan", "lead": "Prabowo Subianto menyampaikan pidato mengenai ketahanan pangan dan perdagangan bebas dalam forum pemimpin APEC."},
+    "child": {"date": "2026-12-02", "headline": "Presiden Prabowo Subianto resmikan jembatan layang baru di Jawa Tengah", "lead": "Prabowo Subianto meninjau sekaligus meresmikan pengoperasian infrastruktur jembatan penghubung antar-kabupaten di Jateng."}
+  },
+  {
+    "item_id": "arc_neg_14_unrelated_ojk",
+    "label": "different",
+    "rule": "unrelated_same_entity",
+    "shared_entities": ["OJK"],
+    "parent": {"date": "2026-11-16", "headline": "OJK gelar bulan inklusi keuangan bagi mahasiswa dan UMKM di Yogyakarta", "lead": "Otoritas Jasa Keuangan mengadakan seminar literasi keuangan digital guna meningkatkan pemahaman investasi generasi muda."},
+    "child": {"date": "2026-12-04", "headline": "OJK cabut izin usaha BPR di Jawa Timur karena rasio permodalan tidak terpenuhi", "lead": "OJK mencabut izin usaha satu bank perekonomian rakyat setelah pengurus gagal menyehatkan kondisi keuangan bank."}
+  },
+  {
+    "item_id": "arc_neg_15_unrelated_telkom",
+    "label": "different",
+    "rule": "unrelated_same_entity",
+    "shared_entities": ["PT Telkom Indonesia Tbk"],
+    "parent": {"date": "2026-11-17", "headline": "Telkom Indonesia resmikan pusat data hyperscale baru di Cikarang", "lead": "PT Telkom Indonesia Tbk memperluas kapasitas layanan cloud dan data center untuk korporasi di kawasan industri Cikarang."},
+    "child": {"date": "2026-12-05", "headline": "Telkom salurkan bantuan pendidikan dan perangkat internet ke sekolah di wilayah 3T", "lead": "Program tanggung jawab sosial PT Telkom Indonesia Tbk menyalurkan perangkat konektivitas bagi sekolah terpencil."}
+  },
+  {
+    "item_id": "arc_neg_16_unrelated_mandiri",
+    "label": "different",
+    "rule": "unrelated_same_entity",
+    "shared_entities": ["PT Bank Mandiri Tbk"],
+    "parent": {"date": "2026-11-18", "headline": "Bank Mandiri selenggarakan ajang lari Mandiri Jogja Marathon 2026", "lead": "Ribuan pelari memadati kawasan Candi Prambanan dalam gelaran sport tourism tahunan Bank Mandiri."},
+    "child": {"date": "2026-12-06", "headline": "Bank Mandiri terbitkan obligasi hijau senilai Rp 5 triliun untuk pembiayaan energi terbarukan", "lead": "PT Bank Mandiri Tbk menerbitkan green bond guna mendukung proyek transisi energi dan pembangkit ramah lingkungan."}
+  }
+]

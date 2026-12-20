@@ -267,6 +267,35 @@ PERSON_AFFILIATION = jp.Task(
 )
 jp.TASKS[PERSON_AFFILIATION.name] = PERSON_AFFILIATION
 
+
+def _story_arc_edge_prompt(guide: str, item: dict) -> str:
+    shared = ", ".join(item.get("shared_entities") or []) or "(none)"
+    p = item["parent"]
+    c = item["child"]
+    return (
+        f"{guide}\n\n## Judge this Story Arc edge (Event A -> Event B)\n"
+        f"Shared clean entities: {shared}\n"
+        f"Event A (earlier, {p.get('date', '')}): {p.get('headline', '')}\n"
+        f"     {p.get('lead', '')}\n"
+        f"Event B (later, {c.get('date', '')}): {c.get('headline', '')}\n"
+        f"     {c.get('lead', '')}\n\n"
+        'Answer JSON only: {"label": "same_arc" (Event B is a direct chronological continuation, follow-up, '
+        'escalation, or resolution of the SAME specific saga/case/process as Event A), '
+        '"different" (cross-case KPK/Kejagung/Polri collision, daily/weekly price/IHSG/rupiah/weather recap, '
+        'or unrelated events of the same broad entity) or "unsure", "why": "<= 15 words"}'
+    )
+
+
+STORY_ARC_EDGE = jp.Task(
+    "story_arc_edge",
+    ("same_arc", "different"),
+    "different",
+    "data/intel_eval/story_arc_edge_guide.md",
+    _story_arc_edge_prompt,
+    min_each=10,
+)
+jp.TASKS[STORY_ARC_EDGE.name] = STORY_ARC_EDGE
+
 ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_spot_check.csv"),
            "merge": (os.path.join(ROOT, "reports", "SYS-225-handcheck", "merges.csv"),
                      os.path.join(ROOT, "reports", "SYS-226-tiebreak", "handcheck.csv")),
@@ -275,7 +304,8 @@ ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_
            "byline_norm": os.path.join(ROOT, "data", "intel_eval", "byline_norm_anchors.json"),
            "ews_alert": os.path.join(ROOT, "data", "intel_eval", "ews_alert_anchors.json"),
            "quote_attribution": os.path.join(ROOT, "data", "intel_eval", "quote_attribution_anchors.json"),
-           "person_affiliation": os.path.join(ROOT, "data", "intel_eval", "person_affiliation_anchors.json")}
+           "person_affiliation": os.path.join(ROOT, "data", "intel_eval", "person_affiliation_anchors.json"),
+           "story_arc_edge": os.path.join(ROOT, "data", "intel_eval", "story_arc_edge_anchors.json")}
 CALIBRATE_MAX_USD = 0.10
 PRUNE_MAX_USD = 0.50            # ~750 merges + 180 anchors at ~$0.0002 a row (EXPERIMENTS 2026-11-23, OPS-54)
 BATCH2_MAX_USD = 1.50
@@ -637,6 +667,22 @@ def event_type_anchors(path=ANCHORS["event_type"]):
     return items, anchors
 
 
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
 def pr_blast_anchors(path=ANCHORS["pr_blast"]):
     """SYS-327 (#688): constructed positive and failing anchors for the `pr_blast` task."""
     with open(path, encoding="utf-8") as f:
@@ -655,6 +701,22 @@ def pr_blast_anchors(path=ANCHORS["pr_blast"]):
     return items, anchors
 
 
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
 def byline_norm_anchors(path=ANCHORS["byline_norm"]):
     """SYS-329 (#690): constructed positive and failing anchors for the `byline_norm` task."""
     with open(path, encoding="utf-8") as f:
@@ -667,6 +729,22 @@ def byline_norm_anchors(path=ANCHORS["byline_norm"]):
             "canonical_name": row["canonical_name"],
             "raw_variants": row.get("raw_variants", []),
             "articles_90d": row.get("articles_90d", 0),
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
         }
         anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
     return items, anchors
@@ -699,6 +777,22 @@ def ews_alert_anchors(path=ANCHORS["ews_alert"]):
     return items, anchors
 
 
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
 def quote_attribution_anchors(path=ANCHORS["quote_attribution"]):
     """SYS-335 (#699): constructed positive and failing anchors for the `quote_attribution` task."""
     with open(path, encoding="utf-8") as f:
@@ -713,6 +807,22 @@ def quote_attribution_anchors(path=ANCHORS["quote_attribution"]):
             "quote_verb": row.get("quote_verb", ""),
             "speaker_name": row.get("speaker_name") or "NONE / ABSTAINED",
             "is_former_speaker": bool(row.get("is_former_speaker", False)),
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
         }
         anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
     return items, anchors
@@ -734,6 +844,22 @@ def person_affiliation_anchors(path=ANCHORS["person_affiliation"]):
             "is_corsec_or_spokesperson": bool(row.get("is_corsec_or_spokesperson", False)),
             "evidence_count": int(row.get("evidence_count", 0)),
             "evidence_excerpts": row.get("evidence_excerpts", []),
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
         }
         anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
     return items, anchors
@@ -929,12 +1055,12 @@ def main() -> int:
     parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     parser.add_argument("--constructed", action="store_true",
-                        help="--task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm|ews_alert|quote_attribution|person_affiliation --calibrate: add constructed anchors "
-                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295 / SYS-322 / SYS-327 / SYS-329 / SYS-330 / SYS-335)")
+                        help="--task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm|ews_alert|quote_attribution|person_affiliation|story_arc_edge --calibrate: add constructed anchors "
+                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295 / SYS-322 / SYS-327 / SYS-329 / SYS-330 / SYS-335 / SYS-340)")
     parser.add_argument("--seed", type=int, default=20261124, help="--constructed / --task moment: the draw's seed")
     args = parser.parse_args()
-    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story", "event_type", "pr_blast", "byline_norm", "ews_alert", "quote_attribution", "person_affiliation") or not args.calibrate):
-        parser.error("--constructed needs --task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm|ews_alert|quote_attribution|person_affiliation --calibrate")
+    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story", "event_type", "pr_blast", "byline_norm", "ews_alert", "quote_attribution", "person_affiliation", "story_arc_edge") or not args.calibrate):
+        parser.error("--constructed needs --task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm|ews_alert|quote_attribution|person_affiliation|story_arc_edge --calibrate")
     if args.prune and (args.task != "merge" or not args.batch):
         parser.error("--prune needs --task merge and --batch")
     if args.dry_run and not args.prune:
@@ -962,14 +1088,14 @@ def main() -> int:
             with open(path_to_load, encoding="utf-8") as f:
                 for line in f:
                     row = json.loads(line)
-                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT, QUOTE_ATTRIBUTION, PERSON_AFFILIATION) and row.get("guide_sha256") != guide_sha256:
+                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT, QUOTE_ATTRIBUTION, PERSON_AFFILIATION, STORY_ARC_EDGE) and row.get("guide_sha256") != guide_sha256:
                         continue
                     cache[(row["judge"], row["key"])] = row["reply"]
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
         rec = {"judge": judge, "key": key, "reply": reply}
-        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT, QUOTE_ATTRIBUTION, PERSON_AFFILIATION):
+        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT, QUOTE_ATTRIBUTION, PERSON_AFFILIATION, STORY_ARC_EDGE):
             rec["guide_sha256"] = guide_sha256
         with open(cache_path, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -1016,6 +1142,8 @@ def main() -> int:
         items, anchors = quote_attribution_anchors()
     elif task is PERSON_AFFILIATION:
         items, anchors = person_affiliation_anchors()
+    elif task is STORY_ARC_EDGE:
+        items, anchors = story_arc_edge_anchors()
     elif task.name in ANCHORS:
         items, anchors = rail_anchors(ANCHORS[task.name])
     else:
