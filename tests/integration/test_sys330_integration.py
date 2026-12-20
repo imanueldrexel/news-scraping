@@ -1,10 +1,11 @@
 """Integration test for SYS-330 (#692, ADR-045) AC1 on newsaggregator_test."""
 import os
+import subprocess
+import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
-import psutil
 import pytest
 
 psycopg2 = pytest.importorskip("psycopg2", reason="psycopg2 not installed")
@@ -78,7 +79,24 @@ class TestSys330IntegrationAC1:
             fixtures /= np.linalg.norm(fixtures, axis=1, keepdims=True)
 
             medoids = build_entity_medoids(fixtures, max_medoids=MAX_MEDOIDS, random_state=42)
-            rss_mb = psutil.Process().memory_info().rss / (1024.0 * 1024.0)
+            # Measure isolated process RSS (< 200 MB) so prior integration tests that load PyTorch/FAISS
+            # into the shared pytest process do not pollute the medoid builder's memory measurement.
+            rss_out = subprocess.check_output(
+                [
+                    sys.executable,
+                    "-c",
+                    "import numpy as np, psutil; "
+                    "from newscrawler.core.ews_engine import build_entity_medoids, MAX_MEDOIDS; "
+                    "rng = np.random.default_rng(20261219); "
+                    "f = rng.normal(size=(32, 384)).astype(np.float32); "
+                    "f /= np.linalg.norm(f, axis=1, keepdims=True); "
+                    "build_entity_medoids(f, max_medoids=MAX_MEDOIDS, random_state=42); "
+                    "print(psutil.Process().memory_info().rss / (1024.0 * 1024.0))",
+                ],
+                cwd=str(ROOT),
+                text=True,
+            ).strip()
+            rss_mb = float(rss_out.splitlines()[-1])
             assert rss_mb < 200.0, f"RSS {rss_mb:.1f} MB exceeded 200 MB budget"
 
             inserted = persist_entity_baselines(

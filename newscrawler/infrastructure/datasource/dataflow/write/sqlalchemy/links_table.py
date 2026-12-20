@@ -1,5 +1,5 @@
 from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, SmallInteger, String, UniqueConstraint, text
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, BYTEA, JSONB
 
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy import knowledge_table  # noqa: F401  (registers entities, the foreign keys' target)
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.table import Base
@@ -190,3 +190,53 @@ class JournalistBeatStatsTable(Base):
 
 Index("idx_journalist_beat_stats_asof_beat", JournalistBeatStatsTable.as_of, JournalistBeatStatsTable.beat)
 Index("idx_journalist_beat_stats_journalist", JournalistBeatStatsTable.journalist_id, JournalistBeatStatsTable.as_of)
+
+
+class EntitySemanticBaselinesTable(Base):
+    """SYS-330 (#692, ADR-045, migrate_early_warning_signals.sql): nightly <=8 unit-normalized news_l1 medoids per entity."""
+    __tablename__ = "entity_semantic_baselines"
+
+    entity_id    = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    as_of        = Column(Date, primary_key=True)
+    medoid_idx   = Column(SmallInteger, primary_key=True)
+    vector_fp16  = Column(BYTEA, nullable=False)
+    sample_count = Column(Integer, nullable=False)
+
+
+Index("idx_entity_semantic_baselines_asof", EntitySemanticBaselinesTable.as_of)
+
+
+class EarlyWarningSignalsTable(Base):
+    """SYS-330 (#692, ADR-045, migrate_early_warning_signals.sql): Composite EWS alerts with PG 12.2 NULL-safe watch_id=0."""
+    __tablename__ = "early_warning_signals"
+    __table_args__ = (
+        CheckConstraint(
+            "tier IN ('WATCH', 'ELEVATED', 'CRITICAL')",
+            name="early_warning_signals_tier_check",
+        ),
+        UniqueConstraint("watch_id", "story_key", name="early_warning_signals_watch_id_story_key_key"),
+    )
+
+    signal_id       = Column(BigInteger, primary_key=True, autoincrement=True)
+    watch_id        = Column(BigInteger, nullable=False, server_default=text("0"))
+    story_key       = Column(String, nullable=False)
+    entity_id       = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), nullable=False)
+    novelty_z       = Column(Float, nullable=True)
+    blast_score     = Column(Float, nullable=True)
+    velocity_groups = Column(Integer, nullable=True)
+    ews_score       = Column(Float, nullable=False)
+    tier            = Column(String, nullable=False)
+    first_seen_at   = Column(DateTime(timezone=True), nullable=False)
+    emitted_at      = Column(DateTime(timezone=True), nullable=True)
+
+
+Index(
+    "idx_early_warning_signals_entity_seen",
+    EarlyWarningSignalsTable.entity_id,
+    EarlyWarningSignalsTable.first_seen_at.desc(),
+)
+Index(
+    "idx_early_warning_signals_watch_seen",
+    EarlyWarningSignalsTable.watch_id,
+    EarlyWarningSignalsTable.first_seen_at.desc(),
+)

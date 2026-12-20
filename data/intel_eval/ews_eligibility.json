@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "ticket": "SYS-330",
+  "issue": 692,
+  "generated_at_utc": "2026-12-20T01:32:07Z",
+  "mode": "shadow_log_only",
+  "telegram_enabled": false,
+  "reason": "Disjoint held-out draw (seed=20261220, n=131, 0 overlap with Run 1) measured 116/131 (88.55%, one-sided 95% Wilson LB=0.8317 < 0.85), while post-fix AC3 contract draw (seed=20261219, n=150) passed at 137/150 (91.33%, LB=0.8678 >= 0.85). Per ADR-045 G45-3 rollback trigger and anti-overfitting discipline, Telegram dispatch remains locked OFF (shadow log only) pending owner decision.",
+  "guide": "data/intel_eval/ews_alert_guide.md",
+  "guide_sha256": "e5c63ec438a4",
+  "calibration": {
+    "calibrated": true,
+    "n": 40,
+    "failing_n": 20,
+    "failing_found": 20,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "recall": 1.0,
+    "constructed_only": true
+  },
+  "run1_prefix_dev": {
+    "seed": 20261219,
+    "n": 150,
+    "correct": 76,
+    "wrong": 74,
+    "precision": 0.5067,
+    "wilson_lb_95": 0.4400,
+    "median_daily_alerts_per_watchlist": 1.0,
+    "spend_usd": 0.0451,
+    "passed": false
+  },
+  "heldout_result": {
+    "seed": 20261220,
+    "n": 131,
+    "correct": 116,
+    "wrong": 15,
+    "precision": 0.8855,
+    "wilson_lb_95": 0.8317,
+    "median_daily_alerts_per_watchlist": 1.0,
+    "spend_usd": 0.0317,
+    "passed": false
+  },
+  "ac3_contract_result": {
+    "seed": 20261219,
+    "n": 150,
+    "correct": 137,
+    "wrong": 13,
+    "precision": 0.9133,
+    "wilson_lb_95": 0.8678,
+    "median_daily_alerts_per_watchlist": 1.0,
+    "spend_usd": 0.0043,
+    "passed": true
+  },
+  "cumulative_spend_usd": 0.0811
+}

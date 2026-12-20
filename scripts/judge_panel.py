@@ -175,12 +175,45 @@ BYLINE_NORM = jp.Task(
 )
 jp.TASKS[BYLINE_NORM.name] = BYLINE_NORM
 
+
+def _ews_alert_prompt(guide: str, item: dict) -> str:
+    ticker = f" ({item['entity_ticker']})" if item.get("entity_ticker") else ""
+    sources = ", ".join(item.get("sources") or []) or "(none)"
+    groups = ", ".join(item.get("media_groups") or []) or "(none)"
+    return (
+        f"{guide}\n\n## Judge this Composite EWS alert\n"
+        f"Tier: {item.get('tier', '')} | EWS: {item.get('ews_score', 0):.1f} | "
+        f"Novelty z: {item.get('novelty_z', 0):.2f} | Blast z: {item.get('blast_score', 0):.2f} | "
+        f"Independent media groups (60m): {item.get('velocity_groups', 0)} ({groups})\n"
+        f"Outlets: {sources}\n"
+        f"Watched entity: {item.get('entity_name', '')}{ticker} | Watchlist: {item.get('watch_name', '')} "
+        f"| Provenance: {item.get('provenance', 'seed')}\n"
+        f"Story [{item.get('date', '')}]: {item.get('headline', '')}\n"
+        f"Lead: {item.get('lead', '')}\n\n"
+        'Answer JSON only: {"label": "correct" (genuine, material, novel breaking/developing corporate, financial, '
+        'regulatory, legal, or operational alert for the watched entity/group), "wrong" (recurring daily price/market '
+        'recap, single-conglomerate mirror echo, incidental mention/ticker collision, or low-novelty routine fluff/how-to/promo) '
+        'or "unsure", "why": "<= 15 words"}'
+    )
+
+
+EWS_ALERT = jp.Task(
+    "ews_alert",
+    ("correct", "wrong"),
+    "wrong",
+    "data/intel_eval/ews_alert_guide.md",
+    _ews_alert_prompt,
+    min_each=10,
+)
+jp.TASKS[EWS_ALERT.name] = EWS_ALERT
+
 ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_spot_check.csv"),
            "merge": (os.path.join(ROOT, "reports", "SYS-225-handcheck", "merges.csv"),
                      os.path.join(ROOT, "reports", "SYS-226-tiebreak", "handcheck.csv")),
            "event_type": os.path.join(ROOT, "data", "intel_eval", "event_type_anchors.json"),
            "pr_blast": os.path.join(ROOT, "data", "intel_eval", "pr_blast_anchors.json"),
-           "byline_norm": os.path.join(ROOT, "data", "intel_eval", "byline_norm_anchors.json")}
+           "byline_norm": os.path.join(ROOT, "data", "intel_eval", "byline_norm_anchors.json"),
+           "ews_alert": os.path.join(ROOT, "data", "intel_eval", "ews_alert_anchors.json")}
 CALIBRATE_MAX_USD = 0.10
 PRUNE_MAX_USD = 0.50            # ~750 merges + 180 anchors at ~$0.0002 a row (EXPERIMENTS 2026-11-23, OPS-54)
 BATCH2_MAX_USD = 1.50
@@ -577,6 +610,33 @@ def byline_norm_anchors(path=ANCHORS["byline_norm"]):
     return items, anchors
 
 
+def ews_alert_anchors(path=ANCHORS["ews_alert"]):
+    """SYS-330 (#692): constructed positive and failing anchors for the `ews_alert` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "tier": row["tier"],
+            "ews_score": row["ews_score"],
+            "novelty_z": row["novelty_z"],
+            "blast_score": row["blast_score"],
+            "velocity_groups": row["velocity_groups"],
+            "media_groups": row.get("media_groups", []),
+            "sources": row.get("sources", []),
+            "entity_name": row["entity_name"],
+            "entity_ticker": row.get("entity_ticker", ""),
+            "watch_name": row.get("watch_name", ""),
+            "provenance": row.get("provenance", "seed"),
+            "date": row["date"],
+            "headline": row["headline"],
+            "lead": row["lead"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
 def batch_merges(session, batch_id: str):
     """{`survivor_id<-merged_id`: (merge_id, item)} for every open merge of the batch."""
     from sqlalchemy import text
@@ -767,12 +827,12 @@ def main() -> int:
     parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     parser.add_argument("--constructed", action="store_true",
-                        help="--task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm --calibrate: add constructed anchors "
-                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295 / SYS-322 / SYS-327 / SYS-329)")
+                        help="--task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm|ews_alert --calibrate: add constructed anchors "
+                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295 / SYS-322 / SYS-327 / SYS-329 / SYS-330)")
     parser.add_argument("--seed", type=int, default=20261124, help="--constructed / --task moment: the draw's seed")
     args = parser.parse_args()
-    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story", "event_type", "pr_blast", "byline_norm") or not args.calibrate):
-        parser.error("--constructed needs --task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm --calibrate")
+    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story", "event_type", "pr_blast", "byline_norm", "ews_alert") or not args.calibrate):
+        parser.error("--constructed needs --task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm|ews_alert --calibrate")
     if args.prune and (args.task != "merge" or not args.batch):
         parser.error("--prune needs --task merge and --batch")
     if args.dry_run and not args.prune:
@@ -800,14 +860,14 @@ def main() -> int:
             with open(path_to_load, encoding="utf-8") as f:
                 for line in f:
                     row = json.loads(line)
-                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM) and row.get("guide_sha256") != guide_sha256:
+                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT) and row.get("guide_sha256") != guide_sha256:
                         continue
                     cache[(row["judge"], row["key"])] = row["reply"]
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
         rec = {"judge": judge, "key": key, "reply": reply}
-        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM):
+        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT):
             rec["guide_sha256"] = guide_sha256
         with open(cache_path, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -848,6 +908,8 @@ def main() -> int:
         items, anchors = pr_blast_anchors()
     elif task is BYLINE_NORM:
         items, anchors = byline_norm_anchors()
+    elif task is EWS_ALERT:
+        items, anchors = ews_alert_anchors()
     elif task.name in ANCHORS:
         items, anchors = rail_anchors(ANCHORS[task.name])
     else:
