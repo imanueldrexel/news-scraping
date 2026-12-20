@@ -504,10 +504,24 @@
     }
   });
 
-  // Keyboard shortcuts: Cmd/Ctrl+K or "/" opens omni modal; "Escape" closes modal/inspector or blurs
+  // Keyboard shortcuts: Cmd/Ctrl+K or "/" opens omni modal; Enter/Space activates SVG nodes; "Escape" closes modal/inspector or blurs
   document.addEventListener("keydown", function (event) {
     var tag = (event.target && event.target.tagName) || "";
     var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (event.target && event.target.isContentEditable);
+
+    if ((event.key === "Enter" || event.key === " ") && !typing && event.target && event.target.closest) {
+      var svgBtn = event.target.closest('[role="button"][hx-get]');
+      if (svgBtn) {
+        event.preventDefault();
+        inspectorTrigger = svgBtn;
+        if (window.htmx && typeof window.htmx.trigger === "function") {
+          window.htmx.trigger(svgBtn, "click");
+        } else if (typeof svgBtn.click === "function") {
+          svgBtn.click();
+        }
+        return;
+      }
+    }
 
     if ((event.metaKey || event.ctrlKey) && event.key && event.key.toLowerCase() === "k") {
       event.preventDefault();
@@ -562,7 +576,7 @@
     }
     if (event.detail.target.id === "context-inspector") {
       openInspector();
-      var heading = $("inspector-entity-name");
+      var heading = $("inspector-entity-name") || event.detail.target.querySelector("[data-inspector-heading]");
       if (heading) { heading.focus({ preventScroll: true }); }
       return;
     }

@@ -1,0 +1,106 @@
+{#- SYS-341 (#707, ADR-054): Cascade Gantt + Framing Compass SVG surface. -#}
+<section class="svg-surface surface-card" id="svg-spektrum" aria-labelledby="svg-spektrum-heading">
+  <div class="svg-surface-head">
+    <div class="entity-badges">
+      <span class="badge-pill badge-accent">{{ copy.SVG_SPEKTRUM_HEADING }}</span>
+      {% if view.event.date_label %}<span class="badge-pill">{{ view.event.date_label }}</span>{% endif %}
+      <span class="badge-pill">{{ copy.SVG_COUNT_PORTALS.format(n=view.event.n_outlets) }}</span>
+    </div>
+    <h1 id="svg-spektrum-heading">{{ view.event.label }}</h1>
+    <p class="svg-surface-hint">{{ copy.SVG_INSPECTOR_HINT }}</p>
+  </div>
+
+  <div class="svg-spektrum-grid">
+    <div class="svg-canvas-wrap">
+      <h2>{{ copy.SVG_SPEKTRUM_GANTT_HEADING }}</h2>
+      <div class="svg-canvas-desktop">
+        <svg class="svg-diagram" viewBox="0 0 {{ view.gantt_width }} {{ view.gantt_height }}" role="img" aria-label="{{ copy.SVG_SPEKTRUM_GANTT_HEADING }}">
+          {% for b in view.cascade_bars %}
+          <g class="svg-node"
+             role="button"
+             tabindex="0"
+             aria-label="{{ b.aria_label }}"
+             hx-get="{{ b.inspector_url }}"
+             hx-target="#context-inspector"
+             hx-swap="innerHTML"
+             data-inspector-trigger="true"
+             data-focus-restore="escape">
+            <text class="svg-node-title" x="6" y="{{ b.y + 15 }}">{{ b.outlet_name }}</text>
+            <rect class="svg-gantt-bar" x="{{ b.bar_x }}" y="{{ b.y + 3 }}" width="{{ b.bar_w }}" height="16" rx="4" />
+            <text class="svg-node-meta" x="{{ b.bar_x + b.bar_w + 6 }}" y="{{ b.y + 15 }}">{{ b.delta_label }}</text>
+          </g>
+          {% endfor %}
+        </svg>
+      </div>
+      <div class="svg-mobile-fallback">
+        <ol class="svg-tree-list">
+          {% for b in view.cascade_bars %}
+          <li class="svg-tree-item">
+            <a class="svg-tree-link"
+               href="/media/peta"
+               hx-get="{{ b.inspector_url }}"
+               hx-target="#context-inspector"
+               hx-swap="innerHTML"
+               data-focus-restore="escape">
+              <span>{{ b.outlet_name }} ({{ b.media_group }})</span>
+              <span class="svg-tree-meta">{{ b.delta_label }} · {{ b.short_headline }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+
+    <div class="svg-canvas-wrap">
+      <h2>{{ copy.SVG_SPEKTRUM_COMPASS_HEADING }}</h2>
+      <svg class="svg-diagram" viewBox="0 0 {{ view.compass_size }} {{ view.compass_size }}" role="img" aria-label="{{ copy.SVG_SPEKTRUM_COMPASS_HEADING }}">
+        <line class="svg-compass-axis" x1="20" y1="{{ view.compass_center }}" x2="{{ view.compass_size - 20 }}" y2="{{ view.compass_center }}" />
+        <line class="svg-compass-axis" x1="{{ view.compass_center }}" y1="20" x2="{{ view.compass_center }}" y2="{{ view.compass_size - 20 }}" />
+        <text class="svg-node-meta" x="{{ view.compass_center }}" y="14" text-anchor="middle">{{ copy.SVG_AXIS_OPTIMIS }}</text>
+        <text class="svg-node-meta" x="{{ view.compass_center }}" y="{{ view.compass_size - 6 }}" text-anchor="middle">{{ copy.SVG_AXIS_RISIKO }}</text>
+        <text class="svg-node-meta" x="24" y="{{ view.compass_center - 6 }}">{{ copy.SVG_AXIS_KRITIS }}</text>
+        <text class="svg-node-meta" x="{{ view.compass_size - 24 }}" y="{{ view.compass_center - 6 }}" text-anchor="end">{{ copy.SVG_AXIS_INSTITUSIONAL }}</text>
+        {% for p in view.compass_points %}
+        <g class="svg-node"
+           role="button"
+           tabindex="0"
+           aria-label="{{ p.aria_label }}"
+           hx-get="{{ p.inspector_url }}"
+           hx-target="#context-inspector"
+           hx-swap="innerHTML"
+           data-inspector-trigger="true"
+           data-focus-restore="escape">
+          <circle class="svg-compass-dot" cx="{{ p.cx }}" cy="{{ p.cy }}" r="6" />
+          <text class="svg-node-meta" x="{{ p.cx + 8 }}" y="{{ p.cy + 4 }}">{{ p.source }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      {% if not view.framing_available %}
+      <p class="svg-surface-sub">{{ copy.SVG_SPEKTRUM_COMPASS_UNAVAILABLE }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if view.two_poles %}
+  <div>
+    <h2>{{ copy.SVG_SPEKTRUM_TWOPOLE_HEADING }}</h2>
+    <ul class="svg-tree-list">
+      {% for pole in view.two_poles %}
+      <li class="svg-tree-item">
+        {% if pole.link %}
+        <a class="svg-tree-link" href="{{ pole.link }}" target="_blank" rel="noopener noreferrer">
+          <span>{{ pole.headline }}</span>
+          <span class="svg-tree-meta">{{ pole.outlet_name }} ({{ pole.media_group }}) · {{ pole.delta_label }}</span>
+        </a>
+        {% else %}
+        <span class="svg-tree-link">
+          <span>{{ pole.headline }}</span>
+          <span class="svg-tree-meta">{{ pole.outlet_name }} ({{ pole.media_group }}) · {{ pole.delta_label }}</span>
+        </span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>

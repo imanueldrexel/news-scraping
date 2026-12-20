@@ -52,6 +52,7 @@ from newscrawler.web import entity_pages
 from newscrawler.web import filters as web_filters
 from newscrawler.web import group_radar
 from newscrawler.web import newsletter_pages
+from newscrawler.web import svg_surfaces
 from newscrawler.web.query_processor import FAILED, OK, AnswerResult, QueryProcessor, card
 from newscrawler.web.session_manager import SessionManager
 from newscrawler.web.site_stats import SiteStatsCache
@@ -96,6 +97,7 @@ _stats_ds:  Optional[SQLAlchemyNewsletterDataSource] = None
 _site_stats: Optional[SiteStatsCache] = None
 _entity_store: Optional[entity_pages.EntityStore] = None
 _group_radar_store: Optional[group_radar.GroupRadarStore] = None
+_svg_surface_store: Optional[svg_surfaces.SvgSurfaceStore] = None
 _newsletter_store: Optional[newsletter_pages.NewsletterStore] = None
 _dense_repo: Optional[ChunkSearchRepository] = None
 _sessions = SessionManager()
@@ -114,6 +116,7 @@ _stats_ds_lock = threading.Lock()
 _dense_repo_lock = threading.Lock()
 _newsletter_store_lock = threading.Lock()
 _group_radar_store_lock = threading.Lock()
+_svg_surface_store_lock = threading.Lock()
 # How long one Qdrant health() answer gates the dense half of the search.
 DENSE_HEALTH_TTL_S = 30.0
 
@@ -206,6 +209,16 @@ def _get_group_radar_store() -> group_radar.GroupRadarStore:
             if _group_radar_store is None:
                 _group_radar_store = group_radar.GroupRadarStore(_get_db_client())
     return _group_radar_store
+
+
+def _get_svg_surface_store() -> svg_surfaces.SvgSurfaceStore:
+    """SYS-341 (#707, ADR-054): Postgres precomputed tables only; zero ML imports."""
+    global _svg_surface_store
+    if _svg_surface_store is None:
+        with _svg_surface_store_lock:
+            if _svg_surface_store is None:
+                _svg_surface_store = svg_surfaces.SvgSurfaceStore(_get_db_client())
+    return _svg_surface_store
 
 
 def _retrieve(question: str, filters, history: list) -> list:
@@ -453,6 +466,95 @@ async def entitas_timeline(request: Request, entity_id: int,
     if timeline is None:
         return HTMLResponse("", status_code=200)
     return templates.TemplateResponse(request, "_entitas_timeline.html", {"timeline": timeline})
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon_ico():
+    return HTMLResponse("", status_code=204)
+
+
+@app.get("/entitas/{entity_id}/peta-grup", response_class=HTMLResponse)
+async def entitas_peta_grup(request: Request, entity_id: int):
+    """SYS-341 (#707, ADR-054): Layered Ownership Pyramid SVG + HTMX fragment."""
+    is_hx = request.headers.get("hx-request") == "true"
+
+    def _load():
+        view = _get_svg_surface_store().load_ownership_pyramid(entity_id)
+        shell = None if is_hx else _shell_context()
+        return view, shell
+
+    view, shell = await run_in_threadpool(_load)
+    if view is None:
+        return HTMLResponse("", status_code=404)
+    tpl = "_svg_peta_grup.html" if is_hx else "svg_peta_grup.html"
+    return templates.TemplateResponse(request, tpl, {"view": view, "active_nav": "grup", "shell": shell})
+
+
+@app.get("/entitas/{entity_id}/alur", response_class=HTMLResponse)
+async def entitas_alur(request: Request, entity_id: int):
+    """SYS-341 (#707, ADR-054): Story Arc Swimlane DAG SVG + HTMX fragment."""
+    is_hx = request.headers.get("hx-request") == "true"
+
+    def _load():
+        view = _get_svg_surface_store().load_story_arc_dag(entity_id)
+        shell = None if is_hx else _shell_context()
+        return view, shell
+
+    view, shell = await run_in_threadpool(_load)
+    if view is None:
+        return HTMLResponse("", status_code=404)
+    tpl = "_svg_alur.html" if is_hx else "svg_alur.html"
+    return templates.TemplateResponse(request, tpl, {"view": view, "active_nav": "entitas", "shell": shell})
+
+
+@app.get("/peristiwa/{event_id}/spektrum", response_class=HTMLResponse)
+async def peristiwa_spektrum(request: Request, event_id: int):
+    """SYS-341 (#707, ADR-054): Cascade Gantt + Framing Compass SVG + HTMX fragment."""
+    is_hx = request.headers.get("hx-request") == "true"
+
+    def _load():
+        view = _get_svg_surface_store().load_event_spectrum(event_id)
+        shell = None if is_hx else _shell_context()
+        return view, shell
+
+    view, shell = await run_in_threadpool(_load)
+    if view is None:
+        return HTMLResponse("", status_code=404)
+    tpl = "_svg_spektrum.html" if is_hx else "svg_spektrum.html"
+    return templates.TemplateResponse(request, tpl, {"view": view, "active_nav": "entitas", "shell": shell})
+
+
+@app.get("/peristiwa/{event_id}/inspector", response_class=HTMLResponse)
+async def peristiwa_inspector(request: Request, event_id: int):
+    """SYS-341 (#707): Lightweight event inspector fragment for #context-inspector."""
+    detail = await run_in_threadpool(lambda: _get_svg_surface_store().load_event_inspector(event_id))
+    if detail is None:
+        return HTMLResponse("", status_code=404)
+    return templates.TemplateResponse(request, "_svg_detail_inspector.html", {"detail": detail})
+
+
+@app.get("/media/peta", response_class=HTMLResponse)
+async def media_peta(request: Request):
+    """SYS-341 (#707, ADR-054): 38-Portal Editorial Alignment Heatmap SVG + HTMX fragment."""
+    is_hx = request.headers.get("hx-request") == "true"
+
+    def _load():
+        view = _get_svg_surface_store().load_media_heatmap()
+        shell = None if is_hx else _shell_context()
+        return view, shell
+
+    view, shell = await run_in_threadpool(_load)
+    tpl = "_svg_media_peta.html" if is_hx else "svg_media_peta.html"
+    return templates.TemplateResponse(request, tpl, {"view": view, "active_nav": "grup", "shell": shell})
+
+
+@app.get("/media/{source}/inspector", response_class=HTMLResponse)
+async def media_inspector(request: Request, source: str):
+    """SYS-341 (#707): Lightweight portal inspector fragment for #context-inspector."""
+    detail = await run_in_threadpool(lambda: _get_svg_surface_store().load_media_inspector(source))
+    if detail is None:
+        return HTMLResponse("", status_code=404)
+    return templates.TemplateResponse(request, "_svg_detail_inspector.html", {"detail": detail})
 
 
 @app.get("/edisi", response_class=HTMLResponse)

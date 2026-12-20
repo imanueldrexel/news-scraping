@@ -1,0 +1,67 @@
+{#- SYS-341 (#707, ADR-054): 38-Portal Editorial Alignment Heatmap SVG surface. -#}
+<section class="svg-surface surface-card"
+         id="svg-media-peta"
+         data-bloc-labels-suppressed="{{ 'true' if view.suppress_bloc_labels else 'false' }}"
+         aria-labelledby="svg-media-peta-heading">
+  <div class="svg-surface-head">
+    <div class="entity-badges">
+      <span class="badge-pill badge-accent">{{ copy.SVG_MEDIA_PETA_TITLE }}</span>
+      <span class="badge-pill">{{ copy.SVG_COUNT_PORTALS.format(n=view.portal_count) }}</span>
+      {% if view.as_of_label %}<span class="badge-pill">{{ copy.GRUP_AS_OF.format(tanggal=view.as_of_label) }}</span>{% endif %}
+      {% if not view.suppress_bloc_labels and view.rolling_ari is not none %}
+      <span class="badge-pill">{{ copy.SVG_MEDIA_ARI_LABEL.format(ari="%.2f"|format(view.rolling_ari)) }}</span>
+      {% endif %}
+    </div>
+    <h1 id="svg-media-peta-heading">{{ copy.SVG_MEDIA_PETA_HEADING }}</h1>
+    <p class="svg-surface-sub">{{ copy.SVG_MEDIA_PETA_SUB.format(days=view.window_days) }}</p>
+    {% if view.suppress_bloc_labels %}
+    <p class="svg-surface-sub">{{ copy.SVG_MEDIA_BLOC_SUPPRESSED }}</p>
+    {% endif %}
+    <p class="svg-surface-hint">{{ copy.SVG_INSPECTOR_HINT }}</p>
+  </div>
+
+  <div class="svg-canvas-wrap svg-canvas-desktop">
+    <svg class="svg-diagram" viewBox="0 0 {{ view.svg_width }} {{ view.svg_height }}" role="img" aria-label="{{ copy.SVG_MEDIA_PETA_HEADING }}">
+      {% for p in view.portals %}
+      <text class="svg-node-meta" x="{{ view.label_pad - 6 }}" y="{{ p.y }}" text-anchor="end">{{ p.source }}</text>
+      {% endfor %}
+      {% for c in view.cells %}
+      <rect class="svg-node svg-heat-cell is-{{ c.level }}"
+            x="{{ c.x }}" y="{{ c.y }}" width="{{ c.size }}" height="{{ c.size }}" rx="2"
+            role="button"
+            tabindex="0"
+            aria-label="{{ c.aria_label }}"
+            hx-get="{{ c.inspector_url }}"
+            hx-target="#context-inspector"
+            hx-swap="innerHTML"
+            data-inspector-trigger="true"
+            data-focus-restore="escape">
+        <title>{{ c.aria_label }}</title>
+      </rect>
+      {% endfor %}
+    </svg>
+  </div>
+
+  <div class="svg-mobile-fallback" aria-label="{{ copy.SVG_MOBILE_TREE_LABEL }}">
+    <ul class="svg-tree-list">
+      {% for p in view.portals %}
+      <li class="svg-tree-item">
+        <a class="svg-tree-link"
+           href="/media/peta"
+           hx-get="{{ p.inspector_url }}"
+           hx-target="#context-inspector"
+           hx-swap="innerHTML"
+           data-focus-restore="escape">
+          <span>{{ p.outlet_name }} ({{ p.source }})</span>
+          <span class="svg-tree-meta">
+            {% if not view.suppress_bloc_labels %}{{ p.media_group }}{% else %}{{ copy.SVG_PORTAL_REGISTERED }}{% endif %}
+            {% if p.is_blocked %} · {{ copy.SVG_COVERAGE_GAP_BADGE }}{% endif %}
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <p class="svg-coverage-footer">{{ copy.SVG_MEDIA_COVERAGE_GAP }}</p>
+</section>

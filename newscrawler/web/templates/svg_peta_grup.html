@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ copy.SVG_PETA_GRUP_TITLE.format(name=view.entity.name) }}{% endblock %}
+{% block content %}
+<main class="page">
+  {% include "_svg_peta_grup.html" %}
+</main>
+{% endblock %}

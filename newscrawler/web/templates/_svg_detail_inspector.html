@@ -1,0 +1,36 @@
+{#- SYS-341 (#707, ADR-054): Lightweight event/media inspector fragment for #context-inspector. -#}
+<div class="inspector-inner" data-inspector-kind="{{ detail.kind }}">
+  <div class="inspector-header">
+    <div class="inspector-title-group">
+      <div class="inspector-badges">
+        {% for b in detail.badges %}<span class="badge-pill badge-accent">{{ b }}</span>{% endfor %}
+      </div>
+      <h2 class="inspector-name" data-inspector-heading tabindex="-1">{{ detail.title }}</h2>
+      <p class="inspector-meta">{{ detail.subtitle }}</p>
+    </div>
+    <div class="inspector-head-controls">
+      <button type="button" class="inspector-close-btn" data-inspector-close aria-label="{{ copy.INSPECTOR_CLOSE }}">×</button>
+    </div>
+  </div>
+
+  <div class="inspector-actions">
+    <a class="btn btn-secondary btn-sm" href="{{ detail.full_href }}">{{ detail.full_label }}</a>
+  </div>
+
+  {% if detail["items"] %}
+  <section class="inspector-section">
+    <ul class="inspector-list">
+      {% for it in detail["items"] %}
+      <li class="inspector-list-item">
+        {% if it.link %}
+        <a href="{{ it.link }}" target="_blank" rel="noopener noreferrer">{{ it.title }}</a>
+        {% else %}
+        <strong>{{ it.title }}</strong>
+        {% endif %}
+        <div class="entity-meta">{{ it.meta }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
