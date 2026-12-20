@@ -1,6 +1,6 @@
 # OPS-88 (#704) -- One-way private read-only newsaggregator -> Stock Signal 2.0 shadow export contract and price-free CI boundary guard
-Status: ready-for-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: a92962766695558ebaa15917d3fada6009d37838
 Contract frozen: 2026-12-20
 
@@ -22,6 +22,7 @@ Contract frozen: 2026-12-20
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| NIT-1 | 1 | NIT | AC3 | `_ensure_readonly_session` `ReadOnlyViolationError` branch is not directly unit-tested in `test_ops88_acceptance.py` (verified via isolated QA probe `M7` and live `ReadOnlySqlTransaction` in `test_ops88_integration.py`). | noted |
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-20: Implemented `scripts/export_springboard_features.py` (strictly read-only `transaction_read_only = on`, anti-lookahead `as_of <= trade_date` & `published_at <= cutoff_ts`, `LookaheadViolationError` in strict mode, `ForbiddenColumnError` price/return column guard, deterministic Parquet/CSV/`manifest.json`, graceful skipping of absent optional tables, and exact 7-entry static boundary scanner).
