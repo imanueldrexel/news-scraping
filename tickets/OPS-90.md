@@ -1,6 +1,6 @@
 # OPS-90 (#714) -- Optimize Builders 5 & 6 and wire all 6 deterministic nightly intelligence builders into run_scheduled_extraction.py
-Status: ready-for-qa
-Round: 0 / 3
+Status: qa-passed
+Round: 1 / 3
 Red commit: b7c3cf81b1592cd40379b6099745c022727ec7be
 Contract frozen: 2026-12-20
 
@@ -23,6 +23,10 @@ Contract frozen: 2026-12-20
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| NIT-1 | 1 | NIT | AC3 | `tests/unit/test_ops90_acceptance.py:411` checks `data.get("eligible") is not True`, whereas the 3 eligibility JSONs use `badge_enabled` / `profiles_enabled` / `telegram_enabled` (all verified `false` directly). | noted |
+
+## QA log (newest first)
+- 2026-12-20 (Round 1, audited `5b6333cd`): VERDICT: PASS. Tamper diff empty; scope & out-of-scope clean (`git diff --check` exit 0); `ticket.py verify OPS-90` `6 passed`; targeted pytest `24 passed`; mutex-wrapped integration `800 passed, 1 skipped`; full unit `6540 passed, 8 skipped, 38 failed` (known v1 dotenv-reload files) + standalone 9-file v1 rerun `229 passed`; live read-only `--dry-run` B5 `38.02s` wall (`35.03s` internal), `141.55 MB` RSS (`702/850` entities, `4,850` medoids, `0` writes), B6 `43.98s` wall (`43.08s` internal), `222.91 MB` RSS (`27,581` articles, `30,196` named / `65,624` abstained / `76,161` canonical, `0` writes); isolated `%TEMP%` mutation testing `9/9` killed (temp dir deleted).
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-20: Implemented batched Qdrant POST + active/watched scoping in `build_entity_baselines.py` (`29.72s`, `142.03 MB` RSS), keyset-batched scanning + `--lookback-days 7` + `--dry-run` + extracted-article filter in `build_affiliations_quotes.py` (`43.73s`, `223.57 MB` RSS, `30,196` named speakers; diagnosed `20261219` 100% abstention as `knowledge_extracted=0` / `0` `entity_mentions` rows not filtered out), and isolated 6-builder subprocess wiring in `run_scheduled_extraction.py`. Verify `6 passed`, integration `800 passed, 1 skipped`, unit `6540 passed, 8 skipped` (+ `229 passed` standalone 9-file v1 rerun).
