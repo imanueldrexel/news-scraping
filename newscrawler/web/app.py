@@ -50,6 +50,7 @@ from newscrawler.infrastructure.repositories.chunk_search.port_dense_client impo
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 from newscrawler.web import entity_pages
 from newscrawler.web import filters as web_filters
+from newscrawler.web import group_radar
 from newscrawler.web import newsletter_pages
 from newscrawler.web.query_processor import FAILED, OK, AnswerResult, QueryProcessor, card
 from newscrawler.web.session_manager import SessionManager
@@ -94,6 +95,7 @@ _processor: Optional[QueryProcessor]         = None
 _stats_ds:  Optional[SQLAlchemyNewsletterDataSource] = None
 _site_stats: Optional[SiteStatsCache] = None
 _entity_store: Optional[entity_pages.EntityStore] = None
+_group_radar_store: Optional[group_radar.GroupRadarStore] = None
 _newsletter_store: Optional[newsletter_pages.NewsletterStore] = None
 _dense_repo: Optional[ChunkSearchRepository] = None
 _sessions = SessionManager()
@@ -111,6 +113,7 @@ _db_client_lock = threading.Lock()
 _stats_ds_lock = threading.Lock()
 _dense_repo_lock = threading.Lock()
 _newsletter_store_lock = threading.Lock()
+_group_radar_store_lock = threading.Lock()
 # How long one Qdrant health() answer gates the dense half of the search.
 DENSE_HEALTH_TTL_S = 30.0
 
@@ -193,6 +196,16 @@ def _get_newsletter_store() -> newsletter_pages.NewsletterStore:
             if _newsletter_store is None:
                 _newsletter_store = newsletter_pages.NewsletterStore(_get_db_client())
     return _newsletter_store
+
+
+def _get_group_radar_store() -> group_radar.GroupRadarStore:
+    """SYS-326 (#687, ADR-042): Postgres precomputed tables only; zero ML imports or graph solves."""
+    global _group_radar_store
+    if _group_radar_store is None:
+        with _group_radar_store_lock:
+            if _group_radar_store is None:
+                _group_radar_store = group_radar.GroupRadarStore(_get_db_client())
+    return _group_radar_store
 
 
 def _retrieve(question: str, filters, history: list) -> list:
@@ -327,11 +340,18 @@ async def entitas_search(request: Request, q: str = "", jenis: str = "", tab: st
 
 @app.get("/entitas/{entity_id}", response_class=HTMLResponse)
 async def entitas_page(request: Request, entity_id: int):
-    """SYS-133 (ADR-034) / SYS-244: one person's or organisation's page across every portal; 404 for a location."""
+    """SYS-133 (ADR-034) / SYS-244 / SYS-326: one person's or organisation's page across every portal; 404 for a location."""
     def _load():
-        return entity_pages.page(_get_entity_store(), entity_id, date.today()), _shell_context()
+        view = entity_pages.page(_get_entity_store(), entity_id, date.today())
+        radar = None
+        if view is not None:
+            try:
+                radar = group_radar.entity_view(_get_group_radar_store(), entity_id)
+            except Exception as exc:  # noqa: BLE001 -- entity page renders cleanly without precomputed radar
+                logger.warning("Group radar unavailable for entity %s: %s: %s", entity_id, type(exc).__name__, exc)
+        return view, radar, _shell_context()
 
-    view, shell = await run_in_threadpool(_load)
+    view, radar, shell = await run_in_threadpool(_load)
     if view is None:
         return templates.TemplateResponse(request, "entitas_cari.html", {
             "q": "", "jenis": "", "tab": "lonjakan", "results": [], "rising": [], "issuers": [], "leaders": [],
@@ -339,7 +359,47 @@ async def entitas_page(request: Request, entity_id: int):
             "active_nav": "entitas", "shell": shell}, status_code=404)
     ask_href = "/?" + urlencode({"q": web_copy.ENTITY_ASK_QUESTION.format(name=view.entity.name)})
     return templates.TemplateResponse(request, "entitas.html", {
-        "page": view, "ask_href": ask_href, "active_nav": "entitas", "shell": shell})
+        "page": view, "radar": radar, "ask_href": ask_href, "active_nav": "entitas", "shell": shell})
+
+
+@app.get("/grup", response_class=HTMLResponse)
+async def grup_index(request: Request):
+    """SYS-326 (#687, ADR-042): Price-free Conglomerate Group Radar index; precomputed Postgres only."""
+    def _load():
+        return group_radar.index_view(_get_group_radar_store()), _shell_context()
+
+    radar, shell = await run_in_threadpool(_load)
+    return templates.TemplateResponse(request, "grup_index.html", {
+        "radar": radar,
+        "notice": None,
+        "active_nav": "grup",
+        "shell": shell,
+    })
+
+
+@app.get("/grup/{group_key}", response_class=HTMLResponse)
+async def grup_detail(request: Request, group_key: str):
+    """SYS-326 (#687, ADR-042): Price-free Conglomerate Group Radar detail; 404 if unknown."""
+    def _load():
+        detail = group_radar.detail_view(_get_group_radar_store(), group_key)
+        shell = _shell_context()
+        if detail is None:
+            return None, group_radar.index_view(_get_group_radar_store()), shell
+        return detail, None, shell
+
+    detail, fallback_index, shell = await run_in_threadpool(_load)
+    if detail is None:
+        return templates.TemplateResponse(request, "grup_index.html", {
+            "radar": fallback_index,
+            "notice": web_copy.GRUP_NOT_FOUND,
+            "active_nav": "grup",
+            "shell": shell,
+        }, status_code=404)
+    return templates.TemplateResponse(request, "grup_detail.html", {
+        "group": detail,
+        "active_nav": "grup",
+        "shell": shell,
+    })
 
 
 @app.get("/entitas/{entity_id}/inspector", response_class=HTMLResponse)

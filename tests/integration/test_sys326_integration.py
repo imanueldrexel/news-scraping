@@ -51,10 +51,10 @@ class TestSys326Integration:
         try:
             with db_client.get_session() as session:
                 tickers = [
-                    ("S326A", "PT SYS326 Bank Mandiri Tbk", "G"),
-                    ("S326B", "PT SYS326 BNI Tbk", "G"),
-                    ("S326C", "PT SYS326 BRIS Tbk", "G"),
-                    ("S326D", "PT SYS326 SWID Tbk", "H"),
+                    ("ZXCA", "PT SYS326 Bank Mandiri Tbk", "G"),
+                    ("ZXCB", "PT SYS326 BNI Tbk", "G"),
+                    ("ZXCC", "PT SYS326 BRIS Tbk", "G"),
+                    ("ZXCD", "PT SYS326 SWID Tbk", "H"),
                 ]
                 for ticker, legal_name, sector in tickers:
                     session.execute(
@@ -68,10 +68,10 @@ class TestSys326Integration:
 
                 entity_specs = [
                     ("SYS326 Danantara AM", "sys326 danantara am", "ORGANIZATION", None),
-                    ("SYS326 Bank Mandiri", "sys326 bank mandiri", "ORGANIZATION", "S326A"),
-                    ("SYS326 Bank Negara Indonesia", "sys326 bank negara indonesia", "ORGANIZATION", "S326B"),
-                    ("SYS326 Bank Syariah Indonesia", "sys326 bank syariah indonesia", "ORGANIZATION", "S326C"),
-                    ("SYS326 Saraswanti Indoland", "sys326 saraswanti indoland", "ORGANIZATION", "S326D"),
+                    ("SYS326 Bank Mandiri", "sys326 bank mandiri", "ORGANIZATION", "ZXCA"),
+                    ("SYS326 Bank Negara Indonesia", "sys326 bank negara indonesia", "ORGANIZATION", "ZXCB"),
+                    ("SYS326 Bank Syariah Indonesia", "sys326 bank syariah indonesia", "ORGANIZATION", "ZXCC"),
+                    ("SYS326 Saraswanti Indoland", "sys326 saraswanti indoland", "ORGANIZATION", "ZXCD"),
                     ("SYS326 KPK Regulator", "sys326 kpk regulator", "ORGANIZATION", None),
                 ]
                 ids = {}
@@ -155,7 +155,7 @@ class TestSys326Integration:
                 assert r_idx.status_code == 200
                 assert "SYS326 Danantara AM" in r_idx.text
                 assert "48,54%" in r_idx.text
-                assert "S326D" in r_idx.text
+                assert "ZXCD" in r_idx.text
                 assert "SYS326 KPK Regulator" in r_idx.text
 
                 r_det = client.get(f"/grup/{holder}")

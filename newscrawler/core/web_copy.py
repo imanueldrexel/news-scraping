@@ -237,6 +237,60 @@ OMNI_QUICK_HEADING = "Akses cepat"
 EDISI_ARCHIVE_MONTH_JUMP_LABEL = "Loncat ke bulan arsip"
 HOME_EDITION_LABEL = "Ringkasan edisi terbaru"
 
+# ── Conglomerate Group Radar (SYS-326 #687, ADR-042) ────────────────────────
+GRUP_TITLE = "Radar Grup"
+GRUP_INDEX_TITLE = "Radar Grup Konglomerasi · NewsAggregator"
+GRUP_DETAIL_TITLE = "{name} · Radar Grup · NewsAggregator"
+GRUP_HEADING = "Radar Grup Konglomerasi"
+GRUP_SUBTITLE = (
+    "Kepemilikan tidak langsung (W_eff), siklus kepemilikan silang, "
+    "kesenjangan struktur terhadap media, dan jembatan berita baru 14 hari—bebas data harga."
+)
+GRUP_BACK = "← Semua grup"
+GRUP_NOT_FOUND = "Grup konglomerasi tidak ditemukan."
+GRUP_EMPTY = "Belum ada data prakomputasi Radar Grup untuk ditampilkan."
+GRUP_AS_OF = "Data per {tanggal}"
+GRUP_STAT_GROUPS = "Grup konglomerasi"
+GRUP_STAT_CYCLES = "Grup dengan 4-siklus"
+GRUP_STAT_GAPS = "Kesenjangan struktur"
+GRUP_STAT_DRIFT = "Jembatan 14 hari"
+GRUP_LIST_HEADING = "Daftar grup konglomerasi (KSEI)"
+GRUP_MEMBERS_COUNT = "{n} emiten"
+GRUP_OPEN_DETAIL = "Buka radar grup →"
+GRUP_CYCLE_BADGE = "4-siklus"
+GRUP_CYCLE_TITLE = "Anggota siklus kepemilikan silang (panjang ≤ 4)"
+GRUP_WEFF_HEADING = "Kepemilikan efektif (W_eff)"
+GRUP_WEFF_INCOMING = "Pemegang efektif tidak langsung"
+GRUP_WEFF_OUTGOING = "Kepemilikan efektif pada emiten"
+GRUP_WEFF_COL_ENTITY = "Entitas"
+GRUP_WEFF_COL_DIRECT = "Langsung"
+GRUP_WEFF_COL_EFFECTIVE = "Efektif (W_eff)"
+GRUP_WEFF_COL_HOPS = "Lapisan"
+GRUP_WEFF_HOP = "{n} lapis"
+GRUP_WEFF_EMPTY = "Belum ada data kepemilikan efektif."
+GRUP_PPR_HEADING = "Kedekatan risiko terpisah (PPR)"
+GRUP_PPR_KSEI = "Jalur kepemilikan KSEI"
+GRUP_PPR_COMENTION = "Jejaring berita teredam"
+GRUP_PPR_EMPTY = "Belum ada tetangga kedekatan."
+GRUP_GAPS_HEADING = "Kesenjangan struktur vs media"
+GRUP_GAP_BLIND_SPOT = "Titik buta KSEI"
+GRUP_GAP_EMERGENT = "Klaster media baru"
+GRUP_GAP_EVIDENCE = "{n} artikel"
+GRUP_GAP_ZERO_MEDIA = "0 berita bersama (90H)"
+GRUP_GAPS_EMPTY = "Belum ada kesenjangan struktur yang tercatat."
+GRUP_DRIFT_HEADING = "Jembatan berita baru (14 hari)"
+GRUP_DRIFT_COUNTS = "{articles} artikel · {outlets} portal"
+GRUP_DRIFT_CLASSES = {
+    "idx_idx": "IDX ↔ IDX",
+    "idx_regulator": "IDX ↔ Regulator",
+    "person_org": "Tokoh ↔ Lembaga",
+    "org_org": "Lembaga ↔ Lembaga",
+}
+GRUP_DRIFT_EMPTY = "Belum ada jembatan berita baru dalam 14 hari terakhir."
+ENTITY_RADAR_HEADING = "Radar Grup & Kepemilikan Efektif"
+ENTITY_RADAR_JUMP = "Radar Grup"
+ENTITY_RADAR_OPEN_GROUP = "Buka grup {name} →"
+
 
 def freshness_badge(active_portals: Optional[int], total_portals: Optional[int]) -> str:
     if active_portals is None or total_portals is None or total_portals <= 0:
