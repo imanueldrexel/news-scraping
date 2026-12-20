@@ -10,6 +10,7 @@
           <span class="badge-pill">{{ copy.ENTITY_KINDS[page.entity.entity_type] }}</span>
           {% if page.listed %}<span class="badge-pill badge-accent">{{ page.listed.ticker }}</span>{% endif %}
           {% if page.listed and page.listed.sector != copy.ENTITY_SECTOR_NONE %}<span class="badge-pill">{{ page.listed.sector }}</span>{% endif %}
+          {% if radar and radar.is_cycle_member %}<span class="badge-pill badge-cycle" title="{{ copy.GRUP_CYCLE_TITLE }}">{{ copy.GRUP_CYCLE_BADGE }}</span>{% endif %}
         </div>
         <h1 id="entity-name">{{ page.entity.name }}</h1>
         <p class="entity-meta">
@@ -30,6 +31,7 @@
     </div>
     <nav class="entity-jump-nav" aria-label="{{ copy.ENTITY_JUMP_LABEL }}">
       {% if page.timeline %}<a class="jump-pill jump-pill-primary" href="#linimasa-section">{{ copy.ENTITY_TIMELINE }}</a>{% endif %}
+      {% if radar %}<a class="jump-pill" href="#radar-grup-section">{{ copy.ENTITY_RADAR_JUMP }}</a>{% endif %}
       {% if page.listed %}<a class="jump-pill" href="#ksei-section">{{ copy.ENTITY_KSEI }}</a>{% endif %}
       <a class="jump-pill" href="#berita-section">{{ copy.ENTITY_HEADLINES }}</a>
       <a class="jump-pill" href="#aktivitas-section">{{ copy.ENTITY_JUMP_WEEKS }}</a>
@@ -47,6 +49,165 @@
           {% set timeline = page.timeline %}
           {% include "_entitas_timeline.html" %}
         </ol>
+      </section>
+      {% endif %}
+
+      {% if radar %}
+      <section id="radar-grup-section" class="entity-section surface-card" aria-labelledby="entity-radar-heading">
+        <div class="radar-section-head">
+          <h2 id="entity-radar-heading">{{ copy.ENTITY_RADAR_HEADING }}</h2>
+          <div class="radar-group-badges">
+            {% if radar.is_cycle_member %}<span class="badge-pill badge-cycle" title="{{ copy.GRUP_CYCLE_TITLE }}">{{ copy.GRUP_CYCLE_BADGE }}</span>{% endif %}
+            {% if radar.as_of_label %}<span class="entity-meta">{{ radar.as_of_label }}</span>{% endif %}
+          </div>
+        </div>
+        {% if radar.group_links %}
+        <div class="radar-group-links">
+          {% for gl in radar.group_links %}
+          <a class="jump-pill" href="{{ gl.href }}">{{ gl.label }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if radar.incoming_stakes %}
+        <div class="radar-block">
+          <h3>{{ copy.GRUP_WEFF_INCOMING }}</h3>
+          <div class="radar-table-wrap">
+            <table class="radar-table">
+              <thead>
+                <tr>
+                  <th>{{ copy.GRUP_WEFF_COL_ENTITY }}</th>
+                  <th>{{ copy.GRUP_WEFF_COL_DIRECT }}</th>
+                  <th>{{ copy.GRUP_WEFF_COL_EFFECTIVE }}</th>
+                  <th>{{ copy.GRUP_WEFF_COL_HOPS }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in radar.incoming_stakes %}
+                <tr>
+                  <td>
+                    <a href="/entitas/{{ s.holder_entity_id }}">{{ s.holder_name }}</a>
+                    {% if s.holder_ticker %}<span class="badge-pill badge-accent">{{ s.holder_ticker }}</span>{% endif %}
+                    {% if s.is_cycle_member %}<span class="badge-pill badge-cycle" title="{{ copy.GRUP_CYCLE_TITLE }}">{{ copy.GRUP_CYCLE_BADGE }}</span>{% endif %}
+                  </td>
+                  <td class="radar-num">{{ s.direct_label }}</td>
+                  <td class="radar-num"><strong>{{ s.effective_label }}</strong></td>
+                  <td class="radar-num">{{ s.hop_label }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if radar.outgoing_stakes %}
+        <div class="radar-block">
+          <h3>{{ copy.GRUP_WEFF_OUTGOING }}</h3>
+          <div class="radar-table-wrap">
+            <table class="radar-table">
+              <thead>
+                <tr>
+                  <th>{{ copy.GRUP_WEFF_COL_ENTITY }}</th>
+                  <th>{{ copy.GRUP_WEFF_COL_DIRECT }}</th>
+                  <th>{{ copy.GRUP_WEFF_COL_EFFECTIVE }}</th>
+                  <th>{{ copy.GRUP_WEFF_COL_HOPS }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in radar.outgoing_stakes %}
+                <tr>
+                  <td>
+                    <a href="/entitas/{{ s.target_entity_id }}">{{ s.target_name }}</a>
+                    {% if s.target_ticker %}<span class="badge-pill badge-accent">{{ s.target_ticker }}</span>{% endif %}
+                    {% if s.is_cycle_member %}<span class="badge-pill badge-cycle" title="{{ copy.GRUP_CYCLE_TITLE }}">{{ copy.GRUP_CYCLE_BADGE }}</span>{% endif %}
+                  </td>
+                  <td class="radar-num">{{ s.direct_label }}</td>
+                  <td class="radar-num"><strong>{{ s.effective_label }}</strong></td>
+                  <td class="radar-num">{{ s.hop_label }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if radar.ppr_ksei or radar.ppr_comention %}
+        <div class="radar-block">
+          <h3>{{ copy.GRUP_PPR_HEADING }}</h3>
+          <div class="radar-split-grid">
+            <div class="radar-subcard">
+              <h4>{{ copy.GRUP_PPR_KSEI }}</h4>
+              {% if radar.ppr_ksei %}
+              <ol class="radar-list">
+                {% for p in radar.ppr_ksei %}
+                <li class="radar-list-item">
+                  <a href="/entitas/{{ p.entity_id }}">{{ p.name }}{% if p.ticker %} ({{ p.ticker }}){% endif %}</a>
+                  <span class="entity-meta">{{ p.score_label }}</span>
+                </li>
+                {% endfor %}
+              </ol>
+              {% else %}
+              <p class="empty">{{ copy.GRUP_PPR_EMPTY }}</p>
+              {% endif %}
+            </div>
+            <div class="radar-subcard">
+              <h4>{{ copy.GRUP_PPR_COMENTION }}</h4>
+              {% if radar.ppr_comention %}
+              <ol class="radar-list">
+                {% for p in radar.ppr_comention %}
+                <li class="radar-list-item">
+                  <a href="/entitas/{{ p.entity_id }}">{{ p.name }}{% if p.ticker %} ({{ p.ticker }}){% endif %}</a>
+                  <span class="entity-meta">{{ p.score_label }}</span>
+                </li>
+                {% endfor %}
+              </ol>
+              {% else %}
+              <p class="empty">{{ copy.GRUP_PPR_EMPTY }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if radar.gaps %}
+        <div class="radar-block">
+          <h3>{{ copy.GRUP_GAPS_HEADING }}</h3>
+          <ul class="radar-list">
+            {% for gap in radar.gaps %}
+            <li class="radar-list-item">
+              <div class="radar-item-main">
+                <a href="/entitas/{{ gap.other_id }}">{{ gap.other_name }}{% if gap.other_ticker %} ({{ gap.other_ticker }}){% endif %}</a>
+              </div>
+              <div class="radar-item-meta">
+                <span class="badge-pill{% if gap.is_blind_spot %} badge-cycle{% else %} badge-accent{% endif %}">{{ gap.kind_label }}</span>
+                <span class="entity-meta">{{ gap.weight_label }} · {{ gap.evidence_label }}</span>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% if radar.drift_bridges %}
+        <div class="radar-block">
+          <h3>{{ copy.GRUP_DRIFT_HEADING }}</h3>
+          <ul class="radar-list">
+            {% for d in radar.drift_bridges %}
+            <li class="radar-list-item">
+              <div class="radar-item-main">
+                <a href="/entitas/{{ d.other_id }}">{{ d.other_name }}{% if d.other_ticker %} ({{ d.other_ticker }}){% endif %}</a>
+              </div>
+              <div class="radar-item-meta">
+                <span class="badge-pill badge-accent">{{ d.class_label }}</span>
+                <span class="entity-meta">{{ d.counts_label }}</span>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
       </section>
       {% endif %}
 

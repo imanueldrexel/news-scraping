@@ -30,6 +30,7 @@
       <a class="rail-link" href="/"{% if active_nav == "home" %} aria-current="page"{% endif %}>{{ copy.TITLE }}</a>
       <a class="rail-link" href="{{ latest_href }}"{% if active_nav == "edisi" and rail_section == "today" %} aria-current="page"{% endif %}>{{ copy.RAIL_EDISI_TODAY }}</a>
       <a class="rail-link" href="/entitas"{% if active_nav == "entitas" %} aria-current="page"{% endif %}>{{ copy.RAIL_ENTITAS_IDX }}</a>
+      <a class="rail-link" href="/grup"{% if active_nav == "grup" %} aria-current="page"{% endif %}>{{ copy.GRUP_TITLE }}</a>
       <a class="rail-link" href="/edisi"{% if active_nav == "edisi" and rail_section != "today" %} aria-current="page"{% endif %}>{{ copy.RAIL_EDISI_ARCHIVE }}</a>
     </nav>
 
