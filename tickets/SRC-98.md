@@ -1,5 +1,6 @@
 # SRC-98 (#712) -- KOMPAS: stop saving external publications and government sources into articles.writer and re-evaluate SYS-329
-Status: ready-for-qa
+Status: qa-held (ready-for-qa)
+Held until: 2026-12-21 (AC2: post-deploy + owner-approved historical KOMPAS writer cleanup/re-crawl; run `venv\Scripts\python.exe scripts/eval_byline_normalization.py --seed 20261221 --sample 200`)
 Round: 0 / 3
 Red commit: 1ea861e
 Contract frozen: 2026-12-20
@@ -20,6 +21,20 @@ Contract frozen: 2026-12-20
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+
+## QA log
+- 2026-12-20 (QA Round 1, audited commit `cb89ea6`, Rule 12 HELD -- round not consumed): **VERDICT: HELD (AC2)**.
+  - **Preconditions:** `#712` is `OPEN` with `status: ready-for-qa`. `scripts/ticket.py held` reports 3 due held tickets (`SYS-135 #312`, `SYS-326 #687`, `OPS-86 #691`).
+  - **Tamper diff (`1ea861e..HEAD -- tests/unit/test_src98_acceptance.py`):** empty (0 lines changed).
+  - **Scope diff (`dev..HEAD --stat`):** 3 files changed, `288 insertions(+), 9 deletions(-)` (`kompas_crawler.py`, `tests/unit/test_src98_acceptance.py`, `tickets/SRC-98.md`). `newscrawler/core/byline_normalizer.py` untouched, non-KOMPAS scrapers untouched, `data/intel_eval/byline_norm_eligibility.json` locked at `profiles_enabled: false`, `ticker_collisions.txt` diff empty, `git diff --check` exit `0`.
+  - **Checks (verbatim):**
+    - `scripts/ticket.py verify SRC-98`: `12 passed in 8.74s`
+    - `pytest tests/unit/ -k "kompas or byline or src98" -q`: `52 passed, 6491 deselected, 1 warning in 17.77s`
+    - `scripts/check_crawlers.py --website KOMPAS`: `KOMPAS OK money 35/14 151 3 3/3 (8295ch) 3.1` (`OK=1, FALLBACK=0, PARTIAL=0, BROKEN=0, ERROR=0`)
+    - Full `tests/unit` (`NEWSLETTER_FORMAT=v1`): `38 failed, 6497 passed, 8 skipped, 30 warnings in 674.15s` — all 38 are the known legacy v1 newsletter dotenv-reload failures across 9 files; standalone 9-file rerun with `NEWSLETTER_FORMAT=v1`: `229 passed in 5.52s` (`0` other failures).
+  - **Live read-only KOMPAS DOM check (6 URLs):** `Penulis` kept (`['Ahmad Naufal Dzulfaroh']` on `www.kompas.com/tren`), legacy `read__credit__item` `Editor` (`Ferril Dennys`) excluded (`[]`), legacy `read__credit__item` `Sumber` (`Popular Science`) excluded (`[]`), modern `credit-title` `Editor` (`Yudha Pratomo`) and `Tim Redaksi` excluded (`[]`).
+  - **Isolated `%TEMP%` mutation kills:** `8/8` killed (`M1_drop_legacy_role_guard` 11 failed, `M2_allow_sumber_role` 9 failed, `M3_allow_editor_role` 4 failed, `M4_fail_open_unlabeled` 1 failed, `M5_drop_inline_text_label` 1 failed, `M6a_drop_modern_credit_title` 1 failed, `M6b_drop_modern_role_guard` 1 failed, `M7_drop_dedup` 1 failed); temp dir deleted (`exists=False`).
+  - **AC1:** PASS. **AC2:** HELD (post-deploy + owner-approved historical `KOMPAS` writer cleanup/re-crawl). Read-only `scripts/eval_byline_normalization.py --dry-run --seed 20261221 --sample 200`: `DRY-RUN OK: seed=20261221 sampled=200/200 pool_individual=2637 desk_or_wire=521 programmatic_desk_leaks=0 anchors=40 (failing=20) guide_sha256=7de5f64f064c spend=$0.0000`. **Findings:** 0 BLOCKER, 0 FOLLOW-UP, 0 NIT.
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-20: Filtered `KompasCrawler._get_reporter_from_text` by credit role (`div.read__credit__item` + modern `div.credit-title`), keeping only reporter/`Penulis` credits and dropping `Sumber`, `Editor`, `Tim Redaksi`, and unlabeled items; verified 12/12 AC1 tests, 52 targeted tests, live KOMPAS DOM (4 pages), `check_crawlers.py --website KOMPAS` OK before/after, and full `tests/unit` (6497 passed + 229/229 standalone 9-file v1 rerun, 0 other failures).
