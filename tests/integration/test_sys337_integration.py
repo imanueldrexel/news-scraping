@@ -120,6 +120,8 @@ def test_compile_three_overlapping_profiles_twice_dedups_cache_deliveries_and_is
                     ('Otoritas Jasa Keuangan', 'otoritas jasa keuangan', 'ORGANIZATION', 100),
                     ('Bank Indonesia', 'bank indonesia', 'ORGANIZATION', 90),
                     ('Aneka Tambang', 'aneka tambang', 'ORGANIZATION', 80)
+                ON CONFLICT (normalized_name, entity_type) DO UPDATE
+                    SET mention_count = EXCLUDED.mention_count
                 RETURNING entity_id
                 """
             )
@@ -133,6 +135,8 @@ def test_compile_three_overlapping_profiles_twice_dedups_cache_deliveries_and_is
                      'https://finansial.bisnis.com/read/20261218/sys337-ev1', 'Bisnis.com', 1797561000, 'saved', 0, %s),
                     ('BI pertahankan suku bunga acuan 5,75 persen',
                      'https://money.kompas.com/read/20261218/sys337-ev2', 'Kompas.com', 1797564600, 'saved', 0, %s)
+                ON CONFLICT (link) DO UPDATE
+                    SET headline = EXCLUDED.headline
                 RETURNING sitemap_id
                 """,
                 (
@@ -252,7 +256,7 @@ def test_compile_three_overlapping_profiles_twice_dedups_cache_deliveries_and_is
                 """
                 SELECT profile_id, kind, channel, artifact_path, COUNT(*)
                 FROM briefing_deliveries
-                WHERE profile_id LIKE 'sys337_ov_%' AND digest_date = %s
+                WHERE profile_id LIKE 'sys337_ov_%%' AND digest_date = %s
                 GROUP BY profile_id, kind, channel, artifact_path
                 """,
                 (digest_date,),
