@@ -329,3 +329,24 @@ Index("idx_ksei_ownership_deltas_curr_kind", KseiOwnershipDeltasTable.curr_as_of
 Index("idx_ksei_ownership_deltas_target", KseiOwnershipDeltasTable.target_entity_id, KseiOwnershipDeltasTable.curr_as_of)
 Index("idx_ksei_ownership_deltas_holder", KseiOwnershipDeltasTable.holder_entity_id, KseiOwnershipDeltasTable.curr_as_of)
 Index("idx_ksei_ownership_deltas_unreported", KseiOwnershipDeltasTable.curr_as_of, KseiOwnershipDeltasTable.is_unreported)
+
+
+class EventVoiceBalanceTable(Base):
+    """SYS-336 (#700, ADR-049, migrate_event_voice_balance.sql): per-event voice balance & SILENCE_GAP crisis detector."""
+    __tablename__ = "event_voice_balance"
+
+    event_id                 = Column(BigInteger, ForeignKey("events.event_id", ondelete="CASCADE"), primary_key=True)
+    target_entity_id         = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    self_quote_count         = Column(Integer, nullable=False)
+    regulator_quote_count    = Column(Integer, nullable=False)
+    external_quote_count     = Column(Integer, nullable=False)
+    independent_portal_count = Column(Integer, nullable=False)
+    first_external_at        = Column(DateTime(timezone=True), nullable=True)
+    first_self_at            = Column(DateTime(timezone=True), nullable=True)
+    silence_gap_hours        = Column(Float, nullable=True)
+    silence_gap_triggered    = Column(Boolean, nullable=False, server_default=text("false"))
+    updated_at               = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
+Index("idx_event_voice_balance_target", EventVoiceBalanceTable.target_entity_id, EventVoiceBalanceTable.updated_at.desc())
+Index("idx_event_voice_balance_triggered", EventVoiceBalanceTable.silence_gap_triggered, EventVoiceBalanceTable.updated_at.desc())
