@@ -4,7 +4,9 @@
 Measures every pre-registered ADR-052 gate against production `newsaggregator` (strictly
 `transaction_read_only = on`) + read-only Qdrant at $0.0000 LLM spend:
   - G52-1: Multi-hop Recall@5 lift >= +25.0 pp over baseline Qdrant+FTS
-  - G52-2: Single-hop top-5 overlap >= 0.98 (0 ms bypass overhead) and warm retrieve() p95 < 500 ms
+  - G52-2: Single-hop top-5 overlap >= 0.98 (<= 1 ms bypass overhead) and isolated
+           HippoRAG-added warm overhead p95 < 100 ms (AC3 owner amendment, Item 88 e1743,
+           2026-12-20; full end-to-end baseline vs HippoRAG p50/p95 still logged)
   - G52-3: data/hippo_graph.npz < 45 MB disk and web lazy-load RSS delta <= +60 MB
 
 Usage:
@@ -236,10 +238,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     mh_delta_p50_ms = float(np.percentile(mh_delta_ms, 50)) if mh_delta_ms else 0.0
     mh_delta_p95_ms = float(np.percentile(mh_delta_ms, 95)) if mh_delta_ms else 0.0
 
+    sh_added_max_ms = float(max(sh_delta_ms)) if sh_delta_ms else 0.0
     bars = {
         "multihop_recall5_lift_pp_ge_25": lift_pp >= 25.0,
         "single_hop_overlap_ge_098": sh_overlap >= 0.98,
-        "warm_retrieve_p95_lt_500ms": p95_ms < 500.0,
+        "hipporag_added_overhead_p95_lt_100ms": delta_p95_ms < 100.0 and sh_added_max_ms <= 1.0,
         "npz_disk_lt_45mb": disk_mb < 45.0,
         "lazy_load_rss_le_60mb": rss_delta_mb <= 60.0,
     }
