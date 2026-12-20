@@ -308,7 +308,7 @@ class TestOps88IntegrationAC3:
             # Prove the connection is genuinely read-only
             with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):
                 with conn.cursor() as cur:
-                    cur.execute("DELETE FROM event_framing_scores")
+                    cur.execute("DELETE FROM entities WHERE entity_id = -1")
             conn.rollback()
         finally:
             conn.close()
