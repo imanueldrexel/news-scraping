@@ -348,5 +348,89 @@ class EventVoiceBalanceTable(Base):
     updated_at               = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
 
 
+class BriefingProfilesTable(Base):
+    """SYS-337 (#701, ADR-050, migrate_briefing_profiles.sql): multi-profile briefing configuration."""
+    __tablename__ = "briefing_profiles"
+    __table_args__ = (
+        CheckConstraint(
+            "persona IN ('corpsec_ir','equity_fund','ministry_reg','investigative')",
+            name="briefing_profiles_persona_check",
+        ),
+        CheckConstraint(
+            "delivery_mode IN ('headline_link_only','private_internal_summary')",
+            name="briefing_profiles_delivery_mode_check",
+        ),
+        CheckConstraint(
+            "delivery_mode = 'headline_link_only' OR is_owner_internal = TRUE OR legal_clearance_ref IS NOT NULL",
+            name="briefing_profiles_summary_clearance_check",
+        ),
+    )
+
+    profile_id          = Column(String, primary_key=True)
+    name                = Column(String, nullable=False)
+    watch_id            = Column(BigInteger, ForeignKey("watch_specs.watch_id"), nullable=False)
+    persona             = Column(String, nullable=False)
+    delivery_mode       = Column(String, nullable=False, server_default=text("'headline_link_only'"))
+    is_owner_internal   = Column(Boolean, nullable=False, server_default=text("false"))
+    legal_clearance_ref = Column(String, nullable=True)
+    schedule_cron       = Column(String, nullable=False)
+    channels            = Column(ARRAY(String), nullable=False)
+    output_dir          = Column(String, nullable=False)
+    enabled             = Column(Boolean, nullable=False, server_default=text("true"))
+    updated_at          = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
+Index("idx_briefing_profiles_watch", BriefingProfilesTable.watch_id)
+
+
+class EventSummariesCacheTable(Base):
+    """SYS-337 (#701, ADR-050, migrate_briefing_profiles.sql): shared per-event verified summary cache."""
+    __tablename__ = "event_summaries_cache"
+
+    event_id         = Column(BigInteger, primary_key=True)
+    prompt_version   = Column(String, primary_key=True)
+    summary_text     = Column(String, nullable=False)
+    numbers_verified = Column(Boolean, nullable=False)
+    pasal93_clean    = Column(Boolean, nullable=False)
+    llm_cost_usd     = Column(Float, nullable=False)
+    created_at       = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
+class BriefingDeliveriesTable(Base):
+    """SYS-337 (#701, ADR-050, migrate_briefing_profiles.sql): PG 12.2 NULL-safe idempotent delivery log."""
+    __tablename__ = "briefing_deliveries"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('daily_pdf','daily_html','telegram_digest','flash_card')",
+            name="briefing_deliveries_kind_check",
+        ),
+        UniqueConstraint(
+            "profile_id",
+            "digest_date",
+            "kind",
+            "channel",
+            "artifact_path",
+            name="briefing_deliveries_profile_id_digest_date_kind_channel_arti_key",
+        ),
+    )
+
+    delivery_id   = Column(BigInteger, primary_key=True, autoincrement=True)
+    profile_id    = Column(String, ForeignKey("briefing_profiles.profile_id", ondelete="CASCADE"), nullable=False)
+    digest_date   = Column(Date, nullable=False)
+    kind          = Column(String, nullable=False)
+    channel       = Column(String, nullable=False)
+    artifact_path = Column(String, nullable=False, server_default=text("''"))
+    status        = Column(String, nullable=False)
+    delivered_at  = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
+Index(
+    "idx_briefing_deliveries_profile_date",
+    BriefingDeliveriesTable.profile_id,
+    BriefingDeliveriesTable.digest_date.desc(),
+)
+
+
+
 Index("idx_event_voice_balance_target", EventVoiceBalanceTable.target_entity_id, EventVoiceBalanceTable.updated_at.desc())
 Index("idx_event_voice_balance_triggered", EventVoiceBalanceTable.silence_gap_triggered, EventVoiceBalanceTable.updated_at.desc())
