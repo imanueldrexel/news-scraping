@@ -25,11 +25,16 @@ TEXT_PAIRS = [  # (foreground, background) as used in style.css
     ("edisi-coral-text", "edisi-butter"), ("edisi-coral-text", "edisi-mint"),
     ("edisi-coral-ink", "edisi-coral-text"),
     ("edisi-up", "edisi-paper"), ("edisi-down", "edisi-paper"),
+    ("svg-node-ink", "svg-node-bg"), ("svg-node-muted", "svg-node-bg"),
+    ("svg-cycle-ink", "svg-cycle-bg"), ("svg-blindspot-ink", "svg-blindspot-bg"),
+    ("svg-heat-high-ink", "svg-heat-high"), ("svg-turning-ink", "svg-turning-bg"),
+    ("svg-node-ink", "svg-heat-low"), ("svg-node-ink", "svg-heat-mid"),
 ]
 NON_TEXT_PAIRS = [
     ("control-line", "surface"), ("control-line", "bg"), ("control-line", "edisi-paper"),
     ("focus", "bg"), ("focus", "surface"), ("focus", "edisi-paper"), ("focus", "edisi-masthead"),
     ("accent", "bg"),
+    ("svg-node-stroke", "svg-node-bg"), ("svg-edge", "surface"),
 ]
 
 
