@@ -292,3 +292,40 @@ Index("idx_article_quotes_event", ArticleQuotesTable.event_id)
 Index("idx_article_quotes_speaker", ArticleQuotesTable.speaker_entity_id)
 Index("idx_article_quotes_org", ArticleQuotesTable.speaker_org_id)
 Index("idx_article_quotes_published", ArticleQuotesTable.published_at.desc())
+
+
+class KseiOwnershipDeltasTable(Base):
+    """SYS-338 (#702, ADR-051, migrate_ksei_ownership_deltas.sql): monthly KSEI longitudinal ownership diffs."""
+    __tablename__ = "ksei_ownership_deltas"
+    __table_args__ = (
+        CheckConstraint(
+            "delta_kind IN ('new_entry','exit','accumulation','reduction','custodian_shift','group_rewire','seized_stake')",
+            name="ksei_ownership_deltas_delta_kind_check",
+        ),
+        UniqueConstraint(
+            "prev_as_of",
+            "curr_as_of",
+            "holder_entity_id",
+            "target_entity_id",
+            name="ksei_ownership_deltas_prev_as_of_curr_as_of_holder_entity_i_key",
+        ),
+    )
+
+    delta_id         = Column(BigInteger, primary_key=True, autoincrement=True)
+    prev_as_of       = Column(Date, nullable=False)
+    curr_as_of       = Column(Date, nullable=False)
+    holder_entity_id = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), nullable=False)
+    target_entity_id = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), nullable=False)
+    prev_pct         = Column(Float, nullable=False)
+    curr_pct         = Column(Float, nullable=False)
+    delta_pct        = Column(Float, nullable=False)
+    delta_kind       = Column(String, nullable=False)
+    news_30d_count   = Column(Integer, nullable=False)
+    is_unreported    = Column(Boolean, nullable=False)
+    detected_at      = Column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
+Index("idx_ksei_ownership_deltas_curr_kind", KseiOwnershipDeltasTable.curr_as_of, KseiOwnershipDeltasTable.delta_kind)
+Index("idx_ksei_ownership_deltas_target", KseiOwnershipDeltasTable.target_entity_id, KseiOwnershipDeltasTable.curr_as_of)
+Index("idx_ksei_ownership_deltas_holder", KseiOwnershipDeltasTable.holder_entity_id, KseiOwnershipDeltasTable.curr_as_of)
+Index("idx_ksei_ownership_deltas_unreported", KseiOwnershipDeltasTable.curr_as_of, KseiOwnershipDeltasTable.is_unreported)
