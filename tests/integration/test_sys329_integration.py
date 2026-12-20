@@ -1,6 +1,7 @@
 """SYS-329 (#690, ADR-044) AC2 integration test: migrate_journalist_graph.sql and nightly builder on newsaggregator_test."""
 import importlib.util
 import json
+import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -21,6 +22,48 @@ def _load_builder():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+@pytest.fixture(autouse=True)
+def _isolate_sys329_test_db():
+    """Start and end SYS-329 integration test with clean tables on newsaggregator_test.
+
+    Earlier integration modules (e.g. test_sys327_integration.py) commit :00:00
+    hour-rounded KONTAN rows into shared newsaggregator_test without rolling back,
+    which would otherwise skew KONTAN timestamp_excluded and coverage checks.
+    """
+    def _clean():
+        conn = psycopg2.connect(
+            host=os.environ.get("POSTGRES_DB_HOST", "localhost"),
+            port=int(os.environ.get("POSTGRES_DB_PORT", 5431)),
+            user=os.environ.get("POSTGRES_DB_USER", "postgres"),
+            password=os.environ.get("POSTGRES_DB_PASS", "postgres"),
+            dbname=os.environ.get("POSTGRES_DB_NAME", "newsaggregator_test"),
+        )
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT current_database()")
+                db_name = cur.fetchone()[0]
+                if db_name != "newsaggregator_test":
+                    raise RuntimeError(
+                        f"refusing to clean {db_name!r} outside newsaggregator_test"
+                    )
+                cur.execute(
+                    "TRUNCATE chunks, entity_mentions, entity_aliases, entities, "
+                    "articles, api_usage_log, crawl_log, sitemaps "
+                    "RESTART IDENTITY CASCADE"
+                )
+                for tbl in ("journalist_beat_stats", "journalist_profiles", "event_members", "events"):
+                    cur.execute("SELECT to_regclass(%s)", (f"public.{tbl}",))
+                    if cur.fetchone()[0] is not None:
+                        cur.execute(f"DELETE FROM {tbl}")
+            conn.commit()
+        finally:
+            conn.close()
+
+    _clean()
+    yield
+    _clean()
 
 
 def _insert_article(session, link: str, source: str, headline: str, body: str, posted_dt: datetime, published_at, writer):
