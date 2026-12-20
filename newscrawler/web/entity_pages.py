@@ -5,9 +5,11 @@ the mentions of the last WEEKS weeks, the latest HEADLINES articles that name th
 two paragraphs (the L1 chunk), the rail, and for a listed company its KSEI holders, owner group and sector."""
 import math
 import re
+import threading
+import time
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Dict, List, NamedTuple, Optional, Sequence
+from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Sequence
 from urllib.parse import urlencode
 
 from sqlalchemy import text
@@ -420,8 +422,11 @@ def _listed(store, entity: EntityRow) -> Optional[dict]:
         return None
     ticker, sector = listed
     holders = store.ksei_holders(entity.entity_id)
-    group = next((g for g in build_groups([Edge(*e) for e in store.ksei_edges()]).groups
-                  if entity.entity_id in g), frozenset())
+    if hasattr(store, "ksei_group_for"):
+        group = store.ksei_group_for(entity.entity_id)
+    else:
+        group = next((g for g in build_groups([Edge(*e) for e in store.ksei_edges()]).groups
+                      if entity.entity_id in g), frozenset())
     members = store.listed_entities(sorted(group - {entity.entity_id}))
     return {"ticker": ticker, "sector": sector,
             "holders": [{"name": h.name, "stake": copy.persen(h.stake_pct),
@@ -442,8 +447,16 @@ def _row(r, posted_at, l1_text="") -> ArticleRow:
 class EntityStore:
     """The /entitas reads. Only SELECTs; one session per call."""
 
-    def __init__(self, client):
+    KSEI_GROUPS_TTL_S = 300.0
+    KSEI_GROUPS_EMPTY_TTL_S = 60.0
+
+    def __init__(self, client, ksei_ttl_s: float = KSEI_GROUPS_TTL_S, clock: Callable[[], float] = time.monotonic):
         self.client = client
+        self._ksei_ttl_s = float(ksei_ttl_s)
+        self._clock = clock
+        self._ksei_lock = threading.Lock()
+        self._ksei_groups_index: Optional[Dict[int, FrozenSet[int]]] = None
+        self._ksei_groups_expires: float = 0.0
 
     def _all(self, sql: str, **params) -> list:
         with self.client.get_session() as session:
@@ -669,6 +682,36 @@ class EntityStore:
             "SELECT r.subject_id, r.object_id, r.stake_pct::float, r.holder_kind, h.name FROM entity_relations r "
             "JOIN entities h ON h.entity_id = r.subject_id "
             "WHERE r.source = 'ksei' AND r.as_of = (SELECT max(as_of) FROM entity_relations WHERE source = 'ksei')")]
+
+    def ksei_group_for(self, entity_id: int) -> FrozenSet[int]:
+        """Return the cached KSEI conglomerate group containing `entity_id` (empty frozenset if none).
+
+        KSEI ownership snapshots update monthly; caching the built union-find index for KSEI_GROUPS_TTL_S
+        avoids fetching all ~7k KSEI edges and rebuilding the graph on every `/entitas/{id}` request (SYS-326).
+        """
+        if self._ksei_ttl_s <= 0:
+            groups = build_groups([Edge(*e) for e in self.ksei_edges()]).groups
+            return next((g for g in groups if entity_id in g), frozenset())
+
+        now = self._clock()
+        with self._ksei_lock:
+            if self._ksei_groups_index is not None and now < self._ksei_groups_expires:
+                return self._ksei_groups_index.get(entity_id, frozenset())
+
+        edges = self.ksei_edges()
+        index: Dict[int, FrozenSet[int]] = {}
+        if edges:
+            for g in build_groups([Edge(*e) for e in edges]).groups:
+                fg = frozenset(g)
+                for eid in fg:
+                    index[eid] = fg
+
+        ttl = self._ksei_ttl_s if index else min(self._ksei_ttl_s, self.KSEI_GROUPS_EMPTY_TTL_S)
+        store_now = self._clock()
+        with self._ksei_lock:
+            self._ksei_groups_index = index
+            self._ksei_groups_expires = store_now + ttl
+        return index.get(entity_id, frozenset())
 
     def listed_entities(self, ids: Sequence[int]) -> Dict[int, tuple]:
         """{entity_id: (name, ticker)} of the listed companies among `ids`."""

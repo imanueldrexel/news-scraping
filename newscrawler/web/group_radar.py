@@ -6,8 +6,11 @@ read-only `entities` / `listed_companies` metadata, always executing
 `SET LOCAL jit = off` per session. Zero on-request graph solves, zero ML
 imports, and zero stock prices or returns.
 """
+from collections import OrderedDict
 from datetime import date
-from typing import Dict, List, NamedTuple, Optional, Sequence
+import threading
+import time
+from typing import Any, Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
@@ -33,6 +36,12 @@ ENTITY_STAKE_LIMIT = 15
 ENTITY_PPR_LIMIT = 8
 ENTITY_GAP_LIMIT = 12
 ENTITY_DRIFT_LIMIT = 12
+
+# SYS-326 perf: precomputed ADR-042 tables are batch-updated daily/monthly.
+# Short TTL cache mirrors SiteStatsCache (newscrawler/web/site_stats.py).
+CACHE_TTL_S = 300.0
+FAILURE_CACHE_TTL_S = 60.0
+MAX_CACHE_ENTRIES = 512
 
 
 class EffectiveStakeRow(NamedTuple):
@@ -122,10 +131,63 @@ def _safe_sector(code: Optional[str]) -> str:
 class GroupRadarStore:
     """Read-only Postgres store for ADR-042 precomputed Group Radar tables."""
 
-    def __init__(self, client):
+    def __init__(
+        self,
+        client,
+        ttl_s: float = CACHE_TTL_S,
+        failure_ttl_s: float = FAILURE_CACHE_TTL_S,
+        max_entries: int = MAX_CACHE_ENTRIES,
+        clock: Callable[[], float] = time.monotonic,
+    ):
         self.client = client
+        self._ttl_s = float(ttl_s)
+        self._failure_ttl_s = float(failure_ttl_s)
+        self._max_entries = max(1, int(max_entries))
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._cache: "OrderedDict[tuple, Tuple[float, Any]]" = OrderedDict()
+
+    def clear_cache(self) -> None:
+        with self._lock:
+            self._cache.clear()
+
+    def _cached(self, key: tuple, loader: Callable[[], Any], is_empty_fn: Optional[Callable[[Any], bool]] = None) -> Any:
+        if self._ttl_s <= 0:
+            return loader()
+        now = self._clock()
+        with self._lock:
+            entry = self._cache.get(key)
+            if entry is not None:
+                expires_at, value = entry
+                if now < expires_at:
+                    self._cache.move_to_end(key)
+                    return value
+                del self._cache[key]
+
+        value = loader()
+        ttl = self._failure_ttl_s if (is_empty_fn is not None and is_empty_fn(value)) else self._ttl_s
+        if ttl > 0:
+            store_now = self._clock()
+            with self._lock:
+                self._cache[key] = (store_now + ttl, value)
+                self._cache.move_to_end(key)
+                if len(self._cache) > self._max_entries:
+                    expired_keys = [k for k, (exp, _) in self._cache.items() if exp <= store_now]
+                    for k in expired_keys:
+                        self._cache.pop(k, None)
+                    while len(self._cache) > self._max_entries:
+                        self._cache.popitem(last=False)
+        return value
 
     def list_groups(self, limit: int = DEFAULT_GROUP_LIMIT, min_members: int = DEFAULT_MIN_MEMBERS) -> dict:
+        key = ("list_groups", int(limit), int(min_members))
+        return self._cached(
+            key,
+            lambda: self._load_list_groups(limit=limit, min_members=min_members),
+            is_empty_fn=lambda v: v.get("as_of") is None,
+        )
+
+    def _load_list_groups(self, limit: int = DEFAULT_GROUP_LIMIT, min_members: int = DEFAULT_MIN_MEMBERS) -> dict:
         with self.client.get_session() as session:
             session.execute(text("SET LOCAL jit = off"))
 
@@ -134,17 +196,34 @@ class GroupRadarStore:
             if eff_as_of is not None:
                 rows = session.execute(
                     text(
-                        "SELECT eeo.holder_entity_id, eh.name AS holder_name, eh.ticker AS holder_ticker, "
-                        "       eeo.target_entity_id, et.name AS target_name, et.ticker AS target_ticker, "
-                        "       eeo.direct_pct, eeo.effective_pct, eeo.hop_count, eeo.is_cycle_member "
-                        "FROM entity_effective_ownership eeo "
-                        "JOIN entities eh ON eh.entity_id = eeo.holder_entity_id "
-                        "JOIN entities et ON et.entity_id = eeo.target_entity_id "
-                        "JOIN listed_companies lc ON lc.ticker = et.ticker "
-                        "WHERE eeo.as_of = :as_of AND eeo.effective_pct >= 1.0 "
-                        "ORDER BY eeo.holder_entity_id ASC, eeo.effective_pct DESC, et.ticker ASC"
+                        "WITH filtered AS ("
+                        "  SELECT eeo.holder_entity_id, eeo.target_entity_id, "
+                        "         et.name AS target_name, et.ticker AS target_ticker, "
+                        "         eeo.direct_pct, eeo.effective_pct, eeo.hop_count, eeo.is_cycle_member "
+                        "  FROM entity_effective_ownership eeo "
+                        "  JOIN entities et ON et.entity_id = eeo.target_entity_id "
+                        "  JOIN listed_companies lc ON lc.ticker = et.ticker "
+                        "  WHERE eeo.as_of = :as_of AND eeo.effective_pct >= 1.0"
+                        ") "
+                        "SELECT th.holder_entity_id, th.holder_name, th.holder_ticker, "
+                        "       f.target_entity_id, f.target_name, f.target_ticker, "
+                        "       f.direct_pct, f.effective_pct, f.hop_count, f.is_cycle_member "
+                        "FROM ("
+                        "  SELECT rh.holder_entity_id, eh.name AS holder_name, eh.ticker AS holder_ticker "
+                        "  FROM ("
+                        "    SELECT holder_entity_id, count(*) AS listed_count, max(effective_pct) AS max_eff "
+                        "    FROM filtered GROUP BY holder_entity_id"
+                        "  ) rh "
+                        "  JOIN entities eh ON eh.entity_id = rh.holder_entity_id "
+                        "  WHERE rh.listed_count >= :min_members "
+                        "     OR NOT EXISTS (SELECT 1 FROM filtered f2 GROUP BY f2.holder_entity_id HAVING count(*) >= :min_members) "
+                        "  ORDER BY rh.listed_count DESC, rh.max_eff DESC, eh.name ASC "
+                        "  LIMIT :lim"
+                        ") th "
+                        "JOIN filtered f ON f.holder_entity_id = th.holder_entity_id "
+                        "ORDER BY th.holder_entity_id ASC, f.effective_pct DESC, f.target_ticker ASC"
                     ),
-                    {"as_of": eff_as_of},
+                    {"as_of": eff_as_of, "min_members": min_members, "lim": limit},
                 ).fetchall()
 
                 grouped: Dict[int, dict] = {}
@@ -190,15 +269,20 @@ class GroupRadarStore:
                 for kind in ("ksei_blind_spot", "emergent_clique"):
                     gap_rows = session.execute(
                         text(
+                            "WITH top_gaps AS ("
+                            "  SELECT entity_a, entity_b, gap_kind, weight, evidence_count, as_of "
+                            "  FROM entity_structural_gaps "
+                            "  WHERE as_of = :as_of AND gap_kind = :kind "
+                            "  ORDER BY weight DESC, evidence_count DESC, entity_a ASC "
+                            "  LIMIT :lim"
+                            ") "
                             "SELECT g.entity_a, ea.name AS name_a, ea.ticker AS ticker_a, "
                             "       g.entity_b, eb.name AS name_b, eb.ticker AS ticker_b, "
                             "       g.gap_kind, g.weight, g.evidence_count, g.as_of "
-                            "FROM entity_structural_gaps g "
+                            "FROM top_gaps g "
                             "JOIN entities ea ON ea.entity_id = g.entity_a "
                             "JOIN entities eb ON eb.entity_id = g.entity_b "
-                            "WHERE g.as_of = :as_of AND g.gap_kind = :kind "
-                            "ORDER BY g.weight DESC, g.evidence_count DESC, g.entity_a ASC "
-                            "LIMIT :lim"
+                            "ORDER BY g.weight DESC, g.evidence_count DESC, g.entity_a ASC"
                         ),
                         {"as_of": gap_as_of, "kind": kind, "lim": INDEX_GAP_LIMIT // 2},
                     ).fetchall()
@@ -214,15 +298,20 @@ class GroupRadarStore:
             if drift_as_of is not None:
                 drift_rows = session.execute(
                     text(
+                        "WITH top_drift AS ("
+                        "  SELECT entity_a, entity_b, pair_class, articles_14d, outlets_14d, sample_sitemap_ids, as_of "
+                        "  FROM entity_drift_bridges "
+                        "  WHERE as_of = :as_of "
+                        "  ORDER BY articles_14d DESC, outlets_14d DESC, entity_a ASC "
+                        "  LIMIT :lim"
+                        ") "
                         "SELECT d.entity_a, ea.name AS name_a, ea.ticker AS ticker_a, "
                         "       d.entity_b, eb.name AS name_b, eb.ticker AS ticker_b, "
                         "       d.pair_class, d.articles_14d, d.outlets_14d, d.sample_sitemap_ids, d.as_of "
-                        "FROM entity_drift_bridges d "
+                        "FROM top_drift d "
                         "JOIN entities ea ON ea.entity_id = d.entity_a "
                         "JOIN entities eb ON eb.entity_id = d.entity_b "
-                        "WHERE d.as_of = :as_of "
-                        "ORDER BY d.articles_14d DESC, d.outlets_14d DESC, d.entity_a ASC "
-                        "LIMIT :lim"
+                        "ORDER BY d.articles_14d DESC, d.outlets_14d DESC, d.entity_a ASC"
                     ),
                     {"as_of": drift_as_of, "lim": INDEX_DRIFT_LIMIT},
                 ).fetchall()
@@ -244,6 +333,14 @@ class GroupRadarStore:
             }
 
     def group_detail(self, holder_entity_id: int) -> Optional[dict]:
+        key = ("group_detail", int(holder_entity_id))
+        return self._cached(
+            key,
+            lambda: self._load_group_detail(holder_entity_id),
+            is_empty_fn=lambda v: v is None,
+        )
+
+    def _load_group_detail(self, holder_entity_id: int) -> Optional[dict]:
         with self.client.get_session() as session:
             session.execute(text("SET LOCAL jit = off"))
 
@@ -287,14 +384,20 @@ class GroupRadarStore:
             if ppr_as_of is not None:
                 ppr_rows = session.execute(
                     text(
+                        "WITH top_ppr AS ("
+                        "  SELECT seed_entity_id, neighbor_entity_id, ppr_ksei, ppr_comention_damped, "
+                        "         rank_ksei, rank_comention, as_of "
+                        "  FROM entity_blast_ppr "
+                        "  WHERE as_of = :as_of AND seed_entity_id = ANY(:mids) "
+                        "  ORDER BY COALESCE(rank_ksei, 32767) ASC, COALESCE(rank_comention, 32767) ASC "
+                        "  LIMIT :lim"
+                        ") "
                         "SELECT p.seed_entity_id, p.neighbor_entity_id, en.name AS neighbor_name, "
                         "       en.ticker AS neighbor_ticker, p.ppr_ksei, p.ppr_comention_damped, "
                         "       p.rank_ksei, p.rank_comention, p.as_of "
-                        "FROM entity_blast_ppr p "
+                        "FROM top_ppr p "
                         "JOIN entities en ON en.entity_id = p.neighbor_entity_id "
-                        "WHERE p.as_of = :as_of AND p.seed_entity_id = ANY(:mids) "
-                        "ORDER BY COALESCE(p.rank_ksei, 32767) ASC, COALESCE(p.rank_comention, 32767) ASC "
-                        "LIMIT :lim"
+                        "ORDER BY COALESCE(p.rank_ksei, 32767) ASC, COALESCE(p.rank_comention, 32767) ASC"
                     ),
                     {"as_of": ppr_as_of, "mids": member_ids, "lim": DETAIL_PPR_LIMIT * 3},
                 ).fetchall()
@@ -318,6 +421,14 @@ class GroupRadarStore:
             }
 
     def entity_radar(self, entity_id: int) -> dict:
+        key = ("entity_radar", int(entity_id))
+        return self._cached(
+            key,
+            lambda: self._load_entity_radar(entity_id),
+            is_empty_fn=lambda v: v.get("as_of") is None,
+        )
+
+    def _load_entity_radar(self, entity_id: int) -> dict:
         with self.client.get_session() as session:
             session.execute(text("SET LOCAL jit = off"))
 
@@ -383,14 +494,20 @@ class GroupRadarStore:
             if ppr_as_of is not None:
                 ppr_rows = session.execute(
                     text(
+                        "WITH top_ppr AS ("
+                        "  SELECT seed_entity_id, neighbor_entity_id, ppr_ksei, ppr_comention_damped, "
+                        "         rank_ksei, rank_comention, as_of "
+                        "  FROM entity_blast_ppr "
+                        "  WHERE as_of = :as_of AND seed_entity_id = :eid "
+                        "  ORDER BY COALESCE(rank_ksei, 32767) ASC, COALESCE(rank_comention, 32767) ASC "
+                        "  LIMIT :lim"
+                        ") "
                         "SELECT p.seed_entity_id, p.neighbor_entity_id, en.name AS neighbor_name, "
                         "       en.ticker AS neighbor_ticker, p.ppr_ksei, p.ppr_comention_damped, "
                         "       p.rank_ksei, p.rank_comention, p.as_of "
-                        "FROM entity_blast_ppr p "
+                        "FROM top_ppr p "
                         "JOIN entities en ON en.entity_id = p.neighbor_entity_id "
-                        "WHERE p.as_of = :as_of AND p.seed_entity_id = :eid "
-                        "ORDER BY COALESCE(p.rank_ksei, 32767) ASC, COALESCE(p.rank_comention, 32767) ASC "
-                        "LIMIT :lim"
+                        "ORDER BY COALESCE(p.rank_ksei, 32767) ASC, COALESCE(p.rank_comention, 32767) ASC"
                     ),
                     {"as_of": ppr_as_of, "eid": entity_id, "lim": ENTITY_PPR_LIMIT * 2},
                 ).fetchall()
@@ -468,22 +585,24 @@ def _query_gaps_for_entities(session, entity_ids: Sequence[int], limit: int) -> 
         return []
     rows = session.execute(
         text(
-            "WITH matched AS ("
-            "  SELECT entity_a, entity_b, gap_kind, weight, evidence_count, as_of "
-            "  FROM entity_structural_gaps WHERE as_of = :as_of AND entity_a = ANY(:ids) "
-            "  UNION ALL "
-            "  SELECT entity_a, entity_b, gap_kind, weight, evidence_count, as_of "
-            "  FROM entity_structural_gaps WHERE as_of = :as_of AND entity_b = ANY(:ids) "
+            "WITH top_matched AS ("
+            "  SELECT entity_a, entity_b, gap_kind, weight, evidence_count, as_of FROM ("
+            "    SELECT entity_a, entity_b, gap_kind, weight, evidence_count, as_of "
+            "    FROM entity_structural_gaps WHERE as_of = :as_of AND entity_a = ANY(:ids) "
+            "    UNION "
+            "    SELECT entity_a, entity_b, gap_kind, weight, evidence_count, as_of "
+            "    FROM entity_structural_gaps WHERE as_of = :as_of AND entity_b = ANY(:ids)"
+            "  ) u "
+            "  ORDER BY weight DESC, evidence_count DESC, entity_a ASC, entity_b ASC "
+            "  LIMIT :lim"
             ") "
-            "SELECT DISTINCT ON (m.entity_a, m.entity_b, m.gap_kind) "
-            "       m.entity_a, ea.name AS name_a, ea.ticker AS ticker_a, "
+            "SELECT m.entity_a, ea.name AS name_a, ea.ticker AS ticker_a, "
             "       m.entity_b, eb.name AS name_b, eb.ticker AS ticker_b, "
             "       m.gap_kind, m.weight, m.evidence_count, m.as_of "
-            "FROM matched m "
+            "FROM top_matched m "
             "JOIN entities ea ON ea.entity_id = m.entity_a "
             "JOIN entities eb ON eb.entity_id = m.entity_b "
-            "ORDER BY m.entity_a, m.entity_b, m.gap_kind, m.weight DESC "
-            "LIMIT :lim"
+            "ORDER BY m.weight DESC, m.evidence_count DESC, m.entity_a ASC, m.entity_b ASC"
         ),
         {"as_of": gap_as_of, "ids": list(entity_ids), "lim": limit},
     ).fetchall()
@@ -507,22 +626,24 @@ def _query_drift_for_entities(session, entity_ids: Sequence[int], limit: int) ->
         return []
     rows = session.execute(
         text(
-            "WITH matched AS ("
-            "  SELECT entity_a, entity_b, pair_class, articles_14d, outlets_14d, sample_sitemap_ids, as_of "
-            "  FROM entity_drift_bridges WHERE as_of = :as_of AND entity_a = ANY(:ids) "
-            "  UNION ALL "
-            "  SELECT entity_a, entity_b, pair_class, articles_14d, outlets_14d, sample_sitemap_ids, as_of "
-            "  FROM entity_drift_bridges WHERE as_of = :as_of AND entity_b = ANY(:ids) "
+            "WITH top_matched AS ("
+            "  SELECT entity_a, entity_b, pair_class, articles_14d, outlets_14d, sample_sitemap_ids, as_of FROM ("
+            "    SELECT entity_a, entity_b, pair_class, articles_14d, outlets_14d, sample_sitemap_ids, as_of "
+            "    FROM entity_drift_bridges WHERE as_of = :as_of AND entity_a = ANY(:ids) "
+            "    UNION "
+            "    SELECT entity_a, entity_b, pair_class, articles_14d, outlets_14d, sample_sitemap_ids, as_of "
+            "    FROM entity_drift_bridges WHERE as_of = :as_of AND entity_b = ANY(:ids)"
+            "  ) u "
+            "  ORDER BY articles_14d DESC, outlets_14d DESC, entity_a ASC, entity_b ASC "
+            "  LIMIT :lim"
             ") "
-            "SELECT DISTINCT ON (m.entity_a, m.entity_b) "
-            "       m.entity_a, ea.name AS name_a, ea.ticker AS ticker_a, "
+            "SELECT m.entity_a, ea.name AS name_a, ea.ticker AS ticker_a, "
             "       m.entity_b, eb.name AS name_b, eb.ticker AS ticker_b, "
             "       m.pair_class, m.articles_14d, m.outlets_14d, m.sample_sitemap_ids, m.as_of "
-            "FROM matched m "
+            "FROM top_matched m "
             "JOIN entities ea ON ea.entity_id = m.entity_a "
             "JOIN entities eb ON eb.entity_id = m.entity_b "
-            "ORDER BY m.entity_a, m.entity_b, m.articles_14d DESC "
-            "LIMIT :lim"
+            "ORDER BY m.articles_14d DESC, m.outlets_14d DESC, m.entity_a ASC, m.entity_b ASC"
         ),
         {"as_of": drift_as_of, "ids": list(entity_ids), "lim": limit},
     ).fetchall()
