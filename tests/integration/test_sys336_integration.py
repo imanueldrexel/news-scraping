@@ -309,11 +309,12 @@ class TestAC2EventVoiceBalanceIntegration:
                                 ),
                             )
 
-                # Register all 50 issuers in watch_specs
+                # Register all 50 issuers in watch_specs (idempotent across runs since conftest does not truncate watch_specs)
                 cur.execute(
                     """
                     INSERT INTO watch_specs (slug, name, mode, seed_entity_ids, expansion_rule)
                     VALUES ('sys336-test-watch', 'SYS-336 Test Issuers', 'entity', %s, 'none')
+                    ON CONFLICT (slug) DO UPDATE SET seed_entity_ids = EXCLUDED.seed_entity_ids
                     """,
                     (watched_issuer_ids,),
                 )
