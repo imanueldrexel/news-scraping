@@ -83,9 +83,12 @@ class TestAC2AffiliationsQuotesIntegration:
                         (%s, '"Kami menargetkan pertumbuhan kredit yang sehat sepanjang tahun ini," ujar Darmawan Junaidi, Direktur Utama PT Bank Mandiri Tbk. "Likuiditas tetap terjaga," ujarnya.'),
                         (%s, '"Kami menargetkan pertumbuhan kredit yang sehat sepanjang tahun ini," kata Darmawan Junaidi di Jakarta.'),
                         (%s, '"Keputusan tersebut diambil sesuai prosedur," tegas Karen Agustiawan, mantan Direktur Utama PT Pertamina.')
+                    RETURNING articles_id, sitemap_id
                     """,
                     (s1, s2, s3),
                 )
+                aids = {sid: aid for aid, sid in cur.fetchall()}
+                a1, a2, a3 = aids[s1], aids[s2], aids[s3]
 
                 # Seed an event so s1 & s2 share event_id
                 cur.execute(
@@ -98,8 +101,8 @@ class TestAC2AffiliationsQuotesIntegration:
                 event_id = cur.fetchone()[0]
                 cur.execute(
                     """
-                    INSERT INTO event_members (event_id, sitemap_id, canonical_sitemap_id)
-                    VALUES (%s, %s, %s), (%s, %s, %s)
+                    INSERT INTO event_members (event_id, sitemap_id, canonical_sitemap_id, atom_key)
+                    VALUES (%s, %s, %s, 'sys335_atom_1'), (%s, %s, %s, 'sys335_atom_1')
                     """,
                     (event_id, s1, s1, event_id, s2, s1),
                 )
@@ -107,28 +110,28 @@ class TestAC2AffiliationsQuotesIntegration:
                 # Seed entity_mentions with role_text
                 cur.execute(
                     """
-                    INSERT INTO entity_mentions (sitemap_id, entity_id, role_text, posted_at)
+                    INSERT INTO entity_mentions (article_id, sitemap_id, entity_id, source, role_text, posted_at)
                     VALUES
-                        (%s, %s, 'Direktur Utama PT Bank Mandiri Tbk', 20261219),
-                        (%s, %s, NULL, 20261219),
-                        (%s, %s, 'Direktur Bank Mandiri', 20261219),
-                        (%s, %s, 'Direktur Bank Mandiri', 20261219),
-                        (%s, %s, NULL, 20261219),
-                        (%s, %s, 'Direktur Utama PT Bank Mandiri Tbk', 20261219),
-                        (%s, %s, NULL, 20261219),
-                        (%s, %s, 'mantan Direktur Utama PT Pertamina', 20261219),
-                        (%s, %s, NULL, 20261219)
+                        (%s, %s, %s, 'KONTAN', 'Direktur Utama PT Bank Mandiri Tbk', '2026-12-19'),
+                        (%s, %s, %s, 'KONTAN', NULL, '2026-12-19'),
+                        (%s, %s, %s, 'KONTAN', 'Direktur Bank Mandiri', '2026-12-19'),
+                        (%s, %s, %s, 'KONTAN', 'Direktur Bank Mandiri', '2026-12-19'),
+                        (%s, %s, %s, 'KONTAN', NULL, '2026-12-19'),
+                        (%s, %s, %s, 'CNBC', 'Direktur Utama PT Bank Mandiri Tbk', '2026-12-19'),
+                        (%s, %s, %s, 'CNBC', NULL, '2026-12-19'),
+                        (%s, %s, %s, 'TEMPO', 'mantan Direktur Utama PT Pertamina', '2026-12-19'),
+                        (%s, %s, %s, 'TEMPO', NULL, '2026-12-19')
                     """,
                     (
-                        s1, ent_ids["Darmawan Junaidi"],
-                        s1, ent_ids["PT Bank Mandiri (Persero) Tbk"],
-                        s1, ent_ids["Budi"],
-                        s1, ent_ids["Budi Santoso"],
-                        s1, ent_ids["Kompas.com"],
-                        s2, ent_ids["Darmawan Junaidi"],
-                        s2, ent_ids["PT Bank Mandiri (Persero) Tbk"],
-                        s3, ent_ids["Karen Agustiawan"],
-                        s3, ent_ids["PT Pertamina (Persero)"],
+                        a1, s1, ent_ids["Darmawan Junaidi"],
+                        a1, s1, ent_ids["PT Bank Mandiri (Persero) Tbk"],
+                        a1, s1, ent_ids["Budi"],
+                        a1, s1, ent_ids["Budi Santoso"],
+                        a1, s1, ent_ids["Kompas.com"],
+                        a2, s2, ent_ids["Darmawan Junaidi"],
+                        a2, s2, ent_ids["PT Bank Mandiri (Persero) Tbk"],
+                        a3, s3, ent_ids["Karen Agustiawan"],
+                        a3, s3, ent_ids["PT Pertamina (Persero)"],
                     ),
                 )
             conn.commit()

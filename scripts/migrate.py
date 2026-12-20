@@ -84,6 +84,7 @@ MIGRATIONS = [
     "migrate_outlet_intelligence_stats.sql",
     "migrate_journalist_graph.sql",
     "migrate_early_warning_signals.sql",
+    "migrate_affiliations_quotes.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the

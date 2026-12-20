@@ -240,3 +240,55 @@ Index(
     EarlyWarningSignalsTable.watch_id,
     EarlyWarningSignalsTable.first_seen_at.desc(),
 )
+
+
+class PersonOrgAffiliationsTable(Base):
+    """SYS-335 (#699, ADR-049, migrate_affiliations_quotes.sql): person-org affiliations with is_former guard."""
+    __tablename__ = "person_org_affiliations"
+
+    person_entity_id          = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    org_entity_id             = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="CASCADE"), primary_key=True)
+    role_label                = Column(String, nullable=False)
+    is_former                 = Column(Boolean, primary_key=True, nullable=False, server_default=text("false"))
+    is_corsec_or_spokesperson = Column(Boolean, nullable=False, server_default=text("false"))
+    evidence_count            = Column(Integer, nullable=False)
+    confidence                = Column(Float, nullable=False)
+    first_seen                = Column(Date, nullable=True)
+    last_seen                 = Column(Date, nullable=True)
+
+
+Index(
+    "idx_person_org_affiliations_org",
+    PersonOrgAffiliationsTable.org_entity_id,
+    PersonOrgAffiliationsTable.is_former,
+)
+Index(
+    "idx_person_org_affiliations_person",
+    PersonOrgAffiliationsTable.person_entity_id,
+)
+
+
+class ArticleQuotesTable(Base):
+    """SYS-335 (#699, ADR-049, migrate_affiliations_quotes.sql): deterministic Indonesian quote attribution & 5-gram dedup."""
+    __tablename__ = "article_quotes"
+    __table_args__ = (
+        UniqueConstraint("sitemap_id", "quote_5gram_hash", name="article_quotes_sitemap_id_quote_5gram_hash_key"),
+    )
+
+    quote_id           = Column(BigInteger, primary_key=True, autoincrement=True)
+    sitemap_id         = Column(BigInteger, ForeignKey("sitemaps.sitemap_id", ondelete="CASCADE"), nullable=False)
+    event_id           = Column(BigInteger, nullable=True)
+    speaker_entity_id  = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="SET NULL"), nullable=True)
+    speaker_org_id     = Column(BigInteger, ForeignKey("entities.entity_id", ondelete="SET NULL"), nullable=True)
+    is_former_speaker  = Column(Boolean, nullable=False, server_default=text("false"))
+    quote_text         = Column(String, nullable=False)
+    quote_5gram_hash   = Column(String, nullable=False)
+    is_canonical_quote = Column(Boolean, nullable=False, server_default=text("true"))
+    quote_verb         = Column(String, nullable=False)
+    published_at       = Column(DateTime(timezone=True), nullable=True)
+
+
+Index("idx_article_quotes_event", ArticleQuotesTable.event_id)
+Index("idx_article_quotes_speaker", ArticleQuotesTable.speaker_entity_id)
+Index("idx_article_quotes_org", ArticleQuotesTable.speaker_org_id)
+Index("idx_article_quotes_published", ArticleQuotesTable.published_at.desc())
