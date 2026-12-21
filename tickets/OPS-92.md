@@ -1,5 +1,5 @@
 # OPS-92 (#716) -- OpenAICompatLabeller sends no reasoning_effort=none, so weekly filter drift audit gets empty answers (refs OPS-18 #123, SYS-202 #456)
-Status: ready-for-qa
+Status: qa-passed (round 1, 2026-12-21)
 Round: 1 / 3
 Red commit: 5586653
 Contract frozen: 2026-12-21
@@ -22,6 +22,10 @@ Contract frozen: 2026-12-21
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| N1 | 1 | NIT | -- | scripts/experiments/probe_extraction_cost.py:80 still lacks reasoning_effort (out of scope; dev noted it) | noted |
+
+## QA log
+2026-12-21 QA r1: Verify 4 passed; ops92+gold+drift files 75 passed; tests/unit 6667 passed, 8 skipped; tamper diff empty; scope diff = label_filter_gold.py + test + ticket only. Live AC3 re-probe (own 20 rows, ds mocked, 0 DB writes): HTTP 200, finish stop, prompt 4289 / completion 449 / reasoning 0, 20/20 parsed, USD <= 0.0017. Mutants: 6 killed, 1 equivalent survivor (getattr swap, still guarded by `if choices`); unguarded-index mutant killed. VERDICT: PASS
 
 ## Dev log (newest first, 1-3 lines per session)
 2026-12-21 dev r1: call() sends reasoning_effort="none" plus the thinking switch; empty content logs finish_reason + prompt/completion/reasoning tokens (safe on missing choices/usage). Verify 4 passed; tests/unit 6667 passed, 8 skipped. Live 20-headline probe PASS (see AC3).
