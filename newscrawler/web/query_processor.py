@@ -30,7 +30,8 @@ from typing import List, Optional, Sequence
 
 from sqlalchemy import text
 
-from newscrawler.core import web_copy as copy
+from newscrawler.web import i18n
+from newscrawler.web.i18n import copy
 from newscrawler.core.constants import (
     RAG_ANSWER_MAX_TOKENS,
     RAG_ANSWER_TIMEOUT_S,
@@ -1141,11 +1142,13 @@ class QueryProcessor:
         session (retrieval, SYS-104); without it, the answered turns' questions."""
         hits = self.retrieve(question, filters, today, history=session_history if thread is None else thread)
         result = self.answer(question, hits, session_history, today)
+        with i18n.pinned("id"):   # SYS-344: the JSON API is not the page; its source dates stay Indonesian
+            sources = [card(h["n"], h) for h in hits]
         return {
             "question": question,
             "answer_status": result.status,
             "answer": result.text,
             "numbers_unverified": result.unverified is not None,
-            "sources": [card(h["n"], h) for h in hits],
+            "sources": sources,
             "graph_paths": result.graph_paths,
         }

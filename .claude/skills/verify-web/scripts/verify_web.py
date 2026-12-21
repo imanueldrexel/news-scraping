@@ -36,6 +36,7 @@ READY_TIMEOUT_S = 120
 PYTHON = REPO / "venv" / "Scripts" / "python.exe"
 
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(REPO / ".env")
@@ -330,7 +331,101 @@ def _drive(rec: Recorder, state: dict, journey: str, args) -> bool:
     return ok
 
 
+# ── SYS-344: the ID | EN toggle, in a real browser ───────────────────────────
+
+VIEWPORTS = ((1440, 900), (768, 1024), (375, 812))
+THEMES = ("light", "dark")
+
+
+def _discover_pages(rec: Recorder, base: str) -> list:
+    """(label, path) of the 11 page kinds: /, /entitas, an entity, /grup, a group, /edisi, an edition and the
+    four SVG surfaces. Ids come from the private instance's own links and a read-only id lookup."""
+    pages = [("home", "/"), ("entitas", "/entitas")]
+
+    def first_href(path: str, pattern: str) -> Optional[str]:
+        r = rec.request("GET", base + path, "discover" + path.strip("/").replace("/", "-"))
+        a = BeautifulSoup(r.text, "html.parser").select_one(f"a[href^='{pattern}']")
+        return a.get("href") if a else None
+
+    for label, index, prefix in (("entity", "/entitas", "/entitas/"), ("group", "/grup", "/grup/"),
+                                 ("edition", "/edisi", "/edisi/20")):
+        href = first_href(index, prefix)
+        if label == "group":
+            pages.append(("grup", "/grup"))
+        if label == "edition":
+            pages.append(("edisi", "/edisi"))
+        if href:
+            pages.append((label, href))
+    sys.path.insert(0, str(REPO / "scripts"))
+    import check_svg_surfaces_p95 as svg_ids   # read-only id lookup
+    peta_eid, alur_eid, ev_id = svg_ids._discover_ids()
+    pages += [("svg-peta-grup", f"/entitas/{peta_eid}/peta-grup"), ("svg-alur", f"/entitas/{alur_eid}/alur"),
+              ("svg-spektrum", f"/peristiwa/{ev_id}/spektrum"), ("svg-media-peta", "/media/peta")]
+    return pages
+
+
+def drive_lang(rec: Recorder, state: dict, langs: tuple) -> bool:
+    """Every page kind in each language: HTTP first (status, <html lang>, one toggle), then Chrome at three
+    viewports in light and dark: 0 px horizontal overflow, no header overlap, a mobile toggle >= 44x44,
+    no console errors."""
+    import cdp_layout
+    base = state["base"]
+    pages = _discover_pages(rec, base)
+    ok = rec.step("page kinds discovered", len(pages) == 11, f"{len(pages)}: " + ", ".join(p for _, p in pages))
+    for lang in langs:
+        rec.http.cookies.set("ns2_lang", lang, domain="127.0.0.1")
+        bad = []
+        for label, path in pages:
+            r = rec.request("GET", base + path, f"lang-{lang}-{label}")
+            soup = BeautifulSoup(r.text, "html.parser")
+            html_lang = (soup.find("html") or {}).get("lang")
+            toggles = soup.select("[data-lang-toggle]")
+            if r.status_code != 200 or html_lang != lang or len(toggles) != 1:
+                bad.append(f"{path}: HTTP {r.status_code} html lang={html_lang} toggles={len(toggles)}")
+        ok &= rec.step(f"[{lang}] {len(pages)} pages: 200, <html lang>, one toggle", not bad, "; ".join(bad) or "all match")
+    rec.http.cookies.clear()
+
+    try:
+        browser = cdp_layout.Browser()
+    except Exception as exc:   # noqa: BLE001
+        return rec.step("Chrome available", False, f"{type(exc).__name__}: {exc}")
+    try:
+        for lang in langs:
+            for theme in THEMES:
+                for (w, h) in VIEWPORTS:
+                    fails, cells = [], 0
+                    for label, path in pages:
+                        m = browser.measure(base + path, base, lang, theme, w, h)
+                        cells += 1
+                        problems = []
+                        if not m.get("ready"):
+                            problems.append("page did not finish loading")
+                        if m.get("overflow_px"):
+                            problems.append(f"overflow {m['overflow_px']}px")
+                        if m.get("overlaps"):
+                            problems.append("header overlap " + ", ".join(m["overlaps"]))
+                        if m.get("html_lang") != lang:
+                            problems.append(f"html lang={m.get('html_lang')}")
+                        tg = m.get("toggle")
+                        if not tg:
+                            problems.append("toggle not visible")
+                        elif w <= 640 and (tg["w"] < 44 or tg["h"] < 44):
+                            problems.append(f"mobile toggle {tg['w']:.0f}x{tg['h']:.0f} < 44x44")
+                        if m.get("toggle_active", "").lower() != lang:
+                            problems.append(f"active code {m.get('toggle_active')!r}")
+                        if m.get("console_errors"):
+                            problems.append("console: " + " | ".join(m["console_errors"][:2]))
+                        if problems:
+                            fails.append(f"{label} {path}: " + "; ".join(problems))
+                    ok &= rec.step(f"[{lang}/{theme}/{w}x{h}] {cells} pages: 0px overflow, no header overlap, "
+                                   f"toggle ok, 0 console errors", not fails, "; ".join(fails) or "clean")
+    finally:
+        browser.close()
+    return ok
+
+
 # ── main ─────────────────────────────────────────────────────────────────────
+
 
 def smoke(args) -> int:
     owner_before = _listener_pid(OWNER_PORT)
@@ -343,6 +438,13 @@ def smoke(args) -> int:
         ok = doctor(rec, state)
         args.query = getattr(args, "query", None)
         ok &= _drive(rec, state, "entitas", args)
+        if getattr(args, "lang", None):
+            langs = ("en", "id") if args.lang == "both" else (args.lang,)
+            before = _web_spend_today()
+            ok &= drive_lang(rec, state, langs)
+            after = _web_spend_today()
+            ok &= rec.step("no LLM spend (--lang run)", before is not None and before == after,
+                           f"web:% api_usage_log today before={before} after={after}")
     finally:
         cleaned = cleanup(verbose=False)
         rec.step("cleanup", cleaned, "our pid gone and our port free")
@@ -369,6 +471,9 @@ def main(argv=None) -> int:
     sub.add_parser("cleanup")
     sp = sub.add_parser("smoke")
     sp.add_argument("--query")
+    sp.add_argument("--lang", choices=("en", "id", "both"),
+                    help="SYS-344: also drive every page kind in this UI language (both = en and id) in Chrome, "
+                         "light and dark, at 1440x900, 768x1024 and 375x812")
     args = p.parse_args(argv)
 
     if args.cmd == "launch":

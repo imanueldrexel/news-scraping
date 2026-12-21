@@ -22,6 +22,16 @@
         </svg>
         <kbd class="omni-kbd">{{ copy.OMNI_SHORTCUT }}</kbd>
       </button>
+      {#- SYS-344: one compact ID | EN pill; the href is the no-JS fallback, page.js rebuilds it from location. -#}
+      {%- set next_lang = other_lang() %}
+      <a class="lang-toggle" data-lang-toggle data-lang-next="{{ next_lang }}"
+         href="{{ lang_href(request, next_lang) if request else '?lang=' ~ next_lang }}"
+         hreflang="{{ next_lang }}" aria-label="{{ copy.LANG_TOGGLE_LABEL }}: {{ copy.LANG_NAME_EN if next_lang == 'en' else copy.LANG_NAME_ID }}"
+         title="{{ copy.LANG_TOGGLE_LABEL }}">
+        <span class="lang-code{% if lang_code() == 'id' %} is-active{% endif %}" lang="id" aria-hidden="true">{{ copy.LANG_CODE_ID }}</span>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <span class="lang-code{% if lang_code() == 'en' %} is-active{% endif %}" lang="en" aria-hidden="true">{{ copy.LANG_CODE_EN }}</span>
+      </a>
       <button type="button" class="theme-toggle" data-theme-toggle
               aria-label="{{ copy.THEME_TOGGLE }}" title="{{ copy.THEME_TOGGLE }}"
               data-label-light="{{ copy.THEME_LIGHT }}" data-label-dark="{{ copy.THEME_DARK }}">

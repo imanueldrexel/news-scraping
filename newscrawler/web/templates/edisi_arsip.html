@@ -28,15 +28,15 @@
         {% for item in group.editions %}
         <li class="edisi-archive-card{% if outer_first and loop.first %} is-latest{% endif %}">
           <div class="edisi-archive-meta">
-            <span class="edisi-dateline">{{ item.dateline }}</span>
+            <span class="edisi-dateline"{{ news_lang() }}>{{ item.dateline }}</span>
             {% if outer_first and loop.first %}<span class="edisi-badge-coral">{{ copy.EDISI_ARCHIVE_LATEST }}</span>{% endif %}
             {% if not item.has_json %}<span class="edisi-badge-mint">{{ copy.EDISI_ARCHIVE_LEGACY_BADGE }}</span>{% endif %}
           </div>
-          <h3 class="edisi-archive-item-title">
+          <h3 class="edisi-archive-item-title"{{ news_lang() }}>
             <a href="/edisi/{{ item.iso_date }}">{{ item.title }}</a>
           </h3>
           {% if item.preview %}
-          <p class="edisi-archive-preview">{{ item.preview }}</p>
+          <p class="edisi-archive-preview"{{ news_lang() }}>{{ item.preview }}</p>
           {% endif %}
           {% if item.article_count and item.outlet_count %}
           <p class="edisi-meta-line">{{ copy.EDISI_ARCHIVE_COUNTS.format(articles=copy.angka(item.article_count), portals=copy.angka(item.outlet_count)) }}</p>

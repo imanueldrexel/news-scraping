@@ -51,9 +51,12 @@ def _free_port() -> int:
     return port
 
 
-def _fetch(url: str, timeout: float = 15.0):
+def _fetch(url: str, timeout: float = 15.0, lang: str = ""):
     t0 = time.perf_counter()
-    req = urllib.request.Request(url, headers={"User-Agent": "sys341-p95-bench/1.0"})
+    headers = {"User-Agent": "sys341-p95-bench/1.0"}
+    if lang:
+        headers["Cookie"] = f"ns2_lang={lang}"   # SYS-344: the UI language of the timed GET
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         body = resp.read().decode("utf-8", errors="replace")
         status = resp.status
@@ -147,6 +150,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Benchmark SYS-341 SVG intelligence surfaces p95 latency (AC3)")
     parser.add_argument("--runs", type=int, default=DEFAULT_RUNS, help="Number of timed requests per route (default: 20)")
     parser.add_argument("--base-url", type=str, default=None, help="Existing ephemeral server base URL (auto-starts ephemeral port if omitted)")
+    parser.add_argument("--lang", choices=("en", "id", "both"), default="both",
+                        help="UI language of the timed GETs: en, id or both (default: both; SYS-344)")
     parser.add_argument("--budget-ms", type=float, default=BUDGET_MS, help="p95 latency budget in ms (default: 200)")
     args = parser.parse_args(argv)
 
@@ -174,34 +179,38 @@ def main(argv=None) -> int:
         rss_before = _rss_mb(proc.pid) if proc else 0.0
 
         # Warm-up 1 request per route (DB pool + template cache)
-        for name, path in routes:
-            st, body, ms = _fetch(f"{base}{path}")
-            if st != 200 or "<svg" not in body:
-                print(f"FAIL warm-up GET {path}: HTTP {st}, svg={'<svg' in body}")
-                return 1
-            print(f"warm-up GET {path}: HTTP {st} ({ms:.1f} ms)")
-
-        timings = {name: [] for name, _ in routes}
-        for i in range(1, args.runs + 1):
+        langs = ("en", "id") if args.lang == "both" else (args.lang,)
+        for lang in langs:
             for name, path in routes:
-                st, body, ms = _fetch(f"{base}{path}")
+                st, body, ms = _fetch(f"{base}{path}", lang=lang)
                 if st != 200 or "<svg" not in body:
-                    print(f"FAIL [{i}/{args.runs}] GET {path}: HTTP {st}")
+                    print(f"FAIL warm-up GET {path} [{lang}]: HTTP {st}, svg={'<svg' in body}")
                     return 1
-                timings[name].append(ms)
+                print(f"warm-up GET {path} [{lang}]: HTTP {st} ({ms:.1f} ms)")
+
+        timings = {(name, lang): [] for name, _ in routes for lang in langs}
+        for i in range(1, args.runs + 1):
+            for lang in langs:
+                for name, path in routes:
+                    st, body, ms = _fetch(f"{base}{path}", lang=lang)
+                    if st != 200 or "<svg" not in body:
+                        print(f"FAIL [{i}/{args.runs}] GET {path} [{lang}]: HTTP {st}")
+                        return 1
+                    timings[(name, lang)].append(ms)
 
         rss_after = _rss_mb(proc.pid) if proc else 0.0
         all_times = []
         ok = True
-        for name, path in routes:
-            vals = timings[name]
-            all_times.extend(vals)
-            rp50 = p50(vals)
-            rp95 = p95(vals)
-            rmax = max(vals)
-            print(f"{path} ({args.runs} runs): p50={rp50:.1f} ms, p95={rp95:.1f} ms, max={rmax:.1f} ms")
-            if rp95 >= args.budget_ms:
-                ok = False
+        for lang in langs:
+            for name, path in routes:
+                vals = timings[(name, lang)]
+                all_times.extend(vals)
+                rp50 = p50(vals)
+                rp95 = p95(vals)
+                rmax = max(vals)
+                print(f"{path} [{lang}] ({args.runs} runs): p50={rp50:.1f} ms, p95={rp95:.1f} ms, max={rmax:.1f} ms")
+                if rp95 >= args.budget_ms:
+                    ok = False
 
         overall_p95 = p95(all_times)
         print(f"combined ({len(all_times)} requests): p95={overall_p95:.1f} ms (budget < {args.budget_ms:.0f} ms)")

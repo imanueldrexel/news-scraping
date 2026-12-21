@@ -287,7 +287,7 @@ def _wire_app(monkeypatch, radar_store, entity_store):
     monkeypatch.setattr(app_mod, "_get_entity_store", lambda: entity_store)
     monkeypatch.setattr(app_mod, "_processor", None)
     monkeypatch.setattr(app_mod, "_dense_repo", None)
-    return TestClient(app_mod.app)
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
 
 class TestSys326AcceptanceAC1:

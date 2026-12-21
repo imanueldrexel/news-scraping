@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import List, Optional, Tuple
 
-from newscrawler.core import web_copy as copy
+from newscrawler.web.i18n import copy
 from newscrawler.core.filter_rubric import TOPIC_SOFT, TOPICS
 from newscrawler.core.newsletter_copy import OUTLET_NAMES, outlet
 

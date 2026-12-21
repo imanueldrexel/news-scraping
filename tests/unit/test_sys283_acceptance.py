@@ -150,7 +150,7 @@ def test_ac3_shared_articles_uses_smaller_first_nested_loop_and_preserves_page_s
     monkeypatch.setattr(entity_pages, "TIMELINE_OFF_FLAG", tmp_path / "absent.flag")
     monkeypatch.setattr(entity_pages, "TIMELINE_ENABLED", True)
 
-    client = TestClient(app_mod.app)
+    client = TestClient(app_mod.app, cookies={"ns2_lang": "id"})
     for eid in (1, 2):
         store.calls.clear()
         assert client.get(f"/entitas/{eid}").status_code == 200

@@ -8,9 +8,9 @@
         <a class="edisi-back-link" href="/edisi">{{ copy.EDISI_ARCHIVE_BACK }}</a>
         <span class="edisi-dateline">{{ edition.dateline }}</span>
       </div>
-      <h1 class="edisi-title" id="edisi-title">{{ edition.title }}</h1>
+      <h1 class="edisi-title" id="edisi-title"{{ news_lang() }}>{{ edition.title }}</h1>
       {% if edition.hook %}
-      <p class="edisi-hook">{{ edition.hook }}</p>
+      <p class="edisi-hook"{{ news_lang() }}>{{ edition.hook }}</p>
       {% endif %}
       {% if edition.article_count and edition.outlet_count %}
       <p class="edisi-meta-line">{{ copy.EDISI_ARCHIVE_COUNTS.format(articles=copy.angka(edition.article_count), portals=copy.angka(edition.outlet_count)) }}</p>
@@ -18,7 +18,7 @@
     </section>
 
     {% if edition.degraded_notice %}
-    <div class="edisi-notice" role="status">{{ edition.degraded_notice }}</div>
+    <div class="edisi-notice" role="status"{{ news_lang() }}>{{ edition.degraded_notice }}</div>
     {% endif %}
 
     {% if edition.is_fallback %}
@@ -26,19 +26,19 @@
     <section class="edisi-fallback-body" id="edisi-fallback">
       {% for block in edition.fallback_blocks %}
         {% if block.kind == "h2" %}
-        <h2 class="edisi-fallback-h2">{{ block.text }}</h2>
+        <h2 class="edisi-fallback-h2"{{ news_lang() }}>{{ block.text }}</h2>
         {% elif block.kind == "h3" %}
-        <h3 class="edisi-fallback-h3">{{ block.text }}</h3>
+        <h3 class="edisi-fallback-h3"{{ news_lang() }}>{{ block.text }}</h3>
         {% elif block.kind == "ul" %}
         <ul class="edisi-bullets">
           {% for item in block.items %}
-          <li>{{ item }}</li>
+          <li{{ news_lang() }}>{{ item }}</li>
           {% endfor %}
         </ul>
         {% elif block.kind == "link" %}
         <p><a class="edisi-source-chip" href="{{ block.href }}" target="_blank" rel="noopener noreferrer">{{ block.text }}</a></p>
         {% else %}
-        <p>{{ block.text }}</p>
+        <p{{ news_lang() }}>{{ block.text }}</p>
         {% endif %}
       {% endfor %}
     </section>
@@ -59,7 +59,7 @@
         <h2 class="edisi-section-kicker" id="sixty-heading">{{ copy.EDISI_SIXTY_TITLE }}</h2>
         <ul class="edisi-sixty-list">
           {% for line in edition.sixty_seconds %}
-          <li>{{ line }}</li>
+          <li{{ news_lang() }}>{{ line }}</li>
           {% endfor %}
         </ul>
       </section>
@@ -76,13 +76,13 @@
             <span class="edisi-consensus-pill">{{ copy.EDISI_CONSENSUS_PILL.format(n=copy.angka(story.portals)) }}</span>
             {% endif %}
           </div>
-          <h3 class="edisi-story-title">{{ story.judul }}</h3>
-          <p class="edisi-story-inti">{{ story.inti }}</p>
+          <h3 class="edisi-story-title"{{ news_lang() }}>{{ story.judul }}</h3>
+          <p class="edisi-story-inti"{{ news_lang() }}>{{ story.inti }}</p>
 
           {% if story.poin %}
           <ul class="edisi-bullets">
             {% for bullet in story.poin %}
-            <li>{{ bullet }}</li>
+            <li{{ news_lang() }}>{{ bullet }}</li>
             {% endfor %}
           </ul>
           {% endif %}
@@ -94,7 +94,7 @@
           {% endif %}
 
           {% if story.prose %}
-          <p class="edisi-story-prose">{{ story.prose }}</p>
+          <p class="edisi-story-prose"{{ news_lang() }}>{{ story.prose }}</p>
           {% endif %}
 
           {% if story.is_arc and (story.timeline or story.watch_next) %}
@@ -109,7 +109,7 @@
                 {% for tp in story.timeline %}
                 <li>
                   <span class="edisi-timeline-date">{{ copy.format_as_of(tp.date) }}</span>
-                  <span class="edisi-timeline-text">{{ tp.label }}</span>
+                  <span class="edisi-timeline-text"{{ news_lang() }}>{{ tp.label }}</span>
                   {% if tp.source %}<span class="edisi-timeline-source">{{ tp.source }}</span>{% endif %}
                 </li>
                 {% endfor %}
@@ -172,8 +172,8 @@
       {% if edition.sponsor_slot %}
       <aside class="edisi-sponsor" id="edisi-sponsor" aria-label="{{ edition.sponsor_slot.label }}">
         <div class="edisi-sponsor-badge">{{ edition.sponsor_slot.label }}</div>
-        {% if edition.sponsor_slot.title %}<h2 class="edisi-sponsor-title">{{ edition.sponsor_slot.title }}</h2>{% endif %}
-        {% if edition.sponsor_slot.body %}<p class="edisi-sponsor-body">{{ edition.sponsor_slot.body }}</p>{% endif %}
+        {% if edition.sponsor_slot.title %}<h2 class="edisi-sponsor-title"{{ news_lang() }}>{{ edition.sponsor_slot.title }}</h2>{% endif %}
+        {% if edition.sponsor_slot.body %}<p class="edisi-sponsor-body"{{ news_lang() }}>{{ edition.sponsor_slot.body }}</p>{% endif %}
         {% if edition.sponsor_slot.cta_url and edition.sponsor_slot.cta_text %}
         <a class="edisi-sponsor-cta" href="{{ edition.sponsor_slot.cta_url }}" target="_blank" rel="noopener noreferrer">{{ edition.sponsor_slot.cta_text }}</a>
         {% endif %}
@@ -197,7 +197,7 @@
           {% for hit in edition.quick_hits %}
           <li class="edisi-quick-item" data-topic="{{ hit.topic }}">
             <span class="edisi-quick-tag">{{ hit.section_short }}</span>
-            <span class="edisi-quick-text">{{ hit.text }}</span>
+            <span class="edisi-quick-text"{{ news_lang() }}>{{ hit.text }}</span>
             {% if hit.source_url and hit.source_name %}
             <a class="edisi-quick-link" href="{{ hit.source_url }}" target="_blank" rel="noopener noreferrer">{{ hit.source_name }}</a>
             {% endif %}
@@ -210,9 +210,9 @@
       {% if edition.stat_of_day %}
       <section class="edisi-stat" id="angka-hari-ini" aria-labelledby="stat-heading">
         <h2 class="edisi-section-kicker" id="stat-heading">{{ copy.EDISI_STAT_TITLE }}</h2>
-        <div class="edisi-stat-value">{{ edition.stat_of_day.value }}</div>
-        {% if edition.stat_of_day.label %}<p class="edisi-stat-label">{{ edition.stat_of_day.label }}</p>{% endif %}
-        {% if edition.stat_of_day.context %}<p class="edisi-stat-context">{{ edition.stat_of_day.context }}</p>{% endif %}
+        <div class="edisi-stat-value"{{ news_lang() }}>{{ edition.stat_of_day.value }}</div>
+        {% if edition.stat_of_day.label %}<p class="edisi-stat-label"{{ news_lang() }}>{{ edition.stat_of_day.label }}</p>{% endif %}
+        {% if edition.stat_of_day.context %}<p class="edisi-stat-context"{{ news_lang() }}>{{ edition.stat_of_day.context }}</p>{% endif %}
       </section>
       {% endif %}
 
@@ -221,7 +221,7 @@
         <h2 class="edisi-section-kicker" id="watch-next-heading">{{ copy.EDISI_WATCH_NEXT_TITLE }}</h2>
         <ul class="edisi-bullets">
           {% for item in edition.watch_next %}
-          <li>{{ item }}</li>
+          <li{{ news_lang() }}>{{ item }}</li>
           {% endfor %}
         </ul>
       </section>
@@ -234,7 +234,7 @@
     {% endif %}
 
     <footer class="edisi-footer">
-      <p>{{ edition.footer }}</p>
+      <p{{ news_lang() }}>{{ edition.footer }}</p>
     </footer>
   </article>
 </main>

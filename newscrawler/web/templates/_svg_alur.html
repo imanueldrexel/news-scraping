@@ -49,7 +49,7 @@
            hx-target="#context-inspector"
            hx-swap="innerHTML"
            data-focus-restore="escape">
-          <span>{{ n.label }}</span>
+          <span{{ news_lang() }}>{{ n.label }}</span>
           <span class="svg-tree-meta">
             {{ n.date_label }} · {{ copy.SVG_COUNT_PORTALS.format(n=n.n_outlets) }}
             {% if n.is_turning_point %} · {{ copy.SVG_ALUR_TURNING_BADGE }}{% endif %}

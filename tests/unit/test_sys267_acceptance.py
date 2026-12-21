@@ -159,7 +159,7 @@ def env(monkeypatch, credited):
     monkeypatch.setattr(app_mod, "_get_entity_store", lambda: store, raising=False)
     monkeypatch.setattr(app_mod, "_turns", TurnStore())
     monkeypatch.setattr(app_mod, "_sessions", SessionManager())
-    return TestClient(app_mod.app)
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
 
 def test_ac5_home_deck_and_entitas_list_render_rising_rows_under_one_heading(env):

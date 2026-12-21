@@ -149,7 +149,7 @@ class TestSys326Integration:
 
             event.listen(engine, "before_cursor_execute", _before_cursor_execute)
             try:
-                client = TestClient(app_mod.app)
+                client = TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
                 r_idx = client.get("/grup")
                 assert r_idx.status_code == 200

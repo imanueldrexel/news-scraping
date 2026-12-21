@@ -38,9 +38,9 @@ from starlette.concurrency import run_in_threadpool
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_newsletter_data_source import (
     SQLAlchemyNewsletterDataSource,
 )
-from newscrawler.core import web_copy
+from newscrawler.web import i18n
+from newscrawler.web.i18n import copy as web_copy
 from newscrawler.core.constants import RAG_QUESTION_MAX_CHARS, RAG_WARM_AT_STARTUP
-from newscrawler.core.newsletter_copy import tanggal
 from newscrawler.domain.repositories.chunk_search_repository import (
     HEALTH_UNAVAILABLE,
     ChunkSearchRepository,
@@ -81,11 +81,12 @@ async def _lifespan(_app):
 
 
 app = FastAPI(title="NewsAggregator RAG Search", version="2.0.0", lifespan=_lifespan)
+app.add_middleware(i18n.LanguageMiddleware)
 
 _BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=str(_BASE / "templates"))
 # SYS-101: every reader-facing string comes from the copy table.
-templates.env.globals["copy"] = web_copy
+i18n.install(templates.env)
 templates.env.globals["max_chars"] = RAG_QUESTION_MAX_CHARS
 app.mount("/static", StaticFiles(directory=str(_BASE / "static")), name="static")
 
@@ -303,7 +304,7 @@ async def index(request: Request, q: str = ""):
     stats, shell, latest_edition = await run_in_threadpool(_load)
     today = date.today()
     return templates.TemplateResponse(request, "index.html", {
-        "dateline": tanggal(today),
+        "dateline": web_copy.tanggal_panjang(today),
         "hero_line": web_copy.hero_line(stats.articles, stats.portals, stats.updated_wib, today),
         "topics": [(t, web_copy.topic_name(t)) for t in web_filters.TOPIC_CHOICES],
         "portals": stats.portal_options,

@@ -3431,3 +3431,34 @@ body.is-overlay-open {
   .skeleton-line, .turn, .answer-card { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
+
+/* ── Language toggle: one compact ID | EN pill left of the theme toggle (SYS-344) ── */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  height: 36px;
+  padding: 0 .65rem;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .78rem;
+  line-height: 1;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: border-color .16s var(--ease), background .16s var(--ease);
+}
+.lang-toggle:hover { background: var(--surface-2); }
+.lang-toggle .lang-code { color: var(--ink-2); font-weight: 500; }
+.lang-toggle .lang-code.is-active { color: var(--ink); font-weight: 700; }
+.lang-toggle .lang-sep { color: var(--ink-2); }
+@media (min-width: 641px) and (max-width: 1023px) {
+  .topbar-actions { gap: .5rem; }
+  .topbar-omni-btn .omni-kbd { display: none; }
+  .lang-toggle { padding: 0 .5rem; }
+}
+@media (max-width: 640px) {
+  .lang-toggle { min-width: 44px; min-height: 44px; height: 44px; padding: 0 .5rem; }
+}

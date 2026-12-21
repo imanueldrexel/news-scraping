@@ -44,7 +44,7 @@ def env(monkeypatch):
 
     monkeypatch.setattr(app_mod, "_get_processor", _forbid_faiss)
     monkeypatch.setattr(app_mod, "_get_entity_store", lambda: store, raising=False)
-    return TestClient(app_mod.app)
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
 
 def _ids(html):

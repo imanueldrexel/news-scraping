@@ -210,7 +210,7 @@ def edisi_client(tmp_path, monkeypatch):
     monkeypatch.setattr(app_mod, "_get_dense_repo", _forbidden)
     monkeypatch.setattr(app_mod.dense_backend, "load_encoder", _forbidden)
 
-    return TestClient(app_mod.app)
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
 
 class TestAC1EditionReaderAndPalette:

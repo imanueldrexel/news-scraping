@@ -104,7 +104,7 @@
       {% if page.stories %}
       <ul class="inspector-list">
         {% for s in page.stories %}
-        <li class="inspector-list-item">{{ s.judul }}</li>
+        <li class="inspector-list-item"{{ news_lang() }}>{{ s.judul }}</li>
         {% endfor %}
       </ul>
       {% else %}
@@ -146,7 +146,7 @@
           <span class="timeline-date">{{ m.date_range }}</span>
           <span class="entity-meta">{{ m.counts }}</span>
         </div>
-        {% if m.label %}<p class="inspector-moment-label">{{ m.label }}</p>{% endif %}
+        {% if m.label %}<p class="inspector-moment-label"{{ news_lang() }}>{{ m.label }}</p>{% endif %}
         {% if m.angles %}
         <ul class="inspector-angles">
           {% for a in m.angles[:2] %}

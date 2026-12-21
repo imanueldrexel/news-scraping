@@ -312,10 +312,10 @@
         <ol class="rail">
           {% for s in page.stories %}
           <li>
-            <p class="rail-name">{{ s.judul }}</p>
+            <p class="rail-name"{{ news_lang() }}>{{ s.judul }}</p>
             <ul class="entity-articles">
               {% for a in s.articles %}
-              <li>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+              <li{{ news_lang() }}>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
                 <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span></li>
               {% endfor %}
             </ul>
@@ -340,7 +340,7 @@
               <summary>{{ copy.ENTITY_SHARED }}</summary>
               <ul class="entity-articles">
                 {% for a in p.articles %}
-                <li>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+                <li{{ news_lang() }}>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
                   <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span></li>
                 {% endfor %}
               </ul>

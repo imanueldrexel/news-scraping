@@ -202,7 +202,7 @@ def phase1_env(tmp_path, monkeypatch):
     monkeypatch.setattr(entity_pages, "TIMELINE_OFF_FLAG", tmp_path / "absent.flag")
     monkeypatch.setattr(entity_pages, "ENTITY_RAIL", "comention")
 
-    return TestClient(app_mod.app), newsletter_store
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"}), newsletter_store
 
 
 class TestAC1SharedBaseShellAndNavigation:

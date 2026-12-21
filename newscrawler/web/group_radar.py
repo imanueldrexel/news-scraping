@@ -15,7 +15,7 @@ from typing import Any, Callable, Dict, List, NamedTuple, Optional, Sequence, Tu
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 
-from newscrawler.core import web_copy as copy
+from newscrawler.web.i18n import copy
 
 _PRECOMPUTED_TABLES = frozenset({
     "entity_effective_ownership",

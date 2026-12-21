@@ -58,7 +58,17 @@ venv\Scripts\python.exe $v drive home
 venv\Scripts\python.exe $v drive entitas [--query "Bank Indonesia"]
 venv\Scripts\python.exe $v drive search --question "Apa keputusan Bank Indonesia soal suku bunga?"   # needs launch --warm
 venv\Scripts\python.exe $v smoke [--query NAME]     # launch + doctor + drive entitas + cleanup, one command, exit 0 = PASS
+venv\Scripts\python.exe $v smoke --lang both       # SYS-344: + every page kind in en and id, in Chrome (see below)
 ```
+
+### The ID | EN toggle (`smoke --lang en|id|both`, SYS-344)
+
+The UI chrome is English by default and Indonesian on `?lang=id` or the `ns2_lang` cookie. With `--lang`, `smoke` also:
+- finds the 11 page kinds on the private instance (`/`, `/entitas`, an entity, `/grup`, a group, `/edisi`, an edition, and the four SVG pages) and GETs each with the language cookie: HTTP 200, `<html lang>` matches, exactly one `[data-lang-toggle]`;
+- opens each in real headless Chrome (`scripts/cdp_layout.py`, DevTools protocol over `websocket-client`; no Playwright) at 1440x900, 768x1024 and 375x812, light and dark: 0 px horizontal overflow, no header control overlap, the toggle at least 44x44 on mobile, the active code matches, and 0 console errors (third-party web-font failures are ignored);
+- fails if `api_usage_log` moved.
+A worktree without `.env` or `digests/` needs `NEWSLETTER_DIGESTS_DIR` and the DB variables in the process environment.
+
 
 Each journey's steps, handles and end state are in `features/`. Read `features/README.md` first.
 

@@ -171,7 +171,7 @@ def world(monkeypatch):
 
 @pytest.fixture
 def client(world):
-    return TestClient(app_mod.app)
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
 
 def _weeks(html):

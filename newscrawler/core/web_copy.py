@@ -14,6 +14,14 @@ from typing import Optional
 
 from newscrawler.core import newsletter_copy as nc
 
+# ── Shared labels, mirrored from newsletter_copy so both languages expose the same names (SYS-344)
+DAYS = nc.DAYS
+DAYS_SHORT = ("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
+MONTHS = nc.MONTHS
+MONTHS_SHORT = nc.MONTHS_SHORT
+SECTION_NAMES = nc.SECTION_NAMES
+SECTION_SHORT = nc.SECTION_SHORT
+
 # ── Page, hero, search ──────────────────────────────────────────────────────
 BRAND = "NewsAggregator"
 NAV_LABEL = "Navigasi utama"
@@ -331,6 +339,30 @@ SVG_AXIS_KRITIS = "Kritis"
 SVG_AXIS_INSTITUSIONAL = "Institusional"
 SVG_PORTAL_REGISTERED = "Portal terdaftar"
 
+# Labels that used to be hardcoded in the SVG builders (SYS-344).
+SVG_GROUP_INDEPENDENT = "Independen"
+SVG_PORTAL_FALLBACK = "Portal"
+SVG_ENTITY_FALLBACK = "Entitas"
+SVG_EVENT_FALLBACK = "Peristiwa #{id}"
+SVG_EVENT_ARIA = "{label} ({date}, {n} portal)"
+SVG_DELTA_MIN = "+{n} mnt"
+SVG_DELTA_PIONEER = "Pelopor (0 mnt)"
+SVG_SPECTRUM_ARIA = "{outlet}: institusional {x:+.2f}, risiko {y:+.2f}, analitis {h:+.2f}"
+SVG_HEATMAP_ARIA = "{a} vs {b}: skor {v:.2f}"
+SVG_EVENT_SUBTITLE = "{date} · {n_outlets} portal · {n_canonical} artikel kanonik"
+SVG_CHANNEL_TITLE = "Kanal {beat}"
+SVG_CHANNEL_META = "{n} peristiwa · eksklusivitas {excl} · otoritas {auth}"
+SVG_MEDIA_SUBTITLE = "Kode portal: {code} · Grup media: {group}"
+
+# Chrome of the language toggle itself (SYS-344).
+LANG_TOGGLE_LABEL = "Bahasa antarmuka"
+LANG_CODE_ID = "ID"
+LANG_CODE_EN = "EN"
+LANG_NAME_ID = "Bahasa Indonesia"
+LANG_NAME_EN = "English"
+NEWS_LANG_NOTE = "Isi berita tetap dalam bahasa Indonesia."
+
+
 
 
 def freshness_badge(active_portals: Optional[int], total_portals: Optional[int]) -> str:
@@ -407,6 +439,15 @@ def hero_line(articles: Optional[int], portals: Optional[int], updated: Optional
     if not articles or not portals or updated is None:
         return HERO_LINE_NO_STATS
     return HERO_LINE.format(n=angka(articles), portals=angka(portals), kapan=kapan(updated, today))
+
+
+def tanggal_panjang(d: date) -> str:
+    """'Minggu, 4 Oktober 2026': an edition's dateline."""
+    return nc.tanggal(d)
+
+
+def topic_short(topic: Optional[str]) -> str:
+    return nc.SECTION_SHORT.get(topic or "", "")
 
 
 def topic_name(topic: Optional[str]) -> str:

@@ -16,7 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 
 from newscrawler.core import comentions
-from newscrawler.core import web_copy as copy
+from newscrawler.web.i18n import copy
 from newscrawler.core.comentions import WINDOW_DAYS
 from newscrawler.core.constants import ENTITY_RAIL, TIMELINE_ENABLED
 from newscrawler.core.entity_central import is_central
