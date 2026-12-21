@@ -1,7 +1,7 @@
 # OPS-91 (#715) -- build_story_arc_dags commits its judge verdicts only at the end and judges serially, so a long run loses all its spend
-Status: in-dev
-Round: 0 / 3
-Red commit: (none yet)
+Status: ready-for-qa
+Round: 1 / 3
+Red commit: b01b1c8
 Contract frozen: 2026-12-21
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -23,3 +23,4 @@ Contract frozen: 2026-12-21
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+2026-12-21 dev r1: SQLPairCache.put commits per verdict; core judge loop uses a bounded ThreadPoolExecutor (cache writes stay on the main thread, in-flight calls reserved at the ceiling); --judge-workers (8) and --max-wall-seconds added; cap/wall stop exits 0. Verify 8 passed; sys340+ops91 22 passed; integration 805 passed, 1 skipped; tests/unit 6675 passed, 8 skipped. Fixture-only edit after Red SHA: test_ac1_concurrent used 20 pairs = 40 events = hub threshold (5%), changed to 15; assertions unchanged. USD 0.0000.

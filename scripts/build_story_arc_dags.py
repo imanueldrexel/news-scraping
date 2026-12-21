@@ -19,6 +19,8 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import threading
+import time
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 import numpy as np
@@ -54,6 +56,7 @@ logger.setLevel(logging.INFO)
 
 DEFAULT_CALL_CEILING_USD = 0.0005
 BORDERLINE_MAX_OUTPUT_TOKENS = 120
+DEFAULT_JUDGE_WORKERS = 8
 
 
 def resolve_event_vec_dir(vec_dir: Optional[str] = None) -> str:
@@ -253,6 +256,7 @@ class SQLPairCache:
         self.model_name = model_name
         self._mem: Dict[Tuple[int, int, str], str] = {}
         self._loaded = False
+        self._lock = threading.Lock()
 
     def load_all(self, prompt_version: str = PROMPT_VERSION) -> None:
         with self.conn.cursor() as cur:
@@ -279,15 +283,18 @@ class SQLPairCache:
         return self._mem.get(key)
 
     def put(self, key: Tuple[int, int, str], verdict: str, cost_usd_val: float) -> None:
-        self._mem[key] = verdict
-        with self.conn.cursor() as cur:
-            cur.execute(
-                "INSERT INTO story_arc_pair_cache "
-                "(parent_event_id, child_event_id, prompt_version, verdict, model, cost_usd) "
-                "VALUES (%s, %s, %s, %s, %s, %s) "
-                "ON CONFLICT (parent_event_id, child_event_id, prompt_version) DO NOTHING",
-                (key[0], key[1], key[2], verdict, self.model_name, float(cost_usd_val)),
-            )
+        """Insert one verdict and commit it at once (OPS-91), so a later judge failure or killed run keeps it."""
+        with self._lock:
+            self._mem[key] = verdict
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO story_arc_pair_cache "
+                    "(parent_event_id, child_event_id, prompt_version, verdict, model, cost_usd) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (parent_event_id, child_event_id, prompt_version) DO NOTHING",
+                    (key[0], key[1], key[2], verdict, self.model_name, float(cost_usd_val)),
+                )
+            self.conn.commit()
 
 
 def make_live_borderline_judge():
@@ -343,6 +350,8 @@ def build_and_persist(
     call_ceiling_usd: float = DEFAULT_CALL_CEILING_USD,
     event_ids_filter: Optional[Set[int]] = None,
     dry_run: bool = False,
+    judge_workers: int = DEFAULT_JUDGE_WORKERS,
+    max_wall_seconds: Optional[float] = None,
 ) -> Dict[str, object]:
     """Build Story Arc DAGs and persist event_centroids, story_arcs, story_arc_edges idempotently."""
     resolved_vec_dir = resolve_event_vec_dir(vec_dir)
@@ -356,6 +365,7 @@ def build_and_persist(
     pair_cache = SQLPairCache(conn)
     pair_cache.load_all(PROMPT_VERSION)
     prior_spend = pair_cache.today_spend_usd()
+    deadline = (time.monotonic() + max_wall_seconds) if max_wall_seconds is not None else None
 
     result = build_story_arc_dags(
         nodes,
@@ -367,6 +377,8 @@ def build_and_persist(
         prior_spend_usd=prior_spend,
         call_ceiling_usd=call_ceiling_usd,
         prompt_version=PROMPT_VERSION,
+        judge_workers=judge_workers,
+        deadline_monotonic=deadline,
     )
 
     if not dry_run:
@@ -473,6 +485,7 @@ def build_and_persist(
         "judge_spend_usd": result.judge_spend_usd,
         "prior_spend_usd": prior_spend,
         "cap_reached": result.cap_reached,
+        "wall_limit_reached": result.wall_limit_reached,
         "dry_run": dry_run,
         **meta,
     }
@@ -483,6 +496,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--vec-dir", type=str, default=None, help="Path to EVENT_VEC directory")
     parser.add_argument("--max-window-days", type=int, default=MAX_WINDOW_DAYS)
     parser.add_argument("--daily-cap-usd", type=float, default=DAILY_JUDGE_CAP_USD)
+    parser.add_argument(
+        "--max-wall-seconds",
+        type=float,
+        default=None,
+        help="Stop judging after this many seconds (keeps cached verdicts, exits 0)",
+    )
+    parser.add_argument("--judge-workers", type=int, default=DEFAULT_JUDGE_WORKERS, help="Concurrent borderline judge calls")
     parser.add_argument("--dry-run", action="store_true", help="Compute DAGs without writing to DB")
     parser.add_argument("--no-judge", action="store_true", help="Deterministic-high band only ($0 judge)")
     args = parser.parse_args(argv)
@@ -501,6 +521,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             daily_cap_usd=args.daily_cap_usd,
             borderline_judge=judge,
             dry_run=args.dry_run,
+            judge_workers=args.judge_workers,
+            max_wall_seconds=args.max_wall_seconds,
         )
         logger.info("story_arc_dags summary: %s", json.dumps(summary, default=str))
         return 0

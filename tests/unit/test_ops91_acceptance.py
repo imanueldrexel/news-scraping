@@ -163,7 +163,7 @@ def test_ac1_judge_raises_on_pair_n_earlier_verdicts_already_committed_and_never
 
 
 def test_ac1_concurrent_judge_failure_keeps_every_finished_verdict():
-    events = _pair_events(20)
+    events = _pair_events(15)
     conn = FakeConn()
     cache = builder.SQLPairCache(conn)
     cache.load_all(PROMPT_VERSION)
