@@ -24,3 +24,4 @@ Contract frozen: 2026-12-21
 ## QA log
 
 ## Dev log (newest first, 1-3 lines per session)
+2026-12-21: red 915c8d0, fix 26275ee: _cache_load_paths/_load_cache load seed then worktree cache; unit 6678 passed 8 skipped.
