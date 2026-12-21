@@ -394,6 +394,38 @@ def _resolve_report_path(path: str) -> str:
     return path
 
 
+def _cache_load_paths(cache_path: str) -> list:
+    """OPS-89 (#709): the common-repo seed cache (when in a git worktree and it exists) loads first, then
+    `cache_path`, so worktree rows win on a key collision. Outside a worktree: `cache_path` alone."""
+    paths = []
+    common = _common_repo_root()
+    if common:
+        seed = os.path.join(common, os.path.relpath(cache_path, ROOT))
+        if os.path.exists(seed):
+            paths.append(seed)
+    paths.append(cache_path)
+    seen, ordered = set(), []
+    for p in paths:
+        norm = os.path.normcase(os.path.abspath(p))
+        if norm not in seen:
+            seen.add(norm)
+            ordered.append(p)
+    return ordered
+
+
+def _load_cache(task, cache_path: str, guide_sha256: str) -> dict:
+    cache = {}
+    for path_to_load in _cache_load_paths(cache_path):
+        if os.path.exists(path_to_load):
+            with open(path_to_load, encoding="utf-8") as f:
+                for line in f:
+                    row = json.loads(line)
+                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT, QUOTE_ATTRIBUTION, PERSON_AFFILIATION, STORY_ARC_EDGE) and row.get("guide_sha256") != guide_sha256:
+                        continue
+                    cache[(row["judge"], row["key"])] = row["reply"]
+    return cache
+
+
 def merge_anchors(session, paths=ANCHORS["merge"]):
     """(items by `a_id<-b_id`, anchors) from the delegate's two merge checks: SYS-225's planned merges (`correct
     (y/n)` rates the merge) and SYS-226's tie-break pairs (it rates the model's same/different reason)."""
@@ -1081,16 +1113,7 @@ def main() -> int:
     guide = guide_bytes.decode("utf-8")
 
     cache_path = os.path.join(ROOT, "reports", "judge_panel", f"{task.name}_cache.jsonl")
-    seed_cache_path = _resolve_report_path(cache_path)
-    cache = {}
-    for path_to_load in dict.fromkeys([seed_cache_path, cache_path]):
-        if os.path.exists(path_to_load):
-            with open(path_to_load, encoding="utf-8") as f:
-                for line in f:
-                    row = json.loads(line)
-                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT, QUOTE_ATTRIBUTION, PERSON_AFFILIATION, STORY_ARC_EDGE) and row.get("guide_sha256") != guide_sha256:
-                        continue
-                    cache[(row["judge"], row["key"])] = row["reply"]
+    cache = _load_cache(task, cache_path, guide_sha256)
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
