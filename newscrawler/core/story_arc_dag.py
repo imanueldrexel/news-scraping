@@ -4,10 +4,12 @@ and retrospective_factor() refer-back outlet aggregation.
 Distinct from ADR-016's 30-day newsletter story arcs (#336, #340, #426).
 """
 from collections import Counter, defaultdict
+from concurrent.futures import ALL_COMPLETED, FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import date
 import math
 import re
+import time
 from typing import AbstractSet, Any, Callable, Dict, FrozenSet, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 import networkx as nx
@@ -220,6 +222,7 @@ class BuildResult:
     cache_hits: int
     judge_spend_usd: float
     cap_reached: bool
+    wall_limit_reached: bool = False
 
 
 def _norm_name(name: str) -> str:
@@ -393,6 +396,8 @@ def build_story_arc_dags(
     call_ceiling_usd: float = 0.0005,
     top_k: int = 30,
     prompt_version: str = PROMPT_VERSION,
+    judge_workers: int = 1,
+    deadline_monotonic: Optional[float] = None,
 ) -> BuildResult:
     """Build transitively reduced chronological Story Arc DAGs over EventNodes."""
     if not events:
@@ -488,45 +493,102 @@ def build_story_arc_dags(
     cache_hits = 0
     spend_usd = 0.0
     cap_reached = False
+    wall_limit_reached = False
 
-    for cos_sim, jac, parent, child in borderline_candidates:
-        pair_key = (parent.event_id, child.event_id, prompt_version)
-        cached = _cache_get(pair_cache, pair_key)
-        if cached is not None:
-            cache_hits += 1
-            if cached == "same_arc":
-                accepted_attrs[(parent.event_id, child.event_id)] = ArcEdge(
-                    parent_event_id=parent.event_id,
-                    child_event_id=child.event_id,
-                    cosine_sim=cos_sim,
-                    idf_jaccard=jac,
-                    link_method="judge_verified",
-                )
-            continue
+    def _accept(parent: EventNode, child: EventNode, cos_sim: float, jac: float) -> None:
+        accepted_attrs[(parent.event_id, child.event_id)] = ArcEdge(
+            parent_event_id=parent.event_id,
+            child_event_id=child.event_id,
+            cosine_sim=cos_sim,
+            idf_jaccard=jac,
+            link_method="judge_verified",
+        )
 
-        if borderline_judge is None:
-            continue
+    # OPS-91: judge calls run on a bounded thread pool, but every cache write (and so every DB commit)
+    # happens on this thread as each call finishes, so one psycopg2 connection is never shared and a
+    # later failure cannot lose a verdict that already came back.
+    workers = max(1, int(judge_workers))
+    pool = ThreadPoolExecutor(max_workers=workers) if workers > 1 and borderline_judge is not None else None
+    pending: Dict[Future, Tuple[Tuple[int, int, str], float, float, EventNode, EventNode]] = {}
+    failure: Optional[BaseException] = None
 
-        # Hard spend cap check BEFORE making the judge call
-        if (prior_spend_usd + spend_usd + call_ceiling_usd) > daily_cap_usd + 1e-12:
-            cap_reached = True
-            continue
-
-        verdict, call_cost = borderline_judge(parent, child, cos_sim, jac)
+    def _settle(fut: Future) -> None:
+        nonlocal judge_calls, spend_usd, failure
+        pair_key, cos_sim, jac, parent, child = pending.pop(fut)
+        try:
+            verdict, call_cost = fut.result()
+        except BaseException as exc:  # keep draining so finished verdicts are still cached
+            if failure is None:
+                failure = exc
+            return
         judge_calls += 1
         spend_usd += max(0.0, float(call_cost))
         _cache_put(pair_cache, pair_key, verdict, float(call_cost))
         if verdict == "same_arc":
-            accepted_attrs[(parent.event_id, child.event_id)] = ArcEdge(
-                parent_event_id=parent.event_id,
-                child_event_id=child.event_id,
-                cosine_sim=cos_sim,
-                idf_jaccard=jac,
-                link_method="judge_verified",
-            )
+            _accept(parent, child, cos_sim, jac)
+
+    def _drain(block_for_one: bool) -> None:
+        if not pending:
+            return
+        done, _ = wait(list(pending), return_when=FIRST_COMPLETED if block_for_one else ALL_COMPLETED)
+        for fut in done:
+            _settle(fut)
+
+    try:
+        for cos_sim, jac, parent, child in borderline_candidates:
+            pair_key = (parent.event_id, child.event_id, prompt_version)
+            cached = _cache_get(pair_cache, pair_key)
+            if cached is not None:
+                cache_hits += 1
+                if cached == "same_arc":
+                    _accept(parent, child, cos_sim, jac)
+                continue
+
+            if borderline_judge is None:
+                continue
+            if failure is not None:
+                break
+
+            if deadline_monotonic is not None and time.monotonic() >= deadline_monotonic:
+                wall_limit_reached = True
+                break
+
+            # Hard spend cap check BEFORE making the judge call; in-flight calls are reserved at the ceiling
+            while (prior_spend_usd + spend_usd + (len(pending) + 1) * call_ceiling_usd) > daily_cap_usd + 1e-12:
+                if not pending:
+                    break
+                _drain(block_for_one=True)
+            if (prior_spend_usd + spend_usd + (len(pending) + 1) * call_ceiling_usd) > daily_cap_usd + 1e-12:
+                cap_reached = True
+                break
+
+            if pool is None:
+                verdict, call_cost = borderline_judge(parent, child, cos_sim, jac)
+                judge_calls += 1
+                spend_usd += max(0.0, float(call_cost))
+                _cache_put(pair_cache, pair_key, verdict, float(call_cost))
+                if verdict == "same_arc":
+                    _accept(parent, child, cos_sim, jac)
+                continue
+
+            while len(pending) >= workers:
+                _drain(block_for_one=True)
+            if failure is not None:
+                break
+            fut = pool.submit(borderline_judge, parent, child, cos_sim, jac)
+            pending[fut] = (pair_key, cos_sim, jac, parent, child)
+    finally:
+        _drain(block_for_one=False)
+        if pool is not None:
+            pool.shutdown(wait=True)
+    if failure is not None:
+        raise failure
 
     if not accepted_attrs:
-        return BuildResult((), (), frozenset(suppressed), available_span, judge_calls, cache_hits, spend_usd, cap_reached)
+        return BuildResult(
+            (), (), frozenset(suppressed), available_span, judge_calls, cache_hits, spend_usd, cap_reached,
+            wall_limit_reached,
+        )
 
     # Transitive reduction over strictly chronological DAG
     graph = nx.DiGraph()
@@ -590,6 +652,7 @@ def build_story_arc_dags(
         cache_hits=cache_hits,
         judge_spend_usd=spend_usd,
         cap_reached=cap_reached,
+        wall_limit_reached=wall_limit_reached,
     )
 
 
