@@ -583,9 +583,29 @@ class OpenAICompatLabeller:
             # tokens, 2.4 s, 20/20 labels. An endpoint that does not know the
             # field ignores it.
             extra_body={"thinking": {"type": "disabled"}},
+            # OPS-92 (#716): since 2026-11 SumoPod ignores `thinking` and honours
+            # only reasoning_effort="none" (SYS-202, #456); both are sent.
+            reasoning_effort="none",
         )
         self.ds.increment_api_call_count(self.model_name)
-        return response.choices[0].message.content
+        choices = getattr(response, "choices", None) or []
+        content = choices[0].message.content if choices else None
+        if not content:
+            self._log_empty(response, choices)
+        return content
+
+    def _log_empty(self, response, choices) -> None:
+        """Say why the answer was empty: finish_reason and token counts, whatever the response carries."""
+        usage = getattr(response, "usage", None)
+        details = getattr(usage, "completion_tokens_details", None)
+        logger.warning(
+            "empty answer from %s: finish_reason=%s prompt_tokens=%s completion_tokens=%s reasoning_tokens=%s",
+            self.model_name,
+            getattr(choices[0], "finish_reason", None) if choices else None,
+            getattr(usage, "prompt_tokens", None),
+            getattr(usage, "completion_tokens", None),
+            getattr(details, "reasoning_tokens", None),
+        )
 
 
 def make_labeller(provider: str):
