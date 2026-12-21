@@ -122,7 +122,7 @@
         </span>
         <span class="entity-dir-name">{{ r.name }}</span>
         <span class="entity-meta">{{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
-        {% if r.trigger_headline %}<span class="entity-dir-trigger">{{ r.trigger_headline }}</span>{% endif %}
+        {% if r.trigger_headline %}<span class="entity-dir-trigger"{{ news_lang() }}>{{ r.trigger_headline }}</span>{% endif %}
       </a>
     </li>
     {% endfor %}

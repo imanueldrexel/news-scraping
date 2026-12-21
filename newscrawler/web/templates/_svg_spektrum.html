@@ -6,7 +6,7 @@
       {% if view.event.date_label %}<span class="badge-pill">{{ view.event.date_label }}</span>{% endif %}
       <span class="badge-pill">{{ copy.SVG_COUNT_PORTALS.format(n=view.event.n_outlets) }}</span>
     </div>
-    <h1 id="svg-spektrum-heading">{{ view.event.label }}</h1>
+    <h1 id="svg-spektrum-heading"{{ news_lang() }}>{{ view.event.label }}</h1>
     <p class="svg-surface-hint">{{ copy.SVG_INSPECTOR_HINT }}</p>
   </div>
 
@@ -43,7 +43,7 @@
                hx-swap="innerHTML"
                data-focus-restore="escape">
               <span>{{ b.outlet_name }} ({{ b.media_group }})</span>
-              <span class="svg-tree-meta">{{ b.delta_label }} · {{ b.short_headline }}</span>
+              <span class="svg-tree-meta">{{ b.delta_label }} · <span{{ news_lang() }}>{{ b.short_headline }}</span></span>
             </a>
           </li>
           {% endfor %}
@@ -89,12 +89,12 @@
       <li class="svg-tree-item">
         {% if pole.link %}
         <a class="svg-tree-link" href="{{ pole.link }}" target="_blank" rel="noopener noreferrer">
-          <span>{{ pole.headline }}</span>
+          <span{{ news_lang() }}>{{ pole.headline }}</span>
           <span class="svg-tree-meta">{{ pole.outlet_name }} ({{ pole.media_group }}) · {{ pole.delta_label }}</span>
         </a>
         {% else %}
         <span class="svg-tree-link">
-          <span>{{ pole.headline }}</span>
+          <span{{ news_lang() }}>{{ pole.headline }}</span>
           <span class="svg-tree-meta">{{ pole.outlet_name }} ({{ pole.media_group }}) · {{ pole.delta_label }}</span>
         </span>
         {% endif %}

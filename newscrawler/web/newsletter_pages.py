@@ -24,8 +24,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from newscrawler.core import comentions
-from newscrawler.core import web_copy as copy
-from newscrawler.core.newsletter_copy import tanggal
+from newscrawler.web.i18n import copy
+from newscrawler.web import i18n
 from newscrawler.core.newsletter_schema import EditionDoc, MarketTicker, QuickHit
 from newscrawler.web.query_processor import safe_link
 
@@ -278,10 +278,18 @@ def build_poll_view(
     )
 
 
+def _section_label(topic: str, raw: str, short: bool = False) -> str:
+    """SYS-344: the section name shown on a story or quick hit. In Indonesian it is the edition's own
+    text; in English it is derived from the topic (the edition JSON is written once, in Indonesian)."""
+    if i18n.current_lang() == "id":
+        return raw or (copy.topic_short(topic) if short else copy.topic_name(topic))
+    return (copy.topic_short(topic) if short else copy.topic_name(topic)) or raw
+
+
 def _parse_ringkas_markdown(raw: str, digest_date: date) -> Tuple[str, str, List[FallbackBlock]]:
     """Convert pre-v2 `-ringkas.md` into safe structured blocks (no raw HTML)."""
     title = copy.EDISI_TITLE
-    dateline = tanggal(digest_date)
+    dateline = copy.tanggal_panjang(digest_date)
     blocks: List[FallbackBlock] = []
     bullet_buf: List[str] = []
 
@@ -301,7 +309,8 @@ def _parse_ringkas_markdown(raw: str, digest_date: date) -> Tuple[str, str, List
             continue
         if s.startswith("*") and s.endswith("*") and len(s) > 2 and not s.startswith("**"):
             _flush_bullets()
-            dateline = s.strip("*").strip() or dateline
+            if i18n.current_lang() == "id":   # SYS-344: the English dateline is derived from the date
+                dateline = s.strip("*").strip() or dateline
             continue
         if s.startswith("## "):
             _flush_bullets()
@@ -499,7 +508,7 @@ class NewsletterStore:
                         continue
                     rec = by_date.setdefault(iso, {
                         "digest_date": d, "has_json": False, "has_markdown": False,
-                        "title": copy.EDISI_TITLE, "dateline": tanggal(d),
+                        "title": copy.EDISI_TITLE, "dateline": copy.tanggal_panjang(d),
                         "article_count": 0, "outlet_count": 0, "preview": "",
                     })
                     rec["has_json"] = True
@@ -507,7 +516,8 @@ class NewsletterStore:
                         payload = json.loads(entry.read_text(encoding="utf-8"))
                         if isinstance(payload, dict):
                             rec["title"] = str(payload.get("title") or rec["title"])
-                            rec["dateline"] = str(payload.get("dateline") or rec["dateline"])
+                            if i18n.current_lang() == "id":
+                                rec["dateline"] = str(payload.get("dateline") or rec["dateline"])
                             rec["article_count"] = int(payload.get("article_count") or 0)
                             rec["outlet_count"] = int(payload.get("outlet_count") or 0)
                             hook = str(payload.get("hook") or "").strip()
@@ -531,7 +541,7 @@ class NewsletterStore:
                         continue
                     rec = by_date.setdefault(iso, {
                         "digest_date": d, "has_json": False, "has_markdown": False,
-                        "title": copy.EDISI_TITLE, "dateline": tanggal(d),
+                        "title": copy.EDISI_TITLE, "dateline": copy.tanggal_panjang(d),
                         "article_count": 0, "outlet_count": 0, "preview": "",
                     })
                     rec["has_markdown"] = True
@@ -560,7 +570,7 @@ class NewsletterStore:
                         "has_json": False,
                         "has_markdown": True,
                         "title": copy.EDISI_TITLE,
-                        "dateline": tanggal(row["digest_date"]),
+                        "dateline": copy.tanggal_panjang(row["digest_date"]),
                         "article_count": row["article_count"],
                         "outlet_count": row["outlet_count"],
                         "preview": preview,
@@ -804,7 +814,7 @@ class NewsletterStore:
                 stories.append(StoryView(
                     id=s.id,
                     topic=s.topic,
-                    section_name=s.section_name,
+                    section_name=_section_label(s.topic, s.section_name),
                     judul=s.judul,
                     inti=s.inti,
                     poin=tuple(s.poin),
@@ -838,7 +848,7 @@ class NewsletterStore:
                 QuickHit(
                     id=q.id,
                     topic=q.topic,
-                    section_short=q.section_short,
+                    section_short=_section_label(q.topic, q.section_short, short=True),
                     text=q.text,
                     guaranteed=q.guaranteed,
                     source_url=_safe_url(q.source_url),
@@ -866,7 +876,7 @@ class NewsletterStore:
                 iso_date=iso,
                 digest_date=digest_date,
                 title=doc.title or copy.EDISI_TITLE,
-                dateline=doc.dateline or tanggal(digest_date),
+                dateline=(doc.dateline if i18n.current_lang() == "id" else "") or copy.tanggal_panjang(digest_date),
                 hook=str(raw_data.get("hook") or "").strip(),
                 sixty_seconds=list(doc.sixty_seconds),
                 market_strip=safe_strip,

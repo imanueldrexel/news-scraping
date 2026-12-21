@@ -7,14 +7,14 @@
   <div class="answer-body">
     {% for block in result.blocks %}
     {% if block.kind == "ul" %}
-    <ul>{% for item in block.items %}<li>{{ render(item) }}</li>{% endfor %}</ul>
+    <ul{{ news_lang() }}>{% for item in block.items %}<li>{{ render(item) }}</li>{% endfor %}</ul>
     {% elif block.kind == "graph_path" %}
     <div class="graph-path-block" role="note" aria-label="{{ copy.GRAPH_PATH_ARIA }}">
       <p class="graph-path-title">{{ copy.GRAPH_PATH_HEADING }}</p>
-      <ul>{% for item in block.items %}<li>{{ render(item) }}</li>{% endfor %}</ul>
+      <ul{{ news_lang() }}>{% for item in block.items %}<li>{{ render(item) }}</li>{% endfor %}</ul>
     </div>
     {% else %}
-    <p>{{ render(block.items[0]) }}</p>
+    <p{{ news_lang() }}>{{ render(block.items[0]) }}</p>
     {% endif %}
     {% endfor %}
   </div>

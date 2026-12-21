@@ -67,7 +67,7 @@ def page(monkeypatch):
     monkeypatch.setattr(app_mod, "_get_site_stats", lambda: SimpleNamespace(get=lambda: stats))
     monkeypatch.setattr(app_mod, "_turns", TurnStore())
     monkeypatch.setattr(app_mod, "_sessions", SessionManager())
-    return TestClient(app_mod.app), fake
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"}), fake
 
 
 def _ask(client, question="Kenapa rupiah melemah?", **form):
@@ -444,14 +444,14 @@ class TestWarmUp:
         started = threading.Event()
         monkeypatch.setattr(app_mod, "RAG_WARM_AT_STARTUP", True)
         monkeypatch.setattr(app_mod, "_warm_up", started.set)
-        with TestClient(app_mod.app):
+        with TestClient(app_mod.app, cookies={"ns2_lang": "id"}):
             assert started.wait(5), "the lifespan must start the warm-up"
 
     def test_it_can_be_turned_off(self, monkeypatch):
         called = []
         monkeypatch.setattr(app_mod, "RAG_WARM_AT_STARTUP", False)
         monkeypatch.setattr(app_mod, "_warm_up", lambda: called.append(1))
-        with TestClient(app_mod.app):
+        with TestClient(app_mod.app, cookies={"ns2_lang": "id"}):
             pass
         assert called == []
 

@@ -186,7 +186,7 @@ def phase2_env(tmp_path, monkeypatch):
     monkeypatch.setattr(entity_pages.comentions, "load_credited_source_ids", lambda *a, **k: frozenset())
     monkeypatch.setattr(entity_pages, "build_groups", lambda edges: Groups([frozenset({10, 12})], []))
 
-    return TestClient(app_mod.app)
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
 
 class TestAC1ThreePaneWorkbench:
@@ -392,7 +392,7 @@ class TestAC4Adr005TwoStepRagPreserved:
             ),
         )
 
-        client = TestClient(app_mod.app)
+        client = TestClient(app_mod.app, cookies={"ns2_lang": "id"})
         step1 = client.post("/api/query/form", data={"query": "Bagaimana laba BBCA?"})
         assert step1.status_code == 200
         html1 = step1.text

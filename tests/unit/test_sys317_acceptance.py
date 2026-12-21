@@ -258,7 +258,7 @@ def mobile_env(tmp_path, monkeypatch):
     monkeypatch.setattr(entity_pages.comentions, "load_credited_source_ids", lambda *a, **k: frozenset())
     monkeypatch.setattr(entity_pages, "build_groups", lambda edges: Groups([frozenset({10, 12})], []))
 
-    return TestClient(app_mod.app)
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
 
 class TestAC1MobileOverlaysAndScrolling:

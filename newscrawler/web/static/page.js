@@ -399,6 +399,18 @@
       return;
     }
 
+    // Language toggle (SYS-344): rebuild ?lang= from the live location (it follows hx-push-url),
+    // and drop htmx's history snapshot so Back never flashes the other language.
+    var langBtn = event.target.closest("[data-lang-toggle]");
+    if (langBtn) {
+      event.preventDefault();
+      var target = new URL(window.location.href);
+      target.searchParams.set("lang", langBtn.getAttribute("data-lang-next") || "id");
+      try { localStorage.removeItem("htmx-history-cache"); } catch (e) { /* storage unavailable */ }
+      window.location.assign(target.pathname + target.search + target.hash);
+      return;
+    }
+
     // Omni modal triggers & backdrop
     if (event.target.closest("[data-omni-open]")) {
       openOmni();

@@ -112,7 +112,7 @@ def main() -> int:
     args = parser.parse_args()
 
     entity_pages.TIMELINE_ENABLED = True
-    client = TestClient(app_mod.app)
+    client = TestClient(app_mod.app, cookies={"ns2_lang": "id"})   # SYS-344: it checks the Indonesian "Linimasa" heading
     store = app_mod._get_entity_store()
 
     with store.client.get_session() as session:

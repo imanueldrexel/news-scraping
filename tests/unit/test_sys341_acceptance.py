@@ -333,7 +333,7 @@ def _build_client(monkeypatch, include_optional_tables: bool = True, stability_w
         "active_portals": 36,
         "total_portals": 38,
     })
-    return TestClient(web_app.app), fake_db
+    return TestClient(web_app.app, cookies={"ns2_lang": "id"}), fake_db
 
 
 class TestSys341AcceptanceAC1:

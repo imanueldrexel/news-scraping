@@ -19,7 +19,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 
 from newscrawler.core import newsletter_copy as nc
-from newscrawler.core import web_copy as copy
+from newscrawler.web import i18n
+from newscrawler.web.i18n import copy
 
 CACHE_TTL_S = 300.0
 FAILURE_CACHE_TTL_S = 60.0
@@ -34,6 +35,10 @@ _PRECOMPUTED_TABLES = frozenset({
     "outlet_intelligence_stats",
     "outlet_alignment_edges",
 })
+
+
+# Internal logic key of the "no media group" bucket; shown through copy.SVG_GROUP_INDEPENDENT only.
+_INDEPENDENT = "Independen"
 
 
 def _load_media_groups() -> Tuple[Dict[str, str], List[str], Dict[str, List[str]]]:
@@ -54,7 +59,7 @@ def _load_media_groups() -> Tuple[Dict[str, str], List[str], Dict[str, List[str]
                 ordered.append(code)
     for src in indep:
         code = str(src).upper()
-        source_to_group.setdefault(code, "Independen")
+        source_to_group.setdefault(code, _INDEPENDENT)
         if code not in ordered:
             ordered.append(code)
     return source_to_group, ordered, {k: [str(x).upper() for x in v] for k, v in groups.items()}
@@ -101,7 +106,12 @@ def _fmt_pct(val: Optional[float]) -> str:
 
 def _outlet_display(source: str) -> str:
     code = (source or "").upper()
-    return nc.outlet(code) if code else "Portal"
+    return nc.outlet(code) if code else copy.SVG_PORTAL_FALLBACK
+
+
+def _group_display(group_key: str) -> str:
+    """The reader's name of a media group; only the internal "independent" key is translated."""
+    return copy.SVG_GROUP_INDEPENDENT if group_key == _INDEPENDENT else group_key
 
 
 # ── Deterministic SVG Layout Builders ─────────────────────────────────────────
@@ -224,7 +234,7 @@ def build_ownership_pyramid_view(entity: dict, stakes: List[dict], blind_spot_id
                 "is_blind_spot": n["is_blind_spot"],
                 "badges": badges,
                 "inspector_url": f"/entitas/{n['entity_id']}/inspector",
-                "aria_label": f"{n['name']} ({n['ticker'] or 'Entitas'}), {eff_str}",
+                "aria_label": f"{n['name']} ({n['ticker'] or copy.SVG_ENTITY_FALLBACK}), {eff_str}",
             })
 
     positioned_edges: List[dict] = []
@@ -333,8 +343,8 @@ def build_story_arc_dag_view(entity: dict, arcs: List[dict], edges: List[dict], 
             date_label = copy.tanggal_singkat(ev_date) if isinstance(ev_date, date) else ""
             positioned_nodes.append({
                 "event_id": ev_id,
-                "label": ev.get("label") or f"Peristiwa #{ev_id}",
-                "short_label": _short_label(ev.get("label") or f"Peristiwa #{ev_id}", 26),
+                "label": ev.get("label") or copy.SVG_EVENT_FALLBACK.format(id=ev_id),
+                "short_label": _short_label(ev.get("label") or copy.SVG_EVENT_FALLBACK.format(id=ev_id), 26),
                 "date_label": date_label,
                 "n_outlets": outlets,
                 "n_canonical": int(ev.get("n_canonical") or 0),
@@ -346,7 +356,7 @@ def build_story_arc_dag_view(entity: dict, arcs: List[dict], edges: List[dict], 
                 "dot_r": radius,
                 "is_turning_point": is_turning,
                 "inspector_url": f"/peristiwa/{ev_id}/inspector",
-                "aria_label": f"{ev.get('label') or ev_id} ({date_label}, {outlets} portal)",
+                "aria_label": copy.SVG_EVENT_ARIA.format(label=ev.get("label") or ev_id, date=date_label, n=outlets),
             })
 
     positioned_edges: List[dict] = []
@@ -387,7 +397,7 @@ def build_event_spectrum_view(event: dict, members: List[dict], framing_rows: Li
         delta_min = 0.0
         if first_ts is not None and isinstance(ts, datetime):
             delta_min = max(0.0, (ts - first_ts).total_seconds() / 60.0)
-        group_name = _SOURCE_TO_GROUP.get(src, "Independen")
+        group_name = _group_display(_SOURCE_TO_GROUP.get(src, _INDEPENDENT))
         cascade_bars.append({
             "source": src,
             "outlet_name": _outlet_display(src),
@@ -396,7 +406,7 @@ def build_event_spectrum_view(event: dict, members: List[dict], framing_rows: Li
             "short_headline": _short_label(m.get("headline") or "", 44),
             "link": m.get("link") or "",
             "delta_min": round(delta_min, 1),
-            "delta_label": f"+{int(round(delta_min))} mnt" if delta_min >= 1.0 else "Pelopor (0 mnt)",
+            "delta_label": copy.SVG_DELTA_MIN.format(n=int(round(delta_min))) if delta_min >= 1.0 else copy.SVG_DELTA_PIONEER,
             "inspector_url": f"/media/{src}/inspector",
         })
 
@@ -442,7 +452,7 @@ def build_event_spectrum_view(event: dict, members: List[dict], framing_rows: Li
             "y_val": round(y_val, 2),
             "hype_val": round(hype_val, 2),
             "inspector_url": f"/media/{src}/inspector",
-            "aria_label": f"{_outlet_display(src)}: institusional {x_val:+.2f}, risiko {y_val:+.2f}, analitis {hype_val:+.2f}",
+            "aria_label": copy.SVG_SPECTRUM_ARIA.format(outlet=_outlet_display(src), x=x_val, y=y_val, h=hype_val),
         })
 
     two_poles: List[dict] = []
@@ -519,10 +529,10 @@ def build_media_heatmap_view(
         # Fallback when outlet_alignment_edges is retired (42P01): conglomerate affinity + authority proxy
         auth_by_src = {str(r.get("source") or "").upper(): float(r.get("empirical_authority") or 0.0) for r in outlet_stats}
         for i, a in enumerate(portals):
-            ga = _SOURCE_TO_GROUP.get(a, "Independen")
+            ga = _SOURCE_TO_GROUP.get(a, _INDEPENDENT)
             for b in portals[i + 1:]:
-                gb = _SOURCE_TO_GROUP.get(b, "Independen")
-                if ga != "Independen" and ga == gb:
+                gb = _SOURCE_TO_GROUP.get(b, _INDEPENDENT)
+                if ga != _INDEPENDENT and ga == gb:
                     score = 0.72
                 elif a in auth_by_src and b in auth_by_src:
                     score = round(max(0.0, 0.35 - abs(auth_by_src[a] - auth_by_src[b])), 2)
@@ -563,14 +573,14 @@ def build_media_heatmap_view(
                 "level": level,
                 "score": round(val, 2),
                 "inspector_url": f"/media/{src_a}/inspector",
-                "aria_label": f"{_outlet_display(src_a)} vs {_outlet_display(src_b)}: skor {val:.2f}",
+                "aria_label": copy.SVG_HEATMAP_ARIA.format(a=_outlet_display(src_a), b=_outlet_display(src_b), v=val),
             })
 
     portal_rows = [
         {
             "source": p,
             "outlet_name": _outlet_display(p),
-            "media_group": _SOURCE_TO_GROUP.get(p, "Independen"),
+            "media_group": _group_display(_SOURCE_TO_GROUP.get(p, _INDEPENDENT)),
             "y": top_pad + idx * cell + cell - 3,
             "is_blocked": p in _BLOCKED_PORTALS,
             "inspector_url": f"/media/{p}/inspector",
@@ -621,6 +631,7 @@ class SvgSurfaceStore:
             self._cache.clear()
 
     def _cached(self, key: tuple, loader: Callable[[], Any], is_empty_fn: Optional[Callable[[Any], bool]] = None) -> Any:
+        key = (i18n.current_lang(),) + tuple(key)   # SYS-344: en and id views never share an entry
         if self._ttl_s <= 0:
             return loader()
         now = self._clock()
@@ -838,7 +849,7 @@ class SvgSurfaceStore:
                 for ev in ev_rows:
                     events_by_id[int(ev.event_id)] = {
                         "event_id": int(ev.event_id),
-                        "label": ev.label or f"Peristiwa #{ev.event_id}",
+                        "label": ev.label or copy.SVG_EVENT_FALLBACK.format(id=ev.event_id),
                         "event_date": ev.event_date,
                         "n_canonical": int(ev.n_canonical or 0),
                         "n_outlets": int(ev.n_outlets or 1),
@@ -869,7 +880,7 @@ class SvgSurfaceStore:
 
             event = {
                 "event_id": int(ev.event_id),
-                "label": ev.label or f"Peristiwa #{ev.event_id}",
+                "label": ev.label or copy.SVG_EVENT_FALLBACK.format(id=ev.event_id),
                 "date_label": copy.rentang_tanggal(ev.first_date, ev.last_date, ev.event_date),
                 "n_articles": int(ev.n_articles or 0),
                 "n_canonical": int(ev.n_canonical or 0),
@@ -1010,7 +1021,7 @@ class SvgSurfaceStore:
         return {
             "kind": "event",
             "title": ev["label"],
-            "subtitle": f"{ev['date_label']} · {ev['n_outlets']} portal · {ev['n_canonical']} artikel kanonik",
+            "subtitle": copy.SVG_EVENT_SUBTITLE.format(date=ev["date_label"], n_outlets=ev["n_outlets"], n_canonical=ev["n_canonical"]),
             "badges": [copy.SVG_INSPECTOR_EVENT_BADGE],
             "full_href": f"/peristiwa/{ev['event_id']}/spektrum",
             "full_label": copy.SVG_SPEKTRUM_TITLE,
@@ -1029,7 +1040,7 @@ class SvgSurfaceStore:
         code = (source or "").strip().upper()
         if not code:
             return None
-        group_name = _SOURCE_TO_GROUP.get(code, "Independen")
+        group_name = _group_display(_SOURCE_TO_GROUP.get(code, _INDEPENDENT))
         with self.client.get_session() as session:
             session.execute(text("SET LOCAL jit = off"))
             stats_as_of = _latest_as_of(session, "outlet_intelligence_stats")
@@ -1047,11 +1058,11 @@ class SvgSurfaceStore:
                 ).fetchall()
         items = [
             {
-                "title": f"Kanal {r.beat}",
-                "meta": (
-                    f"{int(r.events_participated or 0)} peristiwa · "
-                    f"eksklusivitas {_fmt_pct(float(r.exclusivity_rate or 0.0) * 100.0)} · "
-                    f"otoritas {float(r.empirical_authority or 0.0):.2f}"
+                "title": copy.SVG_CHANNEL_TITLE.format(beat=r.beat),
+                "meta": copy.SVG_CHANNEL_META.format(
+                    n=int(r.events_participated or 0),
+                    excl=_fmt_pct(float(r.exclusivity_rate or 0.0) * 100.0),
+                    auth=f"{float(r.empirical_authority or 0.0):.2f}",
                 ),
                 "link": "",
             }
@@ -1063,7 +1074,7 @@ class SvgSurfaceStore:
         return {
             "kind": "media",
             "title": _outlet_display(code),
-            "subtitle": f"Kode portal: {code} · Grup media: {group_name}",
+            "subtitle": copy.SVG_MEDIA_SUBTITLE.format(code=code, group=group_name),
             "badges": badges,
             "full_href": "/media/peta",
             "full_label": copy.SVG_MEDIA_PETA_TITLE,

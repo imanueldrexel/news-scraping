@@ -6,7 +6,7 @@
     <span class="edisi-poll-total">{{ copy.EDISI_POLL_TOTAL.format(n=copy.angka(poll.total_votes)) }}</span>
     {% endif %}
   </div>
-  <p class="edisi-poll-question">{{ poll.question }}</p>
+  <p class="edisi-poll-question"{{ news_lang() }}>{{ poll.question }}</p>
   <div class="edisi-poll-options">
     {% for opt in poll.options %}
     <form class="edisi-poll-option-form"
@@ -19,7 +19,7 @@
               aria-label="{{ copy.EDISI_POLL_SUBMIT_LABEL.format(label=opt.label) }}">
         <span class="edisi-poll-bar" style="width: {{ opt.pct }}%;" aria-hidden="true"></span>
         <span class="edisi-poll-btn-content">
-          <span class="edisi-poll-label">{{ opt.label }}</span>
+          <span class="edisi-poll-label"{{ news_lang() }}>{{ opt.label }}</span>
           {% if poll.total_votes > 0 %}
           <span class="edisi-poll-stats">{{ opt.pct }}% ({{ copy.angka(opt.votes) }})</span>
           {% endif %}

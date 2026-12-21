@@ -955,7 +955,7 @@ M = [
  ('sys93_out_of_range_cite_linked', 'newscrawler/web/answer.py',
   'if not numbers or not all(1 <= n <= n_sources for n in numbers):', 'if not numbers:'),
  ('sys93_title_unescaped', 'newscrawler/web/templates/_turn.html',
-  '<p class="card-title">{{ c.title }}</p>', '<p class="card-title">{{ c.title | safe }}</p>'),
+  '<p class="card-title"{{ news_lang() }}>{{ c.title }}</p>', '<p class="card-title"{{ news_lang() }}>{{ c.title | safe }}</p>'),
  ('sys92_topic_not_filtered', 'newscrawler/web/query_processor.py',
   'if filters.topic and h.get("topic") != filters.topic:', 'if False:'),
  ('sys92_fts_topic_ignored', 'newscrawler/web/query_processor.py',
