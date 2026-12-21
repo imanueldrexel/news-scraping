@@ -97,8 +97,10 @@ def compare_level(
     qdrant_pages: Iterable[Sequence],
     qdrant_count: int,
     is_queued: Callable[[List[int]], Set[int]],
+    on_unqueued: Optional[Callable[[str, int], None]] = None,
 ) -> LevelDiff:
-    """Merge-join two ascending chunk_id streams; memory holds one page of each plus pending diffs."""
+    """Merge-join two ascending chunk_id streams; memory holds one page of each plus pending diffs.
+    `on_unqueued(kind, chunk_id)` (OPS-83) is called for every counted difference, not only the samples."""
     diff = LevelDiff(level=level, live_chunks=0, qdrant_count=qdrant_count, missing=0, extra=0,
                      payload_mismatch={f: 0 for f in PAYLOAD_FIELDS}, queued_diffs=0,
                      samples={"missing": [], "extra": [], "payload_mismatch": []})
@@ -119,6 +121,8 @@ def compare_level(
                     diff.payload_mismatch[f] += 1
             if len(diff.samples[kind]) < SAMPLE_LIMIT:
                 diff.samples[kind].append(cid)
+            if on_unqueued is not None:
+                on_unqueued(kind, cid)
         pending.clear()
 
     pg = chain.from_iterable(pg_pages)
@@ -175,3 +179,16 @@ def gather_qdrant_counts(sql_client, chunk_search: ChunkSearchRepository,
     with sql_client.get_session() as session:
         queued, oldest = queue_stats(session)
     return diffs, queued, oldest
+
+
+def collect_unqueued_mismatches(sql_client, chunk_search: ChunkSearchRepository,
+                                levels: Sequence[int] = LEVELS) -> Dict[int, Dict[str, List[int]]]:
+    """OPS-83: every counted (not queued) difference per level, by kind, as chunk_ids; read-only, uncapped."""
+    is_queued = queued_lookup(sql_client)
+    found: Dict[int, Dict[str, List[int]]] = {}
+    for level in levels:
+        kinds: Dict[str, List[int]] = {"missing": [], "extra": [], "payload_mismatch": []}
+        compare_level(level, live_chunk_pages(sql_client, level), point_pages(chunk_search, level),
+                      chunk_search.count(level), is_queued, on_unqueued=lambda kind, cid, k=kinds: k[kind].append(cid))
+        found[level] = kinds
+    return found
