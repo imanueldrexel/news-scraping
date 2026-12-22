@@ -1,0 +1,552 @@
+{
+  "date": "2026-12-17",
+  "title": "Rangkuman Berita",
+  "dateline": "Kamis, 17 Desember 2026 · ±5 menit baca",
+  "sixty_seconds": [
+    "DPR mengesahkan UU Tata Cara Pelaksanaan Pidana Mati dalam paripurna Kamis.",
+    "Bank Indonesia menaikkan BI Rate 25 basis poin menjadi 6,25 persen.",
+    "DJP mencairkan restitusi pajak Rp252,6 triliun hingga 15 Desember 2026.",
+    "BMKG mengeluarkan peringatan dini kategori Awas untuk tiga provinsi pada Kamis."
+  ],
+  "market_strip": [
+    {
+      "symbol": "IHSG",
+      "label": "IHSG",
+      "value": "5.061,28",
+      "change": "0,29%",
+      "change_pct": -0.29,
+      "direction": "down",
+      "source_url": "https://investor.id/market/466213/gerak-ihsg-jumat-18-desember-2026-masih-sideways?page=all",
+      "source_name": "Investor.id",
+      "verified_by_lake": true,
+      "as_of": "2026-12-17"
+    },
+    {
+      "symbol": "USD/IDR",
+      "label": "USD/IDR",
+      "value": "Rp18.448",
+      "change": "0,24 persen",
+      "change_pct": -0.24,
+      "direction": "down",
+      "source_url": "https://investor.id/market/466179/jalan-rupiah-makin-sempit?page=all",
+      "source_name": "Investor.id",
+      "verified_by_lake": false,
+      "as_of": "2026-12-17"
+    },
+    {
+      "symbol": "EMAS_ANTAM",
+      "label": "Emas Antam",
+      "value": "Rp2.458.000 per gram",
+      "change": "Rp25.000",
+      "change_pct": null,
+      "direction": "down",
+      "source_url": "https://investasi.kontan.co.id/news/harga-emas-antam-hari-ini-turun-rp-25000-jadi-rp-2458000-per-gram-kamis-1712?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-17"
+    },
+    {
+      "symbol": "MINYAK",
+      "label": "Minyak Brent",
+      "value": "US$86,18 per barel",
+      "change": "3,62%",
+      "change_pct": 3.62,
+      "direction": "up",
+      "source_url": "https://internasional.kontan.co.id/news/harga-minyak-naik-3-dipicu-penurunan-stok-minyak-as-dan-serangan-kapal-tanker?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-17"
+    }
+  ],
+  "lead_stories": [
+    {
+      "id": 16,
+      "topic": "politics_government",
+      "section_name": "Politik & Pemerintahan",
+      "judul": "DPR Sahkan UU Tata Cara Pelaksanaan Pidana Mati",
+      "inti": "DPR mengesahkan RUU Tata Cara Pelaksanaan Pidana Mati menjadi UU dalam rapat paripurna ke-15, Kamis (17/12/2026).",
+      "poin": [
+        "Rapat dipimpin Wakil Ketua DPR Saan Mustopa dan dihadiri 290 dari 575 anggota DPR.",
+        "Komisi III DPR menyampaikan laporan hasil pembahasan RUU sebelum persetujuan diambil."
+      ],
+      "mengapa_penting": "UU ini mengatur prosedur eksekusi secara ketat agar tidak ada penafsiran subjektif aparat, menurut DPR.",
+      "prose": "DPR mengesahkan RUU Tata Cara Pelaksanaan Pidana Mati menjadi undang-undang dalam rapat paripurna ke-15 masa persidangan 2026-2027 di Senayan, Jakarta, Kamis (17/12/2026). Rapat dipimpin Wakil Ketua DPR Saan Mustopa dan dihadiri 290 dari 575 anggota.\n\nUU ini mengatur prosedur eksekusi secara ketat untuk memastikan tidak ada celah penafsiran subjektif aparat penegak hukum di lapangan. Komisi III DPR menyetujui RUU ini dibawa ke rapat paripurna pada 9 Desember. Sehari sebelumnya, DPR dijadwalkan mengesahkannya dalam paripurna Kamis (17/12/2026).",
+      "portals": 26,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://nasional.kontan.co.id/news/tok-dpr-sahkan-ruu-tata-cara-pelaksanaan-pidana-mati-menjadi-uu?page=all",
+          "headline": "Tok! DPR Sahkan RUU Tata Cara Pelaksanaan Pidana Mati Menjadi UU",
+          "sitemap_id": 621416
+        },
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/national/466177/dpr-tegaskan-uu-tata-cara-pelaksanaan-pidana-mati-atur-eksekusi-secara-ketat?page=all",
+          "headline": "DPR Tegaskan UU Tata Cara Pelaksanaan Pidana Mati Atur Eksekusi Secara Ketat",
+          "sitemap_id": 620602
+        },
+        {
+          "outlet": "IDX Channel",
+          "url": "https://www.idxchannel.com/news/dpr-sepakat-sahkan-ruu-tata-cara-pelaksanaan-pidana-mati-jadi-undang-undang?page=all",
+          "headline": "DPR Sepakat Sahkan RUU Tata Cara Pelaksanaan Pidana Mati Jadi Undang-Undang",
+          "sitemap_id": 620312
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-09",
+          "label": "DPR Setuju RUU Pidana Mati Disahkan jadi Undang-undang",
+          "sitemap_id": 573767,
+          "source": "VIVA"
+        },
+        {
+          "date": "2026-12-15",
+          "label": "RUU Pelaksanaan Pidana Mati ke Arah Penghapusan De Facto, Apa Artinya?",
+          "sitemap_id": 602049,
+          "source": "Beritasatu"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "DPR mengesahkan RUU Tata Cara Pelaksanaan Pidana Mati menjadi undang-undang dalam rapat paripurna ke-15 masa persidangan 2026-2027 di Senayan, Jakarta, Kamis (17/12/2026). Rapat dipimpin Wakil Ketua DPR Saan Mustopa dan dihadiri 290 dari 575 anggota.",
+      "why_it_matters": "UU ini mengatur prosedur eksekusi secara ketat untuk memastikan tidak ada celah penafsiran subjektif aparat penegak hukum di lapangan.",
+      "watch_next": ""
+    },
+    {
+      "id": 5,
+      "topic": "macro_policy",
+      "section_name": "Kebijakan & Makroekonomi",
+      "judul": "BI Rate Naik ke 6,25%, Cicilan Warga Terancam",
+      "inti": "Bank Indonesia menaikkan BI Rate 25 basis poin menjadi 6,25% pada RDG 15-16 Desember 2026.",
+      "poin": [
+        "Suku bunga deposit facility naik menjadi 5,5% dan lending facility menjadi 7%, menurut keputusan RDG BI.",
+        "Kenaikan ini berpotensi menambah beban cicilan kredit masyarakat, termasuk KPR, kata Gubernur BI Destry Damayanti."
+      ],
+      "mengapa_penting": "Kenaikan berpotensi menambah beban cicilan kredit dan menekan pertumbuhan kredit perbankan.",
+      "prose": "Bank Indonesia menaikkan BI Rate 25 bps menjadi 6,25% lewat RDG 15-16 Desember 2026, dengan deposit facility 5,5% dan lending facility 7%. Kenaikan ini berpotensi menambah beban cicilan kredit, termasuk KPR.\n\nBeban cicilan masyarakat berpotensi naik dan permintaan kredit konsumsi seperti KPR, KKB, dan multiguna diperkirakan menurun. Industri perbankan juga dibayangi kenaikan biaya dana dan penyempitan margin bunga bersih. BI sudah menaikkan BI Rate 25 bps menjadi 6% pada RDG 17-18 November 2026 untuk menjaga stabilitas rupiah. Sebelumnya, BI diperkirakan menaikkan suku bunga acuan 25 bps pada RDG November 2026.",
+      "portals": 17,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://keuangan.kontan.co.id/news/menakar-dampak-kenaikan-bi-rate-ke-625-terhadap-bunga-kredit-dan-cicilan-kpr?page=all",
+          "headline": "Menakar Dampak Kenaikan BI Rate ke 6,25% Terhadap Bunga Kredit dan Cicilan KPR",
+          "sitemap_id": 621438
+        },
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/macroeconomy/466209/warga-ri-siapsiap-cicilan-kemungkinan-bakal-naik?page=all",
+          "headline": "Warga RI Siap-siap, Cicilan Kemungkinan Bakal Naik",
+          "sitemap_id": 620570
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/market/20261217084222-17-794958/bunga-bi-naik-lagi-bank-dibayangi-tekanan-berlapis?page=all",
+          "headline": "Bunga BI Naik Lagi, Bank Dibayangi Tekanan Berlapis",
+          "sitemap_id": 619121
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-17",
+          "label": "BI Berpeluang Naikkan Suku Bunga November 2026 , Ini Pendorongnya",
+          "sitemap_id": 456581,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-11-18",
+          "label": "BI Akui Kenaikan Suku Bunga Bisa Tekan Kredit, Ini Jurus BI Jaga Pertumbuhan Ekonomi",
+          "sitemap_id": 461924,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-11-19",
+          "label": "Ekonom Bank Mandiri: Kenaikan BI Rate Jadi 6% Penting untuk Jaga Stabilitas Rupiah",
+          "sitemap_id": 467033,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-11-20",
+          "label": "BI Rate Naik Jadi 6 Persen, Saham BBCA, BMRI, BBRI Masih Menarik Dibeli?",
+          "sitemap_id": 471857,
+          "source": "Kompas.com"
+        },
+        {
+          "date": "2026-11-21",
+          "label": "Cara Atur Keuangan agar Tak Terjebak Utang di Era Suku Bunga Tinggi",
+          "sitemap_id": 475106,
+          "source": "CNN Indonesia"
+        },
+        {
+          "date": "2026-11-22",
+          "label": "Kenaikan BI Rate Bayangi Kualitas Kredit KPR Perbankan",
+          "sitemap_id": 478954,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-11-23",
+          "label": "DPR dan Ekonom Puji Langkah BI Naikkan BI Rate untuk Jaga Rupiah",
+          "sitemap_id": 481507,
+          "source": "CNBC Indonesia"
+        },
+        {
+          "date": "2026-12-02",
+          "label": "Ada Tekanan Eksternal dan Domestik, BI Rate Diprediksi Naik ke Level 6,5% pada 2027",
+          "sitemap_id": 529109,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-12-09",
+          "label": "Bank Indonesia Berpeluang Naikkan BI-Rate 25 bps Pada 2027",
+          "sitemap_id": 572161,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-12-14",
+          "label": "Menakar Dampak Kenaikan BI-Rate ke Sektor Riil",
+          "sitemap_id": 597422,
+          "source": "Investor.id"
+        },
+        {
+          "date": "2026-12-15",
+          "label": "BI Rate Berpeluang Naik 50 Bps, Ini Manfaatnya bagi Rupiah",
+          "sitemap_id": 606325,
+          "source": "Okezone"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "BI Naikkan Suku Bunga Acuan Jadi 6,25 Persen, Ini Alasannya",
+          "sitemap_id": 613754,
+          "source": "Merdeka.com"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Bank Indonesia menaikkan BI Rate 25 bps menjadi 6,25% lewat RDG 15-16 Desember 2026, dengan deposit facility 5,5% dan lending facility 7%. Kenaikan ini berpotensi menambah beban cicilan kredit, termasuk KPR.",
+      "why_it_matters": "Beban cicilan masyarakat berpotensi naik dan permintaan kredit konsumsi seperti KPR, KKB, dan multiguna diperkirakan menurun. Industri perbankan juga dibayangi kenaikan biaya dana dan penyempitan margin bunga bersih.",
+      "watch_next": ""
+    },
+    {
+      "id": 4,
+      "topic": "macro_policy",
+      "section_name": "Kebijakan & Makroekonomi",
+      "judul": "Restitusi Pajak Rp252,6 Triliun Cair, Likuiditas Usaha Digenjot",
+      "inti": "DJP mencairkan restitusi pajak Rp252,6 triliun per 15 Desember 2026, naik Rp33 triliun dalam dua pekan.",
+      "poin": [
+        "Dirjen Pajak Bimo Wijayanto menyebut dana itu memperkuat likuiditas wajib pajak badan dan menopang aktivitas ekonomi."
+      ],
+      "mengapa_penting": "Restitusi diharapkan memperkuat likuiditas wajib pajak badan sekaligus menopang aktivitas ekonomi.",
+      "prose": "DJP mencairkan restitusi pajak Rp252,6 triliun hingga 15 Desember 2026. Dirjen Pajak Bimo Wijayanto menyebut dana ini untuk mendukung likuiditas dunia usaha.\n\nRestitusi ini diharapkan memperkuat likuiditas wajib pajak badan dan menopang aktivitas ekonomi. Restitusi sudah mencapai Rp208,68 triliun per 31 Oktober, lalu Rp219,68 triliun per 30 November. Nilainya naik Rp33 triliun dalam dua pekan terakhir.",
+      "portals": 25,
+      "sources": [
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/macroeconomy/466200/djp-cairkan-restitusi-pajak-rp-2526-triliun-likuiditas-usaha-digenjot?page=all",
+          "headline": "DJP Cairkan Restitusi Pajak Rp 252,6 Triliun, Likuiditas Usaha Digenjot",
+          "sitemap_id": 620579
+        },
+        {
+          "outlet": "Kompas.com",
+          "url": "https://money.kompas.com/read/2026/12/17/172245626/restitusi-pajak-tembus-rp-2526-triliun-naik-rp-33-triliun-dalam-dua-pekan?page=all",
+          "headline": "Restitusi Pajak Tembus Rp 252,6 Triliun, Naik Rp 33 Triliun dalam Dua Pekan",
+          "sitemap_id": 621257
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-18",
+          "label": "Restitusi Pajak Capai Rp208,68 Triliun, UMKM dan Padat Karya Diprioritaskan",
+          "sitemap_id": 458798,
+          "source": "JPNN"
+        },
+        {
+          "date": "2026-12-14",
+          "label": "Restitusi Pajak Tembus Rp 219,68 Triliun, PPN Mendominasi",
+          "sitemap_id": 597362,
+          "source": "Investor.id"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "DJP mencairkan restitusi pajak Rp252,6 triliun hingga 15 Desember 2026. Dirjen Pajak Bimo Wijayanto menyebut dana ini untuk mendukung likuiditas dunia usaha.",
+      "why_it_matters": "Restitusi ini diharapkan memperkuat likuiditas wajib pajak badan dan menopang aktivitas ekonomi.",
+      "watch_next": ""
+    },
+    {
+      "id": 22,
+      "topic": "disaster_accident",
+      "section_name": "Bencana & Kecelakaan",
+      "judul": "BMKG Pasang Status Awas Hujan Ekstrem di Tiga Provinsi",
+      "inti": "BMKG mengeluarkan peringatan dini kategori Awas untuk Sumatera Selatan, Lampung, dan Jawa Timur pada Kamis (17/12).",
+      "poin": [
+        "Prakirawan BMKG Gina Ginanti mengingatkan warga tiga provinsi itu mewaspadai banjir, banjir bandang, dan tanah longsor.",
+        "Wilayah DKI Jakarta dan sekitarnya masuk kategori Waspada hujan sedang yang berpotensi genangan pada Kamis (17/12/2026)."
+      ],
+      "mengapa_penting": "Hujan sangat lebat hingga ekstrem berpotensi memicu banjir, banjir bandang, dan tanah longsor di tiga provinsi.",
+      "prose": "BMKG mengeluarkan peringatan dini kategori Awas untuk hujan sangat lebat hingga ekstrem di Sumatera Selatan, Lampung, dan Jawa Timur pada Kamis (17/12/2026). Prakirawan BMKG Gina Ginanti meminta warga mewaspadai banjir, banjir bandang, dan tanah longsor.\n\nWarga di tiga provinsi itu diminta mewaspadai dampak bencana hidrometeorologi berupa banjir, banjir bandang, maupun tanah longsor. BMKG sebelumnya menetapkan status Siaga di sembilan provinsi pada 9 Desember dan memperingatkan hujan lebat hingga sangat lebat di Sumatra, Jawa, Bali, dan Maluku pada 16 Desember.",
+      "portals": 19,
+      "sources": [
+        {
+          "outlet": "Antara",
+          "url": "https://www.antaranews.com/berita/5924879/bmkg-umumkan-daerah-berstatus-awas-siaga-hujan-ekstrem-pada-kamis",
+          "headline": "BMKG umumkan daerah berstatus Awas-Siaga hujan ekstrem pada Kamis",
+          "sitemap_id": 617251
+        },
+        {
+          "outlet": "Beritasatu",
+          "url": "https://www.beritasatu.com/nasional/3048895/3-provinsi-berstatus-awas-hujan-ekstrem-hari-ini-bmkg-beri-peringatan?page=all",
+          "headline": "3 Provinsi Berstatus Awas Hujan Ekstrem Hari Ini, BMKG Beri Peringatan",
+          "sitemap_id": 617285
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-09",
+          "label": "Prakiraan Cuaca BMKG 9 Desember 2026: Status Siaga di 9 Provinsi",
+          "sitemap_id": 568956,
+          "source": "Media Indonesia"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "Prakiraan Cuaca Rabu, 16 Desember: Waspada Hujan Lebat di Sumatra, Jawa, Bali, dan Maluku",
+          "sitemap_id": 608793,
+          "source": "Media Indonesia"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "BMKG mengeluarkan peringatan dini kategori Awas untuk hujan sangat lebat hingga ekstrem di Sumatera Selatan, Lampung, dan Jawa Timur pada Kamis (17/12/2026). Prakirawan BMKG Gina Ginanti meminta warga mewaspadai banjir, banjir bandang, dan tanah longsor.",
+      "why_it_matters": "Warga di tiga provinsi itu diminta mewaspadai dampak bencana hidrometeorologi berupa banjir, banjir bandang, maupun tanah longsor.",
+      "watch_next": ""
+    }
+  ],
+  "quick_hits": [
+    {
+      "id": 1,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "IHSG melemah 0,29% ke 5.061,28 pada Kamis (17/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://investor.id/market/466213/gerak-ihsg-jumat-18-desember-2026-masih-sideways?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 2,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Rupiah melemah 44 poin ke Rp18.448 per dolar AS pada Kamis (17/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://investor.id/market/466179/jalan-rupiah-makin-sempit?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 3,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Emas Antam melemah Rp25.000 ke Rp2.458.000 per gram pada Kamis (17/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://investasi.kontan.co.id/news/harga-emas-antam-hari-ini-turun-rp-25000-jadi-rp-2458000-per-gram-kamis-1712?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 6,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "BSU 2026 masih disalurkan, 1,7 juta pekerja belum menerima bantuan.",
+      "guaranteed": true,
+      "source_url": "https://www.idxchannel.com/economics/bsu-2026-sudah-tuntas-ditransfer-ke-rekening-pencairan-lewat-pos-masih-berlangsung?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 7,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "Bank Mandiri alokasikan Rp26,8 triliun untuk transaksi tunai selama Nataru.",
+      "guaranteed": false,
+      "source_url": "https://keuangan.kontan.co.id/news/bank-mandiri-siapkan-uang-tunai-rp-268-triliun-untuk-kebutuhan-nataru-2026?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 8,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "Benjie Yap dan Alejandro Concha mengundurkan diri dari direksi UNVR.",
+      "guaranteed": false,
+      "source_url": "https://investasi.kontan.co.id/news/presiden-direktur-unilever-unvr-benjie-yap-mengundurkan-diri?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 9,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "Wholesales mobil RI 845.539 unit, kembali terbesar di ASEAN.",
+      "guaranteed": false,
+      "source_url": "https://oto.detik.com/berita/d-8801871/kalahkan-malaysia-indonesia-jadi-raja-penjualan-mobil-di-asean-lagi?page=all",
+      "source_name": "detikcom"
+    },
+    {
+      "id": 10,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "FID Blok Masela senilai Rp385 triliun didorong tuntas Januari 2027.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/business/466181/bahlil-desak-fid-blok-masela-tuntas-januari-2027?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 11,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Harga minyak melonjak 3% pada Rabu (16/12/2026) akibat serangan tanker dan stok AS turun.",
+      "guaranteed": false,
+      "source_url": "https://internasional.kontan.co.id/news/harga-minyak-naik-3-dipicu-penurunan-stok-minyak-as-dan-serangan-kapal-tanker?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 13,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "AirNav proyeksikan 98.037 pergerakan pesawat pada Nataru, naik 2,2%.",
+      "guaranteed": false,
+      "source_url": "https://industri.kontan.co.id/news/airnav-indonesia-proyeksi-trafik-penerbangan-nataru-naik-22-jadi-98037-pergerakan?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 14,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Rakornas dan Expo Ekonomi Kreatif 2026 berlangsung di JICC Jakarta pada 17-18 Desember 2026.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/national/466239/rakornas-ekraf-2026-tak-lagi-terpusat-daerah-jadi-mesin-baru-ekonomi-ri?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 15,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "KAI Commuter operasikan 24.304 perjalanan KRL selama 18 hari masa Nataru.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/news/kai-siapkan-24304-perjalanan-krl-selama-nataru-kapasitas-angkut-4125-juta-penumpang?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 17,
+      "topic": "politics_government",
+      "section_short": "Politik",
+      "text": "Mendagri meluruskan pernyataan Prabowo soal dana Rp5 miliar per desa.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/economics/mendagri-jelaskan-dana-rp5-miliar-untuk-desa-akumulasi-dari-berbagai-program?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 19,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Sidang etik Irjen Abdul Karim masih berlangsung di Gedung Propam Polri.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/news/polri-gelar-sidang-etik-eks-kadiv-propam-irjen-abdul-karim?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 20,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Rismon meralat tudingan foto ijazah Jokowi palsu dalam sidang Dokter Tifa.",
+      "guaranteed": false,
+      "source_url": "https://megapolitan.kompas.com/read/2026/12/17/06435771/dulu-sebut-ijazah-jokowi-palsu-apa-yang-membuat-rismon-berubah-pikiran?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 21,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "KPK menegaskan Wali Kota Padangsidimpuan berstatus saksi, Ampisu menuntut tersangka.",
+      "guaranteed": false,
+      "source_url": "https://www.antaranews.com/berita/5924906/kpk-respons-permintaan-ampisu-soal-wali-kota-padangsidimpuan",
+      "source_name": "Antara"
+    },
+    {
+      "id": 23,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "Banjir merendam 79 RT dan 2 ruas jalan di Jakarta pada Kamis (17/12/2026) pagi.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/news/banjir-rendam-79-rt-dan-2-ruas-jalan-di-jakarta-ini-titiknya?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 25,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Senat Filipina memakzulkan Sara Duterte pada Kamis (17/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://internasional.kontan.co.id/news/wapres-filipina-sara-duterte-dimakzulkan-dan-dilarang-berpolitik-seumur-hidup?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 26,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Zhao Leji berkunjung ke Istana Wapres pada Kamis (17/12/2026) siang.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/foto-1/foto/wapres-amran-dorong-percepatan-ratifikasi-perjanjian-bilateral-indonesia-tiongkok?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 27,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Senat AS meloloskan RUU larangan mobil China hingga 2042.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/international/466151/senat-as-sahkan-larangan-impor-mobil-buatan-china-hingga-2042?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 28,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Ancaman siber dan pencurian aset kripto USD8,84 miliar mewarnai prospek industri 2027.",
+      "guaranteed": false,
+      "source_url": "https://investasi.kontan.co.id/news/transaksi-kripto-turun-ancaman-siber-bebani-bisnis-platform-aset-digital?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 29,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Menkomdigi mendorong pengawasan keluarga terhadap penggunaan internet anak.",
+      "guaranteed": false,
+      "source_url": "https://www.antaranews.com/berita/5925791/menkomdigi-minta-ortu-jaga-anak-tak-hadapi-risiko-digital-sendirian",
+      "source_name": "Antara"
+    },
+    {
+      "id": 30,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "PwC proyeksikan belanja data center global US$31,6 triliun hingga 2050.",
+      "guaranteed": false,
+      "source_url": "https://money.kompas.com/read/2026/12/17/095854726/investasi-data-centre-global-bisa-tembus-50-triliun-dollar-as-ri-punya-peluang?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 32,
+      "topic": "health_education",
+      "section_short": "Kesehatan & Pendidikan",
+      "text": "Perijove belum masuk Indonesia, Kemenkes minta warga waspada selama Nataru.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kontan.co.id/news/covid-19-perijove-muncul-di-malaysia-kemenkes-pastikan-belum-masuk-indonesia?page=all",
+      "source_name": "Kontan"
+    }
+  ],
+  "article_count": 5461,
+  "outlet_count": 33,
+  "digest_stories": 96,
+  "unsummarized": 1,
+  "editor_fallback": false,
+  "arcs_enabled": true,
+  "degraded_notice": "Sebagian ringkasan tidak tersedia hari ini; 1 berita hanya ada di edisi lengkap.",
+  "footer": "Disarikan dari 5.461 artikel di 33 portal berita Indonesia dengan konteks 30 hari terakhir. Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas. Edisi lengkap memuat 96 berita.",
+  "format": "v2",
+  "schema_version": "2.0",
+  "hook": "Keputusan resmi dan peringatan cuaca mewarnai Kamis ini, dari Senayan sampai langit Jakarta.",
+  "stat_of_day": "Rp252,6 triliun restitusi pajak dicairkan DJP hingga 15 Desember, naik Rp33 triliun dalam dua pekan."
+}

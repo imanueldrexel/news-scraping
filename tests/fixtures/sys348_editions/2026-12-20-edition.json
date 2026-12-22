@@ -1,0 +1,452 @@
+{
+  "date": "2026-12-20",
+  "title": "Rangkuman Berita",
+  "dateline": "Minggu, 20 Desember 2026 · ±5 menit baca",
+  "sixty_seconds": [
+    "Banjir Jakarta dipicu curah hujan 190 mm dan angin kencang.",
+    "RI dan AS sepakati batas tarif tambahan maksimal 18 persen.",
+    "Wapres Amran minta industri tapioka bersabar hadapi kenaikan harga singkong.",
+    "Polda Metro Jaya menahan Enji sebagai tersangka kepemilikan senjata api ilegal."
+  ],
+  "market_strip": [
+    {
+      "symbol": "IHSG",
+      "label": "IHSG",
+      "value": "5.191,50",
+      "change": "2,57 persen",
+      "change_pct": 2.57,
+      "direction": "up",
+      "source_url": "https://investasi.kontan.co.id/news/ihsg-berpotensi-technical-rebound-ini-sentimen-rekomendasi-saham-senin-2112?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-20"
+    },
+    {
+      "symbol": "EMAS_ANTAM",
+      "label": "Emas Antam",
+      "value": "Rp2.458.000 per gram",
+      "change": "Rp37.000",
+      "change_pct": null,
+      "direction": "down",
+      "source_url": "https://investasi.kontan.co.id/news/update-harga-emas-antam-minggu-2012-per-gram-rp-2458000-ini-daftar-lengkapnya?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-20"
+    }
+  ],
+  "lead_stories": [
+    {
+      "id": 22,
+      "topic": "disaster_accident",
+      "section_name": "Bencana & Kecelakaan",
+      "judul": "Banjir Jakarta pada Sabtu (19/12) dipicu curah hujan 190 mm",
+      "inti": "Gubernur DKI Jakarta Pramono Anung menyebut curah hujan 190 mm dan angin kencang menyebabkan banjir di Jakarta pada Sabtu (19/12).",
+      "poin": [
+        "Pramono menyatakan genangan surut dalam tiga hingga empat jam, termasuk di kawasan Bendungan Hilir.",
+        "Pramono juga menyebut terhambatnya sejumlah saluran air dan pohon tumbang turut memicu banjir."
+      ],
+      "mengapa_penting": "",
+      "prose": "",
+      "portals": 21,
+      "sources": [
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261220171625-4-795765/banjir-kepung-jakarta-pramono-ungkap-biang-keroknya?page=all",
+          "headline": "Banjir Kepung Jakarta, Pramono Ungkap Biang Keroknya",
+          "sitemap_id": 637059
+        },
+        {
+          "outlet": "IDX Channel",
+          "url": "https://www.idxchannel.com/economics/pramono-ungkap-penyebab-banjir-di-blok-m-dan-sejumlah-titik-di-jakarta?page=all",
+          "headline": "Pramono Ungkap Penyebab Banjir di Blok M dan Sejumlah Titik di Jakarta",
+          "sitemap_id": 637727
+        },
+        {
+          "outlet": "Kompas.com",
+          "url": "https://megapolitan.kompas.com/read/2026/12/20/19032601/banjir-jakarta-sabtu-sore-genangi-blok-m-hub-apa-penyebabnya?page=all",
+          "headline": "Banjir Jakarta Sabtu Sore Genangi Blok M Hub, Apa Penyebabnya?",
+          "sitemap_id": 638123
+        }
+      ],
+      "timeline": [],
+      "terkait_tickers": [],
+      "is_arc": false,
+      "what": "Gubernur DKI Jakarta Pramono Anung menyebut curah hujan 190 mm dan angin kencang menyebabkan banjir di Jakarta pada Sabtu (19/12).",
+      "why_it_matters": "Pramono menyatakan genangan surut dalam tiga hingga empat jam, termasuk di kawasan Bendungan Hilir.",
+      "watch_next": ""
+    },
+    {
+      "id": 5,
+      "topic": "macro_policy",
+      "section_name": "Kebijakan & Makroekonomi",
+      "judul": "RI Kunci Batas Tarif Tambahan AS di 18 Persen",
+      "inti": "Indonesia dan AS menyepakati batas atas tarif tambahan produk Indonesia di pasar AS maksimal 18 persen lewat amendemen ART.",
+      "poin": [
+        "Kesepakatan dikunci lewat negosiasi langsung Presiden Prabowo Subianto dan Presiden AS Donald Trump, kata Menko Perekonomian Airlangga Hartarto.",
+        "Sebelumnya tarif resiprokal AS turun jadi 19 persen dari 32 persen lewat perjanjian ART yang ditandatangani 19 Februari 2026."
+      ],
+      "mengapa_penting": "Kesepakatan ini menjaga daya saing produk ekspor Indonesia di pasar AS, menurut Airlangga.",
+      "prose": "Indonesia dan AS menandatangani amendemen Agreement on Reciprocal Trade pada 15 Desember 2026. Lewat kesepakatan itu, batas atas tarif tambahan impor AS untuk produk Indonesia maksimal 18 persen.\n\nKepastian batas tarif ini menjaga daya saing produk ekspor Indonesia di pasar AS di tengah ancaman tarif tambahan lewat investigasi Section 301. AS sempat mengusulkan tarif hingga 18 persen lewat investigasi Section 301, setelah tarif resiprokal turun dari 32 persen menjadi 19 persen. Amendemen ART kemudian ditandatangani 15 Desember 2026.",
+      "portals": 6,
+      "sources": [
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/macroeconomy/466572/airlangga-ri-amankan-komitmen-dagang-tarif-impor-as-maksimal-18?page=all",
+          "headline": "Airlangga: RI Amankan Komitmen Dagang, Tarif Impor AS Maksimal 18%",
+          "sitemap_id": 640149
+        },
+        {
+          "outlet": "IDX Channel",
+          "url": "https://www.idxchannel.com/news/prabowo-trump-berhasil-kunci-batas-atas-tarif-tambahan-ri-di-as-maksimal-18-persen?page=all",
+          "headline": "Prabowo-Trump Berhasil Kunci Batas Atas Tarif Tambahan RI di AS Maksimal 18 Persen",
+          "sitemap_id": 637740
+        },
+        {
+          "outlet": "iNews",
+          "url": "https://www.inews.id/news/nasional/hasil-lobi-prabowo-trump-tarif-dagang-ri-ke-as-turun-jadi-18-persen?page=all",
+          "headline": "Hasil Lobi Prabowo-Trump, Tarif Dagang RI ke AS Turun Jadi 18 Persen",
+          "sitemap_id": 637767
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-16",
+          "label": "RI-AS Sepakati Amendemen Dagang, Nasib Tarif Ekspor Indonesia Kembali Berubah",
+          "sitemap_id": 616374,
+          "source": "Suara.com"
+        },
+        {
+          "date": "2026-12-18",
+          "label": "RI Amankan Komitmen Dagang, Tarif Impor AS Maksimal 18 Persen",
+          "sitemap_id": 630690,
+          "source": "Beritasatu"
+        },
+        {
+          "date": "2026-12-19",
+          "label": "Menko Airlangga: RI Amankan Batas Atas Tarif Tambahan AS 18%",
+          "sitemap_id": 634467,
+          "source": "Metrotvnews.com"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Indonesia dan AS menandatangani amendemen Agreement on Reciprocal Trade pada 15 Desember 2026. Lewat kesepakatan itu, batas atas tarif tambahan impor AS untuk produk Indonesia maksimal 18 persen.",
+      "why_it_matters": "Kepastian batas tarif ini menjaga daya saing produk ekspor Indonesia di pasar AS di tengah ancaman tarif tambahan lewat investigasi Section 301.",
+      "watch_next": ""
+    },
+    {
+      "id": 10,
+      "topic": "commodities_energy",
+      "section_name": "Komoditas & Energi",
+      "judul": "Wapres Amran minta industri tapioka bersabar hadapi kenaikan harga",
+      "inti": "Wapres Andi Amran Sulaiman meminta industri tepung tapioka bersabar menghadapi kenaikan harga bahan baku singkong pada Minggu (20/12/2026).",
+      "poin": [
+        "Amran menyebut kenaikan harga singkong memberi petani kesempatan memperbaiki kesejahteraan setelah harga jual sebelumnya rendah.",
+        "Pemerintah mempercepat penanaman singkong untuk meningkatkan produksi dalam negeri, kata Amran di Jakarta."
+      ],
+      "mengapa_penting": "Menurut Amran, percepatan tanam singkong akan meningkatkan produksi sehingga pasokan ke industri tapioka kembali naik.",
+      "prose": "",
+      "portals": 17,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://nasional.kontan.co.id/news/harga-tepung-tapioka-naik-wapres-amran-minta-industri-pengertian?page=all",
+          "headline": "Harga Tepung Tapioka Naik, Wapres Amran Minta Industri Pengertian",
+          "sitemap_id": 638339
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261220105257-4-795727/wapres-amran-buka-suara-soal-kenaikan-harga-tepung-tapioka?page=all",
+          "headline": "Wapres Amran Buka Suara soal Kenaikan Harga Tepung Tapioka",
+          "sitemap_id": 637080
+        },
+        {
+          "outlet": "IDX Channel",
+          "url": "https://www.idxchannel.com/economics/harga-tapioka-naik-wapres-amran-minta-industri-bersabar?page=all",
+          "headline": "Harga Tapioka Naik, Wapres Amran Minta Industri Bersabar",
+          "sitemap_id": 637730
+        }
+      ],
+      "timeline": [],
+      "terkait_tickers": [],
+      "is_arc": false,
+      "what": "Wapres Andi Amran Sulaiman meminta industri tepung tapioka bersabar menghadapi kenaikan harga bahan baku singkong pada Minggu (20/12/2026).",
+      "why_it_matters": "Menurut Amran, percepatan tanam singkong akan meningkatkan produksi sehingga pasokan ke industri tapioka kembali naik.",
+      "watch_next": ""
+    },
+    {
+      "id": 19,
+      "topic": "law_crime",
+      "section_name": "Hukum & Kriminal",
+      "judul": "Enji Anak Eks Kapolri Jadi Tersangka Senpi Ilegal",
+      "inti": "Polda Metro Jaya menahan Henry Baskoro Hendarso alias Enji sebagai tersangka kepemilikan senjata api dan amunisi tanpa hak sejak Sabtu (19/12/2026) malam.",
+      "poin": [
+        "Enji ditahan di sel Dit Tahti Polda Metro Jaya, kata Direktur Reserse Kriminal Umum Kombes Imron Ermawan.",
+        "Penyidik menyita tujuh unit telepon seluler dan rekaman CCTV sebelum menetapkan tersangka."
+      ],
+      "mengapa_penting": "",
+      "prose": "Polda Metro Jaya menetapkan Henry Baskoro Hendarso alias Enji (38) sebagai tersangka dugaan kepemilikan senjata api dan amunisi tanpa hak. Enji ditahan di sel Dit Tahti Polda Metro Jaya sejak Sabtu (19/12/2026) malam.\n\nKasus ini terkait kematian pengusaha showroom mobil berinisial SS (26) yang ditemukan dengan luka tembak di kepala di kediaman Enji di Depok. Sebelum ditetapkan tersangka, nama Enji menjadi sorotan setelah SS ditemukan meninggal di rumahnya di Perumahan Pesona Khayangan Juanda, Depok.",
+      "portals": 18,
+      "sources": [
+        {
+          "outlet": "Kompas.com",
+          "url": "https://megapolitan.kompas.com/read/2026/12/20/11513081/enji-ditahan-usai-jadi-tersangka-kasus-kepemilikan-senpi-ilegal?page=all",
+          "headline": "Enji Ditahan Usai Jadi Tersangka Kasus Kepemilikan Senpi Ilegal",
+          "sitemap_id": 638139
+        },
+        {
+          "outlet": "Antara",
+          "url": "https://www.antaranews.com/berita/5929394/kriminal-sepekan-kematian-ss-hingga-ancaman-bom-di-rsud-tarakan",
+          "headline": "Kriminal sepekan, kematian SS hingga ancaman bom di RSUD Tarakan",
+          "sitemap_id": 636860
+        },
+        {
+          "outlet": "detikcom",
+          "url": "https://www.detik.com/sumut/hukum-dan-kriminal/d-8805448/kasus-bos-showroom-tewas-di-depok-enji-jadi-tersangka-kepemilikan-senpi?page=all",
+          "headline": "Kasus Bos Showroom Tewas di Depok, Enji Jadi Tersangka Kepemilikan Senpi",
+          "sitemap_id": 637392
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-18",
+          "label": "Profil Enji, Putra Eks Kapolri Bambang Hendarso yang Terseret Kasus Kematian Bos Showroom",
+          "sitemap_id": 631186,
+          "source": "Inilah.com"
+        },
+        {
+          "date": "2026-12-19",
+          "label": "Polisi Tetapkan Enji Jadi Tersangka Kepemilikan Senjata Api Ilegal",
+          "sitemap_id": 636172,
+          "source": "Liputan6"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Polda Metro Jaya menetapkan Henry Baskoro Hendarso alias Enji (38) sebagai tersangka dugaan kepemilikan senjata api dan amunisi tanpa hak. Enji ditahan di sel Dit Tahti Polda Metro Jaya sejak Sabtu (19/12/2026) malam.",
+      "why_it_matters": "Kasus ini terkait kematian pengusaha showroom mobil berinisial SS (26) yang ditemukan dengan luka tembak di kepala di kediaman Enji di Depok.",
+      "watch_next": ""
+    }
+  ],
+  "quick_hits": [
+    {
+      "id": 1,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Emas Antam melemah Rp37.000 sepekan dan ditutup Rp2.458.000 per gram.",
+      "guaranteed": false,
+      "source_url": "https://investasi.kontan.co.id/news/update-harga-emas-antam-minggu-2012-per-gram-rp-2458000-ini-daftar-lengkapnya?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 2,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Emas Galeri 24, Antam, dan UBS turun di Pegadaian pada Minggu (20/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/research/20261220074831-128-795699/harga-emas-galeri-24-ubs-antam-antam-retro-hari-ini-jatuh-semua?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 3,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "IHSG menguat 2,57 persen ke 5.191,50 pada Jumat (18/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://investasi.kontan.co.id/news/ihsg-berpotensi-technical-rebound-ini-sentimen-rekomendasi-saham-senin-2112?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 4,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "Program khusus kelas menengah desil 5-8 disiapkan untuk 2027.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kontan.co.id/news/pemerintah-siapkan-program-penguatan-kelas-menengah-yang-masuk-desil-5-8?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 6,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "Kementan memperkuat hilirisasi kambing dan domba lewat pasar kurban dan dam haji.",
+      "guaranteed": false,
+      "source_url": "https://www.antaranews.com/berita/5929973/wamentan-alim-dorong-hilirisasi-kambing-dan-domba-lewat-pasar-kurban",
+      "source_name": "Antara"
+    },
+    {
+      "id": 7,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "PTPN I menggandeng BRI dan Sarinah membina UMK lewat pameran Nusakarya.",
+      "guaranteed": false,
+      "source_url": "https://industri.kontan.co.id/news/embangkan-umk?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 9,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "Bulog berbagi bantuan Rp40 juta kepada 104 anak panti asuhan di Cipayung.",
+      "guaranteed": false,
+      "source_url": "https://www.antaranews.com/berita/5929949/sambut-natal-bulog-berbagi-kepada-104-anak-panti-asuhan-pondok-taruna",
+      "source_name": "Antara"
+    },
+    {
+      "id": 11,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Prabowo pimpin rapat terbatas soal pasokan energi di Hambalang, Minggu (20/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://nasional.kompas.com/read/2026/12/20/21523981/prabowo-rapat-soal-pasokan-bbm-dan-elpiji-untuk-natal-dan-tahun-baru?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 12,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Bulog Jabar realisasikan pengadaan gabah-beras 104 persen target 2026.",
+      "guaranteed": false,
+      "source_url": "https://www.idntimes.com/news/indonesia/bulog-perkuat-sinergi-mitra-02-5kbmp-bmxxbs?page=all",
+      "source_name": "IDN Times"
+    },
+    {
+      "id": 13,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Penumpang KA jarak jauh tiba di Jakarta naik 4,5 persen pada Angkutan Nataru 2026.",
+      "guaranteed": false,
+      "source_url": "https://www.antaranews.com/berita/5929799/jumlah-penumpang-ka-di-jakarta-capai-127-ribu-jelang-natal-2026",
+      "source_name": "Antara"
+    },
+    {
+      "id": 14,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Menteri PU klaim 95 persen jalan Jawa siap Nataru, Tol Pejagan-Pemalang jadi catatan.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/business/466569/menteri-pu-95-jalan-di-jawa-siap-untuk-nataru?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 15,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Pembatasan angkutan barang Nataru berlaku 19 hari mulai 18 Desember 2026.",
+      "guaranteed": false,
+      "source_url": "https://industri.kontan.co.id/news/apindo-pembatasan-truk-19-hari-saat-nataru-berisiko-pangkas-pendapatan-pekerja?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 17,
+      "topic": "politics_government",
+      "section_short": "Politik",
+      "text": "Kursi Mentan kosong, Amran sebut penunjukan hak prerogatif Presiden.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/news/jawaban-amran-saat-ditanya-siapa-sosok-yang-cocok-jabat-mentan-baru?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 18,
+      "topic": "politics_government",
+      "section_short": "Politik",
+      "text": "Wapres Amran targetkan pemulihan Papua maksimal satu tahun dengan anggaran Rp1,2 triliun.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kontan.co.id/news/amran-targetkan-perbaikan-papua-pasca-kerusuhan-rampung-dalam-setahun?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 20,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Adik Gubernur Kaltim jadi tersangka korupsi alkes bersama dua orang lainnya.",
+      "guaranteed": true,
+      "source_url": "https://nasional.kompas.com/read/2026/12/20/23120541/potret-barang-bukti-korupsi-alkes-kaltim-duit-rp-4-miliar-hingga-mobil?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 21,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Polisi dan Kompolnas mendatangi rumah Enji di Depok pada Minggu (20/12) untuk mengumpulkan bukti.",
+      "guaranteed": false,
+      "source_url": "https://megapolitan.kompas.com/read/2026/12/20/15184151/polisi-masih-susun-rangkaian-kematian-bos-showroom-di-rumah-enji-telusuri?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 25,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Demo anti-pemerintahan Eisenkot di Tel Aviv ricuh, 29 polisi terluka.",
+      "guaranteed": false,
+      "source_url": "https://www.kompas.com/global/read/2026/12/20/083000770/demo-israel-pro-netanyahu-ricuh--29-polisi-luka-luka-20-perusuh-ditangkap?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 26,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Demonstrasi biaya hidup di Prancis diikuti 73.000 orang, 662 ditahan.",
+      "guaranteed": false,
+      "source_url": "https://www.antaranews.com/berita/5929700/prancis-menahan-662-orang-dalam-demo-kenaikan-biaya-hidup",
+      "source_name": "Antara"
+    },
+    {
+      "id": 27,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Trump setujui penjualan senjata Rp128 triliun ke Israel tanpa restu Kongres.",
+      "guaranteed": false,
+      "source_url": "https://www.beritasatu.com/internasional/3049848/as-gencar-siapkan-penjualan-senjata-rp-1289-triliun-ke-israel?page=all",
+      "source_name": "Beritasatu"
+    },
+    {
+      "id": 28,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Bank Malaysia batasi transaksi digital maksimal 10.000 ringgit mulai Sabtu (19/12).",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/tech/20261220064834-37-795694/ramai-ramai-bank-batasi-transaksi-maksimal-rp44-juta-ada-apa?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 29,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Indonesia siap berperan dalam kepemimpinan organisasi kerja sama AI WAICO.",
+      "guaranteed": false,
+      "source_url": "https://www.kompas.com/global/read/2026/12/20/183837670/indonesia-dukung-organisasi-kerja-sama-ai-siap-ambil-peran-di?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 30,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Koalisi Jagalah Warga desak revisi PP PSTE usai 780.706 laporan penipuan digital.",
+      "guaranteed": false,
+      "source_url": "https://www.viva.co.id/berita/nasional/1951691-penipuan-digital-tembus-780-ribu-laporan-revisi-aturan-pemerintah-didorong-perkuat-perlindungan-warga?page=all",
+      "source_name": "VIVA"
+    },
+    {
+      "id": 31,
+      "topic": "other_news",
+      "section_short": "Lainnya",
+      "text": "Irjen Arman Achdiat dianugerahi Bintang Bhayangkara Pratama di Mabes Polri.",
+      "guaranteed": false,
+      "source_url": "https://era.id/daerah/184788/kapolda-riau-irjen-arman-achdiat-terima-bintang-bhayangkara-pratama?page=all",
+      "source_name": "Era.id"
+    }
+  ],
+  "article_count": 2590,
+  "outlet_count": 33,
+  "digest_stories": 94,
+  "unsummarized": 2,
+  "editor_fallback": false,
+  "arcs_enabled": true,
+  "degraded_notice": "Sebagian ringkasan tidak tersedia hari ini; 2 berita hanya ada di edisi lengkap.",
+  "footer": "Disarikan dari 2.590 artikel di 33 portal berita Indonesia dengan konteks 30 hari terakhir. Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas. Edisi lengkap memuat 94 berita.",
+  "format": "v2",
+  "schema_version": "2.0",
+  "hook": "Dari Hambalang sampai Tel Aviv, hari ini soal kesiapan menghadapi tekanan: cuaca, harga, dan keamanan.",
+  "stat_of_day": "Curah hujan 190 mm dan angin kencang memicu banjir Jakarta pada Sabtu (19/12)."
+}
