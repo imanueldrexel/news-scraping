@@ -242,6 +242,16 @@ ENTITY_TAB_EMPTY = "Belum ada entitas untuk tab ini."
 # ── Phase 4 Mobile Parity & Rearrangement (SYS-317 #676) ────────────────────
 MOBILE_NAV_TODAY = "Hari Ini"
 MOBILE_NAV_ARCHIVE = "Arsip"
+
+# ── SYS-347 (#720): links to /jaringan and the SVG pages ────────────────────
+NAVLINK_JARINGAN = "Jaringan"
+NAVLINK_MEDIA_PETA = "Peta Media"
+NAVLINK_MORE = "Lainnya"
+NAVLINK_MORE_LABEL = "Menu lainnya"
+NAVLINK_PETA_GRUP = "Peta Grup"
+NAVLINK_ALUR = "Alur Berita"
+NAVLINK_ENTITY_JARINGAN = "Jelajahi di Jaringan"
+NAVLINK_GRUP_MEDIA = "Lihat Peta Media"
 MOBILE_PINNED_LABEL = "Entitas disematkan"
 OMNI_QUICK_HEADING = "Akses cepat"
 EDISI_ARCHIVE_MONTH_JUMP_LABEL = "Loncat ke bulan arsip"

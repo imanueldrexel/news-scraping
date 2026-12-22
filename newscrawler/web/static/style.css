@@ -3553,3 +3553,48 @@ body.is-overlay-open {
   .jaringan-field { flex: 1 1 100%; }
   .jaringan-legend { position: static; max-width: none; padding: .4rem .6rem 0; }
 }
+
+/* ── SYS-347 (#720): header fix for 641-700px, rail sub-link, entity explore links, mobile "More" ── */
+@media (min-width: 641px) and (max-width: 700px) {
+  .topbar-inner { padding: 0 .75rem; gap: .5rem; }
+  .brand { flex: 0 0 auto; }
+  .brand-name { display: none; }
+  .topbar-actions { flex: 0 0 auto; }
+  .mode-nav { gap: .1rem; padding: .18rem; }
+  .mode-link { padding: 0 .55rem; }
+  .topbar-actions { gap: .35rem; }
+  .topbar-omni-btn { padding: 0 .45rem; }
+  .lang-toggle { padding: 0 .4rem; }
+}
+.rail-link-sub { padding-left: 1.6rem; font-size: var(--step--1); }
+.entity-explore-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.mobile-more { position: relative; flex: 1; display: flex; }
+.mobile-more > summary { list-style: none; cursor: pointer; width: 100%; }
+.mobile-more > summary::-webkit-details-marker { display: none; }
+.mobile-more[open] > summary { color: var(--accent); background: var(--accent-soft); }
+.mobile-more-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + .5rem);
+  min-width: 11rem;
+  display: flex;
+  flex-direction: column;
+  padding: .35rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+.mobile-more-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 .85rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+}
+.mobile-more-link:hover { background: var(--surface-2); }
+.mobile-more-link[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }

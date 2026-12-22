@@ -29,6 +29,14 @@
         <a class="btn btn-primary entity-ask-btn" href="{{ ask_href }}">{{ copy.ENTITY_ASK_ABOUT.format(name=page.entity.name) }}</a>
       </div>
     </div>
+    <nav class="entity-explore-nav" aria-label="{{ copy.NAVLINK_ENTITY_JARINGAN }}">
+      <a class="jump-pill" href="/entitas/{{ page.entity.entity_id }}/peta-grup">{{ copy.NAVLINK_PETA_GRUP }}</a>
+      <a class="jump-pill" href="/entitas/{{ page.entity.entity_id }}/alur">{{ copy.NAVLINK_ALUR }}</a>
+      {%- set jar = jaringan_href() %}
+      {%- if jar %}
+      <a class="jump-pill" href="{{ jar }}?a={{ page.entity.entity_id }}">{{ copy.NAVLINK_ENTITY_JARINGAN }}</a>
+      {%- endif %}
+    </nav>
     <nav class="entity-jump-nav" aria-label="{{ copy.ENTITY_JUMP_LABEL }}">
       {% if page.timeline %}<a class="jump-pill jump-pill-primary" href="#linimasa-section">{{ copy.ENTITY_TIMELINE }}</a>{% endif %}
       {% if radar %}<a class="jump-pill" href="#radar-grup-section">{{ copy.ENTITY_RADAR_JUMP }}</a>{% endif %}

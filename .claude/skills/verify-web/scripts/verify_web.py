@@ -333,7 +333,9 @@ def _drive(rec: Recorder, state: dict, journey: str, args) -> bool:
 
 # ── SYS-344: the ID | EN toggle, in a real browser ───────────────────────────
 
-VIEWPORTS = ((1440, 900), (768, 1024), (375, 812))
+# SYS-347: 700x900 sits in the old 641-700px header-overlap band
+_BASE_VIEWPORTS = ((1440, 900), (768, 1024), (375, 812))
+VIEWPORTS = (*_BASE_VIEWPORTS, (700, 900))
 THEMES = ("light", "dark")
 
 
@@ -368,7 +370,7 @@ def _discover_pages(rec: Recorder, base: str) -> list:
 def drive_lang(rec: Recorder, state: dict, langs: tuple) -> bool:
     """Every page kind in each language: HTTP first (status, <html lang>, one toggle), then Chrome at three
     viewports in light and dark: 0 px horizontal overflow, no header overlap, a mobile toggle >= 44x44,
-    no console errors."""
+    the mobile More menu (>= 44x44, no overlap), no console errors."""
     import cdp_layout
     base = state["base"]
     pages = _discover_pages(rec, base)
@@ -414,6 +416,18 @@ def drive_lang(rec: Recorder, state: dict, langs: tuple) -> bool:
                             problems.append(f"mobile toggle {tg['w']:.0f}x{tg['h']:.0f} < 44x44")
                         if m.get("toggle_active", "").lower() != lang:
                             problems.append(f"active code {m.get('toggle_active')!r}")
+                        mo = m.get("more")
+                        if w <= 640 and not mo:
+                            problems.append("mobile More menu missing")
+                        elif mo:   # SYS-347: the overflow entry and what it opens
+                            t = mo["toggle"]
+                            if t["w"] < 44 or t["h"] < 44:
+                                problems.append(f"More toggle {t['w']:.0f}x{t['h']:.0f} < 44x44")
+                            small = [f"{i['w']:.0f}x{i['h']:.0f}" for i in mo["items"] if i["w"] < 44 or i["h"] < 44]
+                            if small or len(mo["items"]) < 2:
+                                problems.append(f"More menu items {small or len(mo['items'])}")
+                            if mo["overlaps"] or not mo["in_view"]:
+                                problems.append(f"More menu overlap {mo['overlaps']} in_view={mo['in_view']}")
                         cv = m.get("canvas")
                         if label == "jaringan" and not cv:
                             problems.append("canvas #jaringan-canvas missing")
@@ -479,7 +493,7 @@ def main(argv=None) -> int:
     sp.add_argument("--query")
     sp.add_argument("--lang", choices=("en", "id", "both"),
                     help="SYS-344: also drive every page kind in this UI language (both = en and id) in Chrome, "
-                         "light and dark, at 1440x900, 768x1024 and 375x812")
+                         "light and dark, at 1440x900, 768x1024, 700x900 and 375x812")
     args = p.parse_args(argv)
 
     if args.cmd == "launch":

@@ -44,6 +44,28 @@ MEASURE_JS = r"""
     } catch (e) { painted = -1; }
     return {w: r.width, h: r.height, pixel_w: c.width, painted: painted, colours: colours};
   }
+  // SYS-347: the mobile "More" overflow entry (visible only when .mobile-nav is). Null when the bar is hidden.
+  function moreProbe() {
+    const nav = document.querySelector('.mobile-nav');
+    const det = document.querySelector('.mobile-more');
+    if (!nav || !det || getComputedStyle(nav).display === 'none') { return null; }
+    const box = (el) => { const r = el.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; };
+    const hit = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5
+      && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
+    const tabs = Array.from(nav.querySelectorAll(':scope > a.mobile-nav-link, :scope > details > summary')).map(box);
+    const overlaps = [];
+    for (let i = 0; i < tabs.length; i++) { for (let j = i + 1; j < tabs.length; j++) { if (hit(tabs[i], tabs[j])) { overlaps.push('tab' + i + ' x tab' + j); } } }
+    const toggle = box(det.querySelector('summary'));
+    const wasOpen = det.open;
+    det.open = true;
+    const items = Array.from(det.querySelectorAll('.mobile-more-link')).map(box);
+    const menu = box(det.querySelector('.mobile-more-menu'));
+    for (let i = 0; i < items.length; i++) { for (let j = i + 1; j < items.length; j++) { if (hit(items[i], items[j])) { overlaps.push('item' + i + ' x item' + j); } } }
+    if (hit(menu, toggle)) { overlaps.push('menu x toggle'); }
+    const inView = menu.x >= -0.5 && menu.x + menu.w <= window.innerWidth + 0.5 && menu.y >= -0.5;
+    det.open = wasOpen;
+    return {toggle: toggle, items: items, in_view: inView, overlaps: overlaps, expanded: det.querySelector('summary').getAttribute('aria-expanded')};
+  }
   const de = document.documentElement;
   const names = ['.brand', '.mode-nav', '.topbar-omni-btn', '.lang-toggle', '.theme-toggle'];
   const boxes = {};
@@ -76,7 +98,8 @@ MEASURE_JS = r"""
     toggle_weight: active ? getComputedStyle(active).fontWeight : null,
     toggle_count: document.querySelectorAll('[data-lang-toggle]').length,
     title: document.title,
-    canvas: jaringanCanvas()
+    canvas: jaringanCanvas(),
+    more: moreProbe()
   };
 })()
 """
