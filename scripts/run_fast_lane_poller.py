@@ -30,8 +30,8 @@ from newscrawler.core.fast_lane import (
     FetchResult,
     InMemoryFastLaneStore,
     SourceBackoffTracker,
+    StoryIndex,
     cadence_seconds,
-    find_matching_story,
     make_story_key,
     parse_news_sitemap,
     parse_rss_feed,
@@ -58,8 +58,8 @@ def http_fetch(url: str, timeout: float = DEFAULT_TIMEOUT_S) -> FetchResult:
             text=resp.text or "",
             headers=dict(resp.headers),
         )
-    except requests.RequestException as exc:
-        return FetchResult(status_code=0, text="", headers={}, error=str(exc))
+    except Exception as exc:  # OPS-93: urllib3 LocationParseError etc. are not RequestException
+        return FetchResult(status_code=0, text="", headers={}, error=f"{type(exc).__name__}: {exc}")
 
 
 def current_rss_mb() -> float:
@@ -116,12 +116,13 @@ class PostgresFastLaneStore:
         inserted = 0
         with self._conn.cursor() as cur:
             recent_stories = self._load_recent_stories(cur, items[0].first_seen_at)
+            index = StoryIndex(recent_stories)
             for item in items:
                 cur.execute("SELECT 1 FROM fast_lane_items WHERE link = %s", (item.link,))
                 if cur.fetchone() is not None:
                     continue
 
-                story = find_matching_story(item.headline, item.first_seen_at, recent_stories)
+                story = index.find(item.headline, item.first_seen_at)
                 if story is None:
                     story_key = make_story_key(item.headline, item.first_seen_at)
                     cur.execute(
@@ -154,7 +155,7 @@ class PostgresFastLaneStore:
                         first_seen_at=item.first_seen_at,
                         last_seen_at=item.first_seen_at,
                     )
-                    recent_stories.append(story)
+                    index.add(story)
                 else:
                     story_id = story.story_id
                     if item.source not in story.sources:
@@ -312,6 +313,7 @@ class FastLanePoller:
         sources_polled: List[str] = []
         skipped_backoff: List[str] = []
         backed_off_after: List[str] = []
+        failed_sources: List[str] = []
         collected: List[FastLaneFeedItem] = []
         total_429 = 0
         total_403 = 0
@@ -321,7 +323,18 @@ class FastLanePoller:
                 skipped_backoff.append(source)
                 continue
             sources_polled.append(source)
-            src_items, c429, c403 = self._poll_source(source, now, events)
+            try:
+                src_items, c429, c403 = self._poll_source(source, now, events)
+            except Exception as exc:  # OPS-93: one broken source must not lose the cycle
+                logger.exception("Fast-lane source %s failed", source)
+                failed_sources.append(source)
+                events.append({
+                    "ts": now.isoformat(),
+                    "source": source,
+                    "event": "source_failed",
+                    "error": f"{type(exc).__name__}: {exc}",
+                })
+                continue
             collected.extend(src_items)
             total_429 += c429
             total_403 += c403
@@ -334,6 +347,7 @@ class FastLanePoller:
             "ts": now.isoformat(),
             "event": "cycle_summary",
             "sources_polled": sources_polled,
+            "failed_sources": failed_sources,
             "items_seen": len(collected),
             "items_inserted": inserted,
             "http_429_count": total_429,
@@ -345,6 +359,7 @@ class FastLanePoller:
         return {
             "ts": now.isoformat(),
             "sources_polled": sources_polled,
+            "failed_sources": failed_sources,
             "skipped_backoff_sources": skipped_backoff,
             "backed_off_sources": backed_off_after,
             "items_seen": len(collected),
