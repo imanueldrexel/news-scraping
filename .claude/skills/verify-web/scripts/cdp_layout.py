@@ -27,6 +27,23 @@ THIRD_PARTY_HOSTS = ("fonts.googleapis.com", "fonts.gstatic.com")
 
 MEASURE_JS = r"""
 (() => {
+  // SYS-346: /jaringan draws on #jaringan-canvas. null on every other page; else its size and how many of its
+  // pixels are painted (alpha > 0), so a blank or zero-width canvas is a finding, not a pass.
+  function jaringanCanvas() {
+    const c = document.getElementById('jaringan-canvas');
+    if (!c) { return null; }
+    const r = c.getBoundingClientRect();
+    let painted = 0, colours = 0;
+    try {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      const seen = new Set();
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] > 0) { painted++; if (seen.size < 8) { seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); } }
+      }
+      colours = seen.size;
+    } catch (e) { painted = -1; }
+    return {w: r.width, h: r.height, pixel_w: c.width, painted: painted, colours: colours};
+  }
   const de = document.documentElement;
   const names = ['.brand', '.mode-nav', '.topbar-omni-btn', '.lang-toggle', '.theme-toggle'];
   const boxes = {};
@@ -58,7 +75,8 @@ MEASURE_JS = r"""
     toggle_active: active ? active.textContent.trim() : null,
     toggle_weight: active ? getComputedStyle(active).fontWeight : null,
     toggle_count: document.querySelectorAll('[data-lang-toggle]').length,
-    title: document.title
+    title: document.title,
+    canvas: jaringanCanvas()
   };
 })()
 """
@@ -156,6 +174,13 @@ class Browser:
         self._drain(0.8)   # let htmx / page.js settle
         res = self.call("Runtime.evaluate", expression=MEASURE_JS, returnByValue=True)
         value = res.get("result", {}).get("value") or {}
+        for _ in range(25):   # SYS-346: the canvas fills after its JSON arrives; wait for the first paint
+            cv = value.get("canvas")
+            if not cv or cv.get("painted", 0) > 0:
+                break
+            self._drain(0.4)
+            res = self.call("Runtime.evaluate", expression=MEASURE_JS, returnByValue=True)
+            value = res.get("result", {}).get("value") or {}
         value["ready"] = ready
         value["console_errors"] = self._console_errors()
         return value

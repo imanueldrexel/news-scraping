@@ -509,3 +509,52 @@ def narrow(topic: Optional[str], source: Optional[str], days: Optional[int],
     return NARROW.format(topik=f" {name}" if name else "",
                          portal=f" from {_outlet(source)}" if source else "",
                          rentang=_range_phrase(days, date_from, date_to))
+
+
+# SYS-346 (#719, ADR-055): /jaringan, the Canvas explorer of the general entity network
+JARINGAN_TITLE = "Entity Network"
+JARINGAN_HEADING = "Explore the entity network"
+JARINGAN_SUB = "Clusters of people, organisations and places that appear together; find hidden paths from A to Z."
+JARINGAN_WINDOW_LABEL = "Time range"
+JARINGAN_TYPES_LABEL = "Entity types"
+JARINGAN_TYPE_P = "People"
+JARINGAN_TYPE_O = "Organisations"
+JARINGAN_TYPE_L = "Places"
+JARINGAN_CLUSTER_LABEL = "Spotlight cluster"
+JARINGAN_CLUSTER_ALL = "All clusters"
+JARINGAN_CLUSTER_ITEM = "Cluster {n} ({size})"
+JARINGAN_START_LABEL = "Start (A)"
+JARINGAN_END_LABEL = "End (Z)"
+JARINGAN_PICK_PLACEHOLDER = "Type a name, at least 2 letters"
+JARINGAN_PICK_NONE = "No matching entity."
+JARINGAN_FIND = "Find path"
+JARINGAN_CLEAR = "Reset"
+JARINGAN_PATH_HIDDEN = "Hidden path"
+JARINGAN_PATH_DIRECT = "Direct link"
+JARINGAN_NO_PATH = "No clean path found"
+JARINGAN_EXPAND = "Expand next hop"
+JARINGAN_DRAWER_HEADING = "Proof for each hop"
+JARINGAN_DRAWER_HOP = "Hop {n}"
+JARINGAN_DRAWER_EMPTY = "Pick two entities to see the path between them."
+JARINGAN_DRAWER_CLOSE = "Close panel"
+JARINGAN_CANVAS_LABEL = "Entity network map, interactive canvas"
+JARINGAN_ZOOM_IN = "Zoom in"
+JARINGAN_ZOOM_OUT = "Zoom out"
+JARINGAN_ZOOM_RESET = "Fit to screen"
+JARINGAN_LOADING = "Loading the network…"
+JARINGAN_UNAVAILABLE = "The network has not been built yet. Run the general network builder first."
+JARINGAN_STATS = "{nodes} entities · {edges} links"
+JARINGAN_MEGA_NOTE = "Mega-hubs are never used as a middle step."
+JARINGAN_ERROR = "The data could not be loaded. Try again."
+JARINGAN_SHARED = "{n} shared articles"
+
+
+def jaringan_window_label(name: str) -> str:
+    """'1m' -> '1 mo', '2y' -> '2 yr', 'all' -> 'All time'."""
+    if name == "all":
+        return "All time"
+    if name.endswith("y") and name[:-1].isdigit():
+        return f"{int(name[:-1])} yr"
+    if name.endswith("m") and name[:-1].isdigit():
+        return f"{int(name[:-1])} mo"
+    return name
