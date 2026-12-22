@@ -78,7 +78,7 @@ _KONTAN_SKIP_SUBSTRINGS = (
     "kilaskorporasi",
     "pialaeropa",
 )
-_DETIK_BRANCH_RE = re.compile(r"https?://[a-z0-9-]+\.detik\.com/(.+)/sitemap_news\.xml$")
+_DETIK_BRANCH_RE = re.compile(r"https?://([a-z0-9-]+\.detik\.com)/(.+)/sitemap_news\.xml$")
 _DETIK_UTC_LABEL_RE = re.compile(r"\+00:00$")
 _CNBC_BRANCH_RE = re.compile(r"https?://www\.cnbcindonesia\.com/([^/]+)/.*sitemap_news")
 _BBT_CHILD_RE = re.compile(r"/sitemap-([a-z0-9_]+)\.xml$")
@@ -311,7 +311,8 @@ def _classify_branch(source: str, loc: str) -> Optional[str]:
         if "sitemap_news" not in loc:
             return None
         m = _DETIK_BRANCH_RE.match(loc)
-        return m.group(1).strip() if m else None
+        # OPS-93: host + path, because paths such as "berita" repeat across detik.com hosts.
+        return f"{m.group(1).strip()}/{m.group(2).strip()}" if m else None
     if source == "CNBC":
         if "sitemap_news" not in loc:
             return None
@@ -455,6 +456,59 @@ def find_matching_story(
     return best_story
 
 
+class StoryIndex:
+    """Exact inverted index over story headlines (OPS-93).
+
+    Returns the same story as find_matching_story over the same ordered list: the
+    first story reaching the highest Jaccard >= threshold within the 24h window.
+    Every story token is indexed. A match with Jaccard >= t shares at least
+    ceil(t*|A|) tokens with the probe A, so at most |A|-ceil(t*|A|) of A's tokens
+    are missing from it; probing the |A|-ceil(t*|A|)+1 tokens with the shortest
+    posting lists therefore reaches every match. Candidates are scored exactly.
+    """
+
+    def __init__(self, stories: Sequence[FastLaneStoryRecord] = (), threshold: float = STORY_MERGE_JACCARD_THRESHOLD) -> None:
+        self._threshold = threshold
+        self._stories: List[FastLaneStoryRecord] = []
+        self._tokens: List[FrozenSet[str]] = []
+        self._postings: Dict[str, List[int]] = {}
+        for story in stories:
+            self.add(story)
+
+    def add(self, story: FastLaneStoryRecord) -> None:
+        ordinal = len(self._stories)
+        tokens = normalize_title_tokens(story.canonical_headline)
+        self._stories.append(story)
+        self._tokens.append(tokens)
+        for tok in tokens:
+            self._postings.setdefault(tok, []).append(ordinal)
+
+    def find(self, headline: str, seen_at: datetime) -> Optional[FastLaneStoryRecord]:
+        tokens = normalize_title_tokens(headline)
+        if not tokens:
+            return None
+        cutoff = to_wib(seen_at) - timedelta(hours=STORY_MERGE_WINDOW_HOURS)
+        candidates: Set[int] = set()
+        n = len(tokens)
+        probe_count = n - int(math.ceil(self._threshold * n - 1e-9)) + 1
+        empty: List[int] = []
+        rarest = sorted(tokens, key=lambda t: len(self._postings.get(t, empty)))[:max(1, probe_count)]
+        for tok in rarest:
+            candidates.update(self._postings.get(tok, empty))
+        best: Optional[FastLaneStoryRecord] = None
+        best_score = 0.0
+        for ordinal in sorted(candidates):
+            story = self._stories[ordinal]
+            if to_wib(story.first_seen_at) < cutoff:
+                continue
+            other = self._tokens[ordinal]
+            score = len(tokens & other) / float(len(tokens | other))
+            if score >= self._threshold and score > best_score:
+                best_score = score
+                best = story
+        return best
+
+
 class InMemoryFastLaneStore:
     def __init__(self) -> None:
         self.items: Dict[str, FastLaneFeedItem] = {}
@@ -463,6 +517,7 @@ class InMemoryFastLaneStore:
         self.tables_written: Set[str] = set()
         self._next_story_id = 1
         self._next_item_id = 1
+        self._index = StoryIndex()
 
     def save_items(self, items: Sequence[FastLaneFeedItem]) -> int:
         inserted = 0
@@ -471,7 +526,7 @@ class InMemoryFastLaneStore:
                 continue
             item_id = self._next_item_id
             self._next_item_id += 1
-            story = find_matching_story(item.headline, item.first_seen_at, list(self.stories.values()))
+            story = self._index.find(item.headline, item.first_seen_at)
             if story is None:
                 story_id = self._next_story_id
                 self._next_story_id += 1
@@ -486,6 +541,7 @@ class InMemoryFastLaneStore:
                     last_seen_at=item.first_seen_at,
                 )
                 self.stories[story_id] = story
+                self._index.add(story)
             else:
                 story.item_count += 1
                 if item.source not in story.sources:

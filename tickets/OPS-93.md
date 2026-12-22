@@ -1,7 +1,7 @@
 # OPS-93 (#722) -- fast_lane --once cycle never completes across the 5 originators: KONTAN redirect crash, no per-source isolation, O(n^2) story matching (DETIK), DETIK branch-key collisions
-Status: in-dev
+Status: ready-for-qa
 Round: 0 / 3
-Red commit: (none yet)
+Red commit: 75819d8
 Contract frozen: 2026-12-22
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -27,3 +27,4 @@ Contract frozen: 2026-12-22
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-22 dev: Red 75819d8. http_fetch catches Exception; run_once isolates per-source failures (`failed_sources` in summary + `source_failed` event); exact inverted-index StoryIndex (probe rarest |A|-ceil(t|A|)+1 tokens, exact Jaccard, same tie order) used by in-memory and Postgres stores (mismatches 0 vs brute force over 12k random probes; 25k items 3.8 s); DETIK branch key is now host/path (DETIK `category` is now host/path). Live: 27,003 items seen (KONTAN 44 fetches/2 non-200, DETIK 246, ANTARANEWS 5, CNBC 11, BBT 7).
