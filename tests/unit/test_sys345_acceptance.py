@@ -218,7 +218,7 @@ def _proofs(table):
     return fetch
 
 
-GOOD = {(1, 4): {10, 11}, (4, 2): {20, 21}, (1, 5): {30, 31}, (5, 2): {40, 41}}
+GOOD = {(1, 4): {10, 11}, (2, 4): {20, 21}, (1, 5): {30, 31}, (2, 5): {40, 41}}
 
 
 class TestAC3HiddenPaths:
@@ -251,9 +251,9 @@ class TestAC3HiddenPaths:
 
     def test_hops_must_have_two_proofs_not_shared_with_another_hop(self):
         net = _net([(1, 4, 0.5, 4), (4, 2, 0.5, 4)])
-        shared = {(1, 4): {10, 11, 12}, (4, 2): {12, 13}}     # hop 2 owns only {13}
+        shared = {(1, 4): {10, 11, 12}, (2, 4): {12, 13}}     # hop 2 owns only {13}
         assert gn.find_path(net, 1, 2, _proofs(shared)).status == "no_clean_path"
-        one = {(1, 4): {10}, (4, 2): {20, 21}}
+        one = {(1, 4): {10}, (2, 4): {20, 21}}
         assert gn.find_path(net, 1, 2, _proofs(one)).status == "no_clean_path"
 
     def test_falls_back_to_the_next_candidate_path(self):

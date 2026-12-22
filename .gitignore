@@ -189,3 +189,6 @@ package/*
 # SYS-339 (ADR-052): Nightly HippoRAG sparse graph artifact (never commit binary .npz)
 /data/hippo_graph.npz
 *.npz
+
+# SYS-345 (ADR-055): nightly general entity network artifacts (never commit binary .npz)
+/data/general_network/
