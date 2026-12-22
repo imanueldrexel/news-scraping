@@ -37,6 +37,7 @@ from reportlab.platypus import HRFlowable, ListFlowable, ListItem, Paragraph, Si
 from reportlab.platypus.flowables import KeepTogether
 
 from newscrawler.core import newsletter_copy as copy
+from newscrawler.core import public_safe
 from newscrawler.core.newsletter_schema import EditionDoc, LeadStory, MarketTicker, QuickHit
 
 # Dingbats, pictographs, variation selectors and joiners: none has a glyph in the body font.
@@ -459,6 +460,7 @@ def _build_pdf_atomic(pdf_path: str, label: str, flowables: list, pagesize, marg
 def _render(markdown_path: str, pdf_path: Optional[str], builder, pagesize, margins) -> str:
     """Write the PDF next to the markdown (or at `pdf_path`) and return its path.
     Written to a temporary name and renamed, so a failed render leaves no partial file."""
+    public_safe.refuse_markdown_path(markdown_path)    # SYS-348: the markdown carries the market strip
     with open(markdown_path, encoding="utf-8") as f:
         markdown = f.read()
     pdf_path = pdf_path or os.path.splitext(markdown_path)[0] + ".pdf"
@@ -921,6 +923,7 @@ def _edition_doc_footer_label(doc: EditionDoc) -> str:
 
 def render_edition_doc_pdf(doc: EditionDoc, output_path: Union[str, Path]) -> str:
     """Render an EditionDoc directly as a Coastal Sky & Sunlit Butter phone PDF."""
+    doc = public_safe.scrub_if_public(doc)    # SYS-348
     pdf_path = str(output_path)
     os.makedirs(os.path.dirname(os.path.abspath(pdf_path)), exist_ok=True)
     label = _edition_doc_footer_label(doc)

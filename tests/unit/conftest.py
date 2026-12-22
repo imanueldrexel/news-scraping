@@ -82,3 +82,11 @@ def _no_real_qdrant(monkeypatch):
     """SYS-303: the web and the newsletter read Qdrant by default, and the default URL is the
     production store. A unit test that does not inject a repository reaches nothing."""
     monkeypatch.setenv("QDRANT_URL", "http://127.0.0.1:1")
+
+
+@pytest.fixture(autouse=True)
+def _legacy_tests_run_private(monkeypatch):
+    """SYS-348 (#721): public-safe mode is ON by default, so the market strip and the markdown
+    editions are gone. Every test written before it expects the owner's private edition; the
+    SYS-348 tests set the flag themselves."""
+    monkeypatch.setenv("NUSARADAR_PUBLIC_SAFE", "0")

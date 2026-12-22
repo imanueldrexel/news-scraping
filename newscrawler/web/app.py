@@ -29,7 +29,7 @@ from urllib.parse import urlencode
 
 from fastapi import FastAPI, Form, Request
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -38,6 +38,7 @@ from starlette.concurrency import run_in_threadpool
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_newsletter_data_source import (
     SQLAlchemyNewsletterDataSource,
 )
+from newscrawler.core import public_safe
 from newscrawler.web import i18n
 from newscrawler.web import jaringan
 from newscrawler.web.i18n import copy as web_copy
@@ -96,6 +97,8 @@ def _jaringan_href() -> str:
 
 
 templates.env.globals["jaringan_href"] = _jaringan_href
+# SYS-348: `noindex` only on the owner's private loopback view.
+templates.env.globals["private_prices_allowed"] = public_safe.private_prices_allowed
 app.mount("/static", StaticFiles(directory=str(_BASE / "static")), name="static")
 
 # ── Singletons (initialised on first request to avoid slow startup) ───────────
@@ -793,6 +796,12 @@ async def api_query(body: QueryRequest):
     return JSONResponse(content=result)
 
 
+@app.get("/robots.txt", response_class=PlainTextResponse)
+async def robots_txt():
+    """SYS-348: crawlers stay off the JSON API and the entity inspector fragments."""
+    return PlainTextResponse("User-agent: *\nDisallow: /api/\nDisallow: /entitas/*/inspector\n")
+
+
 @app.get("/api/health")
 async def api_health():
     # OPS-14: the payload is Postgres + file I/O. Run it in the threadpool so a
@@ -825,6 +834,7 @@ def _health_payload() -> dict:
             "chunks_indexed":   stats.get("total_chunks"),
             "last_crawl":       stats.get("last_crawl"),
             "digests_generated": stats.get("digests_generated"),
+            "public_safe":      public_safe.is_public_safe(),
         }
         # SYS-303: what this process searches (SYS-304: `dense_points` replaces OPS-04's `faiss_docs`; a gap
         # between it and chunks_indexed is what `check_store_consistency.py --qdrant` reports). A dense
@@ -836,7 +846,7 @@ def _health_payload() -> dict:
             payload["errors"] = errors
         return payload
     except Exception as e:
-        return {"status": "degraded", "error": f"{type(e).__name__}: {e}"}
+        return {"status": "degraded", "error": f"{type(e).__name__}: {e}", "public_safe": public_safe.is_public_safe()}
 
 
 def _dense_health() -> dict:

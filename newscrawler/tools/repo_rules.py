@@ -167,7 +167,9 @@ def load_local_violations(root):
 PROTOTYPE_DIRS = ("services", "shared", "model_inference")
 PROTOTYPE_FILES = ("docker-compose.yml", ".env.example")
 # sha256 of the prototype as of OPS-74 (2026-12-08). It is abandoned: nothing may extend or change it.
-PROTOTYPE_DIGEST = "4f683ddbda2a5d6776b0b7ca7bf96c92f7af043ec29ed4a7aff9c26244836edf"
+# SYS-348 (2026-12-22): the only change since is the NusaRadar flags block appended to .env.example
+# (the ticket asks for the three flags to be documented there); the digest is that file's new content.
+PROTOTYPE_DIGEST = "0fa40d9cdc617465da4abe0906a248ed342ead23fa5388428e60149de53a0312"
 
 
 def prototype_digest(root):

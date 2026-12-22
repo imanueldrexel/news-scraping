@@ -122,7 +122,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--date", default=None, help="YYYY-MM-DD, the articles' publication day (default: yesterday)")
     ap.add_argument("--dry-run", action="store_true", help="Print the plan and exit; build nothing")
+    # SYS-348: public-safe mode (no market strip, no benchmark figures); the default comes from NUSARADAR_PUBLIC_SAFE
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--public-safe", dest="public_safe", action="store_true", default=None,
+                      help="Scrub every benchmark / FX figure from the edition (default: NUSARADAR_PUBLIC_SAFE, ON)")
+    mode.add_argument("--no-public-safe", dest="public_safe", action="store_false",
+                      help="The owner's private edition, with the market strip")
     args = ap.parse_args(argv)
+    if args.public_safe is not None:
+        os.environ["NUSARADAR_PUBLIC_SAFE"] = "1" if args.public_safe else "0"
     try:
         target_date = date.fromisoformat(args.date) if args.date else default_date()
     except ValueError:
