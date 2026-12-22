@@ -338,8 +338,8 @@ THEMES = ("light", "dark")
 
 
 def _discover_pages(rec: Recorder, base: str) -> list:
-    """(label, path) of the 11 page kinds: /, /entitas, an entity, /grup, a group, /edisi, an edition and the
-    four SVG surfaces. Ids come from the private instance's own links and a read-only id lookup."""
+    """(label, path) of the 12 page kinds: /, /entitas, an entity, /grup, a group, /edisi, an edition, the
+    four SVG surfaces and /jaringan (SYS-346). Ids come from the private instance's own links and a read-only id lookup."""
     pages = [("home", "/"), ("entitas", "/entitas")]
 
     def first_href(path: str, pattern: str) -> Optional[str]:
@@ -360,7 +360,8 @@ def _discover_pages(rec: Recorder, base: str) -> list:
     import check_svg_surfaces_p95 as svg_ids   # read-only id lookup
     peta_eid, alur_eid, ev_id = svg_ids._discover_ids()
     pages += [("svg-peta-grup", f"/entitas/{peta_eid}/peta-grup"), ("svg-alur", f"/entitas/{alur_eid}/alur"),
-              ("svg-spektrum", f"/peristiwa/{ev_id}/spektrum"), ("svg-media-peta", "/media/peta")]
+              ("svg-spektrum", f"/peristiwa/{ev_id}/spektrum"), ("svg-media-peta", "/media/peta"),
+              ("jaringan", "/jaringan")]
     return pages
 
 
@@ -371,7 +372,7 @@ def drive_lang(rec: Recorder, state: dict, langs: tuple) -> bool:
     import cdp_layout
     base = state["base"]
     pages = _discover_pages(rec, base)
-    ok = rec.step("page kinds discovered", len(pages) == 11, f"{len(pages)}: " + ", ".join(p for _, p in pages))
+    ok = rec.step("page kinds discovered", len(pages) == 12, f"{len(pages)}: " + ", ".join(p for _, p in pages))
     for lang in langs:
         rec.http.cookies.set("ns2_lang", lang, domain="127.0.0.1")
         bad = []
@@ -413,12 +414,17 @@ def drive_lang(rec: Recorder, state: dict, langs: tuple) -> bool:
                             problems.append(f"mobile toggle {tg['w']:.0f}x{tg['h']:.0f} < 44x44")
                         if m.get("toggle_active", "").lower() != lang:
                             problems.append(f"active code {m.get('toggle_active')!r}")
+                        cv = m.get("canvas")
+                        if label == "jaringan" and not cv:
+                            problems.append("canvas #jaringan-canvas missing")
+                        elif cv and (cv.get("w", 0) <= 0 or cv.get("painted", 0) < 50 or cv.get("colours", 0) < 2):
+                            problems.append(f"canvas blank: {cv}")
                         if m.get("console_errors"):
                             problems.append("console: " + " | ".join(m["console_errors"][:2]))
                         if problems:
                             fails.append(f"{label} {path}: " + "; ".join(problems))
                     ok &= rec.step(f"[{lang}/{theme}/{w}x{h}] {cells} pages: 0px overflow, no header overlap, "
-                                   f"toggle ok, 0 console errors", not fails, "; ".join(fails) or "clean")
+                                   f"toggle ok, canvas painted, 0 console errors", not fails, "; ".join(fails) or "clean")
     finally:
         browser.close()
     return ok

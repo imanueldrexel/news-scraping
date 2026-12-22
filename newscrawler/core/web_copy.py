@@ -487,3 +487,52 @@ def narrow(topic: Optional[str], source: Optional[str], days: Optional[int],
     return NARROW.format(topik=f" {name}" if name else "",
                          portal=f" dari {nc.outlet(source)}" if source else "",
                          rentang=_range_phrase(days, date_from, date_to))
+
+
+# SYS-346 (#719, ADR-055): /jaringan, the Canvas explorer of the general entity network
+JARINGAN_TITLE = "Jaringan Entitas"
+JARINGAN_HEADING = "Jelajahi jaringan entitas"
+JARINGAN_SUB = "Klaster tokoh, lembaga dan lokasi yang sering muncul bersama; temukan jalur tersembunyi dari A ke Z."
+JARINGAN_WINDOW_LABEL = "Rentang waktu"
+JARINGAN_TYPES_LABEL = "Jenis entitas"
+JARINGAN_TYPE_P = "Tokoh"
+JARINGAN_TYPE_O = "Lembaga"
+JARINGAN_TYPE_L = "Lokasi"
+JARINGAN_CLUSTER_LABEL = "Sorot klaster"
+JARINGAN_CLUSTER_ALL = "Semua klaster"
+JARINGAN_CLUSTER_ITEM = "Klaster {n} ({size})"
+JARINGAN_START_LABEL = "Awal (A)"
+JARINGAN_END_LABEL = "Tujuan (Z)"
+JARINGAN_PICK_PLACEHOLDER = "Ketik nama, minimal 2 huruf"
+JARINGAN_PICK_NONE = "Tidak ada entitas yang cocok."
+JARINGAN_FIND = "Cari jalur"
+JARINGAN_CLEAR = "Atur ulang"
+JARINGAN_PATH_HIDDEN = "Jalur tersembunyi"
+JARINGAN_PATH_DIRECT = "Hubungan langsung"
+JARINGAN_NO_PATH = "Tidak ada jalur bersih"
+JARINGAN_EXPAND = "Perluas lompatan berikutnya"
+JARINGAN_DRAWER_HEADING = "Bukti tiap lompatan"
+JARINGAN_DRAWER_HOP = "Lompatan {n}"
+JARINGAN_DRAWER_EMPTY = "Pilih dua entitas untuk melihat jalur di antara keduanya."
+JARINGAN_DRAWER_CLOSE = "Tutup panel"
+JARINGAN_CANVAS_LABEL = "Peta jaringan entitas, kanvas interaktif"
+JARINGAN_ZOOM_IN = "Perbesar"
+JARINGAN_ZOOM_OUT = "Perkecil"
+JARINGAN_ZOOM_RESET = "Pas ke layar"
+JARINGAN_LOADING = "Memuat jaringan…"
+JARINGAN_UNAVAILABLE = "Jaringan belum dibangun. Jalankan pembangun jaringan umum lebih dulu."
+JARINGAN_STATS = "{nodes} entitas · {edges} hubungan"
+JARINGAN_MEGA_NOTE = "Simpul hub besar tidak pernah menjadi perantara jalur."
+JARINGAN_ERROR = "Data gagal dimuat. Coba lagi."
+JARINGAN_SHARED = "{n} artikel bersama"
+
+
+def jaringan_window_label(name: str) -> str:
+    """'1m' -> '1 bln', '2y' -> '2 thn', 'all' -> 'Semua waktu'."""
+    if name == "all":
+        return "Semua waktu"
+    if name.endswith("y") and name[:-1].isdigit():
+        return f"{int(name[:-1])} thn"
+    if name.endswith("m") and name[:-1].isdigit():
+        return f"{int(name[:-1])} bln"
+    return name

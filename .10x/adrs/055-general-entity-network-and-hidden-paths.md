@@ -32,3 +32,13 @@ Measured 2026-12-22 (anchor 2026-12-21, 303,091 kept articles, 2.27 M pairs): pe
 - The nightly job (a later ticket) can rebuild everything in ~4 minutes at ~300 MB; the page tickets read only npz files.
 - 12m Q clears the bar by 0.001; a different Louvain tie-break could land below 0.78. The seed and the sorted-CSR input make it reproducible, but G55-4 should be re-read whenever the shield rules change.
 - Shield C proofs are only as good as `entity_mentions`; a pair whose evidence is one article never becomes a hidden path.
+
+## Addendum, SYS-346 (#719): the reader surface
+
+- `/jaringan` (`templates/jaringan.html`, zero-build `static/jaringan.js`, Canvas 2D) and four JSON APIs: `/api/jaringan/slice`, `/path`, `/expand`, `/entities?q=`. Logic is in `web/jaringan.py` (`JaringanService`); routes are thin.
+- Windows load lazily through the SYS-345 `WindowCache` (3-window LRU). Names, the Shield C proof query, headlines and entity search use `PostgresJaringanDB`: sessions opened only through `general_network.open_readonly` (read-only, jit off), a few kept and reused, never a write. `shielded.npz` article ids are dropped from every proof set.
+- A slice is the top `limit` (default 400) nodes by degree, with the edges among them and a summary of the 40 biggest clusters of the whole window; `types=P,O,L` and `cluster=` filter it. `/path` returns `hidden_path`, `direct` or `no_clean_path` (HTTP 200 always) with 2 proof headlines per hop; a mega-hub is never a middle node. `/expand` returns up to 12 clean neighbours, never a mega-hub. `/entities` returns [] under 2 characters, else at most 12 people, organisations and places over the whole `entities` table (HUB_SHARE places included, so they can be A or Z).
+- Responses are cached 300 s under a key that holds the language: the legend, window labels and messages are chrome, so an `id` answer is never served as `en`. Entity names and headlines are news and carry `"lang": "id"`; the page tags them `lang="id"`.
+- Colours are read from CSS tokens through a 1x1 offscreen canvas (oklch and dark mode resolve) and re-probed on a theme change; a ResizeObserver never draws at width 0; the canvas has `touch-action: none`; labels are culled by zoom and degree.
+- Gates (pre-registered in the ticket): AC3 cold p95 < 200 ms on slice 1m/12m/all and 20 random A-Z paths, 0 ML modules (`scripts/check_jaringan_p95.py`); AC4 `verify_web.py smoke --lang both` with `/jaringan` as a page kind and a painted-canvas check.
+- Navigation links into `/jaringan` are SYS-347.

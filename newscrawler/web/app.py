@@ -39,6 +39,7 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
     SQLAlchemyNewsletterDataSource,
 )
 from newscrawler.web import i18n
+from newscrawler.web import jaringan
 from newscrawler.web.i18n import copy as web_copy
 from newscrawler.core.constants import RAG_QUESTION_MAX_CHARS, RAG_WARM_AT_STARTUP
 from newscrawler.domain.repositories.chunk_search_repository import (
@@ -99,6 +100,7 @@ _site_stats: Optional[SiteStatsCache] = None
 _entity_store: Optional[entity_pages.EntityStore] = None
 _group_radar_store: Optional[group_radar.GroupRadarStore] = None
 _svg_surface_store: Optional[svg_surfaces.SvgSurfaceStore] = None
+_jaringan_service: Optional[jaringan.JaringanService] = None
 _newsletter_store: Optional[newsletter_pages.NewsletterStore] = None
 _dense_repo: Optional[ChunkSearchRepository] = None
 _sessions = SessionManager()
@@ -118,6 +120,7 @@ _dense_repo_lock = threading.Lock()
 _newsletter_store_lock = threading.Lock()
 _group_radar_store_lock = threading.Lock()
 _svg_surface_store_lock = threading.Lock()
+_jaringan_service_lock = threading.Lock()
 # How long one Qdrant health() answer gates the dense half of the search.
 DENSE_HEALTH_TTL_S = 30.0
 
@@ -220,6 +223,17 @@ def _get_svg_surface_store() -> svg_surfaces.SvgSurfaceStore:
             if _svg_surface_store is None:
                 _svg_surface_store = svg_surfaces.SvgSurfaceStore(_get_db_client())
     return _svg_surface_store
+
+
+def _get_jaringan_service() -> jaringan.JaringanService:
+    """SYS-346 (#719, ADR-055): npz windows + read-only Postgres; /jaringan never loads an embedding model."""
+    global _jaringan_service
+    if _jaringan_service is None:
+        with _jaringan_service_lock:
+            if _jaringan_service is None:
+                _jaringan_service = jaringan.JaringanService(
+                    os.environ.get("JARINGAN_NETWORK_DIR") or jaringan.DEFAULT_DIR, jaringan.postgres_db())
+    return _jaringan_service
 
 
 def _retrieve(question: str, filters, history: list) -> list:
@@ -556,6 +570,68 @@ async def media_inspector(request: Request, source: str):
     if detail is None:
         return HTMLResponse("", status_code=404)
     return templates.TemplateResponse(request, "_svg_detail_inspector.html", {"detail": detail})
+
+
+# ── /jaringan: the Canvas explorer of the general entity network (SYS-346, #719, ADR-055) ──────────────────────
+
+def _csv_ints(text: str) -> list:
+    return [int(x) for x in text.split(",") if x.strip().lstrip("-").isdigit()]
+
+
+async def _jaringan_json(call, *args, **kwargs):
+    """The JSON APIs: 200 with the payload, or 503 with the (translated) error when Postgres cannot answer."""
+    try:
+        return JSONResponse(await run_in_threadpool(call, *args, **kwargs))
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("jaringan api failed: %s: %s", type(exc).__name__, exc)
+        return JSONResponse({"error": web_copy.JARINGAN_ERROR, "lang": i18n.current_lang()}, status_code=503)
+
+
+@app.get("/jaringan", response_class=HTMLResponse)
+async def jaringan_page(request: Request, a: str = "", z: str = "", w: str = ""):
+    a, z = (int(x) if x.strip().isdigit() else None for x in (a, z))     # a stray ?a= is no prefill, not a 422
+    window = w if w in jaringan.WINDOW_NAMES else jaringan.DEFAULT_WINDOW
+
+    def _load():
+        picked = [i for i in (a, z) if i is not None]
+        try:
+            names = _get_jaringan_service().names(picked) if picked else {}
+        except Exception:  # noqa: BLE001 -- the page still renders; the omnibox just starts empty
+            names = {}
+        return names, _shell_context()
+
+    names, shell = await run_in_threadpool(_load)
+    return templates.TemplateResponse(request, "jaringan.html", {
+        "window": window,
+        "windows": [(n, web_copy.jaringan_window_label(n)) for n in jaringan.WINDOW_NAMES],
+        "pick_a": (a, names.get(a, "")) if a is not None and names.get(a) else None,
+        "pick_z": (z, names.get(z, "")) if z is not None and names.get(z) else None,
+        "active_nav": "jaringan",
+        "shell": shell,
+    })
+
+
+@app.get("/api/jaringan/slice")
+async def jaringan_slice(w: str = "", limit: int = jaringan.DEFAULT_LIMIT, cluster: Optional[int] = None,
+                         types: str = "POL"):
+    return await _jaringan_json(lambda: _get_jaringan_service().slice(
+        w, limit=limit, cluster=cluster, types=types, lang=i18n.current_lang()))
+
+
+@app.get("/api/jaringan/path")
+async def jaringan_path(a: int, z: int, w: str = ""):
+    return await _jaringan_json(lambda: _get_jaringan_service().path(a, z, w, lang=i18n.current_lang()))
+
+
+@app.get("/api/jaringan/expand")
+async def jaringan_expand(entity_id: int, w: str = "", exclude: str = ""):
+    return await _jaringan_json(lambda: _get_jaringan_service().expand(
+        entity_id, w, exclude=_csv_ints(exclude), lang=i18n.current_lang()))
+
+
+@app.get("/api/jaringan/entities")
+async def jaringan_entities(q: str = ""):
+    return await _jaringan_json(lambda: _get_jaringan_service().entities(q, lang=i18n.current_lang()))
 
 
 @app.get("/edisi", response_class=HTMLResponse)

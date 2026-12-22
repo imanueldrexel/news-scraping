@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ copy.JARINGAN_TITLE }}{% endblock %}
+{% block content %}
+{#- SYS-346 (#719, ADR-055): zero-build Canvas explorer; static/jaringan.js draws it from /api/jaringan/*. -#}
+{%- set js_copy = {
+  "loading": copy.JARINGAN_LOADING, "error": copy.JARINGAN_ERROR, "unavailable": copy.JARINGAN_UNAVAILABLE,
+  "expand": copy.JARINGAN_EXPAND, "hop": copy.JARINGAN_DRAWER_HOP, "empty": copy.JARINGAN_DRAWER_EMPTY,
+  "shared": copy.JARINGAN_SHARED, "none": copy.JARINGAN_PICK_NONE, "clusterAll": copy.JARINGAN_CLUSTER_ALL,
+  "clusterItem": copy.JARINGAN_CLUSTER_ITEM, "noPath": copy.JARINGAN_NO_PATH, "mega": copy.JARINGAN_MEGA_NOTE,
+  "canvas": copy.JARINGAN_CANVAS_LABEL
+} -%}
+<main class="page jaringan-page" id="jaringan" data-window="{{ window }}"
+      data-a="{{ pick_a[0] if pick_a else '' }}" data-z="{{ pick_z[0] if pick_z else '' }}">
+  <header class="svg-surface-head jaringan-head">
+    <h1>{{ copy.JARINGAN_HEADING }}</h1>
+    <p class="svg-surface-sub">{{ copy.JARINGAN_SUB }}</p>
+  </header>
+
+  <form class="jaringan-controls" id="jaringan-controls" autocomplete="off" onsubmit="return false">
+    <div class="field jaringan-field">
+      <label for="jaringan-window">{{ copy.JARINGAN_WINDOW_LABEL }}</label>
+      <select id="jaringan-window" name="w">
+        {%- for name, label in windows %}
+        <option value="{{ name }}"{% if name == window %} selected{% endif %}>{{ label }}</option>
+        {%- endfor %}
+      </select>
+    </div>
+
+    <fieldset class="jaringan-types">
+      <legend>{{ copy.JARINGAN_TYPES_LABEL }}</legend>
+      <label class="chip-radio"><input type="checkbox" data-type="P" checked><span>{{ copy.JARINGAN_TYPE_P }}</span></label>
+      <label class="chip-radio"><input type="checkbox" data-type="O" checked><span>{{ copy.JARINGAN_TYPE_O }}</span></label>
+      <label class="chip-radio"><input type="checkbox" data-type="L" checked><span>{{ copy.JARINGAN_TYPE_L }}</span></label>
+    </fieldset>
+
+    <div class="field jaringan-field">
+      <label for="jaringan-cluster">{{ copy.JARINGAN_CLUSTER_LABEL }}</label>
+      <select id="jaringan-cluster" name="cluster">
+        <option value="">{{ copy.JARINGAN_CLUSTER_ALL }}</option>
+      </select>
+    </div>
+
+    {%- for side, pick, label in (("a", pick_a, copy.JARINGAN_START_LABEL), ("z", pick_z, copy.JARINGAN_END_LABEL)) %}
+    <div class="field jaringan-field jaringan-pick" data-pick="{{ side }}">
+      <label for="jaringan-{{ side }}">{{ label }}</label>
+      <div class="jaringan-pick-box">
+        <input type="search" id="jaringan-{{ side }}" role="combobox" aria-expanded="false"
+               aria-controls="jaringan-{{ side }}-list" aria-autocomplete="list" enterkeyhint="search"
+               placeholder="{{ copy.JARINGAN_PICK_PLACEHOLDER }}"{% if pick %} hidden{% endif %}>
+        <span class="jaringan-chip" id="jaringan-{{ side }}-chip"{% if not pick %} hidden{% endif %}>
+          <span class="jaringan-chip-name"{{ news_lang() }}>{{ pick[1] if pick else "" }}</span>
+          <button type="button" class="jaringan-chip-x" data-pick-clear="{{ side }}" aria-label="{{ copy.JARINGAN_CLEAR }}">×</button>
+        </span>
+        <ul class="jaringan-suggest" id="jaringan-{{ side }}-list" role="listbox" hidden></ul>
+      </div>
+    </div>
+    {%- endfor %}
+
+    <div class="jaringan-actions">
+      <button type="button" class="btn btn-sm" id="jaringan-find">{{ copy.JARINGAN_FIND }}</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="jaringan-reset">{{ copy.JARINGAN_CLEAR }}</button>
+    </div>
+  </form>
+
+  <div class="jaringan-stage">
+    <div class="jaringan-canvas-wrap" id="jaringan-wrap">
+      <canvas id="jaringan-canvas" class="jaringan-canvas" width="300" height="300" tabindex="0"
+              role="img" aria-label="{{ copy.JARINGAN_CANVAS_LABEL }}"></canvas>
+      <div class="jaringan-zoom">
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="in" aria-label="{{ copy.JARINGAN_ZOOM_IN }}" title="{{ copy.JARINGAN_ZOOM_IN }}">+</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="out" aria-label="{{ copy.JARINGAN_ZOOM_OUT }}" title="{{ copy.JARINGAN_ZOOM_OUT }}">−</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="fit" aria-label="{{ copy.JARINGAN_ZOOM_RESET }}" title="{{ copy.JARINGAN_ZOOM_RESET }}">⤢</button>
+      </div>
+      <p class="jaringan-status" id="jaringan-status" role="status" aria-live="polite">{{ copy.JARINGAN_LOADING }}</p>
+      <ul class="jaringan-legend" id="jaringan-legend" aria-hidden="true"></ul>
+    </div>
+
+    <aside class="jaringan-drawer" id="jaringan-drawer" aria-labelledby="jaringan-drawer-title">
+      <h2 id="jaringan-drawer-title">{{ copy.JARINGAN_DRAWER_HEADING }}</h2>
+      <p class="jaringan-verdict" id="jaringan-verdict" role="status"></p>
+      <p class="jaringan-empty" id="jaringan-empty">{{ copy.JARINGAN_DRAWER_EMPTY }}</p>
+      <ol class="jaringan-hops" id="jaringan-hops"></ol>
+      <button type="button" class="btn btn-secondary btn-sm" id="jaringan-expand" hidden>{{ copy.JARINGAN_EXPAND }}</button>
+    </aside>
+  </div>
+  <script type="application/json" id="jaringan-copy">{{ js_copy|tojson }}</script>
+</main>
+<script src="/static/jaringan.js" defer></script>
+{% endblock %}

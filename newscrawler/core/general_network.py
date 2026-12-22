@@ -477,13 +477,15 @@ def _path_cost(net: GeneralNetwork, path: List[int]) -> float:
     return total
 
 
-def candidate_paths(net: GeneralNetwork, src: int, dst: int, k: int = YEN_K) -> List[Tuple[float, List[int]]]:
-    """Yen's k shortest loop-free paths src -> dst over node indices (best first)."""
+def iter_candidate_paths(net: GeneralNetwork, src: int, dst: int, k: int = YEN_K):
+    """Yen's k shortest loop-free paths src -> dst over node indices, best first, one at a time: the spur searches
+    for path n+1 only run when the caller asks for it (SYS-346: the first path is usually the clean one)."""
     first = _shortest(net, src, dst)
     if first is None:
-        return []
+        return
     accepted = [first]
     pool: List[Tuple[float, List[int]]] = []
+    yield first
     while len(accepted) < k:
         last = accepted[-1][1]
         for i in range(len(last) - 1):
@@ -500,7 +502,12 @@ def candidate_paths(net: GeneralNetwork, src: int, dst: int, k: int = YEN_K) -> 
             break
         pool.sort(key=lambda c: (c[0], c[1]))
         accepted.append(pool.pop(0))
-    return accepted
+        yield accepted[-1]
+
+
+def candidate_paths(net: GeneralNetwork, src: int, dst: int, k: int = YEN_K) -> List[Tuple[float, List[int]]]:
+    """Yen's k shortest loop-free paths src -> dst over node indices (best first)."""
+    return list(iter_candidate_paths(net, src, dst, k))
 
 
 def exclusive_proofs(hop_sets: Sequence[Set[int]]) -> List[Set[int]]:
@@ -527,7 +534,7 @@ def find_path(net: GeneralNetwork, a: int, z: int, proofs: Callable[[List[int]],
     if iz in set(int(x) for x in net.dst[net.indptr[ia]:net.indptr[ia + 1]]):
         return PathResult("direct", [int(a), int(z)], [], 0, 0.0)
     tried = 0
-    for cost, path in candidate_paths(net, ia, iz, k):
+    for cost, path in iter_candidate_paths(net, ia, iz, k):
         nodes = [int(net.entity_id[i]) for i in path]
         tried += 1
         owned = exclusive_proofs(proofs(nodes))
