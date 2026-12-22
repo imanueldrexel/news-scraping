@@ -1,0 +1,29 @@
+# OPS-93 (#722) -- fast_lane --once cycle never completes across the 5 originators: KONTAN redirect crash, no per-source isolation, O(n^2) story matching (DETIK), DETIK branch-key collisions
+Status: in-dev
+Round: 0 / 3
+Red commit: (none yet)
+Contract frozen: 2026-12-22
+
+## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
+| ID | Kind | Criterion | Check | Passes |
+|----|------|-----------|-------|--------|
+| AC1 | unit | Given http_fetch where requests.get raises urllib3 LocationParseError (and, separately, any other non-RequestException), when it is called, then it returns a FetchResult with status_code 0 and a non-empty error, and raises nothing. | | no |
+| AC2 | unit | Given a FastLanePoller over the 5 sources whose KONTAN poll raises RuntimeError, when run_once runs, then it returns normally, the other 4 sources' items reach the store, the summary names KONTAN as failed, and the JSONL log still gets the events and cycle_summary. | | no |
+| AC3 | unit | Given 25,000 synthetic items with distinct headlines from one source, when InMemoryFastLaneStore.save_items runs, then it finishes in under 20 s and story merges at Jaccard >= 0.45 within 24h match the current find_matching_story result on a frozen 200-item fixture. | | no |
+| AC4 | unit | Given a frozen DETIK index fixture where `news.detik.com/berita/` and `oto.detik.com/berita/` both list sitemap_news, when parse_sitemap_index runs, then both URLs are returned (261 of 261 on the 2026-12-22 fixture). | | no |
+| AC5 | live: venv\Scripts\python.exe scripts/run_fast_lane_poller.py --once --dry-run --log-path %TEMP%\ops93.jsonl | Given the 5 live originators, when one dry-run cycle runs, then it exits 0 within 300 s, sources_polled lists all 5, failed sources is 0, and 0 DB connections are opened. | | no |
+
+## Verify
+`venv\Scripts\python.exe -m pytest tests/unit/test_ops93_acceptance.py -q`
+
+## Out of scope
+- #691's frozen ACs and `tests/unit/test_ops86_acceptance.py` (unchanged; AC3 there is still checked by check_fast_lane_lag.py).
+- Parallelising branch fetches or trimming DETIK's 243 branches (100 s per cycle is under the 300 s cadence).
+- Redirect-host repair for KONTAN `pressrelease` (one dead branch may stay a per-URL error).
+- Any write to `newsaggregator`, the `.scheduled_crawl.lock`, or the corpus tables.
+
+## QA findings
+| ID | Round | Kind | Cites | Reproduction | Status |
+|----|-------|------|-------|--------------|--------|
+
+## Dev log (newest first, 1-3 lines per session)
