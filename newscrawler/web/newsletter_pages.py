@@ -24,6 +24,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from newscrawler.core import comentions
+from newscrawler.core import public_safe
 from newscrawler.web.i18n import copy
 from newscrawler.web import i18n
 from newscrawler.core.newsletter_schema import EditionDoc, MarketTicker, QuickHit
@@ -467,6 +468,8 @@ class NewsletterStore:
             fp = self.digests_dir / f"{latest.iso_date}-edition.json"
             try:
                 payload = json.loads(fp.read_text(encoding="utf-8"))
+                if isinstance(payload, dict) and public_safe.is_public_safe():
+                    payload = public_safe.scrub_edition_payload(payload)
                 if isinstance(payload, dict):
                     for item in (payload.get("market_strip") or [])[:4]:
                         if not isinstance(item, dict):
@@ -514,6 +517,8 @@ class NewsletterStore:
                     rec["has_json"] = True
                     try:
                         payload = json.loads(entry.read_text(encoding="utf-8"))
+                        if isinstance(payload, dict) and public_safe.is_public_safe():
+                            payload = public_safe.scrub_edition_payload(payload)
                         if isinstance(payload, dict):
                             rec["title"] = str(payload.get("title") or rec["title"])
                             if i18n.current_lang() == "id":
@@ -534,6 +539,8 @@ class NewsletterStore:
                         pass
                     continue
                 mm = _MD_FILE_RE.match(entry.name)
+                if mm and public_safe.is_public_safe():
+                    continue    # SYS-348: a markdown edition carries the full market strip
                 if mm:
                     iso = mm.group(1)
                     d = parse_digest_date(iso)
@@ -557,7 +564,7 @@ class NewsletterStore:
                     by_date[iso]["article_count"] = row["article_count"]
                 if not by_date[iso]["outlet_count"] and row["outlet_count"]:
                     by_date[iso]["outlet_count"] = row["outlet_count"]
-            else:
+            elif not public_safe.is_public_safe():
                 fp = Path(row["file_path"]) if row["file_path"] else None
                 if fp and fp.is_file():
                     preview = ""
@@ -735,6 +742,8 @@ class NewsletterStore:
         if json_path.is_file():
             try:
                 raw_data = json.loads(json_path.read_text(encoding="utf-8"))
+                if isinstance(raw_data, dict) and public_safe.is_public_safe():
+                    raw_data = public_safe.scrub_edition_payload(raw_data)
                 if isinstance(raw_data, dict) and isinstance(raw_data.get("quick_hits"), list):
                     normalized_qh = []
                     for idx, qh in enumerate(raw_data["quick_hits"], start=1):
@@ -894,6 +903,8 @@ class NewsletterStore:
                 is_fallback=False,
             )
 
+        if public_safe.is_public_safe():
+            return None     # SYS-348: no markdown fallback; its market strip is not scrubbed
         md_path = self._md_path(iso)
         if not md_path.is_file():
             db_row = self._db_digest_rows(limit=120).get(iso)

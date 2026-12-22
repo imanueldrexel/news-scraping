@@ -15,6 +15,7 @@ from html import escape
 from typing import List
 
 from newscrawler.core import newsletter_copy as copy
+from newscrawler.core import public_safe
 from newscrawler.core.newsletter_schema import EditionDoc, LeadStory, MarketTicker, QuickHit
 
 # Coastal Sky & Sunlit Butter palette tokens
@@ -247,6 +248,7 @@ def _render_quick_hits(items: List[QuickHit]) -> str:
 
 def render_email_html(doc: EditionDoc, web_url: str = "") -> str:
     """Render an EditionDoc as a self-contained responsive inline-CSS HTML email."""
+    doc = public_safe.scrub_if_public(doc)    # SYS-348
     safe_web = _safe_url(web_url)
     degraded_html = (
         f'<tr><td style="padding:10px 24px 0 24px;">'

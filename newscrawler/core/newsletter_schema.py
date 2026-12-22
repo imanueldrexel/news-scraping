@@ -164,7 +164,10 @@ class EditionDoc:
     stat_of_day: str = ""
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        data = asdict(self)
+        if not data["market_strip"]:
+            del data["market_strip"]    # SYS-348: an edition without a strip does not mention one (`from_dict` defaults to [])
+        return data
 
     def to_json(self, indent: int = 2) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)

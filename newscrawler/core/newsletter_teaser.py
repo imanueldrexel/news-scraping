@@ -12,6 +12,7 @@ import re
 from typing import List
 
 from newscrawler.core import newsletter_copy as copy
+from newscrawler.core import public_safe
 from newscrawler.core.newsletter_schema import EditionDoc, MarketTicker
 
 TEASER_MAX_CHARS = 4096
@@ -167,6 +168,7 @@ def _fit_teaser(
 
 def render_telegram_teaser(doc: EditionDoc, web_url: str = "") -> str:
     """Render a Telegram HTML teaser card (<= 4,096 chars, HTML-escaped)."""
+    doc = public_safe.scrub_if_public(doc)    # SYS-348
     title = html_escape(_one_line(doc.title or copy.TITLE), quote=False)
     dateline = html_escape(_one_line(doc.dateline), quote=False)
     header = f"<b>{title}</b> · {dateline}" if dateline else f"<b>{title}</b>"
@@ -179,6 +181,7 @@ def render_telegram_teaser(doc: EditionDoc, web_url: str = "") -> str:
 
 def render_whatsapp_teaser(doc: EditionDoc, web_url: str = "") -> str:
     """Render a WhatsApp Markdown teaser card (<= 4,096 chars, Markdown-escaped)."""
+    doc = public_safe.scrub_if_public(doc)    # SYS-348
     title = _escape_md(_one_line(doc.title or copy.TITLE))
     dateline = _escape_md(_one_line(doc.dateline))
     header = f"*{title}* · {dateline}" if dateline else f"*{title}*"

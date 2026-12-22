@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from typing import Callable, List, Optional, Tuple
 
 from newscrawler.core import newsletter_copy as copy
-from newscrawler.core import newsletter_edition, nli_shadow, story_summary
+from newscrawler.core import newsletter_edition, nli_shadow, public_safe, story_summary
 from newscrawler.core.constants import (
     DIGESTS_DIR,
     EMBEDDING_MODEL_HF,
@@ -233,7 +233,10 @@ class NewsletterGenerator:
 
     @staticmethod
     def _price_source():
-        """Optional local LakePriceSource for IHSG (_idx_JKSE) verification (SYS-310)."""
+        """Optional local LakePriceSource for IHSG (_idx_JKSE) verification (SYS-310).
+        SYS-348: none in public-safe mode, the lake is not even opened."""
+        if public_safe.is_public_safe():
+            return None
         lake_dir = os.getenv("PRICE_LAKE_DIR", PRICE_LAKE_DIR).strip()
         if not lake_dir or not os.path.isdir(lake_dir):
             return None
@@ -363,6 +366,7 @@ class NewsletterGenerator:
                     f.write(edition.markdown)
                 edition_doc = getattr(edition, "doc", None)
                 if edition_doc is not None:
+                    edition_doc = public_safe.scrub_if_public(edition_doc)    # SYS-348
                     with open(json_path, "w", encoding="utf-8") as f:
                         f.write(edition_doc.to_json())
                 logger.info(f"Edition written to {path} ({edition.words} words, {edition.utama} top stories, "

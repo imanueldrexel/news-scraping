@@ -30,6 +30,7 @@ if TYPE_CHECKING:
 from newscrawler.core import market_strip as market_strip_mod
 from newscrawler.core import newsletter_copy as copy
 from newscrawler.core import newsletter_relevance as relevance
+from newscrawler.core import public_safe
 from newscrawler.core import story_words
 from newscrawler.core.constants import NEWSLETTER_FORMAT, SOURCE_AUTHORITY
 from newscrawler.core.filter_rubric import TOPICS_FINANCE
@@ -1107,8 +1108,11 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     if not any(c.summarized for c in cands):
         return None          # the caller reports it (the operator's note, at ERROR)
     cands = market_strip_mod.drop_superseded_stale_benchmarks(cands, digest_date)
-    strip = market_strip_mod.build_market_strip(sections, digest_date, price_source=price_source)
     mode = _edition_format(fmt)
+    # SYS-348: no strip in public-safe mode (the lake is not read); the final scrub below also keeps
+    # filter_berita_utama_candidates from letting a benchmark wrap bounce back into a lead or quick hit
+    strip = [] if public_safe.is_public_safe() else \
+        market_strip_mod.build_market_strip(sections, digest_date, price_source=price_source)
     policy = POLICY_TODAY if arcs is None else POLICY_ARCS
     choice, fallback, reasons = choose(
         summarizer, cands, digest_date, no_call_reason, policy,
@@ -1142,6 +1146,10 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     unsummarized = sum(1 for c in cands if not c.summarized)
     doc = _build_doc(by_id, choice, sekilas, unsummarized, digest_date, article_count, outlet_count,
                      digest_stories, written, group_news, strip, editor_fallback=fallback, fmt=mode)
+    if public_safe.is_public_safe() and mode == "v2":
+        doc = public_safe.scrub_edition_doc(doc)
+        markdown = _render_v2_markdown(doc)
+        count = reader_words(markdown)
     return Edition(markdown, count, len(choice.utama), len(sekilas), unsummarized,
                    fallback, reasons, choice.sixty_trimmed, echoed, trace=trace, arcs=arc_stats, stories=stories,
                    doc=doc)
