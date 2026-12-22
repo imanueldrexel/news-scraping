@@ -7,11 +7,11 @@ Contract frozen: 2026-12-22
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
 | ID | Kind | Criterion | Check | Passes |
 |----|------|-----------|-------|--------|
-| AC1 | unit | Given http_fetch where requests.get raises urllib3 LocationParseError (and, separately, any other non-RequestException), when it is called, then it returns a FetchResult with status_code 0 and a non-empty error, and raises nothing. | | no |
-| AC2 | unit | Given a FastLanePoller over the 5 sources whose KONTAN poll raises RuntimeError, when run_once runs, then it returns normally, the other 4 sources' items reach the store, the summary names KONTAN as failed, and the JSONL log still gets the events and cycle_summary. | | no |
-| AC3 | unit | Given 25,000 synthetic items with distinct headlines from one source, when InMemoryFastLaneStore.save_items runs, then it finishes in under 20 s and story merges at Jaccard >= 0.45 within 24h match the current find_matching_story result on a frozen 200-item fixture. | | no |
-| AC4 | unit | Given a frozen DETIK index fixture where `news.detik.com/berita/` and `oto.detik.com/berita/` both list sitemap_news, when parse_sitemap_index runs, then both URLs are returned (261 of 261 on the 2026-12-22 fixture). | | no |
-| AC5 | live: venv\Scripts\python.exe scripts/run_fast_lane_poller.py --once --dry-run --log-path %TEMP%\ops93.jsonl | Given the 5 live originators, when one dry-run cycle runs, then it exits 0 within 300 s, sources_polled lists all 5, failed sources is 0, and 0 DB connections are opened. | | no |
+| AC1 | unit | Given http_fetch where requests.get raises urllib3 LocationParseError (and, separately, any other non-RequestException), when it is called, then it returns a FetchResult with status_code 0 and a non-empty error, and raises nothing. | test_ac1_* | yes |
+| AC2 | unit | Given a FastLanePoller over the 5 sources whose KONTAN poll raises RuntimeError, when run_once runs, then it returns normally, the other 4 sources' items reach the store, the summary names KONTAN as failed, and the JSONL log still gets the events and cycle_summary. | test_ac2_* | yes |
+| AC3 | unit | Given 25,000 synthetic items with distinct headlines from one source, when InMemoryFastLaneStore.save_items runs, then it finishes in under 20 s and story merges at Jaccard >= 0.45 within 24h match the current find_matching_story result on a frozen 200-item fixture. | test_ac3_* | yes |
+| AC4 | unit | Given a frozen DETIK index fixture where `news.detik.com/berita/` and `oto.detik.com/berita/` both list sitemap_news, when parse_sitemap_index runs, then both URLs are returned (261 of 261 on the 2026-12-22 fixture). | test_ac4_* | yes |
+| AC5 | live: venv\Scripts\python.exe scripts/run_fast_lane_poller.py --once --dry-run --log-path %TEMP%\ops93.jsonl | Given the 5 live originators, when one dry-run cycle runs, then it exits 0 within 300 s, sources_polled lists all 5, failed sources is 0, and 0 DB connections are opened. | live 2026-12-22: exit 0, 126 s, 5/5 sources, failed 0, 0 DB conns, peak RSS 108 MB | yes |
 
 ## Verify
 `venv\Scripts\python.exe -m pytest tests/unit/test_ops93_acceptance.py -q`
