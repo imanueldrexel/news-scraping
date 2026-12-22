@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""
+SYS-345 (#718, ADR-055): build the general entity network, one npz per window.
+
+    venv\\Scripts\\python.exe scripts/build_general_network.py --output data/general_network [--report]
+        [--checkpoint DIR [--resume]]
+
+Reads entity_mentions / sitemaps / entities (and person_org_affiliations when it has rows) through a read-only
+session with JIT off; writes only files: <window>.npz for the 28 windows (Last 1..12m, 2y..16y, All time),
+shielded.npz and manifest.json. No model, no LLM, no migration.
+
+Two streaming passes over 30-day buckets, newest to oldest, anchored at the newest mention:
+  1. shields + per-window marginals (kept articles per window, entity document frequencies);
+  2. the pair counts: per bucket, sorted unique pair keys (int64) with a count (int32) and an outlet bitmask
+     (uint64), merged into the cumulative arrays in place; a window is the cumulative state at its edge.
+Windows are prefixes of the stream, so every window is finalised the moment its edge is reached.
+Exit codes: 0 built, 1 failed.
+"""
+import argparse
+import json
+import logging
+import os
+import sys
+import time
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from dotenv import load_dotenv
+load_dotenv(os.path.join(ROOT, ".env"))
+
+from newscrawler.core import general_network as gn  # noqa: E402
+from newscrawler.core.general_network import Article, GraphParams  # noqa: E402
+
+logger = logging.getLogger("build_general_network")
+
+BUCKET_DAYS = 30
+CHUNK_KEYS = 400_000
+HIGH = np.uint64(0xFFFFFFFF)
+DEFAULT_CHECKPOINT_DAYS = tuple([360] + [365 * y for y in range(2, 17)])
+NOISY_BRIDGES = (("Cipedak", "Marulitua Sijabat"), ("Medan", "Tanjung Pinang"), ("Tanjung Pinang", "Jawa"),
+                 ("KPP Madya Banjarmasin", "Silmy Karim"), ("Aminuddin Ma'ruf", "Cipedak"))
+
+
+# --------------------------------------------------------------------------------------------- sources
+class InMemorySource:
+    """Articles held in memory (tests, the naive reference): same interface as DbSource."""
+
+    def __init__(self, articles: Sequence[Article], anchor: date):
+        self.anchor = anchor
+        self._by_age: Dict[int, List[Article]] = {}
+        for a in sorted(articles, key=lambda x: x.sitemap_id):
+            self._by_age.setdefault((anchor - a.posted_at).days, []).append(a)
+
+    def max_age_days(self) -> int:
+        return max(self._by_age) if self._by_age else 0
+
+    def iter_articles(self, lo: int, hi: int, headline: bool = True) -> Iterator[Article]:
+        for age in range(lo, min(hi, self.max_age_days() + 1)):
+            yield from self._by_age.get(age, ())
+
+
+class DbSource:
+    """entity_mentions streamed per bucket through a server-side cursor on a read-only, jit-off session."""
+
+    ITERSIZE = 5000
+
+    def __init__(self, conn):
+        self.conn = conn
+        with conn.cursor() as cur:
+            cur.execute("SELECT max(posted_at), min(posted_at) FROM entity_mentions")
+            newest, oldest = cur.fetchone()
+        conn.rollback()
+        self.anchor, self._oldest = newest, oldest
+
+    def max_age_days(self) -> int:
+        return (self.anchor - self._oldest).days
+
+    def iter_articles(self, lo: int, hi: int, headline: bool = True) -> Iterator[Article]:
+        newest, oldest = self.anchor - timedelta(days=lo), self.anchor - timedelta(days=hi - 1)
+        if headline:
+            sql = ("SELECT em.sitemap_id, min(em.source), array_agg(DISTINCT em.entity_id), min(em.event_type), "
+                   "min(s.headline) FROM entity_mentions em JOIN sitemaps s ON s.sitemap_id = em.sitemap_id "
+                   "WHERE em.posted_at BETWEEN %s AND %s GROUP BY em.sitemap_id")
+        else:
+            sql = ("SELECT sitemap_id, min(source), array_agg(DISTINCT entity_id), NULL, NULL FROM entity_mentions "
+                   "WHERE posted_at BETWEEN %s AND %s GROUP BY sitemap_id")
+        with self.conn.cursor() as plain:
+            plain.execute("SET LOCAL jit = off")
+        cur = self.conn.cursor(name="gn_bucket_%d_%d" % (lo, hi))
+        cur.itersize = self.ITERSIZE
+        cur.execute(sql, (oldest, newest))
+        for sid, source, ids, event_type, head in cur:
+            yield Article(int(sid), source or "", tuple(int(i) for i in ids), event_type, head or "", None)
+        cur.close()
+        self.conn.rollback()
+
+
+# ------------------------------------------------------------------------------------------ pair state
+class PairState:
+    """Cumulative pair counts: sorted int64 keys (a << 32 | b), int32 counts, uint64 outlet bitmasks."""
+
+    def __init__(self):
+        self.keys = np.zeros(0, dtype=np.int64)
+        self.counts = np.zeros(0, dtype=np.int32)
+        self.masks = np.zeros(0, dtype=np.uint64)
+
+    def merge(self, keys: np.ndarray, counts: np.ndarray, masks: np.ndarray) -> None:
+        """Add sorted unique `keys` in place: matches are added to, the rest are inserted."""
+        if not len(keys):
+            return
+        if not len(self.keys):
+            self.keys, self.counts, self.masks = keys.copy(), counts.astype(np.int32), masks.astype(np.uint64)
+            return
+        pos = np.searchsorted(self.keys, keys)
+        clipped = np.minimum(pos, len(self.keys) - 1)
+        match = (pos < len(self.keys)) & (self.keys[clipped] == keys)
+        hit = pos[match]
+        self.counts[hit] += counts[match].astype(np.int32)
+        self.masks[hit] |= masks[match].astype(np.uint64)
+        new = ~match
+        if new.any():
+            at = pos[new]
+            self.keys = np.insert(self.keys, at, keys[new])
+            self.counts = np.insert(self.counts, at, counts[new].astype(np.int32))
+            self.masks = np.insert(self.masks, at, masks[new].astype(np.uint64))
+
+    def __len__(self) -> int:
+        return len(self.keys)
+
+
+# ------------------------------------------------------------------------------------------- planning
+def bucket_edges(max_age: int, extra: Iterable[int]) -> List[int]:
+    """Ages (days before the anchor) at which buckets start: every 30 days plus every window / checkpoint edge,
+    ending one past the oldest day."""
+    top = max_age + 1
+    edges = {0, top}
+    edges.update(range(BUCKET_DAYS, top, BUCKET_DAYS))
+    edges.update(d for d in extra if 0 < d < top)
+    return sorted(edges)
+
+
+class TypeMap:
+    """entity_id -> entity_type held as one uint8 per id (a 450k-entity dict costs ~90 MB, this ~1 MB)."""
+    NAMES = {code: name for name, code in gn.TYPE_CODES.items()}
+
+    def __init__(self, codes: np.ndarray):
+        self.codes = codes
+
+    def __len__(self) -> int:
+        return int(np.count_nonzero(self.codes != 255))
+
+    def get(self, entity_id: int, default: str = "") -> str:
+        if 0 <= entity_id < len(self.codes) and self.codes[entity_id] != 255:
+            return self.NAMES.get(int(self.codes[entity_id]), "OTHER")
+        return default
+
+
+def _type_codes(entity_types, size: int) -> np.ndarray:
+    if isinstance(entity_types, TypeMap):
+        out = np.full(size, gn.OTHER_TYPE, dtype=np.uint8)
+        known = entity_types.codes[:size]
+        out[:len(known)] = np.where(known == 255, gn.OTHER_TYPE, known)
+        return out
+    codes = np.full(size, gn.OTHER_TYPE, dtype=np.uint8)
+    for e, t in entity_types.items():
+        codes[e] = gn.TYPE_CODES.get(t, gn.OTHER_TYPE)
+    return codes
+
+
+# -------------------------------------------------------------------------------------------- pass one
+def pass_one(source, edges: List[int], entity_types: Dict[int, str], params: GraphParams, size: int):
+    """Shields and marginals. Returns (shielded sorted ids, outlet names, {days: (n_kept, df_ids, df_cnt)})."""
+    window_edges = {d for _, d in gn.WINDOWS if d}
+    df = np.zeros(size, dtype=np.int32)
+    shielded: List[int] = []
+    outlets = set()
+    n_kept = 0
+    snaps: Dict[int, Tuple[int, np.ndarray, np.ndarray]] = {}
+    for lo, hi in zip(edges, edges[1:]):
+        for art in source.iter_articles(lo, hi, headline=True):
+            ids = sorted(set(art.entity_ids))
+            types = [entity_types.get(e, "") for e in ids]
+            if gn.classify_article(art.headline, types, art.event_type):
+                shielded.append(art.sitemap_id)
+                continue
+            outlets.add(art.source)
+            n_kept += 1
+            if ids and ids[-1] >= len(df):
+                df = np.pad(df, (0, ids[-1] + 1 - len(df)))
+            df[np.array(ids, dtype=np.int64)] += 1
+        if hi in window_edges or hi == edges[-1]:
+            keep = np.nonzero(df >= params.min_articles)[0]
+            snaps[hi] = (n_kept, keep.astype(np.int32), df[keep].copy())
+    return np.array(sorted(shielded), dtype=np.int64), sorted(outlets), snaps
+
+
+def _hub_flags(df_ids, df_cnt, n, is_loc, params: GraphParams) -> np.ndarray:
+    return is_loc[df_ids] & (df_cnt >= params.hub_share * n)
+
+
+def eligible_entities(snaps, window_days: Sequence[int], is_loc: np.ndarray, size: int, params: GraphParams):
+    """Entities that can be in an edge of at least one window: df >= floor and not a hub there."""
+    ok = np.zeros(size, dtype=bool)
+    for days, (n, ids, cnt) in snaps.items():
+        if n == 0:
+            continue
+        good = ~_hub_flags(ids, cnt, n, is_loc, params)
+        ok[ids[good]] = True
+    return ok
+
+
+# -------------------------------------------------------------------------------------------- pass two
+def _bucket_pairs(arts: List[Tuple[np.ndarray, int]]) -> Iterator[Tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """Sorted unique pair keys with counts and OR-ed masks for a list of (sorted entity array, outlet bit)."""
+    tri: Dict[int, Tuple[np.ndarray, np.ndarray]] = {}
+    keys: List[np.ndarray] = []
+    masks: List[np.ndarray] = []
+    size = 0
+
+    def flush():
+        k = np.concatenate(keys)
+        m = np.concatenate(masks)
+        order = np.argsort(k, kind="stable")
+        k, m = k[order], m[order]
+        start = np.concatenate([[True], k[1:] != k[:-1]])
+        idx = np.nonzero(start)[0]
+        counts = np.diff(np.append(idx, len(k))).astype(np.int32)
+        return k[idx], counts, np.bitwise_or.reduceat(m, idx)
+
+    for ids, bit in arts:
+        m = len(ids)
+        if m < 2:
+            continue
+        if m not in tri:
+            tri[m] = np.triu_indices(m, 1)
+        i, j = tri[m]
+        keys.append((ids[i] << 32) | ids[j])
+        masks.append(np.full(len(i), bit, dtype=np.uint64))
+        size += len(i)
+        if size >= CHUNK_KEYS:
+            yield flush()
+            keys, masks, size = [], [], 0
+    if size:
+        yield flush()
+
+
+def _popcount(masks: np.ndarray) -> np.ndarray:
+    return np.bitwise_count(masks).astype(np.uint8)
+
+
+def finalize_window(name: str, days: int, state: PairState, snap, is_loc: np.ndarray, type_codes: np.ndarray,
+                    params: GraphParams, affiliations: Sequence[Tuple[int, int, float, int]] = ()):
+    """The window's network and its manifest entry from the cumulative pair state at its edge."""
+    n, df_ids, df_cnt = snap
+    stats = {"days": days, "n_articles": int(n)}
+    size = len(type_codes)
+    df = np.zeros(size, dtype=np.int64)
+    df[df_ids] = df_cnt
+    hub = np.zeros(size, dtype=bool)
+    if n:
+        hub[df_ids[_hub_flags(df_ids, df_cnt, n, is_loc, params)]] = True
+    ea, eb, en, eo, ev = [], [], [], [], []
+    for lo in range(0, len(state), 2_000_000):
+        k = state.keys[lo:lo + 2_000_000]
+        c = state.counts[lo:lo + 2_000_000]
+        m = state.masks[lo:lo + 2_000_000]
+        a = (k >> 32).astype(np.int64)
+        b = (k & 0xFFFFFFFF).astype(np.int64)
+        pc = _popcount(m)
+        ok = (c >= params.min_articles) & (pc >= params.min_outlets) & ~hub[a] & ~hub[b]
+        if not ok.any():
+            continue
+        a, b, c, pc = a[ok], b[ok], c[ok], pc[ok]
+        v = gn.npmi_values(c, df[a], df[b], n)
+        good = v >= params.npmi_min
+        ea.append(a[good]); eb.append(b[good]); en.append(c[good]); eo.append(pc[good]); ev.append(v[good])
+    cat = lambda xs, dt: np.concatenate(xs).astype(dt) if xs else np.zeros(0, dtype=dt)  # noqa: E731
+    a, b = cat(ea, np.int64), cat(eb, np.int64)
+    cnt, outl, val = cat(en, np.int32), cat(eo, np.uint8), cat(ev, np.float64)
+    if affiliations:
+        have = set(zip(a.tolist(), b.tolist()))
+        extra = [(p, o, conf, ev_n) for p, o, conf, ev_n in affiliations
+                 if p != o and df[p] >= params.min_articles and df[o] >= params.min_articles
+                 and (min(p, o), max(p, o)) not in have]
+        if extra:
+            a = np.concatenate([a, [min(e[0], e[1]) for e in extra]]).astype(np.int64)
+            b = np.concatenate([b, [max(e[0], e[1]) for e in extra]]).astype(np.int64)
+            cnt = np.concatenate([cnt, [e[3] for e in extra]]).astype(np.int32)
+            outl = np.concatenate([outl, np.zeros(len(extra), dtype=np.uint8)])
+            val = np.concatenate([val, [e[2] for e in extra]])
+    ids = np.unique(np.concatenate([a, b])) if len(a) else np.zeros(0, dtype=np.int64)
+    ai, bi = np.searchsorted(ids, a), np.searchsorted(ids, b)
+    deg = np.bincount(np.concatenate([ai, bi]), minlength=len(ids))
+    mega = (df[ids] >= params.mega_share * max(n, 1)) if len(ids) else np.zeros(0, dtype=bool)
+    if len(ids) >= params.mega_min_nodes:
+        mega |= deg >= np.percentile(deg, params.mega_degree_pct)
+    npmi16 = val.astype(np.float16)
+    keep = ~(mega[ai] | mega[bi])
+    free = np.nonzero(~mega)[0]
+    remap = np.full(len(ids), -1, dtype=np.int64)
+    remap[free] = np.arange(len(free))
+    labels, q = gn.louvain_csr(len(free), remap[ai[keep]], remap[bi[keep]], npmi16[keep].astype(np.float64),
+                               params.seed)
+    cluster = np.full(len(ids), -1, dtype=np.int32)
+    cluster[free] = labels
+    net = gn.GeneralNetwork.from_arrays(ids, type_codes[ids], ai, bi, npmi16, cnt, outl, mega.astype(np.uint8), cluster)
+    stats.update(nodes=int(len(ids)), edges=int(len(a)), mega_hubs=int(mega.sum()),
+                 communities=int(labels.max() + 1) if len(labels) else 0, louvain_q=round(q, 6))
+    return net, stats
+
+
+def peak_mb() -> float:
+    try:
+        import psutil
+        info = psutil.Process().memory_info()
+        return round(getattr(info, "peak_wset", info.rss) / 1048576.0, 1)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def build_network(source, output_dir, entity_types: Dict[int, str], params: GraphParams = GraphParams(),
+                  checkpoint_dir=None, checkpoint_days: Sequence[int] = DEFAULT_CHECKPOINT_DAYS,
+                  resume: bool = False, affiliations: Sequence[Tuple[int, int, float, int]] = ()) -> dict:
+    """Build every window under `output_dir`; returns the manifest. With `resume`, windows already past the
+    newest checkpoint in `checkpoint_dir` are not rebuilt (their npz and manifest entries are kept)."""
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    ckpt = Path(checkpoint_dir) if checkpoint_dir else None
+    if ckpt:
+        ckpt.mkdir(parents=True, exist_ok=True)
+    started = time.time()
+    size = len(entity_types.codes) if isinstance(entity_types, TypeMap) else ((max(entity_types) + 1) if entity_types else 1)
+    type_codes = _type_codes(entity_types, size)
+    is_loc = type_codes == gn.TYPE_CODES["LOCATION"]
+    max_age = source.max_age_days()
+    window_days = [d for _, d in gn.WINDOWS if d]
+    edges = bucket_edges(max_age, list(window_days) + list(checkpoint_days if ckpt else ()))
+    top = edges[-1]
+
+    # pass one (or its checkpointed result)
+    p1_npz, p1_json = (ckpt / "pass1.npz", ckpt / "pass1.json") if ckpt else (None, None)
+    if resume and ckpt and p1_npz.exists():
+        with np.load(p1_npz) as z:
+            shielded = z["shielded"]
+            snaps = {int(d): (int(z["n_%d" % d]), z["ids_%d" % d], z["cnt_%d" % d]) for d in
+                     json.loads(p1_json.read_text())["snap_days"]}
+        outlet_names = json.loads(p1_json.read_text())["outlets"]
+    else:
+        shielded, outlet_names, snaps = pass_one(source, edges, entity_types, params, size)
+        if ckpt:
+            arrs = {"shielded": shielded}
+            for d, (n, ids, cnt) in snaps.items():
+                arrs["n_%d" % d], arrs["ids_%d" % d], arrs["cnt_%d" % d] = np.array(n), ids, cnt
+            np.savez(p1_npz, **arrs)
+            p1_json.write_text(json.dumps({"snap_days": sorted(snaps), "outlets": outlet_names}))
+    gn.write_arrays(out / "shielded.npz", {"sitemap_id": shielded})
+    outlet_idx = {name: i % 64 for i, name in enumerate(outlet_names)}
+    shield_set = set(int(s) for s in shielded)
+    eligible = eligible_entities(snaps, window_days, is_loc, size, params)
+
+    # pass two
+    state = PairState()
+    windows: Dict[str, dict] = {}
+    start_index = 0
+    if resume and ckpt:
+        saved = sorted(int(p.stem.split("_")[1]) for p in ckpt.glob("ckpt_*.npz"))
+        if saved:
+            age = saved[-1]
+            with np.load(ckpt / ("ckpt_%d.npz" % age)) as z:
+                state.keys, state.counts, state.masks = z["keys"], z["counts"], z["masks"]
+            windows = json.loads((ckpt / ("ckpt_%d.json" % age)).read_text())["windows"]
+            start_index = edges.index(age)
+    finalised = {name for name in windows}
+
+    def due(hi: int) -> List[Tuple[str, int]]:
+        return [(nm, d) for nm, d in gn.WINDOWS if nm not in finalised and ((d and d == hi) or (hi == top))]
+
+    for lo, hi in zip(edges[start_index:], edges[start_index + 1:]):
+        arts: List[Tuple[np.ndarray, int]] = []
+        for art in source.iter_articles(lo, hi, headline=False):
+            if art.sitemap_id in shield_set:
+                continue
+            ids = np.array(sorted(set(art.entity_ids)), dtype=np.int64)
+            if len(ids) and ids[-1] >= size:
+                ids = ids[ids < size]
+            ids = ids[eligible[ids]] if len(ids) else ids
+            if len(ids) >= 2:
+                arts.append((ids, np.uint64(1) << np.uint64(outlet_idx.get(art.source, 0))))
+        for k, c, m in _bucket_pairs(arts):
+            state.merge(k, c, m)
+        del arts
+        for name, days in due(hi):
+            snap = snaps[hi if hi in snaps else top]
+            net, stats = finalize_window(name, days, state, snap, is_loc, type_codes, params, affiliations)
+            net.save(out / ("%s.npz" % name))
+            windows[name] = stats
+            finalised.add(name)
+            logger.info("window %-4s n=%d nodes=%d edges=%d mega=%d Q=%.3f (pairs %d, peak %.0f MB)", name,
+                        stats["n_articles"], stats["nodes"], stats["edges"], stats["mega_hubs"], stats["louvain_q"],
+                        len(state), peak_mb())
+        if ckpt and hi in checkpoint_days and hi != top:
+            np.savez(ckpt / ("ckpt_%d.npz" % hi), keys=state.keys, counts=state.counts, masks=state.masks)
+            (ckpt / ("ckpt_%d.json" % hi)).write_text(json.dumps({"windows": windows}, sort_keys=True))
+    manifest = {
+        "rule_version": gn.RULE_VERSION,
+        "anchor": source.anchor.isoformat(),
+        "params": params.__dict__,
+        "outlets": outlet_names,
+        "shielded_articles": int(len(shielded)),
+        "windows": {nm: windows[nm] for nm, _ in gn.WINDOWS},
+        "peak_mb": peak_mb(),
+        "seconds": round(time.time() - started, 1),
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
+    return manifest
+
+
+# ------------------------------------------------------------------------------------------------ CLI
+def _connect():
+    """A zero-argument connection factory; gn.open_readonly is the only caller that opens it."""
+    import functools
+    import psycopg2
+    return functools.partial(psycopg2.connect, host=os.environ["POSTGRES_DB_HOST"],
+                             port=os.environ["POSTGRES_DB_PORT"], user=os.environ["POSTGRES_DB_USER"],
+                             password=os.environ["POSTGRES_DB_PASS"], dbname=os.environ["POSTGRES_DB_NAME"])
+
+
+def load_entity_types(conn) -> TypeMap:
+    with conn.cursor() as cur:
+        cur.execute("SELECT max(entity_id) FROM entities")
+        top = int(cur.fetchone()[0] or 0)
+    codes = np.full(top + 1, 255, dtype=np.uint8)
+    cur = conn.cursor(name="gn_entity_types")
+    cur.itersize = 20000
+    cur.execute("SELECT entity_id, entity_type FROM entities")
+    for e, t in cur:
+        codes[int(e)] = gn.TYPE_CODES.get(t, gn.OTHER_TYPE)
+    cur.close()
+    conn.rollback()
+    return TypeMap(codes)
+
+
+def load_affiliations(conn) -> List[Tuple[int, int, float, int]]:
+    """Non-former person-org rows (SYS-335); [] when the table is absent or empty."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT to_regclass('public.person_org_affiliations')")
+        if cur.fetchone()[0] is None:
+            conn.rollback()
+            return []
+        cur.execute("SELECT person_entity_id, org_entity_id, confidence, evidence_count "
+                    "FROM person_org_affiliations WHERE NOT is_former AND role_label <> 'co_mentioned_affiliate'")
+        rows = cur.fetchall()
+    conn.rollback()
+    return [(int(p), int(o), float(c), int(n)) for p, o, c, n in rows]
+
+
+def report(conn, out: Path, manifest: dict) -> dict:
+    """AC4 numbers: peak, windows written, v1 noisy bridges still in the 12m graph, 12m Louvain Q."""
+    names = sorted({n for pair in NOISY_BRIDGES for n in pair})
+    with conn.cursor() as cur:
+        cur.execute("SELECT entity_id, name FROM entities WHERE name = ANY(%s)", (names,))
+        rows = cur.fetchall()
+    conn.rollback()
+    by_name: Dict[str, List[int]] = {}
+    for e, n in rows:
+        by_name.setdefault(n, []).append(int(e))
+    net = gn.load_window(out, "12m")
+    edges = net.edge_list() if net is not None else {}
+    kept = []
+    for a, b in NOISY_BRIDGES:
+        if any((min(x, y), max(x, y)) in edges for x in by_name.get(a, []) for y in by_name.get(b, [])):
+            kept.append("%s-%s" % (a, b))
+    rep = {
+        "peak_mb": manifest["peak_mb"], "seconds": manifest["seconds"],
+        "windows_written": sum((out / ("%s.npz" % nm)).exists() for nm, _ in gn.WINDOWS),
+        "noisy_bridges_kept_12m": len(kept), "noisy_bridges_found": kept,
+        "noisy_bridge_entities_resolved": {n: len(v) for n, v in by_name.items()},
+        "louvain_q_12m": manifest["windows"]["12m"]["louvain_q"],
+        "nodes_12m": manifest["windows"]["12m"]["nodes"], "edges_12m": manifest["windows"]["12m"]["edges"],
+    }
+    return rep
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    ap.add_argument("--output", default=os.path.join(ROOT, "data", "general_network"))
+    ap.add_argument("--report", action="store_true", help="print the AC4 numbers after the build")
+    ap.add_argument("--checkpoint", default=None, help="directory for pass-one and per-year checkpoints")
+    ap.add_argument("--resume", action="store_true", help="continue from the newest checkpoint in --checkpoint")
+    args = ap.parse_args(argv)
+    logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
+    try:
+        conn = gn.open_readonly(_connect())
+        types = load_entity_types(conn)
+        affiliations = load_affiliations(conn)
+        manifest = build_network(DbSource(conn), args.output, types, checkpoint_dir=args.checkpoint,
+                                 resume=args.resume, affiliations=affiliations)
+        if args.report:
+            print(json.dumps(report(conn, Path(args.output), manifest), indent=1))
+        conn.close()
+    except Exception:  # noqa: BLE001
+        logger.exception("general network build failed")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
