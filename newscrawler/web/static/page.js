@@ -600,4 +600,19 @@
       last.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
     }
   });
+  /* SYS-347: the mobile "More" overflow menu: aria-expanded mirrors <details>; outside tap or Escape closes it. */
+  (function () {
+    var det = document.querySelector("[data-mobile-more]");
+    if (!det) { return; }
+    var sum = det.querySelector("summary");
+    det.addEventListener("toggle", function () {
+      sum.setAttribute("aria-expanded", det.open ? "true" : "false");
+    });
+    document.addEventListener("click", function (e) {
+      if (det.open && !det.contains(e.target)) { det.open = false; }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && det.open) { det.open = false; sum.focus(); }
+    });
+  })();
 })();

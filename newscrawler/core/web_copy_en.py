@@ -271,6 +271,16 @@ ENTITY_TAB_EMPTY = "No entities for this tab yet."
 # ── Mobile parity ───────────────────────────────────────────────────────────
 MOBILE_NAV_TODAY = "Today"
 MOBILE_NAV_ARCHIVE = "Archive"
+
+# ── SYS-347 (#720): links to /jaringan and the SVG pages ────────────────────
+NAVLINK_JARINGAN = "Network"
+NAVLINK_MEDIA_PETA = "Media Map"
+NAVLINK_MORE = "More"
+NAVLINK_MORE_LABEL = "More pages"
+NAVLINK_PETA_GRUP = "Group Map"
+NAVLINK_ALUR = "News Flow"
+NAVLINK_ENTITY_JARINGAN = "Explore in the Network"
+NAVLINK_GRUP_MEDIA = "See the Media Map"
 MOBILE_PINNED_LABEL = "Pinned entities"
 OMNI_QUICK_HEADING = "Quick access"
 EDISI_ARCHIVE_MONTH_JUMP_LABEL = "Jump to archive month"

@@ -32,6 +32,11 @@
       <a class="rail-link" href="/entitas"{% if active_nav == "entitas" %} aria-current="page"{% endif %}>{{ copy.RAIL_ENTITAS_IDX }}</a>
       <a class="rail-link" href="/grup"{% if active_nav == "grup" %} aria-current="page"{% endif %}>{{ copy.GRUP_TITLE }}</a>
       <a class="rail-link" href="/edisi"{% if active_nav == "edisi" and rail_section != "today" %} aria-current="page"{% endif %}>{{ copy.RAIL_EDISI_ARCHIVE }}</a>
+      {%- set jar = jaringan_href() %}
+      {%- if jar %}
+      <a class="rail-link" href="{{ jar }}"{% if active_nav == "jaringan" %} aria-current="page"{% endif %}>{{ copy.NAVLINK_JARINGAN }}</a>
+      {%- endif %}
+      <a class="rail-link{% if jar %} rail-link-sub{% endif %}" href="/media/peta"{% if request and request.url.path == "/media/peta" %} aria-current="page"{% endif %}>{{ copy.NAVLINK_MEDIA_PETA }}</a>
     </nav>
 
     <section class="rail-pinned" aria-labelledby="rail-pinned-heading">
@@ -139,6 +144,22 @@
     </svg>
     <span class="mobile-nav-label">{{ copy.ENTITY_TITLE }}</span>
   </a>
+  {#- SYS-347: overflow entry, not a fifth tab: <details> works without JS; page.js closes it on outside tap / Escape. -#}
+  <details class="mobile-more" data-mobile-more>
+    <summary class="mobile-nav-link mobile-more-toggle" aria-haspopup="true" aria-expanded="false" aria-label="{{ copy.NAVLINK_MORE_LABEL }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle>
+      </svg>
+      <span class="mobile-nav-label">{{ copy.NAVLINK_MORE }}</span>
+    </summary>
+    <div class="mobile-more-menu">
+      <a class="mobile-more-link" href="/grup"{% if active_nav == "grup" and not (request and request.url.path == "/media/peta") %} aria-current="page"{% endif %}>{{ copy.GRUP_TITLE }}</a>
+      {%- if jar %}
+      <a class="mobile-more-link" href="{{ jar }}"{% if active_nav == "jaringan" %} aria-current="page"{% endif %}>{{ copy.NAVLINK_JARINGAN }}</a>
+      {%- endif %}
+      <a class="mobile-more-link" href="/media/peta"{% if request and request.url.path == "/media/peta" %} aria-current="page"{% endif %}>{{ copy.NAVLINK_MEDIA_PETA }}</a>
+    </div>
+  </details>
 </nav>
 </body>
 </html>

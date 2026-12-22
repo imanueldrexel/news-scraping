@@ -89,6 +89,13 @@ templates = Jinja2Templates(directory=str(_BASE / "templates"))
 # SYS-101: every reader-facing string comes from the copy table.
 i18n.install(templates.env)
 templates.env.globals["max_chars"] = RAG_QUESTION_MAX_CHARS
+# SYS-347: a nav link to /jaringan renders only while that route exists (no 404 link).
+def _jaringan_href() -> str:
+    """"/jaringan" while the route exists, else "" (the templates then omit the link)."""
+    return "/jaringan" if any(getattr(r, "path", None) == "/jaringan" for r in app.routes) else ""
+
+
+templates.env.globals["jaringan_href"] = _jaringan_href
 app.mount("/static", StaticFiles(directory=str(_BASE / "static")), name="static")
 
 # ── Singletons (initialised on first request to avoid slow startup) ───────────
