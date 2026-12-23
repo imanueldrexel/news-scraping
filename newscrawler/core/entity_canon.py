@@ -8,7 +8,10 @@ mentioned member (ties: the lowest id), and every canonical id maps to itself. S
   2. an `entity_aliases` row whose alias names another live entity of the owner's type;
   3. organisations equal under `normalise_org` (>= 2 words), or `Long Name (ACR)` where ACR is its initials;
   4. persons equal after honorifics or after a parenthesised nickname (>= 3 words, no digits, no rank or office
-     first word).
+     first word);
+  5. (SYS-353, ADR-056 amendment) persons equal after the Malay and clerical titles of TITLE_WORDS / TITLE_PHRASES,
+     then persons whose attested (full name, nickname) pair agrees: same nickname and the same full-name words in
+     any order after folding `sy`/`sj` to `s` and double letters to one.
 
 Refused: two tickers, two types, both sides holding KSEI rows of one issuer, KSEI_PERSON_HOMONYMS, two-word person
 names and one-word organisations outside the seed list. Candidate unions are tried in a fixed order over sorted
@@ -38,13 +41,26 @@ SEED_GROUPS: Tuple[Tuple[str, FrozenSet[str]], ...] = (
 
 HONORIFICS = frozenset(
     "pak bapak bpk bu ibu hj haji hajah h dr drs dra ir prof profesor kh ustaz ustadz mr mrs ms sir madam".split())
+# SYS-353: stripped repeatedly and only at the start; bare `tan`, `sri` and `habib` are names and stay.
+TITLE_WORDS = frozenset("dato datuk datin tun tgh gus kiai kyai nyai sheikh syekh syeikh pdt drg drh".split())
+TITLE_PHRASES = frozenset({("tan", "sri"), ("dato", "sri"), ("dato", "seri"), ("datuk", "sri"), ("datuk", "seri"),
+                           ("k", "h")})
 RANK_OR_OFFICE = frozenset(
     "jenderal jend letjen mayjen brigjen kolonel kol letkol mayor kapten kapt lettu irjen komjen kombes akbp kompol "
     "kapolri panglima presiden wapres wakil menteri menko gubernur gub wagub bupati wabup walikota wali ketua sekjen "
     "dirut direktur komisaris rektor hakim jaksa kajati kajari sultan raja ratu pangeran president minister governor "
     "mayor general senator ceo cfo chairman king queen prince".split())
+# A nickname made only of these is a title, kinship term or status, not a name (SYS-353).
+GENERIC_NICK_WORDS = frozenset(
+    "abah umi abi bapak pak bu mas mbak cak kak kakak abang bang om tante kakek nenek eyang oma opa purn purnawirawan "
+    "alm almarhum almarhumah tersangka terdakwa terpidana saksi korban sri tan habib".split())
+MIN_NICK_LETTERS, MAX_NICK_WORDS = 4, 3
 _ACR_STOP = frozenset("dan of the and untuk di".split())
 _PAREN = re.compile(r"\([^)]*\)")
+_PAREN_BODY = re.compile(r"\(([^)]*)\)")
+_ALIAS = re.compile(r"\s+alias\s+", re.IGNORECASE)
+_SY_SJ = re.compile(r"s[yj]")
+_DOUBLE = re.compile(r"(.)\1+")
 _ACRONYM_FORM = re.compile(r"^(.+?)\s*\(\s*([A-Za-z]{2,10})\s*\)\s*$")
 MIN_PERSON_WORDS = 3
 MIN_ORG_WORDS = 2
@@ -113,6 +129,52 @@ def _person_key(name: str) -> str:
     while tokens and tokens[0] in HONORIFICS:
         tokens = tokens[1:]
     return " ".join(tokens)
+
+
+def _strip_titles(tokens: List[str]) -> List[str]:
+    """Leading honorifics and SYS-353 titles, phrases first (`tan sri`, `k h`)."""
+    while tokens:
+        if len(tokens) >= 2 and (tokens[0], tokens[1]) in TITLE_PHRASES:
+            tokens = tokens[2:]
+        elif tokens[0] in HONORIFICS or tokens[0] in TITLE_WORDS:
+            tokens = tokens[1:]
+        else:
+            break
+    return tokens
+
+
+def _folded_words(words: Sequence[str]) -> Tuple[str, ...]:
+    """The words in any order, with `sy`/`sj` folded to `s` and double letters to one."""
+    return tuple(sorted(_DOUBLE.sub(r"\1", _SY_SJ.sub("s", w)) for w in words))
+
+
+def _nick_ok(nick: str) -> bool:
+    words = _words(nick)
+    return (1 <= len(words) <= MAX_NICK_WORDS and not any(ch.isdigit() for ch in nick)
+            and sum(len(w) for w in words) >= MIN_NICK_LETTERS
+            and not all(w in GENERIC_NICK_WORDS or w in HONORIFICS or w in TITLE_WORDS or w in RANK_OR_OFFICE
+                        for w in words))
+
+
+def _tagged(name: str) -> bool:
+    return "(" in name or _ALIAS.search(name) is not None
+
+
+def _attestation(name: str) -> Optional[Tuple[str, str]]:
+    """(full name text, nickname key) from `Full (Nick)`, `Nick (Full)` or `Full alias Nick`; None when the name does
+    not carry exactly one pair. In a parenthesised name the side with fewer words (a tie: the bracket) is the nickname."""
+    bodies = _PAREN_BODY.findall(name)
+    if len(bodies) == 1:
+        rest, inner = _PAREN.sub(" ", name), bodies[0]
+        rest_key, inner_key = normalise_org(rest), normalise_org(inner)
+        if not _words(rest_key) or not _words(inner_key):
+            return None
+        return (rest, inner_key) if len(_words(inner_key)) <= len(_words(rest_key)) else (inner, rest_key)
+    if not bodies:
+        parts = _ALIAS.split(name)
+        if len(parts) == 2 and parts[0].strip() and parts[1].strip():
+            return parts[0], normalise_org(parts[1])
+    return None
 
 
 def _initials(key: str) -> Set[str]:
@@ -220,6 +282,42 @@ def build_canon(entities: Sequence[Entity], aliases: Iterable[Tuple[str, int]] =
         people.setdefault(key, []).append(e.entity_id)
     for key in sorted(people):
         _fold(groups, people[key])
+
+    # 5. SYS-353: persons equal after Malay and clerical titles, then the nickname bridge
+    def person_words(text: str, raw_key: str) -> Optional[List[str]]:
+        words = _strip_titles(_words(normalise_org(_PAREN.sub(" ", text))))
+        key = " ".join(words)
+        if (len(words) < MIN_PERSON_WORDS or any(ch.isdigit() for ch in key) or words[0] in RANK_OR_OFFICE
+                or key in homonyms or raw_key in homonyms):
+            return None
+        return words
+
+    titled: Dict[str, List[int]] = {}
+    attested: Dict[Tuple[Tuple[str, ...], str], List[int]] = {}
+    untagged: Dict[Tuple[str, ...], List[int]] = {}
+    for e in ents:
+        if e.entity_type != PERSON:
+            continue
+        words = person_words(e.name, keys[e.entity_id])
+        if words is not None:
+            titled.setdefault(" ".join(words), []).append(e.entity_id)
+            if not _tagged(e.name):
+                untagged.setdefault(_folded_words(words), []).append(e.entity_id)
+        pair = _attestation(e.name) if _tagged(e.name) else None
+        if pair is None or not _nick_ok(pair[1]):
+            continue
+        full = person_words(pair[0], keys[e.entity_id])
+        if full is not None:
+            attested.setdefault((_folded_words(full), pair[1]), []).append(e.entity_id)
+    for key in sorted(titled):
+        _fold(groups, titled[key])
+    pairs = {k: v for k, v in attested.items() if len(set(v)) >= 2}
+    nicks_of: Dict[Tuple[str, ...], List[str]] = {}
+    for fw, nick in pairs:
+        nicks_of.setdefault(fw, []).append(nick)
+    for (fw, nick) in sorted(pairs):
+        extra = untagged.get(fw, ()) if len(nicks_of[fw]) == 1 else ()
+        _fold(groups, list(pairs[(fw, nick)]) + list(extra))
 
     members: Dict[int, List[int]] = {}
     for e in ents:
