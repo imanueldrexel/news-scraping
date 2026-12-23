@@ -383,13 +383,17 @@
           var s = document.createElement("span"); s.textContent = part.name; tag(s, true); head.appendChild(s);
         });
         li.appendChild(head);
-        var meta = document.createElement("p"); meta.className = "jaringan-hop-meta"; meta.textContent = fmt(T.shared, { n: h.shared }); li.appendChild(meta);
+        var meta = document.createElement("p"); meta.className = "jaringan-hop-meta"; meta.textContent = h.label || fmt(T.shared, { n: h.shared }); li.appendChild(meta);
+        if (h.kind === "ownership") { li.className = "jaringan-hop-ownership"; }
         var ul = document.createElement("ul"); ul.className = "jaringan-proofs";
         h.headlines.forEach(function (hl) {
           var p = document.createElement("li"), t;
           if (hl.url) { t = document.createElement("a"); t.href = hl.url; t.target = "_blank"; t.rel = "noopener noreferrer"; } else { t = document.createElement("span"); }
           t.textContent = hl.headline; tag(t, true); p.appendChild(t);
           var src = document.createElement("small"); src.textContent = " " + hl.source; p.appendChild(src);
+          if (hl.snippet) {   // the sentence that names both ends: news, so lang="id" whatever the page language
+            var snippet = document.createElement("q"); snippet.className = "jaringan-snippet"; snippet.textContent = hl.snippet; tag(snippet, true); p.appendChild(snippet);
+          }
           ul.appendChild(p);
         });
         li.appendChild(ul); hops.appendChild(li);

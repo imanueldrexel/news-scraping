@@ -535,6 +535,13 @@ JARINGAN_STATS = "{nodes} entitas · {edges} hubungan"
 JARINGAN_MEGA_NOTE = "Simpul hub besar tidak pernah menjadi perantara jalur."
 JARINGAN_ERROR = "Data gagal dimuat. Coba lagi."
 JARINGAN_SHARED = "{n} artikel bersama"
+# SYS-351 (#725): strict hop proof. "Disebut bersama" is not a claim of a relationship.
+JARINGAN_NAMED_TOGETHER = "Disebut bersama dalam {n} artikel dari {outlets} media"
+JARINGAN_OWNERSHIP_LINE = "KSEI · {kind} · {stake}% · per {date}"
+JARINGAN_OWN_KIND_CONTROLLER = "pengendali"
+JARINGAN_OWN_KIND_AFFILIATE = "terafiliasi dengan pengendali"
+JARINGAN_OWN_KIND_HOLDER = "pemegang saham"
+JARINGAN_STRICT_NOTE = "Tiap lompatan dibuktikan data kepemilikan KSEI, atau 2 artikel dari 2 media yang menyebut kedua pihak."
 
 
 def jaringan_window_label(name: str) -> str:
