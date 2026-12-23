@@ -264,6 +264,13 @@ class JaringanService:
             self._own = (stamp, gn.load_ownership(path))
         return self._own
 
+    def ksei_as_of(self) -> str:
+        """SYS-356: the ISO date of the KSEI snapshot behind the ownership layer; "" when ksei.npz is absent or empty."""
+        own = self._ownership()[1]
+        if own is None or not len(own.as_of):
+            return ""
+        return _iso_day(int(own.as_of.max()))
+
     @staticmethod
     def _lang(lang: Optional[str]) -> str:
         return lang if lang in i18n.LANGS else i18n.DEFAULT_LANG

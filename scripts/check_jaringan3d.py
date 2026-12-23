@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""SYS-355 (#729, ADR-057) AC4 and AC5: the committed 3D engine in headless Chrome, on a private port.
+"""SYS-355 (#729, ADR-057) AC4 and AC5, SYS-356 (#730) AC2 and AC3: the committed 3D engine, and the page around it,
+in headless Chrome, on a private port.
 
-    venv\\Scripts\\python.exe scripts/check_jaringan3d.py --engine            AC4
-    venv\\Scripts\\python.exe scripts/check_jaringan3d.py --engine --faults   AC5
+    venv\\Scripts\\python.exe scripts/check_jaringan3d.py --engine            SYS-355 AC4
+    venv\\Scripts\\python.exe scripts/check_jaringan3d.py --engine --faults   SYS-355 AC5
+    venv\\Scripts\\python.exe scripts/check_jaringan3d.py --page              SYS-356 AC2 (1440x900 and 375x812)
+    venv\\Scripts\\python.exe scripts/check_jaringan3d.py --page --faults     SYS-356 AC3
+
+--page starts the real web app (uvicorn on a free port, never :8000) over data/general_network, read from this checkout or
+from the main repo's copy; it only reads (0 DB writes, 0 LLM calls) and asserts api_usage_log did not move.
 
 AC4  frozen graphs of 150, 300, 600 and 1,000 nodes: the WebGL frame is not blank, stats() reports 0 label collisions,
      0 float render targets, <= 12 draw calls and a worker tick p95 <= 33 ms; 0 console errors; 0 requests to another host.
@@ -15,6 +21,7 @@ from a throwaway server on a free port. No database, no network, no LLM: $0. It 
 import argparse
 import json
 import math
+import re
 import os
 import random
 import shutil
@@ -397,25 +404,425 @@ def run_faults(b: Browser, srv: Server, rep: Report) -> None:
     b.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "no-preference"}])
 
 
+# ------------------------------------------------------------------------------------------ SYS-356: the page
+
+MAIN_DATA = r"C:\Users\bdrex\Documents\Personal\news-scraping 2\data\general_network"
+FONT_HOSTS = ("fonts.googleapis.com", "fonts.gstatic.com")
+VIEWPORTS = ((1440, 900), (375, 812))
+NOTICE = {"id": "Peta 3D tidak tersedia di perangkat ini; menampilkan peta 2D dari data yang sama."}
+
+
+def network_dir() -> str:
+    """The read-only SYS-345 windows the page serves: $JARINGAN_NETWORK_DIR, this checkout's, else the main repo's."""
+    for cand in (os.environ.get("JARINGAN_NETWORK_DIR"), os.path.join(ROOT, "data", "general_network"), MAIN_DATA):
+        if cand and os.path.exists(os.path.join(cand, "12m.npz")) and os.path.exists(os.path.join(cand, "ksei.npz")):
+            return cand
+    raise SystemExit("no data/general_network with 12m.npz and ksei.npz (set JARINGAN_NETWORK_DIR)")
+
+
+def web_spend_today():
+    """(calls, cost) of the web UI in api_usage_log today, read-only; None when Postgres is unreachable."""
+    import psycopg2
+    try:
+        conn = psycopg2.connect(host=os.getenv("POSTGRES_DB_HOST", "localhost"), port=int(os.getenv("POSTGRES_DB_PORT", 5431)),
+                                user=os.getenv("POSTGRES_DB_USER", "postgres"), password=os.getenv("POSTGRES_DB_PASS", "postgres"),
+                                dbname=os.getenv("POSTGRES_DB_NAME", "newsaggregator"), connect_timeout=5)
+    except Exception:
+        return None
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COALESCE(SUM(call_count), 0), COALESCE(SUM(cost_usd), 0) FROM api_usage_log "
+                        "WHERE api_name LIKE 'web:%%' AND log_date = CURRENT_DATE")
+            calls, cost = cur.fetchone()
+            return int(calls), float(cost)
+    finally:
+        conn.close()
+
+
+class App:
+    """The real web app on a private free port (never :8000), reading `network_dir()`. Read-only, $0."""
+
+    def __init__(self):
+        try:
+            from dotenv import load_dotenv
+            load_dotenv(os.path.join(ROOT, ".env"))
+        except Exception:
+            pass
+        self.port = _free_port()
+        if self.port == 8000:
+            raise SystemExit("refusing :8000")
+        self.dir = network_dir()
+        self.log = tempfile.NamedTemporaryFile("w", suffix=".log", prefix="jaringan-page-", delete=False)
+        env = dict(os.environ, RAG_WARM_AT_STARTUP="0", PYTHONUNBUFFERED="1", JARINGAN_NETWORK_DIR=self.dir)
+        env.pop("JARINGAN_3D", None)
+        self.proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "newscrawler.web.app:app", "--host", "127.0.0.1",
+                                      "--port", str(self.port)], cwd=ROOT, env=env, stdout=self.log, stderr=subprocess.STDOUT)
+        deadline = time.monotonic() + 150
+        while time.monotonic() < deadline:
+            if self.proc.poll() is not None:
+                raise SystemExit(f"uvicorn exited {self.proc.returncode}; see {self.log.name}")
+            try:
+                if requests.get(self.base + "/api/health", timeout=10).status_code == 200:
+                    return
+            except requests.RequestException:
+                pass
+            time.sleep(1)
+        self.close()
+        raise SystemExit("the app did not become healthy in 150 s")
+
+    @property
+    def base(self) -> str:
+        return f"http://127.0.0.1:{self.port}"
+
+    def get(self, path: str, **params):
+        return requests.get(self.base + path, params=params, timeout=120).json()
+
+    def close(self):
+        if self.proc and self.proc.poll() is None:
+            subprocess.run(["taskkill", "/PID", str(self.proc.pid), "/T", "/F"], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, check=False)
+
+
+def viewport(b: "Browser", w: int, h: int) -> None:
+    b.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=w <= 640)
+
+
+def page_errors(b: "Browser", allow_blocked: bool = False) -> List[str]:
+    """Console errors except the web fonts' (third party) and, when asked, the one blocked request itself."""
+    out = []
+    for e in b.console_errors():
+        if any(h in e for h in FONT_HOSTS):
+            continue
+        if allow_blocked and ("ERR_BLOCKED_BY_CLIENT" in e or "jaringan3d.js" in e):
+            continue
+        out.append(e)
+    return out
+
+
+def foreign_hosts(b: "Browser", base: str) -> List[str]:
+    return [u for u in b.foreign_requests(base) if not any(h in u for h in FONT_HOSTS)]
+
+
+def state(b: "Browser") -> dict:
+    return b.js("JSON.stringify(window.JaringanPage ? window.JaringanPage.state() : null)") and json.loads(
+        b.js("JSON.stringify(window.JaringanPage ? window.JaringanPage.state() : null)"))
+
+
+def wait_ready(b: "Browser", timeout: float = 90) -> bool:
+    return bool(b.wait_for("window.JaringanPage && window.JaringanPage.state().ready", timeout))
+
+
+def rect(b: "Browser", selector: str) -> dict:
+    return b.js("(() => { const e = document.querySelector(%s); if (!e) return null; e.scrollIntoView({block: 'start', behavior: 'instant'});"
+                " const r = e.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; })()" % json.dumps(selector))
+
+
+def lit(b: "Browser", selector: str) -> float:
+    """Share of the element's composited pixels that differ from the night gradient (0 = blank)."""
+    from io import BytesIO
+    from PIL import Image
+    import numpy as np
+    r = rect(b, selector)
+    if not r or r["w"] <= 0 or r["h"] <= 0:
+        return 0.0
+    shot = b.call("Page.captureScreenshot", format="png", clip={"x": r["x"], "y": r["y"], "width": r["w"], "height": r["h"], "scale": 1},
+                  captureBeyondViewport=False)
+    arr = np.asarray(Image.open(BytesIO(__import__("base64").b64decode(shot["data"]))).convert("RGB")).astype(int)
+    return float(((arr[..., 0] > 40) | (arr[..., 1] > 40) | (arr[..., 2] > 48)).mean())
+
+
+def canvas2d_painted(b: "Browser") -> dict:
+    return b.js("""(() => { const c = document.getElementById('jaringan-canvas'); if (!c) return null;
+      const r = c.getBoundingClientRect(); let painted = 0; const seen = new Set();
+      try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 0) { painted++; if (seen.size < 8) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); } } } catch (e) { painted = -1; }
+      return {w: r.width, h: r.height, painted: painted, colours: seen.size, visible: r.width > 0 && getComputedStyle(c.closest('#jaringan-wrap')).display !== 'none'}; })()""")
+
+
+def click(b: "Browser", x: float, y: float) -> None:
+    for t in ("mousePressed", "mouseReleased"):
+        b.call("Input.dispatchMouseEvent", type=t, x=x, y=y, button="left", clickCount=1)
+        b.drain(0.05)
+
+
+def tap_a_node(b: "Browser", st: dict, prefer: int = -1) -> int:
+    """Tap `prefer` when it is on screen, else the node nearest the middle of the stage that is not under the sheet."""
+    r = rect(b, "#jaringan3d-stage")
+    b.js("document.querySelector('[data-sheet=peek]').click()")
+    b.drain(0.4)
+    best, best_d = None, 1e9
+    for nid in st["nodes"]:
+        p = b.js("JSON.stringify(window.JaringanPage.screenPos(%d))" % nid)
+        p = json.loads(p) if p else None
+        if not p or not p["visible"] or p["y"] > r["h"] - 90:
+            continue
+        d = abs(p["x"] - r["w"] / 2) + abs(p["y"] - r["h"] / 2.5) - (1e6 if nid == prefer else 0)
+        if d < best_d:
+            best, best_d, where = nid, d, p
+    if best is None:
+        return -1
+    click(b, r["x"] + where["x"], r["y"] + where["y"])
+    b.drain(0.8)
+    return best
+
+
+def pick_by_search(b: "Browser", app: "App", side: str, ent_id: int, name: str) -> bool:
+    """Type the start of `name` in the A or Z box and click the suggestion that is `ent_id` (real omnibox, real API)."""
+    q = name
+    rows = app.get("/api/jaringan/entities", q=q)
+    idx = next((i for i, r in enumerate(rows) if r["id"] == ent_id), None)
+    if idx is None:
+        return False
+    b.js("(() => { const x = document.querySelector('[data-pick-clear=%s]'); if (x && !document.getElementById('jaringan-%s-chip').hidden) x.click();"
+         " const i = document.getElementById('jaringan-%s'); i.hidden = false; i.value = %s; i.dispatchEvent(new Event('input', {bubbles: true})); })()"
+         % (side, side, side, json.dumps(q)))
+    if not b.wait_for("document.querySelectorAll('#jaringan-%s-list [role=option]').length > %d" % (side, idx), 10):
+        return False
+    b.js("document.querySelectorAll('#jaringan-%s-list [role=option]')[%d].dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))" % (side, idx))
+    b.drain(0.5)
+    return True
+
+
+def sheet_text(b: "Browser") -> str:
+    return b.js("document.getElementById('jaringan-drawer').innerText") or ""
+
+
+def discover(app: "App") -> dict:
+    """A (the default seed), and a Z that a path of >= 2 hops joins to A, preferably one ownership and one news hop."""
+    ego = app.get("/api/jaringan/ego", w="12m", n=300)
+    nodes = ego["nodes"]
+    seed = ego["seed"]
+    name = dict(zip(nodes["id"], nodes["name"]))
+    best, best_score = None, -1
+    for z in nodes["id"][1:200]:
+        d = app.get("/api/jaringan/path", a=seed, z=z, w="12m")
+        if d.get("status") == "no_clean_path" or len(d.get("hops", [])) < 2:
+            continue
+        if not any(r["id"] == z for r in app.get("/api/jaringan/entities", q=name[z])):
+            continue                       # Z must be findable through the search box
+        kinds = {h.get("kind") == "ownership" for h in d["hops"]}
+        cand = {"a": seed, "a_name": name[seed], "z": z, "z_name": name[z], "hops": len(d["hops"]), "mixed": len(kinds) == 2}
+        score = (2 if cand["mixed"] else 0) + (1 if cand["hops"] <= 4 else 0)
+        if score > best_score:
+            best, best_score = cand, score
+        if best_score == 3:
+            break
+    if best is None:
+        raise SystemExit("no A to Z path of >= 2 hops found in the default ego graph")
+    return best
+
+
+def run_page(b: "Browser", app: "App", rep: Report, plan: dict) -> None:
+    print("AC2: the page, searched, tapped, grown, filtered, pathed and reloaded in a clean profile")
+    for (w, h) in VIEWPORTS:
+        tag = f"{w}x{h}"
+        viewport(b, w, h)
+        b.open(f"{app.base}/jaringan?lang=id")
+        ok = wait_ready(b)
+        rep.check(f"[{tag}] page loads and fetches the ego graph", ok)
+        if not ok:
+            continue
+        st0 = state(b)
+        b.wait_for("window.JaringanPage.stats() && window.JaringanPage.stats().ticks > 5", 60)
+        rep.check(f"[{tag}] 3D map is up with a default seed", not st0["fell"] and st0["view"] == "3d" and st0["seed"] is not None and len(st0["nodes"]) >= 20,
+                  f"{len(st0['nodes'])} nodes, seed {st0['seed']}")
+        rep.check(f"[{tag}] stage is painted", lit(b, "#jaringan3d-stage") > 0.001, f"{lit(b, '#jaringan3d-stage') * 100:.2f}% lit")
+
+        # 1. search a name
+        found = pick_by_search(b, app, "a", plan["a"], plan["a_name"])
+        b.drain(1.0)
+        ok = found and wait_ready(b)
+        st1 = state(b)
+        rep.check(f"[{tag}] search: typing {plan['a_name'][:6]!r} and choosing the hit sets A and reloads the map",
+                  bool(ok) and st1["a"] == plan["a"] and st1["n"] == 150, f"a={st1['a']} n={st1['n']}")
+
+        # 2. tap a node
+        before = sheet_text(b)
+        tapped = tap_a_node(b, st1, prefer=plan["a"])
+        st2 = state(b)
+        rep.check(f"[{tag}] tap focuses a node and the sheet shows it", tapped > 0 and st2["sel"] == tapped and sheet_text(b) != before,
+                  f"tapped {tapped}, selected {st2['sel']}")
+
+        # 3. the proof cards of an ownership link and of a news link of the tapped node, as sheet text
+        def link_proof(kind):
+            raw = b.js("""(async () => { const kind = %s;
+              const btn = Array.from(document.querySelectorAll('#jaringan-proof .jaringan-link-btn')).find(x => kind === 'own' ? /KSEI/.test(x.textContent) : !/KSEI/.test(x.textContent));
+              if (!btn) return JSON.stringify(null);
+              btn.click();
+              const box = document.querySelector('#jaringan-proof .jaringan-linkproof');
+              for (let i = 0; i < 80 && !box.querySelector('.jaringan-card'); i++) await new Promise(r => setTimeout(r, 200));
+              const outlets = new Set(Array.from(box.querySelectorAll('.jaringan-proofs small')).map(s => s.textContent.trim().split(' \\u00b7 ')[0]));
+              return JSON.stringify({text: box.innerText, outlets: Array.from(outlets)}); })()""" % json.dumps(kind))
+            return json.loads(raw) if raw else None
+        own, nws = link_proof("own"), link_proof("news")
+        rep.check(f"[{tag}] an ownership link shows stake and date", bool(own) and bool(re.search(r"\d+(?:[.,]\d+)?\s*%", own["text"]))
+                  and bool(re.search(r"\d{4}-\d{2}-\d{2}", own["text"])), (own or {}).get("text", "the tapped node has no ownership link")[:110].replace("\n", " "))
+        rep.check(f"[{tag}] a news link shows >= 2 outlets", bool(nws) and len(nws["outlets"]) >= 2, str((nws or {}).get("outlets", "the tapped node has no news link")))
+
+        # 4. grow to 300
+        n_before = len(state(b)["nodes"])
+        b.js("document.getElementById('jaringan-grow').click()")
+        b.wait_for("window.JaringanPage.state().n === 300 && window.JaringanPage.state().nodes.length > %d" % n_before, 60)
+        st3 = state(b)
+        rep.check(f"[{tag}] grow: 150 -> 300 nodes", st3["n"] == 300 and len(st3["nodes"]) > n_before, f"{n_before} -> {len(st3['nodes'])}")
+
+        # 5. layer and colour
+        links_all = st3["links"]
+        b.js("document.querySelector('button[data-layer=own]').click()")
+        b.drain(0.8)
+        st4 = state(b)
+        b.js("document.querySelector('button[data-layer=news]').click()")
+        b.drain(0.8)
+        st5 = state(b)
+        b.js("document.querySelector('button[data-color=cluster]').click()")
+        b.drain(0.5)
+        st6 = state(b)
+        rep.check(f"[{tag}] layer pills change the map", st4["layer"] == "own" and st5["layer"] == "news" and len({links_all, st4["links"], st5["links"]}) >= 2,
+                  f"links all={links_all} own={st4['links']} news={st5['links']}")
+        rep.check(f"[{tag}] colour toggle sets cluster colours", st6["color"] == "cluster" and lit(b, "#jaringan3d-stage") > 0.001)
+
+        # 6. path A -> Z and its hops
+        okz = pick_by_search(b, app, "z", plan["z"], plan["z_name"])
+        got = b.wait_for("window.JaringanPage.state().hops >= 2", 90)
+        sp = state(b)
+        rep.check(f"[{tag}] path: Z chosen by search gives a path of >= 2 hops", bool(okz and got), f"hops={sp['hops']} status={sp['pathStatus']}")
+        steps, texts = [], []
+        for k in range(1, sp["hops"] + 1):
+            b.js("document.getElementById('jaringan-hop-next').click()")
+            b.wait_for("window.JaringanPage.state().hop === %d && document.querySelector('#jaringan-proof .jaringan-card')" % k, 30)
+            b.drain(0.6)
+            s = state(b)
+            steps.append((tuple(s["path"]), s["sel"]))
+            texts.append(b.js("document.getElementById('jaringan-proof').innerText"))
+        rep.check(f"[{tag}] each hop step changes the map and the sheet", len(set(steps)) == len(steps) and len(set(texts)) == len(texts) and all(texts),
+                  f"{len(set(steps))} distinct map states, {len(set(texts))} distinct cards of {len(steps)}")
+        final = state(b)
+        hop_lines = sheet_text(b)
+        rep.check(f"[{tag}] the sheet has the hop text and the disclaimers", "disebut bersama" in hop_lines.lower() and "KSEI" in hop_lines)
+
+        # 7. the URL reproduces it in a clean profile
+        url = b.js("location.href")
+        other = Browser()
+        try:
+            viewport(other, w, h)
+            other.open(url)
+            ok = wait_ready(other)
+            other.wait_for("window.JaringanPage.state().pathStatus !== null", 90)
+            other.drain(1.5)
+            again = state(other) if ok else {}
+        finally:
+            other.close()
+        keys = ("a", "z", "w", "n", "layer", "color", "hop", "view", "nodes", "path")
+        diff = [k for k in keys if again.get(k) != final.get(k)]
+        rep.check(f"[{tag}] clean-profile reload gives the same nodes, layer, colour, path and hop", ok and not diff,
+                  "same " + url.split("/jaringan")[1][:90] if not diff else f"differs in {diff}")
+        errs = page_errors(b)
+        rep.check(f"[{tag}] 0 console errors", not errs, "; ".join(errs[:3]))
+        foreign = foreign_hosts(b, app.base)
+        rep.check(f"[{tag}] 0 requests to another host", not foreign, "; ".join(foreign[:3]))
+
+
+BLOCK_BUNDLE = "jaringan3d.js"
+
+
+def run_page_faults(b: "Browser", app: "App", rep: Report, plan: dict) -> None:
+    print("AC3: the page when 3D cannot run, and with reduced motion")
+    seed = plan["a"]
+    for (w, h) in VIEWPORTS:
+        tag = f"{w}x{h}"
+        viewport(b, w, h)
+        for fault in ("webgl2-off", "context-lost", "bundle-blocked", "reduced-motion"):
+            b.call("Network.setBlockedURLs", urls=[f"*{BLOCK_BUNDLE}*"] if fault == "bundle-blocked" else [])
+            b.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce" if fault == "reduced-motion" else "no-preference"}])
+            b.open(f"{app.base}/jaringan?lang=id&a={seed}&z={plan['z']}", NO_WEBGL2 if fault == "webgl2-off" else "")
+            ok = wait_ready(b)
+            if fault == "context-lost" and ok:
+                b.wait_for("window.JaringanPage.stats() && window.JaringanPage.stats().ticks > 3", 60)
+                b.js("(() => { const c = document.querySelector('#jaringan3d-stage canvas'); const e = c.getContext('webgl2').getExtension('WEBGL_lose_context'); e.loseContext(); })()")
+                b.wait_for("window.JaringanPage.state().fell", 15)
+            elif fault != "reduced-motion":
+                b.wait_for("window.JaringanPage.state().fell", 20)
+            b.drain(1.5)
+            st = state(b)
+            label = f"[{tag}] {fault}"
+            rep.check(f"{label}: page loads", ok)
+            if fault != "reduced-motion":
+                painted = canvas2d_painted(b)
+                notice = b.js("(() => { const n = document.getElementById('jaringan-notice'); return n && !n.hidden ? n.innerText : ''; })()") or ""
+                rep.check(f"{label}: painted #jaringan-canvas", bool(painted) and painted["visible"] and painted["painted"] > 50 and painted["colours"] >= 2,
+                          str(painted))
+                rep.check(f"{label}: same seed ({seed})", st["a"] == seed and st["seed"] == seed, f"a={st['a']} seed={st['seed']}")
+                rep.check(f"{label}: one-line notice", notice == NOTICE["id"] and "\n" not in notice, repr(notice[:60]))
+            else:
+                stats = b.js("JSON.stringify(window.JaringanPage.stats())")
+                stats = json.loads(stats) if stats else {}
+                b.drain(1.0)
+                stats2 = json.loads(b.js("JSON.stringify(window.JaringanPage.stats())") or "{}")
+                rep.check(f"{label}: still a 3D map", not st["fell"] and st["view"] == "3d" and bool(stats) and not stats.get("fallback") and lit(b, "#jaringan3d-stage") > 0.001)
+                rep.check(f"{label}: the map holds still", stats.get("reducedMotion") is True and abs(stats["yaw"] - stats2["yaw"]) < 1e-9,
+                          f"yaw {stats.get('yaw')} -> {stats2.get('yaw')}")
+            # the sheet works: three heights and the path text
+            heights = []
+            for size in ("half", "full", "peek"):
+                b.js("document.querySelector('#jaringan-drawer [data-sheet=%s]').click()" % size)
+                b.drain(0.2)
+                heights.append(b.js("document.getElementById('jaringan-drawer').dataset.sheetState"))
+            b.wait_for("window.JaringanPage.state().hops >= 1", 60)
+            b.js("document.querySelector('#jaringan-drawer [data-sheet=half]').click()")
+            text = sheet_text(b)
+            rep.check(f"{label}: the sheet opens at 3 heights and shows the path", heights == ["half", "full", "peek"] and "KSEI" in text and len(text) > 80,
+                      f"{heights}, {len(text)} chars")
+            errs = page_errors(b, allow_blocked=(fault == "bundle-blocked"))
+            rep.check(f"{label}: 0 console errors" + (" besides the blocked request" if fault == "bundle-blocked" else ""), not errs, "; ".join(errs[:3]))
+    b.call("Network.setBlockedURLs", urls=[])
+    b.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "no-preference"}])
+
+
+
+
 def main() -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # card text holds arrows and dots
+    except Exception:
+        pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--engine", action="store_true", help="AC4 (with --faults: AC5 instead)")
-    ap.add_argument("--faults", action="store_true", help="AC5: WebGL2 missing, context lost, worker failure, reduced motion")
+    ap.add_argument("--engine", action="store_true", help="SYS-355 AC4 (with --faults: AC5 instead)")
+    ap.add_argument("--page", action="store_true", help="SYS-356 AC2 (with --faults: AC3 instead): the real /jaringan page")
+    ap.add_argument("--faults", action="store_true", help="WebGL2 missing, context lost, worker failure (--engine) or "
+                    "WebGL2 off, lost context, blocked bundle, reduced motion (--page)")
     args = ap.parse_args()
-    if not args.engine:
-        ap.error("pass --engine")
+    if not args.engine and not args.page:
+        ap.error("pass --engine or --page")
     for name in ("jaringan3d.js", "jaringan3d.worker.js"):
         if not os.path.exists(os.path.join(STATIC, name)):
             raise SystemExit(f"{name} is missing: npm --prefix frontend/jaringan3d run build")
-    srv = Server()
-    print(f"private server {srv.base} (never :8000); Chrome headless with a throwaway profile")
-    browser = Browser()
     rep = Report()
-    try:
-        (run_faults if args.faults else run_engine)(browser, srv, rep)
-    finally:
-        browser.close()
-        srv.close()
+    if args.page:
+        app = App()
+        print(f"private app {app.base} (never :8000), reading {app.dir} read-only; Chrome headless with a throwaway profile")
+        spend_before = web_spend_today()
+        browser = None
+        try:
+            plan = discover(app)
+            print(f"A = {plan['a_name']} ({plan['a']}), Z = {plan['z_name']} ({plan['z']}), {plan['hops']} hops, mixed layers: {plan['mixed']}")
+            browser = Browser()
+            (run_page_faults if args.faults else run_page)(browser, app, rep, plan)
+        finally:
+            if browser:
+                browser.close()
+            app.close()
+        spend_after = web_spend_today()
+        rep.check("api_usage_log did not move ($0.00)", spend_before is not None and spend_before == spend_after,
+                  f"before={spend_before} after={spend_after}")
+    else:
+        srv = Server()
+        print(f"private server {srv.base} (never :8000); Chrome headless with a throwaway profile")
+        browser = Browser()
+        try:
+            (run_faults if args.faults else run_engine)(browser, srv, rep)
+        finally:
+            browser.close()
+            srv.close()
     print()
     if rep.failures:
         print(f"FAIL: {len(rep.failures)} check(s) failed: " + "; ".join(rep.failures))

@@ -1,6 +1,6 @@
 // The force layout, free of Worker globals so Node can test it. Positions travel in exactly three Float32Array
 // buffers that are posted to the page and recycled back; no tick allocates one.
-import { forceSimulation, forceLink, forceManyBody, forceCenter } from 'd3-force-3d';
+import { forceSimulation, forceLink, forceManyBody, forceCenter, forceX, forceY, forceZ } from 'd3-force-3d';
 
 export const BUFFERS = 3;
 const TIMES = 120;
@@ -21,7 +21,13 @@ export function createLayout(init, post, opts = {}) {
     .force('link', forceLink(links).distance(init.linkDistance || 26).strength(0.5))
     .force('charge', forceManyBody().strength(init.charge || -42).theta(0.9).distanceMax(400))
     .force('center', forceCenter(0, 0, 0))
+    .force('gx', forceX(0).strength(0))
+    .force('gy', forceY(0).strength(0))
+    .force('gz', forceZ(0).strength(0))
     .stop();
+  const baseDistance = init.linkDistance || 26;
+  const baseCharge = init.charge || -42;
+  let frozen = false;
   sim.alpha(init.alpha === undefined ? 1 : init.alpha);
 
   const free = [];
@@ -38,7 +44,7 @@ export function createLayout(init, post, opts = {}) {
   return {
     // True while the layout still moves and a buffer is free to carry the next frame.
     canStep() {
-      return free.length > 0 && sim.alpha() >= sim.alphaMin();
+      return !frozen && free.length > 0 && sim.alpha() >= sim.alphaMin();
     },
     step(now = () => performance.now()) {
       if (!this.canStep()) return false;
@@ -65,7 +71,35 @@ export function createLayout(init, post, opts = {}) {
       sim.alpha(alpha);
     },
     settled() {
-      return sim.alpha() < sim.alphaMin();
+      return !frozen && sim.alpha() < sim.alphaMin();
+    },
+    // SYS-356: gravity 0..1 pulls every node toward the centre, stretch 0..1 scales the link length and the repulsion
+    // (0.5 is the layout as built), frozen stops the ticks. No buffer is allocated.
+    params(p = {}) {
+      if (p.gravity !== undefined) {
+        const g = Math.max(0, Math.min(1, p.gravity)) * 0.15;
+        for (const k of ['gx', 'gy', 'gz']) sim.force(k).strength(g);
+      }
+      if (p.stretch !== undefined) {
+        const s = 0.4 + 1.2 * Math.max(0, Math.min(1, p.stretch));
+        sim.force('link').distance(baseDistance * s);
+        sim.force('charge').strength(baseCharge * s);
+      }
+      if (p.frozen !== undefined) frozen = !!p.frozen;
+      if (!frozen && sim.alpha() < 0.3) sim.alpha(0.3);
+    },
+    // A dragged node follows the pointer; the links pull its neighbours after it.
+    pin(i, x, y, z) {
+      const o = nodes[i];
+      if (!o) return;
+      o.fx = x; o.fy = y; o.fz = z;
+      if (sim.alpha() < 0.4) sim.alpha(0.4);
+    },
+    unpin(i) {
+      const o = nodes[i];
+      if (!o) return;
+      o.fx = null; o.fy = null; o.fz = null;
+      if (sim.alpha() < 0.3) sim.alpha(0.3);
     },
     stats() {
       return { ticks, posted, buffers: BUFFERS, free: free.length, alpha: sim.alpha() };

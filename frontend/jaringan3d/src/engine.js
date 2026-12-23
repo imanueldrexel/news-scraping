@@ -18,7 +18,7 @@ import { AdditiveBlending, NormalBlending } from 'three/src/constants.js';
 
 import {
   BG_TOP, BG_BOTTOM, FOG_COLOR, FOG_DENSITY, NEWS_COLOR, KSEI_COLOR, PATH_COLOR, HALO_COLOR,
-  NODE_MIN_PX, NODE_MAX_PX, HALO_MAX_PX, colorOf, hexToRgb,
+  NODE_MIN_PX, NODE_MAX_PX, HALO_MAX_PX, colorOf, clusterColor, hexToRgb,
 } from './theme.js';
 import { normalize, hubs } from './graph.js';
 import { createQuality, p95, RATIO_STEPS } from './quality.js';
@@ -118,6 +118,11 @@ export function mount(element, graph, options = {}) {
       select() {},
       setPath() {},
       update() {},
+      setColor() {},
+      setPhysics() {},
+      reset() {},
+      focus() {},
+      screenPos() { return null; },
       resize() {},
       destroy() {
         dead = true;
@@ -157,6 +162,8 @@ export function mount(element, graph, options = {}) {
   let pathIdx = [];
   let selected = -1;
   let nodeSize = null;
+  let colorMode = options.colorMode === 'cluster' ? 'cluster' : 'type';
+  const colorFor = (i) => rgbArray(colorMode === 'cluster' ? clusterColor(g.cluster[i]) : colorOf(g.types[i]));
   const baseSize = (i) => (i === g.seed ? 9 : 2.6 + Math.sqrt(g.degree[i]) * 0.9);
 
   const bg = new Mesh(
@@ -201,8 +208,7 @@ export function mount(element, graph, options = {}) {
     const col = new Float32Array(n * 3);
     nodeSize = new Float32Array(n);
     for (let i = 0; i < n; i++) {
-      const c = rgbArray(colorOf(g.types[i]));
-      col.set(c, i * 3);
+      col.set(colorFor(i), i * 3);
       nodeSize[i] = baseSize(i) * (i === selected ? 1.7 : 1);
     }
     const nodes = new Points(new BufferGeometry(), nodeMat);
@@ -294,6 +300,7 @@ export function mount(element, graph, options = {}) {
 
   // ---- layout: a worker, or the static x,y/z of the graph when no worker can run ----
   let worker = null;
+  const physics = { gravity: 0, stretch: 0.5, frozen: false };
   let layoutMode = 'worker';
   let settled = false;
   let posDirty = true;
@@ -355,6 +362,7 @@ export function mount(element, graph, options = {}) {
       }
     };
     w.postMessage({ type: 'init', n: g.n, pos: initialPos, links: g.pairs, alpha: 1 });
+    if (physics.gravity !== 0 || physics.stretch !== 0.5 || physics.frozen) w.postMessage(Object.assign({ type: 'params' }, physics));
   }
 
   // ---- camera ----
@@ -610,6 +618,21 @@ export function mount(element, graph, options = {}) {
   let travel = 0;
   let pinchStart = 0;
   let lastTapId = null;
+  let dragNode = -1;
+  let dragMoved = false;
+  const ndc = new Vector3();
+
+  // Drag a node: it follows the pointer on the plane it already sits in, and the layout pulls its neighbours after it.
+  function dragTo(i, clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    v.set(posArr[i * 3], posArr[i * 3 + 1], posArr[i * 3 + 2]).project(camera);
+    ndc.set(((clientX - r.left) / width) * 2 - 1, -((clientY - r.top) / height) * 2 + 1, v.z).unproject(camera);
+    posArr[i * 3] = ndc.x; posArr[i * 3 + 1] = ndc.y; posArr[i * 3 + 2] = ndc.z;
+    if (worker) worker.postMessage({ type: 'pin', i, x: ndc.x, y: ndc.y, z: ndc.z });
+    settled = false;
+    posDirty = true;
+    dirty = true;
+  }
 
   function pick(px, py) {
     let best = -1;
@@ -650,6 +673,9 @@ export function mount(element, graph, options = {}) {
       downAt = performance.now();
       downXY = { x: e.clientX, y: e.clientY };
       travel = 0;
+      const r = canvas.getBoundingClientRect();
+      dragNode = g && g.n ? pick(e.clientX - r.left, e.clientY - r.top) : -1;
+      dragMoved = false;
     } else if (pointers.size === 2) {
       const [a, b] = Array.from(pointers.values());
       pinchStart = Math.hypot(a.x - b.x, a.y - b.y);
@@ -665,7 +691,10 @@ export function mount(element, graph, options = {}) {
     p.y = e.clientY;
     if (pointers.size === 1) {
       travel += Math.abs(dx) + Math.abs(dy);
-      if (travel > TAP_PX) {
+      if (dragNode >= 0 && travel > TAP_PX) {
+        dragMoved = true;
+        dragTo(dragNode, e.clientX, e.clientY);
+      } else if (travel > TAP_PX) {
         interacted = true;
         yaw -= dx * 0.006;
         pitch = Math.max(-1.4, Math.min(1.4, pitch + dy * 0.006));
@@ -686,6 +715,13 @@ export function mount(element, graph, options = {}) {
   function onUp(e) {
     const had = pointers.delete(e.pointerId);
     if (!had || pointers.size > 0) return;
+    if (dragMoved && dragNode >= 0) {
+      if (worker) worker.postMessage({ type: 'unpin', i: dragNode });
+      dragNode = -1;
+      dragMoved = false;
+      return;
+    }
+    dragNode = -1;
     if (travel <= TAP_PX && performance.now() - downAt < TAP_MS && downXY) {
       const r = canvas.getBoundingClientRect();
       const i = pick(e.clientX - r.left, e.clientY - r.top);
@@ -781,6 +817,52 @@ export function mount(element, graph, options = {}) {
         if (fell || dead) return;
         source = next;
         rebuild();
+      },
+      // SYS-356: colour by 'type' or by 'cluster'.
+      setColor(mode) {
+        colorMode = mode === 'cluster' ? 'cluster' : 'type';
+        if (!g || fell || !objs) return;
+        const col = objs.nodes.geometry.getAttribute('color');
+        for (let i = 0; i < g.n; i++) col.array.set(colorFor(i), i * 3);
+        col.needsUpdate = true;
+        dirty = true;
+      },
+      // SYS-356: { gravity: 0..1, stretch: 0..1 (0.5 as built), frozen: bool }.
+      setPhysics(p) {
+        if (fell || dead || !p) return;
+        for (const k of ['gravity', 'stretch', 'frozen']) if (p[k] !== undefined) physics[k] = p[k];
+        if (worker) worker.postMessage(Object.assign({ type: 'params' }, physics));
+      },
+      // SYS-356: start the layout again from the graph's own x,y and the default physics.
+      reset() {
+        if (!g || fell || dead) return;
+        physics.gravity = 0; physics.stretch = 0.5; physics.frozen = false;
+        interacted = false;
+        posArr.set(g.pos);
+        if (layoutMode === 'static') useStatic(); else startWorker(new Float32Array(g.pos));
+        posDirty = true;
+        fitCamera();
+      },
+      // SYS-356: where a node is on screen now (CSS px inside the element), so a check can tap it.
+      screenPos(id) {
+        if (!g || fell || dead) return null;
+        const i = g.index.get(id);
+        if (i === undefined) return null;
+        const p = project(i, { x: 0, y: 0, z: 0 });
+        return {
+          x: p.x, y: p.y, r: sizePx(i) / 2,
+          visible: p.z <= 1 && p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height,
+        };
+      },
+      // SYS-356: bring a node to the middle of the view and a little closer.
+      focus(id) {
+        if (!g || fell || dead) return;
+        const i = g.index.get(id);
+        if (i === undefined) return;
+        target.set(posArr[i * 3], posArr[i * 3 + 1], posArr[i * 3 + 2]);
+        dist = Math.max(120, Math.min(dist, 420));
+        interacted = true;
+        dirty = true;
       },
       resize() {
         if (!fell) applySize();

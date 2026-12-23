@@ -35,6 +35,18 @@ self.onmessage = (e) => {
   } else if (m.type === 'recycle' && core) {
     core.recycle(m.buf);
     wake();
+  } else if (m.type === 'params' && core) {
+    settledSent = false;
+    core.params(m);
+    wake();
+  } else if (m.type === 'pin' && core) {
+    settledSent = false;
+    core.pin(m.i, m.x, m.y, m.z);
+    wake();
+  } else if (m.type === 'unpin' && core) {
+    settledSent = false;
+    core.unpin(m.i);
+    wake();
   } else if (m.type === 'reheat' && core) {
     settledSent = false;
     core.reheat(m.alpha);

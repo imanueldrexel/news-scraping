@@ -12,6 +12,13 @@ export const NODE_COLORS = {
 };
 export const NODE_COLOR_OTHER = '#8f97ab';
 
+// Colour by cluster (SYS-356): eight hues that read on the night background; a node outside every cluster stays grey.
+export const CLUSTER_COLORS = ['#d8a48f', '#7ca7d9', '#72b5a8', '#b9a0d6', '#d6c37a', '#e08fa4', '#8fc7e0', '#a8c97a'];
+
+export function clusterColor(cluster) {
+  return cluster >= 0 ? CLUSTER_COLORS[cluster % CLUSTER_COLORS.length] : NODE_COLOR_OTHER;
+}
+
 export const NEWS_COLOR = '#50668a';
 export const NEWS_ALPHA = [0.12, 0.16];
 export const KSEI_COLOR = '#d2a66d';

@@ -4,6 +4,8 @@
    Every colour is a token; tests/unit/test_rag_contrast.py checks text >= 4.5:1 and
    non-text >= 3:1 in both themes (SYS-96). */
 :root {
+  --jar3d-top: #06080f; --jar3d-bottom: #0b101d; --jar3d-ink: #e8ecf5; --jar3d-ink-strong: #f1f4fb;
+  --jar3d-muted: #b4bdd0; --jar3d-link: #9cc7ff; --jar3d-warn: #ffd9a8; --jar3d-quote: #c9d1e2;   /* SYS-356: the night stage, the same in both themes */
   --bg: #F4F8FC;
   --surface: #FFFFFF;
   --surface-2: #EBF4FB;
@@ -64,6 +66,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+  --jar3d-top: #06080f; --jar3d-bottom: #0b101d; --jar3d-ink: #e8ecf5; --jar3d-ink-strong: #f1f4fb;
+  --jar3d-muted: #b4bdd0; --jar3d-link: #9cc7ff; --jar3d-warn: #ffd9a8; --jar3d-quote: #c9d1e2;   /* SYS-356: the night stage, the same in both themes */
     --bg: #0B121D; --surface: #111C2C; --surface-2: #18273B; --ink: #EAF3FA; --ink-2: #9DB4C8;
     --line: #253A50; --control-line: #6C869E; --accent: #7EB6F7; --accent-ink: #0B121D; --accent-soft: #172B45;
     --link: #7EB6F7; --warn-bg: #2A2314; --warn-ink: #FDE68A; --focus: #7EB6F7;
@@ -79,6 +83,8 @@
   }
 }
 :root[data-theme="dark"] {
+  --jar3d-top: #06080f; --jar3d-bottom: #0b101d; --jar3d-ink: #e8ecf5; --jar3d-ink-strong: #f1f4fb;
+  --jar3d-muted: #b4bdd0; --jar3d-link: #9cc7ff; --jar3d-warn: #ffd9a8; --jar3d-quote: #c9d1e2;   /* SYS-356: the night stage, the same in both themes */
   --bg: #0B121D; --surface: #111C2C; --surface-2: #18273B; --ink: #EAF3FA; --ink-2: #9DB4C8;
   --line: #253A50; --control-line: #6C869E; --accent: #7EB6F7; --accent-ink: #0B121D; --accent-soft: #172B45;
   --link: #7EB6F7; --warn-bg: #2A2314; --warn-ink: #FDE68A; --focus: #7EB6F7;
@@ -3602,3 +3608,84 @@ body.is-overlay-open {
 }
 .mobile-more-link:hover { background: var(--surface-2); }
 .mobile-more-link[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+
+/* ── /jaringan 3D page (SYS-356, #730, ADR-057): dark stage, pills, bottom sheet, closed drawers ── */
+.jaringan-controls-3d { align-items: flex-end; }
+.jaringan-controls-3d .jaringan-actions .btn { min-height: 44px; min-width: 44px; }
+.jaringan-advanced, .jaringan-motion { flex: 1 1 100%; min-width: 0; }
+.jaringan-advanced > summary, .jaringan-motion > summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .65rem;
+  font-size: var(--step--1); font-weight: 600; color: var(--ink-2); border-radius: var(--radius-sm);
+}
+.jaringan-advanced > summary::-webkit-details-marker, .jaringan-motion > summary::-webkit-details-marker { display: none; }
+.jaringan-advanced > summary::before, .jaringan-motion > summary::before { content: "\25B8"; margin-right: .35rem; }
+.jaringan-advanced[open] > summary::before, .jaringan-motion[open] > summary::before { content: "\25BE"; }
+.jaringan-advanced-body { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; padding: .25rem 0 .5rem; }
+.jaringan3d-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; min-width: 0; }
+.jaringan-pills { display: inline-flex; flex-wrap: wrap; gap: .35rem; min-width: 0; }
+.jaringan-pills .btn { min-height: 44px; min-width: 44px; }
+.jaringan-pill {
+  font: inherit; font-size: var(--step--1); font-weight: 600; min-height: 44px; min-width: 44px; padding: 0 .85rem;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.jaringan-pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.jaringan-motion { flex: 1 1 100%; }
+.jaringan-motion-body { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; padding: .25rem 0 .5rem; font-size: var(--step--1); }
+.jaringan-motion-body input[type="range"] { min-height: 44px; width: 9rem; max-width: 100%; }
+.jaringan-motion-body .btn { min-height: 44px; min-width: 44px; }
+.jaringan-notice { margin: 0; padding: .4rem .65rem; font-size: var(--step--1); color: var(--warn-ink); background: var(--warn-bg); border-radius: var(--radius-sm); }
+.jaringan-notice[hidden] { display: none; }
+
+.jaringan-stage-3d { display: block; }
+.jaringan3d-wrap { position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--jar3d-top); }
+.jaringan3d-stage { position: relative; height: min(72svh, 640px); min-height: 380px; /* the night stage, #06080f to #0b101d, whichever theme the page is in */
+  background: linear-gradient(var(--jar3d-top), var(--jar3d-bottom)); color: var(--jar3d-ink); color-scheme: dark; touch-action: none; outline-offset: -3px; }
+.jaringan3d-stage[hidden] { display: none; }
+.jaringan3d-wrap .jaringan-canvas-wrap { border: 0; border-radius: 0; }
+.jaringan3d-wrap .jaringan-canvas-wrap[hidden] { display: none; }
+
+.jaringan-sheet {
+  position: relative; z-index: 1; gap: 0; padding: 0; border: 0; border-top: 1px solid rgba(232, 236, 245, .18); border-radius: 0;
+  background: var(--jar3d-bottom); color: var(--jar3d-ink); color-scheme: dark;
+}
+.jaringan-sheet h2, .jaringan-sheet h3 { color: var(--jar3d-ink-strong); }
+.jaringan-sheet a { color: var(--jar3d-link); }
+.jaringan-sheet small, .jaringan-sheet .jaringan-hop-meta, .jaringan-sheet .jaringan-empty, .jaringan-sheet .jaringan-disclaimer { color: var(--jar3d-muted); }
+.jaringan-sheet .jaringan-verdict { color: var(--jar3d-ink-strong); }
+.jaringan-sheet .jaringan-verdict.is-no_clean_path { color: var(--jar3d-warn); background: rgba(255, 190, 120, .12); }
+.jaringan-sheet .jaringan-snippet { border-left-color: rgba(232, 236, 245, .3); color: var(--jar3d-quote); }
+.jaringan-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .6rem; min-height: 56px; }
+.jaringan-sheet-head h2 { margin: 0; font-size: var(--step-0); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jaringan-sheet-sizes { display: inline-flex; gap: .25rem; flex: 0 0 auto; }
+.jaringan-size {
+  font: inherit; font-size: var(--step--1); min-width: 44px; min-height: 44px; padding: 0 .5rem; border-radius: var(--radius-sm);
+  border: 1px solid rgba(232, 236, 245, .25); background: transparent; color: var(--jar3d-ink); cursor: pointer;
+}
+.jaringan-size[aria-pressed="true"] { background: var(--jar3d-ink); color: var(--jar3d-bottom); }
+.jaringan-sheet-body { display: flex; flex-direction: column; gap: .6rem; padding: .25rem .75rem .9rem; min-width: 0; }
+/* Three heights without a scroll container (SYS-245): peek is the title bar, half the verdict, the hop list and the current
+   card with the first five links, full everything. */
+.jaringan-sheet[data-sheet-state="peek"] .jaringan-sheet-body { display: none; }
+.jaringan-sheet[data-sheet-state="half"] .jaringan-links li:nth-child(n+6), .jaringan-sheet[data-sheet-state="half"] .jaringan-snippet { display: none; }
+.jaringan-sheet[data-sheet-state="full"] .jaringan-sheet-body { padding-bottom: 1.25rem; }
+.jaringan-stepper { display: flex; align-items: center; gap: .6rem; }
+.jaringan-stepper[hidden] { display: none; }
+.jaringan-stepper .btn { min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: var(--jar3d-ink); border: 1px solid rgba(232, 236, 245, .3); }
+.jaringan-stepper .btn:disabled { opacity: .4; }
+.jaringan-sheet .btn { min-height: 44px; min-width: 44px; background: transparent; color: var(--jar3d-ink); border: 1px solid rgba(232, 236, 245, .3); }
+.jaringan-hops li.is-current h3 { text-decoration: underline; }
+.jaringan-card h3 { margin: 0 0 .35rem; font-size: var(--step-0); }
+.jaringan-links { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .35rem; }
+.jaringan-link-btn {
+  font: inherit; font-size: var(--step--1); text-align: left; width: 100%; min-height: 44px; padding: .4rem .6rem; cursor: pointer;
+  border: 1px solid rgba(232, 236, 245, .2); border-radius: var(--radius-sm); background: transparent; color: var(--jar3d-ink);
+}
+.jaringan-co { color: var(--jar3d-muted); }
+.jaringan-disclaimer { margin: 0; font-size: var(--step--1); }
+@media (max-width: 480px) {
+  .jaringan3d-stage { min-height: 340px; }
+  .jaringan-motion-body input[type="range"] { width: 7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jaringan-sheet { transition: none; }
+}

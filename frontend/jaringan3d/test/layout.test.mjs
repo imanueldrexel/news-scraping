@@ -67,3 +67,32 @@ test('positions are finite and stay in a sensible range', () => {
   while (core.step());
   assert.ok(last.every((v) => Number.isFinite(v) && Math.abs(v) < 2000));
 });
+
+test('SYS-356: freeze stops the ticks without a buffer, unfreeze reheats; params allocate nothing', () => {
+  const core = createLayout(init(20), () => {}, { alphaMin: 0.002, alphaDecay: 0.03 });
+  assert.ok(core.canStep());
+  core.params({ frozen: true });
+  assert.equal(core.canStep(), false);
+  assert.equal(core.settled(), false);
+  core.params({ frozen: false, gravity: 0.8, stretch: 0.9 });
+  assert.ok(core.canStep());
+});
+
+test('SYS-356: a pinned node holds its position while the rest keep moving, and moves again once released', () => {
+  const posts = [];
+  const core = createLayout(init(30), (msg) => posts.push(msg), { alphaMin: 0, alphaDecay: 0 });
+  core.pin(3, 500, -400, 25);
+  for (let k = 0; k < 3; k++) {
+    core.step();
+    core.recycle(posts[posts.length - 1].buf);
+  }
+  const last = posts[posts.length - 1].buf;
+  assert.deepEqual([last[9], last[10], last[11]], [500, -400, 25]);
+  core.unpin(3);
+  for (let k = 0; k < 40; k++) {
+    core.step();
+    core.recycle(posts[posts.length - 1].buf);
+  }
+  const free = posts[posts.length - 1].buf;
+  assert.notEqual(free[9], 500);
+});

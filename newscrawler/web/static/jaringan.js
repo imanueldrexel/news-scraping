@@ -15,6 +15,11 @@
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in o ? o[k] : m; }); };
 
+  // SYS-356 (#730): on the 3D page `data-view` is set; this script then draws only what the page hands it
+  // (window.Jaringan2D.show) and reports the reader's choices as `jaringan:*` events on #jaringan.
+  var VIEW = !!root.dataset.view;
+  function emit(name, detail) { root.dispatchEvent(new CustomEvent("jaringan:" + name, { detail: detail })); }
+
   var S = {
     window: root.dataset.window || "12m", types: { P: true, O: true, L: true }, cluster: "",
     nodes: new Map(), edges: [], clusters: [], legend: null,
@@ -293,7 +298,7 @@
   });
 
   // ── A / Z omnibox ──────────────────────────────────────────────────────────────────────────────────────────
-  function setPick(side, ent) {
+  function setPick(side, ent, quiet) {
     S[side] = ent ? ent.id : null;
     var chip = $("jaringan-" + side + "-chip"), input = $("jaringan-" + side);
     chip.hidden = !ent; input.hidden = !!ent; input.value = "";
@@ -301,7 +306,10 @@
       var nm = chip.querySelector(".jaringan-chip-name"); nm.textContent = ent.name; tag(nm, true);
       if (!S.nodes.has(ent.id) && ent.type) { /* shown once a path reaches it */ }
     }
-    closeList(side); syncUrl(); draw();
+    closeList(side);
+    if (quiet) { draw(); return; }
+    if (VIEW) { emit("pick", { side: side, id: S[side], entity: ent || null }); return; }
+    syncUrl(); draw();
   }
   function closeList(side) { var ul = $("jaringan-" + side + "-list"); ul.hidden = true; ul.textContent = ""; $("jaringan-" + side).setAttribute("aria-expanded", "false"); }
   function wirePick(side) {
@@ -343,10 +351,11 @@
     });
     input.addEventListener("blur", function () { setTimeout(function () { closeList(side); }, 120); });
     document.querySelector("[data-pick-clear=" + side + "]").addEventListener("click", function () {
-      setPick(side, null); clearPath(); input.focus();
+      setPick(side, null); if (!VIEW) { clearPath(); } input.focus();
     });
   }
   function choose(n) {
+    if (VIEW) { emit("choose", { id: n.id }); return; }
     S.selected = n.id;
     if (!S.a) { setPick("a", n); } else if (!S.z && n.id !== S.a) { setPick("z", n); findPath(); }
     $("jaringan-expand").hidden = false;
@@ -361,6 +370,7 @@
   }
   function findPath() {
     if (!S.a || !S.z) { return; }
+    if (VIEW) { emit("find", { a: S.a, z: S.z }); return; }
     var mine = ++S.seq;
     getJSON("/api/jaringan/path?a=" + S.a + "&z=" + S.z + "&w=" + encodeURIComponent(S.window)).then(function (d) {
       if (mine !== S.seq) { return; }
@@ -404,10 +414,12 @@
   }
   $("jaringan-find").addEventListener("click", findPath);
   $("jaringan-reset").addEventListener("click", function () {
+    if (VIEW) { emit("reset", {}); return; }
     setPick("a", null); setPick("z", null); S.selected = null; clearPath(); S.autoRun = true;
     S.cluster = ""; $("jaringan-cluster").value = ""; loadSlice();
   });
   $("jaringan-expand").addEventListener("click", function () {
+    if (VIEW) { emit("expand", {}); return; }
     var id = S.selected || S.z || S.a;
     if (!id) { return; }
     var exclude = Array.from(S.nodes.keys()).join(",");
@@ -418,6 +430,7 @@
 
   // ── controls ───────────────────────────────────────────────────────────────────────────────────────────────
   function syncUrl() {
+    if (VIEW) { return; }
     try {
       var u = new URL(location.href);
       u.searchParams.set("w", S.window);
@@ -426,11 +439,21 @@
     } catch (e) { /* the URL is a convenience */ }
   }
   $("jaringan-window").addEventListener("change", function (e) {
-    S.window = e.target.value; S.cluster = ""; $("jaringan-cluster").dataset.window = ""; syncUrl(); clearPath(); loadSlice();
+    S.window = e.target.value; S.cluster = "";
+    if (VIEW) { emit("window", { window: S.window }); return; }
+    $("jaringan-cluster").dataset.window = ""; syncUrl(); clearPath(); loadSlice();
   });
-  $("jaringan-cluster").addEventListener("change", function (e) { S.cluster = e.target.value; loadSlice(); });
+  $("jaringan-cluster").addEventListener("change", function (e) {
+    S.cluster = e.target.value;
+    if (VIEW) { emit("cluster", { cluster: S.cluster }); return; }
+    loadSlice();
+  });
   document.querySelectorAll("[data-type]").forEach(function (cb) {
-    cb.addEventListener("change", function () { S.types[cb.dataset.type] = cb.checked; loadSlice(); });
+    cb.addEventListener("change", function () {
+      S.types[cb.dataset.type] = cb.checked;
+      if (VIEW) { emit("types", { types: { P: S.types.P, O: S.types.O, L: S.types.L } }); return; }
+      loadSlice();
+    });
   });
   wirePick("a"); wirePick("z");
 
@@ -449,5 +472,48 @@
     document.fonts.ready.then(function () { S.fonts = true; paintColors(); draw(); }).catch(function () { S.fonts = true; });
   }
   resize();
-  loadSlice();
+
+  // ── the 3D page's hand-over: one ego graph (columnar, SYS-354), the path and the selection ────────────────────
+  function adopt(ego, o) {
+    var cols = ego.nodes || {}, links = ego.links || {}, deg = {}, k;
+    S.nodes = new Map(); S.edges = [];
+    for (k = 0; k < (links.a || []).length; k++) {
+      deg[links.a[k]] = (deg[links.a[k]] || 0) + 1; deg[links.b[k]] = (deg[links.b[k]] || 0) + 1;
+    }
+    var sizes = {};
+    (cols.id || []).forEach(function (id, i) {
+      var type = cols.type[i] === "issuer" ? "ORGANIZATION" : cols.type[i];
+      S.nodes.set(id, { id: id, name: cols.name[i], type: type, degree: deg[id] || 0, x: cols.x[i], y: cols.y[i],
+        cluster: cols.cluster[i], mega: false, lang: "id" });
+      if (cols.cluster[i] >= 0) { sizes[cols.cluster[i]] = (sizes[cols.cluster[i]] || 0) + 1; }
+    });
+    for (k = 0; k < (links.a || []).length; k++) {
+      S.edges.push({ a: links.a[k], b: links.b[k], npmi: links.npmi && links.npmi[k] != null ? links.npmi[k] : 0.5,
+        n: links.n && links.n[k] != null ? links.n[k] : 0 });
+    }
+    S.clusters = Object.keys(sizes).map(function (id) { return { id: parseInt(id, 10), size: sizes[id] }; })
+      .sort(function (p, q) { return q.size - p.size; });
+    $("jaringan-cluster").dataset.window = "";
+    S.cluster = o && o.cluster != null ? String(o.cluster) : "";
+    fillClusters(); fillLegend(ego.legend);
+  }
+  window.Jaringan2D = {
+    // show(ego, { path: [ids], selected: id, status: text, a: id, z: id }) paints the 2D canvas from the 3D page's graph.
+    show: function (ego, o) {
+      o = o || {};
+      adopt(ego, o);
+      S.path = (o.path || []).filter(function (id) { return S.nodes.has(id); });
+      S.selected = o.selected != null ? o.selected : null;
+      S.a = o.a != null ? o.a : S.a; S.z = o.z != null ? o.z : S.z;
+      say(o.status || "");
+      resize(); S.fitted = false; fit(S.path.length > 1 ? S.path : null); draw();
+    },
+    // setPick(side, {id, name}|null): fills or clears an A/Z chip without reporting it back as a choice.
+    setPick: function (side, ent) {
+      setPick(side, ent, true);
+    },
+    select: function (id) { S.selected = id; draw(); },
+    resize: function () { resize(); }
+  };
+  if (!VIEW) { loadSlice(); }
 })();

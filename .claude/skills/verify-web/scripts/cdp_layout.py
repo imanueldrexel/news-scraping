@@ -105,6 +105,55 @@ MEASURE_JS = r"""
 """
 
 
+# SYS-356 (#730): the /jaringan probe. The map's controls (toolbar, A/Z boxes, sheet, 2D zoom) that are on screen: each
+# >= 44x44, none over another, none under the fixed mobile nav once scrolled to the middle of the view.
+JARINGAN_PROBE_JS = r"""
+(() => {
+  const nav = document.querySelector('.mobile-nav');
+  const navOn = !!nav && getComputedStyle(nav).display !== 'none';
+  const sels = '#jaringan-controls button, #jaringan-controls summary, #jaringan-controls input, #jaringan-controls select, ' +
+    '#jaringan3d-bar button, #jaringan3d-bar summary, #jaringan3d-bar input, #jaringan-drawer button, #jaringan-wrap button';
+  const els = Array.from(new Set(document.querySelectorAll(sels))).filter((el) => {
+    if (el.closest('[hidden]')) { return false; }
+    const closed = el.closest('details:not([open])');   // a closed block's content is not on screen, though Chrome lays it out
+    if (closed && !(el.tagName === 'SUMMARY' && el.parentElement === closed)) { return false; }
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') { return false; }
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  });
+  const tag = (el) => el.dataset && (el.dataset.layer || el.dataset.color || el.dataset.sheet || el.dataset.zoom);
+  const name = (el) => (el.id ? '#' + el.id : el.tagName.toLowerCase() + (tag(el) ? '[' + tag(el) + ']' : '.' + String(el.className).split(' ')[0]));
+  const doc = els.map((el) => { const r = el.getBoundingClientRect(); return {el: el, n: name(el), x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height}; });
+  const small = doc.filter((d) => d.w < 43.5 || d.h < 43.5).map((d) => d.n + ' ' + Math.round(d.w) + 'x' + Math.round(d.h));
+  const overlaps = [];
+  for (let i = 0; i < doc.length; i++) {
+    for (let j = i + 1; j < doc.length; j++) {
+      const a = doc[i], b = doc[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) { continue; }
+      const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (ix > 0.5 && iy > 0.5) { overlaps.push(a.n + ' x ' + b.n); }
+    }
+  }
+  const navOverlaps = [];
+  if (navOn) {
+    for (const d of doc) {
+      d.el.scrollIntoView({block: 'center', behavior: 'instant'});
+      const r = d.el.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      if (Math.min(r.right, n.right) - Math.max(r.left, n.left) > 0.5 && Math.min(r.bottom, n.bottom) - Math.max(r.top, n.top) > 0.5) { navOverlaps.push(d.n); }
+    }
+    window.scrollTo({top: 0, behavior: 'instant'});
+  }
+  const page = window.JaringanPage ? window.JaringanPage.state() : null;
+  const stats = window.JaringanPage ? window.JaringanPage.stats() : null;
+  return {controls: doc.length, small: small, overlaps: overlaps, nav_overlaps: navOverlaps, nav: navOn,
+          page: page ? {view: page.view, fell: page.fell, reason: page.reason, nodes: page.nodes.length, ready: page.ready} : null,
+          label_collisions: stats ? stats.labelCollisions : null, ticks: stats ? stats.ticks : null,
+          overflow_px: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)};
+})()
+"""
+
+
 def find_chrome() -> Optional[str]:
     return next((p for p in CHROME_CANDIDATES if os.path.exists(p)), None)
 
@@ -125,7 +174,8 @@ class Browser:
         self.proc = subprocess.Popen(
             [self.chrome, "--headless=new", f"--remote-debugging-port={self.port}",
              f"--user-data-dir={self.profile}", "--no-first-run", "--no-default-browser-check",
-             "--disable-gpu", "--disable-extensions", "about:blank"],
+             "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist",   # SYS-356: WebGL2 for the 3D map
+             "--disable-extensions", "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.ws = None
         self._id = 0
@@ -176,7 +226,72 @@ class Browser:
         finally:
             self.ws.settimeout(30)
 
-    def measure(self, url: str, base: str, lang: str, theme: str, width: int, height: int) -> Dict:
+    def foreign_requests(self, base: str) -> List[str]:
+        """SYS-356: requests to a host other than the private instance and the existing web fonts."""
+        host = base.split("//", 1)[-1].split("/", 1)[0]
+        out = []
+        for ev in self.events:
+            if ev.get("method") != "Network.requestWillBeSent":
+                continue
+            url = ev["params"]["request"]["url"]
+            if url.startswith(("about:", "data:", "blob:")):
+                continue
+            netloc = url.split("//", 1)[-1].split("/", 1)[0]
+            if netloc != host and not any(h in netloc for h in THIRD_PARTY_HOSTS):
+                out.append(url)
+        return out
+
+    def _eval(self, expression: str):
+        return self.call("Runtime.evaluate", expression=expression, returnByValue=True).get("result", {}).get("value")
+
+    def measure_jaringan(self, base: str, lang: str, theme: str, width: int, height: int, view: str) -> Dict:
+        """SYS-356: /jaringan in its 3D view (view="3d") or `?m=2d` (view="2d"): painted, controls >= 44x44 with no overlap,
+        0 label collisions (3D), 0 console errors, 0 foreign requests, 0 px overflow."""
+        url = base + "/jaringan" + ("?m=2d" if view == "2d" else "")
+        value = self.measure(url, base, lang, theme, width, height, settle_canvas=False)
+        ready = "window.JaringanPage && window.JaringanPage.state().ready && " + (
+            "window.JaringanPage.stats() && window.JaringanPage.stats().ticks > 3" if view == "3d" else
+            "(() => { const c = document.getElementById('jaringan-canvas'); return c && c.width > 0 && c.getBoundingClientRect().width > 0; })()")
+        deadline = time.monotonic() + 90
+        while time.monotonic() < deadline:
+            self._drain(0.5)
+            if self._eval("try { !!(" + ready + ") } catch (e) { false }"):
+                break
+        self._drain(1.2)
+        probe = self._eval(JARINGAN_PROBE_JS) or {}
+        value["jaringan"] = probe
+        if view == "3d":
+            value["stage_lit"] = self._lit("#jaringan3d-stage")
+        else:
+            for _ in range(20):
+                value["canvas"] = (self._eval(MEASURE_JS) or {}).get("canvas")
+                if value["canvas"] and value["canvas"].get("painted", 0) > 50:
+                    break
+                self._drain(0.4)
+        value["overflow_px"] = max(value.get("overflow_px", 0), probe.get("overflow_px", 0))
+        value["console_errors"] = self._console_errors()
+        value["foreign_requests"] = self.foreign_requests(base)
+        return value
+
+    def _lit(self, selector: str) -> float:
+        """Share of an element's composited pixels that differ from the night gradient (0 = blank); a screenshot sees WebGL."""
+        import base64
+        from io import BytesIO
+        from PIL import Image
+        import numpy as np
+        rect = self._eval(
+            "(() => { const e = document.querySelector(%r); if (!e) return null; e.scrollIntoView({block: 'start', behavior: 'instant'});"
+            " const r = e.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; })()" % selector)
+        if not rect or rect["w"] <= 0 or rect["h"] <= 0:
+            return 0.0
+        self._drain(0.4)
+        shot = self.call("Page.captureScreenshot", format="png", captureBeyondViewport=False,
+                         clip={"x": rect["x"], "y": rect["y"], "width": rect["w"], "height": rect["h"], "scale": 1})
+        arr = np.asarray(Image.open(BytesIO(base64.b64decode(shot["data"]))).convert("RGB")).astype(int)
+        self._eval("window.scrollTo({top: 0, behavior: 'instant'})")
+        return float(((arr[..., 0] > 40) | (arr[..., 1] > 40) | (arr[..., 2] > 48)).mean())
+
+    def measure(self, url: str, base: str, lang: str, theme: str, width: int, height: int, settle_canvas: bool = True) -> Dict:
         """Open `url` at the viewport in a language and theme; return the measurements and console errors."""
         self.events.clear()
         self.call("Network.setCookie", name="ns2_lang", value=lang, url=base, path="/")
@@ -197,7 +312,7 @@ class Browser:
         self._drain(0.8)   # let htmx / page.js settle
         res = self.call("Runtime.evaluate", expression=MEASURE_JS, returnByValue=True)
         value = res.get("result", {}).get("value") or {}
-        for _ in range(25):   # SYS-346: the canvas fills after its JSON arrives; wait for the first paint
+        for _ in range(25 if settle_canvas else 0):   # SYS-346: the canvas fills after its JSON arrives; wait for the first paint
             cv = value.get("canvas")
             if not cv or cv.get("painted", 0) > 0:
                 break
@@ -206,6 +321,7 @@ class Browser:
             value = res.get("result", {}).get("value") or {}
         value["ready"] = ready
         value["console_errors"] = self._console_errors()
+        value["foreign_requests"] = self.foreign_requests(base)
         return value
 
     def _console_errors(self) -> List[str]:

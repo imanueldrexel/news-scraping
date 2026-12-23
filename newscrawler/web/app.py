@@ -18,6 +18,8 @@ load_dotenv(
 from newscrawler.web.single_worker import refuse_extra_workers
 refuse_extra_workers()  # OPS-74: before the heavy imports; sessions live in this process
 
+import hashlib
+import json
 import logging
 import threading
 import time
@@ -599,10 +601,53 @@ async def _jaringan_json(call, *args, **kwargs):
         return JSONResponse({"error": web_copy.JARINGAN_ERROR, "lang": i18n.current_lang()}, status_code=503)
 
 
+_JARINGAN_STATIC = Path(__file__).parent / "static"
+_asset_hashes: dict = {}
+
+
+def _asset_hash(name: str) -> str:
+    """SYS-356: 12 hex of a static file for `?v=`. The 3D bundle uses the sha256 its build file records."""
+    path = _JARINGAN_STATIC / name
+    try:
+        mtime = path.stat().st_mtime_ns
+    except OSError:
+        return ""
+    held = _asset_hashes.get(name)
+    if held and held[0] == mtime:
+        return held[1]
+    digest = ""
+    if name == "jaringan3d.js":
+        try:
+            built = json.loads((_JARINGAN_STATIC / "jaringan3d.build.json").read_text(encoding="utf-8"))
+            digest = built["outputs"]["newscrawler/web/static/jaringan3d.js"]
+        except (OSError, ValueError, KeyError):
+            digest = ""
+    if not digest:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    _asset_hashes[name] = (mtime, digest[:12])
+    return digest[:12]
+
+
+def _jaringan_3d_on() -> bool:
+    """SYS-356: JARINGAN_3D=0 (also false/off/no) serves the SYS-346 page unchanged."""
+    return os.environ.get("JARINGAN_3D", "1").strip().lower() not in {"0", "false", "off", "no"}
+
+
 @app.get("/jaringan", response_class=HTMLResponse)
-async def jaringan_page(request: Request, a: str = "", z: str = "", w: str = ""):
-    a, z = (int(x) if x.strip().isdigit() else None for x in (a, z))     # a stray ?a= is no prefill, not a 422
+async def jaringan_page(request: Request, a: str = "", z: str = "", w: str = "", n: str = "", x: str = "",
+                        l: str = "", c: str = "", m: str = "", hop: str = ""):
+    a, z = (int(v) if v.strip().isdigit() else None for v in (a, z))     # a stray ?a= is no prefill, not a 422
     window = w if w in jaringan.WINDOW_NAMES else jaringan.DEFAULT_WINDOW
+    three_d = _jaringan_3d_on()
+    state = {
+        "n": max(1, min(_int_or(n, 150), 2000)),
+        "x": ",".join(str(v) for v in dict.fromkeys(_csv_ints(x)) if v > 0)[:200],
+        "layer": l if l in ("all", "own", "news") else "all",
+        "color": c if c in ("type", "cluster") else "type",
+        "view": "2d" if m == "2d" else "3d",
+        "hop": max(0, _int_or(hop, 0)),
+    }
+    state["x"] = ",".join(state["x"].split(",")[:8]).strip(",")
 
     def _load():
         picked = [i for i in (a, z) if i is not None]
@@ -610,16 +655,39 @@ async def jaringan_page(request: Request, a: str = "", z: str = "", w: str = "")
             names = _get_jaringan_service().names(picked) if picked else {}
         except Exception:  # noqa: BLE001 -- the page still renders; the omnibox just starts empty
             names = {}
-        return names, _shell_context()
+        try:
+            ksei_day = _get_jaringan_service().ksei_as_of() if three_d else ""
+        except Exception:  # noqa: BLE001 -- no date is no sentence about a date
+            ksei_day = ""
+        return names, ksei_day, _shell_context()
 
-    names, shell = await run_in_threadpool(_load)
+    names, ksei_day, shell = await run_in_threadpool(_load)
+    name_a, name_z = (names.get(v, "") if v is not None else "" for v in (a, z))
+    og = {}
+    if three_d:
+        c_ = web_copy
+        if name_a and name_z:
+            og = {"title": c_.JARINGAN_OG_TITLE.format(a=name_a, z=name_z),
+                  "desc": c_.JARINGAN_OG_DESC.format(a=name_a, z=name_z, date=ksei_day)}
+        elif name_a:
+            og = {"title": c_.JARINGAN_OG_TITLE_ONE.format(a=name_a),
+                  "desc": c_.JARINGAN_OG_DESC_ONE.format(a=name_a, date=ksei_day)}
+        else:
+            og = {"title": c_.JARINGAN_TITLE, "desc": c_.JARINGAN_OG_DESC_NONE.format(date=ksei_day)}
+        if not ksei_day:                       # no snapshot, no date: the sentence is dropped, never printed with a hole
+            og["desc"] = c_.JARINGAN_SUB
     return templates.TemplateResponse(request, "jaringan.html", {
         "window": window,
-        "windows": [(n, web_copy.jaringan_window_label(n)) for n in jaringan.WINDOW_NAMES],
-        "pick_a": (a, names.get(a, "")) if a is not None and names.get(a) else None,
-        "pick_z": (z, names.get(z, "")) if z is not None and names.get(z) else None,
+        "windows": [(nm, web_copy.jaringan_window_label(nm)) for nm in jaringan.WINDOW_NAMES],
+        "pick_a": (a, name_a) if a is not None and name_a else None,
+        "pick_z": (z, name_z) if z is not None and name_z else None,
         "active_nav": "jaringan",
         "shell": shell,
+        "three_d": three_d,
+        "state": state,
+        "og": og,
+        "bundle_hash": _asset_hash("jaringan3d.js"),
+        "page_hash": _asset_hash("jaringan3d_page.js"),
     })
 
 

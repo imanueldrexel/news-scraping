@@ -9,16 +9,16 @@
     "frontend/jaringan3d/harness/harness.js": "8a8792af0de8ae7c94866bedf078536bf4abbc13220828afdfb96f1d46e96d9e",
     "frontend/jaringan3d/harness/index.html": "2d63f5dd05c74bf1b2a5b79051ab409b969280fc03e569c8f6dd1da508fe877e",
     "frontend/jaringan3d/package.json": "809a214d159c0ebbcf4d7b8c5a4b8668d767c143615a25f7f472817923b2990e",
-    "frontend/jaringan3d/src/engine.js": "5ba049c54353d1b4370b1b0261d1f3461327530bd92c5560bb4df0c9f276f9fb",
+    "frontend/jaringan3d/src/engine.js": "c6c272868c8163ed10f261626953f70558aff452a07506d88215eac7f45c8285",
     "frontend/jaringan3d/src/entry.js": "ac3b9ffb758511423c020890e58d01b004d8cd31c4b37dd1fe7d2406eadc1316",
     "frontend/jaringan3d/src/graph.js": "36f13e35d3b1a0a1478911128562ebfd3d75a034568f1594811504e2c0ae622d",
     "frontend/jaringan3d/src/labels.js": "35688d362c98c1ff954edcbf14f1392276cee3bdb326637adac33b458ad9e44a",
-    "frontend/jaringan3d/src/layout-core.js": "6c17860ecee98c8b1c09fe3c7f35ecf6e19c0dce16ed218553f93903740ef3f9",
+    "frontend/jaringan3d/src/layout-core.js": "e5e5363575566e33b1a1e1470ebf0b90f09f1c08bf31bdf4dc9dbd22b670b7c7",
     "frontend/jaringan3d/src/quality.js": "edf1a166556b72a4946ce5a52bfeed48918424c542784d372693112b295e028a",
     "frontend/jaringan3d/src/shaders.js": "7d788350787804b051c82ab6f92811e0700e0e24b4c4ac1c51f6828dd1e9a34d",
-    "frontend/jaringan3d/src/theme.js": "c527ce3ed97c4778f7308053d6898f81cac08fc9a3eca7f450533d5feb1b4887",
-    "frontend/jaringan3d/src/worker.js": "8e7445690566358ac4b35b5175bd04c1868124c222b257e2a6be1ff7f3f1a76d",
-    "frontend/jaringan3d/test/layout.test.mjs": "c43059dd5c952a79dc9e6aa050a6bf84c90dbd1f39e1bb089e3830a4e0ced400",
+    "frontend/jaringan3d/src/theme.js": "92c3b474b8b09fde608dd9531bb8a2bb27544e0884892229742607399294c000",
+    "frontend/jaringan3d/src/worker.js": "eeb0623246c64189e5fbd01ed0f987eb24d540b7673c4a4b45891a72f70e405e",
+    "frontend/jaringan3d/test/layout.test.mjs": "9a3565c82e7237a2b56daebc64d47721e12457ab5e69bba49f7440c14cd22c9e",
     "frontend/jaringan3d/test/quality.test.mjs": "efae9fe7d81f0f72f8e51026f16fd891c09476eae0b20c1d910f612cb5543fea"
   },
   "lockfile": {
@@ -26,7 +26,7 @@
   },
   "outputs": {
     "newscrawler/web/static/jaringan3d.LICENSES.txt": "503d566a717e4f6c3ec3ebcf08ee596aaec7006492f88eb4c366715a09a6dd00",
-    "newscrawler/web/static/jaringan3d.js": "d55ec2c5c382b3f38bab340283c0d1fd21863d4863a6517f5368746c3065b8ed",
-    "newscrawler/web/static/jaringan3d.worker.js": "dae6d2d3108539a9674db7239c26b433360c4a59462fc83a1814ae783c298cc6"
+    "newscrawler/web/static/jaringan3d.js": "20a3c121ef02f82a700cce6641341289a47cf654c178284f21ada90d8df16c1a",
+    "newscrawler/web/static/jaringan3d.worker.js": "a18520b03e436eb61fbff5eeccf3fd3f0d88cddc910b87ac103d25ae54777499"
   }
 }
