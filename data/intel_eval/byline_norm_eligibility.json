@@ -2,9 +2,9 @@
   "schema_version": 1,
   "ticket": "SYS-329",
   "issue": 690,
-  "generated_at_utc": "2026-12-19T16:17:00Z",
+  "generated_at_utc": "2026-12-22T22:50:05Z",
   "guide": "data/intel_eval/byline_norm_guide.md",
-  "guide_sha256": "4fea5febb4b9",
+  "guide_sha256": "7de5f64f064c",
   "bars": {
     "min_sample_size": 200,
     "wilson_lb_95": 0.9,
@@ -32,6 +32,21 @@
     "spend_usd": 0.0395
   },
   "result": {
+    "evaluation": "disjoint_heldout_seed_20261221_post_kompas_fix",
+    "seed": 20261221,
+    "n": 200,
+    "correct": 199,
+    "wrong": 1,
+    "precision": 0.995,
+    "wilson_lb_95": 0.9779,
+    "total_desk_wire_leaks": 0,
+    "passed": true,
+    "spend_usd": 0.05326
+  },
+  "cumulative_spend_usd": 0.18746,
+  "profiles_enabled": true,
+  "status": "profiles_enabled",
+  "previous_result_seed_20261220": {
     "evaluation": "disjoint_heldout_seed_20261220",
     "seed": 20261220,
     "n": 200,
@@ -43,11 +58,5 @@
     "passed": false,
     "spend_usd": 0.0427
   },
-  "cumulative_spend_usd": 0.1342,
-  "profiles_enabled": false,
-  "status": "profiles_gated_off_switch",
-  "off_switch_reasons": [
-    "heldout_wilson_lb_below_bar:0.8768<0.90",
-    "kompas_external_source_scraper_noise:12_of_17_heldout_errors"
-  ]
+  "unlock_reason": "SRC-98 (#712) QA round 2 PASS at 42ba0f6: seed 20261221 199/200, Wilson LB 0.9779 >= 0.90, 0 desk/wire leaks; owner-approved e2183"
 }
