@@ -15,6 +15,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Set, Tupl
 
 import numpy as np
 
+from newscrawler.core import entity_canon as ec
 from newscrawler.core import general_network as gn
 from newscrawler.web import i18n
 
@@ -26,6 +27,7 @@ CLUSTERS_SHOWN = 40
 CLUSTER_TOP = 3
 EXPAND_LIMIT = 12
 ENTITY_LIMIT = 12
+CANON_FETCH = 10                    # SYS-350: rows asked of the search per slot, so aliases of one entity do not eat slots
 MIN_QUERY = 2
 HEADLINES_PER_HOP = 2
 CACHE_TTL_S = 300.0
@@ -162,6 +164,7 @@ class JaringanService:
         self._lock = threading.Lock()
         self._load_lock = threading.Lock()
         self._summaries: Dict[str, tuple] = {}     # window -> (network, its cluster summary): built once per load
+        self._canon: Tuple[Optional[tuple], Optional[ec.Canon]] = (None, None)
 
     # -- plumbing
     def _network(self, window: str) -> Optional[gn.GeneralNetwork]:
@@ -183,6 +186,19 @@ class JaringanService:
                 while len(self._responses) > CACHE_MAX:
                     self._responses.popitem(last=False)
         return value
+
+    def _canon_map(self) -> Optional[ec.Canon]:
+        """SYS-350 alias map next to the windows (canon.npz); None when absent, reread when the file changes."""
+        path = self.directory / "canon.npz"
+        try:
+            st = path.stat()
+        except OSError:
+            self._canon = (None, None)
+            return None
+        stamp = (st.st_mtime_ns, st.st_size)
+        if self._canon[0] != stamp:
+            self._canon = (stamp, ec.load_canon(path))
+        return self._canon[1]
 
     @staticmethod
     def _lang(lang: Optional[str]) -> str:
@@ -268,6 +284,9 @@ class JaringanService:
     # -- /api/jaringan/path
     def path(self, a: int, z: int, window: Optional[str] = None, lang: Optional[str] = None) -> dict:
         lang, window = self._lang(lang), _window(window)
+        canon = self._canon_map()
+        if canon is not None:
+            a, z = canon.map(int(a)), canon.map(int(z))
         key = ("path", lang, window, int(a), int(z))
         with i18n.pinned(lang):
             net = self._network(window)
@@ -310,6 +329,10 @@ class JaringanService:
     def expand(self, entity_id: int, window: Optional[str] = None, exclude: Sequence[int] = (),
                lang: Optional[str] = None) -> dict:
         lang, window = self._lang(lang), _window(window)
+        canon = self._canon_map()
+        if canon is not None:
+            entity_id = canon.map(int(entity_id))
+            exclude = [canon.map(int(e)) for e in exclude]
         skip = tuple(sorted({int(e) for e in exclude}))
         key = ("expand", lang, window, int(entity_id), skip)
         with i18n.pinned(lang):
@@ -340,11 +363,24 @@ class JaringanService:
         if len(text) < MIN_QUERY:
             return []
         lang = self._lang(lang)
-        return self._memo(("entities", lang, text.lower()), lambda: self._search(text))
+        canon = self._canon_map()
+        return self._memo(("entities", lang, text.lower(), canon is not None),
+                          lambda: self._search(text, canon))
 
-    def _search(self, text: str) -> List[dict]:
-        rows = [r for r in self.db.search(text, ENTITY_LIMIT) if r[2] in CLEAN_TYPES]
-        return [{"id": int(i), "name": n, "type": t, "lang": NEWS_LANG} for i, n, t in rows[:ENTITY_LIMIT]]
+    def _search(self, text: str, canon: Optional[ec.Canon] = None) -> List[dict]:
+        if canon is None:
+            rows = [r for r in self.db.search(text, ENTITY_LIMIT) if r[2] in CLEAN_TYPES]
+            return [{"id": int(i), "name": n, "type": t, "lang": NEWS_LANG} for i, n, t in rows[:ENTITY_LIMIT]]
+        # one row per canonical entity, named by it, with the busiest matching name in `matched`
+        found: Dict[int, Tuple[str, str]] = {}
+        for i, n, t in self.db.search(text, ENTITY_LIMIT * CANON_FETCH):
+            if t in CLEAN_TYPES:
+                found.setdefault(canon.map(int(i)), (n, t))
+            if len(found) >= ENTITY_LIMIT:
+                break
+        names = self.db.names([c for c in found]) if self.db is not None and found else {}
+        return [{"id": c, "name": names.get(c, matched), "type": t, "matched": matched, "lang": NEWS_LANG}
+                for c, (matched, t) in found.items()]
 
     def names(self, entity_ids: Iterable[int]) -> Dict[int, str]:
         return self.db.names(entity_ids) if self.db is not None else {}

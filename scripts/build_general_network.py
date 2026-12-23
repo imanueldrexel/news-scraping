@@ -15,6 +15,11 @@ Two streaming passes over 30-day buckets, newest to oldest, anchored at the newe
      (uint64), merged into the cumulative arrays in place; a window is the cumulative state at its edge.
 Windows are prefixes of the stream, so every window is finalised the moment its edge is reached.
 Exit codes: 0 built, 1 failed.
+
+SYS-350 (#724, ADR-056): when <output>/canon.npz exists (scripts/build_entity_canon.py), every article's entity ids are
+mapped to their canonical ids before counting, so one person or company is one node and no edge joins an entity to
+itself; the 12m-or-shorter windows then also carry self_edges_before / self_edges_after / nodes_folded. Without the
+file the build is exactly the SYS-345 one.
 """
 import argparse
 import json
@@ -33,6 +38,7 @@ sys.path.insert(0, ROOT)
 from dotenv import load_dotenv
 load_dotenv(os.path.join(ROOT, ".env"))
 
+from newscrawler.core import entity_canon as ec  # noqa: E402
 from newscrawler.core import general_network as gn  # noqa: E402
 from newscrawler.core.general_network import Article, GraphParams  # noqa: E402
 
@@ -41,6 +47,8 @@ logger = logging.getLogger("build_general_network")
 BUCKET_DAYS = 30
 CHUNK_KEYS = 400_000
 HIGH = np.uint64(0xFFFFFFFF)
+CANON_FILE = "canon.npz"
+RAW_DAYS = 360                      # windows up to 12m also count what the unmapped network would have held
 DEFAULT_CHECKPOINT_DAYS = tuple([360] + [365 * y for y in range(2, 17)])
 NOISY_BRIDGES = (("Cipedak", "Marulitua Sijabat"), ("Medan", "Tanjung Pinang"), ("Tanjung Pinang", "Jawa"),
                  ("KPP Madya Banjarmasin", "Silmy Karim"), ("Aminuddin Ma'ruf", "Cipedak"))
@@ -173,29 +181,45 @@ def _type_codes(entity_types, size: int) -> np.ndarray:
 
 
 # -------------------------------------------------------------------------------------------- pass one
-def pass_one(source, edges: List[int], entity_types: Dict[int, str], params: GraphParams, size: int):
-    """Shields and marginals. Returns (shielded sorted ids, outlet names, {days: (n_kept, df_ids, df_cnt)})."""
+def pass_one(source, edges: List[int], entity_types: Dict[int, str], params: GraphParams, size: int,
+             canon: Optional[ec.Canon] = None, raw_snaps: Optional[Dict[int, np.ndarray]] = None):
+    """Shields and marginals. Returns (shielded sorted ids, outlet names, {days: (n_kept, df_ids, df_cnt)}).
+    With `canon`, ids are mapped first; `raw_snaps` then receives, per window edge up to RAW_DAYS, the unmapped
+    document frequency of every id in the map (aligned with canon.alias_ids)."""
     window_edges = {d for _, d in gn.WINDOWS if d}
     df = np.zeros(size, dtype=np.int32)
     shielded: List[int] = []
     outlets = set()
     n_kept = 0
     snaps: Dict[int, Tuple[int, np.ndarray, np.ndarray]] = {}
+    cmap = canon.as_dict() if canon is not None else None
+    ridx = {int(a): i for i, a in enumerate(canon.alias_ids)} if canon is not None else {}
+    rdf = np.zeros(len(ridx), dtype=np.int32)
     for lo, hi in zip(edges, edges[1:]):
         for art in source.iter_articles(lo, hi, headline=True):
             ids = sorted(set(art.entity_ids))
+            raw_ids = ids
+            if cmap is not None:
+                ids = sorted({cmap.get(e, e) for e in ids})
             types = [entity_types.get(e, "") for e in ids]
             if gn.classify_article(art.headline, types, art.event_type):
                 shielded.append(art.sitemap_id)
                 continue
             outlets.add(art.source)
             n_kept += 1
+            if cmap is not None and hi <= RAW_DAYS:
+                for e in raw_ids:
+                    j = ridx.get(e)
+                    if j is not None:
+                        rdf[j] += 1
             if ids and ids[-1] >= len(df):
                 df = np.pad(df, (0, ids[-1] + 1 - len(df)))
             df[np.array(ids, dtype=np.int64)] += 1
         if hi in window_edges or hi == edges[-1]:
             keep = np.nonzero(df >= params.min_articles)[0]
             snaps[hi] = (n_kept, keep.astype(np.int32), df[keep].copy())
+            if cmap is not None and raw_snaps is not None and hi <= RAW_DAYS:
+                raw_snaps[hi] = rdf.copy()
     return np.array(sorted(shielded), dtype=np.int64), sorted(outlets), snaps
 
 
@@ -323,6 +347,50 @@ def peak_mb() -> float:
         return 0.0
 
 
+def map_affiliations(affiliations: Sequence[Tuple[int, int, float, int]], canon: Optional[ec.Canon]):
+    """Affiliation rows on canonical ids: a row whose two ends fold together is dropped, duplicates keep the best."""
+    if canon is None:
+        return list(affiliations)
+    best: Dict[Tuple[int, int], Tuple[float, int]] = {}
+    for p, o, conf, n in affiliations:
+        p, o = canon.map(int(p)), canon.map(int(o))
+        if p != o:
+            old = best.get((p, o))
+            best[(p, o)] = (max(conf, old[0]), max(n, old[1])) if old else (conf, n)
+    return [(p, o, conf, n) for (p, o), (conf, n) in sorted(best.items())]
+
+
+def raw_window_stats(raw_state: PairState, snap, rdf: np.ndarray, canon: ec.Canon, is_loc: np.ndarray,
+                     params: GraphParams, size: int) -> Tuple[int, int]:
+    """(edges joining an entity to itself, nodes folded) of the window as the unmapped network would have been:
+    pairs of raw ids with the same thresholds, document frequencies of the raw ids."""
+    n, df_ids, df_cnt = snap
+    if not n or not len(raw_state):
+        return 0, 0
+    df = np.zeros(size, dtype=np.int64)
+    df[df_ids] = df_cnt
+    known = canon.alias_ids[canon.alias_ids < size]
+    df[known] = rdf[:len(known)]
+    hub = is_loc & (df >= params.hub_share * n)
+    a = (raw_state.keys >> 32).astype(np.int64)
+    b = (raw_state.keys & 0xFFFFFFFF).astype(np.int64)
+    ok = ((raw_state.counts >= params.min_articles) & (_popcount(raw_state.masks) >= params.min_outlets)
+          & ~hub[a] & ~hub[b])
+    a, b, c = a[ok], b[ok], raw_state.counts[ok]
+    good = gn.npmi_values(c, df[a], df[b], n) >= params.npmi_min
+    a, b = a[good], b[good]
+    self_edges = int(np.count_nonzero(canon.map_array(a) == canon.map_array(b)))
+    nodes = np.unique(np.concatenate([a, b]))
+    return self_edges, int(np.count_nonzero(canon.map_array(nodes) != nodes))
+
+
+def self_edges_after(net: gn.GeneralNetwork, canon: ec.Canon) -> int:
+    src = np.repeat(np.arange(len(net.entity_id)), np.diff(net.indptr))
+    keep = src < net.dst
+    ea, eb = net.entity_id[src[keep]], net.entity_id[net.dst[keep]]
+    return int(np.count_nonzero(canon.map_array(ea) == canon.map_array(eb)))
+
+
 def build_network(source, output_dir, entity_types: Dict[int, str], params: GraphParams = GraphParams(),
                   checkpoint_dir=None, checkpoint_days: Sequence[int] = DEFAULT_CHECKPOINT_DAYS,
                   resume: bool = False, affiliations: Sequence[Tuple[int, int, float, int]] = ()) -> dict:
@@ -334,6 +402,9 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
     if ckpt:
         ckpt.mkdir(parents=True, exist_ok=True)
     started = time.time()
+    canon_path = out / CANON_FILE
+    canon = ec.load_canon(canon_path) if canon_path.exists() else None
+    affiliations = map_affiliations(affiliations, canon)
     size = len(entity_types.codes) if isinstance(entity_types, TypeMap) else ((max(entity_types) + 1) if entity_types else 1)
     type_codes = _type_codes(entity_types, size)
     is_loc = type_codes == gn.TYPE_CODES["LOCATION"]
@@ -344,20 +415,28 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
 
     # pass one (or its checkpointed result)
     p1_npz, p1_json = (ckpt / "pass1.npz", ckpt / "pass1.json") if ckpt else (None, None)
+    raw_snaps: Dict[int, np.ndarray] = {}
     if resume and ckpt and p1_npz.exists():
         with np.load(p1_npz) as z:
             shielded = z["shielded"]
             snaps = {int(d): (int(z["n_%d" % d]), z["ids_%d" % d], z["cnt_%d" % d]) for d in
                      json.loads(p1_json.read_text())["snap_days"]}
+            if canon is not None:
+                raw_snaps = {int(d): z["rdf_%d" % d] for d in json.loads(p1_json.read_text()).get("raw_days", [])}
         outlet_names = json.loads(p1_json.read_text())["outlets"]
     else:
-        shielded, outlet_names, snaps = pass_one(source, edges, entity_types, params, size)
+        shielded, outlet_names, snaps = pass_one(source, edges, entity_types, params, size, canon, raw_snaps)
         if ckpt:
             arrs = {"shielded": shielded}
             for d, (n, ids, cnt) in snaps.items():
                 arrs["n_%d" % d], arrs["ids_%d" % d], arrs["cnt_%d" % d] = np.array(n), ids, cnt
+            for d, rdf in raw_snaps.items():
+                arrs["rdf_%d" % d] = rdf
             np.savez(p1_npz, **arrs)
-            p1_json.write_text(json.dumps({"snap_days": sorted(snaps), "outlets": outlet_names}))
+            meta = {"snap_days": sorted(snaps), "outlets": outlet_names}
+            if raw_snaps:
+                meta["raw_days"] = sorted(raw_snaps)
+            p1_json.write_text(json.dumps(meta))
     gn.write_arrays(out / "shielded.npz", {"sitemap_id": shielded})
     outlet_idx = {name: i % 64 for i, name in enumerate(outlet_names)}
     shield_set = set(int(s) for s in shielded)
@@ -365,6 +444,7 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
 
     # pass two
     state = PairState()
+    raw_state = PairState()
     windows: Dict[str, dict] = {}
     start_index = 0
     if resume and ckpt:
@@ -382,10 +462,16 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
 
     for lo, hi in zip(edges[start_index:], edges[start_index + 1:]):
         arts: List[Tuple[np.ndarray, int]] = []
+        raw_arts: List[Tuple[np.ndarray, int]] = []
         for art in source.iter_articles(lo, hi, headline=False):
             if art.sitemap_id in shield_set:
                 continue
             ids = np.array(sorted(set(art.entity_ids)), dtype=np.int64)
+            if canon is not None:
+                mapped = canon.map_array(ids)
+                if hi <= RAW_DAYS and len(ids) >= 2 and (mapped != ids).any():
+                    raw_arts.append((ids, np.uint64(1) << np.uint64(outlet_idx.get(art.source, 0))))
+                ids = np.unique(mapped)
             if len(ids) and ids[-1] >= size:
                 ids = ids[ids < size]
             ids = ids[eligible[ids]] if len(ids) else ids
@@ -394,9 +480,17 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
         for k, c, m in _bucket_pairs(arts):
             state.merge(k, c, m)
         del arts
+        if hi <= RAW_DAYS:
+            for k, c, m in _bucket_pairs(raw_arts):
+                raw_state.merge(k, c, m)
+        del raw_arts
         for name, days in due(hi):
             snap = snaps[hi if hi in snaps else top]
             net, stats = finalize_window(name, days, state, snap, is_loc, type_codes, params, affiliations)
+            if canon is not None and days and days <= RAW_DAYS:
+                before, folded = raw_window_stats(raw_state, snap, raw_snaps[hi if hi in raw_snaps else top], canon, is_loc, params, size)
+                stats.update(self_edges_before=before, self_edges_after=self_edges_after(net, canon),
+                             nodes_folded=folded)
             net.save(out / ("%s.npz" % name))
             windows[name] = stats
             finalised.add(name)
@@ -416,6 +510,8 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
         "peak_mb": peak_mb(),
         "seconds": round(time.time() - started, 1),
     }
+    if canon is not None:
+        manifest["canon"] = {"ids": int(len(canon)), "aliases": int(len(canon.folded_ids()))}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
     return manifest
 
@@ -471,9 +567,12 @@ def report(conn, out: Path, manifest: dict) -> dict:
         by_name.setdefault(n, []).append(int(e))
     net = gn.load_window(out, "12m")
     edges = net.edge_list() if net is not None else {}
+    canon = ec.load_canon(out / CANON_FILE) if (out / CANON_FILE).exists() else None
+    fold = canon.map if canon is not None else int
     kept = []
     for a, b in NOISY_BRIDGES:
-        if any((min(x, y), max(x, y)) in edges for x in by_name.get(a, []) for y in by_name.get(b, [])):
+        if any((min(fold(x), fold(y)), max(fold(x), fold(y))) in edges
+               for x in by_name.get(a, []) for y in by_name.get(b, [])):
             kept.append("%s-%s" % (a, b))
     rep = {
         "peak_mb": manifest["peak_mb"], "seconds": manifest["seconds"],
@@ -483,6 +582,10 @@ def report(conn, out: Path, manifest: dict) -> dict:
         "louvain_q_12m": manifest["windows"]["12m"]["louvain_q"],
         "nodes_12m": manifest["windows"]["12m"]["nodes"], "edges_12m": manifest["windows"]["12m"]["edges"],
     }
+    win = manifest["windows"]["12m"]
+    if "self_edges_before" in win:
+        rep.update(self_edges_12m_before=win["self_edges_before"], self_edges_12m_after=win["self_edges_after"],
+                   nodes_folded_12m=win["nodes_folded"], canon_aliases=manifest["canon"]["aliases"])
     return rep
 
 
