@@ -20,6 +20,16 @@ SYS-350 (#724, ADR-056): when <output>/canon.npz exists (scripts/build_entity_ca
 mapped to their canonical ids before counting, so one person or company is one node and no edge joins an entity to
 itself; the 12m-or-shorter windows then also carry self_edges_before / self_edges_after / nodes_folded. Without the
 file the build is exactly the SYS-345 one.
+
+SYS-351 (#725, ADR-056): with `names` (entity id -> names) a third streaming pass runs once the 28 windows are written and
+pass two's pair state is freed: per pair of the windows' edges it records the articles whose headline or one stored
+context_snippet names both ends (whole words, any alias; shielded and rich-list / stock-list / roundup / recap
+headlines excluded): an `EvidenceState` of sorted edge keys with a count, an outlet mask and the newest EVIDENCE_SLOTS
+articles (<= EVIDENCE_OUTLET_CAP per outlet). Each window is rewritten with them as its `ev_*` arrays, so the path
+search needs no per-hop DB scan, and the RAM peak stays that of pass two (the edge set, not every co-mentioned pair,
+is what the state holds). Pass three is a pure function of the windows and the stream, so a resumed build, whose
+pass two restarts from a checkpoint, rewrites identical bytes. `ownership` (a gn.Ownership from `build_ownership`) is
+written as ksei.npz. Without `names` the build is exactly the SYS-345 / SYS-350 one.
 """
 import argparse
 import json
@@ -39,6 +49,7 @@ from dotenv import load_dotenv
 load_dotenv(os.path.join(ROOT, ".env"))
 
 from newscrawler.core import entity_canon as ec  # noqa: E402
+from newscrawler.core.clean_graph import is_ksei_person_guarded  # noqa: E402
 from newscrawler.core import general_network as gn  # noqa: E402
 from newscrawler.core.general_network import Article, GraphParams  # noqa: E402
 
@@ -46,8 +57,10 @@ logger = logging.getLogger("build_general_network")
 
 BUCKET_DAYS = 30
 CHUNK_KEYS = 400_000
+FINALIZE_CHUNK = 250_000
 HIGH = np.uint64(0xFFFFFFFF)
 CANON_FILE = "canon.npz"
+OWNERSHIP_FILE = "ksei.npz"
 RAW_DAYS = 360                      # windows up to 12m also count what the unmapped network would have held
 DEFAULT_CHECKPOINT_DAYS = tuple([360] + [365 * y for y in range(2, 17)])
 NOISY_BRIDGES = (("Cipedak", "Marulitua Sijabat"), ("Medan", "Tanjung Pinang"), ("Tanjung Pinang", "Jawa"),
@@ -67,7 +80,7 @@ class InMemorySource:
     def max_age_days(self) -> int:
         return max(self._by_age) if self._by_age else 0
 
-    def iter_articles(self, lo: int, hi: int, headline: bool = True) -> Iterator[Article]:
+    def iter_articles(self, lo: int, hi: int, headline: bool = True, snippets: bool = False) -> Iterator[Article]:
         for age in range(lo, min(hi, self.max_age_days() + 1)):
             yield from self._by_age.get(age, ())
 
@@ -88,22 +101,25 @@ class DbSource:
     def max_age_days(self) -> int:
         return (self.anchor - self._oldest).days
 
-    def iter_articles(self, lo: int, hi: int, headline: bool = True) -> Iterator[Article]:
+    def iter_articles(self, lo: int, hi: int, headline: bool = True, snippets: bool = False) -> Iterator[Article]:
         newest, oldest = self.anchor - timedelta(days=lo), self.anchor - timedelta(days=hi - 1)
         if headline:
+            extra = (", array_agg(DISTINCT em.context_snippet) FILTER (WHERE em.context_snippet IS NOT NULL)"
+                     if snippets else ", NULL")
             sql = ("SELECT em.sitemap_id, min(em.source), array_agg(DISTINCT em.entity_id), min(em.event_type), "
-                   "min(s.headline) FROM entity_mentions em JOIN sitemaps s ON s.sitemap_id = em.sitemap_id "
+                   "min(s.headline)" + extra + " FROM entity_mentions em JOIN sitemaps s ON s.sitemap_id = em.sitemap_id "
                    "WHERE em.posted_at BETWEEN %s AND %s GROUP BY em.sitemap_id")
         else:
-            sql = ("SELECT sitemap_id, min(source), array_agg(DISTINCT entity_id), NULL, NULL FROM entity_mentions "
+            sql = ("SELECT sitemap_id, min(source), array_agg(DISTINCT entity_id), NULL, NULL, NULL FROM entity_mentions "
                    "WHERE posted_at BETWEEN %s AND %s GROUP BY sitemap_id")
         with self.conn.cursor() as plain:
             plain.execute("SET LOCAL jit = off")
         cur = self.conn.cursor(name="gn_bucket_%d_%d" % (lo, hi))
         cur.itersize = self.ITERSIZE
         cur.execute(sql, (oldest, newest))
-        for sid, source, ids, event_type, head in cur:
-            yield Article(int(sid), source or "", tuple(int(i) for i in ids), event_type, head or "", None)
+        for sid, source, ids, event_type, head, snips in cur:
+            yield Article(int(sid), source or "", tuple(int(i) for i in ids), event_type, head or "", None,
+                          tuple(snips or ()))
         cur.close()
         self.conn.rollback()
 
@@ -139,6 +155,108 @@ class PairState:
 
     def __len__(self) -> int:
         return len(self.keys)
+
+
+class EvidenceState:
+    """Cumulative naming evidence per pair key (a << 32 | b), sorted: count (uint16), outlet mask (uint64) and the
+    newest EVIDENCE_SLOTS articles (sitemap id int32, outlet code uint8), at most EVIDENCE_OUTLET_CAP per outlet.
+    Buckets arrive newest first and each is merged highest sitemap id first, so the slots hold the newest articles."""
+    K = gn.EVIDENCE_SLOTS
+    CAP = gn.EVIDENCE_OUTLET_CAP
+    FIELDS = ("keys", "cnt", "mask", "fill", "sid", "src")
+
+    def __init__(self):
+        self.keys = np.zeros(0, dtype=np.int64)
+        self.cnt = np.zeros(0, dtype=np.uint16)
+        self.mask = np.zeros(0, dtype=np.uint64)
+        self.fill = np.zeros(0, dtype=np.uint8)
+        self.sid = np.zeros((0, self.K), dtype=np.int32)
+        self.src = np.zeros((0, self.K), dtype=np.uint8)
+
+    def __len__(self) -> int:
+        return len(self.keys)
+
+    def merge(self, keys: np.ndarray, sids: np.ndarray, outlets: np.ndarray) -> None:
+        """Add records (pair key, naming article, outlet code), one per pair and article, in any order."""
+        if not len(keys):
+            return
+        order = np.lexsort((-np.asarray(sids, dtype=np.int64), np.asarray(keys, dtype=np.int64)))
+        keys = np.asarray(keys, dtype=np.int64)[order]
+        sids = np.asarray(sids, dtype=np.int64)[order]
+        outlets = np.asarray(outlets, dtype=np.int64)[order]
+        uk, start = np.unique(keys, return_index=True)
+        end = np.append(start[1:], len(keys))
+        pos = np.searchsorted(self.keys, uk)
+        clipped = np.minimum(pos, max(len(self.keys) - 1, 0))
+        match = (pos < len(self.keys)) & (self.keys[clipped] == uk) if len(self.keys) else np.zeros(len(uk), dtype=bool)
+        if (~match).any():
+            at = pos[~match]
+            self.keys = np.insert(self.keys, at, uk[~match])
+            self.cnt = np.insert(self.cnt, at, 0)
+            self.mask = np.insert(self.mask, at, np.uint64(0))
+            self.fill = np.insert(self.fill, at, 0)
+            self.sid = np.insert(self.sid, at, -1, axis=0)
+            self.src = np.insert(self.src, at, 0, axis=0)
+            pos = np.searchsorted(self.keys, uk)
+        for row, lo, hi in zip(pos.tolist(), start.tolist(), end.tolist()):
+            self.cnt[row] = min(int(self.cnt[row]) + (hi - lo), 65535)
+            bits = np.bitwise_or.reduce(np.uint64(1) << outlets[lo:hi].astype(np.uint64))
+            self.mask[row] |= bits
+            fill = int(self.fill[row])
+            for sid, out in zip(sids[lo:hi].tolist(), outlets[lo:hi].tolist()):
+                if fill >= self.K:
+                    break
+                if int(np.count_nonzero(self.src[row, :fill] == out)) >= self.CAP:
+                    continue
+                self.sid[row, fill], self.src[row, fill] = sid, out
+                fill += 1
+            self.fill[row] = fill
+
+    def _row(self, key: int) -> Optional[int]:
+        i = int(np.searchsorted(self.keys, key))
+        return i if i < len(self.keys) and int(self.keys[i]) == int(key) else None
+
+    def count(self, key: int) -> int:
+        r = self._row(key)
+        return 0 if r is None else int(self.cnt[r])
+
+    def outlet_count(self, key: int) -> int:
+        r = self._row(key)
+        return 0 if r is None else int(np.bitwise_count(self.mask[r]))
+
+    def slots(self, key: int) -> List[Tuple[int, int]]:
+        r = self._row(key)
+        if r is None:
+            return []
+        f = int(self.fill[r])
+        return [(int(s), int(o)) for s, o in zip(self.sid[r, :f], self.src[r, :f])]
+
+    def window_arrays(self, a: np.ndarray, b: np.ndarray) -> Dict[str, np.ndarray]:
+        """The evidence of the edges (a[i], b[i]) as GeneralNetwork.from_arrays' per-edge arrays."""
+        e = len(a)
+        keys = (np.asarray(a, dtype=np.int64) << 32) | np.asarray(b, dtype=np.int64)
+        if not e or not len(self.keys):
+            return {"cnt": np.zeros(e, dtype=np.uint16), "out": np.zeros(e, dtype=np.uint8),
+                    "ptr": np.zeros(e + 1, dtype=np.int64), "sid": np.zeros(0, dtype=np.int32),
+                    "src": np.zeros(0, dtype=np.uint8)}
+        pos = np.minimum(np.searchsorted(self.keys, keys), len(self.keys) - 1)
+        found = self.keys[pos] == keys
+        cnt = np.where(found, self.cnt[pos], 0).astype(np.uint16)
+        out = np.where(found, np.bitwise_count(self.mask[pos]), 0).astype(np.uint8)
+        fill = np.where(found, self.fill[pos], 0).astype(np.int64)
+        take = np.arange(self.K)[None, :] < fill[:, None]
+        return {"cnt": cnt, "out": out, "ptr": np.concatenate([[0], np.cumsum(fill)]).astype(np.int64),
+                "sid": self.sid[pos][take].astype(np.int32), "src": self.src[pos][take].astype(np.uint8)}
+
+    def arrays(self, prefix: str = "ev_") -> Dict[str, np.ndarray]:
+        return {prefix + f: getattr(self, f) for f in self.FIELDS}
+
+    @classmethod
+    def from_arrays(cls, z, prefix: str = "ev_") -> "EvidenceState":
+        st = cls()
+        for f in cls.FIELDS:
+            setattr(st, f, z[prefix + f])
+        return st
 
 
 # ------------------------------------------------------------------------------------------- planning
@@ -277,6 +395,43 @@ def _popcount(masks: np.ndarray) -> np.ndarray:
     return np.bitwise_count(masks).astype(np.uint8)
 
 
+def alias_table(names, eligible: np.ndarray, canon: Optional[ec.Canon], size: int) -> Dict[int, Tuple[str, ...]]:
+    """canonical entity id -> the folded names that count as naming it (its own and those of every alias folded into
+    it). `names` is {entity id: [names]} or a callable taking the wanted raw ids (a read-only DB query)."""
+    raw_names = names
+    if callable(names):
+        wanted = np.nonzero(eligible)[0]
+        if canon is not None and len(canon):
+            members = canon.alias_ids[canon.alias_ids < size]
+            wanted = np.union1d(wanted, members[eligible[canon.map_array(members)]])
+        raw_names = names(wanted)
+    table: Dict[int, set] = {}
+    for rid, lst in raw_names.items():
+        cid = canon.map(int(rid)) if canon is not None else int(rid)
+        if not (0 <= cid < size and eligible[cid]):
+            continue
+        for name in ([lst] if isinstance(lst, str) else lst):
+            folded = gn.fold_text(name)
+            if len(folded.strip()) >= gn.MIN_ALIAS_CHARS:
+                table.setdefault(cid, set()).add(folded)
+    return {c: tuple(sorted(v)) for c, v in table.items()}
+
+
+def named_pairs(art: Article, ids: Sequence[int], aliases: Dict[int, Tuple[str, ...]]) -> List[Tuple[int, int]]:
+    """The pairs of `ids` (ascending) that one text of the article names together: its headline or one snippet.
+    A rich-list / stock-list / roundup / recap headline makes the whole article no evidence."""
+    if gn.is_listicle_headline(art.headline):
+        return []
+    found = set()
+    for text in [art.headline] + [t for t in art.snippets if t]:
+        folded = gn.fold_text(text)
+        named = [e for e in ids if e in aliases and gn.names_in(folded, aliases[e])]
+        for i, x in enumerate(named):
+            for y in named[i + 1:]:
+                found.add((x, y))
+    return sorted(found)
+
+
 def finalize_window(name: str, days: int, state: PairState, snap, is_loc: np.ndarray, type_codes: np.ndarray,
                     params: GraphParams, affiliations: Sequence[Tuple[int, int, float, int]] = ()):
     """The window's network and its manifest entry from the cumulative pair state at its edge."""
@@ -289,10 +444,10 @@ def finalize_window(name: str, days: int, state: PairState, snap, is_loc: np.nda
     if n:
         hub[df_ids[_hub_flags(df_ids, df_cnt, n, is_loc, params)]] = True
     ea, eb, en, eo, ev = [], [], [], [], []
-    for lo in range(0, len(state), 2_000_000):
-        k = state.keys[lo:lo + 2_000_000]
-        c = state.counts[lo:lo + 2_000_000]
-        m = state.masks[lo:lo + 2_000_000]
+    for lo in range(0, len(state), FINALIZE_CHUNK):          # small slices keep the int64 temporaries under the RAM cap
+        k = state.keys[lo:lo + FINALIZE_CHUNK]
+        c = state.counts[lo:lo + FINALIZE_CHUNK]
+        m = state.masks[lo:lo + FINALIZE_CHUNK]
         a = (k >> 32).astype(np.int64)
         b = (k & 0xFFFFFFFF).astype(np.int64)
         pc = _popcount(m)
@@ -391,11 +546,62 @@ def self_edges_after(net: gn.GeneralNetwork, canon: ec.Canon) -> int:
     return int(np.count_nonzero(canon.map_array(ea) == canon.map_array(eb)))
 
 
+def evidence_pass(source, out: Path, edges: List[int], shield_set, canon: Optional[ec.Canon], eligible: np.ndarray,
+                  aliases: Dict[int, Tuple[str, ...]], outlet_idx: Dict[str, int], size: int) -> int:
+    """Pass three (SYS-351): rewrite every window under `out` with its `ev_*` naming-evidence arrays. Returns the
+    number of edge keys the evidence state held. The state keeps only keys that are an edge of some window."""
+    paths = {nm: out / ("%s.npz" % nm) for nm, _ in gn.WINDOWS}
+    union = np.zeros(0, dtype=np.int64)
+    for nm, path in paths.items():
+        net = gn.GeneralNetwork.load(path)
+        union = np.union1d(union, net.forward_edge_keys())
+    state = EvidenceState()
+    top = edges[-1]
+    done: set = set()
+    for lo, hi in zip(edges, edges[1:]):
+        keys: List[int] = []
+        sids: List[int] = []
+        outs: List[int] = []
+        for art in source.iter_articles(lo, hi, headline=True, snippets=True):
+            if art.sitemap_id in shield_set:
+                continue
+            ids = np.array(sorted(set(art.entity_ids)), dtype=np.int64)
+            if canon is not None:
+                ids = np.unique(canon.map_array(ids))
+            if len(ids) and ids[-1] >= size:
+                ids = ids[ids < size]
+            ids = ids[eligible[ids]] if len(ids) else ids
+            if len(ids) < 2:
+                continue
+            for x, y in named_pairs(art, ids.tolist(), aliases):
+                keys.append((x << 32) | y)
+                sids.append(art.sitemap_id)
+                outs.append(outlet_idx.get(art.source, 0))
+        if keys:
+            k = np.array(keys, dtype=np.int64)
+            pos = np.minimum(np.searchsorted(union, k), len(union) - 1)
+            keep = union[pos] == k
+            state.merge(k[keep], np.array(sids, dtype=np.int64)[keep], np.array(outs, dtype=np.int64)[keep])
+        del keys, sids, outs
+        for name, days in [(nm, d) for nm, d in gn.WINDOWS if nm not in done and ((d and d == hi) or hi == top)]:
+            net = gn.GeneralNetwork.load(paths[name])
+            a = net.forward_edge_keys()
+            net.shielded = set()
+            net = net.with_evidence(state.window_arrays(a >> 32, a & 0xFFFFFFFF))
+            net.save(paths[name])
+            done.add(name)
+            logger.info("evidence %-4s edges=%d (state %d keys, peak %.0f MB)", name, len(a), len(state), peak_mb())
+    return len(state)
+
+
 def build_network(source, output_dir, entity_types: Dict[int, str], params: GraphParams = GraphParams(),
                   checkpoint_dir=None, checkpoint_days: Sequence[int] = DEFAULT_CHECKPOINT_DAYS,
-                  resume: bool = False, affiliations: Sequence[Tuple[int, int, float, int]] = ()) -> dict:
+                  resume: bool = False, affiliations: Sequence[Tuple[int, int, float, int]] = (),
+                  names=None, ownership: Optional[gn.Ownership] = None) -> dict:
     """Build every window under `output_dir`; returns the manifest. With `resume`, windows already past the
-    newest checkpoint in `checkpoint_dir` are not rebuilt (their npz and manifest entries are kept)."""
+    newest checkpoint in `checkpoint_dir` are not rebuilt (their npz and manifest entries are kept).
+    `names` ({entity id: [names]} or a callable of the wanted ids) turns the SYS-351 naming evidence on;
+    `ownership` is written as ksei.npz."""
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     ckpt = Path(checkpoint_dir) if checkpoint_dir else None
@@ -441,6 +647,9 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
     outlet_idx = {name: i % 64 for i, name in enumerate(outlet_names)}
     shield_set = set(int(s) for s in shielded)
     eligible = eligible_entities(snaps, window_days, is_loc, size, params)
+    aliases = alias_table(names, eligible, canon, size) if names is not None else None
+    if ownership is not None:
+        ownership.save(out / OWNERSHIP_FILE)
 
     # pass two
     state = PairState()
@@ -480,6 +689,7 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
         for k, c, m in _bucket_pairs(arts):
             state.merge(k, c, m)
         del arts
+
         if hi <= RAW_DAYS:
             for k, c, m in _bucket_pairs(raw_arts):
                 raw_state.merge(k, c, m)
@@ -500,6 +710,10 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
         if ckpt and hi in checkpoint_days and hi != top:
             np.savez(ckpt / ("ckpt_%d.npz" % hi), keys=state.keys, counts=state.counts, masks=state.masks)
             (ckpt / ("ckpt_%d.json" % hi)).write_text(json.dumps({"windows": windows}, sort_keys=True))
+    del state, raw_state
+    evidence_pairs = 0
+    if aliases is not None:
+        evidence_pairs = evidence_pass(source, out, edges, shield_set, canon, eligible, aliases, outlet_idx, size)
     manifest = {
         "rule_version": gn.RULE_VERSION,
         "anchor": source.anchor.isoformat(),
@@ -512,8 +726,49 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
     }
     if canon is not None:
         manifest["canon"] = {"ids": int(len(canon)), "aliases": int(len(canon.folded_ids()))}
+    if aliases is not None:
+        manifest["evidence"] = {"pairs": int(evidence_pairs), "slots": gn.EVIDENCE_SLOTS,
+                                "aliased_entities": int(len(aliases))}
+    if ownership is not None:
+        manifest["ownership"] = {"rows": int(len(ownership)), "as_of": int_to_iso_max(ownership)}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
     return manifest
+
+
+# ----------------------------------------------------------------------------------------------- ownership
+def int_to_iso_max(own: gn.Ownership) -> Optional[str]:
+    return gn.int_to_iso(int(own.as_of.max())) if len(own) else None
+
+
+def build_ownership(rows: Iterable[Sequence], entity_types, entity_names: Dict[int, str],
+                    canon: Optional[ec.Canon] = None) -> gn.Ownership:
+    """ksei.npz from (holder_id, issuer_id, stake_pct, as_of, holder_kind) rows (entity_relations, relation
+    'shareholder_of', source 'ksei'): the latest as_of only; controller, affiliate and holder kinds only (a custodian
+    holds for someone else); a PERSON holder that `is_ksei_person_guarded` rejects (one-word names, homonyms), or whose
+    name is unknown, is left out; ids go through the SYS-350 map and a row that folds to one entity is dropped.
+    A holder and issuer pair seen twice keeps the larger stake and the stronger kind."""
+    rows = [r for r in rows]
+    latest = max((r[3] for r in rows), default=None)
+    best: Dict[Tuple[int, int], Tuple[float, int, int]] = {}
+    for holder, issuer, stake, as_of, kind in rows:
+        if as_of != latest or kind not in gn.OWN_KIND_CODES:
+            continue
+        if entity_types.get(int(holder), "") == "PERSON":
+            name = entity_names.get(int(holder))
+            if not name or is_ksei_person_guarded(name):
+                continue
+        h, i = (canon.map(int(holder)), canon.map(int(issuer))) if canon is not None else (int(holder), int(issuer))
+        if h == i:
+            continue
+        old = best.get((h, i))
+        cand = (float(stake), gn.OWN_KIND_CODES[kind], gn.date_to_int(as_of))
+        best[(h, i)] = cand if old is None else (max(old[0], cand[0]), min(old[1], cand[1]), cand[2])
+    keys = sorted(best)
+    ents = sorted({e for k in keys for e in k})
+    return gn.Ownership(
+        [h for h, _ in keys], [i for _, i in keys], [best[k][0] for k in keys], [best[k][1] for k in keys],
+        [best[k][2] for k in keys], ents,
+        [gn.TYPE_CODES.get(entity_types.get(e, ""), gn.OTHER_TYPE) for e in ents])
 
 
 # ------------------------------------------------------------------------------------------------ CLI
@@ -553,6 +808,43 @@ def load_affiliations(conn) -> List[Tuple[int, int, float, int]]:
         rows = cur.fetchall()
     conn.rollback()
     return [(int(p), int(o), float(c), int(n)) for p, o, c, n in rows]
+
+
+def load_ownership_rows(conn) -> List[Tuple[int, int, float, date, str]]:
+    """KSEI shareholder rows (entity_relations, source 'ksei'); [] when the columns are absent. Read-only."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT subject_id, object_id, stake_pct, as_of, holder_kind FROM entity_relations "
+                    "WHERE relation_type = 'shareholder_of' AND source = 'ksei' AND as_of IS NOT NULL")
+        rows = cur.fetchall()
+    conn.rollback()
+    return [(int(h), int(i), float(p or 0.0), d, k) for h, i, p, d, k in rows]
+
+
+def load_names(conn):
+    """A callable for build_network: {entity id: [name]} of the wanted ids, read in chunks."""
+    def fetch(ids) -> Dict[int, List[str]]:
+        out: Dict[int, List[str]] = {}
+        wanted = [int(i) for i in ids]
+        for lo in range(0, len(wanted), 20000):
+            with conn.cursor() as cur:
+                cur.execute("SELECT entity_id, name FROM entities WHERE entity_id = ANY(%s)", (wanted[lo:lo + 20000],))
+                for e, n in cur.fetchall():
+                    out.setdefault(int(e), []).append(str(n))
+        conn.rollback()
+        return out
+    return fetch
+
+
+def holder_names(conn, rows) -> Dict[int, str]:
+    """Names of the PERSON holders of `rows`, for the guarded-person check."""
+    ids = sorted({int(r[0]) for r in rows})
+    out: Dict[int, str] = {}
+    for lo in range(0, len(ids), 20000):
+        with conn.cursor() as cur:
+            cur.execute("SELECT entity_id, name FROM entities WHERE entity_id = ANY(%s)", (ids[lo:lo + 20000],))
+            out.update({int(e): str(n) for e, n in cur.fetchall()})
+    conn.rollback()
+    return out
 
 
 def report(conn, out: Path, manifest: dict) -> dict:
@@ -595,14 +887,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--report", action="store_true", help="print the AC4 numbers after the build")
     ap.add_argument("--checkpoint", default=None, help="directory for pass-one and per-year checkpoints")
     ap.add_argument("--resume", action="store_true", help="continue from the newest checkpoint in --checkpoint")
+    ap.add_argument("--no-evidence", action="store_true", help="build the SYS-345 windows without naming evidence")
     args = ap.parse_args(argv)
     logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
     try:
         conn = gn.open_readonly(_connect())
         types = load_entity_types(conn)
         affiliations = load_affiliations(conn)
+        canon_file = Path(args.output) / CANON_FILE
+        canon = ec.load_canon(canon_file) if canon_file.exists() else None
+        rows = load_ownership_rows(conn)
+        ownership = build_ownership(rows, types, holder_names(conn, rows), canon) if rows else None
         manifest = build_network(DbSource(conn), args.output, types, checkpoint_dir=args.checkpoint,
-                                 resume=args.resume, affiliations=affiliations)
+                                 resume=args.resume, affiliations=affiliations,
+                                 names=None if args.no_evidence else load_names(conn), ownership=ownership)
         if args.report:
             print(json.dumps(report(conn, Path(args.output), manifest), indent=1))
         conn.close()

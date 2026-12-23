@@ -2,7 +2,12 @@
 
 Windows are read lazily from `data/general_network/<window>.npz` (SYS-345, `GeneralNetwork`, three-window LRU).
 Names, proof articles and entity search come from Postgres through `PostgresJaringanDB`: read-only session, jit
-off, never a write. Zero ML imports. Every response is cached under a key that holds the language, so an `id`
+off, never a write. Zero ML imports.
+
+SYS-351 (#725, ADR-056): a window built with naming evidence is read by `gn.find_strict_path`: a hop is proven by a KSEI
+ownership row (ksei.npz next to the windows) or by >= 2 articles from >= 2 outlets that name both ends, so no proof
+query runs at read time; only the shown headlines and their naming snippets are read. Windows without the evidence
+arrays keep the SYS-345 engine and its per-hop proof query. Every response is cached under a key that holds the language, so an `id`
 answer is never served to an `en` reader. Entity names and headlines are news, not chrome: each carries
 `"lang": "id"` for the page to tag, and is never translated.
 """
@@ -17,6 +22,7 @@ import numpy as np
 
 from newscrawler.core import entity_canon as ec
 from newscrawler.core import general_network as gn
+from newscrawler.core import public_safe
 from newscrawler.web import i18n
 
 DEFAULT_DIR = Path(__file__).resolve().parents[2] / "data" / "general_network"
@@ -30,6 +36,7 @@ ENTITY_LIMIT = 12
 CANON_FETCH = 10                    # SYS-350: rows asked of the search per slot, so aliases of one entity do not eat slots
 MIN_QUERY = 2
 HEADLINES_PER_HOP = 2
+SNIPPET_MAX_CHARS = 600
 CACHE_TTL_S = 300.0
 CACHE_MAX = 256
 POOL_MAX = 4
@@ -112,6 +119,22 @@ class PostgresJaringanDB:
         rows = self._rows("SELECT sitemap_id, headline, sources, link FROM sitemaps WHERE sitemap_id = ANY(%s)", (ids,))
         return {int(s): (_unescape(h or ""), str(src or ""), str(link or "")) for s, h, src, link in rows}
 
+    def snippets(self, sitemap_ids: Iterable[int], entity_ids: Optional[Iterable[int]] = None) -> Dict[int, List[str]]:
+        """The stored context_snippet texts of these articles (SYS-351). The builder counted a snippet of any of the
+        article's mentions as naming evidence, so `entity_ids=None` reads them all; a list narrows it."""
+        sids = sorted({int(i) for i in sitemap_ids})
+        if not sids:
+            return {}
+        sql, params = ("SELECT sitemap_id, context_snippet FROM entity_mentions WHERE sitemap_id = ANY(%s) "
+                       "AND context_snippet IS NOT NULL"), (sids,)
+        if entity_ids is not None:
+            sql, params = sql + " AND entity_id = ANY(%s)", (sids, sorted({int(i) for i in entity_ids}))
+        out: Dict[int, List[str]] = {}
+        for sid, text in self._rows(sql, params):
+            if text and text not in out.setdefault(int(sid), []):
+                out[int(sid)].append(str(text))
+        return out
+
     def search(self, prefix: str, limit: int) -> List[Tuple[int, str, str]]:
         """Clean entities (people, organisations, places) over the whole `entities` table, busiest first."""
         norm = _normalise(prefix)
@@ -122,6 +145,10 @@ class PostgresJaringanDB:
             "ORDER BY mention_count DESC, entity_id LIMIT %s",
             (list(CLEAN_TYPES), like + "%", "% " + like + "%", int(limit)))
         return [(int(i), str(n), str(t)) for i, n, t in rows]
+
+
+def gn_ownership_file() -> str:
+    return "ksei.npz"
 
 
 def _unescape(text: str) -> str:
@@ -165,6 +192,7 @@ class JaringanService:
         self._load_lock = threading.Lock()
         self._summaries: Dict[str, tuple] = {}     # window -> (network, its cluster summary): built once per load
         self._canon: Tuple[Optional[tuple], Optional[ec.Canon]] = (None, None)
+        self._own: Tuple[Optional[tuple], Optional[gn.Ownership]] = (None, None)
 
     # -- plumbing
     def _network(self, window: str) -> Optional[gn.GeneralNetwork]:
@@ -199,6 +227,19 @@ class JaringanService:
         if self._canon[0] != stamp:
             self._canon = (stamp, ec.load_canon(path))
         return self._canon[1]
+
+    def _ownership(self) -> Tuple[Optional[tuple], Optional[gn.Ownership]]:
+        """(stamp, KSEI ownership graph) from ksei.npz next to the windows; (None, None) when absent."""
+        path = self.directory / gn_ownership_file()
+        try:
+            st = path.stat()
+        except OSError:
+            self._own = (None, None)
+            return self._own
+        stamp = (st.st_mtime_ns, st.st_size)
+        if self._own[0] != stamp:
+            self._own = (stamp, gn.load_ownership(path))
+        return self._own
 
     @staticmethod
     def _lang(lang: Optional[str]) -> str:
@@ -287,12 +328,15 @@ class JaringanService:
         canon = self._canon_map()
         if canon is not None:
             a, z = canon.map(int(a)), canon.map(int(z))
-        key = ("path", lang, window, int(a), int(z))
+        own_stamp, own = self._ownership()
+        key = ("path", lang, window, int(a), int(z), own_stamp, public_safe.is_public_safe())
         with i18n.pinned(lang):
             net = self._network(window)
             if net is None:
                 return {**self._chrome(lang, window, False), "status": "no_clean_path",
                         "message": i18n.copy.JARINGAN_UNAVAILABLE, "nodes": [], "hops": [], "tried": 0}
+            if net.has_evidence:
+                return self._memo(key, lambda: self._build_strict_path(net, own, canon, lang, window, int(a), int(z)))
             return self._memo(key, lambda: self._build_path(net, lang, window, int(a), int(z)))
 
     def _build_path(self, net, lang, window, a: int, z: int) -> dict:
@@ -324,6 +368,102 @@ class JaringanService:
                                "lang": NEWS_LANG} for s in picked[h]]})
         return {**out, "status": status, "message": message, "tried": res.tried,
                 "nodes": [self._node(net, i, names) for i in idx], "hops": hops}
+
+    # -- strict proof (SYS-351)
+    @staticmethod
+    def _members(canon: Optional[ec.Canon], entity_id: int) -> List[int]:
+        """The entity and every alias id folded into it."""
+        if canon is None:
+            return [entity_id]
+        return sorted({entity_id} | {int(x) for x in canon.alias_ids[canon.canon_ids == entity_id]})
+
+    def _no_path(self, out: dict, tried: int) -> dict:
+        return {**out, "status": "no_clean_path", "message": i18n.copy.JARINGAN_NO_PATH, "nodes": [], "hops": [],
+                "tried": tried}
+
+    def _off_window_node(self, eid: int, name: str, own: Optional[gn.Ownership], xy: Tuple[float, float]) -> dict:
+        code = own.type_code(eid) if own is not None else None
+        return {"id": eid, "name": name, "type": _type_name(code if code is not None else gn.OTHER_TYPE), "cluster": -1,
+                "mega": False, "degree": 0, "x": round(xy[0], 3), "y": round(xy[1], 3), "lang": NEWS_LANG,
+                "in_window": False}
+
+    def _build_strict_path(self, net, own, canon, lang, window, a: int, z: int) -> dict:
+        c = i18n.copy
+        out = {**self._chrome(lang, window, True), "strict": True, "note": c.JARINGAN_STRICT_NOTE}
+        res = gn.find_strict_path(net, a, z, own)
+        if res.status == "no_clean_path":
+            return self._no_path(out, res.tried)
+        news_sids = sorted({s for hop in res.hops for s, _ in hop.proofs}, reverse=True)
+        heads = self.db.headlines(news_sids) if news_sids else {}
+        picked: List[List[int]] = []
+        for hop in res.hops:
+            chosen, seen = [], set()
+            for sid, _o in sorted(hop.proofs, reverse=True):
+                source = heads.get(sid, ("", "", ""))[1]
+                if hop.kind == "news" and sid in heads and source not in seen:
+                    chosen.append(sid)
+                    seen.add(source)
+                if len(chosen) == HEADLINES_PER_HOP:
+                    break
+            if hop.kind == "news" and len(chosen) < HEADLINES_PER_HOP:
+                return self._no_path(out, res.tried)          # two proofs must come from two named outlets
+            picked.append(chosen)
+        ends = [(res.nodes[h], res.nodes[h + 1]) for h in range(len(res.hops))]
+        members = {e: self._members(canon, e) for pair in ends for e in pair}
+        all_ids = sorted({m for ms in members.values() for m in ms} | set(res.nodes))
+        names = self.db.names(all_ids)
+        chosen_sids = sorted({s for p in picked for s in p})
+        snippets = (self.db.snippets(chosen_sids, None) if chosen_sids and hasattr(self.db, "snippets") else {})
+        safe = public_safe.is_public_safe()
+        idx = [net.index_of(e) for e in res.nodes]
+        hops = []
+        for h, (hop, (u, v)) in enumerate(zip(res.hops, ends)):
+            if hop.kind == "ownership":
+                info = own.row_info(hop.own_row)
+                hops.append({"a": u, "b": v, "kind": "ownership", "shared": 0, "headlines": [],
+                             "ownership": {**info, "source": "KSEI"}, "label": self._own_label(info)})
+                continue
+            pu, pv = net.index_of(u), net.index_of(v)
+            edge = int(net.ev_edge[net.position(pu, pv)])
+            fu = [gn.fold_text(names.get(m, "")) for m in members[u]]
+            fv = [gn.fold_text(names.get(m, "")) for m in members[v]]
+            shown = []
+            for sid in picked[h]:
+                head, source, link = heads[sid]
+                text = ""
+                for cand in snippets.get(sid, ()):
+                    folded = gn.fold_text(cand)
+                    if gn.names_in(folded, fu) and gn.names_in(folded, fv):
+                        text = cand[:SNIPPET_MAX_CHARS]
+                        break
+                if text and safe and public_safe.is_benchmark_wrap(text):
+                    text = ""                                    # ADR-037: no price pattern in a public snippet
+                shown.append({"sitemap_id": sid, "headline": head, "source": source, "url": _safe_url(link),
+                              "lang": NEWS_LANG, "snippet": text, "snippet_lang": NEWS_LANG})
+            hops.append({"a": u, "b": v, "kind": "news", "shared": int(net.ev_cnt[edge]), "headlines": shown,
+                         "label": c.JARINGAN_NAMED_TOGETHER.format(n=int(net.ev_cnt[edge]),
+                                                                    outlets=int(net.ev_out[edge]))})
+        nodes = []
+        for k, (eid, i) in enumerate(zip(res.nodes, idx)):
+            if i is not None:
+                nodes.append(self._node(net, i, names))
+                continue
+            near = [net.xy[j] for j in idx[max(k - 1, 0):k + 2] if j is not None]
+            base = (float(np.mean([p[0] for p in near])), float(np.mean([p[1] for p in near]))) if near else (0.0, 0.0)
+            nodes.append(self._off_window_node(eid, names.get(eid, ""), own, (base[0] + 0.8 * (k + 1), base[1] + 0.8)))
+        status, message = ("direct", c.JARINGAN_PATH_DIRECT) if res.status == "direct" else (
+            "hidden_path", c.JARINGAN_PATH_HIDDEN)
+        return {**out, "status": status, "message": message, "tried": res.tried, "nodes": nodes, "hops": hops}
+
+    @staticmethod
+    def _own_label(info: dict) -> str:
+        c = i18n.copy
+        kind = {"controller": c.JARINGAN_OWN_KIND_CONTROLLER, "affiliate": c.JARINGAN_OWN_KIND_AFFILIATE,
+                "holder": c.JARINGAN_OWN_KIND_HOLDER}[info["holder_kind"]]
+        stake = ("%.2f" % info["stake_pct"]).rstrip("0").rstrip(".")
+        if i18n.current_lang() == "id":
+            stake = stake.replace(".", ",")
+        return c.JARINGAN_OWNERSHIP_LINE.format(kind=kind, stake=stake, date=info["as_of"])
 
     # -- /api/jaringan/expand
     def expand(self, entity_id: int, window: Optional[str] = None, exclude: Sequence[int] = (),

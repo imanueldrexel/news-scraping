@@ -13,7 +13,8 @@ faiss in the server process (checked through a launcher-only route; the app itse
     venv\\Scripts\\python.exe scripts/check_jaringan_p95.py --runs 20 --lang both
 
 It never touches 127.0.0.1:8000 (the owner's server): it binds a free port and kills only its own process tree.
-Needs data/general_network/*.npz (scripts/build_general_network.py).
+Needs data/general_network/*.npz (scripts/build_general_network.py); `--dir` points the server and the sampler at another
+directory (SYS-351: a rebuilt network under test).
 """
 import argparse
 import json
@@ -63,7 +64,7 @@ def _get_json(url: str, lang: str, timeout: float = 20.0):
 def start_server(port: int):
     if port == OWNER_PORT:
         raise SystemExit("REFUSED: never bind the owner port :%d" % OWNER_PORT)
-    env = dict(os.environ, RAG_WARM_AT_STARTUP="0")
+    env = dict(os.environ, RAG_WARM_AT_STARTUP="0", JARINGAN_NETWORK_DIR=NETWORK_DIR)
     py = os.path.join(ROOT, "venv", "Scripts", "python.exe")
     proc = subprocess.Popen([py if os.path.exists(py) else sys.executable, "-c", LAUNCHER, str(port)], cwd=ROOT,
                             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -117,7 +118,11 @@ def main(argv=None) -> int:
     ap.add_argument("--runs", type=int, default=DEFAULT_RUNS, help="timed requests per slice window and path pairs")
     ap.add_argument("--lang", choices=("en", "id", "both"), default="both", help="UI language of the requests")
     ap.add_argument("--budget-ms", type=float, default=BUDGET_MS)
+    ap.add_argument("--dir", default=None, help="network directory to serve and sample (SYS-351; default data/general_network)")
     args = ap.parse_args(argv)
+    global NETWORK_DIR
+    if args.dir:
+        NETWORK_DIR = os.path.abspath(args.dir)
     langs = ("en", "id") if args.lang == "both" else (args.lang,)
 
     net = gn.load_window(NETWORK_DIR, "12m")

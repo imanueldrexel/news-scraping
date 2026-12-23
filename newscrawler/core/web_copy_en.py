@@ -557,6 +557,13 @@ JARINGAN_STATS = "{nodes} entities · {edges} links"
 JARINGAN_MEGA_NOTE = "Mega-hubs are never used as a middle step."
 JARINGAN_ERROR = "The data could not be loaded. Try again."
 JARINGAN_SHARED = "{n} shared articles"
+# SYS-351 (#725): strict hop proof. "Named together" is not a claim of a relationship.
+JARINGAN_NAMED_TOGETHER = "Named together in {n} articles from {outlets} outlets"
+JARINGAN_OWNERSHIP_LINE = "KSEI · {kind} · {stake}% · as of {date}"
+JARINGAN_OWN_KIND_CONTROLLER = "controller"
+JARINGAN_OWN_KIND_AFFILIATE = "affiliate of the controller"
+JARINGAN_OWN_KIND_HOLDER = "shareholder"
+JARINGAN_STRICT_NOTE = "Every hop is proven by KSEI ownership data, or by 2 articles from 2 outlets that name both ends."
 
 
 def jaringan_window_label(name: str) -> str:

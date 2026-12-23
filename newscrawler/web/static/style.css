@@ -3541,6 +3541,10 @@ body.is-overlay-open {
 .jaringan-proofs li { font-size: var(--step--1); color: var(--ink); }
 .jaringan-proofs a { color: var(--link); }
 .jaringan-proofs small { color: var(--ink-2); }
+.jaringan-snippet { display: block; margin: .15rem 0 0; padding-left: .6rem; border-left: 2px solid var(--line, currentColor); color: var(--ink-2); font-size: var(--step--1); quotes: none; }
+.jaringan-snippet::before { content: "\201C"; }
+.jaringan-snippet::after { content: "\201D"; }
+.jaringan-hop-ownership .jaringan-hop-meta { font-weight: 600; color: var(--ink); }
 
 @media (max-width: 900px) {
   .jaringan-stage { grid-template-columns: minmax(0, 1fr); }
