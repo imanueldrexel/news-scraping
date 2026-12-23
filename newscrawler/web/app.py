@@ -39,6 +39,7 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
     SQLAlchemyNewsletterDataSource,
 )
 from newscrawler.core import public_safe
+from newscrawler.web import compress
 from newscrawler.web import i18n
 from newscrawler.web import jaringan
 from newscrawler.web.i18n import copy as web_copy
@@ -84,6 +85,7 @@ async def _lifespan(_app):
 
 app = FastAPI(title="NewsAggregator RAG Search", version="2.0.0", lifespan=_lifespan)
 app.add_middleware(i18n.LanguageMiddleware)
+app.add_middleware(compress.JaringanGzipMiddleware)    # SYS-354: gzip for /api/jaringan/* and /static/jaringan.js
 
 _BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=str(_BASE / "templates"))
@@ -642,6 +644,24 @@ async def jaringan_expand(entity_id: int, w: str = "", exclude: str = ""):
 @app.get("/api/jaringan/entities")
 async def jaringan_entities(q: str = ""):
     return await _jaringan_json(lambda: _get_jaringan_service().entities(q, lang=i18n.current_lang()))
+
+
+def _int_or(text: str, default=None):
+    text = (text or "").strip()
+    return int(text) if text.lstrip("-").isdigit() else default
+
+
+@app.get("/api/jaringan/ego")
+async def jaringan_ego(a: str = "", n: str = "", x: str = "", w: str = ""):
+    """SYS-354 (#728): one graph around one entity (KSEI ownership plus strict-proven news links); no `a` = a default."""
+    return await _jaringan_json(lambda: _get_jaringan_service().ego(
+        _int_or(a), n=_int_or(n, 150), x=_csv_ints(x), window=w, lang=i18n.current_lang()))
+
+
+@app.get("/api/jaringan/proof")
+async def jaringan_proof(a: int, b: int, w: str = ""):
+    """SYS-354 (#728): the proof card of one link, fetched when the link is tapped."""
+    return await _jaringan_json(lambda: _get_jaringan_service().proof(a, b, w, lang=i18n.current_lang()))
 
 
 @app.get("/edisi", response_class=HTMLResponse)

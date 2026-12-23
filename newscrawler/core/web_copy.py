@@ -542,6 +542,10 @@ JARINGAN_OWN_KIND_CONTROLLER = "pengendali"
 JARINGAN_OWN_KIND_AFFILIATE = "terafiliasi dengan pengendali"
 JARINGAN_OWN_KIND_HOLDER = "pemegang saham"
 JARINGAN_STRICT_NOTE = "Tiap lompatan dibuktikan data kepemilikan KSEI, atau 2 artikel dari 2 media yang menyebut kedua pihak."
+# SYS-354 (#728): the ego graph and the proof card of one link. The disclaimer is not a claim of a relationship.
+JARINGAN_EGO_UNKNOWN = "Entitas ini tidak ada di jaringan atau data kepemilikan."
+JARINGAN_PROOF_NONE = "Belum ada bukti kepemilikan KSEI atau 2 artikel dari 2 media untuk pasangan ini."
+JARINGAN_PROOF_DISCLAIMER = "disebut bersama, bukan afiliasi atau pelanggaran"
 
 
 def jaringan_window_label(name: str) -> str:

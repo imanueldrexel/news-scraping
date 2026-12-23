@@ -7,6 +7,9 @@ Times, over real HTTP and the production DB read-only:
     .npz load) is timed on its own and held to FIRST_TOUCH_BUDGET_MS;
   * /api/jaringan/path for N random A-Z pairs of the 12m window (each pair asked once per language, so every
     request is a cache miss that runs Dijkstra + Yen + the Shield C proof query).
+SYS-354 (#728): also the ego graph `/api/jaringan/ego?a=<seed>&n=N` at n = 150, 300, 1000 and 2000 (every run a different
+seed, so each is a response-cache miss), the n=150 body as it travels (gzip, <= 15 KB), and `/api/jaringan/proof` on
+20 random links of those graphs.
 Pass: p95 < 200 ms for each, and none of torch / onnxruntime / sentence_transformers / sklearn / transformers /
 faiss in the server process (checked through a launcher-only route; the app itself is untouched).
 
@@ -17,6 +20,7 @@ Needs data/general_network/*.npz (scripts/build_general_network.py); `--dir` poi
 directory (SYS-351: a rebuilt network under test).
 """
 import argparse
+import gzip
 import json
 import os
 import random
@@ -42,6 +46,9 @@ BUDGET_MS = 200.0
 FIRST_TOUCH_BUDGET_MS = 1000.0
 DEFAULT_RUNS = 20
 NETWORK_DIR = os.path.join(ROOT, "data", "general_network")
+EGO_SIZES = (150, 300, 1000, 2000)
+PROOF_LINKS = 20
+EGO_GZIP_MAX_BYTES = 15 * 1024
 ML_MODULES = ("torch", "onnxruntime", "sentence_transformers", "sklearn", "transformers", "faiss")
 LAUNCHER = (
     "import sys, uvicorn\n"
@@ -59,6 +66,29 @@ def _get_json(url: str, lang: str, timeout: float = 20.0):
         body = json.loads(resp.read().decode("utf-8"))
         status = resp.status
     return status, body, (time.perf_counter() - t0) * 1000.0
+
+
+def _get_gzip(url: str, lang: str, timeout: float = 30.0):
+    """(status, body, ms, bytes on the wire, content-encoding): the request a browser makes, `Accept-Encoding: gzip`."""
+    t0 = time.perf_counter()
+    req = urllib.request.Request(url, headers={"Cookie": "ns2_lang=" + lang, "Accept": "application/json",
+                                               "Accept-Encoding": "gzip"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+        encoding = resp.headers.get("Content-Encoding", "")
+        status = resp.status
+    text = gzip.decompress(raw) if encoding == "gzip" else raw
+    body = json.loads(text.decode("utf-8"))
+    return status, body, (time.perf_counter() - t0) * 1000.0, len(raw), encoding
+
+
+def random_seeds(net: gn.GeneralNetwork, n: int, seed: int = 354):
+    """n distinct non-mega entities with at least 5 neighbours, so every ego graph has something to grow."""
+    rng = random.Random(seed)
+    usable = [int(net.entity_id[i]) for i in range(len(net.entity_id))
+              if not net.mega[i] and net.degree[i] >= 5 and net.type[i] != gn.TYPE_CODES["LOCATION"]]
+    rng.shuffle(usable)
+    return usable[:n]
 
 
 def start_server(port: int):
@@ -111,6 +141,49 @@ def random_pairs(net: gn.GeneralNetwork, n: int, seed: int = 346):
                 seen.add(key)
                 pairs.append(key)
     return pairs
+
+
+def _ego_and_proof(url: str, langs, seeds, args, rows) -> bool:
+    """Times `ego` at each size and `/proof` on random links; appends (name, lang, times) rows; False on any failure."""
+    ok = True
+    links = []
+    for size in EGO_SIZES:
+        for lang in langs:
+            times = []
+            for k, seed in enumerate(seeds):
+                st, body, ms, wire, enc = _get_gzip("%s/api/jaringan/ego?a=%d&n=%d&w=12m" % (url, seed, size), lang)
+                if st != 200 or not body.get("available") or not body["nodes"]["id"]:
+                    print("FAIL ego a=%d n=%d [%s]: HTTP %s available=%s nodes=%d" % (
+                        seed, size, lang, st, body.get("available"), len(body["nodes"]["id"])))
+                    return False
+                times.append(ms)
+                if size == EGO_SIZES[0] and lang == langs[0]:
+                    links += [(body["links"]["a"][i], body["links"]["b"][i]) for i in range(len(body["links"]["a"]))]
+                    if k == 0:
+                        ok &= enc == "gzip"
+            rows.append(("ego n=%d" % size, lang, times))
+    sizes = []
+    for seed in seeds:
+        st, body, ms, wire, enc = _get_gzip("%s/api/jaringan/ego?a=%d&n=150&w=12m" % (url, seed), langs[0])
+        sizes.append((wire, len(body["nodes"]["id"]), enc))
+    biggest = max(sizes)
+    print("ego n=150 body on the wire (gzip): max %d bytes (%.1f KB) over %d seeds, content-encoding=%s; budget <= %d KB" % (
+        biggest[0], biggest[0] / 1024.0, len(sizes), biggest[2] or "none", EGO_GZIP_MAX_BYTES // 1024))
+    ok &= biggest[0] <= EGO_GZIP_MAX_BYTES and biggest[2] == "gzip"
+    rng = random.Random(354)
+    picked = rng.sample(sorted(set(links)), min(PROOF_LINKS, len(set(links))))
+    for lang in langs:
+        times, statuses = [], {}
+        for a, b in picked:
+            st, body, ms, _, _ = _get_gzip("%s/api/jaringan/proof?a=%d&b=%d&w=12m" % (url, a, b), lang)
+            if st != 200:
+                print("FAIL proof %d-%d [%s]: HTTP %s" % (a, b, lang, st))
+                return False
+            statuses[body["status"]] = statuses.get(body["status"], 0) + 1
+            times.append(ms)
+        print("proof statuses [%s]: %s" % (lang, dict(sorted(statuses.items()))))
+        rows.append(("proof %d random links" % len(picked), lang, times))
+    return ok and len(picked) == PROOF_LINKS
 
 
 def main(argv=None) -> int:
@@ -171,6 +244,13 @@ def main(argv=None) -> int:
         print("path statuses over %d requests: %s" % (len(pairs) * len(langs), dict(sorted(statuses.items()))))
 
         for name, lang, times in rows:
+            p = base.p95(times)
+            print("%-22s [%s] (%d runs): p50=%.1f ms p95=%.1f ms max=%.1f ms" % (
+                name, lang, len(times), base.p50(times), p, max(times)))
+            ok &= p < args.budget_ms
+
+        ok &= _ego_and_proof(url, langs, random_seeds(net, args.runs), args, rows)
+        for name, lang, times in rows[-(len(EGO_SIZES) + 1) * len(langs):]:
             p = base.p95(times)
             print("%-22s [%s] (%d runs): p50=%.1f ms p95=%.1f ms max=%.1f ms" % (
                 name, lang, len(times), base.p50(times), p, max(times)))

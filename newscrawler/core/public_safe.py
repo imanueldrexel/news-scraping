@@ -92,6 +92,11 @@ def _stub(text: str, outlet: str = "") -> str:
     return f"{_label(text)}: ringkasan pasar di {outlet}" if outlet else f"{_label(text)}: ringkasan pasar"
 
 
+def link_card_headline(text: str, outlet: str = "") -> str:
+    """The SYS-348 link-card stub of a benchmark-wrap `text` (its subject and its outlet, no figure)."""
+    return _stub(text, outlet)
+
+
 def _strings(value: Any) -> List[str]:
     if isinstance(value, str):
         return [value]

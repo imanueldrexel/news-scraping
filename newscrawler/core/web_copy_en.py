@@ -564,6 +564,10 @@ JARINGAN_OWN_KIND_CONTROLLER = "controller"
 JARINGAN_OWN_KIND_AFFILIATE = "affiliate of the controller"
 JARINGAN_OWN_KIND_HOLDER = "shareholder"
 JARINGAN_STRICT_NOTE = "Every hop is proven by KSEI ownership data, or by 2 articles from 2 outlets that name both ends."
+# SYS-354 (#728): the ego graph and the proof card of one link. The disclaimer is not a claim of a relationship.
+JARINGAN_EGO_UNKNOWN = "This entity is not in the network or the ownership data."
+JARINGAN_PROOF_NONE = "No KSEI ownership row or 2 articles from 2 outlets prove this pair yet."
+JARINGAN_PROOF_DISCLAIMER = "co-mentioned, not affiliation or wrongdoing"
 
 
 def jaringan_window_label(name: str) -> str:
