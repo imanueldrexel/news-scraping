@@ -1,5 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ copy.JARINGAN_TITLE }}{% endblock %}
+{% block head_extra %}{% if three_d %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ og.title }}">
+<meta property="og:description" content="{{ og.desc }}">
+<meta name="description" content="{{ og.desc }}">
+{% endif %}{% endblock %}
 {% block content %}
 {#- SYS-346 (#719, ADR-055): zero-build Canvas explorer; static/jaringan.js draws it from /api/jaringan/*. -#}
 {%- set js_copy = {
@@ -9,14 +15,26 @@
   "clusterItem": copy.JARINGAN_CLUSTER_ITEM, "noPath": copy.JARINGAN_NO_PATH, "mega": copy.JARINGAN_MEGA_NOTE,
   "canvas": copy.JARINGAN_CANVAS_LABEL
 } -%}
+{%- if three_d %}{% set js_copy = dict(js_copy, **{
+  "notice": copy.JARINGAN_NOTICE_FALLBACK, "notice2d": copy.JARINGAN_NOTICE_2D, "grow": copy.JARINGAN_GROW,
+  "share": copy.JARINGAN_SHARE, "shareText": copy.JARINGAN_SHARE_TEXT, "shareCopied": copy.JARINGAN_SHARE_COPIED,
+  "proofLoading": copy.JARINGAN_PROOF_LOADING, "nodeSummary": copy.JARINGAN_NODE_SUMMARY,
+  "disclaimer": copy.JARINGAN_PROOF_DISCLAIMER, "kseiDisclaimer": copy.JARINGAN_KSEI_DISCLAIMER,
+  "named": copy.JARINGAN_NAMED_TOGETHER, "ownLine": copy.JARINGAN_OWNERSHIP_LINE, "unknown": copy.JARINGAN_EGO_UNKNOWN,
+  "proofNone": copy.JARINGAN_PROOF_NONE, "hopPrev": copy.JARINGAN_HOP_PREV, "hopNext": copy.JARINGAN_HOP_NEXT,
+  "kindController": copy.JARINGAN_OWN_KIND_CONTROLLER, "kindAffiliate": copy.JARINGAN_OWN_KIND_AFFILIATE,
+  "kindHolder": copy.JARINGAN_OWN_KIND_HOLDER
+}) %}{% endif -%}
 <main class="page jaringan-page" id="jaringan" data-window="{{ window }}"
-      data-a="{{ pick_a[0] if pick_a else '' }}" data-z="{{ pick_z[0] if pick_z else '' }}">
+      data-a="{{ pick_a[0] if pick_a else '' }}" data-z="{{ pick_z[0] if pick_z else '' }}"
+      {%- if three_d %} data-view="{{ state.view }}" data-n="{{ state.n }}" data-x="{{ state.x }}"
+      data-layer="{{ state.layer }}" data-color="{{ state.color }}" data-hop="{{ state.hop }}"{% endif %}>
   <header class="svg-surface-head jaringan-head">
     <h1>{{ copy.JARINGAN_HEADING }}</h1>
     <p class="svg-surface-sub">{{ copy.JARINGAN_SUB }}</p>
   </header>
 
-  <form class="jaringan-controls" id="jaringan-controls" autocomplete="off" onsubmit="return false">
+  {%- set filters %}
     <div class="field jaringan-field">
       <label for="jaringan-window">{{ copy.JARINGAN_WINDOW_LABEL }}</label>
       <select id="jaringan-window" name="w">
@@ -40,6 +58,8 @@
       </select>
     </div>
 
+  {%- endset %}
+  {%- set picks %}
     {%- for side, pick, label in (("a", pick_a, copy.JARINGAN_START_LABEL), ("z", pick_z, copy.JARINGAN_END_LABEL)) %}
     <div class="field jaringan-field jaringan-pick" data-pick="{{ side }}">
       <label for="jaringan-{{ side }}">{{ label }}</label>
@@ -56,12 +76,106 @@
     </div>
     {%- endfor %}
 
+  {%- endset %}
+  {%- set actions %}
     <div class="jaringan-actions">
       <button type="button" class="btn btn-sm" id="jaringan-find">{{ copy.JARINGAN_FIND }}</button>
       <button type="button" class="btn btn-secondary btn-sm" id="jaringan-reset">{{ copy.JARINGAN_CLEAR }}</button>
     </div>
-  </form>
+  {%- endset %}
 
+  {%- if three_d %}
+  <form class="jaringan-controls jaringan-controls-3d" id="jaringan-controls" autocomplete="off" onsubmit="return false">
+{{ picks }}
+{{ actions }}
+    <details class="jaringan-advanced">
+      <summary>{{ copy.JARINGAN_ADVANCED }}</summary>
+      <div class="jaringan-advanced-body">
+{{ filters }}
+      </div>
+    </details>
+  </form>
+  {%- else %}
+  <form class="jaringan-controls" id="jaringan-controls" autocomplete="off" onsubmit="return false">
+{{ filters }}
+{{ picks }}
+{{ actions }}
+  </form>
+  {%- endif %}
+
+  {%- if three_d %}
+  <div class="jaringan3d-bar" id="jaringan3d-bar">
+    <div class="jaringan-pills" role="group" aria-label="{{ copy.JARINGAN_LAYER_LABEL }}">
+      <button type="button" class="jaringan-pill" data-layer="all" aria-pressed="{{ 'true' if state.layer == 'all' else 'false' }}">{{ copy.JARINGAN_LAYER_ALL }}</button>
+      <button type="button" class="jaringan-pill" data-layer="own" aria-pressed="{{ 'true' if state.layer == 'own' else 'false' }}">{{ copy.JARINGAN_LAYER_OWN }}</button>
+      <button type="button" class="jaringan-pill" data-layer="news" aria-pressed="{{ 'true' if state.layer == 'news' else 'false' }}">{{ copy.JARINGAN_LAYER_NEWS }}</button>
+    </div>
+    <div class="jaringan-pills" role="group" aria-label="{{ copy.JARINGAN_COLOR_LABEL }}">
+      <button type="button" class="jaringan-pill" data-color="type" aria-pressed="{{ 'true' if state.color == 'type' else 'false' }}">{{ copy.JARINGAN_COLOR_TYPE }}</button>
+      <button type="button" class="jaringan-pill" data-color="cluster" aria-pressed="{{ 'true' if state.color == 'cluster' else 'false' }}">{{ copy.JARINGAN_COLOR_CLUSTER }}</button>
+    </div>
+    <div class="jaringan-pills">
+      <button type="button" class="btn btn-secondary btn-sm" id="jaringan-grow">{{ copy.JARINGAN_GROW }}</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="jaringan-view" aria-pressed="{{ 'true' if state.view == '2d' else 'false' }}">3D / 2D</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="jaringan-share">{{ copy.JARINGAN_SHARE }}</button>
+    </div>
+    <details class="jaringan-motion">
+      <summary>{{ copy.JARINGAN_MOTION }}</summary>
+      <div class="jaringan-motion-body">
+        <label for="jaringan-gravity">{{ copy.JARINGAN_GRAVITY }}</label>
+        <input type="range" id="jaringan-gravity" min="0" max="100" value="0">
+        <label for="jaringan-stretch">{{ copy.JARINGAN_STRETCH }}</label>
+        <input type="range" id="jaringan-stretch" min="0" max="100" value="50">
+        <button type="button" class="btn btn-secondary btn-sm" id="jaringan-freeze" aria-pressed="false">{{ copy.JARINGAN_FREEZE }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="jaringan-motion-reset">{{ copy.JARINGAN_MOTION_RESET }}</button>
+      </div>
+    </details>
+  </div>
+  <p class="jaringan-notice" id="jaringan-notice" role="status" aria-live="polite" hidden></p>
+
+  <div class="jaringan-stage jaringan-stage-3d">
+    <div class="jaringan3d-wrap" id="jaringan3d-wrap">
+      <div class="jaringan3d-stage" id="jaringan3d-stage" tabindex="0" role="img" aria-label="{{ copy.JARINGAN_STAGE_LABEL }}"{% if state.view == '2d' %} hidden{% endif %}></div>
+    <div class="jaringan-canvas-wrap" id="jaringan-wrap"{% if state.view != '2d' %} hidden{% endif %}>
+      <canvas id="jaringan-canvas" class="jaringan-canvas" width="300" height="300" tabindex="0"
+              role="img" aria-label="{{ copy.JARINGAN_CANVAS_LABEL }}"></canvas>
+      <div class="jaringan-zoom">
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="in" aria-label="{{ copy.JARINGAN_ZOOM_IN }}" title="{{ copy.JARINGAN_ZOOM_IN }}">+</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="out" aria-label="{{ copy.JARINGAN_ZOOM_OUT }}" title="{{ copy.JARINGAN_ZOOM_OUT }}">−</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="fit" aria-label="{{ copy.JARINGAN_ZOOM_RESET }}" title="{{ copy.JARINGAN_ZOOM_RESET }}">⤢</button>
+      </div>
+      <p class="jaringan-status" id="jaringan-status" role="status" aria-live="polite">{{ copy.JARINGAN_LOADING }}</p>
+      <ul class="jaringan-legend" id="jaringan-legend" aria-hidden="true"></ul>
+    </div>
+
+      <aside class="jaringan-drawer jaringan-sheet" id="jaringan-drawer" data-sheet-state="peek" aria-labelledby="jaringan-drawer-title">
+        <div class="jaringan-sheet-head">
+          <h2 id="jaringan-drawer-title">{{ copy.JARINGAN_DRAWER_HEADING }}</h2>
+          <div class="jaringan-sheet-sizes" role="group" aria-label="{{ copy.JARINGAN_SHEET_LABEL }}">
+            <button type="button" class="jaringan-size" data-sheet="peek" aria-pressed="true">{{ copy.JARINGAN_SHEET_PEEK }}</button>
+            <button type="button" class="jaringan-size" data-sheet="half" aria-pressed="false">{{ copy.JARINGAN_SHEET_HALF }}</button>
+            <button type="button" class="jaringan-size" data-sheet="full" aria-pressed="false">{{ copy.JARINGAN_SHEET_FULL }}</button>
+          </div>
+        </div>
+        <div class="jaringan-sheet-body">
+          <p class="jaringan-verdict" id="jaringan-verdict" role="status"></p>
+          <p class="jaringan-empty" id="jaringan-empty">{{ copy.JARINGAN_DRAWER_EMPTY }}</p>
+          <p class="jaringan-hop-meta" id="jaringan-summary"></p>
+          <div class="jaringan-stepper" id="jaringan-stepper" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" id="jaringan-hop-prev" aria-label="{{ copy.JARINGAN_HOP_PREV }}" title="{{ copy.JARINGAN_HOP_PREV }}">‹</button>
+            <span id="jaringan-hop-label" role="status"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="jaringan-hop-next" aria-label="{{ copy.JARINGAN_HOP_NEXT }}" title="{{ copy.JARINGAN_HOP_NEXT }}">›</button>
+          </div>
+          <ol class="jaringan-hops" id="jaringan-hops"></ol>
+          <div class="jaringan-proof" id="jaringan-proof" aria-live="polite"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="jaringan-expand" hidden>{{ copy.JARINGAN_EXPAND }}</button>
+          <p class="jaringan-disclaimer">{{ copy.JARINGAN_PROOF_DISCLAIMER }}</p>
+          <p class="jaringan-disclaimer">{{ copy.JARINGAN_KSEI_DISCLAIMER }}</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+  {%- else %}
   <div class="jaringan-stage">
     <div class="jaringan-canvas-wrap" id="jaringan-wrap">
       <canvas id="jaringan-canvas" class="jaringan-canvas" width="300" height="300" tabindex="0"
@@ -83,7 +197,14 @@
       <button type="button" class="btn btn-secondary btn-sm" id="jaringan-expand" hidden>{{ copy.JARINGAN_EXPAND }}</button>
     </aside>
   </div>
+  {%- endif %}
   <script type="application/json" id="jaringan-copy">{{ js_copy|tojson }}</script>
 </main>
+{%- if three_d %}
+<script src="/static/jaringan3d.js?v={{ bundle_hash }}" defer></script>
 <script src="/static/jaringan.js" defer></script>
+<script src="/static/jaringan3d_page.js?v={{ page_hash }}" defer></script>
+{%- else %}
+<script src="/static/jaringan.js" defer></script>
+{%- endif %}
 {% endblock %}

@@ -13,3 +13,7 @@ data/timeline_eval/** text eol=lf
 data/ticker_eval/ticker_story_guide.md text eol=lf
 # DBT-94 (#632): the ticker guide is pinned by sha256 in scripts/experiments/ticker_e1.py (FROZEN_GUIDE_SHA256).
 data/ticker_eval/ticker_guide.md text eol=lf
+# SYS-355 (#729): the 3D engine sources and committed bundle are pinned by sha256 in jaringan3d.build.json;
+# core.autocrlf=true would write CRLF and change those hashes. Always LF.
+frontend/jaringan3d/** text eol=lf
+newscrawler/web/static/jaringan3d* text eol=lf

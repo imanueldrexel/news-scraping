@@ -192,3 +192,6 @@ package/*
 
 # SYS-345 (ADR-055): nightly general entity network artifacts (never commit binary .npz)
 /data/general_network/
+
+# SYS-355: the 3D engine build tool; dependencies are never committed (the lockfile pins them)
+frontend/jaringan3d/node_modules/
