@@ -1,7 +1,6 @@
 # OPS-86 (#691) -- Lightweight top-5 originator fast-lane sitemap/RSS poller (ADR-037 isolated lane)
-Status: ready-for-qa
-Held until: 2026-12-20 (AC3: 24h live polling soak across the 5 originators post-deploy/post-enable; run `venv\Scripts\python.exe scripts/check_fast_lane_lag.py --hours 24`)
-Round: 0 / 3
+Status: needs-decision
+Round: 1 / 3
 Red commit: f8b93db70199ef2b54a3bb5dc607fb1f047d8b75
 Contract frozen: 2026-12-19
 
@@ -23,6 +22,9 @@ Contract frozen: 2026-12-19
 ## QA findings
 | ID | Round | Kind | Cites | Reproduction | Status |
 |----|-------|------|-------|--------------|--------|
+| F1 | 1 | NEEDS-DECISION | AC3 | `check_fast_lane_lag.py --hours 24`: p90 485.3 min (gate 30) from 419 overnight-backlog items at the 06:30 resume; active hours p90 12.8 min; 0 blocks; 0 collisions | open (owner) |
+| F2 | 1 | FOLLOW-UP | -- | KONTAN LocationParseError + 404 every cycle, failed_sources empty; filed OPS-94 (#732) | filed |
+| F3 | 1 | NIT | -- | published_at outliers (DETIK 2018) distort p95/max | noted |
 
 ## Dev log (newest first, 1-3 lines per session)
 - 2026-12-19: Implemented unified top-5 originator fast-lane poller (`newscrawler/core/fast_lane.py`, `scripts/run_fast_lane_poller.py`), staging migration (`scripts/migrate_fast_lane.sql`, registered in `scripts/migrate.py` with ORM parity in `table.py`), and lag checker (`scripts/check_fast_lane_lag.py`); fixed `_test_conn()` helper in `tests/integration/test_ops86_integration.py` to use `SQLAlchemyClient.get_session().get_bind().raw_connection()`.
