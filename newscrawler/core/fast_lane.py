@@ -570,11 +570,27 @@ def _percentile(sorted_vals: Sequence[float], pct: float) -> Optional[float]:
     return float(sorted_vals[lo] + frac * (sorted_vals[hi] - sorted_vals[lo]))
 
 
+def active_window_lag_minutes(published_at: datetime, first_seen_at: datetime) -> float:
+    """Lag from the moment the poller could first see the item (OPS-86 AC3, owner 2026-12-24).
+
+    lag = first_seen_at - max(published_at, start of the active window first_seen_at falls in);
+    the window start is the latest 06:30 WIB at or before first_seen_at, so overnight
+    (20:00-06:30 WIB) time is not counted.
+    """
+    seen = to_wib(first_seen_at)
+    start = seen.replace(hour=ACTIVE_START_HM[0], minute=ACTIVE_START_HM[1], second=0, microsecond=0)
+    if start > seen:
+        start -= timedelta(days=1)
+    visible_from = max(to_wib(published_at), start)
+    return max(0.0, (seen - visible_from).total_seconds() / 60.0)
+
+
 def compute_lag_report(
     items: Iterable[Mapping[str, object]],
     poll_events: Iterable[Mapping[str, object]] = (),
     lock_collisions: int = 0,
     lag_p90_limit_min: float = LAG_P90_LIMIT_MINUTES,
+    lag_fn=None,
 ) -> LagReport:
     all_lags: List[float] = []
     by_source: Dict[str, List[float]] = {s: [] for s in FAST_LANE_SOURCES}
@@ -584,7 +600,10 @@ def compute_lag_report(
         seen = row.get("first_seen_at")
         if not isinstance(pub, datetime) or not isinstance(seen, datetime):
             continue
-        lag_min = max(0.0, (to_wib(seen) - to_wib(pub)).total_seconds() / 60.0)
+        if lag_fn is None:
+            lag_min = max(0.0, (to_wib(seen) - to_wib(pub)).total_seconds() / 60.0)
+        else:
+            lag_min = lag_fn(pub, seen)
         all_lags.append(lag_min)
         src = str(row.get("source") or "").upper()
         if src in by_source:
@@ -626,4 +645,20 @@ def compute_lag_report(
         lock_collisions=lock_collisions,
         per_source=per_source,
         passed=passed,
+    )
+
+
+def compute_active_lag_report(
+    items: Iterable[Mapping[str, object]],
+    poll_events: Iterable[Mapping[str, object]] = (),
+    lock_collisions: int = 0,
+    lag_p90_limit_min: float = LAG_P90_LIMIT_MINUTES,
+) -> LagReport:
+    """OPS-86 AC3 (owner 2026-12-24): same gate as compute_lag_report, lag excludes the overnight pause."""
+    return compute_lag_report(
+        items,
+        poll_events=poll_events,
+        lock_collisions=lock_collisions,
+        lag_p90_limit_min=lag_p90_limit_min,
+        lag_fn=active_window_lag_minutes,
     )

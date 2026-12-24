@@ -19,6 +19,7 @@ from newscrawler.core.fast_lane import (
     LAG_P90_LIMIT_MINUTES,
     WIB,
     LagReport,
+    compute_active_lag_report,
     compute_lag_report,
     to_wib,
 )
@@ -86,18 +87,24 @@ def count_lock_collisions(events: Sequence[Dict[str, object]]) -> int:
     return sum(1 for ev in events if ev.get("lock_collision"))
 
 
-def format_report(report: LagReport, hours: int) -> str:
+def format_report(report: LagReport, hours: int, raw_report: Optional[LagReport] = None) -> str:
     status = "PASS" if report.passed else "FAIL"
     lines = [
         f"OPS-86 Fast-Lane Lag Report (window={hours}h): {status}",
+        "  Measure           : active-window lag = first_seen_at - max(published_at, active window start 06:30 WIB)",
         f"  Timestamped items : {report.sample_count}",
         f"  Listing lag p50   : {report.p50_minutes} min",
         f"  Listing lag p90   : {report.p90_minutes} min (gate <= {LAG_P90_LIMIT_MINUTES:.1f} min)",
         f"  Listing lag p95   : {report.p95_minutes} min",
         f"  HTTP 403/429 count: {report.block_count} (gate == 0)",
         f"  Lock collisions   : {report.lock_collisions} (gate == 0)",
-        "  Per-source breakdown:",
     ]
+    if raw_report is not None:
+        lines.append(
+            f"  Raw lag (informational, not gated; counts overnight pause): n={raw_report.sample_count}"
+            f"  p50={raw_report.p50_minutes} min  p90={raw_report.p90_minutes} min  p95={raw_report.p95_minutes} min"
+        )
+    lines.append("  Per-source breakdown:")
     for src, stats in report.per_source.items():
         lines.append(
             f"    - {src:16s}: n={int(stats['count'] or 0):4d}  p50={stats['p50_minutes']} min  p90={stats['p90_minutes']} min"
@@ -120,7 +127,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     events = load_poll_events(Path(args.log_path), hours=args.hours)
     collisions = count_lock_collisions(events)
-    report = compute_lag_report(items, poll_events=events, lock_collisions=collisions)
+    report = compute_active_lag_report(items, poll_events=events, lock_collisions=collisions)
+    raw_report = compute_lag_report(items, poll_events=events, lock_collisions=collisions)
 
     if args.json:
         print(json.dumps({
@@ -132,10 +140,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "block_count": report.block_count,
             "lock_collisions": report.lock_collisions,
             "per_source": report.per_source,
+            "raw_informational": {
+                "sample_count": raw_report.sample_count,
+                "p50_minutes": raw_report.p50_minutes,
+                "p90_minutes": raw_report.p90_minutes,
+                "p95_minutes": raw_report.p95_minutes,
+            },
             "passed": report.passed,
         }, indent=2))
     else:
-        print(format_report(report, args.hours))
+        print(format_report(report, args.hours, raw_report=raw_report))
     return 0 if report.passed else 1
 
 
