@@ -182,6 +182,8 @@ def build_uvicorn_cmd() -> list:
         "uvicorn",
         APP_TARGET,
         "--no-access-log",       # SYS-361: it writes the address and the query string; the app logs its own line
+        "--ws",                  # SYS-361: no route uses websockets, and the handshake line writes both too
+        "none",
         "--host",
         HOST,
         "--port",

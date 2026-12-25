@@ -2,7 +2,8 @@
 
 The first line of a segment records when it started; a rotated segment carries that time in its name
 (`web_server.log.YYYYMMDD-HHMMSS`). A file without the first line was written by the handler before this one: it is
-renamed to `<name>.legacy-...` and never deleted here.
+renamed to `<name>.legacy-...` and never deleted here. While another process holds that file it cannot be renamed;
+new lines then go to `<name>.spare`, so none lands in a file that is never deleted.
 """
 import glob
 import os
@@ -20,9 +21,24 @@ class AgedRotatingFileHandler(RotatingFileHandler):
         self.retention = timedelta(days=retention_days)
         self.clock = clock
         super().__init__(filename, maxBytes=maxBytes, backupCount=backupCount, encoding=encoding, delay=True)
+        self.name_base = self.baseFilename           # rotated segments take this name, whichever file is active
+        self.spare = self.name_base + ".spare"
         with self.lock:
             if os.path.exists(self.baseFilename) and os.path.getsize(self.baseFilename) and self._start() is None:
                 self.doRollover()
+            if self.baseFilename != self.spare and os.path.exists(self.spare):
+                self._retire_spare()
+
+    def _retire_spare(self):
+        """A spare file left by an earlier run becomes an ordinary segment, so that it ages out."""
+        active, self.baseFilename = self.baseFilename, self.spare
+        start = self._start()
+        self.baseFilename = active
+        if start is not None:
+            try:
+                os.rename(self.spare, "%s.%s" % (self.name_base, start.strftime(STAMP)))
+            except OSError as e:
+                sys.stderr.write("log rotation failed: %s\n" % type(e).__name__)
 
     def _start(self):
         """When the active file began, or None when it has no header."""
@@ -69,7 +85,7 @@ class AgedRotatingFileHandler(RotatingFileHandler):
                 sys.stderr.write("log rotation failed: %s\n" % type(e).__name__)
         if os.path.exists(self.baseFilename):
             start = self._start()
-            name = "%s.%s" % (self.baseFilename,
+            name = "%s.%s" % (self.name_base,
                               "legacy-" + self.clock().strftime(STAMP) if start is None else start.strftime(STAMP))
             target, n = name, 1
             while os.path.exists(target):
@@ -78,14 +94,16 @@ class AgedRotatingFileHandler(RotatingFileHandler):
                 os.rename(self.baseFilename, target)
             except OSError as e:          # another process holds it: keep appending, try again on the next line
                 sys.stderr.write("log rotation failed: %s\n" % type(e).__name__)
+                if start is None:         # the old log: no new line may go into it
+                    self.baseFilename = self.spare
         self.stream = self._open()
         self.prune()
 
     def _segments(self):
         """(start, path) of the rotated segments this handler wrote, oldest first."""
-        pattern = re.compile(re.escape(os.path.basename(self.baseFilename)) + r"\.(\d{8}-\d{6})(\.\d+)?$")
+        pattern = re.compile(re.escape(os.path.basename(self.name_base)) + r"\.(\d{8}-\d{6})(\.\d+)?$")
         found = []
-        for path in glob.glob(glob.escape(self.baseFilename) + ".*"):
+        for path in glob.glob(glob.escape(self.name_base) + ".*"):
             m = pattern.match(os.path.basename(path))
             if m:
                 found.append((datetime.strptime(m.group(1), STAMP), path))

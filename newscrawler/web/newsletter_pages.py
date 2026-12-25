@@ -439,7 +439,7 @@ class NewsletterStore:
                     {"limit": limit},
                 ).fetchall()
         except SQLAlchemyError as exc:
-            logger.warning("Could not read newsletter_digests: %s", exc)
+            logger.warning("Could not read newsletter_digests: %s", safe_log.describe(exc))
             return {}
         out: Dict[str, dict] = {}
         for row in rows:
