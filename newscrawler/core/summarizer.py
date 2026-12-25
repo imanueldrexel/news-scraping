@@ -20,6 +20,7 @@ import re
 import time
 from typing import Callable, NamedTuple, Optional, Protocol
 
+from newscrawler.core import safe_log
 from newscrawler.core.constants import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
@@ -171,7 +172,7 @@ def _count(usage: Optional[UsageCounter], model_name: str,
                 cost_usd=call_cost_usd or 0.0,
             )
     except Exception as e:  # noqa: BLE001 -- accounting must never cost the summary
-        logger.warning(f"Could not count the {model_name} call in api_usage_log: {e}")
+        logger.warning(f"Could not count the {model_name} call in api_usage_log: {safe_log.describe(e)}")
 
 
 class OpenAICompatSummarizer:

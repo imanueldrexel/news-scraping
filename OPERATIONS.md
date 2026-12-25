@@ -65,7 +65,7 @@
 | `RAG_DENSE_BACKEND` | `qdrant` | SYS-303 (ADR-040 P2-b), SYS-304 (P2-c): where the web search and the newsletter's story arcs read vectors. Only `qdrant`: `faiss` is retired and refused (`retired in SYS-304`), like any other value. The web server and the newsletter fail with that message; the crawl logs a warning and carries on |
 | `QDRANT_URL` | `http://127.0.0.1:6333` | ADR-040: the Qdrant the crawl writes and the web and newsletter read. Reads time out after 5 s |
 | `WEB_DB_WAIT_TIMEOUT_S` | `120` | OPS-61: seconds `scripts/run_web_server.py` waits for Postgres (`SELECT 1`) on cold boot before logging an error and exiting `1` |
-| `WEB_LOG_DIR` | `logs/` | OPS-61: directory where `scripts/run_web_server.py` writes rotating logs (`web_server.log`, 5 MB × 5 backups) |
+| `WEB_LOG_DIR` | `logs/` | OPS-61: directory where `scripts/run_web_server.py` writes its log (`web_server.log`: a new file each day or at 5 MB, deleted after 30 days, SYS-361) |
 | `SITEMAP_RECRAWL_COOLDOWN_DAYS` | `7` | Days before a sitemap with no `articles` row is offered to the article crawl again |
 | `SITEMAP_MAX_FETCH_FAILURES` | `3` | SYS-09: runs that produced no article for a sitemap before `load_all_sitemaps` stops offering it; undo with `scripts/reset_fetch_failures.py` |
 | `SITEMAP_SOURCE_FAILURE_RATIO` | `1.0` | OPS-15: the fraction of a run's attempted sitemaps that must fail before the run is considered source-wide (`1.0` = only when every one failed). Both this **and** `SITEMAP_SOURCE_FAILURE_MIN` must be met |
@@ -187,7 +187,8 @@ uvicorn newscrawler.web.app:app --port 8000
 
 `scripts/run_web_server.py` is the unattended launcher for the web UI:
 - Polls Postgres (`SELECT 1` on `POSTGRES_DB_HOST`:`POSTGRES_DB_PORT`) up to `WEB_DB_WAIT_TIMEOUT_S` (default `120` s) so cold boots do not race Docker Desktop; if Postgres stays unreachable past the timeout, it logs the error and exits `1` without launching `uvicorn`.
-- Writes rotating logs (`5 MB`, `5` backups) to `<WEB_LOG_DIR>/web_server.log` (default `logs/web_server.log`), capturing launcher and `uvicorn` output.
+- Writes to `<WEB_LOG_DIR>/web_server.log` (default `logs/web_server.log`), capturing launcher and `uvicorn` output. SYS-361: the file rolls over each day (and at 5 MB) to `web_server.log.YYYYMMDD-HHMMSS`; files that started more than 30 days ago are deleted at start and then hourly while the server runs. A `web_server.log` written before SYS-361 is renamed to `web_server.log.legacy-...` on first start and is **not** deleted (nor are older `web_server.log.1..5` files): remove them by hand.
+- Each request logs `date time METHOD route-template status ms`. There is no client address, query string or path value (uvicorn runs with `--no-access-log`), and inside the web server an error is logged as its type, SQLSTATE and file:line, never its message or the question.
 - Launches single-worker `uvicorn` (`newscrawler.web.app:app`) bound to `127.0.0.1:8000` with `RAG_WARM_AT_STARTUP=1` and returns `uvicorn`'s exit code.
 
 **Windows Task Scheduler (on-login auto-start):** register **"NewsAggregator Web Server"** to start at logon with `MultipleInstances=IgnoreNew` (so a re-login never spawns a second server), automatic restart on failure (`-RestartCount 3`, `-RestartInterval` 1 minute), battery flags (`-AllowStartIfOnBatteries`, `-DontStopIfGoingOnBatteries`), and no execution time limit:

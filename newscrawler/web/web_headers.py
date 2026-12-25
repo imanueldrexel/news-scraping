@@ -1,4 +1,4 @@
-"""SYS-360 (#739): response headers for every page, and no API docs pages in public-safe mode.
+"""SYS-360 (#739), SYS-361: response headers for every page, and no API docs pages in public-safe mode.
 
 A pure-ASGI wrapper. The Content-Security-Policy is report-only: a browser reports what it would block and blocks
 nothing. The one inline script (the theme, in base.html) is allowed by its hash, computed from the template.
@@ -37,6 +37,8 @@ CSP = "; ".join((
     "base-uri 'self'",
     "form-action 'self'",
 ))
+HEADERS = {"Content-Security-Policy-Report-Only": CSP,
+           "Referrer-Policy": "same-origin"}          # SYS-361: a search URL is not sent to another site
 
 
 class HeadersMiddleware:
@@ -51,7 +53,8 @@ class HeadersMiddleware:
         async def with_headers(message):
             if message["type"] == "http.response.start":
                 headers = MutableHeaders(scope=message)
-                headers["Content-Security-Policy-Report-Only"] = CSP
+                for name, text in HEADERS.items():
+                    headers[name] = text
                 if path.startswith(FONT_PREFIX) and path.endswith(".woff2") and message["status"] == 200:
                     headers["Cache-Control"] = FONT_CACHE
             await send(message)

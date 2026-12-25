@@ -30,7 +30,7 @@ from typing import List, Optional, Sequence
 
 from sqlalchemy import text
 
-from newscrawler.core import public_safe
+from newscrawler.core import public_safe, safe_log
 from newscrawler.web import i18n
 from newscrawler.web.i18n import copy
 from newscrawler.core.constants import (
@@ -287,7 +287,7 @@ class QueryProcessor:
         try:
             held = self._holds_subject_of(kq, unchecked)
         except Exception as e:  # noqa: BLE001 -- the window still leads with its keyword hits
-            logger.warning(f"Subject test of the window's hits failed: {type(e).__name__}: {e}")
+            logger.warning(f"Subject test of the window's hits failed: {safe_log.describe(e)}")
             held = [False] * len(unchecked)
         off_subject = {id(h) for h, ok in zip(unchecked, held) if not ok}
         return [h for h in inside if id(h) not in off_subject]
@@ -344,7 +344,7 @@ class QueryProcessor:
         try:
             self.faiss_ds.encode_titles(list(titles), stop=fts_future.done)
         except Exception as e:  # noqa: BLE001 -- opening_similarity encodes them later, as before
-            logger.warning(f"Early headline encode failed: {type(e).__name__}: {e}")
+            logger.warning(f"Early headline encode failed: {safe_log.describe(e)}")
 
     @staticmethod
     def _to_search_filters(filters: Filters, today: date) -> Optional[SearchFilters]:
@@ -385,7 +385,7 @@ class QueryProcessor:
             else:
                 sem_scores = self.faiss_ds.opening_similarity(queries, titles, l1_texts, l1_ids)
         except Exception as e:  # noqa: BLE001 -- keep the weighted-sum ranking on failure
-            logger.warning(f"Opening similarity of candidates failed: {type(e).__name__}: {e}")
+            logger.warning(f"Opening similarity of candidates failed: {safe_log.describe(e)}")
             return ranked
         if not self._is_score_list(sem_scores, len(pool)):
             return ranked
@@ -396,7 +396,7 @@ class QueryProcessor:
                 if self._is_score_list(got, len(pool)):
                     kw_scores = got
             except Exception as e:  # noqa: BLE001 -- semantic opening check still applies
-                logger.warning(f"Title coverage of candidates failed: {type(e).__name__}: {e}")
+                logger.warning(f"Title coverage of candidates failed: {safe_log.describe(e)}")
         about, mention = [], []
         for h, s, k in zip(pool, sem_scores, kw_scores):
             if s >= RAG_MIN_SEMANTIC_SCORE or k >= RAG_MIN_KEYWORD_COVERAGE:
@@ -422,7 +422,7 @@ class QueryProcessor:
         try:
             held = self._holds_subject_of(kq, unchecked)
         except Exception as e:  # noqa: BLE001 -- the ranking stays as the weighted sum made it
-            logger.warning(f"Name test of the semantic hits failed: {type(e).__name__}: {e}")
+            logger.warning(f"Name test of the semantic hits failed: {safe_log.describe(e)}")
             return ranked
         off = {id(h) for h, ok in zip(unchecked, held) if not ok}
         return [h for h in ranked if id(h) not in off] + [h for h in ranked if id(h) in off]
@@ -452,7 +452,7 @@ class QueryProcessor:
             self._record(USAGE_PREFIX + self.rewriter.name, reply.input_tokens, reply.output_tokens, dollars)
         query = followup.resolve(question, previous, rewritten)
         logger.info(f"rag follow-up rewrite={query.how} ms={ms}"
-                    + (f" fallback_because={why!r}" if why else "") + f" query={query.text[:200]!r}")
+                    + (f" fallback_because={why!r}" if why else "") + ("" if safe_log.withholding() else f" query={query.text[:200]!r}"))
         return query
 
     def _keyword_query(self, question: str, *more: str) -> Optional["keywords.KeywordQuery"]:
@@ -464,7 +464,7 @@ class QueryProcessor:
                 return None
             return keywords.KeywordQuery.build(question_terms, self.keyword_df.get([t.word for t in question_terms]))
         except Exception as e:  # noqa: BLE001 -- keyword search is one of two retrievers
-            logger.warning(f"Keyword query failed: {type(e).__name__}: {e}")
+            logger.warning(f"Keyword query failed: {safe_log.describe(e)}")
             return None
 
     _FTS_FILTERS = (
@@ -490,7 +490,7 @@ class QueryProcessor:
                      "embedding_id": row.embedding_id, "keyword_score": float(row.keyword_score),
                      "semantic_score": 0.0} for row in rows]
         except Exception as e:  # noqa: BLE001 -- keyword search is one of two retrievers
-            logger.warning(f"FTS search failed: {type(e).__name__}: {e}")
+            logger.warning(f"FTS search failed: {safe_log.describe(e)}")
             return []
 
     @staticmethod
@@ -712,14 +712,14 @@ class QueryProcessor:
                 for h, s in zip(keyword_only, scores):
                     h["semantic_score"] = s
             except Exception as e:  # noqa: BLE001 -- the hits keep their keyword score
-                logger.warning(f"Semantic score of keyword-only hits failed: {type(e).__name__}: {e}")
+                logger.warning(f"Semantic score of keyword-only hits failed: {safe_log.describe(e)}")
         semantic_only = [h for h in hits if h.get("origin") == SEMANTIC]
         if kq is not None and semantic_only:
             try:
                 for h, c in zip(semantic_only, self._coverage_of(kq, semantic_only)):
                     h["keyword_score"] = c
             except Exception as e:  # noqa: BLE001 -- the hits keep their semantic score
-                logger.warning(f"Keyword coverage of semantic-only hits failed: {type(e).__name__}: {e}")
+                logger.warning(f"Keyword coverage of semantic-only hits failed: {safe_log.describe(e)}")
 
     @staticmethod
     def _merge(semantic: List[dict], fts: List[dict]) -> List[dict]:
@@ -766,7 +766,7 @@ class QueryProcessor:
             with self.client.get_session() as session:
                 rows = {row.sitemap_id: row for row in session.execute(sql, {"ids": ids}).fetchall()}
         except Exception as e:  # noqa: BLE001 -- show the hits with what FAISS knows
-            logger.warning(f"Article metadata fetch failed; using the index's metadata: {type(e).__name__}: {e}")
+            logger.warning(f"Article metadata fetch failed; using the index's metadata: {safe_log.describe(e)}")
             for h in hits:
                 h["posted_date"] = posted_date(h.get("posted_at"))
                 h.setdefault("topic", None)
@@ -791,7 +791,7 @@ class QueryProcessor:
             from newscrawler.web import entity_pages
             by_sid = entity_pages.article_entities(entity_pages.EntityStore(self.client), ids)
         except Exception as e:  # noqa: BLE001 -- cards still render without entity chips
-            logger.warning(f"Source card entities unavailable: {type(e).__name__}: {e}")
+            logger.warning(f"Source card entities unavailable: {safe_log.describe(e)}")
             return
         for h in hits:
             if "entities" not in h:
@@ -811,7 +811,7 @@ class QueryProcessor:
                     try:
                         self._hippo_graph = HippoGraph.load(self._hippo_path)
                     except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
-                        logger.warning(f"HippoGraph load failed ({self._hippo_path}): {type(e).__name__}: {e}")
+                        logger.warning(f"HippoGraph load failed ({self._hippo_path}): {safe_log.describe(e)}")
                         self._hippo_graph = None
                     self._hippo_loaded = True
         return self._hippo_graph
@@ -858,7 +858,7 @@ class QueryProcessor:
         try:
             raw_hits = substantial(self.faiss_ds.search_l2(question, k=25, filters=bridge_sf))
         except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
-            logger.warning(f"HippoRAG batched Qdrant bridge search failed: {type(e).__name__}: {e}")
+            logger.warning(f"HippoRAG batched Qdrant bridge search failed: {safe_log.describe(e)}")
             return []
 
         # Strict ADR-052 bridge cosine gate: keep ONLY bridge chunks with cosine >= 0.45
@@ -940,7 +940,7 @@ class QueryProcessor:
                         if sid not in sid_to_ppr or score > sid_to_ppr[sid]:
                             sid_to_ppr[sid] = score
         except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
-            logger.warning(f"HippoRAG bridge sitemap fetch failed: {type(e).__name__}: {e}")
+            logger.warning(f"HippoRAG bridge sitemap fetch failed: {safe_log.describe(e)}")
             return {}
         return sid_to_ppr
 
@@ -956,7 +956,7 @@ class QueryProcessor:
             chunk_ids = [c.get("chunk_id") for c in candidates]
             cosines = self.faiss_ds.similarity(question, texts, emb_ids, chunk_ids=chunk_ids)
         except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
-            logger.warning(f"HippoRAG bridge cosine verification failed: {type(e).__name__}: {e}")
+            logger.warning(f"HippoRAG bridge cosine verification failed: {safe_log.describe(e)}")
             return []
 
         verified_by_sid: dict = {}
@@ -1005,7 +1005,7 @@ class QueryProcessor:
                 rows = session.execute(sql, {"entity_ids": [int(i) for i in entity_ids],
                                              "per_entity": int(per_entity)}).fetchall()
         except Exception as e:  # noqa: BLE001 -- fail soft to baseline retrieval
-            logger.warning(f"HippoRAG bridge chunk fetch failed: {type(e).__name__}: {e}")
+            logger.warning(f"HippoRAG bridge chunk fetch failed: {safe_log.describe(e)}")
             return []
         hits: List[dict] = []
         for row in rows:
@@ -1087,13 +1087,13 @@ class QueryProcessor:
         try:
             reply = self.summarizer.complete(answer_text.build_prompt(question, hits, history, today))
         except QuotaExhausted as e:
-            logger.warning(f"rag answer unavailable: {self.summarizer.name} daily quota ({e.quota or e})")
+            logger.warning(f"rag answer unavailable: {self.summarizer.name} daily quota ({e.quota or safe_log.describe(e)})")
             return AnswerResult(UNAVAILABLE)
         except SummarizerError as e:
-            logger.warning(f"rag answer failed: {e}")
+            logger.warning(f"rag answer failed: {safe_log.describe(e)}")
             return AnswerResult(FAILED)
         except Exception as e:  # noqa: BLE001 -- the reader gets the articles and a retry, never a traceback
-            logger.exception(f"rag answer failed unexpectedly: {type(e).__name__}: {e}")
+            logger.error(f"rag answer failed unexpectedly: {safe_log.describe(e)}\n{safe_log.frames(e)}")
             return AnswerResult(FAILED)
 
         dollars = cost_usd(reply.input_tokens, reply.output_tokens, is_peak()) if self.summarizer.priced else 0.0
@@ -1112,7 +1112,7 @@ class QueryProcessor:
         unverified = answer_text.unverified_number(cleaned, hits, answer_text.cited(blocks), today)
         logger.info(f"rag answer status=ok ms={int((time.monotonic() - start) * 1000)} model={self.summarizer.name} "
                     f"tokens={reply.input_tokens}/{reply.output_tokens} cost=${dollars:.5f} "
-                    f"words={len(cleaned.split())} unverified={unverified!r}")
+                    f"words={len(cleaned.split())} unverified={safe_log.value(unverified)}")
         return AnswerResult(OK, cleaned, blocks, unverified, reply.input_tokens, reply.output_tokens, dollars,
                             graph_paths=hippo_paths)
 
@@ -1120,7 +1120,7 @@ class QueryProcessor:
         try:
             spent = self.usage.get_today_api_usage(key).cost_usd
         except Exception as e:  # noqa: BLE001 -- an unreadable ledger must not hide every answer
-            logger.warning(f"Could not read today's {key} spend; answering anyway: {type(e).__name__}: {e}")
+            logger.warning(f"Could not read today's {key} spend; answering anyway: {safe_log.describe(e)}")
             return False
         if spent >= RAG_DAILY_COST_LIMIT_USD:
             logger.warning(f"rag {what} unavailable: {key} spent ${spent:.4f} today, "
@@ -1133,7 +1133,7 @@ class QueryProcessor:
             self.usage.increment_api_call_count(key, input_tokens=input_tokens, output_tokens=output_tokens,
                                                 cost_usd=dollars)
         except Exception as e:  # noqa: BLE001 -- accounting must never cost the answer
-            logger.warning(f"Could not count the {key} call in api_usage_log: {type(e).__name__}: {e}")
+            logger.warning(f"Could not count the {key} call in api_usage_log: {safe_log.describe(e)}")
 
     # ── Both, for the JSON API ───────────────────────────────────────────────
 

@@ -8,6 +8,7 @@ import numpy as np
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from newscrawler.core import safe_log
 from newscrawler.domain.repositories.chunk_search_repository import (
     HEALTH_ENCODER_MISMATCH,
     HEALTH_OK,
@@ -114,7 +115,7 @@ class PortDenseClient:
         except (ChunkSearchUnavailable, SQLAlchemyError) as e:
             if isinstance(e, ChunkSearchUnavailable):
                 self._failed()
-            logger.warning(f"Dense search failed: {type(e).__name__}: {e}")
+            logger.warning(f"Dense search failed: {safe_log.describe(e)}")
             return []
         out = []
         for hit in hits:
@@ -223,7 +224,7 @@ class PortDenseClient:
             return read(wanted)
         except ChunkSearchUnavailable as e:
             self._failed()
-            logger.warning(f"Stored vectors unavailable; embedding instead: {e}")
+            logger.warning(f"Stored vectors unavailable; embedding instead: {safe_log.describe(e)}")
             return {}
 
     def _chunk_vectors(self, chunk_ids: List[int]) -> Dict[int, List[float]]:
@@ -252,7 +253,7 @@ class PortDenseClient:
                     with self._timed(call=False):   # dense_calls counts searches and reads, not probes
                         self._health = self.repo.health()
                 except Exception as e:  # noqa: BLE001 -- a failed probe is an unavailable store
-                    logger.warning(f"Dense health probe failed: {type(e).__name__}: {e}")
+                    logger.warning(f"Dense health probe failed: {safe_log.describe(e)}")
                     self._health = HEALTH_UNAVAILABLE
                 self._health_at = time.monotonic()
                 if self._health != HEALTH_OK:
