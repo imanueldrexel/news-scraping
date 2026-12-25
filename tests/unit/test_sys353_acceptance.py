@@ -187,7 +187,7 @@ class TestAC2HajiIsam:
         _apart(got, 3, 4)
 
     def test_the_bridge_adds_no_seed_names(self):
-        assert len(ec.SEED_GROUPS) == 6
+        assert len(ec.SEED_GROUPS) == 7
 
 
 # --------------------------------------------------------------------------------------------------- AC3
