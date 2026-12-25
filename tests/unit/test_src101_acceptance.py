@@ -12,7 +12,7 @@ from newscrawler.infrastructure.datasource.scrapers.merdeka.merdeka_crawler impo
 ARTICLE = "https://www.merdeka.com/uang/harga-emas-hari-ini-naik-123-mvk.html"
 PARAGRAPH = ("Harga emas batangan pada perdagangan hari ini naik dibandingkan posisi kemarin, "
              "seiring penguatan harga di pasar global dan pelemahan nilai tukar rupiah terhadap dolar.")
-PAGE = ("<html><head><title>Harga Emas</title></head><body><article>"
+PAGE = ("<html lang=\"id\"><head><title>Harga Emas</title></head><body><article>"
         + "".join(f"<p>{PARAGRAPH} Bagian {i}.</p>" for i in range(1, 5))
         + "</article></body></html>")
 

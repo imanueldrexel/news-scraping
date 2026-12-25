@@ -37,6 +37,20 @@ logger.setLevel(logging.INFO)
 # 33 s vs threaded 32 s (EXPERIMENTS.md 2026-09-26 QA entry), so it costs nothing.
 LXML_PARSE_LOCK = threading.Lock()
 
+# SRC-101 (#740): the article URL is requested without the `?page=all` that `_get_link` adds to the
+# stored link (the stored form must not change, or every listed article looks new).
+FETCH_WITHOUT_PAGE_ALL = (WebsiteName.JPNN.value, WebsiteName.MERDEKA.value)
+
+
+class _FetchedUrl(str):
+    """SRC-101 (#740): an article URL that carries the page already fetched, so the last fallback
+    parses that page instead of downloading it again."""
+
+    def __new__(cls, url: str, html: str):
+        fetched = super().__new__(cls, url)
+        fetched.html = html
+        return fetched
+
 
 class NewsDetailsBatch(list):
     """What batch_crawling_details has always returned -- the NewsDetailsDTOs that
@@ -735,7 +749,7 @@ class Crawler:
         log line alone was never queryable."""
         try:
             url = sitemap.link
-            if self.website_name == "JPNN":
+            if self.website_name in FETCH_WITHOUT_PAGE_ALL:
                 url = sitemap.link.replace("?page=all", "")
             soup, fetch_reason = self._load_page(url)
             if soup is None:
@@ -745,6 +759,8 @@ class Crawler:
                 # AttributeError on a missing container) when the layout drifts. A crash
                 # must count as "extractor failed", not discard the article, so the
                 # fallback chain still runs and the sitemap still gets marked attempted.
+                # SRC-101: taken before any extractor touches the soup (some decompose tags).
+                page_html = str(soup)
                 try:
                     reporter = self._get_reporter_from_text(soup)
                     # SRC-10 (#65): a hand-written selector can drift onto a
@@ -789,7 +805,7 @@ class Crawler:
                         extracted_text = combined
 
                 if not self._has_usable_text(extracted_text):
-                    newspaper_text = clean_body_paragraphs(self._newspaper_fallback(url))
+                    newspaper_text = clean_body_paragraphs(self._newspaper_fallback(_FetchedUrl(url, page_html)))
                     combined = self._best_of(extracted_text, newspaper_text)
                     if newspaper_text is not None and combined is newspaper_text:
                         extractor_used = "newspaper"
@@ -1019,8 +1035,14 @@ class Crawler:
     @staticmethod
     def _newspaper_fallback(url) -> Union[List[str], None]:
         try:
-            article = Article(url)
-            article.download()
+            html = getattr(url, "html", None)
+            if html is None:
+                article = Article(url)
+                article.download()
+            else:
+                # fetch_images=False: parse() would otherwise request the page's images.
+                article = Article(str(url), fetch_images=False)
+                article.download(input_html=html)
             with LXML_PARSE_LOCK:  # SYS-52: newspaper parses with lxml
                 article.parse()
         except Exception as n_err:
