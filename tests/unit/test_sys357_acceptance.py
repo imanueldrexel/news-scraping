@@ -96,3 +96,49 @@ def test_routes_of_equal_cost_are_chosen_as_before(seed, a, z, expected):
     net, own = _tie_case(seed)
     res = gn.find_strict_path(net, a, z, own)
     assert (res.status, res.nodes, res.tried) == expected
+
+
+def _every_route(g, src, dst):
+    """(cost, nodes) of every loop-free route the search may take, by brute force."""
+    out, stack = [], [(0.0, [src])]
+    while stack:
+        cost, route = stack.pop()
+        if route[-1] == dst:
+            out.append((cost, route))
+            continue
+        vs, cs, _rs = g.neighbors(route[-1])
+        stack += [(cost + c, route + [v]) for v, c in zip(vs, cs) if v not in route and (v == dst or g.ix.mid[v])]
+    return sorted(out)
+
+
+def test_no_route_is_claimed_only_when_none_within_the_kth_cost_is_provable():
+    claimed = 0
+    for seed in range(1500):
+        net, own = _tie_case(seed)
+        g = gn._StrictGraph(net, own)
+        ids = random.Random(seed).sample(range(1, len(net.entity_id) + 1), 4)
+        for a, z in (ids[:2], ids[2:]):
+            routes = _every_route(g, g.index(a), g.index(z))
+            for k in (1, 2, 3):
+                if not gn._no_route_can_be_proven(g, g.index(a), g.index(z), k):
+                    continue
+                claimed += 1
+                assert len(routes) >= k, (seed, a, z, k)
+                reach = routes[k - 1][0] + 1e-12             # equal costs differ by their rounding only
+                assert not [r for cost, r in routes
+                            if cost <= reach and len(r) > 2 and gn._strict_hops(g, r) is not None], (seed, a, z, k)
+    assert claimed > 500
+
+
+@pytest.mark.parametrize("limit", [5000, 12, 2])                     # the walk as shipped, and giving up part way
+def test_the_shortcut_never_changes_an_answer(monkeypatch, limit):
+    shortcut = gn._no_route_can_be_proven
+    monkeypatch.setattr(gn, "_ROUTE_LIMIT", limit)
+    for seed in range(1200):
+        net, own = _tie_case(seed)
+        ids = random.Random(seed).sample(range(1, len(net.entity_id) + 1), 6)
+        for a, z in (ids[:2], ids[2:4], ids[4:]):
+            monkeypatch.setattr(gn, "_no_route_can_be_proven", shortcut)
+            got = gn.find_strict_path(net, a, z, own)
+            monkeypatch.setattr(gn, "_no_route_can_be_proven", lambda *_: False)   # the search as it was at 938593f
+            assert got == gn.find_strict_path(net, a, z, own), (seed, a, z)
