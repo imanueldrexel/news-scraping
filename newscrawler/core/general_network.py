@@ -28,6 +28,8 @@ from pathlib import Path
 from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
 
 RULE_VERSION = "adr055-softplus-1"
 
@@ -803,6 +805,27 @@ class _StrictIndex:
         self.ids = np.concatenate([net.entity_id, extra]).astype(np.int64)
         loc = TYPE_CODES["LOCATION"]
         self.mid = [ok and t != loc for ok, t in zip(mid, types)]
+        self._mid_csr: Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]] = None
+
+    def mid_csr(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """(indptr, indices, costs) of the links between two middle-capable nodes, built on the first use (SYS-357)."""
+        if self._mid_csr is None:
+            size, mid = len(self.ids), np.array(self.mid, dtype=bool)
+            own = [(u, v) for u, links in self.own_adj.items() for v, _row in links]
+            src = np.concatenate([np.repeat(np.arange(self.n, dtype=np.int64), np.diff(self.pindptr)),
+                                  np.array([u for u, _ in own], dtype=np.int64)])
+            dst = np.concatenate([self.pdst, np.array([v for _, v in own], dtype=np.int64)])
+            cost = np.concatenate([self.pcost, np.full(len(own), OWN_COST)])
+            keep = mid[src] & mid[dst]
+            src, dst, cost = src[keep], dst[keep], cost[keep]
+            order = np.lexsort((cost, dst, src))
+            src, dst, cost = src[order], dst[order], cost[order]
+            first = np.ones(len(src), dtype=bool)        # an ownership row and a news link of one pair: the cheaper
+            first[1:] = (src[1:] != src[:-1]) | (dst[1:] != dst[:-1])
+            indptr = np.zeros(size + 1, dtype=np.int64)
+            np.cumsum(np.bincount(src[first], minlength=size), out=indptr[1:])
+            self._mid_csr = (indptr, dst[first], cost[first])
+        return self._mid_csr
 
 
 class _StrictGraph:
@@ -815,6 +838,7 @@ class _StrictGraph:
             cached = net._strict = (own, _StrictIndex(net, own))
         self.ix: _StrictIndex = cached[1]
         self._nb: Dict[int, Tuple[List[int], List[float], List[int]]] = {}
+        self._togo: Dict[int, np.ndarray] = {}
 
     def index(self, eid: int) -> Optional[int]:
         i = self.net.index_of(eid)
@@ -848,14 +872,35 @@ class _StrictGraph:
         k = vs.index(v)
         return cs[k], rs[k]
 
+    def to_go(self, dst: int) -> np.ndarray:
+        """Per node, its distance to `dst` with nothing banned (inf when it cannot reach it): a lower bound of the
+        distance left under any ban. One extra row of the matrix stands for `dst`, whose links are entered even when
+        `dst` may not be a middle node."""
+        hit = self._togo.get(dst)
+        if hit is None:
+            indptr, indices, costs = self.ix.mid_csr()
+            size = len(indptr) - 1
+            vs, cs, _rs = self.neighbors(dst)
+            last = [(v, c) for v, c in zip(vs, cs) if self.ix.mid[v]]
+            matrix = csr_matrix((np.concatenate([costs, [c for _, c in last]]),
+                                 np.concatenate([indices, np.array([v for v, _ in last], dtype=np.int64)]),
+                                 np.append(indptr, indptr[-1] + len(last))), shape=(size + 1, size + 1))
+            hit = self._togo[dst] = dijkstra(matrix, indices=size)[:size]
+            hit[dst] = 0.0
+        return hit
+
     def path_cost(self, path: List[int]) -> float:
         return sum(self.edge(u, v)[0] for u, v in zip(path, path[1:]))
 
 
 def _strict_shortest(g: _StrictGraph, src: int, dst: int, banned_nodes: frozenset = frozenset(),
-                     banned_edges: frozenset = frozenset()) -> Optional[Tuple[float, List[int]]]:
+                     banned_edges: frozenset = frozenset(),
+                     only: Optional[Set[int]] = None) -> Optional[Tuple[float, List[int]]]:
     """Bidirectional Dijkstra over node indices; a mega-hub, a LOCATION or a holder of > OWN_MAX_ISSUERS issuers is
-    only ever the first or the last node."""
+    only ever the first or the last node.
+
+    `only` (SYS-357) limits the search to these nodes. Given every node of every cheapest route, the answer is the same
+    one, ties included: nodes are read in (distance, side, node) order whatever else is in the heaps."""
     if src == dst:
         return None
     mid = g.ix.mid
@@ -865,10 +910,13 @@ def _strict_shortest(g: _StrictGraph, src: int, dst: int, banned_nodes: frozense
     heaps = ([(0.0, src)], [(0.0, dst)])
     ends = (dst, src)
     best, meet = math.inf, None
-    while heaps[0] and heaps[1]:
-        if heaps[0][0][0] + heaps[1][0][0] >= best:
+    while heaps[0] or heaps[1]:
+        if only is None and not (heaps[0] and heaps[1]):
+            break                   # one side has read all it can reach
+        top0, top1 = (heap[0][0] if heap else math.inf for heap in heaps)
+        if best < math.inf and top0 + top1 >= best:
             break
-        side = 0 if heaps[0][0][0] <= heaps[1][0][0] else 1
+        side = 0 if top0 <= top1 else 1
         d, u = heapq.heappop(heaps[side])
         if u in done[side]:
             continue
@@ -877,6 +925,8 @@ def _strict_shortest(g: _StrictGraph, src: int, dst: int, banned_nodes: frozense
         vs, cs, _rs = g.neighbors(u)
         for v, cost in zip(vs, cs):
             if v != far and not mid[v]:
+                continue
+            if only is not None and v not in only:
                 continue
             if banned_nodes and v in banned_nodes:
                 continue
@@ -902,20 +952,74 @@ def _strict_shortest(g: _StrictGraph, src: int, dst: int, banned_nodes: frozense
     return best, left + right
 
 
+_TIE = 1e-9                 # costs closer than this count as equal
+_AIMED_LIMIT = 2000         # past this many nodes the bans have led the aimed search astray: search the plain way
+
+
+def _strict_spur(g: _StrictGraph, src: int, dst: int, banned_nodes: frozenset = frozenset(),
+                 banned_edges: frozenset = frozenset()) -> Optional[Tuple[float, List[int]]]:
+    """`_strict_shortest`, reading far fewer nodes (SYS-357). Yen repeats the search under small bans, so an A* aimed
+    by the unbanned distance to `dst` first finds the nodes of the cheapest routes, and the plain search then runs on
+    those alone. A* does not pick the route itself: between equal costs it could pick another one."""
+    togo, mid = g.to_go(dst), g.ix.mid
+    dist = {src: 0.0}
+    heap = [(0.0, 0.0, src)]
+    closed: Dict[int, float] = {}
+    best = math.inf
+    while heap:
+        estimate, d, u = heapq.heappop(heap)
+        if estimate > best + _TIE:
+            break
+        if d > dist[u]:
+            continue
+        closed[u] = d
+        if u == dst:
+            best = d
+            continue
+        if len(closed) > _AIMED_LIMIT:
+            return _strict_shortest(g, src, dst, banned_nodes, banned_edges)
+        vs, cs, _rs = g.neighbors(u)
+        for v, cost in zip(vs, cs):
+            if (v != dst and not mid[v]) or v in banned_nodes or (u, v) in banned_edges or (v, u) in banned_edges:
+                continue
+            nd = d + cost
+            if nd < dist.get(v, math.inf):
+                left = togo.item(v)
+                if left < math.inf:
+                    dist[v] = nd
+                    heapq.heappush(heap, (nd + left, nd, v))
+    if best == math.inf:
+        return None
+    on_route, todo = {src, dst}, [dst]          # walk back from dst over every link that is on a cheapest route
+    while todo:
+        v = todo.pop()
+        vs, cs, _rs = g.neighbors(v)
+        for u, cost in zip(vs, cs):
+            if (u != dst and u not in on_route and u in closed and closed[u] + cost <= closed[v] + _TIE
+                    and (u, v) not in banned_edges and (v, u) not in banned_edges):
+                on_route.add(u)
+                todo.append(u)
+    return _strict_shortest(g, src, dst, banned_nodes, banned_edges, only=on_route)
+
+
 def _strict_candidates(g: _StrictGraph, src: int, dst: int, k: int = YEN_K):
     """Yen's k shortest loop-free paths over the strict graph, best first, one at a time."""
-    first = _strict_shortest(g, src, dst)
+    first = _strict_spur(g, src, dst)
     if first is None:
         return
     accepted = [first]
     pool: List[Tuple[float, List[int]]] = []
     yield first
+    searched: Dict[tuple, Optional[Tuple[float, List[int]]]] = {}       # the next round repeats most spur searches
     while len(accepted) < k:
         last = accepted[-1][1]
         for i in range(len(last) - 1):
             root = last[:i + 1]
             banned = frozenset((p[i], p[i + 1]) for _, p in accepted if p[:i + 1] == root and len(p) > i + 1)
-            spur = _strict_shortest(g, last[i], dst, frozenset(root[:-1]), banned)
+            key = (last[i], frozenset(root[:-1]), banned)
+            if key not in searched:
+                searched[key] = _strict_spur(g, last[i], dst, key[1], banned)
+            spur = searched[key]
             if spur is None:
                 continue
             total = root[:-1] + spur[1]
