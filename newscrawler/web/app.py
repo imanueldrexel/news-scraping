@@ -44,6 +44,7 @@ from newscrawler.core import public_safe
 from newscrawler.web import compress
 from newscrawler.web import i18n
 from newscrawler.web import jaringan
+from newscrawler.web.web_headers import HeadersMiddleware
 from newscrawler.web.i18n import copy as web_copy
 from newscrawler.core.constants import RAG_QUESTION_MAX_CHARS, RAG_WARM_AT_STARTUP
 from newscrawler.domain.repositories.chunk_search_repository import (
@@ -88,6 +89,7 @@ async def _lifespan(_app):
 app = FastAPI(title="NewsAggregator RAG Search", version="2.0.0", lifespan=_lifespan)
 app.add_middleware(i18n.LanguageMiddleware)
 app.add_middleware(compress.JaringanGzipMiddleware)    # SYS-354: gzip for /api/jaringan/* and /static/jaringan.js
+app.add_middleware(HeadersMiddleware)                  # SYS-360: report-only CSP; no docs pages in public
 
 _BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=str(_BASE / "templates"))

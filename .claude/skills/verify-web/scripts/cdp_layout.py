@@ -22,8 +22,11 @@ CHROME_CANDIDATES = (
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
 )
-# Console noise that is the network's, not the page's: web fonts from a third party.
-THIRD_PARTY_HOSTS = ("fonts.googleapis.com", "fonts.gstatic.com")
+# Hosts a page may reach besides the instance under test: none.
+THIRD_PARTY_HOSTS = ()     # SYS-360: every font is hosted by the app
+
+CSP_LISTENER_JS = ("addEventListener('securitypolicyviolation', function (e) {"
+                   " console.error('Content Security Policy violation: ' + e.violatedDirective + ' ' + e.blockedURI); });")
 
 MEASURE_JS = r"""
 (() => {
@@ -198,6 +201,22 @@ class Browser:
             raise RuntimeError("could not attach to Chrome's DevTools port")
         for method in ("Page.enable", "Runtime.enable", "Log.enable", "Network.enable"):
             self.call(method)
+        self.call("Page.addScriptToEvaluateOnNewDocument", source=CSP_LISTENER_JS)
+
+    def csp_violations(self) -> List[str]:
+        """SYS-360: what the report-only policy would have blocked (the page's event, or Chrome's own log for a worker)."""
+        out = []
+        for ev in self.events:
+            params = ev.get("params", {})
+            if ev.get("method") == "Log.entryAdded":
+                text = params.get("entry", {}).get("text", "")
+            elif ev.get("method") == "Runtime.consoleAPICalled":
+                text = " ".join(str(a.get("value", "")) for a in params.get("args", []))
+            else:
+                continue
+            if "Content Security Policy" in text:
+                out.append(text)
+        return out
 
     def call(self, method: str, **params) -> dict:
         self._id += 1
@@ -227,7 +246,7 @@ class Browser:
             self.ws.settimeout(30)
 
     def foreign_requests(self, base: str) -> List[str]:
-        """SYS-356: requests to a host other than the private instance and the existing web fonts."""
+        """SYS-356: requests to a host other than the private instance (and any in THIRD_PARTY_HOSTS: none)."""
         host = base.split("//", 1)[-1].split("/", 1)[0]
         out = []
         for ev in self.events:
@@ -271,6 +290,7 @@ class Browser:
         value["overflow_px"] = max(value.get("overflow_px", 0), probe.get("overflow_px", 0))
         value["console_errors"] = self._console_errors()
         value["foreign_requests"] = self.foreign_requests(base)
+        value["csp_violations"] = self.csp_violations()
         return value
 
     def _lit(self, selector: str) -> float:
@@ -322,6 +342,7 @@ class Browser:
         value["ready"] = ready
         value["console_errors"] = self._console_errors()
         value["foreign_requests"] = self.foreign_requests(base)
+        value["csp_violations"] = self.csp_violations()
         return value
 
     def _console_errors(self) -> List[str]:

@@ -13,6 +13,8 @@
   var T = {};
   try { T = JSON.parse(document.getElementById("jaringan-copy").textContent); } catch (e) { T = {}; }
   var $ = function (id) { return document.getElementById(id); };
+  // SYS-360: the controls never submit (a handler here, not an inline attribute, so the policy can name this host only).
+  if ($("jaringan-controls")) { $("jaringan-controls").addEventListener("submit", function (e) { e.preventDefault(); }); }
   var fmt = function (s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in o ? o[k] : m; }); };
 
   // SYS-356 (#730): on the 3D page `data-view` is set; this script then draws only what the page hands it

@@ -407,7 +407,7 @@ def run_faults(b: Browser, srv: Server, rep: Report) -> None:
 # ------------------------------------------------------------------------------------------ SYS-356: the page
 
 MAIN_DATA = r"C:\Users\bdrex\Documents\Personal\news-scraping 2\data\general_network"
-FONT_HOSTS = ("fonts.googleapis.com", "fonts.gstatic.com")
+FONT_HOSTS = ()     # SYS-360: every font is hosted by the app
 VIEWPORTS = ((1440, 900), (375, 812))
 NOTICE = {"id": "Peta 3D tidak tersedia di perangkat ini; menampilkan peta 2D dari data yang sama."}
 

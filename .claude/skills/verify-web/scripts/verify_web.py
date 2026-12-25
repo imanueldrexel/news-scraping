@@ -385,6 +385,7 @@ def _discover_pages(rec: Recorder, base: str) -> list:
 
 PROBE_TOTALS = {"views": 0, "max_overflow_px": 0, "controls": 0, "controls_under_44": 0, "control_overlaps": 0,
                 "nav_overlaps": 0, "label_collisions": 0, "console_errors": 0, "foreign_requests": 0,
+                "csp_violations": 0,
                 "unpainted_views": 0}
 
 
@@ -423,7 +424,10 @@ def _page_problems(m: dict, label: str, lang: str, w: int) -> list:
         problems.append(f"canvas blank: {cv}")
     if m.get("console_errors"):
         problems.append("console: " + " | ".join(m["console_errors"][:2]))
-    if m.get("foreign_requests"):   # SYS-356: only the existing web fonts may leave the instance
+    if m.get("csp_violations"):     # SYS-360: the report-only policy must have nothing to report
+        problems.append("policy violations: " + ", ".join(m["csp_violations"][:2]))
+    PROBE_TOTALS["csp_violations"] += len(m.get("csp_violations") or [])
+    if m.get("foreign_requests"):   # SYS-360: nothing leaves the instance
         problems.append("foreign requests: " + ", ".join(m["foreign_requests"][:2]))
     PROBE_TOTALS["views"] += 1
     PROBE_TOTALS["max_overflow_px"] = max(PROBE_TOTALS["max_overflow_px"], m.get("overflow_px") or 0)
@@ -512,7 +516,7 @@ def drive_lang(rec: Recorder, state: dict, langs: tuple) -> bool:
                             if problems:
                                 fails.append(f"{name}: " + "; ".join(problems))
                     ok &= rec.step(f"[{lang}/{theme}/{w}x{h}] {cells} views: 0px overflow, no header overlap, toggle ok, 3D and 2D "
-                                   f"painted, controls >= 44x44 and apart, 0 label collisions, 0 console errors, 0 foreign requests",
+                                   f"painted, controls >= 44x44 and apart, 0 label collisions, 0 console errors, 0 foreign requests, 0 policy violations",
                                    not fails, "; ".join(fails) or "clean")
     finally:
         browser.close()
