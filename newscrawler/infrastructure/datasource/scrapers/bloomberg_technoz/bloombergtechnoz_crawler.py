@@ -19,8 +19,9 @@ _NOT_BRANCHES = frozenset({"web", "images", "tag"})
 # Desk accounts the JSON-LD names as author: the newsroom (Redaksi), the Bloomberg wire
 # desk (News) and the referensi channel (Kilas, Referensi).
 _DESK_AUTHORS = frozenset({"redaksi", "news", "kilas", "referensi"})
-# "Sidhartha Shukla-Bloomberg News" / "Bloomberg News" above a wire story's lede.
-_WIRE_BYLINE_RE = re.compile(r"^.{0,60}\bBloomberg( News)?$")
+# "Sidhartha Shukla-Bloomberg News" / "Bloomberg News" above a wire story's lede. A longer
+# line (several authors) counts only with the dash before the agency.
+_WIRE_BYLINE_RE = re.compile(r"^(.{0,60}|.{0,200}[-\u2013\u2014]\s*)\bBloomberg( News)?$")
 _DATELINE_RE = re.compile(r"^(Bloomberg Technoz,[^-–—]{0,40}[-–—]|Bloomberg,)\s*")
 # "(lav)", the editor's initials closing a page, and the wire story's "-Dengan asistensi ..." credit.
 _CREDIT_RE = re.compile(r"^(\([a-z]{2,5}\)$|[-\u2013\u2014]+\s*Dengan asistensi\b)")
@@ -29,6 +30,8 @@ _MAX_PAGES = 20
 _BODIES = (("div", "detail-in"), ("article", "detail-artikel"), ("article", "details"))
 # Inside them: related headlines, the repeated headline, page numbers.
 _NOT_BODY = ["box-baca", "title-box", "pagging"]
+# Lists a longform chapter wraps in a div: a timeline, a project list.
+_DIV_LISTS = ["list-timeline", "list-bullet"]
 
 
 class BloombergTechnozCrawler(Crawler):
@@ -110,11 +113,18 @@ class BloombergTechnozCrawler(Crawler):
             # every descendant: referensi pages nest their text in extra divs, 2023-24 longforms in tables
             blocks = [b for b in body.find_all(["p", "li"]) if not b.find_parent(class_=_NOT_BODY)]
         else:
-            # longform: one <article> per chapter; pull quotes, charts and the staff box are divs
+            # longform: one <article> per chapter; pull quotes, charts and the staff box are divs,
+            # and so is the wrapper of a timeline or a bullet list
             blocks = []
             for chapter in soup.find_all("article", class_="detail-artikel"):
-                for child in chapter.find_all(["p", "ul", "ol"], recursive=False):
-                    if "pagging" not in child.get("class", []):
+                for child in chapter.find_all(["p", "ul", "ol", "div"], recursive=False):
+                    if child.name == "div":
+                        if child.find("ul", class_=_DIV_LISTS):
+                            # a timeline <li> holds its year in <h3> and its description in <p>
+                            blocks.extend(b for b in child.find_all(["p", "li"])
+                                          if not (b.name == "li" and b.find("p"))
+                                          and not b.find_parent(class_=_NOT_BODY))
+                    elif "pagging" not in child.get("class", []):
                         blocks.extend([child] if child.name == "p" else child.find_all("li"))
         # split/join, not preprocess_text: hand-wrapped longform lines must not glue words
         texts = [" ".join(block.get_text("").split()) for block in blocks]
