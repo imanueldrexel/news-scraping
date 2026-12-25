@@ -30,6 +30,8 @@ _MAX_PAGES = 20
 _BODIES = (("div", "detail-in"), ("article", "detail-artikel"), ("article", "details"))
 # Inside them: related headlines, the repeated headline, page numbers.
 _NOT_BODY = ["box-baca", "title-box", "pagging"]
+# Lists a longform chapter wraps in a div: a timeline, a project list.
+_DIV_LISTS = ["list-timeline", "list-bullet"]
 
 
 class BloombergTechnozCrawler(Crawler):
@@ -111,11 +113,18 @@ class BloombergTechnozCrawler(Crawler):
             # every descendant: referensi pages nest their text in extra divs, 2023-24 longforms in tables
             blocks = [b for b in body.find_all(["p", "li"]) if not b.find_parent(class_=_NOT_BODY)]
         else:
-            # longform: one <article> per chapter; pull quotes, charts and the staff box are divs
+            # longform: one <article> per chapter; pull quotes, charts and the staff box are divs,
+            # and so is the wrapper of a timeline or a bullet list
             blocks = []
             for chapter in soup.find_all("article", class_="detail-artikel"):
-                for child in chapter.find_all(["p", "ul", "ol"], recursive=False):
-                    if "pagging" not in child.get("class", []):
+                for child in chapter.find_all(["p", "ul", "ol", "div"], recursive=False):
+                    if child.name == "div":
+                        if child.find("ul", class_=_DIV_LISTS):
+                            # a timeline <li> holds its year in <h3> and its description in <p>
+                            blocks.extend(b for b in child.find_all(["p", "li"])
+                                          if not (b.name == "li" and b.find("p"))
+                                          and not b.find_parent(class_=_NOT_BODY))
+                    elif "pagging" not in child.get("class", []):
                         blocks.extend([child] if child.name == "p" else child.find_all("li"))
         # split/join, not preprocess_text: hand-wrapped longform lines must not glue words
         texts = [" ".join(block.get_text("").split()) for block in blocks]
