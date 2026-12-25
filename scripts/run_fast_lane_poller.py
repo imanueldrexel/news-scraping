@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """OPS-86 (#691): Unified top-5 originator fast-lane sitemap/RSS poller (ADR-045 / ADR-037 isolated lane)."""
 import argparse
+from collections import Counter
 from datetime import datetime, timedelta
 import json
 import logging
@@ -343,11 +344,14 @@ class FastLanePoller:
 
         inserted = self.store.save_items(collected) if self.store is not None else 0
         rss_mb = round(current_rss_mb(), 2)
+        # OPS-94: any non-200 fetch, including ones that leave the source out of failed_sources.
+        failed_fetches = dict(Counter(e["source"] for e in events if e.get("status_code", 200) != 200))
         events.append({
             "ts": now.isoformat(),
             "event": "cycle_summary",
             "sources_polled": sources_polled,
             "failed_sources": failed_sources,
+            "failed_fetches": failed_fetches,
             "items_seen": len(collected),
             "items_inserted": inserted,
             "http_429_count": total_429,
@@ -360,6 +364,7 @@ class FastLanePoller:
             "ts": now.isoformat(),
             "sources_polled": sources_polled,
             "failed_sources": failed_sources,
+            "failed_fetches": failed_fetches,
             "skipped_backoff_sources": skipped_backoff,
             "backed_off_sources": backed_off_after,
             "items_seen": len(collected),

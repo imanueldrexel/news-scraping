@@ -78,6 +78,13 @@ _KONTAN_SKIP_SUBSTRINGS = (
     "kilaskorporasi",
     "pialaeropa",
 )
+# OPS-94 (#732): listed in KONTAN's sitemap index but broken on KONTAN's side (live 2026-12-25):
+# tv answers 404; pressrelease answers 302 to 'https://.kontan.co.id/news/' (LocationParseError).
+# The full crawl still requests both and reports them as gone (SRC-58).
+_KONTAN_DEAD_HOSTS = (
+    "//tv.kontan.co.id/",
+    "//pressrelease.kontan.co.id/",
+)
 _DETIK_BRANCH_RE = re.compile(r"https?://([a-z0-9-]+\.detik\.com)/(.+)/sitemap_news\.xml$")
 _DETIK_UTC_LABEL_RE = re.compile(r"\+00:00$")
 _CNBC_BRANCH_RE = re.compile(r"https?://www\.cnbcindonesia\.com/([^/]+)/.*sitemap_news")
@@ -301,7 +308,7 @@ def _classify_branch(source: str, loc: str) -> Optional[str]:
     if source == "KONTAN":
         if any(skip in loc for skip in _KONTAN_SKIP_SUBSTRINGS):
             return None
-        if "/news/" not in loc:
+        if "/news/" not in loc or any(host in loc for host in _KONTAN_DEAD_HOSTS):
             return None
         branch = re.sub(r"(.*)(//)(.*)(\.kontan)(.*)", r"\3", loc)
         if branch == "www":

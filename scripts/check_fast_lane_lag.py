@@ -87,7 +87,23 @@ def count_lock_collisions(events: Sequence[Dict[str, object]]) -> int:
     return sum(1 for ev in events if ev.get("lock_collision"))
 
 
-def format_report(report: LagReport, hours: int, raw_report: Optional[LagReport] = None) -> str:
+def count_failed_fetches(events: Sequence[Dict[str, object]]) -> Dict[str, Dict[str, int]]:
+    """OPS-94: {source: {status_code: count}} over every non-200 fetch event."""
+    failed: Dict[str, Dict[str, int]] = {}
+    for ev in events:
+        code = ev.get("status_code", 200)
+        if code != 200:
+            by_code = failed.setdefault(str(ev.get("source")), {})
+            by_code[str(code)] = by_code.get(str(code), 0) + 1
+    return failed
+
+
+def format_report(
+    report: LagReport,
+    hours: int,
+    raw_report: Optional[LagReport] = None,
+    failed_fetches: Optional[Dict[str, Dict[str, int]]] = None,
+) -> str:
     status = "PASS" if report.passed else "FAIL"
     lines = [
         f"OPS-86 Fast-Lane Lag Report (window={hours}h): {status}",
@@ -104,6 +120,14 @@ def format_report(report: LagReport, hours: int, raw_report: Optional[LagReport]
             f"  Raw lag (informational, not gated; counts overnight pause): n={raw_report.sample_count}"
             f"  p50={raw_report.p50_minutes} min  p90={raw_report.p90_minutes} min  p95={raw_report.p95_minutes} min"
         )
+    if failed_fetches is not None:
+        parts = [
+            f"{src}={sum(codes.values())} (status "
+            + ", ".join(f"{code}: {n}" for code, n in sorted(codes.items()))
+            + ")"
+            for src, codes in sorted(failed_fetches.items())
+        ]
+        lines.append(f"  Failed fetches (informational, not gated): {'; '.join(parts) or 'none'}")
     lines.append("  Per-source breakdown:")
     for src, stats in report.per_source.items():
         lines.append(
@@ -130,6 +154,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     report = compute_active_lag_report(items, poll_events=events, lock_collisions=collisions)
     raw_report = compute_lag_report(items, poll_events=events, lock_collisions=collisions)
 
+    failed_fetches = count_failed_fetches(events)
+
     if args.json:
         print(json.dumps({
             "window_hours": args.hours,
@@ -140,6 +166,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "block_count": report.block_count,
             "lock_collisions": report.lock_collisions,
             "per_source": report.per_source,
+            "failed_fetches": failed_fetches,
             "raw_informational": {
                 "sample_count": raw_report.sample_count,
                 "p50_minutes": raw_report.p50_minutes,
@@ -149,7 +176,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "passed": report.passed,
         }, indent=2))
     else:
-        print(format_report(report, args.hours, raw_report=raw_report))
+        print(format_report(report, args.hours, raw_report=raw_report, failed_fetches=failed_fetches))
     return 0 if report.passed else 1
 
 
