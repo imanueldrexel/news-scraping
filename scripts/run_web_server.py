@@ -36,9 +36,9 @@ if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 from dotenv import load_dotenv  # noqa: E402
 
-from newscrawler.tools.aged_log import AgedRotatingFileHandler  # noqa: E402
-
 load_dotenv(os.path.join(REPO_ROOT, ".env"))
+
+from newscrawler.tools.aged_log import AgedRotatingFileHandler  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
     try:
