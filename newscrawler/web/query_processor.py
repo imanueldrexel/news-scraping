@@ -30,6 +30,7 @@ from typing import List, Optional, Sequence
 
 from sqlalchemy import text
 
+from newscrawler.core import public_safe
 from newscrawler.web import i18n
 from newscrawler.web.i18n import copy
 from newscrawler.core.constants import (
@@ -156,7 +157,7 @@ def card(n: int, hit: dict) -> dict:
         "link": safe_link(hit.get("link")),
         "topic": hit.get("topic"),
         "topic_name": copy.topic_name(hit.get("topic")),
-        "snippet": snippet(hit),
+        "snippet": "" if public_safe.is_public_safe() else snippet(hit),     # SYS-359: no body text in public
         "entities": list(hit.get("entities") or ())[:4],
     }
 

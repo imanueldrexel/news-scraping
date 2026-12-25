@@ -160,6 +160,12 @@ class PostgresJaringanDB:
         return [(int(i), str(n), str(t)) for i, n, t in rows]
 
 
+def _named_label(n: int, outlets: int, safe: bool) -> str:
+    """SYS-359: with no excerpt on the public page, the count line says that both ends are named."""
+    c = i18n.copy
+    return (c.JARINGAN_BOTH_NAMED if safe else c.JARINGAN_NAMED_TOGETHER).format(n=n, outlets=outlets)
+
+
 def gn_ownership_file() -> str:
     return "ksei.npz"
 
@@ -465,8 +471,7 @@ class JaringanService:
             for sid in picked[h]:
                 shown.append(self._shown(sid, heads[sid], snippets.get(sid, ()), fu, fv, safe))
             hops.append({"a": u, "b": v, "kind": "news", "shared": int(net.ev_cnt[edge]), "headlines": shown,
-                         "label": c.JARINGAN_NAMED_TOGETHER.format(n=int(net.ev_cnt[edge]),
-                                                                    outlets=int(net.ev_out[edge])),
+                         "label": _named_label(int(net.ev_cnt[edge]), int(net.ev_out[edge]), safe),
                          "disclaimer": c.JARINGAN_PROOF_DISCLAIMER})
         nodes = []
         for k, (eid, i) in enumerate(zip(res.nodes, idx)):
@@ -521,6 +526,8 @@ class JaringanService:
                 text = cand[:SNIPPET_MAX_CHARS]
                 break
         head, text = self._scrub(head, source, text, safe)
+        if safe:                                                   # SYS-359: no article body text in public
+            text = ""
         return {"sitemap_id": int(sid), "headline": head, "source": source, "url": _safe_url(link), "date": day,
                 "lang": NEWS_LANG, "snippet": text, "snippet_lang": NEWS_LANG}
 
@@ -574,7 +581,7 @@ class JaringanService:
             shown = [self._shown(sid, heads[sid], snippets.get(sid, ()), fa, fb, safe) for sid in chosen if sid in heads]
             cnt, outlets = int(net.ev_cnt[edge]), int(net.ev_out[edge])
             news = {"shared": cnt, "outlets": outlets, "headlines": shown,
-                    "label": c.JARINGAN_NAMED_TOGETHER.format(n=cnt, outlets=outlets),
+                    "label": _named_label(cnt, outlets, safe),
                     "disclaimer": c.JARINGAN_PROOF_DISCLAIMER}
         else:
             names = self.db.names([a, b])
