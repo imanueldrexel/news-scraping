@@ -28,6 +28,8 @@ from pathlib import Path
 from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
 
 RULE_VERSION = "adr055-softplus-1"
 
@@ -803,6 +805,25 @@ class _StrictIndex:
         self.ids = np.concatenate([net.entity_id, extra]).astype(np.int64)
         loc = TYPE_CODES["LOCATION"]
         self.mid = [ok and t != loc for ok, t in zip(mid, types)]
+        self.mid_csr = self._mid_links()       # here, so a window's one-time costs all fall on its first request
+
+    def _mid_links(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """(indptr, indices, costs) of the links between two middle-capable nodes (SYS-357)."""
+        size, mid = len(self.ids), np.array(self.mid, dtype=bool)
+        own = [(u, v) for u, links in self.own_adj.items() for v, _row in links]
+        src = np.concatenate([np.repeat(np.arange(self.n, dtype=np.int64), np.diff(self.pindptr)),
+                              np.array([u for u, _ in own], dtype=np.int64)])
+        dst = np.concatenate([self.pdst, np.array([v for _, v in own], dtype=np.int64)])
+        cost = np.concatenate([self.pcost, np.full(len(own), OWN_COST)])
+        keep = mid[src] & mid[dst]
+        src, dst, cost = src[keep], dst[keep], cost[keep]
+        order = np.lexsort((cost, dst, src))
+        src, dst, cost = src[order], dst[order], cost[order]
+        first = np.ones(len(src), dtype=bool)        # an ownership row and a news link of one pair: the cheaper
+        first[1:] = (src[1:] != src[:-1]) | (dst[1:] != dst[:-1])
+        indptr = np.zeros(size + 1, dtype=np.int64)
+        np.cumsum(np.bincount(src[first], minlength=size), out=indptr[1:])
+        return indptr, dst[first], cost[first]
 
 
 class _StrictGraph:
@@ -815,6 +836,7 @@ class _StrictGraph:
             cached = net._strict = (own, _StrictIndex(net, own))
         self.ix: _StrictIndex = cached[1]
         self._nb: Dict[int, Tuple[List[int], List[float], List[int]]] = {}
+        self._togo: Dict[int, np.ndarray] = {}
 
     def index(self, eid: int) -> Optional[int]:
         i = self.net.index_of(eid)
@@ -847,6 +869,23 @@ class _StrictGraph:
         vs, cs, rs = self.neighbors(u)
         k = vs.index(v)
         return cs[k], rs[k]
+
+    def to_go(self, dst: int) -> np.ndarray:
+        """Per node, its distance to `dst` with nothing banned (inf when it cannot reach it): a lower bound of the
+        distance left under any ban. One extra row of the matrix stands for `dst`, whose links are entered even when
+        `dst` may not be a middle node."""
+        hit = self._togo.get(dst)
+        if hit is None:
+            indptr, indices, costs = self.ix.mid_csr
+            size = len(indptr) - 1
+            vs, cs, _rs = self.neighbors(dst)
+            last = [(v, c) for v, c in zip(vs, cs) if self.ix.mid[v]]
+            matrix = csr_matrix((np.concatenate([costs, [c for _, c in last]]),
+                                 np.concatenate([indices, np.array([v for v, _ in last], dtype=np.int64)]),
+                                 np.append(indptr, indptr[-1] + len(last))), shape=(size + 1, size + 1))
+            hit = self._togo[dst] = dijkstra(matrix, indices=size)[:size]
+            hit[dst] = 0.0
+        return hit
 
     def path_cost(self, path: List[int]) -> float:
         return sum(self.edge(u, v)[0] for u, v in zip(path, path[1:]))
@@ -949,6 +988,46 @@ def _strict_hops(g: _StrictGraph, nodes: List[int]) -> Optional[List[StrictHop]]
     return hops
 
 
+_ROUNDING = 1e-9            # far above what adding some hundred link costs in another order can differ by
+_ROUTE_LIMIT = 5000         # part-routes looked at before `_no_route_can_be_proven` gives up
+
+
+def _no_route_can_be_proven(g: _StrictGraph, src: int, dst: int, k: int) -> bool:
+    """True only when `find_strict_path` cannot accept any of the k candidates Yen would yield (SYS-357).
+
+    Every candidate is one of the k cheapest loop-free routes, so it costs at most what the k-th cheapest does. This
+    walks every loop-free route up to that cost, cheapest first, aimed by the distance left. When there are at least k
+    and none is provable, Yen's k are among them, whichever it picks between equal costs. Anything else, giving up
+    included, returns False and leaves the answer to Yen. It never chooses a route."""
+    togo, mid = g.to_go(dst), g.ix.mid
+    heap: List[Tuple[float, float, Tuple[int, ...]]] = [(0.0, 0.0, (src,))]
+    limit, found, looked = math.inf, 0, 0
+    while heap:
+        estimate, cost, route = heapq.heappop(heap)
+        if estimate > limit:
+            break
+        u = route[-1]
+        if u == dst:
+            if len(route) > 2 and _strict_hops(g, list(route)) is not None:
+                return False
+            found += 1
+            if found == k:
+                limit = cost + _ROUNDING
+            continue
+        looked += 1
+        if looked > _ROUTE_LIMIT:
+            return False
+        vs, cs, _rs = g.neighbors(u)
+        for v, step in zip(vs, cs):
+            if (v != dst and not mid[v]) or v in route:
+                continue
+            total = cost + step
+            least = total + togo.item(v)
+            if least <= limit and least < math.inf:
+                heapq.heappush(heap, (least, total, route + (v,)))
+    return found >= k
+
+
 def find_strict_path(net: GeneralNetwork, a: int, z: int, own: Optional[Ownership] = None,
                      k: int = YEN_K) -> StrictPath:
     """The cheapest route a -> z whose every hop is proven: a KSEI ownership row, or >= 2 articles from >= 2 outlets
@@ -970,6 +1049,9 @@ def find_strict_path(net: GeneralNetwork, a: int, z: int, own: Optional[Ownershi
         hops = _strict_hops(g, nodes)
         if hops is not None and len(nodes) > 2:
             return StrictPath("path", [int(ids[i]) for i in nodes], hops, tried, cost)
+        # SYS-357: the next candidates cost Yen up to dozens of searches; most often none of them can be proven
+        if tried == 1 and k > 1 and _no_route_can_be_proven(g, ia, iz, k):
+            return StrictPath("no_clean_path", [], [], k)
     return StrictPath("no_clean_path", [], [], tried)
 
 
