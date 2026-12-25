@@ -6127,3 +6127,10 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Result:** index build ~170 ms once. The tail was `no_clean_path` pairs with 3 unproven candidates: 16-35 bidirectional Dijkstras, 290-1400 ms. Fix: path p95 1163-1225 ms -> 62-88 ms, 0 differences on 2,240 pairs. `ego n=2000` p95 200-233 ms on both trees.
 - **Conclusion / do not repeat:** falling back to the plain search on equal costs is not enough: every ownership row costs 0.05, so ties are common (19 of 35 spurs on one pair). Do not let A* choose the route; restrict the plain search to the nodes A* found. A random (expander) graph does not reproduce the cost; a grid does.
 - **Links:** #731, d0e4a69, 6a6cb5b, `newscrawler/core/general_network.py`
+
+### 2026-12-25 — SYS-357 round 2 (#737): no restricted search reproduces the old tie choice
+- **Question / hypothesis:** the earlier SYS-357 entry said restricting the plain search to the cheapest routes' nodes keeps its choice between equal costs.
+- **Method:** `scripts/experiments/sys357_path_diff.py ties --graphs 250000 --first-seed 7000000` and `real <network copy> 1m 3m 6m 12m 2y 5y all`.
+- **Result:** that was FALSE. Equal routes add up to costs one ulp apart, and fewer heap entries move where the bidirectional search stops (QA: 37 of 254,260 tie graphs, one path -> no_clean_path). 2,240 real pairs had shown 0. Now the old search alone chooses; a walk over all routes up to the 3rd cheapest cost only proves `no_clean_path`. 0 differences on 500,000 synthetic and 4,480 real answers.
+- **Conclusion / do not repeat:** do not prune a search whose tie-breaking must be kept; prune only a separate proof. Real-data differentials do not show tie bugs: generate graphs with two costs. Build every one-time structure together: p95 of 20 forgives one slow request, not two.
+- **Links:** #731, #737, 31d8db0, 185f9a3, `newscrawler/core/general_network.py`
