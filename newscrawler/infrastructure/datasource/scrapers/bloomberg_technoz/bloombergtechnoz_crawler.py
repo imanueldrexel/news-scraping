@@ -19,8 +19,9 @@ _NOT_BRANCHES = frozenset({"web", "images", "tag"})
 # Desk accounts the JSON-LD names as author: the newsroom (Redaksi), the Bloomberg wire
 # desk (News) and the referensi channel (Kilas, Referensi).
 _DESK_AUTHORS = frozenset({"redaksi", "news", "kilas", "referensi"})
-# "Sidhartha Shukla-Bloomberg News" / "Bloomberg News" above a wire story's lede.
-_WIRE_BYLINE_RE = re.compile(r"^.{0,60}\bBloomberg( News)?$")
+# "Sidhartha Shukla-Bloomberg News" / "Bloomberg News" above a wire story's lede. A longer
+# line (several authors) counts only with the dash before the agency.
+_WIRE_BYLINE_RE = re.compile(r"^(.{0,60}|.{0,200}[-\u2013\u2014]\s*)\bBloomberg( News)?$")
 _DATELINE_RE = re.compile(r"^(Bloomberg Technoz,[^-–—]{0,40}[-–—]|Bloomberg,)\s*")
 # "(lav)", the editor's initials closing a page, and the wire story's "-Dengan asistensi ..." credit.
 _CREDIT_RE = re.compile(r"^(\([a-z]{2,5}\)$|[-\u2013\u2014]+\s*Dengan asistensi\b)")
