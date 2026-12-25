@@ -37,6 +37,7 @@ SEED_GROUPS: Tuple[Tuple[str, FrozenSet[str]], ...] = (
     (ORGANIZATION, frozenset({"danantara", "danantara indonesia"})),
     (ORGANIZATION, frozenset({"pegadaian"})),
     (ORGANIZATION, frozenset({"djarum"})),
+    (PERSON, frozenset({"sugianto kusuma", "aguan", "sugianto kusuma aguan"})),
 )
 
 HONORIFICS = frozenset(

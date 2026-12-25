@@ -44,3 +44,7 @@ On `/jaringan` Haji Isam was still two people (news on `Andi Syamsuddin Arsyad`,
 4. **Refused nicknames:** under 4 letters, over 3 words, any digit, or made only of generic words (titles, ranks, offices, kinship such as `abah`, status such as `purn`, `alm`, `tersangka`). Word folding without an attested nickname is refused: `David Luis Hutabarat` and `Luis David Hutabarat` stay apart.
 5. **Report.** `build_entity_canon.py --compare <prev canon.npz>` prints the merges the new map lost, the folded delta and every newly joined group with a KSEI flag. `build_ownership` is unchanged: it already maps holder ids through the map, so the KSEI rows of `Samsudin Andi Arsyad` land on the canonical Haji Isam.
 6. Out of scope: typos and edit distance, quoted nicknames, `H Isam`, single-entity nicknames, two-word person names, ranks, academic suffixes, more seed entries, resume of a build with a changed `canon.npz` (#726).
+
+## Amendment: one more seed group (SYS-358 #733, owner item 134 event e2393, 2026-12-25)
+
+`Sugianto Kusuma` / `Aguan` / `Sugianto Kusuma (Aguan)` (PERSON) is the seventh reviewed seed group: rules 4 and 5 need a 3-word name, so the three stayed apart and two of them opened an empty map. A later, different person stored as bare `Aguan` would fold in too. Two-word person names stay refused outside the seed list. The alias map and the windows must be rebuilt together, then the web server restarted: rebuilding only the map blanks entities whose canonical id changed.
