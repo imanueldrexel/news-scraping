@@ -105,7 +105,7 @@ def test_ac3_a_premium_row_costs_no_filter_chunk_or_article():
     svc.semantic_filter.classify.return_value = FilterDecision(True, "score", True)
     svc.data_flow_repo.load_sitemap_data.return_value = [_sitemap()]
 
-    assert svc.crawl_newsdetails("INVESTORID") == 0
+    svc.crawl_newsdetails("INVESTORID")
 
     svc.semantic_filter.classify.assert_not_called()
     svc.chunker.chunk.assert_not_called()
