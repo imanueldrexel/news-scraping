@@ -809,7 +809,8 @@ class Crawler:
                         extracted_text = combined
 
                 if not premium and not self._has_usable_text(extracted_text):
-                    newspaper_text = clean_body_paragraphs(self._newspaper_fallback(_FetchedUrl(url, page_html)))
+                    url = _FetchedUrl(url, page_html)  # SRC-101: parse the page we have, no second download
+                    newspaper_text = clean_body_paragraphs(self._newspaper_fallback(url))
                     combined = self._best_of(extracted_text, newspaper_text)
                     if newspaper_text is not None and combined is newspaper_text:
                         extractor_used = "newspaper"
