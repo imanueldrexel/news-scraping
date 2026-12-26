@@ -906,6 +906,11 @@ async def api_health():
     # /api/query (the handler is async; sync work here would block everything).
     # DBT-15 (#50) covers the same problem for the other routes.
     payload = await run_in_threadpool(_health_payload)
+    # SYS-362: exception text is for the log. The caller learns that it failed, and which metrics.
+    if "error" in payload:
+        payload["error"] = "health check failed"
+    if "errors" in payload:
+        payload["errors"] = sorted(payload["errors"])
     # OPS-06: a monitor keyed on the HTTP code has to see the failure too, not
     # only one keyed on the body.
     status_code = 200 if payload.get("status") == "ok" else 503
@@ -943,6 +948,7 @@ def _health_payload() -> dict:
             payload["errors"] = errors
         return payload
     except Exception as e:
+        logger.warning(f"Health check failed: {safe_log.describe(e)}\n{safe_log.frames(e)}")
         return {"status": "degraded", "error": f"{type(e).__name__}: {e}", "public_safe": public_safe.is_public_safe()}
 
 
