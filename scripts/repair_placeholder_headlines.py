@@ -45,7 +45,7 @@ load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 from sqlalchemy import text
 
 from newscrawler.domain.dtos.dataflow.details.site_map_dto import SitemapDTO
-from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
+from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler, article_fetch_url
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -84,7 +84,7 @@ def find_placeholders(session, websites) -> List:
 def fetch_title(crawler, link: str) -> Tuple[Optional[str], Optional[str]]:
     """(title, error). Uses the crawler's own page loader and title extraction."""
     try:
-        soup = crawler.page_loader.get_soup(link)
+        soup = crawler.page_loader.get_soup(article_fetch_url(getattr(crawler, "website_name", None), link))
     except Exception as e:  # noqa: BLE001 -- one bad page must not stop the run
         return None, f"{type(e).__name__}: {e}"[:120]
     if soup is None:

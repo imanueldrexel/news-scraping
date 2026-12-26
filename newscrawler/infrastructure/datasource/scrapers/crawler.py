@@ -42,6 +42,11 @@ LXML_PARSE_LOCK = threading.Lock()
 FETCH_WITHOUT_PAGE_ALL = (WebsiteName.JPNN.value, WebsiteName.MERDEKA.value)
 
 
+def article_fetch_url(website_name: Optional[str], link: str) -> str:
+    """The address to request for a stored article link (also used by the repair scripts, SRC-104)."""
+    return link.replace("?page=all", "") if website_name in FETCH_WITHOUT_PAGE_ALL else link
+
+
 class _FetchedUrl(str):
     """SRC-101 (#740): an article URL that carries the page already fetched, so the last fallback
     parses that page instead of downloading it again."""
@@ -748,9 +753,7 @@ class Crawler:
         actually happened (HTTP status, timeout, soft-404, exception type) -- the
         log line alone was never queryable."""
         try:
-            url = sitemap.link
-            if self.website_name in FETCH_WITHOUT_PAGE_ALL:
-                url = sitemap.link.replace("?page=all", "")
+            url = article_fetch_url(self.website_name, sitemap.link)
             soup, fetch_reason = self._load_page(url)
             if soup is None:
                 return None, fetch_reason or "page loader returned no document"
