@@ -8,6 +8,7 @@ import os
 from datetime import date, timedelta
 from typing import Callable, List, Sequence, Tuple
 
+from newscrawler.core import safe_log
 from newscrawler.core.constants import ARC_LOOKBACK_DAYS, EMBEDDING_MODEL_HF
 from newscrawler.core.thread_finder import ymd
 from newscrawler.core.utils.hf_cache import resolve_model
@@ -76,7 +77,7 @@ class L1PortSearch:
                 hits = self.repo.search(1, vector, k, window)
             except ChunkSearchUnavailable as e:
                 # A raise here would cost the whole edition; the story is told without a timeline.
-                logger.warning(f"NEWS_L1 search failed, no timeline: {type(e).__name__}: {e}")
+                logger.warning(f"NEWS_L1 search failed, no timeline: {safe_log.describe(e)}")
                 return []
             return [(h.sitemap_id, h.posted_at, h.score) for h in hits if h.posted_at is not None]
 

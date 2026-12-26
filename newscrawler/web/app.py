@@ -41,9 +41,12 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
     SQLAlchemyNewsletterDataSource,
 )
 from newscrawler.core import public_safe
+from newscrawler.core import safe_log
 from newscrawler.web import compress
 from newscrawler.web import i18n
 from newscrawler.web import jaringan
+from newscrawler.web.request_log import RequestLogMiddleware
+from newscrawler.web.web_headers import HEADERS, HeadersMiddleware
 from newscrawler.web.i18n import copy as web_copy
 from newscrawler.core.constants import RAG_QUESTION_MAX_CHARS, RAG_WARM_AT_STARTUP
 from newscrawler.domain.repositories.chunk_search_repository import (
@@ -80,14 +83,20 @@ async def _lifespan(_app):
     # SYS-304: a retired or mistyped RAG_DENSE_BACKEND stops the server here, not at the first question
     # (OPERATIONS.md: "the web server ... fail[s] with that message").
     dense_backend.backend()
+    safe_log.web_process = True      # SYS-361: no error message or question in this process's log, threads included
     if RAG_WARM_AT_STARTUP:
         threading.Thread(target=_warm_up, name="rag-warm-up", daemon=True).start()
-    yield
+    try:
+        yield
+    finally:
+        safe_log.web_process = False
 
 
 app = FastAPI(title="NewsAggregator RAG Search", version="2.0.0", lifespan=_lifespan)
 app.add_middleware(i18n.LanguageMiddleware)
 app.add_middleware(compress.JaringanGzipMiddleware)    # SYS-354: gzip for /api/jaringan/* and /static/jaringan.js
+app.add_middleware(HeadersMiddleware)                  # SYS-360: report-only CSP; no docs pages in public
+app.add_middleware(RequestLogMiddleware, error_headers=HEADERS)   # SYS-361: outermost, so it sees every error
 
 _BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=str(_BASE / "templates"))
@@ -178,7 +187,7 @@ def _warm_up() -> None:
         _get_processor().faiss_ds.search_l2("pemanasan", k=1)
         logger.info(f"RAG warm-up done in {time.monotonic() - start:.1f}s: the search reader is built.")
     except Exception as e:  # noqa: BLE001 -- the first request then loads them, as before
-        logger.error(f"RAG warm-up failed after {time.monotonic() - start:.1f}s: {type(e).__name__}: {e}")
+        logger.error(f"RAG warm-up failed after {time.monotonic() - start:.1f}s: {safe_log.describe(e)}")
 
 
 def _get_site_stats() -> SiteStatsCache:
@@ -390,7 +399,7 @@ async def entitas_page(request: Request, entity_id: int):
             try:
                 radar = group_radar.entity_view(_get_group_radar_store(), entity_id)
             except Exception as exc:  # noqa: BLE001 -- entity page renders cleanly without precomputed radar
-                logger.warning("Group radar unavailable for entity %s: %s: %s", entity_id, type(exc).__name__, exc)
+                logger.warning("Group radar unavailable for an entity page: %s", safe_log.describe(exc))
         return view, radar, _shell_context()
 
     view, radar, shell = await run_in_threadpool(_load)
@@ -597,7 +606,7 @@ async def _jaringan_json(call, *args, **kwargs):
     try:
         return JSONResponse(await run_in_threadpool(call, *args, **kwargs))
     except Exception as exc:  # noqa: BLE001
-        logger.warning("jaringan api failed: %s: %s", type(exc).__name__, exc)
+        logger.warning("jaringan api failed: %s", safe_log.describe(exc))
         return JSONResponse({"error": web_copy.JARINGAN_ERROR, "lang": i18n.current_lang()}, status_code=503)
 
 
@@ -945,13 +954,13 @@ def _dense_health() -> dict:
         repo = _get_dense_repo()
         state = repo.health()
     except Exception as e:  # noqa: BLE001 -- reported as the store's state
-        logger.warning(f"Dense health failed: {type(e).__name__}: {e}")
+        logger.warning(f"Dense health failed: {safe_log.describe(e)}")
         return {"dense": HEALTH_UNAVAILABLE, "dense_points": points}
     for name, level in (("NEWS_L1", 1), ("NEWS_L2", 2)):
         try:
             points[name] = repo.count(level)
         except Exception as e:  # noqa: BLE001 -- that level's count stays None
-            logger.warning(f"Could not count {name} in Qdrant: {type(e).__name__}: {e}")
+            logger.warning(f"Could not count {name} in Qdrant: {safe_log.describe(e)}")
     return {"dense": state, "dense_points": points}
 
 

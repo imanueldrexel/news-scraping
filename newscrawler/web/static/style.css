@@ -47,9 +47,9 @@
   --svg-heat-high-ink: #FFFFFF;
   --svg-turning-bg: #E8F7F2;
   --svg-turning-ink: #157347;
-  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --font-display: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-ui: "Nusa Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-display: "Nusa Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-serif: "Nusa Serif", Georgia, "Times New Roman", serif;
   --radius: 14px;
   --radius-md: 10px;
   --radius-sm: 8px;

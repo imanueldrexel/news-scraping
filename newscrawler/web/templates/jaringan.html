@@ -85,7 +85,7 @@
   {%- endset %}
 
   {%- if three_d %}
-  <form class="jaringan-controls jaringan-controls-3d" id="jaringan-controls" autocomplete="off" onsubmit="return false">
+  <form class="jaringan-controls jaringan-controls-3d" id="jaringan-controls" autocomplete="off">
 {{ picks }}
 {{ actions }}
     <details class="jaringan-advanced">
@@ -96,7 +96,7 @@
     </details>
   </form>
   {%- else %}
-  <form class="jaringan-controls" id="jaringan-controls" autocomplete="off" onsubmit="return false">
+  <form class="jaringan-controls" id="jaringan-controls" autocomplete="off">
 {{ filters }}
 {{ picks }}
 {{ actions }}

@@ -23,6 +23,7 @@ from urllib.parse import urlencode
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from newscrawler.core import safe_log
 from newscrawler.core import comentions
 from newscrawler.core import public_safe
 from newscrawler.web.i18n import copy
@@ -413,7 +414,7 @@ class NewsletterStore:
         try:
             raw = json.loads(self.sponsor_path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            logger.warning("Could not read sponsor config %s: %s", self.sponsor_path, exc)
+            logger.warning("Could not read sponsor config %s: %s", self.sponsor_path, safe_log.describe(exc))
             return None
         if isinstance(raw, dict):
             if iso_date in raw and isinstance(raw[iso_date], dict):
@@ -438,7 +439,7 @@ class NewsletterStore:
                     {"limit": limit},
                 ).fetchall()
         except SQLAlchemyError as exc:
-            logger.warning("Could not read newsletter_digests: %s", exc)
+            logger.warning("Could not read newsletter_digests: %s", safe_log.describe(exc))
             return {}
         out: Dict[str, dict] = {}
         for row in rows:
@@ -618,7 +619,7 @@ class NewsletterStore:
                 ).fetchall()
             return {str(r[0]).upper(): int(r[1]) for r in rows if r[0] and r[1] is not None}
         except SQLAlchemyError as exc:
-            logger.warning("Could not resolve entity links for %s: %s", cleaned, exc)
+            logger.warning("Could not resolve entity links for %s: %s", cleaned, safe_log.describe(exc))
             return {}
 
     def resolve_story_entities(self, sitemap_ids: Sequence[int]) -> Dict[int, List[Tuple[int, str, str, Optional[str]]]]:
@@ -652,7 +653,7 @@ class NewsletterStore:
                 out.setdefault(int(r[0]), []).append((eid, name, etype, str(r[4]) if r[4] else None))
             return out
         except SQLAlchemyError as exc:
-            logger.warning("Could not resolve story entities for %s: %s", ids[:5], exc)
+            logger.warning("Could not resolve story entities for %s: %s", ids[:5], safe_log.describe(exc))
             return {}
 
     def _mem_poll_counts(self, digest_date: date) -> Dict[str, int]:
@@ -691,7 +692,7 @@ class NewsletterStore:
         except SQLAlchemyError as exc:
             if _is_undefined_table(exc):
                 return self._mem_poll_counts(digest_date)
-            logger.warning("Could not read poll counts for %s: %s", digest_date, exc)
+            logger.warning("Could not read poll counts for %s: %s", digest_date, safe_log.describe(exc))
             return {}
 
     def record_poll_vote(self, digest_date: date, option_key: str) -> Dict[str, int]:
@@ -758,7 +759,7 @@ class NewsletterStore:
                     raw_data = {**raw_data, "quick_hits": normalized_qh}
                 doc = EditionDoc.from_dict(raw_data)
             except (OSError, ValueError, KeyError) as exc:
-                logger.warning("Invalid edition JSON %s: %s", json_path, exc)
+                logger.warning("Invalid edition JSON %s: %s", json_path, safe_log.describe(exc))
                 return None
 
             all_tickers = [t for s in doc.lead_stories for t in s.terkait_tickers]
@@ -916,7 +917,7 @@ class NewsletterStore:
             try:
                 raw_md = md_path.read_text(encoding="utf-8")
             except OSError as exc:
-                logger.warning("Could not read fallback markdown %s: %s", md_path, exc)
+                logger.warning("Could not read fallback markdown %s: %s", md_path, safe_log.describe(exc))
                 return None
             title, dateline, blocks = _parse_ringkas_markdown(raw_md, digest_date)
             return EditionView(

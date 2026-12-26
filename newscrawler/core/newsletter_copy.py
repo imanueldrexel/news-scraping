@@ -15,6 +15,8 @@ operator's Telegram line, not in the reader's document.
 import logging
 from datetime import date
 
+from newscrawler.core import safe_log
+
 logger = logging.getLogger(__name__)
 
 # date.weekday(): Monday is 0.
@@ -93,7 +95,7 @@ def outlet(source: str) -> str:
     shown title-cased and logged, so a new crawler is noticed, not hidden."""
     name = OUTLET_NAMES.get((source or "").upper())
     if name is None:
-        logger.warning(f"No outlet display name for source {source!r}; add it to OUTLET_NAMES.")
+        logger.warning(f"No outlet display name for source {safe_log.value(source)}; add it to OUTLET_NAMES.")
         return (source or "").title()
     return name
 

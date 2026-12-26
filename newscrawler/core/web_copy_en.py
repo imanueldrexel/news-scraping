@@ -559,6 +559,7 @@ JARINGAN_ERROR = "The data could not be loaded. Try again."
 JARINGAN_SHARED = "{n} shared articles"
 # SYS-351 (#725): strict hop proof. "Named together" is not a claim of a relationship.
 JARINGAN_NAMED_TOGETHER = "Named together in {n} articles from {outlets} outlets"
+JARINGAN_BOTH_NAMED = "Both named in {n} articles from {outlets} outlets"
 JARINGAN_OWNERSHIP_LINE = "KSEI · {kind} · {stake}% · as of {date}"
 JARINGAN_OWN_KIND_CONTROLLER = "controller"
 JARINGAN_OWN_KIND_AFFILIATE = "affiliate of the controller"

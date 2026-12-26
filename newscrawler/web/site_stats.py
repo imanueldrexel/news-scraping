@@ -14,6 +14,7 @@ from typing import List, Optional, Tuple
 
 from sqlalchemy import text
 
+from newscrawler.core import safe_log
 from newscrawler.core.newsletter_copy import outlet
 
 logger = logging.getLogger(__name__)
@@ -69,7 +70,7 @@ class SiteStatsCache:
                 rows = session.execute(self._PORTALS).fetchall()
                 updated = session.execute(self._UPDATED).scalar()
         except Exception as e:  # noqa: BLE001 -- the page renders without numbers
-            logger.warning(f"Site stats unavailable: {type(e).__name__}: {e}")
+            logger.warning(f"Site stats unavailable: {safe_log.describe(e)}")
             return SiteStats(), FAILURE_CACHE_S
         counts: List[Tuple[str, int]] = [(r.source, r.n) for r in rows if r.source]
         total_portals = len(counts)
@@ -80,7 +81,7 @@ class SiteStatsCache:
             from newscrawler.web import entity_pages
             rising_rows = tuple(entity_pages.rising(entity_pages.EntityStore(self.client), date.today()))
         except Exception as e:  # noqa: BLE001 -- corpus stats still render without the rising strip
-            logger.warning(f"Rising entities unavailable: {type(e).__name__}: {e}")
+            logger.warning(f"Rising entities unavailable: {safe_log.describe(e)}")
         return SiteStats(articles=sum(n for _, n in counts), portals=total_portals,
                          updated_wib=updated + WIB if updated else None, portal_options=options,
                          rising_entities=rising_rows, active_portals=active_portals,

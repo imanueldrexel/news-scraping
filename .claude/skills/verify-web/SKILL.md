@@ -65,7 +65,7 @@ venv\Scripts\python.exe $v smoke --lang both       # SYS-344: + every page kind 
 
 The UI chrome is English by default and Indonesian on `?lang=id` or the `ns2_lang` cookie. With `--lang`, `smoke` also:
 - finds the 12 page kinds on the private instance (`/`, `/entitas`, an entity, `/grup`, a group, `/edisi`, an edition, the four SVG pages and `/jaringan`, whose Canvas must be painted: SYS-346) and GETs each with the language cookie: HTTP 200, `<html lang>` matches, exactly one `[data-lang-toggle]`;
-- opens each in real headless Chrome (`scripts/cdp_layout.py`, DevTools protocol over `websocket-client`; no Playwright) at 1440x900, 768x1024, 700x900 and 375x812 (SYS-347 added 700x900), light and dark: 0 px horizontal overflow, no header control overlap, the toggle and the mobile "More" menu (links to /grup, /jaringan, /media/peta) at least 44x44 on mobile, the active code matches, and 0 console errors (third-party web-font failures are ignored);
+- opens each in real headless Chrome (`scripts/cdp_layout.py`, DevTools protocol over `websocket-client`; no Playwright) at 1440x900, 768x1024, 700x900 and 375x812 (SYS-347 added 700x900), light and dark: 0 px horizontal overflow, no header control overlap, the toggle and the mobile "More" menu (links to /grup, /jaringan, /media/peta) at least 44x44 on mobile, the active code matches, 0 console errors, 0 requests to another host and 0 report-only policy violations (SYS-360);
 - fails if `api_usage_log` moved.
 A worktree without `.env` or `digests/` needs `NEWSLETTER_DIGESTS_DIR` and the DB variables in the process environment.
 

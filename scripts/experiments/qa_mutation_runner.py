@@ -968,8 +968,9 @@ M = [
   'h.update(title=row.headline or "", link=row.link or "", source=row.sources or "",', 'h.update(title=h.get("title", ""), link=row.link or "", source=h.get("source", ""),'),
  ('sys94_quota_is_failed', 'newscrawler/web/query_processor.py',
   '            return AnswerResult(UNAVAILABLE)\n        except SummarizerError', '            return AnswerResult(FAILED)\n        except SummarizerError'),
+ # SYS-361: retargeted -- the line now logs the error through safe_log.
  ('sys94_error_text_as_answer', 'newscrawler/web/query_processor.py',
-  '            logger.warning(f"rag answer failed: {e}")\n            return AnswerResult(FAILED)', '            return AnswerResult(FAILED, str(e))'),
+  '            logger.warning(f"rag answer failed: {safe_log.describe(e)}")\n            return AnswerResult(FAILED)', '            return AnswerResult(FAILED, str(e))'),
  ('sys94_no_key_is_failed', 'newscrawler/web/query_processor.py',
   '        if self.summarizer is None:\n            return AnswerResult(UNAVAILABLE)', '        if self.summarizer is None:\n            return AnswerResult(FAILED)'),
  ('sys94_retry_loses_turn', 'newscrawler/web/app.py',
@@ -1118,7 +1119,8 @@ M = [
  ("qa1007_cap_strict_gt", "newscrawler/web/query_processor.py",
   "        if spent >= RAG_DAILY_COST_LIMIT_USD:", "        if spent > RAG_DAILY_COST_LIMIT_USD:"),
  ("qa1007_ledger_error_hides_answers", "newscrawler/web/query_processor.py",
-  'answering anyway: {type(e).__name__}: {e}")\n            return False', 'answering anyway: {type(e).__name__}: {e}")\n            return True'),
+  # SYS-361: retargeted -- same line, logged through safe_log.
+  'answering anyway: {safe_log.describe(e)}")\n            return False', 'answering anyway: {safe_log.describe(e)}")\n            return True'),
  ("qa1007_free_provider_charged", "newscrawler/web/query_processor.py",
   "if self.summarizer.priced else 0.0", "if True else 0.0"),
  # DBT-80 (#369): retargeted 2026-10-16 -- the rewrite is priced the same way; the answer's price.

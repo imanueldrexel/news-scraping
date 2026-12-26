@@ -11,6 +11,7 @@ from typing import Dict, List, Optional, Sequence
 
 from qdrant_client import models
 
+from newscrawler.core import safe_log
 from newscrawler.domain.repositories.chunk_search_repository import (
     HEALTH_ENCODER_MISMATCH, HEALTH_OK, HEALTH_UNAVAILABLE, ChunkHit, ChunkPoint,
     ChunkSearchRepository, ChunkSearchUnavailable, EncoderMismatchError, EncoderRecord,
@@ -118,7 +119,7 @@ class QdrantChunkSearchRepository(ChunkSearchRepository):
         try:
             recorded = [self._recorded_encoder(name) for name in self.collections.values()]
         except Exception as e:  # noqa: BLE001 -- the probe reports any failure as unavailable
-            logger.warning(f"Qdrant health: unavailable ({type(e).__name__}: {e})")
+            logger.warning(f"Qdrant health: unavailable ({safe_log.describe(e)})")
             return HEALTH_UNAVAILABLE
         if any(r is None for r in recorded):
             return HEALTH_UNAVAILABLE

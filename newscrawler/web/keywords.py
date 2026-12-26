@@ -21,6 +21,7 @@ from typing import Callable, Dict, List, NamedTuple, Optional, Sequence
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 
+from newscrawler.core import safe_log
 from newscrawler.core.story_words import STOPWORDS
 from newscrawler.web import nya_words
 
@@ -182,7 +183,7 @@ class DocFrequency:
                     table_hits = self._lookup_table(missing)
                 except ProgrammingError as e:
                     logger.warning("fts_lexeme_df unreadable, counting until the next reload: %s",
-                                   str(e).splitlines()[0][:200])
+                                   safe_log.describe(e).split("\n")[0][:200])
                     with self._lock:
                         if self._loaded_at == epoch:
                             self._table_ok = False

@@ -25,6 +25,7 @@ import re
 import time
 from typing import Callable, NamedTuple, Optional, Sequence, Tuple
 
+from newscrawler.core import safe_log
 from newscrawler.core import story_words
 from newscrawler.web import nya_words
 
@@ -228,7 +229,7 @@ def rewrite(complete: Optional[Callable[[str], object]], question: str, previous
     try:
         reply = complete(prompt(question.strip(), previous))
     except Exception as e:  # noqa: BLE001 -- the rewrite is an aid, the fallback still searches
-        return None, None, int((time.monotonic() - start) * 1000), f"{type(e).__name__}: {e}"[:200]
+        return None, None, int((time.monotonic() - start) * 1000), safe_log.describe(e)[:200]
     ms = int((time.monotonic() - start) * 1000)
     checked = check(getattr(reply, "text", None))
     return checked, reply, ms, None if checked is not None else "unusable output"
