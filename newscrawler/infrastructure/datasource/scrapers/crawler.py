@@ -936,12 +936,14 @@ class Crawler:
     @classmethod
     def _own_jsonld_nodes(cls, soup, link: Optional[str]) -> List[dict]:
         """The article and page nodes that do not name another page's address. When no article node
-        is left, the address form differs from ours: the first article node is the article, or,
-        where a node does name this page, the article nodes that carry this page's number or slug
-        (SRC-105)."""
+        is left, the address form differs from ours. The first article node is the article unless a
+        node other than an `ItemPage` names this page (#755). Where a page node does name it, the
+        article nodes spelling this page's address another way are read too, and so is a sole
+        article node at a short `/?p=N` address (SRC-105)."""
         canonical = soup.find("link", rel="canonical")
         here = {cls._page_key(u) for u in (link, canonical.get("href") if canonical else None)} - {None}
-        own, articles, elsewhere, named_here = [], [], [], False
+        own, articles, elsewhere = [], [], []
+        named_here = named_by_item_page = False
         for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
             try:
                 payload = json.loads((script.string or script.get_text() or "").strip(), strict=False)
@@ -964,35 +966,54 @@ class Crawler:
                         if key and (field != "@id" or key[0]):  # a "/#/schema/..." id names no page
                             addresses.append(key)
                 matches = any(a in here for a in addresses)
-                named_here = named_here or matches
+                if is_article or {"WebPage", "VideoObject"} & set(types):
+                    named_here = named_here or matches
+                else:
+                    named_by_item_page = named_by_item_page or matches
                 if matches or not addresses:
                     own.append(node)
                 elif is_article:
                     elsewhere.append((node, addresses))
         if not any(node in own for node in articles):
-            if named_here:
-                own += [n for n, keys in elsewhere if any(cls._same_article(k, h) for k in keys for h in here)]
-            else:
+            if not named_here:
                 own += articles[:1]
+            if named_here or named_by_item_page:
+                # a short address carries no slug: trusted only for the sole article of a long-address page
+                short_counts = len(articles) == 1 and not any(cls._is_short_address(h) for h in here)
+                own += [n for n, keys in elsewhere
+                        if any(short_counts and cls._is_short_address(k) or any(cls._same_article(k, h) for h in here)
+                               for k in keys)]
         return own
 
     @staticmethod
+    def _is_short_address(key: Tuple[str, str]) -> bool:
+        """`/?p=123`, a post number on the site root."""
+        return not key[0] and re.fullmatch(r"p=\d+", key[1]) is not None
+
+    @staticmethod
     def _same_article(one: Tuple[str, str], other: Tuple[str, str]) -> bool:
-        """SRC-105: two `_page_key`s that spell one article differently (`/amp/`, `?page=0`, a short
-        address). Article numbers decide where both have one; else the same path, or the same
-        slug of three words or more."""
-        def query(key):
-            return [q for q in key[1].split("&") if q and not q.startswith(("page=", "utm_"))]
+        """SRC-105: two `_page_key`s that spell one article differently (`/amp`, `?amp=1`, `?page=0`,
+        a short address). Article numbers decide where both have one; else the same path, or the same
+        slug of three words or more (two where just one of them is an AMP address, #754)."""
+        def read(key):
+            """(path without `/amp`, query that names a page, AMP address?)"""
+            segments = key[0].split("/")
+            params = [q for q in key[1].split("&") if q]
+            amp = "amp" in segments or any(q.split("=")[0] == "amp" for q in params)
+            query = [q for q in params if q.split("=")[0] != "amp" and not q.startswith(("page=", "utm_"))]
+            return "/".join(x for x in segments if x != "amp"), query, amp
 
-        def slug(key):
-            return re.sub(r"\.(html?|php)$", "", key[0].rsplit("/", 1)[-1])
+        def slug(path):
+            return re.sub(r"\.(html?|php)$", "", path.rsplit("/", 1)[-1])
 
-        if query(one) != query(other):
+        (path, query, amp), (other_path, other_query, other_amp) = read(one), read(other)
+        if query != other_query:
             return False
-        ids, other_ids = set(_ARTICLE_ID.findall(one[0])), set(_ARTICLE_ID.findall(other[0]))
+        ids, other_ids = set(_ARTICLE_ID.findall(path)), set(_ARTICLE_ID.findall(other_path))
         if ids and other_ids:
             return bool(ids & other_ids)
-        return one[0] == other[0] or (slug(one) == slug(other) and slug(one).count("-") >= 2)
+        words = 1 if amp != other_amp else 2
+        return path == other_path or (slug(path) == slug(other_path) and slug(path).count("-") >= words)
 
     @staticmethod
     def _page_key(url) -> Optional[Tuple[str, str]]:
