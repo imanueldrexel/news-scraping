@@ -128,8 +128,9 @@ class BloombergTechnozCrawler(Crawler):
                             # a timeline <li> holds its year in <h3> and its description in <p>
                             blocks.extend(b for b in child.find_all(["h3", "p", "li"])
                                           if not (b.name == "li" and b.find("p"))
-                                          # a heading is text only where its <li> is skipped
-                                          and (b.name != "h3" or (b.parent.name == "li" and b.parent.find("p")))
+                                          # a timeline's year, where its <li> is skipped
+                                          and (b.name != "h3" or (b.parent.name == "li" and b.parent.find("p")
+                                                               and b.find_parent(class_="list-timeline")))
                                           and not b.find_parent(class_=_NOT_BODY))
                     elif "pagging" not in child.get("class", []):
                         blocks.extend([child] if child.name == "p" else child.find_all("li"))
