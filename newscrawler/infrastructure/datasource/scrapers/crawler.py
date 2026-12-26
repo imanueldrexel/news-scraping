@@ -936,7 +936,7 @@ class Crawler:
         and no node names this page, the address form differs from ours: the first article node
         is the article."""
         canonical = soup.find("link", rel="canonical")
-        here = {cls._page_key(u) for u in (link, canonical.get("href") if canonical else None) if u}
+        here = {cls._page_key(u) for u in (link, canonical.get("href") if canonical else None)} - {None}
         own, articles, named_here = [], [], False
         for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
             try:
@@ -957,7 +957,7 @@ class Crawler:
                     value = value.get("@id") or value.get("url") if isinstance(value, dict) else value
                     if isinstance(value, str) and value.startswith(("http", "/")):
                         key = cls._page_key(value)
-                        if field != "@id" or key[0]:  # a "/#/schema/..." id names no page
+                        if key and (field != "@id" or key[0]):  # a "/#/schema/..." id names no page
                             addresses.append(key)
                 matches = any(a in here for a in addresses)
                 named_here = named_here or matches
@@ -968,10 +968,16 @@ class Crawler:
         return own
 
     @staticmethod
-    def _page_key(url: str) -> Tuple[str, str]:
+    def _page_key(url) -> Optional[Tuple[str, str]]:
         """(path, query) of an address: scheme, host spelling, fragment, a closing slash and
-        `?page=all` do not make another page."""
-        parsed = urlparse(url)
+        `?page=all` do not make another page. None for a missing, non-text or unparseable one
+        (#752): that is no address, not a failed fetch."""
+        if not isinstance(url, str) or not url:
+            return None
+        try:
+            parsed = urlparse(url)
+        except ValueError:  # "http://[x"
+            return None
         query = "&".join(q for q in parsed.query.split("&") if q and q != "page=all")
         return parsed.path.rstrip("/"), query
 
