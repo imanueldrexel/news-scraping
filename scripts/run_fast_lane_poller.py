@@ -33,6 +33,7 @@ from newscrawler.core.fast_lane import (
     SourceBackoffTracker,
     StoryIndex,
     cadence_seconds,
+    is_feed_body,
     make_story_key,
     parse_news_sitemap,
     parse_rss_feed,
@@ -274,6 +275,8 @@ class FastLanePoller:
                 return None
             if res.status_code != 200:
                 return None
+            if not is_feed_body(res.text):  # OPS-95: the parsers read it as an empty feed
+                events[-1].update(bad_body=True, error="response is not an XML feed")
             return res
 
         if cfg.mode == "rss_list":
@@ -344,8 +347,10 @@ class FastLanePoller:
 
         inserted = self.store.save_items(collected) if self.store is not None else 0
         rss_mb = round(current_rss_mb(), 2)
-        # OPS-94: any non-200 fetch, including ones that leave the source out of failed_sources.
-        failed_fetches = dict(Counter(e["source"] for e in events if e.get("status_code", 200) != 200))
+        # OPS-94: any non-200 fetch (OPS-95: or a 200 that is no feed), including ones that leave the source out of
+        # failed_sources.
+        failed_fetches = dict(Counter(
+            e["source"] for e in events if e.get("status_code", 200) != 200 or e.get("bad_body")))
         events.append({
             "ts": now.isoformat(),
             "event": "cycle_summary",

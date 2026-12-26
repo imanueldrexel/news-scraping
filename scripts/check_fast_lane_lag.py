@@ -88,11 +88,11 @@ def count_lock_collisions(events: Sequence[Dict[str, object]]) -> int:
 
 
 def count_failed_fetches(events: Sequence[Dict[str, object]]) -> Dict[str, Dict[str, int]]:
-    """OPS-94: {source: {status_code: count}} over every non-200 fetch event."""
+    """OPS-94: {source: {status_code: count}} over every failed fetch event: non-200, or a 200 that is no feed."""
     failed: Dict[str, Dict[str, int]] = {}
     for ev in events:
         code = ev.get("status_code", 200)
-        if code != 200:
+        if code != 200 or ev.get("bad_body"):
             by_code = failed.setdefault(str(ev.get("source")), {})
             by_code[str(code)] = by_code.get(str(code), 0) + 1
     return failed
