@@ -1,6 +1,6 @@
 import logging
 import re
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Union
 from urllib.parse import urlparse
 
 from newscrawler.core.importance_filter import SOURCE_SOFT_LEAVES
@@ -49,6 +49,16 @@ class KatadataCrawler(Crawler):
         # /<section>/<sub>/<id>/<slug>; cek-data has no <sub>. "indepth/opini" is what the
         # category gate denies while "indepth/telaah" stays with the probe.
         return "/".join(urlparse(url or "").path.strip("/").split("/")[:-2])
+
+    def _trafilatura_fallback(self, soup) -> Union[List[str], None]:
+        # SRC-94 (#662): trafilatura keeps the page's <h1> as the body's first line.
+        paragraphs = Crawler._trafilatura_fallback(soup)
+        headline = soup.find("h1")
+        if paragraphs and headline:
+            first, _, rest = paragraphs[0].partition("\n")
+            if first.split() == headline.get_text(" ").split():
+                paragraphs = ([rest] if rest else []) + paragraphs[1:]
+        return paragraphs
 
     def _get_reporter_from_text(self, soup) -> List[str]:
         # "Oleh Ade Rosman"; an opinion page repeats the name in its author box without "Oleh".

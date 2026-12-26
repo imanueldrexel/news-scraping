@@ -14,7 +14,7 @@ logger.setLevel(logging.INFO)
 
 # The reporter's initials closing the story: "... dilakukan.(DH)". Only after the end of a sentence,
 # so a closing abbreviation inside one ("... Bank Indonesia (BI).") stays.
-_REPORTER_INITIALS = re.compile(r"(?:^|(?<=[.!?\"'\u201d\u2019]))\s*\(\s*[A-Z]{2,4}\s*\)\s*$")
+_REPORTER_INITIALS = re.compile(r"(?:^|(?<=[.!?\"'\u201d\u2019]))\s*\(\s*[A-Z]{2,4}(?:\s*/\s*[A-Z]{2,4})*\s*\)\s*$")
 # The site's own promo ("... di atas 1%? Klik di sini.") and related-article list ("Terkait: 1. ...").
 _SITE_CHROME = re.compile(r"^Terkait:|Klik di sini\.?$")
 

@@ -2,7 +2,7 @@ import json
 import logging
 import re
 from typing import List, Dict
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 from newscrawler.core.importance_filter import SOURCE_SOFT_LEAVES
 from newscrawler.domain.entities.extraction.url_data import URL
@@ -63,6 +63,11 @@ class BloombergTechnozCrawler(Crawler):
         soup, reason = super()._load_page(url)
         if not soup:
             return soup, reason
+        # SRC-99 (#735): a dead longform address answers 200 with the home page, without redirecting.
+        canonical = soup.find("link", rel="canonical")
+        home = canonical and canonical.get("href") and urlparse(canonical["href"]).path in ("", "/")
+        if home and urlparse(url).path not in ("", "/"):
+            return None, "soft-404: served the home page"
         article = url.split("?")[0].rstrip("/") + "/"
         next_url = self._next_page(soup, article, 2)
         if not next_url:
@@ -121,8 +126,11 @@ class BloombergTechnozCrawler(Crawler):
                     if child.name == "div":
                         if child.find("ul", class_=_DIV_LISTS):
                             # a timeline <li> holds its year in <h3> and its description in <p>
-                            blocks.extend(b for b in child.find_all(["p", "li"])
+                            blocks.extend(b for b in child.find_all(["h3", "p", "li"])
                                           if not (b.name == "li" and b.find("p"))
+                                          # a timeline's year, where its <li> is skipped
+                                          and (b.name != "h3" or (b.parent.name == "li" and b.parent.find("p")
+                                                               and b.find_parent(class_="list-timeline")))
                                           and not b.find_parent(class_=_NOT_BODY))
                     elif "pagging" not in child.get("class", []):
                         blocks.extend([child] if child.name == "p" else child.find_all("li"))

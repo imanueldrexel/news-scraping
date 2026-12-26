@@ -311,6 +311,7 @@ class CrawlerServiceImpl(CrawlerService):
             # stop being re-queued; the latter keeps the normal cooldown retry.
             rejected_filter_ids = []
             empty_extraction_ids = []
+            premium_ids = []
             for news in newsdetails:
                 try:
                     # Construct text for checking (Title + Content Snippet)
@@ -319,6 +320,12 @@ class CrawlerServiceImpl(CrawlerService):
                     full_text = " ".join(news.extracted_text) if isinstance(news.extracted_text, list) else str(news.extracted_text)
                     sitemap_meta = sitemap_by_id.get(news.sitemap_id)
                     category = sitemap_meta.category if sitemap_meta else None
+
+                    # SRC-102 (#741): headline and link stay on the sitemap row; nothing else.
+                    if news.meta_data.get("premium"):
+                        premium_ids.append(news.sitemap_id)
+                        gate_counts["premium"] += 1
+                        continue
 
                     # SYS-35: an article with no extracted body is an extraction
                     # failure whatever its category says. Before the category
@@ -353,13 +360,16 @@ class CrawlerServiceImpl(CrawlerService):
                     logger.warning(f"Error filtering news {news.sitemap_id}: {e}")
 
             passed_filter_total += len(important_newsdetails)
-            logger.info(f"                  Filtered: {len(newsdetails) - len(important_newsdetails)} unimportant articles.")
+            logger.info(f"                  Filtered: {len(newsdetails) - len(important_newsdetails) - len(premium_ids)} unimportant articles.")
             logger.info(f"                  Remaining: {len(important_newsdetails)} important articles.")
 
             if rejected_filter_ids:
                 self.data_flow_repo.mark_sitemaps_status(rejected_filter_ids, "rejected_filter")
             if empty_extraction_ids:
                 self.data_flow_repo.mark_sitemaps_status(empty_extraction_ids, "empty_extraction")
+            if premium_ids:
+                logger.info(f"{website_name}: {len(premium_ids)} premium preview(s), headline and link only")
+                self.data_flow_repo.mark_sitemaps_premium(premium_ids)
 
             if important_newsdetails:
                 try:
