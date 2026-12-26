@@ -1,7 +1,7 @@
 # SRC-94 (#662) -- KATADATA: extracted bodies open with the article's headline
 Status: in-dev
 Round: 0 / 3
-Red commit: (none yet)
+Red commit: cd40077
 Contract frozen: 2026-12-26
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -21,3 +21,4 @@ Contract frozen: 2026-12-26
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-26: built (8ec3285), not labelled ready-for-qa: QA queue at its limit. SRC-88, SRC-94 and the QA follow-up tests 29 passed.

@@ -1,7 +1,7 @@
 # SRC-90 (#657) -- IDNFINANCIALS: co-authored initials "(DH/MT)" stay glued to the last sentence of the body
-Status: in-dev
+Status: in-qa
 Round: 0 / 3
-Red commit: (none yet)
+Red commit: a88e351
 Contract frozen: 2026-12-26
 
 ## Acceptance criteria (copied verbatim from the issue; never reword -- only the owner changes them)
@@ -21,3 +21,4 @@ Contract frozen: 2026-12-26
 |----|-------|------|-------|--------------|--------|
 
 ## Dev log (newest first, 1-3 lines per session)
+- 2026-12-26: built (7d73ced). SRC-87 and SRC-90 tests 23 passed.
