@@ -54,15 +54,15 @@ def test_ac1_every_font_the_stylesheet_names_is_hosted_with_its_licence():
         assert data[:4] == b"wOF2", u
         assert u.endswith(hashlib.sha256(data).hexdigest()[:8] + ".woff2"), u      # the name is the content
     faces = set(re.findall(r"font-family: '([^']+)';[^}]*?font-weight: (\d+)", css))
-    assert {("IBM Plex Sans", w) for w in ("400", "500", "600", "700")} <= faces
-    assert {("Source Serif 4", w) for w in ("500", "600")} <= faces
-    for name in ("OFL-IBMPlexSans.txt", "OFL-SourceSerif4.txt"):
+    assert {("Nusa Sans", w) for w in ("400", "500", "600", "700")} <= faces
+    assert {("Nusa Serif", w) for w in ("500", "600")} <= faces
+    for name in ("OFL-NusaSans.txt", "OFL-NusaSerif.txt"):
         assert "SIL OPEN FONT LICENSE Version 1.1" in (FONTS / name).read_text(encoding="utf-8")
     assert '/static/fonts/fonts.css' in (WEB / "templates" / "base.html").read_text(encoding="utf-8")
 
 
 def test_ac1_font_files_are_served_cacheable():
-    name = next(FONTS.glob("ibm-plex-sans-latin-*.woff2")).name
+    name = next(FONTS.glob("nusa-sans-latin-*.woff2")).name
     r = _client().get("/static/fonts/" + name)
     assert r.status_code == 200 and "max-age=31536000" in r.headers["cache-control"]
 
