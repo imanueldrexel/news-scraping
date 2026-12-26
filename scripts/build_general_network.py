@@ -36,6 +36,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import sys
 import time
 from datetime import date, timedelta
@@ -595,6 +596,24 @@ def evidence_pass(source, out: Path, edges: List[int], shield_set, canon: Option
     return len(state)
 
 
+# SYS-364: the names build_network writes beside pass1.*; nothing else in the checkpoint folder is touched.
+_CKPT_FILE = re.compile(r"ckpt_(\d+)\.(npz|json)")
+
+
+def window_digest(path: Path, skip_evidence: bool) -> str:
+    """SYS-364: the content of a window npz. Pass three rewrites the `ev_*` arrays, so a build with evidence leaves
+    them out; the npz bytes themselves carry write times."""
+    digest = hashlib.sha256()
+    with np.load(path, allow_pickle=False) as z:
+        for key in sorted(z.files):
+            if skip_evidence and key.startswith("ev_"):
+                continue
+            a = z[key]
+            digest.update(("%s %s %s;" % (key, a.dtype.str, a.shape)).encode())
+            digest.update(a.tobytes())
+    return digest.hexdigest()
+
+
 def build_network(source, output_dir, entity_types: Dict[int, str], params: GraphParams = GraphParams(),
                   checkpoint_dir=None, checkpoint_days: Sequence[int] = DEFAULT_CHECKPOINT_DAYS,
                   resume: bool = False, affiliations: Sequence[Tuple[int, int, float, int]] = (),
@@ -602,6 +621,7 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
     """Build every window under `output_dir`; returns the manifest. With `resume`, windows already past the
     newest checkpoint in `checkpoint_dir` are not rebuilt (their npz and manifest entries are kept), provided pass
     one was checkpointed under the same canon.npz bytes; otherwise every checkpoint is discarded (SYS-352).
+    A damaged checkpoint, or one whose windows under `output_dir` were rewritten since, is not used (SYS-364).
     `names` ({entity id: [names]} or a callable of the wanted ids) turns the SYS-351 naming evidence on;
     `ownership` is written as ksei.npz."""
     out = Path(output_dir)
@@ -625,21 +645,28 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
     # pass one (or its checkpointed result)
     p1_npz, p1_json = (ckpt / "pass1.npz", ckpt / "pass1.json") if ckpt else (None, None)
     raw_snaps: Dict[int, np.ndarray] = {}
-    meta = json.loads(p1_json.read_text()) if resume and ckpt and p1_json.exists() else {}
-    if p1_npz and p1_npz.exists() and "canon" in meta and meta["canon"] == canon_sha:  # no key: pre-SYS-352
-        with np.load(p1_npz) as z:
-            shielded = z["shielded"]
-            snaps = {int(d): (int(z["n_%d" % d]), z["ids_%d" % d], z["cnt_%d" % d]) for d in meta["snap_days"]}
-            if canon is not None:
-                raw_snaps = {int(d): z["rdf_%d" % d] for d in meta.get("raw_days", [])}
-        outlet_names = meta["outlets"]
+    reused = None
+    if resume and ckpt and p1_json.exists():
+        try:
+            meta = json.loads(p1_json.read_text())
+            if "canon" in meta and meta["canon"] == canon_sha:  # no key: pre-SYS-352
+                with np.load(p1_npz) as z:
+                    reused = (z["shielded"],
+                              {int(d): (int(z["n_%d" % d]), z["ids_%d" % d], z["cnt_%d" % d]) for d in meta["snap_days"]},
+                              {int(d): z["rdf_%d" % d] for d in meta.get("raw_days", [])} if canon is not None else {},
+                              meta["outlets"])
+        except Exception as e:  # noqa: BLE001 -- cut or half written: recomputed
+            logger.warning("pass-one checkpoint not used: %s: %s", type(e).__name__, e)
+    if reused:
+        shielded, snaps, raw_snaps, outlet_names = reused
     else:
         if ckpt:
             # pass1.json goes first: without it nothing here is resumed, so a crash cannot pair old pair counts
             # with a new pass one.
             p1_json.unlink(missing_ok=True)
             for old in ckpt.glob("ckpt_*"):
-                old.unlink()
+                if _CKPT_FILE.fullmatch(old.name) and old.is_file():
+                    old.unlink()
         shielded, outlet_names, snaps = pass_one(source, edges, entity_types, params, size, canon, raw_snaps)
         if ckpt:
             arrs = {"shielded": shielded}
@@ -664,15 +691,27 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
     state = PairState()
     raw_state = PairState()
     windows: Dict[str, dict] = {}
+    digests: Dict[str, str] = {}                      # per finalised window, for the checkpoint
     start_index = 0
     if resume and ckpt:
-        saved = sorted(int(p.stem.split("_")[1]) for p in ckpt.glob("ckpt_*.npz"))
-        if saved:
-            age = saved[-1]
-            with np.load(ckpt / ("ckpt_%d.npz" % age)) as z:
-                state.keys, state.counts, state.masks = z["keys"], z["counts"], z["masks"]
-            windows = json.loads((ckpt / ("ckpt_%d.json" % age)).read_text())["windows"]
-            start_index = edges.index(age)
+        matches = (_CKPT_FILE.fullmatch(p.name) for p in ckpt.glob("ckpt_*.npz"))
+        for age in sorted((int(m.group(1)) for m in matches if m), reverse=True):
+            if canon is not None and age < RAW_DAYS:  # raw_state is not checkpointed
+                continue
+            try:
+                saved = json.loads((ckpt / ("ckpt_%d.json" % age)).read_text())
+                for name in saved["windows"]:
+                    if window_digest(out / ("%s.npz" % name), aliases is not None) != saved["files"][name]:
+                        raise ValueError("window %s was rewritten since" % name)
+                with np.load(ckpt / ("ckpt_%d.npz" % age)) as z:
+                    arrays = z["keys"], z["counts"], z["masks"]
+                index = edges.index(age)
+            except Exception as e:  # noqa: BLE001 -- an older checkpoint, else pass two from the start
+                logger.warning("checkpoint at %d days not used: %s: %s", age, type(e).__name__, e)
+                continue
+            state.keys, state.counts, state.masks = arrays
+            windows, digests, start_index = saved["windows"], saved["files"], index
+            break
     finalised = {name for name in windows}
 
     def due(hi: int) -> List[Tuple[str, int]]:
@@ -711,6 +750,8 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
                 stats.update(self_edges_before=before, self_edges_after=self_edges_after(net, canon),
                              nodes_folded=folded)
             net.save(out / ("%s.npz" % name))
+            if ckpt:
+                digests[name] = window_digest(out / ("%s.npz" % name), False)
             windows[name] = stats
             finalised.add(name)
             logger.info("window %-4s n=%d nodes=%d edges=%d mega=%d Q=%.3f (pairs %d, peak %.0f MB)", name,
@@ -718,7 +759,7 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
                         len(state), peak_mb())
         if ckpt and hi in checkpoint_days and hi != top:
             np.savez(ckpt / ("ckpt_%d.npz" % hi), keys=state.keys, counts=state.counts, masks=state.masks)
-            (ckpt / ("ckpt_%d.json" % hi)).write_text(json.dumps({"windows": windows}, sort_keys=True))
+            (ckpt / ("ckpt_%d.json" % hi)).write_text(json.dumps({"windows": windows, "files": digests}, sort_keys=True))
     del state, raw_state
     evidence_pairs = 0
     if aliases is not None:
