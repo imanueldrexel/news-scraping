@@ -27,7 +27,7 @@ def test_ac1_timeline_and_bullets_inside_divs_are_returned_in_page_order():
         '<div class="container-col list_bullet"><div class="col6"><ul class="row-list list-bullet">'
         "<li>PLTP Lumut Balai Unit 3,</li></ul></div></div>"
         "<p>Penutup bab.</p>"
-    ) == ["Jejak langkah:", "Penelitian dimulai.", "Wilayah kerja bertambah.", "Operasi sendiri 727 MW.",
+    ) == ["Jejak langkah:", "1974", "Penelitian dimulai.", "Wilayah kerja bertambah.", "Operasi sendiri 727 MW.",
           "PLTP Lumut Balai Unit 3,", "Penutup bab."]
 
 
