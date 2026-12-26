@@ -207,18 +207,20 @@ def sample_order(articles, now=None, min_age_hours=HEALTH_SAMPLE_MIN_AGE_HOURS):
 
 
 def classify(sitemap_links: int, detail_ok: int, extractors: list = None, error: bool = False,
-             listing_age_days: int = None, cascaded: int = 0, primary: str = "site") -> str:
+             listing_age_days: int = None, cascaded: int = 0, primary: str = "site",
+             all_premium: bool = False) -> str:
     """Pure classification from sample-crawl counts. `extractors` is the
     meta_data["extractor"] value (see crawler.py's _get_news_details) for each
     sample that produced text -- OPS-02: if none of them is the crawler's
     declared `primary` extractor (DBT-05: `Crawler.PRIMARY_EXTRACTOR`, "site"
     unless the source is trafilatura-first by design), the primary is dead and a
-    fallback is quietly doing all the work."""
+    fallback is quietly doing all the work. `all_premium`: every sample was a
+    premium preview (SRC-102), which has no body by design."""
     if error:
         return STATUS_ERROR
     if sitemap_links <= 0:
         return STATUS_BROKEN
-    if detail_ok <= 0:
+    if detail_ok <= 0 and not all_premium:
         return STATUS_PARTIAL
     if cascaded > 0:
         return STATUS_REPEATED
@@ -329,7 +331,9 @@ def check_one(name: str, crawler, sample_size: int) -> dict:
             except Exception:
                 pass
         details = crawler.batch_crawling_details(sample, name) or []
-        result["detail_total"] = len(sample)
+        # OPS-96: a premium preview has no body by design, so it is not a failed extraction.
+        premium = sum(1 for d in details if (getattr(d, "meta_data", None) or {}).get("premium"))
+        result["detail_total"] = len(sample) - premium
         lengths = [_extracted_len(d) for d in details]
         ok = [l for l in lengths if l > 0]
         result["detail_ok"] = len(ok)
@@ -342,7 +346,7 @@ def check_one(name: str, crawler, sample_size: int) -> dict:
         primary = getattr(crawler, "PRIMARY_EXTRACTOR", "site")
         result["status"] = classify(result["sitemap_links"], result["detail_ok"], extractors,
                                     listing_age_days=result["listing_age_days"], cascaded=result["cascaded"],
-                                    primary=primary)
+                                    primary=primary, all_premium=premium == len(sample))
         if result["status"] == STATUS_PARTIAL:
             result["note"] = "listing OK but article body extraction returned empty"
         elif result["status"] == STATUS_REPEATED:
@@ -356,6 +360,9 @@ def check_one(name: str, crawler, sample_size: int) -> dict:
             result["note"] = ("listing serves fine but its newest entry is %d days old "
                               "(> HEALTH_STALE_LISTING_DAYS=%d)"
                               % (result["listing_age_days"], HEALTH_STALE_LISTING_DAYS))
+        if premium:  # first, so the truncated table column still shows it
+            result["note"] = "; ".join(filter(None, [
+                "%d premium preview(s) of %d sampled" % (premium, len(sample)), result["note"]]))
         return result
     except Exception as e:
         result["status"] = STATUS_ERROR
