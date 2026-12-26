@@ -283,6 +283,16 @@ def _descendant_text(elem: ET.Element, target_local: str) -> Optional[str]:
     return None
 
 
+def is_feed_body(text: str) -> bool:
+    """True when a fetched body parses as XML that is not an HTML page. A valid empty sitemap or feed is one;
+    a 200 error or block page is not (OPS-95)."""
+    try:
+        root = ET.fromstring((text or "").encode("utf-8"))
+    except ET.ParseError:
+        return False
+    return _local_tag(root.tag) != "html"
+
+
 def parse_sitemap_index(xml_text: str, source: str) -> Dict[str, str]:
     if not xml_text or not xml_text.strip():
         return {}
