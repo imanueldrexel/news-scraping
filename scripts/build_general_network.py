@@ -32,6 +32,7 @@ pass two restarts from a checkpoint, rewrites identical bytes. `ownership` (a gn
 written as ksei.npz. Without `names` the build is exactly the SYS-345 / SYS-350 one.
 """
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -599,7 +600,8 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
                   resume: bool = False, affiliations: Sequence[Tuple[int, int, float, int]] = (),
                   names=None, ownership: Optional[gn.Ownership] = None) -> dict:
     """Build every window under `output_dir`; returns the manifest. With `resume`, windows already past the
-    newest checkpoint in `checkpoint_dir` are not rebuilt (their npz and manifest entries are kept).
+    newest checkpoint in `checkpoint_dir` are not rebuilt (their npz and manifest entries are kept), provided pass
+    one was checkpointed under the same canon.npz bytes; otherwise every checkpoint is discarded (SYS-352).
     `names` ({entity id: [names]} or a callable of the wanted ids) turns the SYS-351 naming evidence on;
     `ownership` is written as ksei.npz."""
     out = Path(output_dir)
@@ -610,6 +612,7 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
     started = time.time()
     canon_path = out / CANON_FILE
     canon = ec.load_canon(canon_path) if canon_path.exists() else None
+    canon_sha = hashlib.sha256(canon_path.read_bytes()).hexdigest() if canon is not None else None
     affiliations = map_affiliations(affiliations, canon)
     size = len(entity_types.codes) if isinstance(entity_types, TypeMap) else ((max(entity_types) + 1) if entity_types else 1)
     type_codes = _type_codes(entity_types, size)
@@ -622,15 +625,21 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
     # pass one (or its checkpointed result)
     p1_npz, p1_json = (ckpt / "pass1.npz", ckpt / "pass1.json") if ckpt else (None, None)
     raw_snaps: Dict[int, np.ndarray] = {}
-    if resume and ckpt and p1_npz.exists():
+    meta = json.loads(p1_json.read_text()) if resume and ckpt and p1_json.exists() else {}
+    if p1_npz and p1_npz.exists() and "canon" in meta and meta["canon"] == canon_sha:  # no key: pre-SYS-352
         with np.load(p1_npz) as z:
             shielded = z["shielded"]
-            snaps = {int(d): (int(z["n_%d" % d]), z["ids_%d" % d], z["cnt_%d" % d]) for d in
-                     json.loads(p1_json.read_text())["snap_days"]}
+            snaps = {int(d): (int(z["n_%d" % d]), z["ids_%d" % d], z["cnt_%d" % d]) for d in meta["snap_days"]}
             if canon is not None:
-                raw_snaps = {int(d): z["rdf_%d" % d] for d in json.loads(p1_json.read_text()).get("raw_days", [])}
-        outlet_names = json.loads(p1_json.read_text())["outlets"]
+                raw_snaps = {int(d): z["rdf_%d" % d] for d in meta.get("raw_days", [])}
+        outlet_names = meta["outlets"]
     else:
+        if ckpt:
+            # pass1.json goes first: without it nothing here is resumed, so a crash cannot pair old pair counts
+            # with a new pass one.
+            p1_json.unlink(missing_ok=True)
+            for old in ckpt.glob("ckpt_*"):
+                old.unlink()
         shielded, outlet_names, snaps = pass_one(source, edges, entity_types, params, size, canon, raw_snaps)
         if ckpt:
             arrs = {"shielded": shielded}
@@ -639,7 +648,7 @@ def build_network(source, output_dir, entity_types: Dict[int, str], params: Grap
             for d, rdf in raw_snaps.items():
                 arrs["rdf_%d" % d] = rdf
             np.savez(p1_npz, **arrs)
-            meta = {"snap_days": sorted(snaps), "outlets": outlet_names}
+            meta = {"snap_days": sorted(snaps), "outlets": outlet_names, "canon": canon_sha}
             if raw_snaps:
                 meta["raw_days"] = sorted(raw_snaps)
             p1_json.write_text(json.dumps(meta))
