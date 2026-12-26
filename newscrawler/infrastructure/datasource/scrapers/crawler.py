@@ -107,6 +107,9 @@ class SitemapListing(list):
 
 
 # SRC-58: a branch-fetch reason that says the branch is not there, as opposed to "not now".
+# SRC-105: an article number in a path, five digits or more; a yyyymmdd folder is not one.
+_ARTICLE_ID = re.compile(r"(?<!\d)(?!20\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?!\d))\d{5,}")
+
 _GONE_REASON = re.compile(r"^(HTTP 404|HTTP 410|soft-404\b)|LocationParseError|InvalidURL|MissingSchema|InvalidSchema")
 
 
@@ -932,12 +935,13 @@ class Crawler:
 
     @classmethod
     def _own_jsonld_nodes(cls, soup, link: Optional[str]) -> List[dict]:
-        """The article and page nodes that do not name another page's address. When none is left
-        and no node names this page, the address form differs from ours: the first article node
-        is the article."""
+        """The article and page nodes that do not name another page's address. When no article node
+        is left, the address form differs from ours: the first article node is the article, or,
+        where a node does name this page, the article nodes that carry this page's number or slug
+        (SRC-105)."""
         canonical = soup.find("link", rel="canonical")
         here = {cls._page_key(u) for u in (link, canonical.get("href") if canonical else None)} - {None}
-        own, articles, named_here = [], [], False
+        own, articles, elsewhere, named_here = [], [], [], False
         for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
             try:
                 payload = json.loads((script.string or script.get_text() or "").strip(), strict=False)
@@ -947,7 +951,7 @@ class Crawler:
                 types = node.get("@type")
                 types = [str(t) for t in (types if isinstance(types, list) else [types])]
                 is_article = any(t.endswith(("Article", "BlogPosting")) or t == "CreativeWork" for t in types)
-                if not is_article and not {"WebPage", "VideoObject"} & set(types):
+                if not is_article and not {"WebPage", "ItemPage", "VideoObject"} & set(types):
                     continue
                 if is_article:
                     articles.append(node)
@@ -963,9 +967,32 @@ class Crawler:
                 named_here = named_here or matches
                 if matches or not addresses:
                     own.append(node)
-        if not named_here and not any(node in own for node in articles):
-            own += articles[:1]
+                elif is_article:
+                    elsewhere.append((node, addresses))
+        if not any(node in own for node in articles):
+            if named_here:
+                own += [n for n, keys in elsewhere if any(cls._same_article(k, h) for k in keys for h in here)]
+            else:
+                own += articles[:1]
         return own
+
+    @staticmethod
+    def _same_article(one: Tuple[str, str], other: Tuple[str, str]) -> bool:
+        """SRC-105: two `_page_key`s that spell one article differently (`/amp/`, `?page=0`, a short
+        address). Article numbers decide where both have one; else the same path, or the same
+        slug of three words or more."""
+        def query(key):
+            return [q for q in key[1].split("&") if q and not q.startswith(("page=", "utm_"))]
+
+        def slug(key):
+            return re.sub(r"\.(html?|php)$", "", key[0].rsplit("/", 1)[-1])
+
+        if query(one) != query(other):
+            return False
+        ids, other_ids = set(_ARTICLE_ID.findall(one[0])), set(_ARTICLE_ID.findall(other[0]))
+        if ids and other_ids:
+            return bool(ids & other_ids)
+        return one[0] == other[0] or (slug(one) == slug(other) and slug(one).count("-") >= 2)
 
     @staticmethod
     def _page_key(url) -> Optional[Tuple[str, str]]:
