@@ -761,7 +761,7 @@ class Crawler:
                 # fallback chain still runs and the sitemap still gets marked attempted.
                 # SRC-101: taken before any extractor touches the soup (some decompose tags).
                 page_html = str(soup)
-                premium = self._declares_premium(soup)
+                premium = self._declares_premium(soup, sitemap.link)
                 try:
                     reporter = self._get_reporter_from_text(soup)
                     # SRC-10 (#65): a hand-written selector can drift onto a
@@ -914,23 +914,63 @@ class Crawler:
                     yield from cls._iter_jsonld_nodes(item)
 
     @classmethod
-    def _declares_premium(cls, soup) -> bool:
+    def _declares_premium(cls, soup, link: Optional[str] = None) -> bool:
         """SRC-102 (#741): schema.org `isAccessibleForFree` = false. A document node (top level,
         list member, `@graph` member) decides; a `hasPart` false counts only when no document node
-        says true."""
+        says true. SRC-103 (#745): only the nodes describing this page's own article are read."""
         flags, part_flags = [], []
+        for node in cls._own_jsonld_nodes(soup, link):
+            flags.append(cls._jsonld_bool(node.get("isAccessibleForFree")))
+            for part in cls._iter_jsonld_nodes(node.get("hasPart")):
+                part_flags.append(cls._jsonld_bool(part.get("isAccessibleForFree")))
+        if False in flags:
+            return True
+        return True not in flags and False in part_flags
+
+    @classmethod
+    def _own_jsonld_nodes(cls, soup, link: Optional[str]) -> List[dict]:
+        """The article and page nodes that do not name another page's address. When none is left
+        and no node names this page, the address form differs from ours: the first article node
+        is the article."""
+        canonical = soup.find("link", rel="canonical")
+        here = {cls._page_key(u) for u in (link, canonical.get("href") if canonical else None) if u}
+        own, articles, named_here = [], [], False
         for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
             try:
                 payload = json.loads((script.string or script.get_text() or "").strip(), strict=False)
             except (ValueError, TypeError):
                 continue
             for node in cls._iter_jsonld_nodes(payload):
-                flags.append(cls._jsonld_bool(node.get("isAccessibleForFree")))
-                for part in cls._iter_jsonld_nodes(node.get("hasPart")):
-                    part_flags.append(cls._jsonld_bool(part.get("isAccessibleForFree")))
-        if False in flags:
-            return True
-        return True not in flags and False in part_flags
+                types = node.get("@type")
+                types = [str(t) for t in (types if isinstance(types, list) else [types])]
+                is_article = any(t.endswith(("Article", "BlogPosting")) or t == "CreativeWork" for t in types)
+                if not is_article and not {"WebPage", "VideoObject"} & set(types):
+                    continue
+                if is_article:
+                    articles.append(node)
+                addresses = []
+                for field in ("url", "mainEntityOfPage", "@id"):
+                    value = node.get(field)
+                    value = value.get("@id") or value.get("url") if isinstance(value, dict) else value
+                    if isinstance(value, str) and value.startswith(("http", "/")):
+                        key = cls._page_key(value)
+                        if field != "@id" or key[0]:  # a "/#/schema/..." id names no page
+                            addresses.append(key)
+                matches = any(a in here for a in addresses)
+                named_here = named_here or matches
+                if matches or not addresses:
+                    own.append(node)
+        if not named_here and not any(node in own for node in articles):
+            own += articles[:1]
+        return own
+
+    @staticmethod
+    def _page_key(url: str) -> Tuple[str, str]:
+        """(path, query) of an address: scheme, host spelling, fragment, a closing slash and
+        `?page=all` do not make another page."""
+        parsed = urlparse(url)
+        query = "&".join(q for q in parsed.query.split("&") if q and q != "page=all")
+        return parsed.path.rstrip("/"), query
 
     @staticmethod
     def _jsonld_bool(value) -> Optional[bool]:
