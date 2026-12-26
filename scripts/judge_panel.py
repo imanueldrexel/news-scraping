@@ -35,6 +35,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +45,11 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(os.path.join(ROOT, ".env"))
 
 from newscrawler.core import judge_panel as jp  # noqa: E402
+from newscrawler.core.batch2_hubs import (  # noqa: E402
+    BATCH2_MANIFEST_NAME,
+    TARGET_HUB_KEYS,
+    build_batch2_hub_plan,
+)
 from newscrawler.core.badge_anchors import (  # noqa: E402
     BADGE_PATTERNS,
     EVENT_BADGES,
@@ -62,12 +68,248 @@ from newscrawler.core.event_card import LEAD_CHARS  # noqa: E402
 from newscrawler.core import syndication  # noqa: E402
 from newscrawler.core.constants import OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL  # noqa: E402
 from newscrawler.core.extraction_provider import OpenAICompatProvider, ProviderQuotaExhausted  # noqa: E402
+from newscrawler.core.knowledge_extractor import EVENT_TYPES  # noqa: E402
+
+EVENT_TYPE_DEFINITIONS = {
+    "earnings_report": "Company financial results or statements reporting quarterly/annual profit (laba), loss (rugi bersih), revenue (pendapatan), or EBITDA.",
+    "corporate_action": "Material corporate actions: M&A (akuisisi/merger), dividends (dividen), rights issue/HMETD, private placement, IPO, bond issuance, stock split, buyback, RUPS, board changes, or major expansion.",
+    "policy_announcement": "Government, ministry, central bank (BI), OJK, or public authority announcing a policy, subsidy, budget priority, or strategic public program.",
+    "regulation_law": "Enactment, amendment, drafting, or enforcement of a law, statute, government regulation, ministerial decree, or formal rule (UU, RUU, PP, Perpres, Permen, POJK).",
+    "market_movement": "Financial market price action and trading recaps: stock index (IHSG, LQ45), share price rally/drop, Rupiah exchange rate, bond yields, or foreign capital flows.",
+    "commodity_price": "Price movements, benchmarks, or market updates for physical commodities (gold, oil, coal, CPO, nickel, tin, or staple food commodities).",
+    "economic_data": "Official macroeconomic statistics and indicators: GDP growth, inflation (inflasi/CPI), PMI, trade balance, foreign reserves, unemployment, or BPS/BI releases.",
+    "legal_case": "Court proceedings, lawsuits, trials, indictments, verdicts, appeals, arbitration, Constitutional Court (MK) rulings, or formal prosecution/KPK judicial proceedings.",
+    "crime": "Criminal acts, police arrests, investigations, theft, robbery, murder, fraud, narcotics, cybercrime, illegal mining/logging, or law-enforcement crackdowns.",
+    "accident": "Unintentional transport, industrial, or workplace mishaps: traffic collisions, plane/train/ship accidents, accidental fires, or drownings.",
+    "disaster": "Natural disasters and severe weather events: earthquakes, floods, landslides, volcanic eruptions, tsunamis, forest/land fires (karhutla), or extreme droughts.",
+    "politics_election": "Elections (Pemilu/Pilpres/Pilkada/KPU), political party dynamics, coalition talks, parliamentary politics (DPR), campaigns, or cabinet reshuffles.",
+    "international_relations": "Diplomacy, foreign policy, bilateral/multilateral summits (ASEAN, G20, UN), foreign wars/geopolitical conflicts, international trade/tariff disputes, or state visits.",
+    "social_welfare": "Public welfare, healthcare (BPJS), education, social assistance (bansos/BLT), poverty alleviation, public housing, labor welfare, or community support programs.",
+    "technology": "Technology products, AI, smartphones/gadgets, software, digital platforms, telecom/5G, cybersecurity, space/science, or EV/tech innovation.",
+    "other": "Articles whose main topic does not fit any of the 15 specific categories (e.g., sports match results, celebrity/entertainment, lifestyle/travel, culinary, or general human interest).",
+}
+
+
+def _event_type_prompt(guide: str, item: dict) -> str:
+    event_type = item["event_type"]
+    defn = item.get("event_type_definition") or EVENT_TYPE_DEFINITIONS.get(event_type, "")
+    entity = item.get("entity_name") or ""
+    entity_line = f"Mentioned entity: {entity}\n" if entity else ""
+    return (
+        f"{guide}\n\n## Judge this event_type assignment\n"
+        f"Proposed event_type: {event_type}\n"
+        f"Definition: {defn}\n"
+        f"{entity_line}"
+        f"Article: [{item['date']}, {item['source']}] {item['headline']}\n"
+        f"     {item['lead']}\n\n"
+        'Answer JSON only: {"label": "correct" (the article\'s primary event accurately matches this event_type), '
+        '"wrong" (it does not match this event_type, belongs to a different event_type, or is off-topic) or '
+        '"unsure", "why": "<= 15 words"}'
+    )
+
+
+EVENT_TYPE = jp.Task(
+    "event_type",
+    ("correct", "wrong"),
+    "wrong",
+    "data/intel_eval/event_type_guide.md",
+    _event_type_prompt,
+    min_each=10,
+)
+jp.TASKS[EVENT_TYPE.name] = EVENT_TYPE
+
+
+def _pr_blast_prompt(guide: str, item: dict) -> str:
+    members = item.get("members") or []
+    lines = []
+    for idx, m in enumerate(members, 1):
+        lines.append(
+            f"  {idx}. [{m.get('published_at', '')}, {m.get('source', '')} ({m.get('media_group', '')})] "
+            f"{m.get('headline', '')}\n     {m.get('lead', '')}"
+        )
+    members_block = "\n".join(lines) or "  (none)"
+    return (
+        f"{guide}\n\n## Judge this pr_blast classification\n"
+        f"Burst metadata: portals={item.get('n_portals')}, media_groups={item.get('n_media_groups')}, "
+        f"span_minutes={item.get('burst_span_minutes')}, min_pair_jaccard={item.get('min_pair_jaccard')}\n"
+        f"Articles in burst:\n{members_block}\n\n"
+        'Answer JSON only: {"label": "correct" (genuinely a coordinated PR blast / distributed press release across '
+        '>= 2 media groups, not ANTARA wire), "wrong" (ANTARA wire syndication, single media group echo, organic '
+        'independent reporting, or delayed scoop follow-up) or "unsure", "why": "<= 15 words"}'
+    )
+
+
+PR_BLAST = jp.Task(
+    "pr_blast",
+    ("correct", "wrong"),
+    "wrong",
+    "data/intel_eval/pr_blast_guide.md",
+    _pr_blast_prompt,
+    min_each=10,
+)
+jp.TASKS[PR_BLAST.name] = PR_BLAST
+
+
+def _byline_norm_prompt(guide: str, item: dict) -> str:
+    variants = item.get("raw_variants") or []
+    variants_block = "\n".join(f"  - {v!r}" for v in variants[:5]) or "  (none)"
+    return (
+        f"{guide}\n\n## Judge this promoted individual journalist_profiles row\n"
+        f"Outlet (source): {item.get('source', '')}\n"
+        f"Promoted canonical_name (is_desk_or_wire=false): {item.get('canonical_name', '')}\n"
+        f"Articles (90d): {item.get('articles_90d', 0)}\n"
+        f"Raw articles.writer variants:\n{variants_block}\n\n"
+        'Answer JSON only: {"label": "correct" (valid individual human journalist name with wrappers/editors/outlets '
+        'cleanly stripped), "wrong" (desk/team/wire/outlet/initials token promoted as individual, unstripped wrapper, '
+        'editor misattributed as reporter, or unstripped outlet/city suffix) or "unsure", "why": "<= 15 words"}'
+    )
+
+
+BYLINE_NORM = jp.Task(
+    "byline_norm",
+    ("correct", "wrong"),
+    "wrong",
+    "data/intel_eval/byline_norm_guide.md",
+    _byline_norm_prompt,
+    min_each=10,
+)
+jp.TASKS[BYLINE_NORM.name] = BYLINE_NORM
+
+
+def _ews_alert_prompt(guide: str, item: dict) -> str:
+    ticker = f" ({item['entity_ticker']})" if item.get("entity_ticker") else ""
+    sources = ", ".join(item.get("sources") or []) or "(none)"
+    groups = ", ".join(item.get("media_groups") or []) or "(none)"
+    return (
+        f"{guide}\n\n## Judge this Composite EWS alert\n"
+        f"Tier: {item.get('tier', '')} | EWS: {item.get('ews_score', 0):.1f} | "
+        f"Novelty z: {item.get('novelty_z', 0):.2f} | Blast z: {item.get('blast_score', 0):.2f} | "
+        f"Independent media groups (60m): {item.get('velocity_groups', 0)} ({groups})\n"
+        f"Outlets: {sources}\n"
+        f"Watched entity: {item.get('entity_name', '')}{ticker} | Watchlist: {item.get('watch_name', '')} "
+        f"| Provenance: {item.get('provenance', 'seed')}\n"
+        f"Story [{item.get('date', '')}]: {item.get('headline', '')}\n"
+        f"Lead: {item.get('lead', '')}\n\n"
+        'Answer JSON only: {"label": "correct" (genuine, material, novel breaking/developing corporate, financial, '
+        'regulatory, legal, or operational alert for the watched entity/group), "wrong" (recurring daily price/market '
+        'recap, single-conglomerate mirror echo, incidental mention/ticker collision, or low-novelty routine fluff/how-to/promo) '
+        'or "unsure", "why": "<= 15 words"}'
+    )
+
+
+EWS_ALERT = jp.Task(
+    "ews_alert",
+    ("correct", "wrong"),
+    "wrong",
+    "data/intel_eval/ews_alert_guide.md",
+    _ews_alert_prompt,
+    min_each=10,
+)
+jp.TASKS[EWS_ALERT.name] = EWS_ALERT
+
+
+def _quote_attribution_prompt(guide: str, item: dict) -> str:
+    speaker = item.get("speaker_name") or "NONE / ABSTAINED"
+    former = "true" if item.get("is_former_speaker") else "false"
+    return (
+        f"{guide}\n\n## Judge this Indonesian quote attribution\n"
+        f"Headline: {item.get('headline', '')}\n"
+        f"Context excerpt: {item.get('context_excerpt', '')}\n"
+        f"Extracted quote_text: {item.get('quote_text', '')}\n"
+        f"Reporting verb: {item.get('quote_verb', '')}\n"
+        f"Attributed speaker_name: {speaker}\n"
+        f"is_former_speaker: {former}\n\n"
+        'Answer JSON only: {"label": "correct" (speaker accurately attributed with accurate is_former_speaker, '
+        'or properly abstained as NONE / ABSTAINED on an unresolved pronoun), "wrong" (wrong speaker, unresolved '
+        'pronoun falsely attributed, former officer marked active, or non-quote narration) or "unsure", '
+        '"why": "<= 15 words"}'
+    )
+
+
+QUOTE_ATTRIBUTION = jp.Task(
+    "quote_attribution",
+    ("correct", "wrong"),
+    "wrong",
+    "data/intel_eval/quote_attribution_guide.md",
+    _quote_attribution_prompt,
+    min_each=10,
+)
+jp.TASKS[QUOTE_ATTRIBUTION.name] = QUOTE_ATTRIBUTION
+
+
+def _person_affiliation_prompt(guide: str, item: dict) -> str:
+    ticker = f" ({item['org_ticker']})" if item.get("org_ticker") else ""
+    excerpts = item.get("evidence_excerpts") or []
+    excerpts_block = "\n".join(f"  - {e}" for e in excerpts[:5]) or "  (none)"
+    return (
+        f"{guide}\n\n## Judge this person-organization affiliation\n"
+        f"Person: {item.get('person_name', '')}\n"
+        f"Organization: {item.get('org_name', '')}{ticker}\n"
+        f"role_label: {item.get('role_label', '')}\n"
+        f"is_former: {'true' if item.get('is_former') else 'false'} | "
+        f"is_corsec_or_spokesperson: {'true' if item.get('is_corsec_or_spokesperson') else 'false'} | "
+        f"evidence_count: {item.get('evidence_count', 0)}\n"
+        f"Evidence excerpts:\n{excerpts_block}\n\n"
+        'Answer JSON only: {"label": "correct" (valid person-org affiliation with accurate is_former status '
+        'and real non-outlet organization), "wrong" (wrong organization, former officer marked active, '
+        'single-word/initials homonym, credited news outlet as org, or unrelated co-mention) or "unsure", '
+        '"why": "<= 15 words"}'
+    )
+
+
+PERSON_AFFILIATION = jp.Task(
+    "person_affiliation",
+    ("correct", "wrong"),
+    "wrong",
+    "data/intel_eval/person_affiliation_guide.md",
+    _person_affiliation_prompt,
+    min_each=10,
+)
+jp.TASKS[PERSON_AFFILIATION.name] = PERSON_AFFILIATION
+
+
+def _story_arc_edge_prompt(guide: str, item: dict) -> str:
+    shared = ", ".join(item.get("shared_entities") or []) or "(none)"
+    p = item["parent"]
+    c = item["child"]
+    return (
+        f"{guide}\n\n## Judge this Story Arc edge (Event A -> Event B)\n"
+        f"Shared clean entities: {shared}\n"
+        f"Event A (earlier, {p.get('date', '')}): {p.get('headline', '')}\n"
+        f"     {p.get('lead', '')}\n"
+        f"Event B (later, {c.get('date', '')}): {c.get('headline', '')}\n"
+        f"     {c.get('lead', '')}\n\n"
+        'Answer JSON only: {"label": "same_arc" (Event B is a direct chronological continuation, follow-up, '
+        'escalation, or resolution of the SAME specific saga/case/process as Event A), '
+        '"different" (cross-case KPK/Kejagung/Polri collision, daily/weekly price/IHSG/rupiah/weather recap, '
+        'or unrelated events of the same broad entity) or "unsure", "why": "<= 15 words"}'
+    )
+
+
+STORY_ARC_EDGE = jp.Task(
+    "story_arc_edge",
+    ("same_arc", "different"),
+    "different",
+    "data/intel_eval/story_arc_edge_guide.md",
+    _story_arc_edge_prompt,
+    min_each=10,
+)
+jp.TASKS[STORY_ARC_EDGE.name] = STORY_ARC_EDGE
 
 ANCHORS = {"rail": os.path.join(ROOT, "reports", "rail_eval", "heldout", "owner_spot_check.csv"),
            "merge": (os.path.join(ROOT, "reports", "SYS-225-handcheck", "merges.csv"),
-                     os.path.join(ROOT, "reports", "SYS-226-tiebreak", "handcheck.csv"))}
+                     os.path.join(ROOT, "reports", "SYS-226-tiebreak", "handcheck.csv")),
+           "event_type": os.path.join(ROOT, "data", "intel_eval", "event_type_anchors.json"),
+           "pr_blast": os.path.join(ROOT, "data", "intel_eval", "pr_blast_anchors.json"),
+           "byline_norm": os.path.join(ROOT, "data", "intel_eval", "byline_norm_anchors.json"),
+           "ews_alert": os.path.join(ROOT, "data", "intel_eval", "ews_alert_anchors.json"),
+           "quote_attribution": os.path.join(ROOT, "data", "intel_eval", "quote_attribution_anchors.json"),
+           "person_affiliation": os.path.join(ROOT, "data", "intel_eval", "person_affiliation_anchors.json"),
+           "story_arc_edge": os.path.join(ROOT, "data", "intel_eval", "story_arc_edge_anchors.json")}
 CALIBRATE_MAX_USD = 0.10
 PRUNE_MAX_USD = 0.50            # ~750 merges + 180 anchors at ~$0.0002 a row (EXPERIMENTS 2026-11-23, OPS-54)
+BATCH2_MAX_USD = 1.50
+BATCH2_SAMPLE_CAP = 200
 GLM_JUDGE = "glm-5.3-flash"     # the second family (ADR-035 amended); priced in jp.JUDGE_PRICE_PER_M
 RAIL_OWNER_LABELS = {"ok": "ok", "meaningful": "ok", "noise": "noise"}
 HEADLINES = 5
@@ -123,12 +365,73 @@ def merge_item(session, entity_type: str, a_id: int, a: str, b_id: int, b: str) 
             "b": b, "b_mentions": b_count, "b_headlines": b_headlines}
 
 
+def _common_repo_root():
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--git-common-dir"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        common = os.path.abspath(os.path.join(ROOT, out))
+        if os.path.basename(common) == ".git":
+            return os.path.dirname(common)
+    except Exception:
+        return None
+    return None
+
+
+def _resolve_report_path(path: str) -> str:
+    if os.path.exists(path):
+        return path
+    common = _common_repo_root()
+    if common:
+        rel = os.path.relpath(path, ROOT)
+        alt = os.path.join(common, rel)
+        if os.path.exists(alt):
+            return alt
+    return path
+
+
+def _cache_load_paths(cache_path: str) -> list:
+    """OPS-89 (#709): the common-repo seed cache (when in a git worktree and it exists) loads first, then
+    `cache_path`, so worktree rows win on a key collision. Outside a worktree: `cache_path` alone."""
+    paths = []
+    common = _common_repo_root()
+    if common:
+        seed = os.path.join(common, os.path.relpath(cache_path, ROOT))
+        if os.path.exists(seed):
+            paths.append(seed)
+    paths.append(cache_path)
+    seen, ordered = set(), []
+    for p in paths:
+        norm = os.path.normcase(os.path.abspath(p))
+        if norm not in seen:
+            seen.add(norm)
+            ordered.append(p)
+    return ordered
+
+
+def _load_cache(task, cache_path: str, guide_sha256: str) -> dict:
+    cache = {}
+    for path_to_load in _cache_load_paths(cache_path):
+        if os.path.exists(path_to_load):
+            with open(path_to_load, encoding="utf-8") as f:
+                for line in f:
+                    row = json.loads(line)
+                    if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT, QUOTE_ATTRIBUTION, PERSON_AFFILIATION, STORY_ARC_EDGE) and row.get("guide_sha256") != guide_sha256:
+                        continue
+                    cache[(row["judge"], row["key"])] = row["reply"]
+    return cache
+
+
 def merge_anchors(session, paths=ANCHORS["merge"]):
     """(items by `a_id<-b_id`, anchors) from the delegate's two merge checks: SYS-225's planned merges (`correct
     (y/n)` rates the merge) and SYS-226's tie-break pairs (it rates the model's same/different reason)."""
     from sqlalchemy import text
     items, anchors = {}, []
-    batch_csv, tie_csv = paths
+    batch_csv, tie_csv = (_resolve_report_path(p) for p in paths)
     rows = []
     with open(batch_csv, encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
@@ -373,6 +676,227 @@ def badge_anchors(session, seed: int):
     return items, anchors
 
 
+def event_type_anchors(path=ANCHORS["event_type"]):
+    """SYS-322 (#682): constructed positive and mismatched-label anchors for the `event_type` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        et = row["event_type"]
+        if et not in EVENT_TYPES:
+            raise ValueError(f"anchor {item_id} has unknown event_type {et!r}")
+        items[item_id] = {
+            "event_type": et,
+            "event_type_definition": EVENT_TYPE_DEFINITIONS[et],
+            "entity_name": row.get("entity_name", ""),
+            "date": row["date"],
+            "source": row["source"],
+            "headline": row["headline"],
+            "lead": row["lead"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def pr_blast_anchors(path=ANCHORS["pr_blast"]):
+    """SYS-327 (#688): constructed positive and failing anchors for the `pr_blast` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "n_portals": row["n_portals"],
+            "n_media_groups": row["n_media_groups"],
+            "burst_span_minutes": row["burst_span_minutes"],
+            "min_pair_jaccard": row["min_pair_jaccard"],
+            "members": row["members"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def byline_norm_anchors(path=ANCHORS["byline_norm"]):
+    """SYS-329 (#690): constructed positive and failing anchors for the `byline_norm` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "source": row["source"],
+            "canonical_name": row["canonical_name"],
+            "raw_variants": row.get("raw_variants", []),
+            "articles_90d": row.get("articles_90d", 0),
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def ews_alert_anchors(path=ANCHORS["ews_alert"]):
+    """SYS-330 (#692): constructed positive and failing anchors for the `ews_alert` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "tier": row["tier"],
+            "ews_score": row["ews_score"],
+            "novelty_z": row["novelty_z"],
+            "blast_score": row["blast_score"],
+            "velocity_groups": row["velocity_groups"],
+            "media_groups": row.get("media_groups", []),
+            "sources": row.get("sources", []),
+            "entity_name": row["entity_name"],
+            "entity_ticker": row.get("entity_ticker", ""),
+            "watch_name": row.get("watch_name", ""),
+            "provenance": row.get("provenance", "seed"),
+            "date": row["date"],
+            "headline": row["headline"],
+            "lead": row["lead"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def quote_attribution_anchors(path=ANCHORS["quote_attribution"]):
+    """SYS-335 (#699): constructed positive and failing anchors for the `quote_attribution` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "headline": row.get("headline", ""),
+            "context_excerpt": row.get("context_excerpt", ""),
+            "quote_text": row["quote_text"],
+            "quote_verb": row.get("quote_verb", ""),
+            "speaker_name": row.get("speaker_name") or "NONE / ABSTAINED",
+            "is_former_speaker": bool(row.get("is_former_speaker", False)),
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def person_affiliation_anchors(path=ANCHORS["person_affiliation"]):
+    """SYS-335 (#699): constructed positive and failing anchors for the `person_affiliation` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "person_name": row["person_name"],
+            "org_name": row["org_name"],
+            "org_ticker": row.get("org_ticker", ""),
+            "role_label": row.get("role_label", ""),
+            "is_former": bool(row.get("is_former", False)),
+            "is_corsec_or_spokesperson": bool(row.get("is_corsec_or_spokesperson", False)),
+            "evidence_count": int(row.get("evidence_count", 0)),
+            "evidence_excerpts": row.get("evidence_excerpts", []),
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
+def story_arc_edge_anchors(path=ANCHORS["story_arc_edge"]):
+    """SYS-340 (#706): constructed positive and failing anchors for the `story_arc_edge` task."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    items, anchors = {}, []
+    for row in rows:
+        item_id = row["item_id"]
+        items[item_id] = {
+            "shared_entities": row.get("shared_entities", []),
+            "parent": row["parent"],
+            "child": row["child"],
+        }
+        anchors.append(jp.Anchor(item_id, row["label"], "constructed", row.get("rule", "")))
+    return items, anchors
+
+
 def batch_merges(session, batch_id: str):
     """{`survivor_id<-merged_id`: (merge_id, item)} for every open merge of the batch."""
     from sqlalchemy import text
@@ -432,9 +956,86 @@ def _merge_entities():
     return module
 
 
+def _readonly_batch2_audit_inputs(client):
+    """Load merge calibration anchors and planned Batch 2 hub merges on a strictly read-only Postgres session."""
+    from sqlalchemy import text
+    me = _merge_entities()
+    with client.get_session() as session:
+        raw_conn = session.connection().connection
+        raw_conn.rollback()
+        raw_conn.set_session(readonly=True, autocommit=True)
+        try:
+            ro = session.execute(text("SHOW transaction_read_only")).scalar()
+            if ro != "on":
+                raise RuntimeError(f"Expected transaction_read_only=on, got {ro!r}")
+            anchor_items, anchors = merge_anchors(session)
+            extra_items, extra_anchors = constructed_anchors(session, anchor_items, 20261124)
+            anchor_items.update(extra_items)
+            anchors = list(anchors) + list(extra_anchors)
+            entities = me.load_entities(session)
+            groups = build_batch2_hub_plan(entities)
+            planned = {}
+            hub_survivors = {}
+            cross = []
+            for g in groups:
+                hub_survivors[g.hub_key] = g.survivor.entity_id
+                member_names = {g.survivor.normalized_name} | {m.normalized_name for m in g.merged}
+                if set(CROSS_MERGE) <= member_names:
+                    cross.append(g.survivor.entity_id)
+                for m in g.merged:
+                    if len(planned) >= BATCH2_SAMPLE_CAP:
+                        break
+                    item = merge_item(session, g.survivor.entity_type, g.survivor.entity_id, g.survivor.name,
+                                      m.entity_id, m.name)
+                    item["hub_key"] = g.hub_key
+                    planned[f"{g.survivor.entity_id}<-{m.entity_id}"] = (None, item)
+        finally:
+            raw_conn.set_session(readonly=False, autocommit=False)
+    return anchor_items, anchors, planned, hub_survivors, cross
+
+
 def prune(panel, client, batch_id: str, dry_run: bool) -> int:
-    """SYS-225 AC4: undo each merge of the batch the calibrated panel does not judge correct, on its own."""
+    """SYS-225 AC4 / SYS-321 AC3: undo each merge of the batch the calibrated panel does not judge correct, on its own."""
     task = panel.task
+    if batch_id == BATCH2_MANIFEST_NAME and dry_run:
+        items, anchors, merges, hub_survivors, cross = _readonly_batch2_audit_inputs(client)
+        max_usd = BATCH2_MAX_USD
+        verdicts, unjudged, stopped = judge_all(panel, items, max_usd)
+        cal = jp.calibrate(task, verdicts, anchors)
+        tag = f" {jp.DELEGATE_TAG}" if cal.delegate_only else ""
+        print(f"{task.name}: panel {jp.calibration_text(task, cal)} ({len(anchors)} anchors){tag}")
+        jp.report_calibration(task, verdicts, anchors)
+        if not stopped and not unjudged:
+            if not jp.calibrated(cal):
+                print(f"{task.name}: uncalibrated ({jp.GATE_TEXT}); nothing undone")
+                return 1
+            judged, more, stopped = judge_all(panel, {k: item for k, (_, item) in merges.items()}, max_usd)
+            unjudged += more
+        if stopped or unjudged:
+            print(f"incomplete: {len(unjudged)} without an answer{', stopped: ' + stopped if stopped else ''}; "
+                  f"spend ${panel.spent:.4f}; nothing undone, a rerun resumes from the cache")
+            return 2
+        wrong = [k for k, v in judged.items() if v.label == task.failing]
+        for k in wrong:
+            item = merges[k][1]
+            print(f"undo {k:<16} {item['a']} <- {item['b']}: {judged[k].reason}")
+        n = len(judged)
+        kept = n - len(wrong)
+        precision = kept / n if n else 0.0
+        wilson_lb = (1.0 - jp.wilson_upper(len(wrong), n)) if n else 0.0
+        print(
+            f"{task.name} ({batch_id}): judged {n}, kept {kept}, would undo {len(wrong)}, "
+            f"precision {precision:.4f}, wilson_lb {wilson_lb:.4f}; spend ${panel.spent:.4f}{tag}"
+        )
+        missing_hubs = [h for h in TARGET_HUB_KEYS if h not in hub_survivors]
+        print(
+            f"batch2_hubs targets ({len(TARGET_HUB_KEYS) - len(missing_hubs)}/{len(TARGET_HUB_KEYS)}): "
+            + ", ".join(f"{h}=>{hub_survivors.get(h, 'MISSING')}" for h in TARGET_HUB_KEYS)
+        )
+        print(f"{' ~ '.join(CROSS_MERGE)}: " + (f"joined under survivor(s) {cross}" if cross else
+                                                "no remaining merge joins them"))
+        return 1 if (cross or missing_hubs or n == 0) else 0
+
     with client.get_session() as session:
         items, anchors = merge_anchors(session)
         merges = batch_merges(session, batch_id)
@@ -486,12 +1087,12 @@ def main() -> int:
     parser.add_argument("--prune", action="store_true", help="undo each merge of --batch the panel judges wrong")
     parser.add_argument("--dry-run", action="store_true", help="--prune: list the merges, undo nothing")
     parser.add_argument("--constructed", action="store_true",
-                        help="--task merge|ticker|badge|ticker_story --calibrate: add constructed anchors "
-                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295)")
+                        help="--task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm|ews_alert|quote_attribution|person_affiliation|story_arc_edge --calibrate: add constructed anchors "
+                             "(OPS-58 / SYS-277 / SYS-278 / SYS-295 / SYS-322 / SYS-327 / SYS-329 / SYS-330 / SYS-335 / SYS-340)")
     parser.add_argument("--seed", type=int, default=20261124, help="--constructed / --task moment: the draw's seed")
     args = parser.parse_args()
-    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story") or not args.calibrate):
-        parser.error("--constructed needs --task merge|ticker|badge|ticker_story --calibrate")
+    if args.constructed and (args.task not in ("merge", "ticker", "badge", "ticker_story", "event_type", "pr_blast", "byline_norm", "ews_alert", "quote_attribution", "person_affiliation", "story_arc_edge") or not args.calibrate):
+        parser.error("--constructed needs --task merge|ticker|badge|ticker_story|event_type|pr_blast|byline_norm|ews_alert|quote_attribution|person_affiliation|story_arc_edge --calibrate")
     if args.prune and (args.task != "merge" or not args.batch):
         parser.error("--prune needs --task merge and --batch")
     if args.dry_run and not args.prune:
@@ -512,19 +1113,12 @@ def main() -> int:
     guide = guide_bytes.decode("utf-8")
 
     cache_path = os.path.join(ROOT, "reports", "judge_panel", f"{task.name}_cache.jsonl")
-    cache = {}
-    if os.path.exists(cache_path):
-        with open(cache_path, encoding="utf-8") as f:
-            for line in f:
-                row = json.loads(line)
-                if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY) and row.get("guide_sha256") != guide_sha256:
-                    continue
-                cache[(row["judge"], row["key"])] = row["reply"]
+    cache = _load_cache(task, cache_path, guide_sha256)
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
 
     def remember(judge, key, reply):
         rec = {"judge": judge, "key": key, "reply": reply}
-        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY):
+        if task in (jp.TICKER, jp.BADGE, jp.TICKER_STORY, EVENT_TYPE, PR_BLAST, BYLINE_NORM, EWS_ALERT, QUOTE_ATTRIBUTION, PERSON_AFFILIATION, STORY_ARC_EDGE):
             rec["guide_sha256"] = guide_sha256
         with open(cache_path, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -559,6 +1153,20 @@ def main() -> int:
         if not args.constructed:
             raise SystemExit("--task ticker_story --calibrate needs --constructed")
         items, anchors = ticker_story_anchors(args.seed)
+    elif task is EVENT_TYPE:
+        items, anchors = event_type_anchors()
+    elif task is PR_BLAST:
+        items, anchors = pr_blast_anchors()
+    elif task is BYLINE_NORM:
+        items, anchors = byline_norm_anchors()
+    elif task is EWS_ALERT:
+        items, anchors = ews_alert_anchors()
+    elif task is QUOTE_ATTRIBUTION:
+        items, anchors = quote_attribution_anchors()
+    elif task is PERSON_AFFILIATION:
+        items, anchors = person_affiliation_anchors()
+    elif task is STORY_ARC_EDGE:
+        items, anchors = story_arc_edge_anchors()
     elif task.name in ANCHORS:
         items, anchors = rail_anchors(ANCHORS[task.name])
     else:

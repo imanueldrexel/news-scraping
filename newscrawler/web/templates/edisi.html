@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}{{ copy.EDISI_PAGE_TITLE.format(title=edition.title, dateline=edition.dateline) }}{% endblock %}
+{% block content %}
+<main class="page edisi-page">
+  <article class="edisi-shell">
+    <section class="edisi-masthead" aria-labelledby="edisi-title">
+      <div class="edisi-masthead-top">
+        <a class="edisi-back-link" href="/edisi">{{ copy.EDISI_ARCHIVE_BACK }}</a>
+        <span class="edisi-dateline">{{ edition.dateline }}</span>
+      </div>
+      <h1 class="edisi-title" id="edisi-title"{{ news_lang() }}>{{ edition.title }}</h1>
+      {% if edition.hook %}
+      <p class="edisi-hook"{{ news_lang() }}>{{ edition.hook }}</p>
+      {% endif %}
+      {% if edition.article_count and edition.outlet_count %}
+      <p class="edisi-meta-line">{{ copy.EDISI_ARCHIVE_COUNTS.format(articles=copy.angka(edition.article_count), portals=copy.angka(edition.outlet_count)) }}</p>
+      {% endif %}
+    </section>
+
+    {% if edition.degraded_notice %}
+    <div class="edisi-notice" role="status"{{ news_lang() }}>{{ edition.degraded_notice }}</div>
+    {% endif %}
+
+    {% if edition.is_fallback %}
+    <div class="edisi-notice" role="status">{{ copy.EDISI_FALLBACK_NOTICE }}</div>
+    <section class="edisi-fallback-body" id="edisi-fallback">
+      {% for block in edition.fallback_blocks %}
+        {% if block.kind == "h2" %}
+        <h2 class="edisi-fallback-h2"{{ news_lang() }}>{{ block.text }}</h2>
+        {% elif block.kind == "h3" %}
+        <h3 class="edisi-fallback-h3"{{ news_lang() }}>{{ block.text }}</h3>
+        {% elif block.kind == "ul" %}
+        <ul class="edisi-bullets">
+          {% for item in block.items %}
+          <li{{ news_lang() }}>{{ item }}</li>
+          {% endfor %}
+        </ul>
+        {% elif block.kind == "link" %}
+        <p><a class="edisi-source-chip" href="{{ block.href }}" target="_blank" rel="noopener noreferrer">{{ block.text }}</a></p>
+        {% else %}
+        <p{{ news_lang() }}>{{ block.text }}</p>
+        {% endif %}
+      {% endfor %}
+    </section>
+    {% else %}
+      {% if edition.market_strip or edition.sixty_seconds or edition.lead_stories or edition.quick_hits %}
+      <nav class="edisi-jump-bar" id="edisi-jump-bar" aria-label="{{ copy.EDISI_JUMP_LABEL }}">
+        {% if edition.market_strip %}<a class="edisi-jump-link" href="#papan-pasar">{{ copy.EDISI_JUMP_MARKET }}</a>{% endif %}
+        {% if edition.sixty_seconds %}<a class="edisi-jump-link" href="#dalam-60-detik">{{ copy.EDISI_JUMP_SIXTY }}</a>{% endif %}
+        {% if edition.lead_stories %}<a class="edisi-jump-link" href="#berita-utama">{{ copy.EDISI_JUMP_STORIES }}</a>{% endif %}
+        {% if edition.quick_hits %}<a class="edisi-jump-link" href="#sekilas-lainnya">{{ copy.EDISI_JUMP_QUICK }}</a>{% endif %}
+      </nav>
+      {% endif %}
+
+      {% include "_market_strip.html" %}
+
+      {% if edition.sixty_seconds %}
+      <section class="edisi-sixty" id="dalam-60-detik" aria-labelledby="sixty-heading">
+        <h2 class="edisi-section-kicker" id="sixty-heading">{{ copy.EDISI_SIXTY_TITLE }}</h2>
+        <ul class="edisi-sixty-list">
+          {% for line in edition.sixty_seconds %}
+          <li{{ news_lang() }}>{{ line }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if edition.lead_stories %}
+      <section class="edisi-stories" id="berita-utama" aria-labelledby="stories-heading">
+        <h2 class="edisi-section-kicker" id="stories-heading">{{ copy.EDISI_STORIES_TITLE }}</h2>
+        {% for story in edition.lead_stories %}
+        <section class="edisi-story-card" id="story-{{ story.id }}">
+          <div class="edisi-story-meta">
+            <span class="edisi-story-kicker">{{ story.section_name }}</span>
+            {% if story.portals > 0 %}
+            <span class="edisi-consensus-pill">{{ copy.EDISI_CONSENSUS_PILL.format(n=copy.angka(story.portals)) }}</span>
+            {% endif %}
+          </div>
+          <h3 class="edisi-story-title"{{ news_lang() }}>{{ story.judul }}</h3>
+          <p class="edisi-story-inti"{{ news_lang() }}>{{ story.inti }}</p>
+
+          {% if story.poin %}
+          <ul class="edisi-bullets">
+            {% for bullet in story.poin %}
+            <li{{ news_lang() }}>{{ bullet }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+
+          {% if story.mengapa_penting %}
+          <p class="edisi-why">
+            <strong>{{ copy.EDISI_WHY_MATTERS }}</strong> {{ story.mengapa_penting }}
+          </p>
+          {% endif %}
+
+          {% if story.prose %}
+          <p class="edisi-story-prose"{{ news_lang() }}>{{ story.prose }}</p>
+          {% endif %}
+
+          {% if story.is_arc and (story.timeline or story.watch_next) %}
+          <details class="edisi-arc-drawer" id="arc-{{ story.id }}">
+            <summary class="edisi-arc-summary">
+              <span class="edisi-arc-title">{{ copy.EDISI_ARC_LABEL }}</span>
+              {% if story.timeline %}<span class="edisi-arc-count">{{ copy.EDISI_ARC_COUNT.format(n=copy.angka(story.timeline | length)) }}</span>{% endif %}
+            </summary>
+            <div class="edisi-arc-body">
+              {% if story.timeline %}
+              <ul class="edisi-timeline-list">
+                {% for tp in story.timeline %}
+                <li>
+                  <span class="edisi-timeline-date">{{ copy.format_as_of(tp.date) }}</span>
+                  <span class="edisi-timeline-text"{{ news_lang() }}>{{ tp.label }}</span>
+                  {% if tp.source %}<span class="edisi-timeline-source">{{ tp.source }}</span>{% endif %}
+                </li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+              {% if story.watch_next %}
+              <p class="edisi-story-watch">
+                <strong>{{ copy.EDISI_STORY_WATCH_NEXT }}</strong> {{ story.watch_next }}
+              </p>
+              {% endif %}
+            </div>
+          </details>
+          {% elif story.timeline %}
+          <div class="edisi-timeline">
+            <div class="edisi-sub-label">{{ copy.EDISI_TIMELINE_LABEL }}</div>
+            <ul class="edisi-timeline-list">
+              {% for tp in story.timeline %}
+              <li><span class="edisi-timeline-date">{{ copy.format_as_of(tp.date) }}</span> {{ tp.label }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% elif story.watch_next %}
+          <p class="edisi-story-watch">
+            <strong>{{ copy.EDISI_STORY_WATCH_NEXT }}</strong> {{ story.watch_next }}
+          </p>
+          {% endif %}
+
+          {% if story.terkait_links %}
+          <div class="edisi-terkait" aria-label="{{ copy.EDISI_TERKAIT_LABEL }}">
+            <span class="edisi-terkait-label">{{ copy.EDISI_TERKAIT_LABEL }}</span>
+            {% for ent in story.terkait_links %}
+              {% if ent.href %}
+              <a class="edisi-entity-chip" href="{{ ent.href }}" hx-get="/entitas/{{ ent.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">{{ ent.display_label }}</a>
+              {% else %}
+              <span class="edisi-entity-chip is-static">{{ ent.display_label }}</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          {% if story.sources or story.ask_href %}
+          <div class="edisi-sources" aria-label="{{ copy.EDISI_SOURCES_LABEL }}">
+            {% for src in story.sources %}
+              {% if src.url %}
+              <a class="edisi-source-chip" href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ copy.READ_AT.format(outlet=src.outlet) }}</a>
+              {% else %}
+              <span class="edisi-source-chip">{{ src.outlet }}</span>
+              {% endif %}
+            {% endfor %}
+            {% if story.ask_href %}
+            <a class="edisi-ask-link" href="{{ story.ask_href }}">{{ copy.EDISI_ASK_FOLLOWUP }}</a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </section>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      {% if edition.sponsor_slot %}
+      <aside class="edisi-sponsor" id="edisi-sponsor" aria-label="{{ edition.sponsor_slot.label }}">
+        <div class="edisi-sponsor-badge">{{ edition.sponsor_slot.label }}</div>
+        {% if edition.sponsor_slot.title %}<h2 class="edisi-sponsor-title"{{ news_lang() }}>{{ edition.sponsor_slot.title }}</h2>{% endif %}
+        {% if edition.sponsor_slot.body %}<p class="edisi-sponsor-body"{{ news_lang() }}>{{ edition.sponsor_slot.body }}</p>{% endif %}
+        {% if edition.sponsor_slot.cta_url and edition.sponsor_slot.cta_text %}
+        <a class="edisi-sponsor-cta" href="{{ edition.sponsor_slot.cta_url }}" target="_blank" rel="noopener noreferrer">{{ edition.sponsor_slot.cta_text }}</a>
+        {% endif %}
+      </aside>
+      {% endif %}
+
+      {% if edition.quick_hits %}
+      <section class="edisi-quick-hits" id="sekilas-lainnya" aria-labelledby="quick-hits-heading">
+        <div class="edisi-quick-head">
+          <h2 class="edisi-section-kicker" id="quick-hits-heading">{{ copy.EDISI_QUICK_HITS_TITLE }}</h2>
+          {% if edition.quick_hit_topics %}
+          <div class="edisi-topic-chips" id="quick-hits-filters" role="group" aria-label="{{ copy.EDISI_QUICK_FILTER_LABEL }}">
+            <button type="button" class="edisi-topic-chip is-active" data-quick-topic="" aria-pressed="true">{{ copy.EDISI_QUICK_FILTER_ALL }}</button>
+            {% for topic_key, topic_label in edition.quick_hit_topics %}
+            <button type="button" class="edisi-topic-chip" data-quick-topic="{{ topic_key }}" aria-pressed="false">{{ topic_label }}</button>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <ul class="edisi-quick-list">
+          {% for hit in edition.quick_hits %}
+          <li class="edisi-quick-item" data-topic="{{ hit.topic }}">
+            <span class="edisi-quick-tag">{{ hit.section_short }}</span>
+            <span class="edisi-quick-text"{{ news_lang() }}>{{ hit.text }}</span>
+            {% if hit.source_url and hit.source_name %}
+            <a class="edisi-quick-link" href="{{ hit.source_url }}" target="_blank" rel="noopener noreferrer">{{ hit.source_name }}</a>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if edition.stat_of_day %}
+      <section class="edisi-stat" id="angka-hari-ini" aria-labelledby="stat-heading">
+        <h2 class="edisi-section-kicker" id="stat-heading">{{ copy.EDISI_STAT_TITLE }}</h2>
+        <div class="edisi-stat-value"{{ news_lang() }}>{{ edition.stat_of_day.value }}</div>
+        {% if edition.stat_of_day.label %}<p class="edisi-stat-label"{{ news_lang() }}>{{ edition.stat_of_day.label }}</p>{% endif %}
+        {% if edition.stat_of_day.context %}<p class="edisi-stat-context"{{ news_lang() }}>{{ edition.stat_of_day.context }}</p>{% endif %}
+      </section>
+      {% endif %}
+
+      {% if edition.watch_next %}
+      <section class="edisi-watch-next" id="pantauan-berikutnya" aria-labelledby="watch-next-heading">
+        <h2 class="edisi-section-kicker" id="watch-next-heading">{{ copy.EDISI_WATCH_NEXT_TITLE }}</h2>
+        <ul class="edisi-bullets">
+          {% for item in edition.watch_next %}
+          <li{{ news_lang() }}>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if edition.poll %}
+        {% set poll = edition.poll %}
+        {% include "_edisi_poll.html" %}
+      {% endif %}
+    {% endif %}
+
+    <footer class="edisi-footer">
+      <p{{ news_lang() }}>{{ edition.footer }}</p>
+    </footer>
+  </article>
+</main>
+{% endblock %}

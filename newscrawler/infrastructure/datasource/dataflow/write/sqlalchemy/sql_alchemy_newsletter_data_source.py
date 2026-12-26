@@ -4,6 +4,7 @@ from typing import List, Optional
 
 from sqlalchemy import text
 
+from newscrawler.core import safe_log
 from newscrawler.core.utils.utils import unescape_headline
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 
@@ -210,7 +211,7 @@ class SQLAlchemyNewsletterDataSource:
                 with self.client.get_session() as session:
                     value = session.execute(text(sql_text)).scalar()
             except Exception as e:
-                logger.warning(f"Stats query for '{key}' failed: {e}")
+                logger.warning(f"Stats query for '{key}' failed: {safe_log.describe(e)}")
                 errors[key] = f"{type(e).__name__}: {e}"
                 value = None
             stats[key] = str(value) if (stringify and value is not None) else value

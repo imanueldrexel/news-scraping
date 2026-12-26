@@ -53,6 +53,9 @@ class NewsDataSource:
     def mark_sitemaps_status(self, sitemap_ids: List[int], status: str):
         self.sql_alchemy_sitemap.mark_sitemaps_status(sitemap_ids, status)
 
+    def mark_sitemaps_premium(self, sitemap_ids: List[int]):
+        self.sql_alchemy_sitemap.mark_sitemaps_premium(sitemap_ids)
+
     def increment_fetch_failures(self, sitemap_ids: List[int], error_msg: str = None):
         self.sql_alchemy_sitemap.increment_fetch_failures(sitemap_ids, error_msg)
 
@@ -70,6 +73,9 @@ class NewsDataSource:
 
     def update_sitemap_headlines(self, headlines_by_id) -> int:
         return self.sql_alchemy_sitemap.update_headlines(headlines_by_id)
+
+    def update_sitemap_published_at(self, published_at_by_id) -> int:
+        return self.sql_alchemy_sitemap.update_published_at(published_at_by_id)
 
     def load_sitemap(
         self, website: str, n_limit: int

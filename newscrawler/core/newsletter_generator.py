@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from typing import Callable, List, Optional, Tuple
 
 from newscrawler.core import newsletter_copy as copy
-from newscrawler.core import newsletter_edition, nli_shadow, story_summary
+from newscrawler.core import newsletter_edition, nli_shadow, public_safe, story_summary
 from newscrawler.core.constants import (
     DIGESTS_DIR,
     EMBEDDING_MODEL_HF,
@@ -15,14 +15,17 @@ from newscrawler.core.constants import (
     NEWSLETTER_MAX_CONSECUTIVE_SUMMARY_ERRORS,
     NEWSLETTER_MIN_CLUSTER_SIZE,
     NEWSLETTER_MIN_SUMMARY_SHARE,
+    NEWSLETTER_SUMMARIZE_ALL,
     NEWSLETTER_ARCS,
     NLI_MODEL,
     NLI_SHADOW,
     NLI_TIME_BUDGET_S,
+    PRICE_LAKE_DIR,
     SOURCE_AUTHORITY,
 )
 from newscrawler.core.filter_rubric import TOPICS_FINANCE, TOPICS_NEWS
 from newscrawler.core.link_graph import Edge, build_groups
+from newscrawler.core.price_source import LakePriceSource
 from newscrawler.core.story_grouping import group_clusters, pick_shown
 from newscrawler.core.summarizer import QuotaExhausted, Summarizer, SummarizerError, build_summarizer
 
@@ -178,7 +181,8 @@ class NewsletterGenerator:
         None means no summaries -- the digest lists headlines and says so.
 
         search_l1: NEWS_L1 as `thread_finder`'s search (SYS-147), for the story
-        arcs (SYS-149); None leaves them out."""
+        arcs (SYS-149); None leaves them out. An object with `for_day(day)`
+        (SYS-303) gives the search for that day's window."""
         self.ds = newsletter_datasource
         self._search_l1 = search_l1
         self._embed_documents = embed_documents
@@ -209,7 +213,7 @@ class NewsletterGenerator:
         sections = self.build_sections(articles, vectors)
         calls: list = []
         # Summaries only for the clusters that are shown.
-        stats = self._summarize_sections(sections, trace=calls)
+        stats = self._summarize_sections(sections, trace=calls, digest_date=target_date)
         return DayPlan(target_date, articles, vectors, sections, stats, calls)
 
     def build_edition(self, plan: DayPlan, arcs: Optional[bool] = None, previous: Optional[str] = None):
@@ -224,7 +228,22 @@ class NewsletterGenerator:
                                         len(self._unique_sources(plan.articles)),
                                         no_call_reason=plan.stats.stopped or "no_provider",
                                         arcs=self._arc_inputs(plan) if use_arcs else None, previous=previous,
-                                        group_news=self._group_news(plan.date))
+                                        group_news=self._group_news(plan.date),
+                                        price_source=self._price_source())
+
+    @staticmethod
+    def _price_source():
+        """Optional local LakePriceSource for IHSG (_idx_JKSE) verification (SYS-310).
+        SYS-348: none in public-safe mode, the lake is not even opened."""
+        if public_safe.is_public_safe():
+            return None
+        lake_dir = os.getenv("PRICE_LAKE_DIR", PRICE_LAKE_DIR).strip()
+        if not lake_dir or not os.path.isdir(lake_dir):
+            return None
+        try:
+            return LakePriceSource(lake_dir)
+        except OSError:
+            return None
 
     def _group_news(self, day: date) -> Optional["newsletter_edition.GroupNews"]:
         """SYS-135: KSEI owner groups and the listed companies named in the week ending `day`. None (no
@@ -260,6 +279,8 @@ class NewsletterGenerator:
         if search is None:
             logger.warning("NEWSLETTER_ARCS is on but this generator has no NEWS_L1 search: no timelines.")
             search = lambda vector, k: []  # noqa: E731
+        elif hasattr(search, "for_day"):
+            search = search.for_day(plan.date)     # SYS-303: the port filters by the story's window
         return newsletter_edition.ArcInputs(search=search, lookup=self.ds.get_timeline_rows, centroid=centroid,
                                             past=list(self.ds.get_recent_editions(plan.date, ARC_MEMORY_DAYS)))
 
@@ -334,6 +355,7 @@ class NewsletterGenerator:
         A failure here never costs the digest: it is logged and reported, and a
         stale edition file of the same date is removed so it cannot be sent as today's."""
         path = newsletter_edition.edition_path(digest_path)
+        json_path = newsletter_edition.edition_json_path(digest_path)
         edition = None
         try:
             edition = self.build_edition(plan, previous=self._previous_edition(plan.date, path))
@@ -342,6 +364,11 @@ class NewsletterGenerator:
             else:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(edition.markdown)
+                edition_doc = getattr(edition, "doc", None)
+                if edition_doc is not None:
+                    edition_doc = public_safe.scrub_if_public(edition_doc)    # SYS-348
+                    with open(json_path, "w", encoding="utf-8") as f:
+                        f.write(edition_doc.to_json())
                 logger.info(f"Edition written to {path} ({edition.words} words, {edition.utama} top stories, "
                             f"{edition.sekilas} Sekilas lines, editor fallback: {edition.editor_fallback})")
                 self._nli_shadow(edition, plan.date)
@@ -349,6 +376,8 @@ class NewsletterGenerator:
         except Exception as e:  # noqa: BLE001 -- the archive digest is already written and must be saved
             logger.exception("5-minute edition failed")
             result = {"built": False, "reason": f"{type(e).__name__}: {e}"[:300]}
+        if os.path.exists(json_path):
+            os.remove(json_path)
         if os.path.exists(path):
             os.remove(path)
         return result, None, edition
@@ -472,38 +501,60 @@ class NewsletterGenerator:
         return "\n".join(f"- {a['headline']}" for a in self._top_articles(articles))
 
     def summarize_cluster(self, cluster: Story, rejections: list,
-                          trace: Optional[list] = None) -> Optional[story_summary.StorySummary]:
+                          trace: Optional[list] = None,
+                          digest_date: Optional[date] = None) -> Optional[story_summary.StorySummary]:
         """SYS-82 (#239): the cluster's structured summary, or None when the
         model's answer was refused twice (each refusal's reason is appended to
         `rejections`). An accepted summary is applied to the cluster (SYS-80).
         Raises QuotaExhausted or SummarizerError; the caller decides what a
         failure costs."""
         shown = story_summary.pick_articles(cluster.articles)
-        story = story_summary.summarize_story(self._summarizer, shown, rejections, trace)
+        story = story_summary.summarize_story(self._summarizer, shown, rejections, trace, digest_date=digest_date)
         if story is not None:
             cluster.apply(story, shown)
         return story
 
-    def _summarize_sections(self, sections: list, trace: Optional[list] = None) -> SummaryStats:
-        """SYS-68 (#216): summarize every shown cluster, counting the real
-        summaries. A quota error stops the calls at once (the provider refuses
-        all of them today); NEWSLETTER_MAX_CONSECUTIVE_SUMMARY_ERRORS failures
-        in a row stop them too (an outage). A refused answer (SYS-82) is not an
-        outage: the provider answered. Every cluster without a summary shows
-        its headlines, and the stats say how many."""
+    @staticmethod
+    def _summarize_all() -> bool:
+        env = os.getenv("NEWSLETTER_SUMMARIZE_ALL")
+        if env is not None:
+            return env.strip().lower() in ("1", "true", "yes")
+        return bool(NEWSLETTER_SUMMARIZE_ALL)
+
+    def _summarize_sections(self, sections: list, trace: Optional[list] = None,
+                            digest_date: Optional[date] = None) -> SummaryStats:
+        """SYS-68 (#216) / DBT-95 (#669): summarize edition-eligible clusters by
+        default (or every shown cluster when NEWSLETTER_SUMMARIZE_ALL=1),
+        counting the real summaries. A quota error stops the calls at once (the
+        provider refuses all of them today); NEWSLETTER_MAX_CONSECUTIVE_SUMMARY_ERRORS
+        failures in a row stop them too (an outage). A refused answer (SYS-82)
+        is not an outage: the provider answered. Every cluster without a summary
+        shows its headlines, and the stats say how many."""
         stats = SummaryStats(provider=getattr(self._summarizer, "name", None))
         if self._summarizer is None:
             stats.stopped = "no_provider"
         else:
             self._diversify(sections, stats)
-        clusters = [c for section in sections for c in section["clusters"]]
+        if self._summarize_all():
+            clusters = [c for section in sections for c in section["clusters"]]
+        else:
+            clusters = []
+            for section in sections:
+                topic = section["topic"]
+                for cluster in section["clusters"]:
+                    cand = newsletter_edition.Candidate(0, topic, cluster)
+                    if newsletter_edition.relevance.edition_eligible(cand):
+                        clusters.append(cluster)
+                    else:
+                        cluster.summary = None
+                        cluster.fallback = self.headline_summary(cluster.articles)
         stats.total = len(clusters)
         consecutive_errors = 0
         for cluster in clusters:
             story, rejections = None, []
             if not stats.stopped:
                 try:
-                    story = self.summarize_cluster(cluster, rejections, trace)
+                    story = self.summarize_cluster(cluster, rejections, trace, digest_date=digest_date)
                     consecutive_errors = 0
                 except QuotaExhausted as e:
                     stats.stopped = "quota"

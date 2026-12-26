@@ -1,0 +1,497 @@
+{
+  "date": "2026-12-18",
+  "title": "Rangkuman Berita",
+  "dateline": "Jumat, 18 Desember 2026 · ±5 menit baca",
+  "sixty_seconds": [
+    "IHSG ditutup menguat 2,57 persen ke 5.191,49, sinyal pasar merespons positif sentimen akhir pekan.",
+    "BGN mengembalikan Rp64,35 triliun anggaran Makan Bergizi Gratis ke kas negara setelah efisiensi dan pergeseran.",
+    "Menteri ESDM Bahlil menjamin harga BBM tidak naik hingga akhir 2026 meski ICP melonjak.",
+    "Prabowo akan memutuskan Menteri Pertanian pengganti Amran dalam satu hingga dua hari."
+  ],
+  "market_strip": [
+    {
+      "symbol": "IHSG",
+      "label": "IHSG",
+      "value": "5.191,49",
+      "change": "2,57%",
+      "change_pct": 2.57,
+      "direction": "up",
+      "source_url": "https://investasi.kontan.co.id/news/ihsg-menguat-257-ke-5191-pada-jumat-1812-klbf-emtk-bbca-top-gainers-lq45?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": true,
+      "as_of": "2026-12-18"
+    },
+    {
+      "symbol": "USD/IDR",
+      "label": "USD/IDR",
+      "value": "Rp18.413",
+      "change": "0,19%",
+      "change_pct": 0.19,
+      "direction": "up",
+      "source_url": "https://investasi.kontan.co.id/news/rupiah-spot-menguat-019-ke-rp-18413-per-dolar-as-pada-jumat-1812?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-18"
+    },
+    {
+      "symbol": "EMAS_ANTAM",
+      "label": "Emas Antam",
+      "value": "Rp2.473.000 per gram",
+      "change": "Rp15.000",
+      "change_pct": null,
+      "direction": "up",
+      "source_url": "https://finansial.kontan.co.id/news/harga-buyback-emas-antam-hari-ini-18-desember-2026-naik-rp19000-jadi-berapa?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-18"
+    },
+    {
+      "symbol": "MINYAK",
+      "label": "Minyak Brent",
+      "value": "US$89,54 per barel",
+      "change": "0,13%",
+      "change_pct": -0.13,
+      "direction": "down",
+      "source_url": "https://internasional.kontan.co.id/news/harga-minyak-tergelincir-serangan-tanker-di-timteng-hidupkan-kembali-premi-risiko?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-18"
+    }
+  ],
+  "lead_stories": [
+    {
+      "id": 1,
+      "topic": "markets",
+      "section_name": "Pasar",
+      "judul": "IHSG Melonjak 2,57% ke 5.191, Akhiri Lima Hari Merah",
+      "inti": "IHSG ditutup menguat 130,21 poin atau 2,57% ke 5.191,49 pada Jumat (18/12/2026).",
+      "poin": [
+        "Sebanyak 406 saham naik, 261 saham turun, dan 167 saham stagnan pada perdagangan hari ini.",
+        "Sektor energi memimpin penguatan 231%, disusul sektor keuangan 1,93% dan sektor kesehatan 1,54%."
+      ],
+      "mengapa_penting": "",
+      "prose": "IHSG ditutup menguat 130,21 poin atau 2,57% ke 5.191,49 pada Jumat (18/12/2026). Sebanyak 406 saham naik, 261 turun, dan 167 stagnan.\n\nPenguatan ini mengakhiri pelemahan lima hari beruntun. Indeks LQ45 ikut menguat 18,27 poin atau 3,46% ke 546,92. IHSG sempat melemah ke 5.076,01 pada Rabu (16/12) dan 5.061,28 pada Kamis (17/12) sebelum berbalik menguat hari ini.",
+      "portals": 22,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://investasi.kontan.co.id/news/ihsg-menguat-257-ke-5191-pada-jumat-1812-klbf-emtk-bbca-top-gainers-lq45?page=all",
+          "headline": "IHSG Menguat 2,57% ke 5.191 pada Jumat (18/12), KLBF, EMTK, BBCA Top Gainers LQ45",
+          "sitemap_id": 628568
+        },
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/market/466394/ihsg-gagah-perkasa-sahamsaham-ini-paling-cuan-ada-yangara?page=all",
+          "headline": "IHSG Gagah Perkasa, Saham-Saham Ini Paling Cuan, Ada yang ARA",
+          "sitemap_id": 627636
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/market/20261218162102-17-795456/ihsg-ditutup-menguat-257-ke-level-5191?page=all",
+          "headline": "IHSG Ditutup Menguat 2,57% ke Level 5.191",
+          "sitemap_id": 626044
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-16",
+          "label": "IHSG Ditutup Melemah 0,87% ke Level 5.076,01",
+          "sitemap_id": 610237,
+          "source": "CNBC Indonesia"
+        },
+        {
+          "date": "2026-12-17",
+          "label": "IHSG Terperosok, Pemodal 7 Saham Ini Justru Kantongi Cuan Tebal",
+          "sitemap_id": 620582,
+          "source": "Investor.id"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "IHSG ditutup menguat 130,21 poin atau 2,57% ke 5.191,49 pada Jumat (18/12/2026). Sebanyak 406 saham naik, 261 turun, dan 167 stagnan.",
+      "why_it_matters": "Penguatan ini mengakhiri pelemahan lima hari beruntun. Indeks LQ45 ikut menguat 18,27 poin atau 3,46% ke 546,92.",
+      "watch_next": ""
+    },
+    {
+      "id": 4,
+      "topic": "macro_policy",
+      "section_name": "Kebijakan & Makroekonomi",
+      "judul": "BGN kembalikan Rp64,35 triliun anggaran MBG ke kas negara",
+      "inti": "Badan Gizi Nasional mengembalikan Rp64,35 triliun anggaran Makan Bergizi Gratis ke kas negara setelah efisiensi dan pergeseran anggaran.",
+      "poin": [
+        "Efisiensi terdiri dari penghematan Rp44 triliun dan pergeseran Rp20,35 triliun ke Sub BA BUN Belanja Lainnya.",
+        "Pagu anggaran BGN turun dari Rp229,75 triliun menjadi Rp209,40 triliun, setara 8,86% dari pagu awal 2026."
+      ],
+      "mengapa_penting": "Menurut Sudaryono, penerima manfaat tetap sama bahkan lebih besar karena sistem dan data makin rapi.",
+      "prose": "",
+      "portals": 18,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://nasional.kontan.co.id/news/bgn-lakukan-efisiensi-anggaran-mbg-dikembalikan-ke-kas-negara-rp-6435-triliun?page=all",
+          "headline": "BGN Lakukan Efisiensi, Anggaran MBG Dikembalikan ke Kas Negara Rp 64,35 Triliun",
+          "sitemap_id": 628522
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261218170500-4-795476/penyaluran-mbg-dibenahi-bgn-kembalikan-dana-ke-kas-negara-rp-6435-t?page=all",
+          "headline": "Penyaluran MBG Dibenahi, BGN Kembalikan Dana ke Kas Negara Rp 64,35 T",
+          "sitemap_id": 626096
+        },
+        {
+          "outlet": "Kompas.com",
+          "url": "https://nasional.kompas.com/read/2026/12/18/17450041/rincian-rp-6453-t-anggaran-mbg-yang-balik-ke-kas-negara-dana-operasional?page=all",
+          "headline": "Rincian Rp 64,53 T Anggaran MBG yang Balik ke Kas Negara, Dana Operasional hingga Insentif",
+          "sitemap_id": 627976
+        }
+      ],
+      "timeline": [],
+      "terkait_tickers": [],
+      "is_arc": false,
+      "what": "Badan Gizi Nasional mengembalikan Rp64,35 triliun anggaran Makan Bergizi Gratis ke kas negara setelah efisiensi dan pergeseran anggaran.",
+      "why_it_matters": "Menurut Sudaryono, penerima manfaat tetap sama bahkan lebih besar karena sistem dan data makin rapi.",
+      "watch_next": ""
+    },
+    {
+      "id": 10,
+      "topic": "commodities_energy",
+      "section_name": "Komoditas & Energi",
+      "judul": "Bahlil Jamin Harga BBM Tetap sampai Akhir 2026",
+      "inti": "Menteri ESDM Bahlil Lahadalia memastikan harga BBM subsidi dan non-subsidi tidak naik hingga akhir 2026 meski ICP melonjak ke US$95.",
+      "poin": [
+        "Bahlil menyebut harga ICP naik dari US$70 pada Maret 2026 akibat konflik Timur Tengah, dengan rata-rata kini US$95.",
+        "Untuk 2027, Bahlil belum memastikan harga BBM bersubsidi tetap, karena harus menimbang APBN dan pergerakan ICP."
+      ],
+      "mengapa_penting": "Kepastian ini menahan harga BBM di tengah lonjakan ICP yang membebani subsidi energi.",
+      "prose": "Menteri ESDM Bahlil Lahadalia memastikan harga BBM subsidi dan non-subsidi tidak naik hingga akhir 2026, meski ICP melonjak dari US$ 70 ke rata-rata US$ 95.\n\nPemerintah menahan harga di tengah lonjakan ICP, sementara beban subsidi energi sudah membengkak lebih dari 100 persen dan kajian harga 2027 masih berjalan. Sejak awal Desember, Bahlil menyatakan harga BBM subsidi tak naik hingga 31 Desember 2026 dan stok Nataru aman. Kemenkeu lalu membuka opsi penyesuaian harga pada 2027. Pemerintah akan mengkaji penyesuaian kebijakan harga BBM untuk 2027 dengan mempertimbangkan APBN dan ICP.",
+      "portals": 24,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://industri.kontan.co.id/news/menteri-esdm-menjamin-harga-bbm-tidak-naik-hingga-akhir-2026?page=all",
+          "headline": "Menteri ESDM Menjamin Harga BBM Tidak Naik hingga Akhir 2026",
+          "sitemap_id": 628593
+        },
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/national/466402/menko-bahlil-jamin-stok-bbm-lpg-dan-listrik-andal-selama-periode-nataru?page=all",
+          "headline": "Menko Bahlil Jamin Stok BBM, LPG, dan Listrik Andal Selama Periode Nataru",
+          "sitemap_id": 627627
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261218152915-4-795435/bahlil-buka-suara-soal-isu-kenaikan-harga-bbm-pertalite-di-2027?page=all",
+          "headline": "Bahlil Buka Suara Soal Isu Kenaikan Harga BBM Pertalite di 2027",
+          "sitemap_id": 626138
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-08",
+          "label": "Bahlil Pastikan BBM Subsidi Tak Naik hingga Akhir 2026, Stok Nataru Aman",
+          "sitemap_id": 575834,
+          "source": "Warta Ekonomi"
+        },
+        {
+          "date": "2026-12-09",
+          "label": "Libur Nataru 2026, Harga BBM Subsidi Dipastikan Tetap, Pasokan Dijamin Cukup",
+          "sitemap_id": 574974,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-12-11",
+          "label": "Kemenkeu Buka Suara Soal Harga BBM Subsidi di 2027, Bakal Naik?",
+          "sitemap_id": 582780,
+          "source": "CNBC Indonesia"
+        },
+        {
+          "date": "2026-12-14",
+          "label": "Kemenkeu Buka Opsi Penyesuaian Harga BBM Subsidi pada 2027, Mitigasi Disiapkan",
+          "sitemap_id": 598149,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-12-15",
+          "label": "Pemerintah Masih Buka Opsi Kenaikan Harga BBM Subsidi",
+          "sitemap_id": 604272,
+          "source": "Investor.id"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Menteri ESDM Bahlil Lahadalia memastikan harga BBM subsidi dan non-subsidi tidak naik hingga akhir 2026, meski ICP melonjak dari US$ 70 ke rata-rata US$ 95.",
+      "why_it_matters": "Pemerintah menahan harga di tengah lonjakan ICP, sementara beban subsidi energi sudah membengkak lebih dari 100 persen dan kajian harga 2027 masih berjalan.",
+      "watch_next": "Pemerintah akan mengkaji penyesuaian kebijakan harga BBM untuk 2027 dengan mempertimbangkan APBN dan ICP."
+    },
+    {
+      "id": 16,
+      "topic": "politics_government",
+      "section_name": "Politik & Pemerintahan",
+      "judul": "Prabowo putuskan Mentan pengganti Amran dalam satu-dua hari",
+      "inti": "Presiden Prabowo Subianto akan memutuskan Menteri Pertanian pengganti Andi Amran Sulaiman dalam satu hingga dua hari setelah kembali dari AS.",
+      "poin": [
+        "Mensesneg Prasetyo Hadi menyebut keputusan diambil setelah Prabowo tiba di Indonesia pada Jumat (18/12/2026) sore.",
+        "Prabowo menghadiri KTT G20 di Miami, Florida, Amerika Serikat pada 14-15 Desember 2026."
+      ],
+      "mengapa_penting": "",
+      "prose": "",
+      "portals": 22,
+      "sources": [
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261218164519-8-795469/video-prabowo-segera-putuskan-mentan-baru-nama-sudaryono-menguat?page=all",
+          "headline": "Video: Prabowo Segera Putuskan Mentan Baru, Nama Sudaryono Menguat",
+          "sitemap_id": 626097
+        },
+        {
+          "outlet": "IDX Channel",
+          "url": "https://www.idxchannel.com/news/sudaryono-diisukan-jadi-mentan-gantikan-amran-mensesneg-wajar-pernah-jadi-wamentan?page=all",
+          "headline": "Sudaryono Diisukan Jadi Mentan Gantikan Amran, Mensesneg: Wajar, Pernah Jadi Wamentan",
+          "sitemap_id": 627380
+        },
+        {
+          "outlet": "Kompas.com",
+          "url": "https://nasional.kompas.com/read/2026/12/18/13345321/prabowo-segera-putuskan-mentan-pengganti-amran-sepulang-dari-as?page=all",
+          "headline": "Prabowo Segera Putuskan Mentan Pengganti Amran Sepulang dari AS",
+          "sitemap_id": 628014
+        }
+      ],
+      "timeline": [],
+      "terkait_tickers": [],
+      "is_arc": false,
+      "what": "Presiden Prabowo Subianto akan memutuskan Menteri Pertanian pengganti Andi Amran Sulaiman dalam satu hingga dua hari setelah kembali dari AS.",
+      "why_it_matters": "Mensesneg Prasetyo Hadi menyebut keputusan diambil setelah Prabowo tiba di Indonesia pada Jumat (18/12/2026) sore.",
+      "watch_next": ""
+    }
+  ],
+  "quick_hits": [
+    {
+      "id": 2,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Emas Antam rebound Rp15.000 menjadi Rp2.473.000 per gram pada Jumat (18/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://finansial.kontan.co.id/news/harga-buyback-emas-antam-hari-ini-18-desember-2026-naik-rp19000-jadi-berapa?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 3,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Rupiah menguat 35 poin ke Rp18.413 per dolar AS pada Jumat (18/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://investasi.kontan.co.id/news/rupiah-spot-menguat-019-ke-rp-18413-per-dolar-as-pada-jumat-1812?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 5,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "Penerimaan pajak Rp2.148,48 triliun per 15 Desember 2026, kurang Rp209,22 triliun.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/news/20261218180339-4-795503/jelang-tutup-tahun-djp-pede-kejar-kekurangan-setoran-pajak-rp209-t?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 6,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "OECD: ekonomi Indonesia tumbuh 5,6 persen, peringkat kedua G20.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/news/20261218155317-4-795444/ekonomi-ri-era-prabowo-tumbuh-56-posisi-kedua-di-g20?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 8,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "BRI salurkan BSU Rp1,96 triliun kepada 3,25 juta pekerja.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/banking/bri-bbri-salurkan-bsu-2026-senilai-rp196-triliun-kepada-325-juta-pekerja?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 9,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "BP BUMN dan Danantara dorong Pelindo naik kelas jadi operator pelabuhan dunia.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/national/466442/bp-bumn-dan-danantara-bidik-pelindo-jadi-hub-pelabuhan-kelas-dunia?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 11,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Stok beras Bulog 4,1 juta ton cukup hingga pertengahan 2027.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kontan.co.id/news/bulog-siapkan-serapan-beras-hingga-44-juta-ton-pada-2027?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 12,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Bulog sidak Pasar Anyar dan Gudang Sangiyang pastikan pasokan pangan aman jelang Nataru.",
+      "guaranteed": false,
+      "source_url": "https://finance.detik.com/berita-ekonomi-bisnis/d-8803624/bos-bulog-sidak-pasar-tangerang-harga-tapioka-naik-cabai-tembus-rp-100-000?page=all",
+      "source_name": "detikcom"
+    },
+    {
+      "id": 13,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Truk sumbu tiga dilarang beroperasi 19 hari selama Nataru 2026/2027.",
+      "guaranteed": false,
+      "source_url": "https://industri.kontan.co.id/news/ini-alasan-kemenhub-batasi-operasional-truk-sumbu-tiga-saat-periode-nataru?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 14,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Angkasa Pura memproyeksikan 9,5 juta penumpang pesawat pada Nataru 2026/2027.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/economics/penumpang-pesawat-saat-nataru-diprediksi-naik-22-persen-capai-95-juta-orang?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 15,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "KAI jual 1.959.359 tiket Nataru pada hari pertama, 54,1 persen kapasitas.",
+      "guaranteed": false,
+      "source_url": "https://megapolitan.kompas.com/read/2026/12/18/18505831/tiket-kereta-api-natal-tahun-baru-terjual-578068-masih-tersedia-304204?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 19,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Bareskrim menetapkan Kombes Ferli Hidayat tersangka baru kasus dugaan makar.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/national/466450/bareskrim-jerat-kombes-ferli-hidayat-sebagai-tersangka-baru-kasus-dugaan-makar?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 20,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Mensesneg menyerahkan pemeriksaan lima orang lingkar Istana ke Polri.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/news/lima-orang-lingkar-istana-diperiksa-terkait-makar-mensesneg-kita-serahkan-ke-kepolisian?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 21,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Bos showroom tewas di rumah Enji Baskoro, polisi sebut menembak diri sendiri.",
+      "guaranteed": false,
+      "source_url": "https://megapolitan.kompas.com/read/2026/12/18/16231251/polisi-benarkan-bos-showroom-tewas-di-rumah-enji-anak-eks-kapolri?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 22,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "BMKG peringatkan hujan lebat disertai petir di sejumlah kota besar pada Jumat (18/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://medan.kompas.com/read/2026/12/18/061005178/sejumlah-wilayah-sumatera-utara-berpotensi-diguyur-hujan-lebat-dan-petir-hari?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 23,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "Banjir di enam daerah Sumbar mengevakuasi 579 warga, satu meninggal.",
+      "guaranteed": false,
+      "source_url": "https://www.beritasatu.com/multimedia/3049365/cuaca-ekstrem-landa-sumbar-6-daerah-terdampak-banjir-parah?page=all",
+      "source_name": "Beritasatu"
+    },
+    {
+      "id": 24,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "Gempa M6,8 guncang NTT, terasa hingga Denpasar, tanpa potensi tsunami.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/news/20261218145843-4-795420/breaking-gempa-besar-m68-hantam-ntt?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 25,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Sara Duterte menerima pemakzulan Senat Filipina dan dilarang menduduki jabatan publik.",
+      "guaranteed": false,
+      "source_url": "https://internasional.kontan.co.id/news/sara-duterte-terima-vonis-pemakzulan-bantah-lobi-senator-filipina?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 26,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "BOJ menaikkan suku bunga 25 basis poin menjadi 1,5 persen pada Jumat (18/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://internasional.kontan.co.id/news/bank-sentral-jepang-naikkan-suku-bunga-menjadi-15-tertinggi-dalam-31-tahun?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 27,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "DPR dan Senat AS membatalkan veto Trump atas RUU Transparansi Berkas Epstein II.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/news/kongres-as-gagalkan-veto-trump-soal-rilis-dokumen-epstein?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 28,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Meutya Hafid desak platform digital tanggung jawab atas keamanan anak di internet.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/national/466405/meutya-hafid-tegaskan-platform-digital-tak-boleh-lepas-tangan-soal-perlindungan-anak?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 29,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Uni Eropa denda TikTok 1,91 miliar euro karena fitur adiktif.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/tech/20261218103421-37-795311/eropa-denda-tiktok-rp-36-triliun-disebut-mirip-mesin-slot-bikin-candu?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 30,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Aset kripto senilai US$8,84 miliar dicuri dari 344 insiden pada 2026.",
+      "guaranteed": false,
+      "source_url": "https://finance.detik.com/fintech/d-8803650/ancaman-siber-meningkat-industri-kripto-hadapi-tantangan-baru?page=all",
+      "source_name": "detikcom"
+    },
+    {
+      "id": 31,
+      "topic": "other_news",
+      "section_short": "Lainnya",
+      "text": "Kongres HMI pindah ke markas TNI setelah ricuh di PKOR Way Halim.",
+      "guaranteed": false,
+      "source_url": "https://regional.kompas.com/read/2026/12/18/083354278/ricuh-di-kongres-ke-xxxiii-hmi-lampung-persidangan-dihentikan-lokasi?page=all",
+      "source_name": "Kompas.com"
+    }
+  ],
+  "article_count": 5047,
+  "outlet_count": 34,
+  "digest_stories": 96,
+  "unsummarized": 2,
+  "editor_fallback": false,
+  "arcs_enabled": true,
+  "degraded_notice": "Sebagian ringkasan tidak tersedia hari ini; 2 berita hanya ada di edisi lengkap.",
+  "footer": "Disarikan dari 5.047 artikel di 34 portal berita Indonesia dengan konteks 30 hari terakhir. Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas. Edisi lengkap memuat 96 berita.",
+  "format": "v2",
+  "schema_version": "2.0",
+  "hook": "Hari ini pasar melonjak, tapi di baliknya ada efisiensi anggaran, target pajak yang masih bolong, dan cuaca yang bikin waspada.",
+  "stat_of_day": "IHSG ditutup menguat 130,21 poin atau 2,57% ke 5.191,49 pada Jumat (18/12/2026)."
+}

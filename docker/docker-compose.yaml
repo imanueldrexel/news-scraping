@@ -39,6 +39,12 @@ services:
       interval: 30s
       timeout: 5s
       retries: 5
+    # OPS-80 (#643): rotate the json-file log (3 x 10 MB); takes effect only when the container is recreated.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
 
   qdrant:
     # ADR-040 / OPS-67: the RAG dense index, derived from Postgres (which stays the
@@ -58,6 +64,12 @@ services:
       interval: 30s
       timeout: 5s
       retries: 5
+    # OPS-80 (#643): rotate the json-file log (3 x 10 MB); takes effect only when the container is recreated.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
 
 volumes:
   pgdata:

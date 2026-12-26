@@ -74,6 +74,21 @@ MIGRATIONS = [
     "migrate_fts_lexeme_df.sql",
     "migrate_chunks_fts_l2_index.sql",
     "migrate_chunk_index_queue.sql",
+    "migrate_newsletter_polls.sql",
+    "migrate_entity_mentions_role_text.sql",
+    "migrate_watch_specs.sql",
+    "migrate_conglomerate_graph.sql",
+    "migrate_fast_lane.sql",
+    "migrate_structural_drift.sql",
+    "migrate_events_origin_kind.sql",
+    "migrate_outlet_intelligence_stats.sql",
+    "migrate_journalist_graph.sql",
+    "migrate_early_warning_signals.sql",
+    "migrate_affiliations_quotes.sql",
+    "migrate_ksei_ownership_deltas.sql",
+    "migrate_event_voice_balance.sql",
+    "migrate_briefing_profiles.sql",
+    "migrate_story_arc_dags.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the

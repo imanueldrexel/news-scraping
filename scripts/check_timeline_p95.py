@@ -112,7 +112,7 @@ def main() -> int:
     args = parser.parse_args()
 
     entity_pages.TIMELINE_ENABLED = True
-    client = TestClient(app_mod.app)
+    client = TestClient(app_mod.app, cookies={"ns2_lang": "id"})   # SYS-344: it checks the Indonesian "Linimasa" heading
     store = app_mod._get_entity_store()
 
     with store.client.get_session() as session:
@@ -175,7 +175,7 @@ def main() -> int:
         usage_after = session.execute(text("SELECT COUNT(*) FROM api_usage_log")).scalar()
 
     usage_delta = int(usage_after) - int(usage_before)
-    faiss_loaded = app_mod._faiss_ds is not None or app_mod._processor is not None
+    faiss_loaded = app_mod._processor is not None   # the search reader (encoder + dense client) was built
     overall_p95 = p95(times)
     cold30_p95 = p95(times[:30])
     print(

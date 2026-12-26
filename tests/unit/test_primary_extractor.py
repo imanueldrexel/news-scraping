@@ -18,8 +18,8 @@ from newscrawler.core.crawler_dict_list import CRAWLER_DICT
 from newscrawler.domain.dtos.dataflow.details.site_map_dto import SitemapDTO
 from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
 
-TRAFILATURA_FIRST = {"ANTARANEWS", "CNBC", "CNN", "IDNTIMES", "INEWS", "KONTAN", "KUMPARAN", "MERDEKA",
-                     "OKEZONE", "PIKIRANRAKYAT", "SUARA", "TEMPO", "TIRTO"}
+TRAFILATURA_FIRST = {"ANTARANEWS", "CNBC", "CNN", "IDNTIMES", "INEWS", "KATADATA", "KONTAN", "KUMPARAN",
+                     "MERDEKA", "OKEZONE", "PIKIRANRAKYAT", "SUARA", "TEMPO", "TIRTO"}
 BODY = "Bank Indonesia menahan suku bunga acuan di level enam persen pada rapat bulan ini. " * 5
 
 

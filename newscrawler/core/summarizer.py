@@ -20,6 +20,7 @@ import re
 import time
 from typing import Callable, NamedTuple, Optional, Protocol
 
+from newscrawler.core import safe_log
 from newscrawler.core.constants import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
@@ -30,6 +31,7 @@ from newscrawler.core.constants import (
     OPENAI_BASE_URL,
     OPENAI_MODEL,
 )
+from newscrawler.core.peak_hours import cost_usd, is_peak
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -69,7 +71,8 @@ class Summarizer(Protocol):
 
 
 class UsageCounter(Protocol):
-    def increment_api_call_count(self, api_name: str) -> None: ...
+    def increment_api_call_count(self, api_name: str, input_tokens: int = 0,
+                                 output_tokens: int = 0, cost_usd: float = 0.0) -> None: ...
 
 
 _QUOTA_ID = re.compile(r"quotaId['\"]?\s*[:=]\s*['\"]?([A-Za-z0-9_.\-]+)")
@@ -153,13 +156,23 @@ def _tokens(value) -> int:
         return 0
 
 
-def _count(usage: Optional[UsageCounter], model_name: str) -> None:
+def _count(usage: Optional[UsageCounter], model_name: str,
+           input_tokens: Optional[int] = None, output_tokens: Optional[int] = None,
+           call_cost_usd: Optional[float] = None) -> None:
     if usage is None:
         return
     try:
-        usage.increment_api_call_count(model_name)
+        if input_tokens is None and output_tokens is None and call_cost_usd is None:
+            usage.increment_api_call_count(model_name)
+        else:
+            usage.increment_api_call_count(
+                model_name,
+                input_tokens=input_tokens or 0,
+                output_tokens=output_tokens or 0,
+                cost_usd=call_cost_usd or 0.0,
+            )
     except Exception as e:  # noqa: BLE001 -- accounting must never cost the summary
-        logger.warning(f"Could not count the {model_name} call in api_usage_log: {e}")
+        logger.warning(f"Could not count the {model_name} call in api_usage_log: {safe_log.describe(e)}")
 
 
 class OpenAICompatSummarizer:
@@ -203,7 +216,9 @@ class OpenAICompatSummarizer:
 
     def summarize(self, prompt: str) -> str:
         reply = self.complete(prompt)
-        _count(self._usage, self.name)
+        dollars = cost_usd(reply.input_tokens, reply.output_tokens, is_peak(), model=self.name)
+        _count(self._usage, f"newsletter:{self.name}", input_tokens=reply.input_tokens,
+               output_tokens=reply.output_tokens, call_cost_usd=dollars)
         return _answer(reply.text)
 
 

@@ -14,9 +14,18 @@ from typing import Optional
 
 from newscrawler.core import newsletter_copy as nc
 
+# ── Shared labels, mirrored from newsletter_copy so both languages expose the same names (SYS-344)
+DAYS = nc.DAYS
+DAYS_SHORT = ("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
+MONTHS = nc.MONTHS
+MONTHS_SHORT = nc.MONTHS_SHORT
+SECTION_NAMES = nc.SECTION_NAMES
+SECTION_SHORT = nc.SECTION_SHORT
+
 # ── Page, hero, search ──────────────────────────────────────────────────────
 BRAND = "NewsAggregator"
 NAV_LABEL = "Navigasi utama"
+MOBILE_NAV_LABEL = "Navigasi bawah"
 THEME_TOGGLE = "Ganti tema terang atau gelap"
 THEME_LIGHT = "Terang"
 THEME_DARK = "Gelap"
@@ -40,6 +49,8 @@ TRENDING_BROWSE = "Jelajahi semua entitas →"
 TRENDING_EMPTY = "Belum ada data tokoh atau lembaga untuk ditampilkan."
 QUESTION_TOO_LONG = "Pertanyaan terlalu panjang; maksimal {n} karakter."
 QUESTION_EMPTY = "Tulis pertanyaan Anda dulu."
+GRAPH_PATH_ARIA = "Jalur keterkaitan entitas"
+GRAPH_PATH_HEADING = "Jalur keterkaitan (KSEI & ko-sebutan):"
 
 # ── Filters (SYS-100) ───────────────────────────────────────────────────────
 FILTER_TOGGLE = "Filter"
@@ -144,6 +155,231 @@ SECTOR_NAMES = {
     "I": "Teknologi", "J": "Infrastruktur", "K": "Transportasi & Logistik",
 }
 
+# ── Daily edition reader (SYS-312 #667) ─────────────────────────────────────
+EDISI_TITLE = "Edisi Harian"
+EDISI_ARCHIVE_TITLE = "Edisi Harian · NewsAggregator"
+EDISI_PAGE_TITLE = "{title} · {dateline} · NewsAggregator"
+EDISI_ARCHIVE_HEADING = "Arsip Edisi Harian"
+EDISI_ARCHIVE_SUBTITLE = "Ringkasan berita pilihan lintas portal Indonesia dalam format ringkas lima menit."
+EDISI_ARCHIVE_EMPTY = "Belum ada edisi harian yang tersedia."
+EDISI_ARCHIVE_LATEST = "Edisi terbaru"
+EDISI_ARCHIVE_OPEN = "Baca edisi →"
+EDISI_ARCHIVE_BACK = "← Semua edisi"
+EDISI_ARCHIVE_COUNTS = "{articles} artikel · {portals} portal"
+EDISI_ARCHIVE_ARTICLES_ONLY = "{articles} artikel"
+EDISI_ARCHIVE_LEGACY_BADGE = "Format arsip"
+EDISI_MARKET_TITLE = "Papan Pasar"
+EDISI_MARKET_LABEL = "Ringkasan pergerakan pasar"
+EDISI_MARKET_AS_OF = "per {waktu}"
+EDISI_SIXTY_TITLE = "Dalam 60 Detik"
+EDISI_STORIES_TITLE = "Berita Utama"
+EDISI_WHY_MATTERS = "Mengapa penting:"
+EDISI_SOURCES_LABEL = "Sumber berita"
+EDISI_TERKAIT_LABEL = "Terkait"
+EDISI_TIMELINE_LABEL = "Jejak peristiwa"
+EDISI_QUICK_HITS_TITLE = "Sekilas Lainnya"
+EDISI_STAT_TITLE = "Angka Hari Ini"
+EDISI_WATCH_NEXT_TITLE = "Pantauan Berikutnya"
+EDISI_POLL_TITLE = "Jajak Pendapat Pembaca"
+EDISI_POLL_TOTAL = "{n} suara"
+EDISI_POLL_VOTED = "Terima kasih, suara Anda sudah tercatat."
+EDISI_POLL_SUBMIT_LABEL = "Pilih jawaban: {label}"
+EDISI_SPONSOR_DEFAULT_LABEL = "Mitra Edisi"
+EDISI_FALLBACK_NOTICE = "Edisi ini ditampilkan dari arsip ringkasan teks sebelumnya."
+EDISI_NOT_FOUND = "Edisi untuk tanggal tersebut tidak ditemukan."
+EDISI_INVALID_DATE = "Format tanggal tidak valid. Gunakan format YYYY-MM-DD."
+EDISI_FOOTER_DEFAULT = "Disusun oleh NewsAggregator dari portal berita Indonesia."
+
+# ── Phase 2 Workbench, Inspector & Omni-Router (SYS-315 #673) ───────────────
+RAIL_NAV_LABEL = "Navigasi ruang kerja"
+RAIL_EDISI_TODAY = "Edisi Hari Ini"
+RAIL_ENTITAS_IDX = "Entitas & IDX"
+RAIL_EDISI_ARCHIVE = "Arsip Edisi"
+RAIL_PINNED_HEADING = "Entitas disematkan"
+RAIL_PINNED_EMPTY = "Belum ada entitas disematkan."
+RAIL_FRESHNESS_BADGE = "{active}/{total} portal aktif"
+RAIL_FRESHNESS_FALLBACK = "Portal berita aktif"
+INSPECTOR_LABEL = "Panel inspeksi entitas"
+INSPECTOR_CLOSE = "Tutup panel"
+INSPECTOR_PIN = "Sematkan"
+INSPECTOR_UNPIN = "Lepas sematan"
+INSPECTOR_FULL_PAGE = "Buka profil lengkap →"
+INSPECTOR_SPARKBAR_LABEL = "Aktivitas 26 pekan"
+OMNI_OPEN_LABEL = "Buka pencarian cepat"
+OMNI_SHORTCUT = "⌘K"
+OMNI_TITLE = "Pencarian cepat"
+OMNI_PLACEHOLDER = "Cari entitas, kode saham IDX, atau tanya berita…"
+OMNI_CLOSE = "Tutup pencarian cepat"
+OMNI_ENTITIES_HEADING = "Entitas & Emiten IDX"
+OMNI_ASK_HEADING = "Tanya Berita"
+OMNI_ASK_ACTION = "Tanyakan tentang “{q}” di Tanya Berita →"
+OMNI_EMPTY_HINT = "Ketik nama tokoh, lembaga, kode saham (mis. BBCA), atau pertanyaan."
+OMNI_NO_ENTITIES = "Tidak ada entitas atau kode saham yang cocok."
+
+# ── Phase 3 Edition Consensus, Arcs, Grouped Archive & Entity Discovery (SYS-316 #674)
+EDISI_CONSENSUS_PILL = "Diliput {n} portal"
+EDISI_ARC_LABEL = "Alur 30 Hari"
+EDISI_ARC_COUNT = "{n} titik"
+EDISI_STORY_WATCH_NEXT = "Pantau berikutnya:"
+EDISI_JUMP_LABEL = "Loncat ke bagian edisi"
+EDISI_JUMP_MARKET = "Papan Pasar"
+EDISI_JUMP_SIXTY = "60 Detik"
+EDISI_JUMP_STORIES = "Utama"
+EDISI_JUMP_QUICK = "Sekilas"
+EDISI_QUICK_FILTER_LABEL = "Saring topik sekilas lainnya"
+EDISI_QUICK_FILTER_ALL = "Semua"
+EDISI_ASK_FOLLOWUP = "Tanyakan lanjutan"
+EDISI_ASK_QUESTION = "Apa perkembangan terbaru terkait {title}?"
+ENTITY_TABS_LABEL = "Tab penjelajahan entitas"
+ENTITY_TAB_LONJAKAN = "Lonjakan"
+ENTITY_TAB_EMITEN = "Emiten IDX"
+ENTITY_TAB_MAKRO = "Penggerak Makro 7H"
+ENTITY_EMITEN_HEADING = "Emiten IDX terdaftar (KSEI)"
+ENTITY_MAKRO_HEADING = "Penggerak Makro 7 Hari"
+ENTITY_MENTIONS_7D = "{n} artikel dalam 7 hari"
+ENTITY_TAB_EMPTY = "Belum ada entitas untuk tab ini."
+
+# ── Phase 4 Mobile Parity & Rearrangement (SYS-317 #676) ────────────────────
+MOBILE_NAV_TODAY = "Hari Ini"
+MOBILE_NAV_ARCHIVE = "Arsip"
+
+# ── SYS-347 (#720): links to /jaringan and the SVG pages ────────────────────
+NAVLINK_JARINGAN = "Jaringan"
+NAVLINK_MEDIA_PETA = "Peta Media"
+NAVLINK_MORE = "Lainnya"
+NAVLINK_MORE_LABEL = "Menu lainnya"
+NAVLINK_PETA_GRUP = "Peta Grup"
+NAVLINK_ALUR = "Alur Berita"
+NAVLINK_ENTITY_JARINGAN = "Jelajahi di Jaringan"
+NAVLINK_GRUP_MEDIA = "Lihat Peta Media"
+MOBILE_PINNED_LABEL = "Entitas disematkan"
+OMNI_QUICK_HEADING = "Akses cepat"
+EDISI_ARCHIVE_MONTH_JUMP_LABEL = "Loncat ke bulan arsip"
+HOME_EDITION_LABEL = "Ringkasan edisi terbaru"
+
+# ── Conglomerate Group Radar (SYS-326 #687, ADR-042) ────────────────────────
+GRUP_TITLE = "Radar Grup"
+GRUP_INDEX_TITLE = "Radar Grup Konglomerasi · NewsAggregator"
+GRUP_DETAIL_TITLE = "{name} · Radar Grup · NewsAggregator"
+GRUP_HEADING = "Radar Grup Konglomerasi"
+GRUP_SUBTITLE = (
+    "Kepemilikan tidak langsung (W_eff), siklus kepemilikan silang, "
+    "kesenjangan struktur terhadap media, dan jembatan berita baru 14 hari—bebas data harga."
+)
+GRUP_BACK = "← Semua grup"
+GRUP_NOT_FOUND = "Grup konglomerasi tidak ditemukan."
+GRUP_EMPTY = "Belum ada data prakomputasi Radar Grup untuk ditampilkan."
+GRUP_AS_OF = "Data per {tanggal}"
+GRUP_STAT_GROUPS = "Grup konglomerasi"
+GRUP_STAT_CYCLES = "Grup dengan 4-siklus"
+GRUP_STAT_GAPS = "Kesenjangan struktur"
+GRUP_STAT_DRIFT = "Jembatan 14 hari"
+GRUP_LIST_HEADING = "Daftar grup konglomerasi (KSEI)"
+GRUP_MEMBERS_COUNT = "{n} emiten"
+GRUP_OPEN_DETAIL = "Buka radar grup →"
+GRUP_CYCLE_BADGE = "4-siklus"
+GRUP_CYCLE_TITLE = "Anggota siklus kepemilikan silang (panjang ≤ 4)"
+GRUP_WEFF_HEADING = "Kepemilikan efektif (W_eff)"
+GRUP_WEFF_INCOMING = "Pemegang efektif tidak langsung"
+GRUP_WEFF_OUTGOING = "Kepemilikan efektif pada emiten"
+GRUP_WEFF_COL_ENTITY = "Entitas"
+GRUP_WEFF_COL_DIRECT = "Langsung"
+GRUP_WEFF_COL_EFFECTIVE = "Efektif (W_eff)"
+GRUP_WEFF_COL_HOPS = "Lapisan"
+GRUP_WEFF_HOP = "{n} lapis"
+GRUP_WEFF_EMPTY = "Belum ada data kepemilikan efektif."
+GRUP_PPR_HEADING = "Kedekatan risiko terpisah (PPR)"
+GRUP_PPR_KSEI = "Jalur kepemilikan KSEI"
+GRUP_PPR_COMENTION = "Jejaring berita teredam"
+GRUP_PPR_EMPTY = "Belum ada tetangga kedekatan."
+GRUP_GAPS_HEADING = "Kesenjangan struktur vs media"
+GRUP_GAP_BLIND_SPOT = "Titik buta KSEI"
+GRUP_GAP_EMERGENT = "Klaster media baru"
+GRUP_GAP_EVIDENCE = "{n} artikel"
+GRUP_GAP_ZERO_MEDIA = "0 berita bersama (90H)"
+GRUP_GAPS_EMPTY = "Belum ada kesenjangan struktur yang tercatat."
+GRUP_DRIFT_HEADING = "Jembatan berita baru (14 hari)"
+GRUP_DRIFT_COUNTS = "{articles} artikel · {outlets} portal"
+GRUP_DRIFT_CLASSES = {
+    "idx_idx": "IDX ↔ IDX",
+    "idx_regulator": "IDX ↔ Regulator",
+    "person_org": "Tokoh ↔ Lembaga",
+    "org_org": "Lembaga ↔ Lembaga",
+}
+GRUP_DRIFT_EMPTY = "Belum ada jembatan berita baru dalam 14 hari terakhir."
+ENTITY_RADAR_HEADING = "Radar Grup & Kepemilikan Efektif"
+ENTITY_RADAR_JUMP = "Radar Grup"
+ENTITY_RADAR_OPEN_GROUP = "Buka grup {name} →"
+
+# SYS-341 (#707, ADR-054): Zero-build Coastal Sky 2.0 SVG intelligence surfaces
+SVG_PETA_GRUP_TITLE = "Piramida Kepemilikan — {name}"
+SVG_PETA_GRUP_HEADING = "Piramida Kepemilikan Efektif"
+SVG_PETA_GRUP_SUB = "Struktur berlapis dari pengendali akhir (W_eff ≥ 5% / KSEI ≥ 20%) hingga anak usaha IDX."
+SVG_PETA_GRUP_EMPTY = "Belum ada jaringan kepemilikan efektif untuk entitas ini."
+SVG_PYRAMID_ROOT_TAG = "Entitas utama"
+SVG_BADGE_CYCLE = "4-siklus"
+SVG_BADGE_BLINDSPOT = "Titik buta"
+SVG_ALUR_TITLE = "Alur Cerita — {name}"
+SVG_ALUR_HEADING = "Alur Cerita 180 Hari (DAG)"
+SVG_ALUR_SUB = "Jejak peristiwa kronologis lintas media; ukuran titik menandakan sebaran portal."
+SVG_ALUR_EMPTY = "Belum ada alur cerita prakomputasi untuk entitas ini."
+SVG_ALUR_TURNING_BADGE = "Titik balik"
+SVG_SPEKTRUM_TITLE = "Spektrum Peristiwa"
+SVG_SPEKTRUM_HEADING = "Kaskade Media & Kompas Pembingkaian"
+SVG_SPEKTRUM_GANTT_HEADING = "Kaskade Grup Media (menit dari pelopor)"
+SVG_SPEKTRUM_COMPASS_HEADING = "Kompas Pembingkaian"
+SVG_SPEKTRUM_COMPASS_UNAVAILABLE = "Skor pembingkaian otomatis tidak aktif untuk peristiwa ini; tampilkan tautan dua kutub headline di bawah."
+SVG_SPEKTRUM_TWOPOLE_HEADING = "Dua Kutub Headline"
+SVG_MEDIA_PETA_TITLE = "Peta Keselarasan 38 Portal"
+SVG_MEDIA_PETA_HEADING = "Peta Panas Editorial 38 Portal"
+SVG_MEDIA_PETA_SUB = "Matriks keselarasan redaksional antarportal dalam jendela {days} hari."
+SVG_MEDIA_BLOC_SUPPRESSED = "Label blok disembunyikan (indikator stabilitas ARI 30 hari belum stabil / belum tersedia)."
+SVG_MEDIA_ARI_LABEL = "Stabilitas ARI 30 hari: {ari}"
+SVG_MEDIA_COVERAGE_GAP = "Catatan cakupan (ADR-041/043): TEMPO dan TIRTO terblokir dari pengumpulan otomatis sehingga tampil sebagai celah cakupan."
+SVG_COVERAGE_GAP_BADGE = "Celah cakupan"
+SVG_INSPECTOR_EVENT_BADGE = "Peristiwa"
+SVG_INSPECTOR_MEDIA_BADGE = "Portal"
+SVG_INSPECTOR_HINT = "Klik atau tekan Enter pada simpul untuk membuka detail di inspektor; tekan Esc untuk kembali."
+SVG_MOBILE_TREE_LABEL = "Daftar hierarki aksesibel"
+SVG_COUNT_ARCS = "{n} alur"
+SVG_COUNT_PORTALS = "{n} portal"
+SVG_AXIS_OPTIMIS = "Optimis"
+SVG_AXIS_RISIKO = "Risiko"
+SVG_AXIS_KRITIS = "Kritis"
+SVG_AXIS_INSTITUSIONAL = "Institusional"
+SVG_PORTAL_REGISTERED = "Portal terdaftar"
+
+# Labels that used to be hardcoded in the SVG builders (SYS-344).
+SVG_GROUP_INDEPENDENT = "Independen"
+SVG_PORTAL_FALLBACK = "Portal"
+SVG_ENTITY_FALLBACK = "Entitas"
+SVG_EVENT_FALLBACK = "Peristiwa #{id}"
+SVG_EVENT_ARIA = "{label} ({date}, {n} portal)"
+SVG_DELTA_MIN = "+{n} mnt"
+SVG_DELTA_PIONEER = "Pelopor (0 mnt)"
+SVG_SPECTRUM_ARIA = "{outlet}: institusional {x:+.2f}, risiko {y:+.2f}, analitis {h:+.2f}"
+SVG_HEATMAP_ARIA = "{a} vs {b}: skor {v:.2f}"
+SVG_EVENT_SUBTITLE = "{date} · {n_outlets} portal · {n_canonical} artikel kanonik"
+SVG_CHANNEL_TITLE = "Kanal {beat}"
+SVG_CHANNEL_META = "{n} peristiwa · eksklusivitas {excl} · otoritas {auth}"
+SVG_MEDIA_SUBTITLE = "Kode portal: {code} · Grup media: {group}"
+
+# Chrome of the language toggle itself (SYS-344).
+LANG_TOGGLE_LABEL = "Bahasa antarmuka"
+LANG_CODE_ID = "ID"
+LANG_CODE_EN = "EN"
+LANG_NAME_ID = "Bahasa Indonesia"
+LANG_NAME_EN = "English"
+NEWS_LANG_NOTE = "Isi berita tetap dalam bahasa Indonesia."
+
+
+
+
+def freshness_badge(active_portals: Optional[int], total_portals: Optional[int]) -> str:
+    if active_portals is None or total_portals is None or total_portals <= 0:
+        return RAIL_FRESHNESS_FALLBACK
+    return RAIL_FRESHNESS_BADGE.format(active=angka(active_portals), total=angka(total_portals))
+
 
 def persen(value: float) -> str:
     """55.25 -> '55,25%', 6.1 -> '6,1%'."""
@@ -165,6 +401,17 @@ def angka(n: int) -> str:
 def tanggal_singkat(d: date) -> str:
     """'5 Okt 2026': inside a sentence or a filter chip, where the weekday is noise."""
     return f"{d.day} {nc.MONTHS_SHORT[d.month - 1]} {d.year}"
+
+
+def format_as_of(raw: Optional[str]) -> str:
+    """Format an ISO YYYY-MM-DD date as '16 Des 2026'; pass through non-ISO values unchanged."""
+    text = (raw or "").strip()
+    if len(text) == 10 and text[4] == "-" and text[7] == "-":
+        try:
+            return tanggal_singkat(date.fromisoformat(text))
+        except ValueError:
+            return text
+    return text
 
 
 def bulan_tahun(d: date) -> str:
@@ -204,6 +451,15 @@ def hero_line(articles: Optional[int], portals: Optional[int], updated: Optional
     return HERO_LINE.format(n=angka(articles), portals=angka(portals), kapan=kapan(updated, today))
 
 
+def tanggal_panjang(d: date) -> str:
+    """'Minggu, 4 Oktober 2026': an edition's dateline."""
+    return nc.tanggal(d)
+
+
+def topic_short(topic: Optional[str]) -> str:
+    return nc.SECTION_SHORT.get(topic or "", "")
+
+
 def topic_name(topic: Optional[str]) -> str:
     """The section name a reader knows ('Pasar'); '' for no or an unknown topic."""
     return nc.SECTION_NAMES.get(topic or "", "")
@@ -241,3 +497,101 @@ def narrow(topic: Optional[str], source: Optional[str], days: Optional[int],
     return NARROW.format(topik=f" {name}" if name else "",
                          portal=f" dari {nc.outlet(source)}" if source else "",
                          rentang=_range_phrase(days, date_from, date_to))
+
+
+# SYS-346 (#719, ADR-055): /jaringan, the Canvas explorer of the general entity network
+JARINGAN_TITLE = "Jaringan Entitas"
+JARINGAN_HEADING = "Jelajahi jaringan entitas"
+JARINGAN_SUB = "Klaster tokoh, lembaga dan lokasi yang sering muncul bersama; temukan jalur tersembunyi dari A ke Z."
+JARINGAN_WINDOW_LABEL = "Rentang waktu"
+JARINGAN_TYPES_LABEL = "Jenis entitas"
+JARINGAN_TYPE_P = "Tokoh"
+JARINGAN_TYPE_O = "Lembaga"
+JARINGAN_TYPE_L = "Lokasi"
+JARINGAN_CLUSTER_LABEL = "Sorot klaster"
+JARINGAN_CLUSTER_ALL = "Semua klaster"
+JARINGAN_CLUSTER_ITEM = "Klaster {n} ({size})"
+JARINGAN_START_LABEL = "Awal (A)"
+JARINGAN_END_LABEL = "Tujuan (Z)"
+JARINGAN_PICK_PLACEHOLDER = "Ketik nama, minimal 2 huruf"
+JARINGAN_PICK_NONE = "Tidak ada entitas yang cocok."
+JARINGAN_FIND = "Cari jalur"
+JARINGAN_CLEAR = "Atur ulang"
+JARINGAN_PATH_HIDDEN = "Jalur tersembunyi"
+JARINGAN_PATH_DIRECT = "Hubungan langsung"
+JARINGAN_NO_PATH = "Tidak ada jalur bersih"
+JARINGAN_EXPAND = "Perluas lompatan berikutnya"
+JARINGAN_DRAWER_HEADING = "Bukti tiap lompatan"
+JARINGAN_DRAWER_HOP = "Lompatan {n}"
+JARINGAN_DRAWER_EMPTY = "Pilih dua entitas untuk melihat jalur di antara keduanya."
+JARINGAN_DRAWER_CLOSE = "Tutup panel"
+JARINGAN_CANVAS_LABEL = "Peta jaringan entitas, kanvas interaktif"
+JARINGAN_ZOOM_IN = "Perbesar"
+JARINGAN_ZOOM_OUT = "Perkecil"
+JARINGAN_ZOOM_RESET = "Pas ke layar"
+JARINGAN_LOADING = "Memuat jaringan…"
+JARINGAN_UNAVAILABLE = "Jaringan belum dibangun. Jalankan pembangun jaringan umum lebih dulu."
+JARINGAN_STATS = "{nodes} entitas · {edges} hubungan"
+JARINGAN_MEGA_NOTE = "Simpul hub besar tidak pernah menjadi perantara jalur."
+JARINGAN_ERROR = "Data gagal dimuat. Coba lagi."
+JARINGAN_SHARED = "{n} artikel bersama"
+# SYS-351 (#725): strict hop proof. "Disebut bersama" is not a claim of a relationship.
+JARINGAN_NAMED_TOGETHER = "Disebut bersama dalam {n} artikel dari {outlets} media"
+JARINGAN_BOTH_NAMED = "Keduanya disebut dalam {n} artikel dari {outlets} media"
+JARINGAN_OWNERSHIP_LINE = "KSEI · {kind} · {stake}% · per {date}"
+JARINGAN_OWN_KIND_CONTROLLER = "pengendali"
+JARINGAN_OWN_KIND_AFFILIATE = "terafiliasi dengan pengendali"
+JARINGAN_OWN_KIND_HOLDER = "pemegang saham"
+JARINGAN_STRICT_NOTE = "Tiap lompatan dibuktikan data kepemilikan KSEI, atau 2 artikel dari 2 media yang menyebut kedua pihak."
+# SYS-354 (#728): the ego graph and the proof card of one link. The disclaimer is not a claim of a relationship.
+JARINGAN_EGO_UNKNOWN = "Entitas ini tidak ada di jaringan atau data kepemilikan."
+JARINGAN_PROOF_NONE = "Belum ada bukti kepemilikan KSEI atau 2 artikel dari 2 media untuk pasangan ini."
+JARINGAN_PROOF_DISCLAIMER = "disebut bersama, bukan afiliasi atau pelanggaran"
+
+# SYS-356 (#730, ADR-057): the 3D page. "Disebut bersama" is not a claim of a relationship; no copy says the two are linked.
+JARINGAN_ADVANCED = "Lanjutan"
+JARINGAN_MOTION = "Atur gerak"
+JARINGAN_GRAVITY = "Gravitasi"
+JARINGAN_STRETCH = "Regangan"
+JARINGAN_FREEZE = "Bekukan"
+JARINGAN_MOTION_RESET = "Reset"
+JARINGAN_LAYER_ALL = "Semua"
+JARINGAN_LAYER_OWN = "Kepemilikan"
+JARINGAN_LAYER_NEWS = "Berita"
+JARINGAN_COLOR_TYPE = "Warna: jenis"
+JARINGAN_COLOR_CLUSTER = "Warna: klaster"
+JARINGAN_LAYER_LABEL = "Lapisan hubungan"
+JARINGAN_COLOR_LABEL = "Pewarnaan simpul"
+JARINGAN_GROW = "Perluas"
+JARINGAN_SHARE = "Bagikan"
+JARINGAN_SHARE_TEXT = "Peta jaringan entitas"
+JARINGAN_NOTICE_FALLBACK = "Peta 3D tidak tersedia di perangkat ini; menampilkan peta 2D dari data yang sama."
+JARINGAN_NOTICE_2D = "Tampilan 2D. Ketuk \u201c3D / 2D\u201d untuk kembali ke peta 3D."
+JARINGAN_KSEI_DISCLAIMER = "Kepemilikan berasal dari data KSEI pada tanggal laporan terakhir; bukan penilaian atas pihak mana pun."
+JARINGAN_STAGE_LABEL = "Peta jaringan 3D, ketuk simpul untuk fokus"
+JARINGAN_SHEET_LABEL = "Panel bukti"
+JARINGAN_SHEET_PEEK = "Kecil"
+JARINGAN_SHEET_HALF = "Sedang"
+JARINGAN_SHEET_FULL = "Penuh"
+JARINGAN_SEARCH_HINT = "Cari nama untuk memusatkan peta"
+JARINGAN_HOP_PREV = "Lompatan sebelumnya"
+JARINGAN_HOP_NEXT = "Lompatan berikutnya"
+JARINGAN_PROOF_LOADING = "Memuat bukti\u2026"
+JARINGAN_NODE_SUMMARY = "{nodes} simpul tampil dari {total}; {links} garis"
+JARINGAN_SHARE_COPIED = "Tautan disalin"
+JARINGAN_OG_TITLE = "{a} dan {z} di Jaringan Entitas"
+JARINGAN_OG_TITLE_ONE = "Jaringan di sekitar {a}"
+JARINGAN_OG_DESC = "Peta 3D {a} dan {z}: kepemilikan menurut KSEI per {date} serta berita yang menyebut keduanya bersama; disebut bersama, bukan afiliasi atau pelanggaran."
+JARINGAN_OG_DESC_ONE = "Peta 3D di sekitar {a}: kepemilikan menurut KSEI per {date} serta berita yang menyebut pihak-pihak bersama; disebut bersama, bukan afiliasi atau pelanggaran."
+JARINGAN_OG_DESC_NONE = "Peta 3D jaringan entitas: kepemilikan menurut KSEI per {date} serta berita yang menyebut pihak-pihak bersama; disebut bersama, bukan afiliasi atau pelanggaran."
+
+
+def jaringan_window_label(name: str) -> str:
+    """'1m' -> '1 bln', '2y' -> '2 thn', 'all' -> 'Semua waktu'."""
+    if name == "all":
+        return "Semua waktu"
+    if name.endswith("y") and name[:-1].isdigit():
+        return f"{int(name[:-1])} thn"
+    if name.endswith("m") and name[:-1].isdigit():
+        return f"{int(name[:-1])} bln"
+    return name

@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import List, Optional, Tuple
 
-from newscrawler.core import web_copy as copy
+from newscrawler.core import safe_log
+from newscrawler.web.i18n import copy
 from newscrawler.core.filter_rubric import TOPIC_SOFT, TOPICS
 from newscrawler.core.newsletter_copy import OUTLET_NAMES, outlet
 
@@ -69,7 +70,7 @@ def _iso_day(value: Optional[str]) -> Optional[date]:
     try:
         return datetime.strptime(value.strip(), "%Y-%m-%d").date()
     except ValueError:
-        logger.info(f"Ignoring a date filter that is not YYYY-MM-DD: {value!r}")
+        logger.info(f"Ignoring a date filter that is not YYYY-MM-DD: {safe_log.value(value)}")
         return None
 
 
@@ -81,11 +82,11 @@ def parse(topic: Optional[str] = None, source: Optional[str] = None, rentang: Op
     the explicit dates decide."""
     topic = (topic or "").strip() or None
     if topic is not None and topic not in TOPIC_CHOICES:
-        logger.info(f"Ignoring an unknown topic filter: {topic!r}")
+        logger.info(f"Ignoring an unknown topic filter: {safe_log.value(topic)}")
         topic = None
     source = (source or "").strip().upper() or None
     if source is not None and source not in OUTLET_NAMES:
-        logger.info(f"Ignoring an unknown portal filter: {source!r}")
+        logger.info(f"Ignoring an unknown portal filter: {safe_log.value(source)}")
         source = None
 
     if rentang is not None:
@@ -94,7 +95,7 @@ def parse(topic: Optional[str] = None, source: Optional[str] = None, rentang: Op
             return Filters(topic, source, days=int(rentang))
         if rentang != RANGE_CUSTOM:
             if rentang:
-                logger.info(f"Ignoring an unknown date range: {rentang!r}")
+                logger.info(f"Ignoring an unknown date range: {safe_log.value(rentang)}")
             return Filters(topic, source)
     start, end = _iso_day(date_from), _iso_day(date_to)
     if start and end and start > end:

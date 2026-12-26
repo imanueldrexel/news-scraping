@@ -22,7 +22,7 @@ $v = ".claude\skills\verify-web\scripts\verify_web.py"
 
 ```powershell
 venv\Scripts\python.exe $v launch            # Postgres-only pages (/, /entitas, /api/health); ~10 s
-venv\Scripts\python.exe $v launch --warm     # also loads MiniLM + NEWS_L1/L2 FAISS (needed by `drive search`); ~60 s, a few GB RAM
+venv\Scripts\python.exe $v launch --warm     # also loads MiniLM at start (needed by `drive search`); dense search reads Qdrant on :6333
 ```
 
 - `launch` picks a free port and starts `venv\Scripts\python.exe -m uvicorn newscrawler.web.app:app --host 127.0.0.1 --port <free>` with `RAG_WARM_AT_STARTUP=0`, or `1` with `--warm`.
@@ -58,7 +58,17 @@ venv\Scripts\python.exe $v drive home
 venv\Scripts\python.exe $v drive entitas [--query "Bank Indonesia"]
 venv\Scripts\python.exe $v drive search --question "Apa keputusan Bank Indonesia soal suku bunga?"   # needs launch --warm
 venv\Scripts\python.exe $v smoke [--query NAME]     # launch + doctor + drive entitas + cleanup, one command, exit 0 = PASS
+venv\Scripts\python.exe $v smoke --lang both       # SYS-344: + every page kind in en and id, in Chrome (see below)
 ```
+
+### The ID | EN toggle (`smoke --lang en|id|both`, SYS-344)
+
+The UI chrome is English by default and Indonesian on `?lang=id` or the `ns2_lang` cookie. With `--lang`, `smoke` also:
+- finds the 12 page kinds on the private instance (`/`, `/entitas`, an entity, `/grup`, a group, `/edisi`, an edition, the four SVG pages and `/jaringan`, whose Canvas must be painted: SYS-346) and GETs each with the language cookie: HTTP 200, `<html lang>` matches, exactly one `[data-lang-toggle]`;
+- opens each in real headless Chrome (`scripts/cdp_layout.py`, DevTools protocol over `websocket-client`; no Playwright) at 1440x900, 768x1024, 700x900 and 375x812 (SYS-347 added 700x900), light and dark: 0 px horizontal overflow, no header control overlap, the toggle and the mobile "More" menu (links to /grup, /jaringan, /media/peta) at least 44x44 on mobile, the active code matches, 0 console errors, 0 requests to another host and 0 report-only policy violations (SYS-360);
+- fails if `api_usage_log` moved.
+A worktree without `.env` or `digests/` needs `NEWSLETTER_DIGESTS_DIR` and the DB variables in the process environment.
+
 
 Each journey's steps, handles and end state are in `features/`. Read `features/README.md` first.
 

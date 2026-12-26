@@ -35,7 +35,7 @@ load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 
 from sqlalchemy import text
 
-from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
+from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler, article_fetch_url
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -67,7 +67,7 @@ def find_candidates(session, website=None):
 
 def refetch_byline(crawler, link):
     """Names on the live page, or [] when it fails or names nobody."""
-    soup = crawler.page_loader.get_soup(link)
+    soup = crawler.page_loader.get_soup(article_fetch_url(getattr(crawler, "website_name", None), link))
     if not soup:
         return []
     try:

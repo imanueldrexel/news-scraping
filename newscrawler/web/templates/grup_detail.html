@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ copy.GRUP_DETAIL_TITLE.format(name=group.holder_name) }}{% endblock %}
+{% block content %}
+<main class="page">
+  <section class="entity-head surface-card" aria-labelledby="grup-detail-name">
+    <a class="entity-breadcrumb" href="/grup">{{ copy.GRUP_BACK }}</a>
+    <div class="entity-head-top">
+      <div class="entity-head-main">
+        <div class="entity-badges">
+          <span class="badge-pill badge-accent">{{ copy.GRUP_TITLE }}</span>
+          {% if group.holder_ticker %}<span class="badge-pill">{{ group.holder_ticker }}</span>{% endif %}
+          {% if group.has_cycle %}<span class="badge-pill badge-cycle" title="{{ copy.GRUP_CYCLE_TITLE }}">{{ copy.GRUP_CYCLE_BADGE }}</span>{% endif %}
+          {% if group.as_of_label %}<span class="badge-pill">{{ group.as_of_label }}</span>{% endif %}
+        </div>
+        <h1 id="grup-detail-name">{{ group.holder_name }}</h1>
+      </div>
+      <div class="entity-head-actions">
+        <a class="btn btn-secondary" href="/media/peta">{{ copy.NAVLINK_GRUP_MEDIA }}</a>
+        <a class="btn btn-secondary" href="/entitas/{{ group.holder_entity_id }}">{{ copy.INSPECTOR_FULL_PAGE }}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="entity-section surface-card" aria-labelledby="detail-weff-heading">
+    <h2 id="detail-weff-heading">{{ copy.GRUP_WEFF_HEADING }}</h2>
+    {% if group.stakes %}
+    <div class="radar-table-wrap">
+      <table class="radar-table">
+        <thead>
+          <tr>
+            <th>{{ copy.GRUP_WEFF_COL_ENTITY }}</th>
+            <th>{{ copy.GRUP_WEFF_COL_DIRECT }}</th>
+            <th>{{ copy.GRUP_WEFF_COL_EFFECTIVE }}</th>
+            <th>{{ copy.GRUP_WEFF_COL_HOPS }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in group.stakes %}
+          <tr>
+            <td>
+              <a href="/entitas/{{ s.target_entity_id }}">{{ s.target_name }}</a>
+              {% if s.target_ticker %}<span class="badge-pill badge-accent">{{ s.target_ticker }}</span>{% endif %}
+              {% if s.is_cycle_member %}<span class="badge-pill badge-cycle" title="{{ copy.GRUP_CYCLE_TITLE }}">{{ copy.GRUP_CYCLE_BADGE }}</span>{% endif %}
+            </td>
+            <td class="radar-num">{{ s.direct_label }}</td>
+            <td class="radar-num"><strong>{{ s.effective_label }}</strong></td>
+            <td class="radar-num">{{ s.hop_label }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty">{{ copy.GRUP_WEFF_EMPTY }}</p>
+    {% endif %}
+  </section>
+
+  <section class="entity-section surface-card" aria-labelledby="detail-ppr-heading">
+    <h2 id="detail-ppr-heading">{{ copy.GRUP_PPR_HEADING }}</h2>
+    <div class="radar-split-grid">
+      <div class="radar-subcard">
+        <h3>{{ copy.GRUP_PPR_KSEI }}</h3>
+        {% if group.ppr_ksei %}
+        <ol class="radar-list">
+          {% for p in group.ppr_ksei %}
+          <li class="radar-list-item">
+            <a href="/entitas/{{ p.entity_id }}">{{ p.name }}{% if p.ticker %} ({{ p.ticker }}){% endif %}</a>
+            <span class="entity-meta">{{ p.score_label }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="empty">{{ copy.GRUP_PPR_EMPTY }}</p>
+        {% endif %}
+      </div>
+      <div class="radar-subcard">
+        <h3>{{ copy.GRUP_PPR_COMENTION }}</h3>
+        {% if group.ppr_comention %}
+        <ol class="radar-list">
+          {% for p in group.ppr_comention %}
+          <li class="radar-list-item">
+            <a href="/entitas/{{ p.entity_id }}">{{ p.name }}{% if p.ticker %} ({{ p.ticker }}){% endif %}</a>
+            <span class="entity-meta">{{ p.score_label }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="empty">{{ copy.GRUP_PPR_EMPTY }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="radar-split-grid">
+    <section class="entity-section surface-card" aria-labelledby="detail-gaps-heading">
+      <h2 id="detail-gaps-heading">{{ copy.GRUP_GAPS_HEADING }}</h2>
+      {% if group.gaps %}
+      <ul class="radar-list">
+        {% for gap in group.gaps %}
+        <li class="radar-list-item">
+          <div class="radar-item-main">
+            <a href="/entitas/{{ gap.entity_a }}">{{ gap.name_a }}{% if gap.ticker_a %} ({{ gap.ticker_a }}){% endif %}</a>
+            <span class="radar-sep" aria-hidden="true">↔</span>
+            <a href="/entitas/{{ gap.entity_b }}">{{ gap.name_b }}{% if gap.ticker_b %} ({{ gap.ticker_b }}){% endif %}</a>
+          </div>
+          <div class="radar-item-meta">
+            <span class="badge-pill{% if gap.is_blind_spot %} badge-cycle{% else %} badge-accent{% endif %}">{{ gap.kind_label }}</span>
+            <span class="entity-meta">{{ gap.weight_label }} · {{ gap.evidence_label }}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">{{ copy.GRUP_GAPS_EMPTY }}</p>
+      {% endif %}
+    </section>
+
+    <section class="entity-section surface-card" aria-labelledby="detail-drift-heading">
+      <h2 id="detail-drift-heading">{{ copy.GRUP_DRIFT_HEADING }}</h2>
+      {% if group.drift_bridges %}
+      <ul class="radar-list">
+        {% for d in group.drift_bridges %}
+        <li class="radar-list-item">
+          <div class="radar-item-main">
+            <a href="/entitas/{{ d.entity_a }}">{{ d.name_a }}{% if d.ticker_a %} ({{ d.ticker_a }}){% endif %}</a>
+            <span class="radar-sep" aria-hidden="true">↔</span>
+            <a href="/entitas/{{ d.entity_b }}">{{ d.name_b }}{% if d.ticker_b %} ({{ d.ticker_b }}){% endif %}</a>
+          </div>
+          <div class="radar-item-meta">
+            <span class="badge-pill badge-accent">{{ d.class_label }}</span>
+            <span class="entity-meta">{{ d.counts_label }}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">{{ copy.GRUP_DRIFT_EMPTY }}</p>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}

@@ -8,11 +8,30 @@
 
     <nav class="mode-nav" aria-label="{{ copy.NAV_LABEL }}">
       <a class="mode-link" href="/"{% if active_nav == "home" %} aria-current="page"{% endif %}>{{ copy.TITLE }}</a>
+      <a class="mode-link" href="/edisi"{% if active_nav == "edisi" %} aria-current="page"{% endif %}>{{ copy.EDISI_TITLE }}</a>
       <a class="mode-link" href="/entitas"{% if active_nav == "entitas" %} aria-current="page"{% endif %}>{{ copy.ENTITY_TITLE }}</a>
+      <a class="mode-link" href="/grup"{% if active_nav == "grup" %} aria-current="page"{% endif %}>{{ copy.GRUP_TITLE }}</a>
     </nav>
 
     <div class="topbar-actions">
-      {% if dateline %}<span class="dateline">{{ dateline }}</span>{% endif %}
+      <button type="button" class="topbar-omni-btn" data-omni-open
+              aria-label="{{ copy.OMNI_OPEN_LABEL }}" title="{{ copy.OMNI_OPEN_LABEL }}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <kbd class="omni-kbd">{{ copy.OMNI_SHORTCUT }}</kbd>
+      </button>
+      {#- SYS-344: one compact ID | EN pill; the href is the no-JS fallback, page.js rebuilds it from location. -#}
+      {%- set next_lang = other_lang() %}
+      <a class="lang-toggle" data-lang-toggle data-lang-next="{{ next_lang }}"
+         href="{{ lang_href(request, next_lang) if request else '?lang=' ~ next_lang }}"
+         hreflang="{{ next_lang }}" aria-label="{{ copy.LANG_TOGGLE_LABEL }}: {{ copy.LANG_NAME_EN if next_lang == 'en' else copy.LANG_NAME_ID }}"
+         title="{{ copy.LANG_TOGGLE_LABEL }}">
+        <span class="lang-code{% if lang_code() == 'id' %} is-active{% endif %}" lang="id" aria-hidden="true">{{ copy.LANG_CODE_ID }}</span>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <span class="lang-code{% if lang_code() == 'en' %} is-active{% endif %}" lang="en" aria-hidden="true">{{ copy.LANG_CODE_EN }}</span>
+      </a>
       <button type="button" class="theme-toggle" data-theme-toggle
               aria-label="{{ copy.THEME_TOGGLE }}" title="{{ copy.THEME_TOGGLE }}"
               data-label-light="{{ copy.THEME_LIGHT }}" data-label-dark="{{ copy.THEME_DARK }}">

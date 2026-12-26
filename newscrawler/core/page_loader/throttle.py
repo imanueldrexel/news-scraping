@@ -15,10 +15,13 @@ yet started are skipped with NOT_FETCHED_REASON, and the streak's own rows
 are "throttled", not facts about their URLs. The service leaves both sets
 untouched: no strike, no last_fetch_error, no cooldown stamp.
 
-"In a row" is in completion order across the worker threads. Any other
-outcome (a served page, a 404, a 5xx, a dead host, an extractor exception)
-breaks the streak, so one dead article answering 403 among served pages never
-trips it.
+Any other outcome (a served page, a 404, a 5xx, a dead host, an extractor
+exception) breaks the streak, so one dead article answering 403 among served
+pages never trips it. It breaks only the throttle answers that finished before
+its own fetch began (SRC-80, #629): with worker threads, a page served before
+the wall can finish after the wall's first 403s, and those 403s were answered
+after the server served it. `begin` and `record` stamp each fetch with a
+logical tick, so "finished before it began" is decided under one lock.
 
 SYS-66 (#213): a host that stops accepting connections or stops answering is
 the same wall one layer down, so `ConnectionError`/`ReadTimeout` that survived
@@ -29,7 +32,7 @@ stop the source on the same dead rows every run, forever.
 """
 import re
 import threading
-from typing import Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 # The two statuses a server uses for "you are asking too often". 5xx is left
 # out on purpose: VIVA's 502s are scattered over every batch (~12%), not a
@@ -57,7 +60,10 @@ class ThrottleGuard:
             raise ValueError(f"streak_limit must be >= 1, got {streak_limit}")
         self.streak_limit = streak_limit
         self._lock = threading.Lock()
-        self._streak: list = []
+        self._tick = 0
+        self._cutoff = 0
+        self._in_flight: Dict[int, int] = {}
+        self._streak: List[Tuple[int, int]] = []
         self._tripped = False
         self._throttled: Set[int] = set()
         # Fetches answered before the guard tripped, the tripping streak
@@ -81,10 +87,23 @@ class ThrottleGuard:
     def should_fetch(self) -> bool:
         return not self._tripped
 
+    def begin(self, sitemap_id: int) -> bool:
+        """A fetch is about to be sent; False once the guard has tripped."""
+        with self._lock:
+            if self._tripped:
+                return False
+            self._tick += 1
+            self._in_flight[sitemap_id] = self._tick
+            return True
+
     def record(self, sitemap_id: int, reason: Optional[str]) -> None:
         """One finished fetch. `reason` is the failure reason the page loader
-        or extractor gave, None for success."""
+        or extractor gave, None for success. A fetch recorded without `begin`
+        began when it finished."""
         with self._lock:
+            self._tick += 1
+            end_tick = self._tick
+            start_tick = self._in_flight.pop(sitemap_id, end_tick)
             is_throttle = is_throttle_reason(reason)
             if self._tripped:
                 if is_throttle:
@@ -92,11 +111,12 @@ class ThrottleGuard:
                 return
             self.fetches_before_trip += 1
             if not is_throttle:
-                self._streak.clear()
+                self._cutoff = max(self._cutoff, start_tick)
+                self._streak = [(t, sid) for t, sid in self._streak if t > self._cutoff]
                 return
-            self._streak.append(sitemap_id)
+            self._streak.append((end_tick, sitemap_id))
             if len(self._streak) >= self.streak_limit:
                 self._tripped = True
                 self.trip_reason = reason
-                self._throttled.update(self._streak)
+                self._throttled.update(sid for _, sid in self._streak)
                 self._streak.clear()

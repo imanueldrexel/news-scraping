@@ -1,6 +1,7 @@
+import logging
 from contextlib import contextmanager
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 from typing import Dict, List, Optional, Set, Tuple, Union
 
 from newscrawler.core.constants import KNOWLEDGE_BATCH_SIZE
@@ -19,8 +20,6 @@ from newscrawler.infrastructure.datasource.dataflow.model.news_data_model import
 from newscrawler.infrastructure.datasource.dataflow.model.news_details_model import (
     NewsDetailsModel,
 )
-from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import ChunkFAISSDatasource
-from newscrawler.infrastructure.datasource.dataflow.write.faiss.l1_search import l1_search
 from newscrawler.infrastructure.datasource.dataflow.write.news_data_source import (
     NewsDataSource,
 )
@@ -28,29 +27,36 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source import SQLAlchemyKnowledgeDataSource
 from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_newsletter_data_source import SQLAlchemyNewsletterDataSource
 from newscrawler.core.newsletter_generator import NewsletterGenerator
+from newscrawler.infrastructure.repositories.chunk_search import dense_backend
+from newscrawler.core.disk_full import is_disk_full
 from newscrawler.tools.run_lock import RunLockHeld, reconcile_lock
+
+logger = logging.getLogger(__name__)
 
 
 class DataFlowRepositoryImpl(DataFlowRepository):
     def __init__(self, sql_alchemy_client):
         self.news_data_source             = NewsDataSource(sql_alchemy_client)
-        self.chunk_faiss_datasource       = ChunkFAISSDatasource()
         self.sql_alchemy_chunk_datasource = SQLAlchemyChunkDataSource(sql_alchemy_client)
         self.knowledge_datasource         = SQLAlchemyKnowledgeDataSource(sql_alchemy_client)
         self.knowledge_extractor          = KnowledgeExtractor(self.knowledge_datasource)
         self.newsletter_datasource        = SQLAlchemyNewsletterDataSource(sql_alchemy_client)
-        # DBT-02 (#21): one MiniLM per process -- the newsletter embeds with the
-        # model the FAISS store already loaded (same model, normalized, batch 64).
+        from newscrawler.tools.index_reconciler import build_lazy_embedder, build_reconciler
+        # SYS-304 (ADR-040 P2-c): the reconciler is the one embedder. One lazy MiniLM per process (DBT-02):
+        # the reconciler and the newsletter share it, and it loads on the first embed, not here.
+        self._embed = build_lazy_embedder()
+        self.index_reconciler = build_reconciler(sql_alchemy_client, embed_documents=self._embed)
+        try:
+            dense_backend.backend()
+        except ValueError as e:
+            # The web and the newsletter refuse a retired or mistyped value; the crawl and store_repair must run.
+            logger.warning(f"{e}; this process reads NEWS_L1 from Qdrant")
+        search_l1 = dense_backend.L1PortSearch(self.index_reconciler.chunk_search)
         # SYS-68 / ADR-001: the summarizer's calls are counted in api_usage_log
         # through the same datasource knowledge extraction uses.
         self.newsletter_generator         = NewsletterGenerator(
-            self.newsletter_datasource, embed_documents=self.chunk_faiss_datasource.embedding_model.embed_documents,
-            usage=self.knowledge_datasource, search_l1=l1_search(self.chunk_faiss_datasource.vs_l1))
-        from newscrawler.tools.index_reconciler import build_reconciler
-        self.index_reconciler = build_reconciler(
-            sql_alchemy_client,
-            embed_documents=self.chunk_faiss_datasource.embedding_model.embed_documents,
-        )
+            self.newsletter_datasource, embed_documents=self._embed,
+            usage=self.knowledge_datasource, search_l1=search_l1)
 
     def load_sitemap_data(self, website: str, n_limit: int) -> List[NewsDetailsDTO]:
         news_sitemap_model =  self.news_data_source.load_sitemap(website=website, n_limit=n_limit)
@@ -74,37 +80,18 @@ class DataFlowRepositoryImpl(DataFlowRepository):
         if not chunks:
             return []
         all_sitemap_ids = {c.sitemap_id for c in chunks}
-        # SYS-17: dedup against SQL (the source of truth for "do chunks rows exist"),
-        # not FAISS membership. FAISS is written to disk before the SQL commit; if
-        # that commit then fails (or is skipped for any reason), FAISS keeps the
-        # vectors and the chunks table has nothing -- treating FAISS membership as
-        # "already saved" made that permanent, since every later attempt saw the
-        # vectors and skipped the SQL insert again.
-        #
-        # SYS-25: the dedup key is (sitemap_id, chunk_level), not sitemap_id alone.
-        # A sitemap can hold chunks at one level and be missing the other (a partial
-        # prior write); keying on sitemap_id alone treated it as fully saved and
-        # permanently dropped the missing level from `to_process` on every retry.
-        # Everything not already represented goes through chunk_faiss_datasource
-        # .save(), which still checks FAISS on its own (keyed on
-        # sitemap_id+level+index) to avoid adding duplicate vectors and to recover
-        # the *real* embedding_id for anything already embedded there.
+        # SYS-17 / SYS-25: dedup against SQL, keyed on (sitemap_id, chunk_level): a level counts as saved
+        # when any of its rows exists. SYS-304 (ADR-040 P2-c): a row no longer carries an embedding_id,
+        # so "saved" is never read from it; the insert's DO NOTHING on the DBT-09 key backs this check.
         already_saved_pairs = self.sql_alchemy_chunk_datasource.get_existing_sitemap_level_pairs(all_sitemap_ids)
         to_process = [c for c in chunks if (c.sitemap_id, c.chunk_level) not in already_saved_pairs]
 
         if to_process:
-            chunks_with_ids = self.chunk_faiss_datasource.save(to_process)
-            if self.chunk_faiss_datasource.is_deferred:
-                # DBT-10: the vectors are in memory only until the block's flush.
-                # Write the rows as NOT embedded, and give them their ids after
-                # the flush, so a kill in between leaves them repairable (NULL)
-                # rather than pointing at vectors that never reached disk.
-                pending = self.__dict__.setdefault("_pending_embedding_ids", {})
-                for c in chunks_with_ids:
-                    pending[(c.sitemap_id, c.chunk_level, c.chunk_index)] = c.embedding_id
-                chunks_with_ids = [replace(c, embedding_id=None, chunk_status="pending_embedding")
-                                   for c in chunks_with_ids]
-            new_models = [self._to_chunk_model(c) for c in chunks_with_ids]
+            # The reconciler embeds from the queue the insert fills in the same transaction. The row is
+            # written 'embedded' with no embedding_id (ADR-040 Decision 2): the DTO default,
+            # 'pending_embedding', would otherwise grow check_store_consistency's count every crawl.
+            new_models = [self._to_chunk_model(replace(c, embedding_id=None, chunk_status="embedded"))
+                          for c in to_process]
             saved_ids = self.sql_alchemy_chunk_datasource.save_chunks(new_models)
             if isinstance(saved_ids, (list, tuple, set)) and saved_ids:
                 self.__dict__.setdefault("_queued_chunk_ids", set()).update(saved_ids)
@@ -113,57 +100,37 @@ class DataFlowRepositoryImpl(DataFlowRepository):
 
     @contextmanager
     def deferred_embeddings(self, website: Optional[str] = None):
-        """DBT-10 (#45): one FAISS save per block instead of one per batch.
-
-        On entry, this source's chunk rows that are still unembedded (a previous
-        block killed before its flush; OPS-22 kills on timeout) are re-embedded
-        first. Their sitemaps already have an `articles` row, so they will never
-        re-enter the crawl queue and nothing else would repair them. On exit,
-        even after an exception, FAISS is flushed FIRST and only then are the
-        rows given their ids. A kill between the two leaves NULL rows whose
-        vectors are on disk; the next block finds those vectors by key and
-        reuses their ids."""
-        faiss = self.chunk_faiss_datasource
-        outermost = faiss.begin_deferred()
+        """A source's write block. The chunk rows it saves, and the rows its SYS-54 discards delete, are
+        queued by the same transactions; on exit, even after an exception, the outermost block reconciles
+        exactly those ids to Qdrant (SYS-298), and the failure note, if any, waits in `pop_reconcile_note`.
+        An exception that is a full disk (OPS-81) skips the reconcile: the rows stay queued in Postgres, and
+        the drain or the next run embeds them, so nothing writes to the full disk and nothing replaces the
+        `DiskFullError` in the crawl log. A note never outlives its block: the outermost entry clears one a
+        previous source left. `website` is kept for the interface."""
+        depth = self.__dict__.get("_deferred_depth", 0)
+        if depth == 0:
+            self.__dict__.pop("_reconcile_note", None)
+        self.__dict__["_deferred_depth"] = depth + 1
+        unwinding = None
         try:
-            if outermost:
-                self._reembed_unembedded(website)
             yield self
+        except BaseException as exc:
+            unwinding = exc
+            raise
         finally:
-            try:
-                if outermost:
-                    self._redo_unsaved_discards()
-                flushed = faiss.end_deferred()
-            except BaseException:
-                # The save failed (disk full) or was refused (SYS-53: another
-                # process saved the index since this one loaded it). No id is
-                # assigned: the rows stay NULL, which is the repairable state.
-                # Forget these ids too. The worker keeps this repository across
-                # sources, and the next source's flush would otherwise write
-                # them onto rows whose vectors never reached disk.
-                self.__dict__.pop("_pending_embedding_ids", None)
-                # SYS-58 (#192): the discards are the opposite case: nothing
-                # re-finds them within this run, and their deletions are either
-                # unsaved (a failed save leaves the level dirty) or undone (a
-                # refused level is reloaded with the vectors back, while the
-                # other level may already be saved without them). Keep them;
-                # the next block deletes the vectors again before its flush and
-                # the rows after it. None of their rows is deleted here.
-                self.__dict__.setdefault("_unsaved_discards", set()).update(
-                    self.__dict__.pop("_discarded_sitemaps", set()))
-                raise
-            if flushed:
-                # Only now, with the vectors on disk, may SQL point at them...
-                self._assign_pending_embedding_ids()
-                # ...and, the discarded vectors being gone from disk, may the
-                # chunk rows that pointed at them go (SYS-54).
-                if self._delete_discarded_chunk_rows():
-                    note = self.reconcile_index(drain=True)
+            self.__dict__["_deferred_depth"] = depth
+            if depth == 0:
+                if unwinding is not None and is_disk_full(unwinding):
+                    self.__dict__.pop("_queued_chunk_ids", None)
+                else:
+                    note = self.reconcile_index()
                     if note:
                         self.__dict__["_reconcile_note"] = note
 
     def reconcile_index(self, chunk_ids: Optional[List[int]] = None, drain: bool = False) -> Optional[str]:
-        """SYS-293 (ADR-040 P1-c): reconcile queued chunks to Qdrant; returns a failure note without raising."""
+        """SYS-293 (ADR-040 P1-c): reconcile queued chunks to Qdrant; returns a failure note without raising.
+        Whatever the reconcile raises (the lazy embedder's model load, a Postgres error) is a note too: the
+        rows stay queued, and an error must not replace the exception the caller is unwinding."""
         reconciler = getattr(self, "index_reconciler", None)
         if reconciler is None:
             return None
@@ -175,6 +142,9 @@ class DataFlowRepositoryImpl(DataFlowRepository):
                 res = reconciler.reconcile(chunk_ids=None if drain else ids)
         except RunLockHeld as exc:
             return f"Qdrant reconcile skipped (rows stay queued, SYS-301): {exc}"
+        except Exception as exc:  # noqa: BLE001 -- see the docstring
+            logger.error(f"Qdrant reconcile failed (rows stay queued): {type(exc).__name__}: {exc}")
+            return f"Qdrant reconcile failed (rows stay queued): {type(exc).__name__}: {exc}"
         if res.error:
             return f"Qdrant reconcile failed (rows stay queued): {res.error}"
         return None
@@ -183,69 +153,34 @@ class DataFlowRepositoryImpl(DataFlowRepository):
         return self.__dict__.pop("_reconcile_note", None)
 
     def discard_terminal_embeddings(self, website: str) -> int:
-        """SYS-54 (#185): remove the vectors and chunk rows of every sitemap of
-        this source that is terminal (no article, and rejected_filter or at the
-        fetch cap) and still has chunk rows. The crawl settles such sitemaps
-        itself, and one that already had vectors (the June article-gap VIVA
-        rows) would otherwise become an orphan that the store check reports as
-        STORE DIVERGENT. SYS-57 (#191): the sitemaps come from the store, so one
-        a killed run settled is found by the next run.
+        """SYS-54 (#185): delete the chunk rows of every sitemap of this source that is terminal (no
+        article, and rejected_filter or at the fetch cap) and still has chunk rows. The crawl settles
+        such sitemaps itself; one that already had chunks (the June article-gap VIVA rows) would
+        otherwise keep points in Qdrant. SYS-57 (#191): the sitemaps come from the store, so one a
+        killed run settled is found by the next run.
 
-        The repair's order: vectors first, then rows. In a deferred block the
-        vectors leave the in-memory stores now, and the rows are deleted only
-        after the flush has put that on disk. A kill in between leaves vectors
-        and rows together, which is still the repair's state, never rows gone
-        with their vectors still on disk. Returns the number of vectors deleted.
-
-        Vectors of a terminal sitemap that has no chunk rows are not found
-        here; the store check reports them (l1/l2_no_chunks) and
-        repair_store_consistency removes them."""
+        The DELETE queues each row (trigger and `enqueue_chunks`), and the ids join this run's reconcile
+        set (SYS-298), so the reconciler removes the points when the block exits. Returns the number of
+        chunk rows deleted."""
         terminal = self.news_data_source.terminal_with_chunks(website)
         if not terminal:
             return 0
-        deleted = self.chunk_faiss_datasource.discard(terminal)
-        if self.chunk_faiss_datasource.is_deferred:
-            self.__dict__.setdefault("_discarded_sitemaps", set()).update(terminal)
-        else:
-            self.sql_alchemy_chunk_datasource.delete_for_sitemaps(terminal)
-        return deleted
+        return self._delete_chunk_rows(terminal)
 
-    def _redo_unsaved_discards(self) -> None:
-        """SYS-58: remove again, before this block's flush, the vectors of the
-        sitemaps whose deletion an earlier flush failed to save. Idempotent: a
-        vector already gone from memory is not found twice. Their rows are then
-        deleted with this block's own discards, after its flush succeeded."""
-        unsaved = self.__dict__.get("_unsaved_discards")
-        if not unsaved:
-            return
-        self.chunk_faiss_datasource.discard(unsaved)
-        self.__dict__.setdefault("_discarded_sitemaps", set()).update(unsaved)
-        del self.__dict__["_unsaved_discards"]
-
-    def _delete_discarded_chunk_rows(self) -> int:
-        discarded = self.__dict__.pop("_discarded_sitemaps", set())
-        return self.sql_alchemy_chunk_datasource.delete_for_sitemaps(discarded) if discarded else 0
-
-    def _reembed_unembedded(self, website: Optional[str]) -> int:
-        rows = self.sql_alchemy_chunk_datasource.load_unembedded_chunks(website)
-        if not rows:
-            return 0
-        chunks_with_ids = self.chunk_faiss_datasource.save(rows)
-        pending = self.__dict__.setdefault("_pending_embedding_ids", {})
-        for c in chunks_with_ids:
-            pending[(c.sitemap_id, c.chunk_level, c.chunk_index)] = c.embedding_id
-        return len(chunks_with_ids)
-
-    def _assign_pending_embedding_ids(self) -> int:
-        pending = self.__dict__.pop("_pending_embedding_ids", {})
-        return self.sql_alchemy_chunk_datasource.set_embedding_ids(
-            {k: v for k, v in pending.items() if v})
+    def _delete_chunk_rows(self, sitemap_ids) -> int:
+        """SYS-298: the deleted ids join this run's reconcile set, so the flush never drains the whole queue."""
+        deleted_ids = self.sql_alchemy_chunk_datasource.delete_chunks_for_sitemaps(sitemap_ids)
+        self.__dict__.setdefault("_queued_chunk_ids", set()).update(deleted_ids)
+        return len(deleted_ids)
 
     def mark_sitemaps_attempted(self, sitemap_ids: List[int]) -> None:
         self.news_data_source.mark_sitemaps_attempted(sitemap_ids)
 
     def mark_sitemaps_status(self, sitemap_ids: List[int], status: str) -> None:
         self.news_data_source.mark_sitemaps_status(sitemap_ids, status)
+
+    def mark_sitemaps_premium(self, sitemap_ids: List[int]) -> None:
+        self.news_data_source.mark_sitemaps_premium(sitemap_ids)
 
     def increment_fetch_failures(self, sitemap_ids: List[int], error_msg: str = None) -> None:
         self.news_data_source.increment_fetch_failures(sitemap_ids, error_msg)
@@ -261,6 +196,9 @@ class DataFlowRepositoryImpl(DataFlowRepository):
 
     def update_sitemap_headlines(self, headlines_by_id: Dict[int, str]) -> int:
         return self.news_data_source.update_sitemap_headlines(headlines_by_id)
+
+    def update_sitemap_published_at(self, published_at_by_id: Dict[int, datetime]) -> int:
+        return self.news_data_source.update_sitemap_published_at(published_at_by_id)
 
     @staticmethod
     def _to_chunk_model(chunk: ChunkDTO) -> ChunkModel:
@@ -341,11 +279,10 @@ class DataFlowRepositoryImpl(DataFlowRepository):
             extracted_text=news_details.extracted_text,
             reporter=news_details.reporter,
             meta_data=meta_data,
-            # DBT-11 (#46): not a hard-coded lie -- CrawlerServiceImpl only hands
-            # save_newsdetails_data the articles whose chunks save_chunk_data
-            # just embedded (`to_save` is filtered by embedded_sitemap_ids), so
-            # every row that reaches this mapper IS embedded. The column stays
-            # for the schema; nothing reads it as a work queue.
+            # DBT-11 (#46): CrawlerServiceImpl only hands save_newsdetails_data the
+            # articles whose chunks save_chunk_data just saved (`to_save` is filtered by
+            # embedded_sitemap_ids), so every row that reaches this mapper has its chunks.
+            # The column stays for the schema; nothing reads it as a work queue.
             is_embedded=True,
         )
 

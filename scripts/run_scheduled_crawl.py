@@ -19,7 +19,7 @@ Listing first, for every source, so a slow source's fetch phase cannot delay
 another source's listing -- the listing is cheap and is what keeps the queue fed.
 
 One model load in the normal case. `init_crawler()` builds the sentence-transformers
-models and both FAISS indexes (~2 min, ~4 GB RSS). It runs once, in a child
+models (~2 min, ~4 GB RSS). It runs once, in a child
 process (`newscrawler/tools/source_worker.py`), and the sources run one after
 another inside it. This process only dispatches, counts and reports.
 
@@ -29,7 +29,7 @@ starts. That source's `crawl_log` row is closed as `failed`, and the next source
 gets a fresh child (one more model load). This used to be a worker thread, which
 Python cannot kill. Its timeout never freed the caller (the executor's context
 exit waited for it), and freeing it would have left the abandoned source writing
-the same service state and FAISS stores as the next one. `check_crawlers.py` can
+the same service state and the same chunk rows as the next one. `check_crawlers.py` can
 make the thread trade only because it writes nothing. Why a kill is safe for the
 stores is in source_worker's docstring.
 
@@ -60,8 +60,8 @@ next time. The projected phase time, from each source's last completed run, is
 logged before the phase and put in the summary when it does not fit.
 
 Run lock (OPS-26, #175): held from before the worker starts until it is closed.
-The worker keeps FAISS in memory for the whole run, so a FAISS-writing script
-must not run in that window, including the model load and the gaps between
+The worker saves chunk rows and reconciles them for the whole run, so a script
+that rewrites rows must not run in that window, including the model load and the gaps between
 sources, when no crawl_log row is 'started'. Those scripts check the lock.
 
 Log file (OPS-27, #176): logs/scheduled_crawl_<YYYY-MM-DD_HHMM>.log, written by
@@ -71,9 +71,11 @@ the process. The newest LOG_KEEP files are kept.
 
 Store check (OPS-29, #180): after the worker is closed, check_store_consistency
 runs and writes crawler_health/store-consistency-<date>.json. The summary names
-every source with chunk rows still waiting for vectors (a crashed or killed
-source; they are re-embedded on its next full_text) and any check that grew for
-another reason.
+any check that grew (SYS-304: the chunk rows are embedded by the reconciler from the queue,
+so no source has "pending vectors").
+
+Alerts (OPS-79): after the summary, one more message names Qdrant down (the drain's "Qdrant
+reconcile failed (<n> queued)") and disk full (the sources whose detail says so), when either is so.
 
 Exit code: 0 when every scheduled source completed, 1 when any failed or timed
 out -- so Task Scheduler's own "Last Run Result" reflects it independently of the
@@ -87,7 +89,9 @@ Telegram notification.
 import argparse
 import glob
 import logging
+import math
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -97,6 +101,8 @@ sys.path.insert(0, REPO_ROOT)
 from dotenv import load_dotenv
 
 load_dotenv(os.path.join(REPO_ROOT, ".env"))
+
+from newscrawler.tools.source_worker import DISK_FULL_MARKERS, clip_detail
 
 LOG_FORMAT = "%(asctime)s %(levelname)s %(message)s"
 logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
@@ -161,9 +167,11 @@ GAP_ALERT_HOURS = int(os.getenv("SCHEDULE_GAP_ALERT_HOURS", "36"))
 # OPS-22: seconds the whole run may take. It must stay below the Task Scheduler
 # ExecutionTimeLimit (4 h) by at least one SOURCE_TIMEOUT plus the reporting time.
 RUN_BUDGET = int(os.getenv("SCHEDULE_RUN_BUDGET", str(3 * 3600 + 1800)))
+DEFAULT_INDEX_DRAIN_MAX_MINUTES = 15.0
+INDEX_DRAIN_MAX_MINUTES = float(os.getenv("INDEX_DRAIN_MAX_MINUTES", str(DEFAULT_INDEX_DRAIN_MAX_MINUTES)))
 # SYS-139 (ADR-011): a source's soft deadline falls this long before its kill. It covers the
 # end of a full-text run after its last batch: SYS-09's failure records, SYS-54's discard and the
-# one FAISS flush (VIVA 24 s on 2026-10-11), plus a batch slower than the slowest one so far.
+# the block's reconcile (VIVA's flush took 24 s on 2026-10-11), plus a batch slower than the slowest one so far.
 SOFT_DEADLINE_MARGIN_S = int(os.getenv("SCHEDULE_SOFT_DEADLINE_MARGIN_S", "180"))
 # How long the child may take to build the crawler before the start counts as failed.
 INIT_TIMEOUT = int(os.getenv("SCHEDULE_INIT_TIMEOUT", "1200"))
@@ -299,7 +307,7 @@ def run_one(worker, website, task, timeout=SOURCE_TIMEOUT):
     try:
         return worker.run(website, task, timeout)
     except Exception as e:  # noqa: BLE001 -- the next source must still run
-        return "failed", "%s: %s" % (type(e).__name__, str(e)[:200])
+        return "failed", "%s: %s" % (type(e).__name__, clip_detail(str(e), 200))
 
 
 # SYS-79 (#234): reasons that clear on their own. A source that failed with one of these is tried once more
@@ -402,18 +410,6 @@ def projected_seconds(sources, last_runs, default_timeout):
     return total
 
 
-def null_embedding_by_source(session):
-    """OPS-29: {source: (articles, chunk rows)} still waiting for vectors. DBT-10
-    writes rows NULL until the source's flush, so after a run this is a source
-    whose process died mid-run; its next full_text re-embeds them."""
-    from sqlalchemy import text
-    rows = session.execute(text(
-        "SELECT s.sources, COUNT(DISTINCT c.sitemap_id) AS sitemaps, COUNT(*) AS n "
-        "FROM chunks c JOIN sitemaps s USING (sitemap_id) WHERE c.embedding_id IS NULL "
-        "GROUP BY 1 ORDER BY 1")).fetchall()
-    return {r.sources: (r.sitemaps, r.n) for r in rows}
-
-
 def _store_check():
     """OPS-29: run check_store_consistency (read-only, seconds). Returns
     (counts, growing keys, report path). Raises on failure; the caller reports it."""
@@ -424,23 +420,15 @@ def _store_check():
     return counts, csc.growing_checks(counts), path
 
 
-def store_note(counts, growing, pending_by_source):
+def store_note(counts, growing):
     """OPS-29: the summary's store part, or "" when there is nothing to act on.
 
-    Vectors a crashed source left pending heal on its next run; they are named
-    with their counts. Any other growth is divergence (OPS-25's split), and so
-    is chunks_not_in_faiss beyond the pending sitemaps: a chunk row whose vector
-    is gone, not one whose vector is not written yet."""
-    parts = []
-    if pending_by_source:
-        parts.append("vectors pending (re-embedded on the source's next full_text): " + ", ".join(
-            "%s %d articles/%d chunk rows" % (src, a, n) for src, (a, n) in sorted(pending_by_source.items())))
-    pending_sitemaps = sum(a for a, _ in pending_by_source.values())
-    divergent = [k for k in growing if k != "chunks_pending_embedding"
-                 and not (k == "chunks_not_in_faiss" and counts.get(k, 0) <= pending_sitemaps)]
-    if divergent:
-        parts.append("STORE DIVERGENT: " + ", ".join("%s %d" % (k, counts.get(k, 0)) for k in divergent))
-    return " · ".join(parts)
+    Any check that grew is divergence (OPS-25's split). SYS-304: the crawl saves its rows
+    'embedded' and the reconciler embeds from the queue, so a growing chunks_pending_embedding
+    is a writer that bypassed the save path, and nothing heals it."""
+    if growing:
+        return "STORE DIVERGENT: " + ", ".join("%s %d" % (k, counts.get(k, 0)) for k in growing)
+    return ""
 
 
 def over_budget(elapsed, timeout, budget=None):
@@ -448,8 +436,18 @@ def over_budget(elapsed, timeout, budget=None):
     return elapsed + timeout > (RUN_BUDGET if budget is None else budget)
 
 
+def drain_budget_minutes() -> float:
+    """INDEX_DRAIN_MAX_MINUTES, or the default when it is not finite (nan/inf would unbound the drain)."""
+    if math.isfinite(INDEX_DRAIN_MAX_MINUTES):
+        return INDEX_DRAIN_MAX_MINUTES
+    logger.warning("INDEX_DRAIN_MAX_MINUTES=%s is not finite; using %g", INDEX_DRAIN_MAX_MINUTES,
+                   DEFAULT_INDEX_DRAIN_MAX_MINUTES)
+    return DEFAULT_INDEX_DRAIN_MAX_MINUTES
+
+
 def _drain_index_queue(client) -> str:
-    """SYS-293 (ADR-040 P1-c): drain chunk_index_queue under the held RunLock; never fails the crawl."""
+    """SYS-293 (ADR-040 P1-c): drain chunk_index_queue under the held RunLock; never fails the crawl.
+    OPS-77: bounded by INDEX_DRAIN_MAX_MINUTES; what is left is named in the crawl line."""
     try:
         from sqlalchemy import text
         with client.get_session() as session:
@@ -458,15 +456,21 @@ def _drain_index_queue(client) -> str:
             queued = int(session.execute(text("SELECT COUNT(*) FROM chunk_index_queue")).scalar() or 0)
         if not queued:
             return ""
+        from newscrawler.tools.index_consistency import age_hours
         from newscrawler.tools.index_reconciler import build_reconciler
-        res = build_reconciler(client).reconcile()
+        minutes = drain_budget_minutes()
+        budget = minutes * 60.0 if minutes > 0 else None
+        res = build_reconciler(client).reconcile(max_seconds=budget)
         logger.info(
-            "reconcile_index: upserted=%d payload_updated=%d deleted=%d drained=%d remaining=%d%s",
-            res.upserted, res.payload_updated, res.deleted, res.drained, res.remaining,
-            f" error={res.error}" if res.error else "",
+            "reconcile_index: upserted=%d payload_updated=%d deleted=%d drained=%d batches=%d remaining=%d%s%s",
+            res.upserted, res.payload_updated, res.deleted, res.drained, res.batches, res.remaining,
+            " stopped=budget" if res.budget_exhausted else "", f" error={res.error}" if res.error else "",
         )
         if res.error:
             return f"Qdrant reconcile failed ({res.remaining} queued): {res.error[:120]}"
+        if res.remaining:
+            return (f"index queue: {res.remaining} remaining, oldest {age_hours(res.oldest_enqueued_at):.1f}h "
+                    f"(budget {minutes:g}m)")
         return ""
     except Exception as exc:  # noqa: BLE001 -- Qdrant/queue issue must not fail the crawl
         logger.warning("index queue drain skipped/failed: %s: %s", type(exc).__name__, exc)
@@ -494,6 +498,24 @@ def summary_line(phase_results, deltas, zero_savers, skipped, extra=()):
     return " · ".join(parts)
 
 
+# OPS-79 (#642): the drain's count form only. The count-less "Qdrant reconcile failed: <ExcType>" is any
+# failure of the drain, the database's included.
+QDRANT_DOWN_RE = re.compile(r"^Qdrant reconcile failed \((\d+) queued\)")
+
+
+def alert_causes(phase_results, reconcile_note) -> list:
+    """OPS-79: what must not stay a trailing clause of the summary, Qdrant first. Pure."""
+    causes = []
+    down = QDRANT_DOWN_RE.match(reconcile_note or "")
+    if down:
+        causes.append("Qdrant down: %s queued" % down.group(1))
+    full = sorted({source for results in phase_results.values() for source, (_, detail) in results.items()
+                   if any(marker in (detail or "").lower() for marker in DISK_FULL_MARKERS)})
+    if full:
+        causes.append("disk full: " + ", ".join(full))
+    return causes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--website", default=None, help="Comma-separated override of the scheduled list")
@@ -507,7 +529,7 @@ def main(argv=None) -> int:
         return _run(args, log_path)
     except Exception as e:  # noqa: BLE001 -- see below
         # The most likely catastrophic failure is init_crawler(): a missing probe
-        # artifact, a corrupt FAISS index, or OOM loading e5-large. That happens
+        # artifact, a missing model, or OOM loading e5-large. That happens
         # BEFORE any source runs, so without this the operator gets no Telegram
         # message at all -- only a non-zero exit buried in Task Scheduler history,
         # which is the exact hole OPS-01 was reopened twice for. A crawl that
@@ -611,9 +633,9 @@ def _run(args, log_path=None) -> int:
     run_started_utc = datetime.now(timezone.utc)
     sample_memory = is_morning_crawl(run_started_local) and not args.website
     mem_report = None
-    # OPS-26: held until the worker, which keeps FAISS in memory, is closed.
+    # OPS-26: held until the worker, which saves and reconciles chunks, is closed.
     with RunLock(**({"path": RUN_LOCK_PATH} if RUN_LOCK_PATH else {})):
-        logger.info("building the crawler in its worker process (models + FAISS; this is the slow part)...")
+        logger.info("building the crawler in its worker process (models; this is the slow part)...")
         worker = _make_worker(log_path)
         sampler = (
             PeakMemorySampler(crawl_pid_fn=lambda: getattr(worker, "current_pid", getattr(worker, "pid", None)))
@@ -713,10 +735,8 @@ def _run(args, log_path=None) -> int:
     # OPS-29: the stores, read after the worker has flushed and exited.
     try:
         counts, growing, report = _store_check()
-        with client.get_session() as session:
-            pending = null_embedding_by_source(session)
         logger.info("store check: %s -> %s", "GROWING " + ", ".join(growing) if growing else "no growth", report)
-        store = store_note(counts, growing, pending)
+        store = store_note(counts, growing)
     except Exception as e:  # noqa: BLE001 -- the crawl's own result must still be reported
         logger.exception("store check failed")
         store = "store check FAILED: %s: %s" % (type(e).__name__, str(e)[:200])
@@ -726,6 +746,11 @@ def _run(args, log_path=None) -> int:
                                "log %s" % log_path if log_path else ""))
     logger.info("SUMMARY: %s", line)
     _notify(line)
+    causes = alert_causes(phase_results, reconcile_note)
+    if causes:
+        alert_text = " · ".join(causes)
+        logger.warning("ALERT: %s", alert_text)
+        _notify(alert_text)
 
     failed = [s for results in phase_results.values() for s, (st, _) in results.items() if st != "ok"]
     return 1 if failed or stopped else 0

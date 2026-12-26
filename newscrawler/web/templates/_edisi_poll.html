@@ -1,0 +1,34 @@
+{#- SYS-312 (#667): Interactive HTMX reader poll partial (aggregate counts only, no PII). -#}
+<section class="edisi-poll" id="edisi-poll" aria-labelledby="edisi-poll-heading">
+  <div class="edisi-poll-head">
+    <h2 class="edisi-section-kicker" id="edisi-poll-heading">{{ copy.EDISI_POLL_TITLE }}</h2>
+    {% if poll.total_votes > 0 %}
+    <span class="edisi-poll-total">{{ copy.EDISI_POLL_TOTAL.format(n=copy.angka(poll.total_votes)) }}</span>
+    {% endif %}
+  </div>
+  <p class="edisi-poll-question"{{ news_lang() }}>{{ poll.question }}</p>
+  <div class="edisi-poll-options">
+    {% for opt in poll.options %}
+    <form class="edisi-poll-option-form"
+          hx-post="/api/edisi/{{ poll.digest_date }}/poll"
+          hx-target="#edisi-poll"
+          hx-swap="outerHTML">
+      <input type="hidden" name="option_key" value="{{ opt.key }}">
+      <button type="submit"
+              class="edisi-poll-btn{% if opt.selected %} is-selected{% endif %}"
+              aria-label="{{ copy.EDISI_POLL_SUBMIT_LABEL.format(label=opt.label) }}">
+        <span class="edisi-poll-bar" style="width: {{ opt.pct }}%;" aria-hidden="true"></span>
+        <span class="edisi-poll-btn-content">
+          <span class="edisi-poll-label"{{ news_lang() }}>{{ opt.label }}</span>
+          {% if poll.total_votes > 0 %}
+          <span class="edisi-poll-stats">{{ opt.pct }}% ({{ copy.angka(opt.votes) }})</span>
+          {% endif %}
+        </span>
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+  {% if poll.voted_key %}
+  <p class="edisi-poll-feedback" role="status">{{ copy.EDISI_POLL_VOTED }}</p>
+  {% endif %}
+</section>

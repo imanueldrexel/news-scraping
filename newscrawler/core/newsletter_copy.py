@@ -15,6 +15,8 @@ operator's Telegram line, not in the reader's document.
 import logging
 from datetime import date
 
+from newscrawler.core import safe_log
+
 logger = logging.getLogger(__name__)
 
 # date.weekday(): Monday is 0.
@@ -46,26 +48,35 @@ OUTLET_NAMES = {
     "ANTARANEWS":     "Antara",
     "BERITASATU":     "Beritasatu",
     "BISNIS":         "Bisnis.com",
+    "BLOOMBERGTECHNOZ": "Bloomberg Technoz",
     "CNBC":           "CNBC Indonesia",
     "CNN":            "CNN Indonesia",
     "DETIK":          "detikcom",
     "EMITENNEWS":     "Emitennews",
     "ERAID":          "Era.id",
+    "FORTUNEIDN":     "Fortune Indonesia",
+    "IDNFINANCIALS":  "IDNFinancials",
     "IDNTIMES":       "IDN Times",
     "IDXCHANNEL":     "IDX Channel",
     "INEWS":          "iNews",
+    "INFOBANKNEWS":   "Infobanknews",
+    "INILAH":         "Inilah.com",
     "INVESTORID":     "Investor.id",
     "JPNN":           "JPNN",
+    "KATADATA":       "Katadata",
     "KOMPAS":         "Kompas.com",
     "KONTAN":         "Kontan",
     "KUMPARAN":       "kumparan",
     "LIPUTAN6":       "Liputan6",
     "MEDIAINDONESIA": "Media Indonesia",
     "MERDEKA":        "Merdeka.com",
+    "METROTVNEWS":    "Metrotvnews.com",
     "OKEZONE":        "Okezone",
     "PIKIRANRAKYAT":  "Pikiran Rakyat",
+    "RRI":            "RRI",
     "SINDONEWS":      "SINDOnews",
     "SUARA":          "Suara.com",
+    "SUARAMERDEKA":   "Suara Merdeka",
     "TEMPO":          "Tempo",
     "TIRTO":          "Tirto",
     "TRIBUN":         "Tribunnews",
@@ -84,7 +95,7 @@ def outlet(source: str) -> str:
     shown title-cased and logged, so a new crawler is noticed, not hidden."""
     name = OUTLET_NAMES.get((source or "").upper())
     if name is None:
-        logger.warning(f"No outlet display name for source {source!r}; add it to OUTLET_NAMES.")
+        logger.warning(f"No outlet display name for source {safe_log.value(source)}; add it to OUTLET_NAMES.")
         return (source or "").title()
     return name
 
@@ -132,9 +143,14 @@ TITLE = "Rangkuman Berita"
 DATELINE_EDITION = "{tanggal} · ±5 menit baca"
 DATELINE_FULL = "{tanggal} · edisi lengkap"
 SIXTY_SECONDS = "Hari Ini dalam 60 Detik"
+MARKET_STRIP = "Papan Pasar"
 TOP_STORIES = "Berita Utama"
 AT_A_GLANCE = "Sekilas"
 WHY_IT_MATTERS = "Mengapa penting:"
+WHAT_HAPPENED = "Yang terjadi:"
+WATCH_NEXT = "Pantau berikutnya:"
+STAT_OF_DAY = "Angka Hari Ini"
+SOURCES_LABEL = "Sumber:"
 REPORTED_BY = "Diberitakan {n} portal"
 READ_AT = "Baca di {outlet} →"
 RELATED = "Artikel terkait:"
@@ -145,6 +161,12 @@ FOOTER = ("Disarikan dari {articles} artikel di {outlets} portal. "
 FOOTER_ARCS = ("Disarikan dari {articles} artikel di {outlets} portal. "
                "Ringkasan dan alur cerita ditulis AI dari artikel 30 hari terakhir dan bisa keliru; "
                "cek artikel aslinya.")
+# SYS-311 (#666): source-backed Smart Brevity v2 footer (no self-undermining disclaimer).
+FOOTER_V2 = ("Disarikan dari {articles} artikel di {outlets} portal berita Indonesia. "
+             "Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas.")
+FOOTER_ARCS_V2 = ("Disarikan dari {articles} artikel di {outlets} portal berita Indonesia "
+                  "dengan konteks 30 hari terakhir. "
+                  "Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas.")
 FOOTER_FULL_EDITION = "Edisi lengkap memuat {n} berita."     # the edition's pointer to the archive
 DEGRADED = "Sebagian ringkasan tidak tersedia hari ini. {n} berita hanya ditampilkan judulnya."
 # The edition shows no story without a summary (its headline is a portal's, unchecked, and the
@@ -165,6 +187,11 @@ def footer(articles: int, outlets: int, arcs: bool = False) -> str:
     """The edition's footer. With the story arcs (SYS-149) the disclosure also says the
     stories draw on the past 30 days (PM copy, 2026-10-13)."""
     return (FOOTER_ARCS if arcs else FOOTER).format(articles=angka(articles), outlets=angka(outlets))
+
+
+def footer_v2(articles: int, outlets: int, arcs: bool = False) -> str:
+    """SYS-311 (#666): Smart Brevity v2 edition footer with source-backed attribution."""
+    return (FOOTER_ARCS_V2 if arcs else FOOTER_V2).format(articles=angka(articles), outlets=angka(outlets))
 
 
 def degraded(n: int) -> str:

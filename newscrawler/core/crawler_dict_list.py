@@ -8,6 +8,9 @@ from newscrawler.infrastructure.datasource.scrapers.berita_satu.beritasatu_crawl
 from newscrawler.infrastructure.datasource.scrapers.bisnis.bisnis_crawler import (
     BisnisCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.bloomberg_technoz.bloombergtechnoz_crawler import (
+    BloombergTechnozCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.cnbc.cnbc_crawler import CNBCCrawler
 from newscrawler.infrastructure.datasource.scrapers.cnn.cnn_crawler import CNNCrawler
 from newscrawler.infrastructure.datasource.scrapers.emitennews.emitennews_crawler import (
@@ -19,19 +22,34 @@ from newscrawler.infrastructure.datasource.scrapers.idx_channel.idxchannel_crawl
 from newscrawler.infrastructure.datasource.scrapers.inews.inews_crawler import (
     INewsCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.infobanknews.infobanknews_crawler import (
+    InfobanknewsCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.detik.detik_crawler import (
     DetikCrawler,
 )
 from newscrawler.infrastructure.datasource.scrapers.era_id.eraid_crawler import (
     EraIDCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.fortune_idn.fortuneidn_crawler import (
+    FortuneIdnCrawler,
+)
+from newscrawler.infrastructure.datasource.scrapers.idn_financials.idnfinancials_crawler import (
+    IDNFinancialsCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.idntimes.idntimes_crawler import (
     IDNTimesCrawler,
+)
+from newscrawler.infrastructure.datasource.scrapers.inilah.inilah_crawler import (
+    InilahCrawler,
 )
 from newscrawler.infrastructure.datasource.scrapers.investor_id.investorid_crawler import (
     InvestorIDCrawler,
 )
 from newscrawler.infrastructure.datasource.scrapers.jpnn.jpnn_crawler import JPNNCrawler
+from newscrawler.infrastructure.datasource.scrapers.katadata.katadata_crawler import (
+    KatadataCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.kompas.kompas_crawler import (
     KompasCrawler,
 )
@@ -50,17 +68,26 @@ from newscrawler.infrastructure.datasource.scrapers.media_indonesia.mediaindones
 from newscrawler.infrastructure.datasource.scrapers.merdeka.merdeka_crawler import (
     MerdekaCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.metrotvnews.metrotvnews_crawler import (
+    MetroTVNewsCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.okezone.okezone_crawler import (
     OkezoneCrawler,
 )
 from newscrawler.infrastructure.datasource.scrapers.pikiran_rakyat.pikiran_rakyat_crawler import (
     PikiranRakyatCrawler,
 )
+from newscrawler.infrastructure.datasource.scrapers.rri.rri_crawler import (
+    RriCrawler,
+)
 from newscrawler.infrastructure.datasource.scrapers.sindonews.sindonews_crawler import (
     SindonewsCrawler,
 )
 from newscrawler.infrastructure.datasource.scrapers.suara_group.suara_crawler import (
     SuaraCrawler,
+)
+from newscrawler.infrastructure.datasource.scrapers.suara_merdeka.suaramerdeka_crawler import (
+    SuaraMerdekaCrawler,
 )
 from newscrawler.infrastructure.datasource.scrapers.tempo.tempo_crawler import (
     TempoCrawler,
@@ -109,4 +136,13 @@ CRAWLER_DICT = {
     WebsiteName.TVONENEWS.value: TVOneNewsCrawler(),
     WebsiteName.IDNTIMES.value: IDNTimesCrawler(),
     WebsiteName.EMITENNEWS.value: EmitennewsCrawler(),
+    WebsiteName.INFOBANKNEWS.value: InfobanknewsCrawler(),
+    WebsiteName.IDNFINANCIALS.value: IDNFinancialsCrawler(),
+    WebsiteName.INILAH.value: InilahCrawler(),
+    WebsiteName.BLOOMBERGTECHNOZ.value: BloombergTechnozCrawler(),
+    WebsiteName.KATADATA.value: KatadataCrawler(),
+    WebsiteName.SUARAMERDEKA.value: SuaraMerdekaCrawler(),
+    WebsiteName.RRI.value: RriCrawler(),
+    WebsiteName.FORTUNEIDN.value: FortuneIdnCrawler(),
+    WebsiteName.METROTVNEWS.value: MetroTVNewsCrawler(),
 }

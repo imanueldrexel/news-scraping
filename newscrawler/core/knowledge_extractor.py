@@ -126,6 +126,18 @@ def normalize_event_type(value) -> Optional[str]:
         return None
     return text if text in EVENT_TYPES else "other"
 
+ROLE_TEXT_MAX_CHARS = 200
+
+
+def clean_role_text(value) -> Optional[str]:
+    if not isinstance(value, str):
+        return None
+    cleaned = " ".join(value.split())
+    if not cleaned:
+        return None
+    return cleaned[:ROLE_TEXT_MAX_CHARS].rstrip() or None
+
+
 ARTICLE_CHARS = 3000   # how much of an article the prompt carries
 
 
@@ -397,10 +409,11 @@ class KnowledgeExtractor:
         event_type   = normalize_event_type(extraction.get("event_type"))
         article_text = article_meta["extracted_text"]
 
-        names = [p.get("name", "").strip() for p in self._valid_dicts(extraction.get("persons"))]
+        persons = self._valid_dicts(extraction.get("persons"))
+        names = [p.get("name", "").strip() for p in persons]
         full_names = [n for n in names if len(self.normalizer.normalize(n).split()) > 1]
         initials_skipped = 0
-        for name in names:
+        for person, name in zip(persons, names):
             if not name:
                 continue
             if is_initials_only(name):      # SYS-235: never create a global PERSON entity for initials
@@ -410,7 +423,8 @@ class KnowledgeExtractor:
             if entity_id is None:
                 initials_skipped += 1
                 continue
-            self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
+            role_text = clean_role_text(person.get("role"))
+            self._insert_mention(entity_id, article_meta, event_type, article_text, name, session, role_text=role_text)
 
         for org in self._valid_dicts(extraction.get("organizations")):
             name = org.get("name", "").strip()
@@ -507,7 +521,8 @@ class KnowledgeExtractor:
 
     def _insert_mention(self, entity_id: int, article_meta: dict,
                          event_type: Optional[str], article_text: str,
-                         entity_name: str, session) -> None:
+                         entity_name: str, session,
+                         role_text: Optional[str] = None) -> None:
         posted_at  = self._posted_at_to_date(article_meta["posted_at"])
         chunk_id   = self.ds.get_l1_chunk_id_for_article(article_meta["sitemap_id"])
         snippet    = self.normalizer.extract_context_snippet(article_text, entity_name)
@@ -521,6 +536,7 @@ class KnowledgeExtractor:
             event_type=event_type,
             posted_at=posted_at,
             source=article_meta["source"],
+            role_text=role_text,
         )
         self.ds.insert_entity_mention(model, session=session)
 

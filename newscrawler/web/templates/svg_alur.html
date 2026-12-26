@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ copy.SVG_ALUR_TITLE.format(name=view.entity.name) }}{% endblock %}
+{% block content %}
+<main class="page">
+  {% include "_svg_alur.html" %}
+</main>
+{% endblock %}

@@ -80,7 +80,9 @@ def arcs(service, edition_path, day):
             print(json.dumps({"lead": title, "error": "not found"}, ensure_ascii=False))
             continue
         vector = gen._encode([r.text_content])[0]
-        items = find_thread(vector, day, [r.sitemap_id], gen._search_l1, gen.ds.get_timeline_rows)
+        search = gen._search_l1
+        search = search.for_day(day) if hasattr(search, "for_day") else search     # SYS-303: the port's
+        items = find_thread(vector, day, [r.sitemap_id], search, gen.ds.get_timeline_rows)
         print(json.dumps({"lead": title, "items": len(items),
                           "timeline": [f"{i.day} {i.cosine:.3f} [{i.day_volume}] {i.source}: {i.headline[:70]}"
                                        for i in items]}, ensure_ascii=False))

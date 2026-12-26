@@ -29,12 +29,14 @@ portal count, never towards a link).
 """
 import logging
 from dataclasses import dataclass
+from datetime import date
 from typing import List, Optional, Sequence, Union
 
 from newscrawler.core import newsletter_copy as copy
 from newscrawler.core.constants import SOURCE_AUTHORITY
 from newscrawler.core.llm_json import Rejected, ask_json, json_object
-from newscrawler.core.source_check import off_subject, unsupported_number
+from newscrawler.core.source_check import (off_subject, suspicious_entity_slashes, unhedged_future_dates,
+                                           unsupported_number)
 from newscrawler.core.summarizer import SummarizerError
 
 logger = logging.getLogger(__name__)
@@ -49,7 +51,7 @@ ARTICLE_CHARS = 800
 LIMITS = {"judul": 12, "inti": 25, "poin": 20, "mengapa_penting": 20, "sekilas": 15}
 JUDUL_ASKED = 10
 MAX_POIN = 2
-REASONS = ("json", "length", "number", "subject")
+REASONS = ("json", "length", "number", "date", "entity", "subject")
 
 # The example answer is from a past digest (2026-10-04), never from the day being summarised.
 PROMPT = (
@@ -184,7 +186,8 @@ def _indexes(data: dict, key: str, n: int) -> List[int]:
 
 
 def parse(answer: Optional[str], n: int, sources: Union[str, Sequence[str]],
-          drop_long_poin: bool = False, demote_strays: bool = False) -> StorySummary:
+          drop_long_poin: bool = False, demote_strays: bool = False,
+          digest_date: Optional[date] = None) -> StorySummary:
     """The answer as a StorySummary, or Rejected. `n` is the number of articles
     shown and `sources` their `guard_text`s, one per article (a string is the
     one article's text). Only the articles marked `terkait` are the summary's
@@ -243,20 +246,34 @@ def parse(answer: Optional[str], n: int, sources: Union[str, Sequence[str]],
     if strays and demote_strays:
         terkait, tidak, demoted, strays = [i for i in terkait if i not in strays], tidak + strays, len(strays), []
     source = "\n\n".join(texts[i] for i in terkait)
+    terkait_texts = [texts[i] for i in terkait]
     for key, value in fields:
         bad = unsupported_number(value, source)
         if bad:
             problems.append(f'angka "{bad}" di {key} tidak ada di artikel yang terkait')
     numbers_ok = not problems
+    dates = []
+    if digest_date is not None:
+        for key, value in fields:
+            dates += [f'tanggal "{written}" di {key} sesudah tanggal edisi ({digest_date.isoformat()}): '
+                      "gunakan kata rencana/jadwal (akan/bakal/siapkan/dijadwalkan)"
+                      for written in unhedged_future_dates(value, digest_date)]
+    entities = []
+    for key, value in fields:
+        entities += [f'entitas "{slash}" di {key} hanya muncul di <=1 artikel terkait: '
+                     "pisahkan atau pakai nama yang disepakati mayoritas artikel"
+                     for slash in suspicious_entity_slashes(value, terkait_texts)]
+    problems += dates + entities
     problems += [f'artikel [{i}] tidak menyebut {", ".join(anchors)}: jika membahas peristiwa lain, pindahkan ke '
                  f'"tidak_terkait" dan jangan memakai faktanya' for i in strays]
     if problems:
-        raise Rejected("number" if not numbers_ok else "subject", "; ".join(problems))
+        reason = "number" if not numbers_ok else "date" if dates else "entity" if entities else "subject"
+        raise Rejected(reason, "; ".join(problems))
     return StorySummary(judul, inti, poin, mengapa, sekilas, terkait, tidak, dropped, demoted)
 
 
 def summarize_story(summarizer, shown: Sequence[dict], rejections: list,
-                    trace: Optional[list] = None) -> Optional[StorySummary]:
+                    trace: Optional[list] = None, digest_date: Optional[date] = None) -> Optional[StorySummary]:
     """Ask once, and once more with the reason if the answer is refused
     (`llm_json.ask_json`); the retry drops long poin and demotes strays. Each
     refusal's reason is appended to `rejections` (a failed second call still
@@ -265,7 +282,8 @@ def summarize_story(summarizer, shown: Sequence[dict], rejections: list,
     sources = [guard_text(a) for a in shown]
 
     def check(answer: str, attempt: int) -> StorySummary:
-        return parse(answer, len(shown), sources, drop_long_poin=attempt > 0, demote_strays=attempt > 0)
+        return parse(answer, len(shown), sources, drop_long_poin=attempt > 0, demote_strays=attempt > 0,
+                     digest_date=digest_date)
 
     try:
         outcome = ask_json(summarizer, build_prompt(shown), check, on_error="raise",

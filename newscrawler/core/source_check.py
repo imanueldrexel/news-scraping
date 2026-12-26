@@ -21,7 +21,7 @@ read the way the newsletter writes one.
 """
 import re
 from datetime import date, timedelta
-from typing import Dict, Iterable, List, Optional, Set, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from newscrawler.core import newsletter_copy as copy
 from newscrawler.core import causal_check, story_words
@@ -864,3 +864,95 @@ def off_subject(judul: str, inti: str, related: Dict[int, str]) -> Tuple[List[st
     judul_words = set(story_words.content_words(judul))
     return anchors, [i for i, v in vocabulary.items()
                      if not v.intersection(anchors) and len(judul_words & v) < ANCHOR_MIN_JUDUL_WORDS]
+
+
+_SHORT_DATE_WITH_YEAR = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?:/((?:19|20)\d{2}))?(?![\d/])")
+_CLAUSE_SPLIT = re.compile(r"[,;:]|[.!?](?:\s|$)")
+_FUTURE_DATE_CUE = re.compile(
+    r"\b(?:akan|bakal|segera|hendak|siap|siapkan|menyiapkan|di(?:per)?siapkan|menyusul"
+    r"|mulai|berlaku|berlangsung|digelar|digulirkan"
+    r"|(?:di|ter|men)?jadwal(?:kan)?"
+    r"|(?:di)?target(?:kan)?|menargetkan"
+    r"|(?:di|me)?rencana(?:kan|nya)?|berencana"
+    r"|dijanji(?:kan)?|berjanji|menjanjikan"
+    r"|dipastikan|diharapkan|berharap|mengharapkan"
+    r"|(?:di|mem)?perkirakan|(?:di|mem)?prediksi|(?:di|mem)?proyeksi(?:kan)?|(?:di|mem)?prakirakan"
+    r"|dicanangkan|berpotensi|diestimasi(?:kan)?|diagendakan|diupayakan"
+    r"|(?:di|meng)?imbau|himbau|tenggat|batas\s+waktu|paling\s+lambat|hingga|sampai|s\.d\.?|s/d|menuju|jelang|menjelang)\b",
+    re.IGNORECASE,
+)
+_ENTITY_SLASH = re.compile(r"(?<![A-Za-z0-9/])([A-Z][A-Za-z]{1,})/([A-Z][A-Za-z]{1,})(?![A-Za-z0-9/])")
+_ALLOWLISTED_SLASHES = frozenset({
+    "tni/polri", "polri/tni", "dpr/mpr", "mpr/dpr", "dpr/dpd",
+    "kementerian/lembaga", "bumn/bumd", "rt/rw", "sd/mi", "smp/mts",
+    "sma/smk", "sma/ma", "wni/wna", "cpns/pppk", "pns/pppk", "asn/pppk",
+    "bbm/lpg", "usd/idr", "idr/usd", "eur/usd", "usd/jpy", "gbp/usd",
+    "aud/usd", "usd/cny", "sgd/idr",
+})
+
+
+def _resolve_date(day: int, month: int, year_text: Optional[str], digest_date: date) -> Optional[date]:
+    if not (1 <= day <= 31 and 1 <= month <= 12):
+        return None
+    if year_text:
+        try:
+            return date(int(year_text), month, day)
+        except ValueError:
+            return None
+    return resolve(day, month, digest_date)
+
+
+def _explicit_date_spans(text: str, digest_date: date) -> List[Tuple[int, int, str, date]]:
+    found = []
+    for m in _LONG_DATE.finditer(text):
+        resolved = _resolve_date(int(m.group(1)), _MONTH_OF[m.group(2).lower()], m.group(3), digest_date)
+        if resolved is not None:
+            found.append((m.start(), m.end(), m.group(0), resolved))
+    for m in _SHORT_DATE_WITH_YEAR.finditer(text):
+        resolved = _resolve_date(int(m.group(1)), int(m.group(2)), m.group(3), digest_date)
+        if resolved is not None:
+            found.append((m.start(), m.end(), m.group(0), resolved))
+    return sorted(found)
+
+
+def _clause_has_future_cue(sentence: str, pos: int) -> bool:
+    clauses = list(_CLAUSE_SPLIT.finditer(sentence))
+    boundaries = [0] + [m.end() for m in clauses] + [len(sentence)]
+    idx = 0
+    for k in range(len(boundaries) - 1):
+        if boundaries[k] <= pos < boundaries[k + 1]:
+            idx = k
+            break
+    clause = sentence[boundaries[idx]:boundaries[idx + 1]]
+    if _FUTURE_DATE_CUE.search(clause):
+        return True
+    if idx > 0 and not any(story_words.is_verb(w) for w in story_words.WORD.findall(clause)):
+        return bool(_FUTURE_DATE_CUE.search(sentence[boundaries[idx - 1]:boundaries[idx]]))
+    return False
+
+
+def unhedged_future_dates(text: str, digest_date: date) -> List[str]:
+    """Explicit calendar dates strictly after `digest_date` that lack a future/schedule cue in their clause."""
+    out = []
+    for sentence in _sentences(text or ""):
+        for start, _, written, resolved in _explicit_date_spans(sentence, digest_date):
+            if resolved > digest_date and not _clause_has_future_cue(sentence, start):
+                out.append(written)
+    return out
+
+
+def suspicious_entity_slashes(text: str, sources: Sequence[str]) -> List[str]:
+    """Slashed proper-noun tokens (`A/B`) not allowlisted and corroborated by <= 1 of >= 2 `sources`."""
+    source_list = [sources] if isinstance(sources, str) else list(sources)
+    min_corroboration = 2 if len(source_list) >= 2 else 1
+    out, seen = [], set()
+    for m in _ENTITY_SLASH.finditer(text or ""):
+        token = m.group(0)
+        key = token.lower()
+        if key in seen or key in _ALLOWLISTED_SLASHES:
+            continue
+        pattern = re.compile(rf"(?<![A-Za-z0-9/]){re.escape(token)}(?![A-Za-z0-9/])", re.IGNORECASE)
+        if sum(bool(pattern.search(src)) for src in source_list) < min_corroboration:
+            seen.add(key)
+            out.append(token)
+    return out

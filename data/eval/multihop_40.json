@@ -1,0 +1,1023 @@
+{
+  "schema_version": 1,
+  "seed": 20261220,
+  "generator": "scripts/build_multihop_eval.py",
+  "owner_hand_labelled": false,
+  "llm_cost_usd": 0.0,
+  "multihop_count": 40,
+  "single_hop_count": 20,
+  "multihop": [
+    {
+      "id": "mh_01",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Multi Artha Pratama terkait Pastikan Kebakaran di Tak Berdampak ke Bisnis?",
+      "seed_entity_ids": [
+        466213
+      ],
+      "bridge_entity_ids": [
+        5493
+      ],
+      "target_entity_id": 73258,
+      "target_name": "PT Bangun Kosambi Sukses Tbk",
+      "target_ticker": "CBDK",
+      "effective_pct": 73.09,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        598220,
+        515287,
+        514469,
+        514273,
+        510609
+      ],
+      "expected_path": "PT Multi Artha Pratama -> PT Pantai Indah Kapuk Dua Tbk -> PT Bangun Kosambi Sukses Tbk",
+      "source_headline": "Bangun Kosambi (CBDK) Pastikan Kebakaran di Kosambi Tak Berdampak ke Bisnis"
+    },
+    {
+      "id": "mh_02",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Humpuss Intermoda Transportasi Tbk terkait Perusahaan Tommy Soeharto Siapkan Investasi US 150 Juta?",
+      "seed_entity_ids": [
+        191610
+      ],
+      "bridge_entity_ids": [
+        45350
+      ],
+      "target_entity_id": 3969,
+      "target_name": "PT GTS Internasional Tbk",
+      "target_ticker": "GTSI",
+      "effective_pct": 64.8,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        624258,
+        611299,
+        603686
+      ],
+      "expected_path": "PT Humpuss Intermoda Transportasi Tbk -> PT Humpuss Maritim Internasional Tbk. -> PT GTS Internasional Tbk",
+      "source_headline": "Perusahaan Tommy Soeharto Siapkan Investasi US$ 150 Juta"
+    },
+    {
+      "id": "mh_03",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Danantara Asset Management terkait Intip Kecanggihan Hijau PAM JAYA Senilai Rp 253 Miliar yang Dikebut?",
+      "seed_entity_ids": [
+        1597
+      ],
+      "bridge_entity_ids": [
+        2326
+      ],
+      "target_entity_id": 20102,
+      "target_name": "PT Wijaya Karya Bangunan Gedung Tbk",
+      "target_ticker": "WEGE",
+      "effective_pct": 62.45,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        584918,
+        526545,
+        487156
+      ],
+      "expected_path": "Danantara Asset Management -> PT Wijaya Karya (Persero) Tbk -> PT Wijaya Karya Bangunan Gedung Tbk",
+      "source_headline": "Intip Kecanggihan Gedung Hijau PAM JAYA Senilai Rp 253 Miliar yang Dikebut WEGE"
+    },
+    {
+      "id": "mh_04",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Danantara Asset Management terkait Andre Rosiade Fasilitasi Pertemuan dengan Konsumen Bereskan Penyelesaian PPN PPh terkait Refund?",
+      "seed_entity_ids": [
+        1597
+      ],
+      "bridge_entity_ids": [
+        1365
+      ],
+      "target_entity_id": 4779,
+      "target_name": "PT Adhi Commuter Properti Tbk",
+      "target_ticker": "ADCP",
+      "effective_pct": 57.32,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        629157,
+        629156,
+        627735,
+        625130,
+        625127
+      ],
+      "expected_path": "Danantara Asset Management -> PT Adhi Karya (Persero) Tbk -> PT Adhi Commuter Properti Tbk",
+      "source_headline": "Andre Rosiade Fasilitasi Pertemuan ADCP dengan Konsumen, Bereskan Penyelesaian PPN, PPh terkait Refund"
+    },
+    {
+      "id": "mh_05",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Danantara Asset Management terkait dan WIKA Garap Proyek Pabrik Pupuk NPK Rp 574 Miliar di Gresik?",
+      "seed_entity_ids": [
+        1597
+      ],
+      "bridge_entity_ids": [
+        2326
+      ],
+      "target_entity_id": 6551,
+      "target_name": "PT Wijaya Karya Beton Tbk",
+      "target_ticker": "WTON",
+      "effective_pct": 54.07,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        620858,
+        611694,
+        596601,
+        591861,
+        590148
+      ],
+      "expected_path": "Danantara Asset Management -> PT Wijaya Karya (Persero) Tbk -> PT Wijaya Karya Beton Tbk",
+      "source_headline": "WTON dan WIKA Garap Proyek Pabrik Pupuk NPK Rp 574 Miliar di Gresik"
+    },
+    {
+      "id": "mh_06",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT GLOBAL INVESTAMA ANDALAN terkait Grup Djarum Akuisisi Supermarket Harga Premium Kini Putar Otak Genjot Omzet?",
+      "seed_entity_ids": [
+        568282
+      ],
+      "bridge_entity_ids": [
+        1896
+      ],
+      "target_entity_id": 9997,
+      "target_name": "PT Supra Boga Lestari Tbk",
+      "target_ticker": "RANC",
+      "effective_pct": 53.48,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        551094
+      ],
+      "expected_path": "PT GLOBAL INVESTAMA ANDALAN -> PT Global Digital Niaga Tbk -> PT Supra Boga Lestari Tbk",
+      "source_headline": "Grup Djarum Akuisisi Supermarket Harga Premium, Kini Putar Otak Genjot Omzet"
+    },
+    {
+      "id": "mh_07",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT PARAGA ARTAMIDA terkait OJK Siapkan Pengembalian Dana Rp28,8 Miliar untuk Investor Korban Goreng Saham?",
+      "seed_entity_ids": [
+        568592
+      ],
+      "bridge_entity_ids": [
+        3358
+      ],
+      "target_entity_id": 7265,
+      "target_name": "PT Suryamas Dutamakmur Tbk",
+      "target_ticker": "SMDM",
+      "effective_pct": 48.23,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        586957,
+        578985,
+        577666,
+        576740,
+        576017
+      ],
+      "expected_path": "PT PARAGA ARTAMIDA -> PT Bumi Serpong Damai Tbk -> PT Suryamas Dutamakmur Tbk",
+      "source_headline": "OJK Siapkan Pengembalian Dana Rp28,8 Miliar untuk Investor Korban Goreng Saham"
+    },
+    {
+      "id": "mh_08",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Prajogo Pangestu terkait Data centre buka peluang pasar baru bagi dan PGEO?",
+      "seed_entity_ids": [
+        2594
+      ],
+      "bridge_entity_ids": [
+        27
+      ],
+      "target_entity_id": 2161,
+      "target_name": "PT Barito Renewables Energy Tbk",
+      "target_ticker": "BREN",
+      "effective_pct": 46.13,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        603403,
+        593757,
+        581561,
+        580362,
+        578530
+      ],
+      "expected_path": "Prajogo Pangestu -> Barito Pacific -> PT Barito Renewables Energy Tbk",
+      "source_headline": "Data centre buka peluang pasar baru bagi BREN dan PGEO"
+    },
+    {
+      "id": "mh_09",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Adaro Strategic Investments terkait Bidik Produksi Aluminium 500.000 Ton di 2027 Ini Strateginya?",
+      "seed_entity_ids": [
+        33417
+      ],
+      "bridge_entity_ids": [
+        779
+      ],
+      "target_entity_id": 20686,
+      "target_name": "PT Alamtri Minerals Indonesia Tbk",
+      "target_ticker": "ADMR",
+      "effective_pct": 41.81,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        613117,
+        612393
+      ],
+      "expected_path": "Adaro Strategic Investments -> PT Alamtri Resources Indonesia Tbk -> PT Alamtri Minerals Indonesia Tbk",
+      "source_headline": "Alamtri Minerals (ADMR) Bidik Produksi Aluminium 500.000 Ton di 2027, Ini Strateginya"
+    },
+    {
+      "id": "mh_10",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh BERSAMA DIGITAL INFRASTRUCTURE ASIA PTE. LTD. terkait Konsolidasi XLSmart Tekan Kinerja?",
+      "seed_entity_ids": [
+        571693
+      ],
+      "bridge_entity_ids": [
+        3353
+      ],
+      "target_entity_id": 569378,
+      "target_name": "Gihon Telekomunikasi Indonesia",
+      "target_ticker": "GHON",
+      "effective_pct": 40.99,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        520592,
+        520591
+      ],
+      "expected_path": "BERSAMA DIGITAL INFRASTRUCTURE ASIA PTE. LTD. -> PT Tower Bersama Infrastructure Tbk -> Gihon Telekomunikasi Indonesia",
+      "source_headline": "Konsolidasi XLSmart Tekan Kinerja Gihon Telekomunikasi (GHON)"
+    },
+    {
+      "id": "mh_11",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh FIRST PACIFIC INVESTMENT MANAGEMENT LTD terkait UNVR Jual Bisnis Makanan Rp 20,5 T TOBA Bidik 500 MW Energi?",
+      "seed_entity_ids": [
+        569773
+      ],
+      "bridge_entity_ids": [
+        11
+      ],
+      "target_entity_id": 10,
+      "target_name": "Indofood CBP Sukses Makmur",
+      "target_ticker": "ICBP",
+      "effective_pct": 40.34,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        513845,
+        445054
+      ],
+      "expected_path": "FIRST PACIFIC INVESTMENT MANAGEMENT LTD -> Indofood Sukses Makmur -> Indofood CBP Sukses Makmur",
+      "source_headline": "UNVR Jual Bisnis Makanan Rp 20,5 T, TOBA Bidik 500 MW Energi Terbarukan 2030"
+    },
+    {
+      "id": "mh_12",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh JARDINE MATHESON SOUTHEAST ASIA LIMITED terkait Daftar Saham HSC Tambah Lagi Langsung Didepak dari Hitungan IHSG?",
+      "seed_entity_ids": [
+        568003
+      ],
+      "bridge_entity_ids": [
+        6
+      ],
+      "target_entity_id": 1746,
+      "target_name": "PT Astra Otoparts Tbk",
+      "target_ticker": "AUTO",
+      "effective_pct": 40.09,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        557957,
+        550035,
+        539354,
+        538035,
+        529163
+      ],
+      "expected_path": "JARDINE MATHESON SOUTHEAST ASIA LIMITED -> Astra International -> PT Astra Otoparts Tbk",
+      "source_headline": "Daftar Saham HSC Tambah Lagi, Langsung Didepak dari Hitungan IHSG"
+    },
+    {
+      "id": "mh_13",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh JARDINE MATHESON SOUTHEAST ASIA LIMITED terkait Berbasis Data dan Teknologi Begini Siasat Jaga Ekosistem Gambut?",
+      "seed_entity_ids": [
+        568003
+      ],
+      "bridge_entity_ids": [
+        6
+      ],
+      "target_entity_id": 626,
+      "target_name": "PT Astra Agro Lestari Tbk",
+      "target_ticker": "AALI",
+      "effective_pct": 39.93,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        629798,
+        628993,
+        627705,
+        625370,
+        624755
+      ],
+      "expected_path": "JARDINE MATHESON SOUTHEAST ASIA LIMITED -> Astra International -> PT Astra Agro Lestari Tbk",
+      "source_headline": "Berbasis Data dan Teknologi, Begini Siasat Astra Agro Jaga Ekosistem Gambut"
+    },
+    {
+      "id": "mh_14",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh RUDY SUSANTO WIJAYA KASWAN terkait Kantongi Fasilitas Pinjaman Rp 19 Miliar dari BSI?",
+      "seed_entity_ids": [
+        571040
+      ],
+      "bridge_entity_ids": [
+        571037
+      ],
+      "target_entity_id": 41530,
+      "target_name": "PT Graha Prima Mentari Tbk",
+      "target_ticker": "GRPM",
+      "effective_pct": 38.9,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        598189,
+        596922,
+        596913,
+        597203,
+        589666
+      ],
+      "expected_path": "RUDY SUSANTO WIJAYA KASWAN -> Prima Multi Usaha Indonesia Tb -> PT Graha Prima Mentari Tbk",
+      "source_headline": "Graha Prima Mentari (GRPM) Kantongi Fasilitas Pinjaman Rp 19 Miliar dari BSI"
+    },
+    {
+      "id": "mh_15",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Gratamulia Pratama terkait Ubah Skema Private Placement Harga Pelaksanaan Turun?",
+      "seed_entity_ids": [
+        571957
+      ],
+      "bridge_entity_ids": [
+        25113
+      ],
+      "target_entity_id": 40569,
+      "target_name": "PT Victoria Insurance Tbk",
+      "target_ticker": "VINS",
+      "effective_pct": 38.36,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        621430,
+        568385
+      ],
+      "expected_path": "PT Gratamulia Pratama -> PT Victoria Investama Tbk -> PT Victoria Insurance Tbk",
+      "source_headline": "Victoria Insurance (VINS) Ubah Skema Private Placement, Harga Pelaksanaan Turun"
+    },
+    {
+      "id": "mh_16",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Pacific Universal Investments Pte. Ltd. terkait Bawa Shake Shack ke Indonesia Buka Gerai Pertama pada 2027?",
+      "seed_entity_ids": [
+        71784
+      ],
+      "bridge_entity_ids": [
+        17
+      ],
+      "target_entity_id": 26783,
+      "target_name": "PT MAP Boga Adiperkasa Tbk",
+      "target_ticker": "MAPB",
+      "effective_pct": 36.71,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        627015
+      ],
+      "expected_path": "Pacific Universal Investments Pte. Ltd. -> Mitra Adiperkasa -> PT MAP Boga Adiperkasa Tbk",
+      "source_headline": "MAPB Bawa Shake Shack ke Indonesia, Buka Gerai Pertama pada 2027"
+    },
+    {
+      "id": "mh_17",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT MD CORP ENTERPRISES terkait Belum Genap Setahun Bos Mundur dari Jabatan?",
+      "seed_entity_ids": [
+        569261
+      ],
+      "bridge_entity_ids": [
+        8839
+      ],
+      "target_entity_id": 3086,
+      "target_name": "PT MDTV Media Technologies Tbk",
+      "target_ticker": "NETV",
+      "effective_pct": 35.32,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        495616
+      ],
+      "expected_path": "PT MD CORP ENTERPRISES -> PT MD Entertainment Tbk -> PT MDTV Media Technologies Tbk",
+      "source_headline": "Belum Genap Setahun, Bos MDTV Media Technologies (NETV) Mundur dari Jabatan"
+    },
+    {
+      "id": "mh_18",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Sinar Mas Tunggal terkait Emiten Royal Dividen Kali Ini Rp 312 per Saham Kesempatan Terakhir?",
+      "seed_entity_ids": [
+        21825
+      ],
+      "bridge_entity_ids": [
+        785
+      ],
+      "target_entity_id": 627,
+      "target_name": "PT Golden Energy Mines Tbk",
+      "target_ticker": "GEMS",
+      "effective_pct": 30.55,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        617759,
+        598268,
+        598057,
+        597425,
+        590049
+      ],
+      "expected_path": "PT Sinar Mas Tunggal -> PT Dian Swastatika Sentosa Tbk -> PT Golden Energy Mines Tbk",
+      "source_headline": "Emiten Royal Dividen, Kali Ini Rp 312 per Saham, Kesempatan Terakhir"
+    },
+    {
+      "id": "mh_19",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh SORAK FINANCIAL HOLDINGS PTE LTD terkait WOM Finance Proyeksi Kinerja Industri Multifinance Masih Berpeluang Tumbuh pada 2027?",
+      "seed_entity_ids": [
+        568499
+      ],
+      "bridge_entity_ids": [
+        2088
+      ],
+      "target_entity_id": 73966,
+      "target_name": "PT Wahana Ottomitra Multiartha Tbk",
+      "target_ticker": "WOMF",
+      "effective_pct": 30.38,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        581557,
+        570955
+      ],
+      "expected_path": "SORAK FINANCIAL HOLDINGS PTE LTD -> PT Bank Maybank Indonesia Tbk -> PT Wahana Ottomitra Multiartha Tbk",
+      "source_headline": "WOM Finance Proyeksi Kinerja Industri Multifinance Masih Berpeluang Tumbuh pada 2027"
+    },
+    {
+      "id": "mh_20",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Elang Mahkota Teknologi Tbk terkait Grup Emtek Same Jaring Lagi Investasi Saham Rp601 Miliar?",
+      "seed_entity_ids": [
+        6571
+      ],
+      "bridge_entity_ids": [
+        43134
+      ],
+      "target_entity_id": 828,
+      "target_name": "PT Nitrasanata Dharma Tbk",
+      "target_ticker": "JECX",
+      "effective_pct": 30.32,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        577247
+      ],
+      "expected_path": "PT Elang Mahkota Teknologi Tbk -> PT Sarana Meditama Metropolitan Tbk -> PT Nitrasanata Dharma Tbk",
+      "source_headline": "Grup Emtek Same Jaring Lagi Investasi Saham Jecx Rp601 Miliar"
+    },
+    {
+      "id": "mh_21",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh JARDINE MATHESON SOUTHEAST ASIA LIMITED terkait Bantu anak usaha ambil alih piutang Acset Indonusa?",
+      "seed_entity_ids": [
+        568003
+      ],
+      "bridge_entity_ids": [
+        6
+      ],
+      "target_entity_id": 2518,
+      "target_name": "PT United Tractors Tbk",
+      "target_ticker": "UNTR",
+      "effective_pct": 29.82,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        627055,
+        626990,
+        608680,
+        603685,
+        603369
+      ],
+      "expected_path": "JARDINE MATHESON SOUTHEAST ASIA LIMITED -> Astra International -> PT United Tractors Tbk",
+      "source_headline": "Bantu anak usaha, United Tractors ambil alih piutang Acset Indonusa"
+    },
+    {
+      "id": "mh_22",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Gratamulia Pratama terkait Bank Bayar Kupon Tiga Obligasi Rp 31,68 Miliar pada Januari 2027?",
+      "seed_entity_ids": [
+        571957
+      ],
+      "bridge_entity_ids": [
+        25113
+      ],
+      "target_entity_id": 34989,
+      "target_name": "PT Bank Victoria International Tbk",
+      "target_ticker": "BVIC",
+      "effective_pct": 27.21,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        613053
+      ],
+      "expected_path": "PT Gratamulia Pratama -> PT Victoria Investama Tbk -> PT Bank Victoria International Tbk",
+      "source_headline": "Bank Victoria Bayar Kupon Tiga Obligasi Rp 31,68 Miliar pada Januari 2027"
+    },
+    {
+      "id": "mh_23",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Bakrie Global Ventura terkait Ardi Bakrie Minta VIVA Terus Jaga Kepercayaan Publik di Usia 18 Tahun?",
+      "seed_entity_ids": [
+        44464
+      ],
+      "bridge_entity_ids": [
+        18118
+      ],
+      "target_entity_id": 20343,
+      "target_name": "PT Intermedia Capital Tbk",
+      "target_ticker": "MDIA",
+      "effective_pct": 26.59,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        630401,
+        539369,
+        531402,
+        456624
+      ],
+      "expected_path": "PT Bakrie Global Ventura -> PT Visi Media Asia Tbk -> PT Intermedia Capital Tbk",
+      "source_headline": "Ardi Bakrie Minta VIVA Terus Jaga Kepercayaan Publik di Usia 18 Tahun"
+    },
+    {
+      "id": "mh_24",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh INTI ANUGERAH PRATAMA, PT terkait Emiten Grup Lippo Tebar Dividen Interim Yield 14 PBV Cuma 0,5?",
+      "seed_entity_ids": [
+        570287
+      ],
+      "bridge_entity_ids": [
+        38783
+      ],
+      "target_entity_id": 58899,
+      "target_name": "PT Multi Prima Sejahtera Tbk",
+      "target_ticker": "LPIN",
+      "effective_pct": 26.25,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        612122,
+        611686,
+        611172
+      ],
+      "expected_path": "INTI ANUGERAH PRATAMA, PT -> PT Multipolar Tbk -> PT Multi Prima Sejahtera Tbk",
+      "source_headline": "Emiten Grup Lippo Tebar Dividen Interim, Yield 14%, PBV Cuma 0,5"
+    },
+    {
+      "id": "mh_25",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh INTI ANUGERAH PRATAMA, PT terkait Grup Lippo Perbesar Kendali di Tomorrow World?",
+      "seed_entity_ids": [
+        570287
+      ],
+      "bridge_entity_ids": [
+        38783
+      ],
+      "target_entity_id": 18934,
+      "target_name": "PT Matahari Putra Prima",
+      "target_ticker": "MPPA",
+      "effective_pct": 24.79,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        604226,
+        604219,
+        603292
+      ],
+      "expected_path": "INTI ANUGERAH PRATAMA, PT -> PT Multipolar Tbk -> PT Matahari Putra Prima",
+      "source_headline": "Grup Lippo Perbesar Kendali di Tomorrow World"
+    },
+    {
+      "id": "mh_26",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Sentosa Bersama Mitra terkait Bei Rombak Penghuni Issi Byan Hingga Jarr Keluar?",
+      "seed_entity_ids": [
+        44019
+      ],
+      "bridge_entity_ids": [
+        3967
+      ],
+      "target_entity_id": 8373,
+      "target_name": "PT Raharja Energi Cepu Tbk",
+      "target_ticker": "RATU",
+      "effective_pct": 24.57,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        514283,
+        510608,
+        488798,
+        485058
+      ],
+      "expected_path": "Sentosa Bersama Mitra -> PT Rukun Raharja Tbk -> PT Raharja Energi Cepu Tbk",
+      "source_headline": "Bei Rombak Penghuni Issi Byan Ratu Hingga Jarr Keluar"
+    },
+    {
+      "id": "mh_27",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Panin Financial Tbk. terkait PBV 0,2 Kali Yield Dividen 10 Awas Hati-hati?",
+      "seed_entity_ids": [
+        64902
+      ],
+      "bridge_entity_ids": [
+        5566
+      ],
+      "target_entity_id": 69152,
+      "target_name": "PT Clipan Finance Indonesia Tbk",
+      "target_ticker": "CFIN",
+      "effective_pct": 23.71,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        600644,
+        595119,
+        556702,
+        555066,
+        553106
+      ],
+      "expected_path": "PT Panin Financial Tbk. -> PT Bank Pan Indonesia Tbk -> PT Clipan Finance Indonesia Tbk",
+      "source_headline": "PBV 0,2 Kali, Yield Dividen 10%, Awas Hati-hati"
+    },
+    {
+      "id": "mh_28",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Kiky Suherlan terkait Kejar Target Pertumbuhan Penjualan Perkuat Strategi Pengembangan Produk Ritel?",
+      "seed_entity_ids": [
+        43375
+      ],
+      "bridge_entity_ids": [
+        34236
+      ],
+      "target_entity_id": 457876,
+      "target_name": "PT Trisula Textile Industries Tbk",
+      "target_ticker": "BELL",
+      "effective_pct": 21.31,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        577483,
+        572243
+      ],
+      "expected_path": "Kiky Suherlan -> PT Trisula International Tbk -> PT Trisula Textile Industries Tbk",
+      "source_headline": "Kejar Target Pertumbuhan Penjualan, BELL Perkuat Strategi Pengembangan Produk Ritel"
+    },
+    {
+      "id": "mh_29",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Edwin Soeryadjaya terkait Bidik Pertumbuhan Penjualan Mobil Bekas AUKSI 40 pada 2027?",
+      "seed_entity_ids": [
+        8258
+      ],
+      "bridge_entity_ids": [
+        6901
+      ],
+      "target_entity_id": 5478,
+      "target_name": "PT Mitra Pinasthika Mustika Tbk",
+      "target_ticker": "MPMX",
+      "effective_pct": 20.81,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        628595
+      ],
+      "expected_path": "Edwin Soeryadjaya -> PT Saratoga Investama Sedaya Tbk -> PT Mitra Pinasthika Mustika Tbk",
+      "source_headline": "MPMX Bidik Pertumbuhan Penjualan Mobil Bekas AUKSI 40% pada 2027"
+    },
+    {
+      "id": "mh_30",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Barito Pacific terkait Alasan Pergerakan Saham Jadi Sorotan Hingga BEI Turun Tangan?",
+      "seed_entity_ids": [
+        27
+      ],
+      "bridge_entity_ids": [
+        1468
+      ],
+      "target_entity_id": 8800,
+      "target_name": "PT Chandra Daya Investasi Tbk",
+      "target_ticker": "CDIA",
+      "effective_pct": 20.78,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        518149,
+        513441,
+        512290,
+        486294,
+        482487
+      ],
+      "expected_path": "Barito Pacific -> PT Chandra Asri Pacific Tbk -> PT Chandra Daya Investasi Tbk",
+      "source_headline": "Alasan Pergerakan Saham CDIA Jadi Sorotan Hingga BEI Turun Tangan"
+    },
+    {
+      "id": "mh_31",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh RD EDDY K SARIAATMADJA terkait Grup Emtek Jaring Lagi Investasi Saham Jecx Rp601 Miliar?",
+      "seed_entity_ids": [
+        569192
+      ],
+      "bridge_entity_ids": [
+        6571
+      ],
+      "target_entity_id": 43134,
+      "target_name": "PT Sarana Meditama Metropolitan Tbk",
+      "target_ticker": "SAME",
+      "effective_pct": 18.56,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        577247
+      ],
+      "expected_path": "RD EDDY K SARIAATMADJA -> PT Elang Mahkota Teknologi Tbk -> PT Sarana Meditama Metropolitan Tbk",
+      "source_headline": "Grup Emtek Same Jaring Lagi Investasi Saham Jecx Rp601 Miliar"
+    },
+    {
+      "id": "mh_32",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Adi Dinamika Investindo, PT terkait Bidik Pasar Non-Otomotif Kembangkan Platform Lelang Bidwin?",
+      "seed_entity_ids": [
+        568055
+      ],
+      "bridge_entity_ids": [
+        44743
+      ],
+      "target_entity_id": 12951,
+      "target_name": "PT Autopedia Sukses Lestari Tbk",
+      "target_ticker": "ASLC",
+      "effective_pct": 17.91,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        546432
+      ],
+      "expected_path": "Adi Dinamika Investindo, PT -> PT Adi Sarana Armada Tbk -> PT Autopedia Sukses Lestari Tbk",
+      "source_headline": "Autopedia Sukses (ASLC) Bidik Pasar Non-Otomotif, Kembangkan Platform Lelang Bidwin"
+    },
+    {
+      "id": "mh_33",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT ANDALAN UTAMA BINTARA terkait Kurangi Porsi Intan Perdana Tetap Pertahankan Saham Pengendali?",
+      "seed_entity_ids": [
+        568893
+      ],
+      "bridge_entity_ids": [
+        26338
+      ],
+      "target_entity_id": 44583,
+      "target_name": "PT. Puri Sentul Permai Tbk.",
+      "target_ticker": "KDTN",
+      "effective_pct": 15.65,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        608020
+      ],
+      "expected_path": "PT ANDALAN UTAMA BINTARA -> CSIS -> PT. Puri Sentul Permai Tbk.",
+      "source_headline": "Kurangi Porsi Intan Perdana Tetap Pertahankan Saham Pengendali Kdtn"
+    },
+    {
+      "id": "mh_34",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh HANNAWELL GROUP LIMITED terkait KFC Masih Rugi Aset Peternakannya Bareng Anak Haji Isam Naik 52?",
+      "seed_entity_ids": [
+        569052
+      ],
+      "bridge_entity_ids": [
+        2674
+      ],
+      "target_entity_id": 298,
+      "target_name": "PT Fast Food Indonesia Tbk",
+      "target_ticker": "FAST",
+      "effective_pct": 14.76,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        561797,
+        560810,
+        557866,
+        555630,
+        550073
+      ],
+      "expected_path": "HANNAWELL GROUP LIMITED -> PT Indoritel Makmur Internasional Tbk -> PT Fast Food Indonesia Tbk",
+      "source_headline": "KFC Masih Rugi, Aset Peternakannya Bareng Anak Haji Isam Naik 52%"
+    },
+    {
+      "id": "mh_35",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Panin Financial Tbk. terkait BI Rate Naik Intip Sektor Saham yang Rentan dan Tahan Banting?",
+      "seed_entity_ids": [
+        64902
+      ],
+      "bridge_entity_ids": [
+        5566
+      ],
+      "target_entity_id": 3191,
+      "target_name": "Panin Sekuritas",
+      "target_ticker": "PANS",
+      "effective_pct": 13.35,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        621615
+      ],
+      "expected_path": "PT Panin Financial Tbk. -> PT Bank Pan Indonesia Tbk -> Panin Sekuritas",
+      "source_headline": "BI Rate Naik, Intip Sektor Saham yang Rentan dan Tahan Banting"
+    },
+    {
+      "id": "mh_36",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT Saratoga Investama Sedaya Tbk terkait Ancang-Ancang Siapkan Fasilitas CIL Rp 1,71 Triliun?",
+      "seed_entity_ids": [
+        6901
+      ],
+      "bridge_entity_ids": [
+        1088
+      ],
+      "target_entity_id": 2790,
+      "target_name": "PT Merdeka Gold Resources Tbk",
+      "target_ticker": "EMAS",
+      "effective_pct": 12.57,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        627912,
+        620574,
+        600481,
+        593817,
+        593443
+      ],
+      "expected_path": "PT Saratoga Investama Sedaya Tbk -> PT Merdeka Copper Gold Tbk -> PT Merdeka Gold Resources Tbk",
+      "source_headline": "Ancang-Ancang Merdeka Gold (EMAS) Siapkan Fasilitas CIL Rp 1,71 Triliun"
+    },
+    {
+      "id": "mh_37",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh PT MNC Asia Holding Tbk terkait Keuangan Bank Hary Tanoe Makin Babak Belur Rasio Likuditas dan NSFR di?",
+      "seed_entity_ids": [
+        18293
+      ],
+      "bridge_entity_ids": [
+        3141
+      ],
+      "target_entity_id": 3139,
+      "target_name": "PT Bank MNC Internasional Tbk",
+      "target_ticker": "BABP",
+      "effective_pct": 12.53,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        603918,
+        602453,
+        603436,
+        575966,
+        565455
+      ],
+      "expected_path": "PT MNC Asia Holding Tbk -> PT MNC Kapital Indonesia Tbk -> PT Bank MNC Internasional Tbk",
+      "source_headline": "Keuangan Bank Hary Tanoe Makin Babak Belur: Rasio Likuditas dan NSFR di Bawah Batas Minimum OJK"
+    },
+    {
+      "id": "mh_38",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh MEDCO DAYA ABADI LESTARI PT terkait Bandara Poto Tano Diresmikan Buka Pintu Ekonomi Sumbawa Barat?",
+      "seed_entity_ids": [
+        570469
+      ],
+      "bridge_entity_ids": [
+        15
+      ],
+      "target_entity_id": 1885,
+      "target_name": "PT Amman Mineral Internasional Tbk",
+      "target_ticker": "AMMN",
+      "effective_pct": 10.77,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        628694,
+        624004,
+        620231,
+        522757,
+        522756
+      ],
+      "expected_path": "MEDCO DAYA ABADI LESTARI PT -> Medco Energi Internasional -> PT Amman Mineral Internasional Tbk",
+      "source_headline": "Bandara Poto Tano Diresmikan, Buka Pintu Ekonomi Sumbawa Barat"
+    },
+    {
+      "id": "mh_39",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh HANNAWELL GROUP LIMITED terkait Sari Dapat Fasilitas Installment Loan Rp 200 Miliar?",
+      "seed_entity_ids": [
+        569052
+      ],
+      "bridge_entity_ids": [
+        2674
+      ],
+      "target_entity_id": 2599,
+      "target_name": "PT Nippon Indosari Corpindo Tbk",
+      "target_ticker": "ROTI",
+      "effective_pct": 10.14,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        510626,
+        510606,
+        496804
+      ],
+      "expected_path": "HANNAWELL GROUP LIMITED -> PT Indoritel Makmur Internasional Tbk -> PT Nippon Indosari Corpindo Tbk",
+      "source_headline": "Sari Roti (ROTI) Dapat Fasilitas Installment Loan Rp 200 Miliar"
+    },
+    {
+      "id": "mh_40",
+      "question": "Bagaimana perkembangan emiten afiliasi yang dikendalikan tidak langsung oleh Edwin Soeryadjaya terkait Lunasi Obligasi Rp129 Triliun?",
+      "seed_entity_ids": [
+        8258
+      ],
+      "bridge_entity_ids": [
+        6901
+      ],
+      "target_entity_id": 1088,
+      "target_name": "PT Merdeka Copper Gold Tbk",
+      "target_ticker": "MDKA",
+      "effective_pct": 6.99,
+      "hop_count": 2,
+      "gold_sitemap_ids": [
+        611204,
+        603324,
+        603322,
+        598195,
+        598193
+      ],
+      "expected_path": "Edwin Soeryadjaya -> PT Saratoga Investama Sedaya Tbk -> PT Merdeka Copper Gold Tbk",
+      "source_headline": "Merdeka Copper Gold Mdka Lunasi Obligasi Rp129 Triliun"
+    }
+  ],
+  "single_hop": [
+    {
+      "id": "sh_01",
+      "question": "Bagaimana kinerja terbaru Airlangga Hartarto tahun ini?",
+      "entity_id": 385,
+      "entity_name": "Airlangga Hartarto"
+    },
+    {
+      "id": "sh_02",
+      "question": "Bagaimana kinerja terbaru Sugiono tahun ini?",
+      "entity_id": 4238,
+      "entity_name": "Sugiono"
+    },
+    {
+      "id": "sh_03",
+      "question": "Bagaimana kinerja terbaru Asep Safrudin tahun ini?",
+      "entity_id": 84349,
+      "entity_name": "Asep Safrudin"
+    },
+    {
+      "id": "sh_04",
+      "question": "Bagaimana kinerja terbaru Divisi Humas Polri tahun ini?",
+      "entity_id": 83839,
+      "entity_name": "Divisi Humas Polri"
+    },
+    {
+      "id": "sh_05",
+      "question": "Bagaimana kinerja terbaru Komisi Kode Etik Polri (KKEP) tahun ini?",
+      "entity_id": 331565,
+      "entity_name": "Komisi Kode Etik Polri (KKEP)"
+    },
+    {
+      "id": "sh_06",
+      "question": "Bagaimana kinerja terbaru Muhammadiyah tahun ini?",
+      "entity_id": 35060,
+      "entity_name": "Muhammadiyah"
+    },
+    {
+      "id": "sh_07",
+      "question": "Bagaimana kinerja terbaru Destry Damayanti tahun ini?",
+      "entity_id": 949,
+      "entity_name": "Destry Damayanti"
+    },
+    {
+      "id": "sh_08",
+      "question": "Bagaimana kinerja terbaru Pengadilan Negeri Jakarta Timur tahun ini?",
+      "entity_id": 82621,
+      "entity_name": "Pengadilan Negeri Jakarta Timur"
+    },
+    {
+      "id": "sh_09",
+      "question": "Bagaimana kinerja terbaru PDI Perjuangan tahun ini?",
+      "entity_id": 44,
+      "entity_name": "PDI Perjuangan"
+    },
+    {
+      "id": "sh_10",
+      "question": "Bagaimana kinerja terbaru Kementerian Ketenagakerjaan tahun ini?",
+      "entity_id": 301,
+      "entity_name": "Kementerian Ketenagakerjaan"
+    },
+    {
+      "id": "sh_11",
+      "question": "Bagaimana kinerja terbaru Danantara Indonesia tahun ini?",
+      "entity_id": 2850,
+      "entity_name": "Danantara Indonesia"
+    },
+    {
+      "id": "sh_12",
+      "question": "Bagaimana kinerja terbaru Raja Juli Antoni tahun ini?",
+      "entity_id": 5054,
+      "entity_name": "Raja Juli Antoni"
+    },
+    {
+      "id": "sh_13",
+      "question": "Bagaimana kinerja terbaru Susatyo Purnomo Condro tahun ini?",
+      "entity_id": 152886,
+      "entity_name": "Susatyo Purnomo Condro"
+    },
+    {
+      "id": "sh_14",
+      "question": "Bagaimana kinerja terbaru Komisi III DPR RI tahun ini?",
+      "entity_id": 21285,
+      "entity_name": "Komisi III DPR RI"
+    },
+    {
+      "id": "sh_15",
+      "question": "Bagaimana kinerja terbaru TNI tahun ini?",
+      "entity_id": 1036,
+      "entity_name": "TNI"
+    },
+    {
+      "id": "sh_16",
+      "question": "Bagaimana kinerja terbaru Agus Harimurti Yudhoyono tahun ini?",
+      "entity_id": 3159,
+      "entity_name": "Agus Harimurti Yudhoyono"
+    },
+    {
+      "id": "sh_17",
+      "question": "Bagaimana kinerja terbaru Said Iqbal tahun ini?",
+      "entity_id": 2657,
+      "entity_name": "Said Iqbal"
+    },
+    {
+      "id": "sh_18",
+      "question": "Bagaimana kinerja terbaru Ahrie Sonta Nasution tahun ini?",
+      "entity_id": 125163,
+      "entity_name": "Ahrie Sonta Nasution"
+    },
+    {
+      "id": "sh_19",
+      "question": "Bagaimana kinerja terbaru Polda Jawa Timur tahun ini?",
+      "entity_id": 41243,
+      "entity_name": "Polda Jawa Timur"
+    },
+    {
+      "id": "sh_20",
+      "question": "Bagaimana kinerja terbaru Bahlil Lahadalia tahun ini?",
+      "entity_id": 717,
+      "entity_name": "Bahlil Lahadalia"
+    }
+  ]
+}

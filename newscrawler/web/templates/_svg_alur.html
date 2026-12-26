@@ -1,0 +1,65 @@
+{#- SYS-341 (#707, ADR-054): Story Arc Swimlane DAG SVG + <=375px tree fallback. -#}
+<section class="svg-surface surface-card" id="svg-alur" aria-labelledby="svg-alur-heading">
+  <div class="svg-surface-head">
+    <div class="entity-badges">
+      <span class="badge-pill badge-accent">{{ copy.SVG_ALUR_HEADING }}</span>
+      {% if view.arcs %}<span class="badge-pill">{{ copy.SVG_COUNT_ARCS.format(n=view.arcs|length) }}</span>{% endif %}
+    </div>
+    <h1 id="svg-alur-heading">{{ view.entity.name }}</h1>
+    <p class="svg-surface-sub">{{ copy.SVG_ALUR_SUB }}</p>
+    <p class="svg-surface-hint">{{ copy.SVG_INSPECTOR_HINT }}</p>
+  </div>
+
+  {% if view.nodes %}
+  <div class="svg-canvas-wrap svg-canvas-desktop">
+    <svg class="svg-diagram" viewBox="0 0 {{ view.svg_width }} {{ view.svg_height }}" role="img" aria-label="{{ copy.SVG_ALUR_TITLE.format(name=view.entity.name) }}">
+      {% for e in view.edges %}
+      <path class="svg-edge-path" d="{{ e.d }}" />
+      {% endfor %}
+      {% for n in view.nodes %}
+      <g class="svg-node"
+         role="button"
+         tabindex="0"
+         aria-label="{{ n.aria_label }}"
+         hx-get="{{ n.inspector_url }}"
+         hx-target="#context-inspector"
+         hx-swap="innerHTML"
+         data-inspector-trigger="true"
+         data-focus-restore="escape">
+        <rect class="svg-node-box{% if n.is_turning_point %} is-turning{% endif %}"
+              x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="8" />
+        <circle class="svg-compass-dot" cx="{{ n.x + 14 }}" cy="{{ n.y + 18 }}" r="{{ n.dot_r }}" />
+        <text class="svg-node-title" x="{{ n.x + 30 }}" y="{{ n.y + 22 }}">{{ n.short_label }}</text>
+        <text class="svg-node-meta" x="{{ n.x + 12 }}" y="{{ n.y + 44 }}">{{ n.date_label }} · {{ copy.SVG_COUNT_PORTALS.format(n=n.n_outlets) }}</text>
+        {% if n.is_turning_point %}
+        <text class="svg-node-badge-turning" x="{{ n.x + 12 }}" y="{{ n.y + 59 }}">{{ copy.SVG_ALUR_TURNING_BADGE }}</text>
+        {% endif %}
+      </g>
+      {% endfor %}
+    </svg>
+  </div>
+
+  <div class="svg-mobile-fallback" aria-label="{{ copy.SVG_MOBILE_TREE_LABEL }}">
+    <ol class="svg-tree-list">
+      {% for n in view.nodes %}
+      <li class="svg-tree-item" data-depth="{{ n.layer if n.layer <= 3 else 3 }}">
+        <a class="svg-tree-link"
+           href="/peristiwa/{{ n.event_id }}/spektrum"
+           hx-get="{{ n.inspector_url }}"
+           hx-target="#context-inspector"
+           hx-swap="innerHTML"
+           data-focus-restore="escape">
+          <span{{ news_lang() }}>{{ n.label }}</span>
+          <span class="svg-tree-meta">
+            {{ n.date_label }} · {{ copy.SVG_COUNT_PORTALS.format(n=n.n_outlets) }}
+            {% if n.is_turning_point %} · {{ copy.SVG_ALUR_TURNING_BADGE }}{% endif %}
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% else %}
+  <p class="empty">{{ copy.SVG_ALUR_EMPTY }}</p>
+  {% endif %}
+</section>

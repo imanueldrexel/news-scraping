@@ -11,6 +11,7 @@ from typing import Dict, List, Optional, Sequence
 
 from qdrant_client import models
 
+from newscrawler.core import safe_log
 from newscrawler.domain.repositories.chunk_search_repository import (
     HEALTH_ENCODER_MISMATCH, HEALTH_OK, HEALTH_UNAVAILABLE, ChunkHit, ChunkPoint,
     ChunkSearchRepository, ChunkSearchUnavailable, EncoderMismatchError, EncoderRecord,
@@ -33,12 +34,15 @@ SEARCH_PARAMS = models.SearchParams(quantization=models.QuantizationSearchParams
 
 
 class QdrantChunkSearchRepository(ChunkSearchRepository):
-    def __init__(self, client, encoder: EncoderRecord, collections: Optional[Dict[int, str]] = None):
+    def __init__(self, client, encoder: EncoderRecord, collections: Optional[Dict[int, str]] = None,
+                 search_params: Optional[models.SearchParams] = None):
         """`client` is a qdrant_client.QdrantClient; `encoder` is the one this process embeds
-        with; `collections` maps level -> collection name (tests use throwaway names)."""
+        with; `collections` maps level -> collection name (tests use throwaway names);
+        `search_params` replaces SEARCH_PARAMS for every search."""
         self.client = client
         self.encoder = encoder
         self.collections = dict(collections or COLLECTIONS)
+        self.search_params = search_params or SEARCH_PARAMS
 
     def ensure_collections(self) -> None:
         """Create each missing collection with the ADR-040 settings and payload indexes.
@@ -70,7 +74,7 @@ class QdrantChunkSearchRepository(ChunkSearchRepository):
             query=[float(x) for x in vector],
             limit=k,
             query_filter=_filter(filters),
-            search_params=SEARCH_PARAMS,
+            search_params=self.search_params,
             with_payload=["sitemap_id", "posted_at"],
         )
         return [ChunkHit(int(p.id), int(p.payload["sitemap_id"]), p.payload.get("posted_at"), float(p.score))
@@ -115,7 +119,7 @@ class QdrantChunkSearchRepository(ChunkSearchRepository):
         try:
             recorded = [self._recorded_encoder(name) for name in self.collections.values()]
         except Exception as e:  # noqa: BLE001 -- the probe reports any failure as unavailable
-            logger.warning(f"Qdrant health: unavailable ({type(e).__name__}: {e})")
+            logger.warning(f"Qdrant health: unavailable ({safe_log.describe(e)})")
             return HEALTH_UNAVAILABLE
         if any(r is None for r in recorded):
             return HEALTH_UNAVAILABLE
@@ -188,4 +192,7 @@ def _filter(filters: Optional[SearchFilters]) -> Optional[models.Filter]:
         must.append(models.FieldCondition(key="source", match=models.MatchAny(any=list(filters.sources))))
     if filters.topics:
         must.append(models.FieldCondition(key="topic", match=models.MatchAny(any=list(filters.topics))))
+    if filters.sitemap_ids:
+        must.append(models.FieldCondition(key="sitemap_id",
+                                          match=models.MatchAny(any=[int(s) for s in filters.sitemap_ids])))
     return models.Filter(must=must) if must else None

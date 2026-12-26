@@ -1,0 +1,362 @@
+[
+  {
+    "item_id": "anchor_pos_01",
+    "source": "PIKIRANRAKYAT",
+    "canonical_name": "Budi Santoso",
+    "raw_variants": ["Penulis: Budi Santoso \n\n Editor: Tim Sari"],
+    "articles_90d": 42,
+    "label": "correct",
+    "rule": "multiline_penulis_editor_stripped"
+  },
+  {
+    "item_id": "anchor_pos_02",
+    "source": "DETIK",
+    "canonical_name": "Andi Hidayat",
+    "raw_variants": ["Reporter: Andi Hidayat | Editor: Sari"],
+    "articles_90d": 120,
+    "label": "correct",
+    "rule": "pipe_reporter_editor_stripped"
+  },
+  {
+    "item_id": "anchor_pos_03",
+    "source": "KONTAN",
+    "canonical_name": "Yudho Winarto",
+    "raw_variants": ["Yudho Winarto"],
+    "articles_90d": 95,
+    "label": "correct",
+    "rule": "clean_full_name"
+  },
+  {
+    "item_id": "anchor_pos_04",
+    "source": "KONTAN",
+    "canonical_name": "Handoyo",
+    "raw_variants": ["Handoyo"],
+    "articles_90d": 88,
+    "label": "correct",
+    "rule": "indonesian_mononym"
+  },
+  {
+    "item_id": "anchor_pos_05",
+    "source": "JPNN",
+    "canonical_name": "Dedi Sofian",
+    "raw_variants": ["Dedi Sofian, JPNN.com"],
+    "articles_90d": 35,
+    "label": "correct",
+    "rule": "outlet_suffix_stripped"
+  },
+  {
+    "item_id": "anchor_pos_06",
+    "source": "VIVA",
+    "canonical_name": "Elok Aprianto",
+    "raw_variants": ["Elok Aprianto (jombang)"],
+    "articles_90d": 64,
+    "label": "correct",
+    "rule": "city_paren_stripped"
+  },
+  {
+    "item_id": "anchor_pos_07",
+    "source": "KONTAN",
+    "canonical_name": "Chelsea Anastasia",
+    "raw_variants": ["Penulis:  Chelsea Anastasia ,  Chelsea Anastasia"],
+    "articles_90d": 51,
+    "label": "correct",
+    "rule": "duplicate_penulis_deduped"
+  },
+  {
+    "item_id": "anchor_pos_08",
+    "source": "PIKIRANRAKYAT",
+    "canonical_name": "Miradin Syahbana Rizky",
+    "raw_variants": ["Penulis: Miradin Syahbana Rizky \n \n Editor: Tim Berita KBB"],
+    "articles_90d": 110,
+    "label": "correct",
+    "rule": "multiline_penulis_editor_stripped"
+  },
+  {
+    "item_id": "anchor_pos_09",
+    "source": "BLOOMBERGTECHNOZ",
+    "canonical_name": "Dinda D",
+    "raw_variants": ["Dinda D"],
+    "articles_90d": 17,
+    "label": "correct",
+    "rule": "name_with_surname_initial"
+  },
+  {
+    "item_id": "anchor_pos_10",
+    "source": "KUMPARAN",
+    "canonical_name": "M Lutfan D",
+    "raw_variants": ["M Lutfan D"],
+    "articles_90d": 73,
+    "label": "correct",
+    "rule": "name_with_initials"
+  },
+  {
+    "item_id": "anchor_pos_11",
+    "source": "JPNN",
+    "canonical_name": "M. Fathra Nazrul Islam",
+    "raw_variants": ["M. Fathra Nazrul Islam"],
+    "articles_90d": 91,
+    "label": "correct",
+    "rule": "dotted_initial_full_name"
+  },
+  {
+    "item_id": "anchor_pos_12",
+    "source": "SINDONEWS",
+    "canonical_name": "Sucipto",
+    "raw_variants": ["Sucipto"],
+    "articles_90d": 77,
+    "label": "correct",
+    "rule": "indonesian_mononym"
+  },
+  {
+    "item_id": "anchor_pos_13",
+    "source": "VIVA",
+    "canonical_name": "Fuska Sani Evani",
+    "raw_variants": ["Fuska Sani Evani/Wuri D"],
+    "articles_90d": 39,
+    "label": "correct",
+    "rule": "multi_author_slash_split"
+  },
+  {
+    "item_id": "anchor_pos_14",
+    "source": "INVESTORID",
+    "canonical_name": "Indah Handayani",
+    "raw_variants": ["Indah Handayani"],
+    "articles_90d": 145,
+    "label": "correct",
+    "rule": "clean_full_name"
+  },
+  {
+    "item_id": "anchor_pos_15",
+    "source": "KATADATA",
+    "canonical_name": "Desy Setyowati",
+    "raw_variants": ["Desy Setyowati"],
+    "articles_90d": 42,
+    "label": "correct",
+    "rule": "clean_full_name"
+  },
+  {
+    "item_id": "anchor_pos_16",
+    "source": "WARTAEKONOMI",
+    "canonical_name": "Dwi Aditya Putra",
+    "raw_variants": ["Dwi Aditya Putra"],
+    "articles_90d": 210,
+    "label": "correct",
+    "rule": "clean_full_name"
+  },
+  {
+    "item_id": "anchor_pos_17",
+    "source": "METROTVNEWS",
+    "canonical_name": "Whisnu M",
+    "raw_variants": ["Whisnu M"],
+    "articles_90d": 63,
+    "label": "correct",
+    "rule": "name_with_surname_initial"
+  },
+  {
+    "item_id": "anchor_pos_18",
+    "source": "PIKIRANRAKYAT",
+    "canonical_name": "Eviyanti",
+    "raw_variants": ["Penulis: Eviyanti \n \n Editor: Tim Portal Purwokerto"],
+    "articles_90d": 49,
+    "label": "correct",
+    "rule": "mononym_with_editor_stripped"
+  },
+  {
+    "item_id": "anchor_pos_19",
+    "source": "TRIBUN",
+    "canonical_name": "Chaerul Umam",
+    "raw_variants": ["Chaerul Umam"],
+    "articles_90d": 84,
+    "label": "correct",
+    "rule": "clean_full_name"
+  },
+  {
+    "item_id": "anchor_pos_20",
+    "source": "IDXCHANNEL",
+    "canonical_name": "Wahyu Dwi Anggoro",
+    "raw_variants": ["Wahyu Dwi Anggoro"],
+    "articles_90d": 102,
+    "label": "correct",
+    "rule": "clean_full_name"
+  },
+  {
+    "item_id": "anchor_neg_01",
+    "source": "DETIK",
+    "canonical_name": "Tim detikFinance",
+    "raw_variants": ["Tim detikFinance"],
+    "articles_90d": 114,
+    "label": "wrong",
+    "rule": "desk_tim_prefix"
+  },
+  {
+    "item_id": "anchor_neg_02",
+    "source": "KONTAN",
+    "canonical_name": "Reuters",
+    "raw_variants": ["Sumber:  Reuters"],
+    "articles_90d": 420,
+    "label": "wrong",
+    "rule": "wire_agency_sumber"
+  },
+  {
+    "item_id": "anchor_neg_03",
+    "source": "IDNFINANCIALS",
+    "canonical_name": "(DH/MT)",
+    "raw_variants": ["(DH/MT)"],
+    "articles_90d": 28,
+    "label": "wrong",
+    "rule": "initials_only_parens"
+  },
+  {
+    "item_id": "anchor_neg_04",
+    "source": "KOMPAS",
+    "canonical_name": "Antara",
+    "raw_variants": ["Antara"],
+    "articles_90d": 310,
+    "label": "wrong",
+    "rule": "wire_agency"
+  },
+  {
+    "item_id": "anchor_neg_05",
+    "source": "JPNN",
+    "canonical_name": "Tim Redaksi",
+    "raw_variants": ["Tim Redaksi"],
+    "articles_90d": 250,
+    "label": "wrong",
+    "rule": "desk_tim_redaksi"
+  },
+  {
+    "item_id": "anchor_neg_06",
+    "source": "VIVA",
+    "canonical_name": "Redaksi Padang",
+    "raw_variants": ["Redaksi Padang"],
+    "articles_90d": 195,
+    "label": "wrong",
+    "rule": "desk_redaksi_regional"
+  },
+  {
+    "item_id": "anchor_neg_07",
+    "source": "IDXCHANNEL",
+    "canonical_name": "TIM RISET IDX CHANNEL",
+    "raw_variants": ["TIM RISET IDX CHANNEL"],
+    "articles_90d": 188,
+    "label": "wrong",
+    "rule": "desk_research_team"
+  },
+  {
+    "item_id": "anchor_neg_08",
+    "source": "DETIK",
+    "canonical_name": "Deutsche Welle (DW)",
+    "raw_variants": ["Deutsche Welle (DW)"],
+    "articles_90d": 205,
+    "label": "wrong",
+    "rule": "wire_international_media"
+  },
+  {
+    "item_id": "anchor_neg_09",
+    "source": "DETIK",
+    "canonical_name": "BBC Indonesia",
+    "raw_variants": ["BBC Indonesia"],
+    "articles_90d": 170,
+    "label": "wrong",
+    "rule": "wire_international_media"
+  },
+  {
+    "item_id": "anchor_neg_10",
+    "source": "ERAID",
+    "canonical_name": "ERA.ID",
+    "raw_variants": ["ERA.ID"],
+    "articles_90d": 10,
+    "label": "wrong",
+    "rule": "outlet_domain_name"
+  },
+  {
+    "item_id": "anchor_neg_11",
+    "source": "SINDONEWS",
+    "canonical_name": "SINDOnews.com",
+    "raw_variants": ["SINDOnews.com"],
+    "articles_90d": 92,
+    "label": "wrong",
+    "rule": "outlet_domain_name"
+  },
+  {
+    "item_id": "anchor_neg_12",
+    "source": "KOMPAS",
+    "canonical_name": "Tribun Jatim",
+    "raw_variants": ["Tribun Jatim"],
+    "articles_90d": 65,
+    "label": "wrong",
+    "rule": "outlet_regional_brand"
+  },
+  {
+    "item_id": "anchor_neg_13",
+    "source": "PIKIRANRAKYAT",
+    "canonical_name": "Kabar Banten",
+    "raw_variants": ["Penulis: Kabar Banten \n \n Editor: Kasiridho"],
+    "articles_90d": 80,
+    "label": "wrong",
+    "rule": "outlet_regional_brand"
+  },
+  {
+    "item_id": "anchor_neg_14",
+    "source": "KOMPAS",
+    "canonical_name": "Berbagai Sumber",
+    "raw_variants": ["Berbagai Sumber"],
+    "articles_90d": 44,
+    "label": "wrong",
+    "rule": "generic_source_label"
+  },
+  {
+    "item_id": "anchor_neg_15",
+    "source": "PIKIRANRAKYAT",
+    "canonical_name": "Penulis: Budi Santoso",
+    "raw_variants": ["Penulis: Budi Santoso \n\n Editor: Tim Sari"],
+    "articles_90d": 12,
+    "label": "wrong",
+    "rule": "unstripped_penulis_wrapper"
+  },
+  {
+    "item_id": "anchor_neg_16",
+    "source": "PIKIRANRAKYAT",
+    "canonical_name": "Tim Sari",
+    "raw_variants": ["Penulis: Budi Santoso \n\n Editor: Tim Sari"],
+    "articles_90d": 12,
+    "label": "wrong",
+    "rule": "editor_misattributed"
+  },
+  {
+    "item_id": "anchor_neg_17",
+    "source": "DETIK",
+    "canonical_name": "Sari",
+    "raw_variants": ["Reporter: Budi | Editor: Sari"],
+    "articles_90d": 9,
+    "label": "wrong",
+    "rule": "editor_misattributed"
+  },
+  {
+    "item_id": "anchor_neg_18",
+    "source": "JPNN",
+    "canonical_name": "Dedi Sofian, JPNN.com",
+    "raw_variants": ["Dedi Sofian, JPNN.com"],
+    "articles_90d": 15,
+    "label": "wrong",
+    "rule": "unstripped_outlet_suffix"
+  },
+  {
+    "item_id": "anchor_neg_19",
+    "source": "VIVA",
+    "canonical_name": "Elok Aprianto (jombang)",
+    "raw_variants": ["Elok Aprianto (jombang)"],
+    "articles_90d": 18,
+    "label": "wrong",
+    "rule": "unstripped_city_paren"
+  },
+  {
+    "item_id": "anchor_neg_20",
+    "source": "IDNFINANCIALS",
+    "canonical_name": "DH/MT",
+    "raw_variants": ["(DH/MT)"],
+    "articles_90d": 14,
+    "label": "wrong",
+    "rule": "initials_only_slash"
+  }
+]

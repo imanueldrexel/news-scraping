@@ -13,12 +13,12 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SCRIPTS = os.path.join(REPO, "scripts")
 TOOLKIT = ("repair_boilerplate_bodies", "rechunk_stale_chunks", "settle_out_of_scope_links",
            "drop_oversized_queued_chunks", "backfill_orphan_chunks", "recount_entity_mentions",
-           "repair_store_consistency", "requeue_cascaded_articles", "repair_faiss_posted_at")
+           "requeue_cascaded_articles")
 # The OPS-01 Telegram notifier is shared by eight scripts (the scheduled jobs too); moving it is not
 # DBT-67's change.
 NOT_A_REPAIR_STEP = {"notify_telegram"}
-STEPS = {"crawl_running", "_crawl_running", "parse_until", "too_close", "faiss_dirs", "_faiss_dirs",
-         "delete_vectors", "rechunk", "rechunk_articles", "vector_ids_for", "_NoEmbeddings", "NoEmbeddings",
+# SYS-304 retired the FAISS steps (faiss_dirs, delete_vectors, vector_ids_for, NoEmbeddings) with the indexes.
+STEPS = {"crawl_running", "_crawl_running", "parse_until", "too_close", "rechunk", "rechunk_articles",
          "recount_entity_counts", "sitemap_state", "_load_state"}
 
 
@@ -103,7 +103,7 @@ def test_the_scripts_call_the_modules_steps():
     """Imported by name: one object, so a test that patches the module's step or the script's name
     is patching the real thing, never a stale copy."""
     import importlib.util
-    for name, step in (("repair_boilerplate_bodies", "delete_vectors"), ("rechunk_stale_chunks", "rechunk"),
+    for name, step in (("repair_boilerplate_bodies", "backup"), ("rechunk_stale_chunks", "rechunk"),
                        ("settle_out_of_scope_links", "backup"), ("drop_oversized_queued_chunks", "crawl_running"),
                        ("backfill_orphan_chunks", "rechunk_articles")):
         spec = importlib.util.spec_from_file_location(f"dbt67_{name}", os.path.join(SCRIPTS, name + ".py"))
@@ -121,6 +121,6 @@ def test_backup_dir_is_read_in_the_module_only():
         assigned = {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
         imported = {a.asname or a.name for n in tree.body if isinstance(n, ast.ImportFrom)
                     and n.module == "newscrawler.tools.store_repair" for a in n.names}
-        if name in ("repair_store_consistency", "requeue_cascaded_articles"):
-            continue    # their own backups (OPS-04, SRC-54) predate the toolkit and are not its steps
+        if name == "requeue_cascaded_articles":
+            continue    # its own backup (SRC-54) predates the toolkit and is not one of its steps
         assert "BACKUP_DIR" not in assigned | imported, name

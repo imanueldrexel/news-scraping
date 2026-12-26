@@ -7,6 +7,7 @@ import time
 from typing import List, Optional
 from newscrawler.core.chunker import HierarchicalChunker
 from newscrawler.core.crawler_dict_list import CRAWLER_DICT
+from newscrawler.core.disk_full import DiskFullError, is_disk_full, safe_exc_text
 from newscrawler.core.constants import (
     SITEMAP_SOURCE_FAILURE_MIN, SITEMAP_SOURCE_FAILURE_RATIO, SOFT_THRESHOLD, SOURCE_THROTTLE_STREAK,
 )
@@ -119,7 +120,7 @@ class CrawlerServiceImpl(CrawlerService):
     def crawl_newsdetails(self, website_name: str, specific_sitemaps: List[SitemapDTO] = None,
                           deadline: Optional[float] = None):
         """`deadline` (SYS-139, ADR-011): a `_clock()` value after which no batch is started, so the
-        run ends, flushes its vectors and completes before the scheduler's hard kill."""
+        run ends, reconciles its chunks and completes before the scheduler's hard kill."""
         log_id = self.data_flow_repo.log_crawl_start(website_name, "full_text")
         # OPS-16 (c): `_record_fetch_failures` decides whether this run was a
         # source-wide failure, and that verdict has to outlive the log line. The
@@ -142,16 +143,26 @@ class CrawlerServiceImpl(CrawlerService):
             note = "; ".join(all_notes)[:1000] if all_notes else None
             self.data_flow_repo.log_crawl_complete(log_id, total_saved, note=note)
         except Exception as e:
+            # A block that unwound may have left its reconcile note on the repo: a SourceWorker reuses the
+            # repo for the next source, which must not report this source's note as its own.
+            pop_note = getattr(self.data_flow_repo, "pop_reconcile_note", None)
+            if callable(pop_note):
+                stale = pop_note()
+                if isinstance(stale, str) and stale:
+                    logger.warning(f"{website_name}: {stale}")
             self.data_flow_repo.log_crawl_failed(log_id, str(e))
             raise
 
     def _crawl_newsdetails_inner(self, website_name: str, specific_sitemaps: List[SitemapDTO] = None,
                                  deadline: Optional[float] = None) -> int:
-        # DBT-10 (#45): one vector-store save per source run, not one per batch.
+        # DBT-10 (#45) / SYS-298: every saved batch reconciles the chunk ids queued so far (the SYS-54 discards
+        # ride with the first one) once it has committed, and its failure note joins `_reconcile_notes`; the
+        # block's exit reconciles whatever is still queued (no batch, or one that raised) and parks its
+        # note for `pop_reconcile_note`.
         with self.data_flow_repo.deferred_embeddings(website_name):
             # SYS-57 (#191): a run of this source killed before its end (OPS-22's
             # timeout, a worker crash) had settled sitemaps as terminal without
-            # removing their vectors. The store still says so; clean up first.
+            # removing their chunk rows. The store still says so; clean up first.
             self._discard_terminal_embeddings(website_name, "an earlier run settled terminal (SYS-57)")
             return self._crawl_newsdetails_batches(website_name, specific_sitemaps, deadline)
 
@@ -285,6 +296,7 @@ class CrawlerServiceImpl(CrawlerService):
             # rejected rows too, since their headline is what SYS-38's
             # re-score and SYS-36's gold set read -- before the filter runs.
             self._write_back_page_headlines(website_name, newsdetails)
+            self._write_back_page_published_at(website_name, newsdetails)
 
             # Build sitemap lookup so the filter and the chunker both get
             # source/category metadata for this batch.
@@ -299,6 +311,7 @@ class CrawlerServiceImpl(CrawlerService):
             # stop being re-queued; the latter keeps the normal cooldown retry.
             rejected_filter_ids = []
             empty_extraction_ids = []
+            premium_ids = []
             for news in newsdetails:
                 try:
                     # Construct text for checking (Title + Content Snippet)
@@ -307,6 +320,12 @@ class CrawlerServiceImpl(CrawlerService):
                     full_text = " ".join(news.extracted_text) if isinstance(news.extracted_text, list) else str(news.extracted_text)
                     sitemap_meta = sitemap_by_id.get(news.sitemap_id)
                     category = sitemap_meta.category if sitemap_meta else None
+
+                    # SRC-102 (#741): headline and link stay on the sitemap row; nothing else.
+                    if news.meta_data.get("premium"):
+                        premium_ids.append(news.sitemap_id)
+                        gate_counts["premium"] += 1
+                        continue
 
                     # SYS-35: an article with no extracted body is an extraction
                     # failure whatever its category says. Before the category
@@ -341,13 +360,16 @@ class CrawlerServiceImpl(CrawlerService):
                     logger.warning(f"Error filtering news {news.sitemap_id}: {e}")
 
             passed_filter_total += len(important_newsdetails)
-            logger.info(f"                  Filtered: {len(newsdetails) - len(important_newsdetails)} unimportant articles.")
+            logger.info(f"                  Filtered: {len(newsdetails) - len(important_newsdetails) - len(premium_ids)} unimportant articles.")
             logger.info(f"                  Remaining: {len(important_newsdetails)} important articles.")
 
             if rejected_filter_ids:
                 self.data_flow_repo.mark_sitemaps_status(rejected_filter_ids, "rejected_filter")
             if empty_extraction_ids:
                 self.data_flow_repo.mark_sitemaps_status(empty_extraction_ids, "empty_extraction")
+            if premium_ids:
+                logger.info(f"{website_name}: {len(premium_ids)} premium preview(s), headline and link only")
+                self.data_flow_repo.mark_sitemaps_premium(premium_ids)
 
             if important_newsdetails:
                 try:
@@ -383,6 +405,13 @@ class CrawlerServiceImpl(CrawlerService):
                             if isinstance(rnote, str) and rnote:
                                 getattr(self, "_reconcile_notes", []).append(rnote)
                 except Exception as e:
+                    if is_disk_full(e):
+                        # OPS-81 (#645): not a bad batch -- the same disk fails every later batch too. End the
+                        # source as failed, with a name the scheduled crawl's disk-full alert always matches.
+                        detail = safe_exc_text(e)
+                        logger.error(f"Disk full saving batch {i//batch_size+1} for {website_name}: {detail}")
+                        raise DiskFullError(
+                            f"disk full saving batch {i//batch_size+1} of {website_name}: {detail}") from e
                     logger.error(f"Error saving batch {i//batch_size+1} for {website_name}: {e}")
                     continue
 
@@ -439,9 +468,9 @@ class CrawlerServiceImpl(CrawlerService):
 
     def _discard_terminal_embeddings(self, website_name: str, whose: str) -> None:
         """SYS-54 (#185): this source's sitemaps that are settled for good
-        (rejected, or a fetch failure at the cap) lose any vectors and chunk
-        rows they still have. Runs inside the source's deferred block, so the
-        deletions are flushed with its adds. SYS-57 (#191): the sitemaps come
+        (rejected, or a fetch failure at the cap) lose any chunk rows they still
+        have; the DELETE queues them, and the block's exit reconciles their
+        points out of Qdrant (SYS-304). SYS-57 (#191): the sitemaps come
         from the store, so this runs when the block opens (whatever a killed run
         left) and at the end (what this run settled). A failure here costs
         nothing the store check does not report, so it is logged, not raised:
@@ -449,12 +478,11 @@ class CrawlerServiceImpl(CrawlerService):
         try:
             deleted = self.data_flow_repo.discard_terminal_embeddings(website_name)
         except Exception as e:  # noqa: BLE001
-            logger.error(f"{website_name}: could not remove the vectors of settled sitemaps (SYS-54): {e!r}; "
-                         f"the next run of this source retries, check_store_consistency reports them and "
-                         f"repair_store_consistency removes them")
+            logger.error(f"{website_name}: could not remove the chunk rows of settled sitemaps (SYS-54): {e!r}; "
+                         f"the next run of this source retries")
             return
         if deleted:
-            logger.info(f"{website_name}: removed {deleted} vector(s) of sitemaps {whose}")
+            logger.info(f"{website_name}: removed {deleted} chunk row(s) of sitemaps {whose}")
 
     @staticmethod
     def _split_denied_by_category(website_name: str, sitemaps):
@@ -488,6 +516,25 @@ class CrawlerServiceImpl(CrawlerService):
             logger.warning(f"{website_name}: could not write back {len(headlines)} page headline(s): {e!r}")
             return
         logger.info(f"{website_name}: replaced {changed} URL-slug placeholder headline(s) with the page title")
+
+    def _write_back_page_published_at(self, website_name: str, newsdetails) -> None:
+        published_by_id = {
+            n.sitemap_id: n.published_at
+            for n in newsdetails
+            if getattr(n, "published_at", None) is not None
+        }
+        if not published_by_id:
+            return
+        updater = getattr(self.data_flow_repo, "update_sitemap_published_at", None)
+        if updater is None:
+            return
+        try:
+            changed = updater(published_by_id)
+        except Exception as e:
+            logger.warning(f"{website_name}: could not write back {len(published_by_id)} page published_at(s): {e!r}")
+            return
+        if changed:
+            logger.info(f"{website_name}: updated {changed} sitemap published_at value(s) from article pages")
 
     def _load_known_saved_pairs(self, website_name: str):
         """SYS-34: the (source, category) pairs that have ever produced a saved

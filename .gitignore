@@ -39,6 +39,7 @@ pip-delete-this-directory.txt
 
 # OPS-68/69: verification evidence and the TLC jar cache (kept local, cited by path in tickets)
 reports/verify-web/
+reports/rag_footprint/
 .claude/skills/verify-index-queue/.tools/
 .claude/skills/verify-index-queue/.runs/
 
@@ -184,3 +185,13 @@ package/*
 
 # SYS-121: KSEI > 1% holder files (monthly downloads, inputs to scripts/ingest_ksei_ownership.py)
 /data/ksei/
+
+# SYS-339 (ADR-052): Nightly HippoRAG sparse graph artifact (never commit binary .npz)
+/data/hippo_graph.npz
+*.npz
+
+# SYS-345 (ADR-055): nightly general entity network artifacts (never commit binary .npz)
+/data/general_network/
+
+# SYS-355: the 3D engine build tool; dependencies are never committed (the lockfile pins them)
+frontend/jaringan3d/node_modules/

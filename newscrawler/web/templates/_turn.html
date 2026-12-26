@@ -1,7 +1,7 @@
 {#- One question and its sources (POST /api/query/form). The answer arrives in a second
     request (hx-trigger="load"), so the sources are readable while it is written (ADR-005). -#}
 <article class="turn" id="turn-{{ turn_id }}" aria-labelledby="q-{{ turn_id }}">
-  <h2 class="turn-q" id="q-{{ turn_id }}" tabindex="-1">{{ question }}</h2>
+  <h2 class="turn-q" id="q-{{ turn_id }}" tabindex="-1"{{ news_lang() }}>{{ question }}</h2>
   {% if notice %}
   <p class="form-notice" role="alert">{{ notice }}</p>
   {% elif cards %}
@@ -33,12 +33,12 @@
               {% if c.date %}<span>{{ c.date }}</span>{% endif %}
               {% if c.topic_name %}<span class="topic">{{ c.topic_name }}</span>{% endif %}
             </div>
-            <p class="card-title">{{ c.title }}</p>
-            {% if c.snippet %}<p class="card-snippet">{{ c.snippet }}</p>{% endif %}
+            <p class="card-title"{{ news_lang() }}>{{ c.title }}</p>
+            {% if c.snippet %}<p class="card-snippet"{{ news_lang() }}>{{ c.snippet }}</p>{% endif %}
             {% if c.entities %}
             <ul class="card-entities" aria-label="{{ copy.CARD_ENTITIES_LABEL }}">
               {% for ent in c.entities %}
-              <li><a class="entity-chip" href="/entitas/{{ ent.entity_id }}">{{ ent.name }}</a></li>
+              <li><a class="entity-chip" href="/entitas/{{ ent.entity_id }}" hx-get="/entitas/{{ ent.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">{{ ent.name }}</a></li>
               {% endfor %}
             </ul>
             {% endif %}

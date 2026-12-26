@@ -1,0 +1,165 @@
+{#- SYS-315: Postgres-only live Entity & KSEI Inspector fragment rendered inside #context-inspector. -#}
+<div class="inspector-inner" data-inspector-entity-id="{{ page.entity.entity_id }}">
+  <div class="inspector-header">
+    <div class="inspector-title-group">
+      <div class="inspector-badges">
+        <span class="badge-pill">{{ copy.ENTITY_KINDS[page.entity.entity_type] }}</span>
+        {% if page.listed %}<span class="badge-pill badge-accent">{{ page.listed.ticker }}</span>{% endif %}
+        {% if page.listed and page.listed.sector != copy.ENTITY_SECTOR_NONE %}<span class="badge-pill">{{ page.listed.sector }}</span>{% endif %}
+      </div>
+      <h2 class="inspector-name" id="inspector-entity-name" tabindex="-1">{{ page.entity.name }}</h2>
+      <p class="inspector-meta">{{ copy.ENTITY_MENTIONS.format(n=copy.angka(page.entity.mention_count)) }}</p>
+    </div>
+    <div class="inspector-head-controls">
+      <button type="button" class="btn btn-secondary btn-sm inspector-pin-btn"
+              data-pin-entity
+              data-entity-id="{{ page.entity.entity_id }}"
+              data-entity-name="{{ page.entity.name }}"
+              data-entity-ticker="{{ page.listed.ticker if page.listed else (page.entity.ticker or '') }}"
+              data-pin-label="{{ copy.INSPECTOR_PIN }}"
+              data-unpin-label="{{ copy.INSPECTOR_UNPIN }}"
+              aria-pressed="false">{{ copy.INSPECTOR_PIN }}</button>
+      <button type="button" class="inspector-close-btn" data-inspector-close aria-label="{{ copy.INSPECTOR_CLOSE }}">×</button>
+    </div>
+  </div>
+
+  <div class="inspector-actions">
+    <a class="btn btn-primary btn-sm" href="{{ ask_href }}">{{ copy.ENTITY_ASK_ABOUT.format(name=page.entity.name) }}</a>
+    <a class="btn btn-quiet btn-sm" href="/entitas/{{ page.entity.entity_id }}">{{ copy.INSPECTOR_FULL_PAGE }}</a>
+  </div>
+
+  {% if page.listed %}
+  <section class="inspector-section inspector-ksei" id="inspector-ksei" aria-labelledby="inspector-ksei-heading">
+    <div class="inspector-section-head">
+      <h3 id="inspector-ksei-heading">{{ copy.ENTITY_HOLDERS }}</h3>
+      {% if page.listed.holders %}<span class="entity-meta">{{ copy.ENTITY_AS_OF.format(tanggal=page.listed.as_of) }}</span>{% endif %}
+    </div>
+    {% if page.listed.holders %}
+    <ul class="ksei-holders">
+      {% for h in page.listed.holders %}
+      <li>
+        <div class="ksei-holder-row">
+          <span class="ksei-holder-name">{{ h.name }}</span>
+          <span class="ksei-holder-pct">{{ h.stake }}</span>
+        </div>
+        <div class="ksei-bar-track" aria-hidden="true"><div class="ksei-bar-fill" style="width: {{ h.width }}%"></div></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">{{ copy.ENTITY_NO_HOLDERS }}</p>
+    {% endif %}
+
+    <div class="inspector-group-block">
+      <h4>{{ copy.ENTITY_GROUP }}</h4>
+      {% if page.listed.group %}
+      <ul class="ksei-group-chips">
+        {% for g in page.listed.group %}
+        <li>
+          <a class="ksei-group-chip" href="/entitas/{{ g.entity_id }}"
+             hx-get="/entitas/{{ g.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">
+            <span>{{ g.name }}</span>
+            <span class="badge-pill badge-accent">{{ g.ticker }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">{{ copy.ENTITY_NO_GROUP }}</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="inspector-section inspector-weeks" aria-labelledby="inspector-weeks-heading">
+    <div class="inspector-section-head">
+      <h3 id="inspector-weeks-heading">{{ copy.INSPECTOR_SPARKBAR_LABEL }}</h3>
+      {% set peak = page.weeks | sort(attribute="count", reverse=true) | first %}
+      <span class="entity-meta">
+        {%- if peak and peak.count %}{{ copy.ENTITY_WEEKS_PEAK.format(n=copy.angka(peak.count), tanggal=copy.tanggal_singkat(peak.start)) }}
+        {%- else %}{{ copy.ENTITY_WEEKS_NONE }}{% endif -%}
+      </span>
+    </div>
+    <svg class="inspector-sparkbar" viewBox="0 0 260 44" role="img" aria-label="{{ copy.ENTITY_WEEKS }}">
+      {% for w in page.weeks %}
+      {% set bar_h = ((w.height * 38) // 100) if w.count else 2 %}
+      {% set bar_y = 42 - bar_h %}
+      <rect class="spark-bar{% if w.count == 0 %} is-zero{% endif %}"
+            x="{{ loop.index0 * 10 + 1 }}" y="{{ bar_y }}" width="7" height="{{ bar_h }}" rx="1.5">
+        <title>{{ copy.ENTITY_WEEK.format(tanggal=copy.tanggal_singkat(w.start), n=copy.angka(w.count)) }}</title>
+      </rect>
+      {% endfor %}
+    </svg>
+    {% if page.weeks %}
+    <div class="weeks-axis" aria-hidden="true">
+      <span>{{ copy.tanggal_singkat(page.weeks[0].start) }}</span>
+      <span>{{ copy.tanggal_singkat(page.weeks[-1].start) }}</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="inspector-section inspector-comentions" aria-labelledby="inspector-comentions-heading">
+    <h3 id="inspector-comentions-heading">{{ copy.ENTITY_RAIL_STORIES if page.rail_mode == "same_story" else copy.ENTITY_RAIL_PAIRS }}</h3>
+    {% if page.rail_mode == "same_story" %}
+      {% if page.stories %}
+      <ul class="inspector-list">
+        {% for s in page.stories %}
+        <li class="inspector-list-item"{{ news_lang() }}>{{ s.judul }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">{{ copy.ENTITY_NO_RAIL }}</p>
+      {% endif %}
+    {% else %}
+      {% if page.pairs %}
+      <ul class="inspector-comention-list">
+        {% for p in page.pairs %}
+        <li>
+          {% if p.linked %}
+          <a class="inspector-comention-chip" href="/entitas/{{ p.entity_id }}"
+             hx-get="/entitas/{{ p.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">
+            <span>{{ p.name }}</span>
+            <span class="rail-count">{{ copy.angka(p.n) }}</span>
+          </a>
+          {% else %}
+          <span class="inspector-comention-chip">
+            <span>{{ p.name }}</span>
+            <span class="rail-count">{{ copy.angka(p.n) }}</span>
+          </span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">{{ copy.ENTITY_NO_RAIL }}</p>
+      {% endif %}
+    {% endif %}
+  </section>
+
+  {% if page.timeline and page.timeline.moments %}
+  <section class="inspector-section inspector-timeline" aria-labelledby="inspector-timeline-heading">
+    <h3 id="inspector-timeline-heading">{{ copy.ENTITY_TIMELINE }}</h3>
+    <ol class="inspector-moments">
+      {% for m in page.timeline.moments %}
+      <li class="inspector-moment">
+        <div class="inspector-moment-meta">
+          <span class="timeline-date">{{ m.date_range }}</span>
+          <span class="entity-meta">{{ m.counts }}</span>
+        </div>
+        {% if m.label %}<p class="inspector-moment-label"{{ news_lang() }}>{{ m.label }}</p>{% endif %}
+        {% if m.angles %}
+        <ul class="inspector-angles">
+          {% for a in m.angles[:2] %}
+          <li>
+            {% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+            <span class="entity-meta">{{ a.outlet }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+</div>

@@ -104,13 +104,12 @@ def env(monkeypatch):
     )
 
     monkeypatch.setattr(app_mod, "_get_processor", lambda: fake_proc)
-    monkeypatch.setattr(app_mod, "_refresh_faiss_if_stale", lambda: None)
     monkeypatch.setattr(app_mod, "_get_site_stats", lambda: SimpleNamespace(get=lambda: fake_stats))
     monkeypatch.setattr(app_mod, "_get_entity_store", lambda: store, raising=False)
     monkeypatch.setattr(app_mod, "_turns", TurnStore())
     monkeypatch.setattr(app_mod, "_sessions", SessionManager())
     monkeypatch.setattr(entity_pages, "ENTITY_RAIL", "comention")
-    return TestClient(app_mod.app), w, store, fake_proc
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"}), w, store, fake_proc
 
 
 # ── AC1 ──────────────────────────────────────────────────────────────────────
@@ -288,7 +287,7 @@ def test_ac5_rising_and_article_entity_filtering_and_no_faiss_on_entitas(monkeyp
         raise AssertionError("FAISS processor must not be loaded by /entitas routes")
 
     monkeypatch.setattr(app_mod, "_get_processor", _forbid_faiss)
-    client = TestClient(app_mod.app)
+    client = TestClient(app_mod.app, cookies={"ns2_lang": "id"})
     assert client.get("/entitas").status_code == 200
     assert client.get("/entitas", params={"q": "bank"}, headers={"HX-Request": "true"}).status_code == 200
     assert client.get("/entitas/203").status_code == 200

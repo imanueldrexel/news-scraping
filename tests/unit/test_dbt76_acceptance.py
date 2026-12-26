@@ -110,6 +110,10 @@ def test_ac1_eight_fixture_days_byte_identical_before_after(monkeypatch, tmp_pat
             else (lambda: FakeNewsroom(story=["bukan json", "bukan json"]))
         )
         old_path, old_ds = _run_generator(old_ng, monkeypatch, tmp_path / "old", arts, make_llm())
+        # SYS-308 (#663) intentionally added edition relevance filtering after BEFORE_SHA;
+        # disable it on the new run so DBT-76's Story-refactor parity check still compares
+        # all 12 SECTION_ORDER topics byte-for-byte against BEFORE_SHA.
+        monkeypatch.setattr(ng.newsletter_edition.relevance, "edition_eligible", lambda *a, **kw: True)
         new_path, new_ds = _run_generator(ng, monkeypatch, tmp_path / "new", arts, make_llm())
 
         assert Path(new_path).read_bytes() == Path(old_path).read_bytes()

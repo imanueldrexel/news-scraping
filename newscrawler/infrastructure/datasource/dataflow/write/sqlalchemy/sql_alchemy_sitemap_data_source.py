@@ -1,5 +1,5 @@
 from datetime import datetime, timezone, timedelta
-from sqlalchemy import text
+from sqlalchemy import and_, extract, or_, text, update
 from dataclasses import replace
 import logging
 from typing import Iterable, List, Dict, Set, Tuple
@@ -120,6 +120,33 @@ class SQLAlchemySitemapDataSource:
             existing.update({row.link: row.sitemap_id for row in rows})
         return existing
 
+    @staticmethod
+    def _is_hour_rounded(published_at: datetime) -> bool:
+        return (
+            published_at.minute == 0
+            and published_at.second == 0
+            and published_at.microsecond == 0
+        )
+
+    @classmethod
+    def _published_at_update_stmt(cls, sitemap_id: int, published_at: datetime):
+        if cls._is_hour_rounded(published_at):
+            guard = SitemapTable.published_at.is_(None)
+        else:
+            guard = or_(
+                SitemapTable.published_at.is_(None),
+                and_(
+                    extract("minute", SitemapTable.published_at) == 0,
+                    extract("second", SitemapTable.published_at) == 0,
+                ),
+            )
+        return (
+            update(SitemapTable)
+            .where(SitemapTable.sitemap_id == int(sitemap_id))
+            .where(guard)
+            .values(published_at=published_at)
+        )
+
     def save_sitemaps(self, sitemaps: List[NewsSitemapModel]) -> List[NewsSitemapModel]:
         if not sitemaps:
             return []
@@ -158,15 +185,8 @@ class SQLAlchemySitemapDataSource:
                 # --- Scenario A: Check Cache/DB ---
                 if lookup_key in existing_map:
                     final_id = existing_map[lookup_key]
-                    # SYS-114: a stored row gains its publication time once (first seen wins,
-                    # like posted_at); the link stays the only dedup key.
                     if sitemap.published_at is not None:
-                        session.execute(
-                            text(f"UPDATE {SitemapTable.__tablename__} SET {SitemapTable.published_at.name} = :p "
-                                 f"WHERE {SitemapTable.sitemap_id.name} = :id "
-                                 f"AND {SitemapTable.published_at.name} IS NULL"),
-                            {"p": sitemap.published_at, "id": final_id},
-                        )
+                        session.execute(self._published_at_update_stmt(final_id, sitemap.published_at))
 
                 # --- Scenario B: Insert New ---
                 else:
@@ -292,6 +312,26 @@ class SQLAlchemySitemapDataSource:
             )
             session.commit()
 
+    def mark_sitemaps_premium(self, sitemap_ids):
+        """SRC-102 (#741): a premium preview keeps headline and link only. `empty_extraction` with the
+        reason `premium`, and the failure count at the cap so it is never offered again (the same way
+        SRC-29 retires a row). scripts/reset_fetch_failures.py --like premium undoes it."""
+        if not sitemap_ids:
+            return
+        with self.client.get_session() as session:
+            session.execute(
+                text(
+                    f"UPDATE {SitemapTable.__tablename__} "
+                    f"SET {SitemapTable.crawl_status.name} = 'empty_extraction', "
+                    f"    {SitemapTable.fetch_failures.name} = :cap, "
+                    f"    {SitemapTable.last_fetch_error.name} = 'premium', "
+                    f"    {SitemapTable.last_crawl_attempt.name} = NOW() "
+                    f"WHERE {SitemapTable.sitemap_id.name} = ANY(:ids)"
+                ),
+                {"ids": list(sitemap_ids), "cap": int(SITEMAP_MAX_FETCH_FAILURES)},
+            )
+            session.commit()
+
     def increment_fetch_failures(self, sitemap_ids, error_msg: str = None):
         """SYS-09: bump fetch_failures for every sitemap_id that produced no
         NewsDetailsDTO this run (fetch failure or any exception in
@@ -373,6 +413,20 @@ class SQLAlchemySitemapDataSource:
                         f"AND {SitemapTable.headline.name} IS DISTINCT FROM :headline"
                     ),
                     {"id": int(sitemap_id), "headline": headline.strip()},
+                ).rowcount
+            session.commit()
+        return changed
+
+    def update_published_at(self, published_at_by_id: Dict[int, datetime]) -> int:
+        if not published_at_by_id:
+            return 0
+        changed = 0
+        with self.client.get_session() as session:
+            for sitemap_id, published_at in published_at_by_id.items():
+                if published_at is None:
+                    continue
+                changed += session.execute(
+                    self._published_at_update_stmt(sitemap_id, published_at)
                 ).rowcount
             session.commit()
         return changed
