@@ -37,6 +37,20 @@ logger.setLevel(logging.INFO)
 # 33 s vs threaded 32 s (EXPERIMENTS.md 2026-09-26 QA entry), so it costs nothing.
 LXML_PARSE_LOCK = threading.Lock()
 
+# SRC-101 (#740): the article URL is requested without the `?page=all` that `_get_link` adds to the
+# stored link (the stored form must not change, or every listed article looks new).
+FETCH_WITHOUT_PAGE_ALL = (WebsiteName.JPNN.value, WebsiteName.MERDEKA.value)
+
+
+class _FetchedUrl(str):
+    """SRC-101 (#740): an article URL that carries the page already fetched, so the last fallback
+    parses that page instead of downloading it again."""
+
+    def __new__(cls, url: str, html: str):
+        fetched = super().__new__(cls, url)
+        fetched.html = html
+        return fetched
+
 
 class NewsDetailsBatch(list):
     """What batch_crawling_details has always returned -- the NewsDetailsDTOs that
@@ -735,7 +749,7 @@ class Crawler:
         log line alone was never queryable."""
         try:
             url = sitemap.link
-            if self.website_name == "JPNN":
+            if self.website_name in FETCH_WITHOUT_PAGE_ALL:
                 url = sitemap.link.replace("?page=all", "")
             soup, fetch_reason = self._load_page(url)
             if soup is None:
@@ -745,6 +759,9 @@ class Crawler:
                 # AttributeError on a missing container) when the layout drifts. A crash
                 # must count as "extractor failed", not discard the article, so the
                 # fallback chain still runs and the sitemap still gets marked attempted.
+                # SRC-101: taken before any extractor touches the soup (some decompose tags).
+                page_html = str(soup)
+                premium = self._declares_premium(soup)
                 try:
                     reporter = self._get_reporter_from_text(soup)
                     # SRC-10 (#65): a hand-written selector can drift onto a
@@ -761,7 +778,10 @@ class Crawler:
                 # OPS-02: track which extractor's output actually won, so "OK" in
                 # check_crawlers.py can be told apart from "the site selector is dead
                 # and a fallback is quietly doing all the work".
-                if self.PRIMARY_EXTRACTOR == "trafilatura":
+                if premium:
+                    # SRC-102: nothing to extract, the page says it is a preview.
+                    extracted_text, extractor_used = [], None
+                elif self.PRIMARY_EXTRACTOR == "trafilatura":
                     # DBT-05 (#24): no site selector for this source; trafilatura is
                     # its extractor by design, newspaper below its fallback.
                     extracted_text = clean_body_paragraphs(self._trafilatura_fallback(soup))
@@ -788,14 +808,20 @@ class Crawler:
                             extractor_used = "trafilatura"
                         extracted_text = combined
 
-                if not self._has_usable_text(extracted_text):
+                if not premium and not self._has_usable_text(extracted_text):
+                    url = _FetchedUrl(url, page_html)  # SRC-101: parse the page we have, no second download
                     newspaper_text = clean_body_paragraphs(self._newspaper_fallback(url))
                     combined = self._best_of(extracted_text, newspaper_text)
                     if newspaper_text is not None and combined is newspaper_text:
                         extractor_used = "newspaper"
                     extracted_text = combined
 
-                if not self._has_usable_text(extracted_text):
+                # SRC-102 (#741): a premium preview keeps headline and link only.
+                if not premium and self._has_premium_marker(extracted_text):
+                    premium = True
+                if premium:
+                    extracted_text, extractor_used = [], None
+                elif not self._has_usable_text(extracted_text):
                     logger.warning(
                         f"All extractors returned empty or too-short text for {url} "
                         f"({self._text_length(extracted_text)} chars)"
@@ -833,6 +859,8 @@ class Crawler:
                     "extractor": extractor_used,
                     "headline_from_page": headline_from_page,
                 }
+                if premium:
+                    meta_data["premium"] = True
                 try:
                     published_at = self._get_page_published_at(soup)
                 except Exception as p_err:
@@ -850,6 +878,9 @@ class Crawler:
         except BaseException as e:
             logger.info(f"Error in get_content {sitemap.link}. Reason: {e}")
             return None, f"{type(e).__name__}: {e}"[:200]
+
+    # SRC-102: the text an outlet puts under a cut premium preview; None where none is confirmed.
+    PREMIUM_MARKER: Optional[re.Pattern] = None
 
     _JSONLD_ARTICLE_TYPES = frozenset({
         "NewsArticle",
@@ -881,6 +912,41 @@ class Crawler:
             if isinstance(graph, list):
                 for item in graph:
                     yield from cls._iter_jsonld_nodes(item)
+
+    @classmethod
+    def _declares_premium(cls, soup) -> bool:
+        """SRC-102 (#741): schema.org `isAccessibleForFree` = false. A document node (top level,
+        list member, `@graph` member) decides; a `hasPart` false counts only when no document node
+        says true."""
+        flags, part_flags = [], []
+        for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
+            try:
+                payload = json.loads((script.string or script.get_text() or "").strip(), strict=False)
+            except (ValueError, TypeError):
+                continue
+            for node in cls._iter_jsonld_nodes(payload):
+                flags.append(cls._jsonld_bool(node.get("isAccessibleForFree")))
+                for part in cls._iter_jsonld_nodes(node.get("hasPart")):
+                    part_flags.append(cls._jsonld_bool(part.get("isAccessibleForFree")))
+        if False in flags:
+            return True
+        return True not in flags and False in part_flags
+
+    @staticmethod
+    def _jsonld_bool(value) -> Optional[bool]:
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            # "False", "false" and "http://schema.org/False" are all in use.
+            return {"true": True, "false": False}.get(value.strip().rsplit("/", 1)[-1].lower())
+        return None
+
+    @classmethod
+    def _has_premium_marker(cls, extracted_text) -> bool:
+        if cls.PREMIUM_MARKER is None or not extracted_text:
+            return False
+        text = extracted_text if isinstance(extracted_text, str) else "\n".join(p for p in extracted_text if p)
+        return bool(cls.PREMIUM_MARKER.search(text))
 
     @classmethod
     def _is_jsonld_article_node(cls, node: dict) -> bool:
@@ -1019,8 +1085,14 @@ class Crawler:
     @staticmethod
     def _newspaper_fallback(url) -> Union[List[str], None]:
         try:
-            article = Article(url)
-            article.download()
+            html = getattr(url, "html", None)
+            if html is None:
+                article = Article(url)
+                article.download()
+            else:
+                # fetch_images=False: parse() would otherwise request the page's images.
+                article = Article(str(url), fetch_images=False)
+                article.download(input_html=html)
             with LXML_PARSE_LOCK:  # SYS-52: newspaper parses with lxml
                 article.parse()
         except Exception as n_err:
