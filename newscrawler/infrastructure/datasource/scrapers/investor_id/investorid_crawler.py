@@ -22,6 +22,9 @@ _SECTION = re.compile(r"^https://investor\.id/([a-z-]+)/\d+/")
 class InvestorIDCrawler(Crawler):
     SOFT_BRANCH_DENY = SOURCE_SOFT_LEAVES["INVESTORID"]     # SRC-62: one definition with the category gate
 
+    # SRC-102 (#741): the subscription block under a premium preview, as found in stored rows.
+    PREMIUM_MARKER = re.compile(r"Akses konten premium dari\s*Investor\.ID\s*dengan cara bergabung")
+
     def __init__(self):
         super(InvestorIDCrawler, self).__init__()
         self.website_name = WebsiteName.INVESTORID.value

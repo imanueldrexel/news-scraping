@@ -312,6 +312,26 @@ class SQLAlchemySitemapDataSource:
             )
             session.commit()
 
+    def mark_sitemaps_premium(self, sitemap_ids):
+        """SRC-102 (#741): a premium preview keeps headline and link only. `empty_extraction` with the
+        reason `premium`, and the failure count at the cap so it is never offered again (the same way
+        SRC-29 retires a row). scripts/reset_fetch_failures.py --like premium undoes it."""
+        if not sitemap_ids:
+            return
+        with self.client.get_session() as session:
+            session.execute(
+                text(
+                    f"UPDATE {SitemapTable.__tablename__} "
+                    f"SET {SitemapTable.crawl_status.name} = 'empty_extraction', "
+                    f"    {SitemapTable.fetch_failures.name} = :cap, "
+                    f"    {SitemapTable.last_fetch_error.name} = 'premium', "
+                    f"    {SitemapTable.last_crawl_attempt.name} = NOW() "
+                    f"WHERE {SitemapTable.sitemap_id.name} = ANY(:ids)"
+                ),
+                {"ids": list(sitemap_ids), "cap": int(SITEMAP_MAX_FETCH_FAILURES)},
+            )
+            session.commit()
+
     def increment_fetch_failures(self, sitemap_ids, error_msg: str = None):
         """SYS-09: bump fetch_failures for every sitemap_id that produced no
         NewsDetailsDTO this run (fetch failure or any exception in

@@ -179,6 +179,9 @@ class DataFlowRepositoryImpl(DataFlowRepository):
     def mark_sitemaps_status(self, sitemap_ids: List[int], status: str) -> None:
         self.news_data_source.mark_sitemaps_status(sitemap_ids, status)
 
+    def mark_sitemaps_premium(self, sitemap_ids: List[int]) -> None:
+        self.news_data_source.mark_sitemaps_premium(sitemap_ids)
+
     def increment_fetch_failures(self, sitemap_ids: List[int], error_msg: str = None) -> None:
         self.news_data_source.increment_fetch_failures(sitemap_ids, error_msg)
 
