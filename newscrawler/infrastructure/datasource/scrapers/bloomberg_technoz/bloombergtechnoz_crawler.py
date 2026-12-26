@@ -65,8 +65,8 @@ class BloombergTechnozCrawler(Crawler):
             return soup, reason
         # SRC-99 (#735): a dead longform address answers 200 with the home page, without redirecting.
         canonical = soup.find("link", rel="canonical")
-        home = canonical and canonical.get("href") and urlparse(canonical["href"]).path in ("", "/")
-        if home and urlparse(url).path not in ("", "/"):
+        key = self._page_key(canonical.get("href") if canonical else None)  # None: unparseable (SRC-105)
+        if key and not key[0] and urlparse(url).path not in ("", "/"):
             return None, "soft-404: served the home page"
         article = url.split("?")[0].rstrip("/") + "/"
         next_url = self._next_page(soup, article, 2)

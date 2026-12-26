@@ -37,6 +37,7 @@ from newscrawler.core.fast_lane import (
     make_story_key,
     parse_news_sitemap,
     parse_rss_feed,
+    repair_feed_text,
     parse_sitemap_index,
     seconds_until_next_active_window,
     to_wib,
@@ -57,7 +58,7 @@ def http_fetch(url: str, timeout: float = DEFAULT_TIMEOUT_S) -> FetchResult:
         resp = requests.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
         return FetchResult(
             status_code=resp.status_code,
-            text=resp.text or "",
+            text=repair_feed_text(resp.text or "", resp.content),
             headers=dict(resp.headers),
         )
     except Exception as exc:  # OPS-93: urllib3 LocationParseError etc. are not RequestException

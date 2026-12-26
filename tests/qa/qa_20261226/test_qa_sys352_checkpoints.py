@@ -88,13 +88,8 @@ def test_crash_while_rebuilding_under_a_new_canon_then_resume_equals_fresh(tmp_p
         _arm(b, mp, stage, nth)
         with pytest.raises(Crash):
             _run(out, base.CANON_B, ckpt, resume=True, mod=b)
-    resume = True
-    if stage == "write_text" and nth > 1:
-        # ckpt_<age>.npz without its .json: --resume raises (as before the fix), a run without it recovers.
-        with pytest.raises(FileNotFoundError):
-            _run(out, base.CANON_B, ckpt, resume=True)
-        resume = False
-    _same_as_fresh(tmp_path, out, _run(out, base.CANON_B, ckpt, resume=resume), base.CANON_B)
+    # write_text 2..4 leaves ckpt_<age>.npz without its .json: SYS-364 AC2 makes --resume recover from that.
+    _same_as_fresh(tmp_path, out, _run(out, base.CANON_B, ckpt, resume=True), base.CANON_B)
 
 
 @pytest.mark.parametrize("damage", ["npz_missing", "json_missing", "npz_truncated_json_missing"])
@@ -112,14 +107,12 @@ def test_half_written_pass_one_without_json_is_recomputed(tmp_path, damage):
 
 @pytest.mark.parametrize("keep", [0, 1, 20, -1])
 def test_truncated_pass1_json_never_yields_a_wrong_build(tmp_path, keep):
-    """A truncated pass1.json raises (as before the fix); the next run without --resume recovers."""
+    """A truncated pass1.json is recomputed by --resume (SYS-364 AC2)."""
     ckpt, out = tmp_path / "ckpt", tmp_path / "out"
     _run(out, base.CANON_A, ckpt)
     text = (ckpt / "pass1.json").read_text()
     (ckpt / "pass1.json").write_text(text[:keep])
-    with pytest.raises(json.JSONDecodeError):
-        _run(out, base.CANON_A, ckpt, resume=True)
-    _same_as_fresh(tmp_path, out, _run(out, base.CANON_A, ckpt), base.CANON_A)
+    _same_as_fresh(tmp_path, out, _run(out, base.CANON_A, ckpt, resume=True), base.CANON_A)
 
 
 def _foreign(tmp_path, ckpt, out):

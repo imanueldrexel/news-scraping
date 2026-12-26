@@ -1,4 +1,5 @@
 """Unified top-5 originator fast-lane functional core (OPS-86 / ADR-045, superseding ADR-037)."""
+import codecs
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -291,6 +292,19 @@ def is_feed_body(text: str) -> bool:
     except ET.ParseError:
         return False
     return _local_tag(root.tag) != "html"
+
+
+def repair_feed_text(text: str, content: bytes) -> str:
+    """OPS-97: the parsers read the client's decoded text. Where that is no XML but the bytes are (byte-order
+    mark, UTF-16, space before the declaration), the document written out again from the bytes. A body whose
+    text parses today is returned as it is."""
+    try:
+        if is_feed_body(text):
+            return text
+        root = ET.fromstring((content or b"").removeprefix(codecs.BOM_UTF8).lstrip())
+    except (ET.ParseError, LookupError, ValueError):  # the last two: an encoding the parser does not have
+        return text
+    return text if _local_tag(root.tag) == "html" else ET.tostring(root, encoding="unicode")
 
 
 def parse_sitemap_index(xml_text: str, source: str) -> Dict[str, str]:
