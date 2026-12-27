@@ -344,7 +344,6 @@ class TestSys341AcceptanceAC1:
         "/entitas/101/peta-grup",
         "/entitas/101/alur",
         "/peristiwa/502/spektrum",
-        "/media/peta",
     ])
     def test_four_endpoints_render_deterministic_svg_and_use_jit_off(self, monkeypatch, path):
         client, fake_db = _build_client(monkeypatch, include_optional_tables=True)
@@ -370,7 +369,6 @@ class TestSys341AcceptanceAC1:
 
     @pytest.mark.parametrize("path", [
         "/peristiwa/502/spektrum",
-        "/media/peta",
     ])
     def test_graceful_42p01_fallback_for_retired_optional_tables(self, monkeypatch, path):
         client, _ = _build_client(monkeypatch, include_optional_tables=False)
@@ -382,7 +380,7 @@ class TestSys341AcceptanceAC1:
         for forbidden_file in ("package.json", "vite.config.js", "vite.config.ts", "webpack.config.js"):
             assert not (REPO_ROOT / forbidden_file).exists(), f"Forbidden bundler file: {forbidden_file}"
         client, _ = _build_client(monkeypatch, include_optional_tables=True)
-        for path in ("/entitas/101/peta-grup", "/entitas/101/alur", "/peristiwa/502/spektrum", "/media/peta"):
+        for path in ("/entitas/101/peta-grup", "/entitas/101/alur", "/peristiwa/502/spektrum"):
             html = client.get(path).text.lower()
             for banned in ("d3.min.js", "cytoscape", "three.min.js", "webgl"):
                 assert banned not in html, f"Forbidden asset {banned} in {path}"
@@ -410,7 +408,7 @@ class TestSys341AcceptanceAC1:
 
     def test_keyboard_tabindex_and_escape_focus_restore_wiring(self, monkeypatch):
         client, _ = _build_client(monkeypatch, include_optional_tables=True)
-        for path in ("/entitas/101/peta-grup", "/entitas/101/alur", "/peristiwa/502/spektrum", "/media/peta"):
+        for path in ("/entitas/101/peta-grup", "/entitas/101/alur", "/peristiwa/502/spektrum"):
             html = client.get(path).text
             assert 'role="button"' in html, f"Missing role=button on SVG nodes in {path}"
             assert 'tabindex="0"' in html, f"Missing tabindex=0 on SVG nodes in {path}"
@@ -454,16 +452,7 @@ class TestSys341AcceptanceAC2:
         assert "/media/KOMPAS/inspector" in spek or "/peristiwa/502/inspector" in spek
         assert "KOMPAS" in spek
 
-        media_ok = client.get("/media/peta").text
-        assert "hx-target=\"#context-inspector\"" in media_ok
-        assert "/media/" in media_ok
-        assert "TEMPO" in media_ok and "TIRTO" in media_ok
-
-        # When stability_warning=True / rolling_30d_ari is None, bloc labels are suppressed
-        client_warn, _ = _build_client(monkeypatch, include_optional_tables=True, stability_warning=True)
-        media_warn = client_warn.get("/media/peta").text
-        assert 'data-bloc-labels-suppressed="true"' in media_warn
-        assert "TEMPO" in media_warn and "TIRTO" in media_warn
+        assert client.get("/media/peta").status_code == 404        # SYS-367
 
     def test_mobile_375px_css_media_query_switches_to_tree_fallback(self):
         css = CSS_PATH.read_text(encoding="utf-8")

@@ -9,7 +9,7 @@ import logging
 import threading
 import time
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import List, Optional, Tuple
 
 from sqlalchemy import text
@@ -30,7 +30,7 @@ class SiteStats:
     portals: Optional[int] = None
     updated_wib: Optional[datetime] = None
     portal_options: Tuple[Tuple[str, str], ...] = ()     # (source value, outlet name), sorted by name
-    rising_entities: Tuple = ()                          # SYS-267: cached rising EntityRow list
+    rising_entities: Tuple = ()                          # SYS-367: no longer filled; no page shows it
     active_portals: Optional[int] = None
     total_portals: Optional[int] = None
 
@@ -76,13 +76,7 @@ class SiteStatsCache:
         total_portals = len(counts)
         active_portals = sum(1 for r in rows if r.source and bool(getattr(r, "active", True)))
         options = tuple(sorted(((s, outlet(s)) for s, _ in counts), key=lambda o: o[1].lower()))
-        rising_rows: Tuple = ()
-        try:
-            from newscrawler.web import entity_pages
-            rising_rows = tuple(entity_pages.rising(entity_pages.EntityStore(self.client), date.today()))
-        except Exception as e:  # noqa: BLE001 -- corpus stats still render without the rising strip
-            logger.warning(f"Rising entities unavailable: {safe_log.describe(e)}")
         return SiteStats(articles=sum(n for _, n in counts), portals=total_portals,
                          updated_wib=updated + WIB if updated else None, portal_options=options,
-                         rising_entities=rising_rows, active_portals=active_portals,
+                         active_portals=active_portals,
                          total_portals=total_portals), CACHE_S

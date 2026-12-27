@@ -377,7 +377,7 @@ class TestAC3EntityDiscoveryTabsAndKseiAboveFold:
         html_emiten = r_emiten.text
         assert "Emiten IDX" in html_emiten
         assert "Penggerak Makro 7H" in html_emiten
-        assert "Lonjakan" in html_emiten
+        assert "Lonjakan" not in html_emiten        # SYS-367: the tab is gone
         assert "BBCA" in html_emiten and "Keuangan" in html_emiten
         assert "BELI" in html_emiten and "Teknologi" in html_emiten
 
@@ -390,13 +390,12 @@ class TestAC3EntityDiscoveryTabsAndKseiAboveFold:
         assert "Perry Warjiyo" in html_makro
         assert "95" in html_makro
 
-        # Tab 3: Lonjakan (ADR-039 bursts with 7d mention count + latest trigger headline)
+        # SYS-367: the retired Lonjakan tab opens on Emiten IDX, with no burst headline
         r_lonjakan = phase3_env.get("/entitas", params={"tab": "lonjakan"})
         assert r_lonjakan.status_code == 200
         html_lonjakan = r_lonjakan.text
-        assert "Perry Warjiyo" in html_lonjakan
-        assert "48" in html_lonjakan
-        assert "Perry Warjiyo Pastikan BI Jaga Stabilitas Rupiah Usai Kenaikan BI Rate" in html_lonjakan
+        assert 'id="tab-panel-emiten"' in html_lonjakan
+        assert "Perry Warjiyo Pastikan BI Jaga Stabilitas Rupiah Usai Kenaikan BI Rate" not in html_lonjakan
 
         # Listed entity page: #ksei-section appears BEFORE #rail-section
         r_detail = phase3_env.get("/entitas/10")

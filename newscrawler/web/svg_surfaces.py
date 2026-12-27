@@ -1,10 +1,11 @@
 """SYS-341 (#707, ADR-054): Zero-build Coastal Sky 2.0 server-rendered <svg>
 intelligence surfaces wired to #context-inspector.
 
-Reads strictly from precomputed Postgres tables with `SET LOCAL jit = off`
-and gracefully handles `42P01` when optional retired tables
-(`event_framing_scores`, `outlet_alignment_edges`) are absent. Zero ML imports,
-zero stock prices, and zero paywalled article body text.
+Reads Postgres with `SET LOCAL jit = off` and gracefully handles `42P01` when a
+precomputed table is absent. Zero ML imports, zero stock prices, and zero paywalled
+article body text.
+
+SYS-367: an event without a stored label is titled by its earliest headline and outlet.
 """
 from collections import OrderedDict
 from datetime import date, datetime
@@ -19,6 +20,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 
 from newscrawler.core import newsletter_copy as nc
+from newscrawler.core import public_safe
 from newscrawler.web import i18n
 from newscrawler.web.i18n import copy
 
@@ -33,7 +35,6 @@ _PRECOMPUTED_TABLES = frozenset({
     "entity_effective_ownership",
     "entity_structural_gaps",
     "outlet_intelligence_stats",
-    "outlet_alignment_edges",
 })
 
 
@@ -41,31 +42,23 @@ _PRECOMPUTED_TABLES = frozenset({
 _INDEPENDENT = "Independen"
 
 
-def _load_media_groups() -> Tuple[Dict[str, str], List[str], Dict[str, List[str]]]:
-    """Return (source->group, ordered_38_portals, groups_map) from media_groups.json."""
+def _load_media_groups() -> Dict[str, str]:
+    """Return source->group from media_groups.json."""
     try:
         raw = json.loads(_MEDIA_GROUPS_PATH.read_text(encoding="utf-8"))
     except Exception:
-        return {}, [], {}
-    groups = raw.get("groups") or {}
-    indep = list(raw.get("independent") or [])
+        return {}
     source_to_group: Dict[str, str] = {}
-    ordered: List[str] = []
+    groups = raw.get("groups") or {}
     for gname in sorted(groups.keys()):
         for src in groups[gname]:
-            code = str(src).upper()
-            source_to_group[code] = gname
-            if code not in ordered:
-                ordered.append(code)
-    for src in indep:
-        code = str(src).upper()
-        source_to_group.setdefault(code, _INDEPENDENT)
-        if code not in ordered:
-            ordered.append(code)
-    return source_to_group, ordered, {k: [str(x).upper() for x in v] for k, v in groups.items()}
+            source_to_group[str(src).upper()] = gname
+    for src in raw.get("independent") or []:
+        source_to_group.setdefault(str(src).upper(), _INDEPENDENT)
+    return source_to_group
 
 
-_SOURCE_TO_GROUP, _ORDERED_PORTALS, _GROUPS_MAP = _load_media_groups()
+_SOURCE_TO_GROUP = _load_media_groups()
 
 
 def _is_undefined_table(exc: Exception) -> bool:
@@ -112,6 +105,35 @@ def _outlet_display(source: str) -> str:
 def _group_display(group_key: str) -> str:
     """The reader's name of a media group; only the internal "independent" key is translated."""
     return copy.SVG_GROUP_INDEPENDENT if group_key == _INDEPENDENT else group_key
+
+
+def _headline_title(headline: Optional[str], source: str) -> str:
+    """"headline — outlet"; a benchmark-figure headline is its SYS-348 link-card stub in public-safe mode."""
+    outlet = _outlet_display(source)
+    cleaned = " ".join((headline or "").split())
+    if public_safe.is_public_safe() and public_safe.is_benchmark_wrap(cleaned):
+        return public_safe.link_card_headline(cleaned, outlet)
+    return f"{cleaned} — {outlet}" if cleaned else outlet
+
+
+def _event_titles(session, event_ids: List[int]) -> Dict[int, str]:
+    """The title of each event from its earliest published member; an undated one only when none is dated.
+
+    Events with no member are absent from the result."""
+    if not event_ids:
+        return {}
+    rows = session.execute(
+        text(
+            "SELECT event_id, sources, headline FROM ("
+            "  SELECT m.event_id, s.sources, s.headline, ROW_NUMBER() OVER ("
+            "           PARTITION BY m.event_id ORDER BY s.published_at ASC NULLS LAST, s.sitemap_id ASC) AS rn "
+            "  FROM event_members m JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
+            "  WHERE m.event_id = ANY(:eids)"
+            ") first_member WHERE rn = 1"
+        ),
+        {"eids": sorted(event_ids)},
+    ).fetchall()
+    return {int(r.event_id): _headline_title(r.headline, r.sources) for r in rows}
 
 
 # ── Deterministic SVG Layout Builders ─────────────────────────────────────────
@@ -381,8 +403,8 @@ def build_story_arc_dag_view(entity: dict, arcs: List[dict], edges: List[dict], 
     }
 
 
-def build_event_spectrum_view(event: dict, members: List[dict], framing_rows: List[dict], framing_available: bool) -> dict:
-    """Build paired horizontal Cascade Gantt SVG + Framing Compass SVG."""
+def build_event_spectrum_view(event: dict, members: List[dict]) -> dict:
+    """Build the horizontal publication Cascade Gantt SVG."""
     timed = [m for m in members if isinstance(m.get("posted_at"), datetime)]
     first_ts = min((m["posted_at"] for m in timed), default=None)
 
@@ -394,9 +416,15 @@ def build_event_spectrum_view(event: dict, members: List[dict], framing_rows: Li
             continue
         seen_sources.add(src)
         ts = m.get("posted_at")
-        delta_min = 0.0
+        delta_min = None        # no publication time: listed last, with no bar
         if first_ts is not None and isinstance(ts, datetime):
-            delta_min = max(0.0, (ts - first_ts).total_seconds() / 60.0)
+            delta_min = round(max(0.0, (ts - first_ts).total_seconds() / 60.0), 1)
+        if delta_min is None:
+            delta_label = copy.SVG_DELTA_UNDATED
+        elif delta_min >= 1.0:
+            delta_label = copy.SVG_DELTA_MIN.format(n=int(round(delta_min)))
+        else:
+            delta_label = copy.SVG_DELTA_PIONEER
         group_name = _group_display(_SOURCE_TO_GROUP.get(src, _INDEPENDENT))
         cascade_bars.append({
             "source": src,
@@ -405,14 +433,14 @@ def build_event_spectrum_view(event: dict, members: List[dict], framing_rows: Li
             "headline": m.get("headline") or "",
             "short_headline": _short_label(m.get("headline") or "", 44),
             "link": m.get("link") or "",
-            "delta_min": round(delta_min, 1),
-            "delta_label": copy.SVG_DELTA_MIN.format(n=int(round(delta_min))) if delta_min >= 1.0 else copy.SVG_DELTA_PIONEER,
+            "delta_min": delta_min,
+            "delta_label": delta_label,
             "inspector_url": f"/media/{src}/inspector",
         })
 
-    cascade_bars.sort(key=lambda b: (b["delta_min"], b["source"]))
+    cascade_bars.sort(key=lambda b: (b["delta_min"] is None, b["delta_min"] or 0.0, b["source"]))
     cascade_bars = cascade_bars[:18]
-    max_delta = max((b["delta_min"] for b in cascade_bars), default=60.0)
+    max_delta = max((b["delta_min"] or 0.0 for b in cascade_bars), default=60.0)
     scale_max = max(30.0, max_delta)
 
     row_h = 28
@@ -424,183 +452,18 @@ def build_event_spectrum_view(event: dict, members: List[dict], framing_rows: Li
 
     for idx, b in enumerate(cascade_bars):
         y = pad_top + idx * row_h
-        offset_x = label_w + int(round((b["delta_min"] / scale_max) * (track_w - 28)))
+        offset_x = label_w + int(round(((b["delta_min"] or 0.0) / scale_max) * (track_w - 28)))
         bar_w = max(18, min(64, track_w - (offset_x - label_w)))
         b["y"] = y
         b["bar_x"] = offset_x
         b["bar_w"] = bar_w
         b["aria_label"] = f"{b['outlet_name']} ({b['media_group']}): {b['delta_label']}"
 
-    # Framing Compass (2D scatter: institutional_vs_critical on X, bullish_vs_risk on Y)
-    compass_size = 280
-    center = compass_size // 2
-    radius = 104
-    compass_points: List[dict] = []
-    for f in framing_rows:
-        src = str(f.get("source") or "").upper()
-        x_val = max(-1.0, min(1.0, float(f.get("institutional_vs_critical") or 0.0)))
-        y_val = max(-1.0, min(1.0, float(f.get("bullish_vs_risk") or 0.0)))
-        hype_val = max(-1.0, min(1.0, float(f.get("hype_vs_analytical") or 0.0)))
-        cx = int(round(center + x_val * radius))
-        cy = int(round(center - y_val * radius))
-        compass_points.append({
-            "source": src,
-            "outlet_name": _outlet_display(src),
-            "cx": cx,
-            "cy": cy,
-            "x_val": round(x_val, 2),
-            "y_val": round(y_val, 2),
-            "hype_val": round(hype_val, 2),
-            "inspector_url": f"/media/{src}/inspector",
-            "aria_label": copy.SVG_SPECTRUM_ARIA.format(outlet=_outlet_display(src), x=x_val, y=y_val, h=hype_val),
-        })
-
-    two_poles: List[dict] = []
-    if len(cascade_bars) >= 2:
-        two_poles = [cascade_bars[0], cascade_bars[-1]]
-    elif cascade_bars:
-        two_poles = [cascade_bars[0]]
-
     return {
         "event": event,
         "cascade_bars": cascade_bars,
         "gantt_width": svg_w,
         "gantt_height": svg_h,
-        "framing_available": framing_available and bool(compass_points),
-        "compass_size": compass_size,
-        "compass_center": center,
-        "compass_points": compass_points,
-        "two_poles": two_poles,
-    }
-
-
-def build_media_heatmap_view(
-    alignment_edges: List[dict],
-    outlet_stats: List[dict],
-    as_of: Optional[date],
-    alignment_available: bool,
-) -> dict:
-    """Build deterministic block-diagonal 38-portal editorial alignment heatmap SVG."""
-    portals = list(_ORDERED_PORTALS)
-    if not portals:
-        seen = sorted({str(r.get("source") or "").upper() for r in outlet_stats if r.get("source")})
-        portals = seen
-
-    # Window & rolling 30d ARI stability check
-    window_days = 30
-    rolling_ari: Optional[float] = None
-    stability_warning = True
-    if alignment_available and alignment_edges:
-        first = alignment_edges[0]
-        window_days = int(first.get("window_days") or 30)
-        raw_ari = first.get("rolling_30d_ari")
-        rolling_ari = float(raw_ari) if raw_ari is not None else None
-        stability_warning = bool(first.get("stability_warning")) or (rolling_ari is None)
-
-    suppress_bloc_labels = (rolling_ari is None) or stability_warning
-
-    # Build pair score lookup
-    pair_score: Dict[Tuple[str, str], float] = {}
-    if alignment_available and alignment_edges:
-        G = nx.Graph()
-        for p in portals:
-            G.add_node(p)
-        for e in alignment_edges:
-            a = str(e.get("source_a") or "").upper()
-            b = str(e.get("source_b") or "").upper()
-            val = float(e.get("residual_alignment") or 0.0)
-            pair_score[(a, b)] = val
-            pair_score[(b, a)] = val
-            if val > 0:
-                G.add_edge(a, b, weight=val)
-        if G.number_of_edges() > 0:
-            try:
-                comms = list(nx.algorithms.community.greedy_modularity_communities(G, weight="weight"))
-                ordered_by_bloc: List[str] = []
-                for c in comms:
-                    ordered_by_bloc.extend(sorted(c))
-                for p in portals:
-                    if p not in ordered_by_bloc:
-                        ordered_by_bloc.append(p)
-                portals = ordered_by_bloc
-            except Exception:
-                pass
-    else:
-        # Fallback when outlet_alignment_edges is retired (42P01): conglomerate affinity + authority proxy
-        auth_by_src = {str(r.get("source") or "").upper(): float(r.get("empirical_authority") or 0.0) for r in outlet_stats}
-        for i, a in enumerate(portals):
-            ga = _SOURCE_TO_GROUP.get(a, _INDEPENDENT)
-            for b in portals[i + 1:]:
-                gb = _SOURCE_TO_GROUP.get(b, _INDEPENDENT)
-                if ga != _INDEPENDENT and ga == gb:
-                    score = 0.72
-                elif a in auth_by_src and b in auth_by_src:
-                    score = round(max(0.0, 0.35 - abs(auth_by_src[a] - auth_by_src[b])), 2)
-                else:
-                    score = 0.0
-                pair_score[(a, b)] = score
-                pair_score[(b, a)] = score
-
-    # Render up to 38 portals compactly
-    portals = portals[:38]
-    n = len(portals)
-    cell = 14
-    label_pad = 112
-    top_pad = 24
-    svg_w = label_pad + n * cell + 16
-    svg_h = top_pad + n * cell + 20
-
-    cells: List[dict] = []
-    for r_idx, src_a in enumerate(portals):
-        for c_idx, src_b in enumerate(portals):
-            if r_idx == c_idx:
-                val = 1.0
-                level = "high"
-            else:
-                val = pair_score.get((src_a, src_b), 0.0)
-                if val >= 0.5:
-                    level = "high"
-                elif val >= 0.2:
-                    level = "mid"
-                else:
-                    level = "low"
-            cells.append({
-                "x": label_pad + c_idx * cell,
-                "y": top_pad + r_idx * cell,
-                "size": cell - 1,
-                "source_a": src_a,
-                "source_b": src_b,
-                "level": level,
-                "score": round(val, 2),
-                "inspector_url": f"/media/{src_a}/inspector",
-                "aria_label": copy.SVG_HEATMAP_ARIA.format(a=_outlet_display(src_a), b=_outlet_display(src_b), v=val),
-            })
-
-    portal_rows = [
-        {
-            "source": p,
-            "outlet_name": _outlet_display(p),
-            "media_group": _group_display(_SOURCE_TO_GROUP.get(p, _INDEPENDENT)),
-            "y": top_pad + idx * cell + cell - 3,
-            "is_blocked": p in _BLOCKED_PORTALS,
-            "inspector_url": f"/media/{p}/inspector",
-        }
-        for idx, p in enumerate(portals)
-    ]
-
-    return {
-        "as_of_label": copy.tanggal_singkat(as_of) if as_of else None,
-        "alignment_available": alignment_available,
-        "window_days": window_days,
-        "rolling_ari": rolling_ari,
-        "suppress_bloc_labels": suppress_bloc_labels,
-        "blocked_portals": list(_BLOCKED_PORTALS),
-        "portal_count": n,
-        "portals": portal_rows,
-        "cells": cells,
-        "svg_width": svg_w,
-        "svg_height": svg_h,
-        "label_pad": label_pad,
     }
 
 
@@ -846,10 +709,12 @@ class SvgSurfaceStore:
                     ),
                     {"eids": sorted(event_ids)},
                 ).fetchall()
+                titles = _event_titles(session, [int(ev.event_id) for ev in ev_rows if not ev.label])
                 for ev in ev_rows:
                     events_by_id[int(ev.event_id)] = {
                         "event_id": int(ev.event_id),
-                        "label": ev.label or copy.SVG_EVENT_FALLBACK.format(id=ev.event_id),
+                        "label": ev.label or titles.get(int(ev.event_id))
+                        or copy.SVG_EVENT_FALLBACK.format(id=ev.event_id),
                         "event_date": ev.event_date,
                         "n_canonical": int(ev.n_canonical or 0),
                         "n_outlets": int(ev.n_outlets or 1),
@@ -878,26 +743,27 @@ class SvgSurfaceStore:
             if ev is None:
                 return None
 
+            label = ev.label or _event_titles(session, [int(ev.event_id)]).get(int(ev.event_id))
             event = {
                 "event_id": int(ev.event_id),
-                "label": ev.label or copy.SVG_EVENT_FALLBACK.format(id=ev.event_id),
+                "label": label or copy.SVG_EVENT_FALLBACK.format(id=ev.event_id),
                 "date_label": copy.rentang_tanggal(ev.first_date, ev.last_date, ev.event_date),
                 "n_articles": int(ev.n_articles or 0),
                 "n_canonical": int(ev.n_canonical or 0),
                 "n_outlets": int(ev.n_outlets or 0),
             }
 
+            # Each source's earliest article, over all members; `posted_at` is the publication time or NULL.
             mem_rows = session.execute(
                 text(
-                    "WITH mem AS ("
-                    "  SELECT sitemap_id FROM event_members WHERE event_id = :evid LIMIT 48"
-                    ") "
-                    "SELECT s.sitemap_id, s.sources, s.headline, s.link, "
-                    "       COALESCE(s.published_at, to_timestamp(s.posted_at)) AS posted_at "
-                    "FROM mem m "
-                    "JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
-                    "ORDER BY COALESCE(s.published_at, to_timestamp(s.posted_at)) ASC NULLS LAST, s.sitemap_id ASC "
-                    "LIMIT 36"
+                    "SELECT sitemap_id, sources, headline, link, posted_at FROM ("
+                    "  SELECT s.sitemap_id, s.sources, s.headline, s.link, s.published_at AS posted_at, "
+                    "         ROW_NUMBER() OVER (PARTITION BY s.sources "
+                    "                            ORDER BY s.published_at ASC NULLS LAST, s.sitemap_id ASC) AS rn "
+                    "  FROM event_members m JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
+                    "  WHERE m.event_id = :evid"
+                    ") per_source WHERE rn = 1 "
+                    "ORDER BY posted_at ASC NULLS LAST, sitemap_id ASC"
                 ),
                 {"evid": event_id},
             ).fetchall()
@@ -912,105 +778,7 @@ class SvgSurfaceStore:
                 for r in mem_rows
             ]
 
-            framing_rows: List[dict] = []
-            framing_available = True
-            try:
-                f_rows = session.execute(
-                    text(
-                        "SELECT source, institutional_vs_critical, hype_vs_analytical, bullish_vs_risk "
-                        "FROM event_framing_scores "
-                        "WHERE event_id = :evid ORDER BY source ASC LIMIT 38"
-                    ),
-                    {"evid": event_id},
-                ).fetchall()
-                for f in f_rows:
-                    framing_rows.append({
-                        "source": f.source,
-                        "institutional_vs_critical": float(f.institutional_vs_critical or 0.0),
-                        "hype_vs_analytical": float(f.hype_vs_analytical or 0.0),
-                        "bullish_vs_risk": float(f.bullish_vs_risk or 0.0),
-                    })
-            except ProgrammingError as exc:
-                if _is_undefined_table(exc):
-                    _safe_rollback_and_jit_off(session)
-                    framing_available = False
-                else:
-                    raise
-
-            return build_event_spectrum_view(event, members, framing_rows, framing_available)
-
-    def load_media_heatmap(self) -> dict:
-        return self._cached(
-            ("media_peta",),
-            self._load_media_heatmap,
-            is_empty_fn=lambda v: not v.get("portals"),
-        )
-
-    def _load_media_heatmap(self) -> dict:
-        with self.client.get_session() as session:
-            session.execute(text("SET LOCAL jit = off"))
-            align_as_of = _latest_as_of(session, "outlet_alignment_edges")
-            alignment_edges: List[dict] = []
-            alignment_available = align_as_of is not None
-            if align_as_of is not None:
-                try:
-                    a_rows = session.execute(
-                        text(
-                            "SELECT source_a, source_b, residual_alignment, shared_events, "
-                            "       window_days, rolling_30d_ari, stability_warning "
-                            "FROM outlet_alignment_edges "
-                            "WHERE as_of = :as_of AND shared_events >= 4 "
-                            "ORDER BY source_a ASC, source_b ASC LIMIT 1500"
-                        ),
-                        {"as_of": align_as_of},
-                    ).fetchall()
-                    for r in a_rows:
-                        alignment_edges.append({
-                            "source_a": r.source_a,
-                            "source_b": r.source_b,
-                            "residual_alignment": float(r.residual_alignment or 0.0),
-                            "shared_events": int(r.shared_events or 0),
-                            "window_days": int(r.window_days or 30),
-                            "rolling_30d_ari": float(r.rolling_30d_ari) if r.rolling_30d_ari is not None else None,
-                            "stability_warning": bool(r.stability_warning),
-                        })
-                except ProgrammingError as exc:
-                    if _is_undefined_table(exc):
-                        _safe_rollback_and_jit_off(session)
-                        alignment_available = False
-                    else:
-                        raise
-
-            stats_as_of = _latest_as_of(session, "outlet_intelligence_stats")
-            outlet_stats: List[dict] = []
-            if stats_as_of is not None:
-                s_rows = session.execute(
-                    text(
-                        "SELECT source, beat, events_participated, first_mover_wins, "
-                        "       first_mover_rate, exclusivity_rate, empirical_authority "
-                        "FROM outlet_intelligence_stats "
-                        "WHERE as_of = :as_of AND beat = 'all' "
-                        "ORDER BY source ASC LIMIT 60"
-                    ),
-                    {"as_of": stats_as_of},
-                ).fetchall()
-                for r in s_rows:
-                    outlet_stats.append({
-                        "source": r.source,
-                        "beat": r.beat,
-                        "events_participated": int(r.events_participated or 0),
-                        "first_mover_wins": int(r.first_mover_wins or 0),
-                        "first_mover_rate": float(r.first_mover_rate or 0.0),
-                        "exclusivity_rate": float(r.exclusivity_rate or 0.0),
-                        "empirical_authority": float(r.empirical_authority or 0.0),
-                    })
-
-            return build_media_heatmap_view(
-                alignment_edges=alignment_edges,
-                outlet_stats=outlet_stats,
-                as_of=align_as_of or stats_as_of,
-                alignment_available=alignment_available,
-            )
+            return build_event_spectrum_view(event, members)
 
     def load_event_inspector(self, event_id: int) -> Optional[dict]:
         """Lightweight read-only event inspector payload (headlines + outlet metadata only)."""
@@ -1076,7 +844,5 @@ class SvgSurfaceStore:
             "title": _outlet_display(code),
             "subtitle": copy.SVG_MEDIA_SUBTITLE.format(code=code, group=group_name),
             "badges": badges,
-            "full_href": "/media/peta",
-            "full_label": copy.SVG_MEDIA_PETA_TITLE,
             "items": items,
         }

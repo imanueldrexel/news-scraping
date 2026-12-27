@@ -452,10 +452,10 @@ class TestAC3PerRouteMobileRearrangement:
 
     def test_ac3_entitas_discovery_compact_hero_1row_tabs_and_lonjakan_inspector(self, mobile_env):
         html = mobile_env.get("/entitas").text
-        panel_m = re.search(r'<section[^>]*id="tab-panel-lonjakan"[^>]*>(.*?)</section>', html, re.S)
-        assert panel_m is not None, "Missing #tab-panel-lonjakan on /entitas"
+        panel_m = re.search(r'<section[^>]*id="tab-panel-emiten"[^>]*>(.*?)</section>', html, re.S)   # SYS-367
+        assert panel_m is not None, "Missing #tab-panel-emiten on /entitas"
         assert 'hx-get="/entitas/10/inspector"' in panel_m.group(1), (
-            "Lonjakan cards must open #context-inspector consistently with emiten/makro"
+            "Emiten cards must open #context-inspector"
         )
         assert 'hx-target="#context-inspector"' in panel_m.group(1)
 

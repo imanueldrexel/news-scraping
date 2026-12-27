@@ -12,7 +12,7 @@ import newscrawler.web.app as app_mod
 from newscrawler.core import comentions
 from newscrawler.core import web_copy as copy
 from newscrawler.web import entity_pages
-from newscrawler.web.entity_pages import RisingRow
+from newscrawler.web.entity_pages import EntityRow, RisingRow
 from tests.unit import test_rag_contrast, test_rag_page
 from tests.unit.test_sys244_acceptance import RichFakeStore
 from tests.unit.test_sys133_acceptance import World
@@ -38,6 +38,9 @@ def env(monkeypatch):
         RisingRow(LISTED, "Bank Central Asia", "ORGANIZATION", "BBCA", 260, 5),
     ]
     store = RichFakeStore(w, recent_rows=rising_rows)
+    store.macro_leaders_7d = lambda as_of, limit=20, kind="": [          # SYS-367
+        EntityRow(r.entity_id, r.name, r.entity_type, r.r7, r.ticker) for r in rising_rows
+        if kind in ("", r.entity_type)]
 
     def _forbid_faiss():
         raise AssertionError("/entitas must never load the FAISS processor")
@@ -69,7 +72,7 @@ def _chips(html):
 ])
 def test_ac1_jenis_filter_active_chip_and_htmx_fragment(env, q, hx, jenis, expected_value, expected_ids):
     headers = {"HX-Request": "true"} if hx else {}
-    resp = env.get("/entitas", params={"q": q, "jenis": jenis}, headers=headers)
+    resp = env.get("/entitas", params={"q": q, "jenis": jenis, "tab": "makro"}, headers=headers)
     assert resp.status_code == 200
     html = resp.text
 
@@ -96,7 +99,7 @@ def _items(html):
 
 @pytest.mark.parametrize("q", ["", "ba"])
 def test_ac2_kind_and_ticker_pills_count_and_hero_copy(env, q):
-    html = env.get("/entitas", params={"q": q}).text
+    html = env.get("/entitas", params={"q": q, "tab": "makro"}).text
 
     items = _items(html)
     assert len(items) == 3, items
@@ -116,7 +119,8 @@ def test_ac2_kind_and_ticker_pills_count_and_hero_copy(env, q):
 
 
 def test_ac2_count_follows_the_filter(env):
-    frag = env.get("/entitas", params={"q": "", "jenis": "PERSON"}, headers={"HX-Request": "true"}).text
+    frag = env.get("/entitas", params={"q": "", "jenis": "PERSON", "tab": "makro"},
+                   headers={"HX-Request": "true"}).text
     assert hasattr(copy, "ENTITY_COUNT"), "the results count has no web_copy string"
     assert copy.ENTITY_COUNT.format(n=copy.angka(1)) in frag
 

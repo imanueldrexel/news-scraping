@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """SYS-341 AC3 (#707, ADR-054): benchmark cold GET p95 latency (< 200 ms) and
-~0 MB ML RAM across all four Coastal Sky 2.0 SVG intelligence endpoints.
+~0 MB ML RAM across the three Coastal Sky 2.0 SVG intelligence endpoints.
 
 Usage:
     venv\\Scripts\\python.exe scripts/check_svg_surfaces_p95.py --runs 20
@@ -164,7 +164,6 @@ def main(argv=None) -> int:
         ("peta-grup", f"/entitas/{peta_eid}/peta-grup"),
         ("alur", f"/entitas/{alur_eid}/alur"),
         ("spektrum", f"/peristiwa/{ev_id}/spektrum"),
-        ("media-peta", "/media/peta"),
     ]
 
     proc = None

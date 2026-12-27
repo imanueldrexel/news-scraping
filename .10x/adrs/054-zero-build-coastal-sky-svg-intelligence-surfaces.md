@@ -57,3 +57,7 @@ Verified baseline measurements on `newsaggregator` at `HEAD 78a2ccf` / `51df3f5`
 
 - `SYS-341` (#707): Zero-build Coastal Sky 2.0 server-rendered `<svg>` intelligence surfaces wired to `#context-inspector`.
 - **Reused existing references:** Closed Coastal Sky 2.0 UI tickets `#672..#678`, `tests/unit/test_rag_contrast.py`, `SYS-324` (#685), `SYS-327` (#688), `SYS-332` (#696), `SYS-333` (#697), `SYS-340` (#706).
+
+## Amendment 2026-12-28 (SYS-367 #765): no surface without source data
+
+Owner approved (2026-12-28, item 157, event e3022). `outlet_alignment_edges` and `event_framing_scores` were never built (ADR-047's probes were rejected on 2026-12-20), so `/media/peta` and the framing compass and "Dua Kutub" panel on `/peristiwa/{id}/spektrum` are removed. The media inspector and the publication cascade stay. An event with no stored label is titled by its earliest member's headline and outlet. `/grup` and `/entitas/{id}/peta-grup` stay reachable by URL but are no longer in the navigation.

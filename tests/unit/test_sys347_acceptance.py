@@ -23,8 +23,8 @@ from tests.unit.test_sys326_acceptance import _FakeEntityStore, _FakeGroupRadarS
 
 REPO = Path(__file__).resolve().parents[2]
 
-NEW_KEYS = ("NAVLINK_JARINGAN", "NAVLINK_MEDIA_PETA", "NAVLINK_MORE", "NAVLINK_MORE_LABEL",
-            "NAVLINK_PETA_GRUP", "NAVLINK_ALUR", "NAVLINK_ENTITY_JARINGAN", "NAVLINK_GRUP_MEDIA")
+NEW_KEYS = ("NAVLINK_JARINGAN", "NAVLINK_MORE", "NAVLINK_MORE_LABEL",    # SYS-367 removed three keys
+            "NAVLINK_ALUR", "NAVLINK_ENTITY_JARINGAN")
 
 
 class _Links(HTMLParser):
@@ -95,27 +95,27 @@ def test_ac1_every_target_has_an_inbound_link_and_mode_nav_keeps_four(monkeypatc
     pages = {p: _get(client, p, "id") for p in ("/grup", grup, "/entitas/103")}
 
     for path, html in pages.items():
-        assert len(_in(html, "mode-nav")) == 4, path
+        assert len(_in(html, "mode-nav")) == 3, path          # SYS-367: no /grup
         rail = _in(html, "rail-nav")
-        assert "/jaringan" in rail and "/media/peta" in rail, (path, rail)
+        assert "/jaringan" in rail and "/media/peta" not in rail, (path, rail)
 
-    assert "/media/peta" in _in(pages["/grup"], "page")
-    assert "/media/peta" in _in(pages[grup], "page")
+    assert "/media/peta" not in _in(pages["/grup"], "page")
+    assert "/media/peta" not in _in(pages[grup], "page")
     ent = _in(pages["/entitas/103"], "page")
-    assert "/entitas/103/peta-grup" in ent and "/entitas/103/alur" in ent, ent
+    assert "/entitas/103/peta-grup" not in ent and "/entitas/103/alur" in ent, ent
     assert "/jaringan?a=103" in ent, ent
 
 
 def test_ac1_rail_puts_media_peta_under_jaringan(monkeypatch):
     html = _get(_client(monkeypatch), "/grup", "id")
     rail = _in(html, "rail-nav")
-    assert rail.index("/media/peta") == rail.index("/jaringan") + 1, rail
+    assert "/jaringan" in rail and "/media/peta" not in rail, rail    # SYS-367
 
 
 def test_ac1_mobile_more_menu_holds_grup_jaringan_and_media_peta_not_a_fifth_tab(monkeypatch):
     html = _get(_client(monkeypatch), "/entitas/103", "id")
     more = _in(html, "mobile-more")
-    assert more == ["/grup", "/jaringan", "/media/peta"], more
+    assert more == ["/jaringan"], more                              # SYS-367
     tabs = [h for h, r in _links(html) if "mobile-nav" in r and "mobile-more" not in r]
     assert len(tabs) == 4, tabs
     assert 'aria-expanded' in html and copy_id.NAVLINK_MORE in html
@@ -191,7 +191,7 @@ def test_ac4_without_a_jaringan_route_no_page_links_to_it_and_nothing_404s(monke
         assert "/jaringan" not in html.replace("/api/jaringan", "")
         dead = [h for h in hrefs if _local_path(h) and not _resolves(_local_path(h))]
         assert not dead, (path, dead)
-        assert "/media/peta" in _in(html, "rail-nav")          # the other links stay
+        assert "/entitas" in _in(html, "rail-nav")             # the other links stay
 
 
 def test_ac4_with_the_route_present_the_link_returns(monkeypatch):
