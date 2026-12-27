@@ -18,6 +18,7 @@ from __future__ import annotations
 import copy
 import os
 import re
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, List, Tuple
 
@@ -200,6 +201,25 @@ def _drop_keys(value: Any, names: frozenset) -> Any:
     if isinstance(value, list):
         return [_drop_keys(v, names) for v in value]
     return value
+
+
+_BODY_KEYS = ("inti", "what", "prose", "poin", "mengapa_penting", "why_it_matters")
+
+
+def _has_body(lead: Any) -> bool:
+    get = lead.get if isinstance(lead, dict) else lambda key: getattr(lead, key, None)
+    return any(get(key) for key in _BODY_KEYS)
+
+
+def bodied_leads_first(leads: list) -> list:
+    """OPS-98 (#766): leads with a body before link-card stubs; each group keeps its order.
+    Takes payload dicts or `LeadStory` objects. Separate from the scrub, which keeps positions."""
+    return sorted(leads, key=lambda lead: not _has_body(lead))
+
+
+def reorder_edition_doc(doc):
+    """A new `EditionDoc` with `bodied_leads_first` leads."""
+    return replace(doc, lead_stories=bodied_leads_first(doc.lead_stories))
 
 
 def scrub_edition_payload(payload: dict) -> dict:

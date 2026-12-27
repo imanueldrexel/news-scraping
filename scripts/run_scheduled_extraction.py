@@ -55,8 +55,9 @@ LOCK_POLL_S = 60
 # A stop that means the provider (not the budget or the clock) ended the run.
 FAILURE_STOPS = ("failed calls in a row", "quota exhausted")
 
-# OPS-90: deterministic Phase 1-2 nightly intelligence builders ($0 LLM spend),
-# each executed in an isolated subprocess with a per-builder timeout.
+# OPS-90: nightly intelligence builders, each executed in an isolated subprocess with a per-builder
+# timeout. All are $0 LLM spend except the last: the story-arc DAGs (OPS-98, ADR-053) may judge
+# borderline pairs, up to its daily cap; it stops judging well before the timeout would kill it.
 NIGHTLY_INTELLIGENCE_BUILDERS = (
     {"name": "conglomerate_graph", "script": "build_conglomerate_graph.py", "timeout_s": 300},
     {"name": "structural_drift", "script": "build_structural_drift.py", "timeout_s": 300},
@@ -64,6 +65,8 @@ NIGHTLY_INTELLIGENCE_BUILDERS = (
     {"name": "journalist_graph", "script": "build_journalist_graph.py", "timeout_s": 300},
     {"name": "entity_baselines", "script": "build_entity_baselines.py", "timeout_s": 600},
     {"name": "affiliations_quotes", "script": "build_affiliations_quotes.py", "timeout_s": 600},
+    {"name": "story_arc_dags", "script": "build_story_arc_dags.py", "timeout_s": 1800,
+     "args": ("--daily-cap-usd", "0.15", "--max-wall-seconds", "1500")},
 )
 
 
@@ -249,10 +252,10 @@ def build_fts_lexeme_df() -> bool:
 
 
 def run_nightly_intelligence_builders():
-    """OPS-90: run all 6 deterministic nightly intelligence builders in isolated subprocesses.
+    """OPS-90: run the nightly intelligence builders in isolated subprocesses.
 
     Each builder is strictly isolated by try/except + timeout so a failing or timing-out
-    builder logs clearly and never aborts subsequent builders or extraction ($0 LLM spend).
+    builder logs clearly and never aborts subsequent builders or extraction.
     """
     import subprocess
 
@@ -261,7 +264,7 @@ def run_nightly_intelligence_builders():
         name = spec["name"]
         script_name = spec["script"]
         timeout_s = spec["timeout_s"]
-        cmd = [sys.executable, os.path.join(REPO_ROOT, "scripts", script_name)]
+        cmd = [sys.executable, os.path.join(REPO_ROOT, "scripts", script_name), *spec.get("args", ())]
         try:
             done = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=timeout_s)
             for out in (done.stdout, done.stderr):

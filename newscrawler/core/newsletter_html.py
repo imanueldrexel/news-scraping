@@ -248,7 +248,7 @@ def _render_quick_hits(items: List[QuickHit]) -> str:
 
 def render_email_html(doc: EditionDoc, web_url: str = "") -> str:
     """Render an EditionDoc as a self-contained responsive inline-CSS HTML email."""
-    doc = public_safe.scrub_if_public(doc)    # SYS-348
+    doc = public_safe.reorder_edition_doc(public_safe.scrub_if_public(doc))    # SYS-348, OPS-98
     safe_web = _safe_url(web_url)
     degraded_html = (
         f'<tr><td style="padding:10px 24px 0 24px;">'

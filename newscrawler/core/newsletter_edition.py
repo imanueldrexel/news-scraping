@@ -1147,7 +1147,7 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     doc = _build_doc(by_id, choice, sekilas, unsummarized, digest_date, article_count, outlet_count,
                      digest_stories, written, group_news, strip, editor_fallback=fallback, fmt=mode)
     if public_safe.is_public_safe() and mode == "v2":
-        doc = public_safe.scrub_edition_doc(doc)
+        doc = public_safe.reorder_edition_doc(public_safe.scrub_edition_doc(doc))    # OPS-98
         markdown = _render_v2_markdown(doc)
         count = reader_words(markdown)
     return Edition(markdown, count, len(choice.utama), len(sekilas), unsummarized,

@@ -367,6 +367,7 @@ class NewsletterGenerator:
                 edition_doc = getattr(edition, "doc", None)
                 if edition_doc is not None:
                     edition_doc = public_safe.scrub_if_public(edition_doc)    # SYS-348
+                    edition_doc = public_safe.reorder_edition_doc(edition_doc)    # OPS-98
                     with open(json_path, "w", encoding="utf-8") as f:
                         f.write(edition_doc.to_json())
                 logger.info(f"Edition written to {path} ({edition.words} words, {edition.utama} top stories, "
