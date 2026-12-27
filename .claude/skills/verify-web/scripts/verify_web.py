@@ -479,7 +479,7 @@ def drive_lang(rec: Recorder, state: dict, langs: tuple) -> bool:
     import cdp_layout
     base = state["base"]
     pages = _discover_pages(rec, base)
-    ok = rec.step("page kinds discovered", len(pages) == 12, f"{len(pages)}: " + ", ".join(p for _, p in pages))
+    ok = rec.step("page kinds discovered", len(pages) == 11, f"{len(pages)}: " + ", ".join(p for _, p in pages))
     for lang in langs:
         rec.http.cookies.set("ns2_lang", lang, domain="127.0.0.1")
         bad = []
