@@ -306,7 +306,8 @@ class _Regions(HTMLParser):
         region = next((r for r in ("topbar", "rail-nav", "mobile-nav", "mobile-more") if r in classes), None)
         if tag not in ("link", "meta", "br", "img", "input", "path", "circle", "line", "rect", "hr"):
             self._stack.append((tag, region))
-        if tag == "a" and a.get("href") is not None:
+        # The ID | EN toggle reloads the current page; it is not a navigation link (test defect, see the ledger).
+        if tag == "a" and a.get("href") is not None and "data-lang-toggle" not in a:
             self.links.append((a["href"], frozenset(r for _, r in self._stack if r)))
 
     def handle_endtag(self, tag):
@@ -432,6 +433,7 @@ def test_ac3_group_pages_still_answer_by_direct_url(world, path):
 
 
 def _assert_no_rising(html):
+    html = re.sub(r"<a\b[^>]*\bdata-lang-toggle\b.*?</a>", "", html, flags=re.S)   # it echoes the request URL
     for gone in ("Naik daun", "Rising this week", "rising-heading", "tab-panel-lonjakan", "tab=lonjakan",
                  "trending-deck", "entity-pill", BURST_PERSON, BURST_ORG):
         assert gone not in html, gone
