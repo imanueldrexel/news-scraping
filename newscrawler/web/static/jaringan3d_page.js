@@ -144,7 +144,7 @@
     paintControls(); paintSheet();
   }
   function summary(g) {
-    return fmt(T.nodeSummary, { nodes: g.nodes.id.length, total: (P.ego.stats && P.ego.stats.nodes) || P.ego.nodes.id.length, links: g.links.a.length });
+    return fmt(T.nodeSummary, { shown: g.nodes.id.length, total: (P.ego.stats && P.ego.stats.nodes) || P.ego.nodes.id.length, links: g.links.a.length });
   }
   function mount(g) {
     if (typeof window.Jaringan3D === "undefined" || !window.Jaringan3D.mount) { fallback("bundle"); return; }
@@ -185,26 +185,35 @@
     var src = P.ego && withPath(P.ego, P.path), k = src ? src.nodes.id.indexOf(id) : -1;
     return k >= 0 ? src.nodes.name[k] : String(id);
   }
-  function linkLine(l, i) {
-    var parts = [];
-    if (l.kind[i] === "own" || l.kind[i] === "both") {
-      parts.push({ text: fmt(T.ownLine, { kind: T[KIND_COPY[l.holder_kind[i]]] || l.holder_kind[i], stake: String(l.stake_pct[i]).replace(".", LANG === "id" ? "," : "."), date: l.as_of[i] }) });
-    }
-    if (l.kind[i] === "news" || l.kind[i] === "both") {
-      parts.push({ text: fmt(T.named, { n: l.n[i], outlets: l.outlets[i] }), note: T.disclaimer });
-    }
-    return parts;
+  function stakeText(v) {
+    var s = Number(v).toFixed(2).replace(/\.?0+$/, "");
+    return LANG === "id" ? s.replace(".", ",") : s;
+  }
+  function kindWord(k) { return T[KIND_COPY[k]] || k; }
+  // One KSEI row as a sentence, "holder holds x% of issuer", whatever order the pair was tapped or walked in.
+  function ownership(cls, o, nameFor) {
+    var p = el("p", cls);
+    fmt(T.holds, { stake: stakeText(o.stake_pct) }).split(/(\{holder\}|\{issuer\})/).forEach(function (part) {
+      var id = part === "{holder}" ? o.holder : part === "{issuer}" ? o.issuer : null;
+      p.appendChild(id == null ? document.createTextNode(part) : news(el("span"), nameFor(id)));
+    });
+    p.appendChild(el("small", "", " \u00b7 " + fmt(T.kseiMeta, { kind: kindWord(o.holder_kind), date: o.as_of })));
+    return p;
+  }
+  // A heading names the two parties without a direction: only an ownership sentence says who holds whom.
+  function pairInto(head, a, b) {
+    head.appendChild(news(el("span"), a));
+    head.appendChild(document.createTextNode(" \u2014 "));
+    head.appendChild(news(el("span"), b));
   }
   function proofCard(d) {
     var card = el("div", "jaringan-card");
     var head = el("h3", "");
-    [d.a, " → ", d.b].forEach(function (p) {
-      if (typeof p === "string") { head.appendChild(document.createTextNode(p)); return; }
-      head.appendChild(news(el("span"), p.name));
-    });
+    pairInto(head, d.a.name, d.b.name);
     card.appendChild(head);
     if (d.status !== "ok") { card.appendChild(el("p", "jaringan-hop-meta", d.message || T.proofNone)); return card; }
-    (d.ownership || []).forEach(function (o) { card.appendChild(el("p", "jaringan-hop-meta jaringan-own", o.label)); });
+    var nameFor = function (id) { return id === d.a.id ? d.a.name : id === d.b.id ? d.b.name : nameOf(id); };
+    (d.ownership || []).forEach(function (o) { card.appendChild(ownership("jaringan-hop-meta jaringan-own", o, nameFor)); });
     if (d.news) {
       var p = el("p", "jaringan-hop-meta", d.news.label);
       p.appendChild(el("small", "jaringan-co", " " + d.news.disclaimer));
@@ -241,9 +250,9 @@
       P.path.hops.forEach(function (h, i) {
         var li = el("li", i + 1 === P.hop ? "is-current" : ""), t = el("h3");
         t.appendChild(document.createTextNode(fmt(T.hop, { n: i + 1 }) + ": "));
-        t.appendChild(news(el("span"), nameOf(h.a))); t.appendChild(document.createTextNode(" → ")); t.appendChild(news(el("span"), nameOf(h.b)));
+        pairInto(t, nameOf(h.a), nameOf(h.b));
         li.appendChild(t);
-        li.appendChild(el("p", "jaringan-hop-meta", h.label || fmt(T.shared, { n: h.shared })));
+        li.appendChild(h.ownership ? ownership("jaringan-hop-meta", h.ownership, nameOf) : el("p", "jaringan-hop-meta", h.label || fmt(T.shared, { n: h.shared })));
         if (h.kind !== "ownership") { li.appendChild(el("small", "jaringan-co", T.disclaimer)); }
         hops.appendChild(li);
       });
@@ -265,23 +274,39 @@
     if (k < 0) { return; }
     var card = el("div", "jaringan-card");
     card.appendChild(news(el("h3"), src.nodes.name[k]));
-    var ul = el("ul", "jaringan-links"), l = src.links, count = 0, mine = [];
-    for (var j = 0; j < l.a.length; j++) { if (l.a[j] === P.sel || l.b[j] === P.sel) { mine.push(j); } }
-    var rank = function (i) { return l.kind[i] === "news" ? 1 : 0; };      // ownership rows first, then the strongest news
-    mine.sort(function (p, q) { return rank(p) - rank(q) || (l.n[q] || 0) - (l.n[p] || 0) || p - q; });
-    for (var m = 0; m < mine.length && count < 30; m++) {
-      var i = mine[m];
-      var other = l.a[i] === P.sel ? l.b[i] : l.a[i], li = el("li"), btn = el("button", "jaringan-link-btn");
-      btn.type = "button";
-      btn.appendChild(news(el("span"), nameOf(other)));
-      linkLine(l, i).forEach(function (p) {
-        var s = el("small", "", " " + p.text + (p.note ? " (" + p.note + ")" : ""));
-        btn.appendChild(s);
-      });
-      btn.addEventListener("click", (function (o) { return function () { showProof(P.sel, o, P.linkProof); setSheet("half"); }; })(other));
-      li.appendChild(btn); ul.appendChild(li); count++;
+    // The panel follows the layer pills, like the map: ownership rows and news rows never share a list.
+    var l = src.links, mine = [], owns = P.layer !== "news", named = P.layer !== "own";
+    var isOwn = function (i) { return l.kind[i] === "own" || l.kind[i] === "both"; };
+    var isNews = function (i) { return l.kind[i] === "news" || l.kind[i] === "both"; };
+    for (var j = 0; j < l.a.length; j++) {
+      if ((l.a[j] === P.sel || l.b[j] === P.sel) && ((owns && isOwn(j)) || (named && isNews(j)))) { mine.push(j); }
     }
-    card.appendChild(ul);
+    var rank = function (i) { return owns && isOwn(i) ? 0 : 1; };      // ownership rows first, then the strongest news
+    mine.sort(function (p, q) { return rank(p) - rank(q) || (l.n[q] || 0) - (l.n[p] || 0) || p - q; });
+    mine = mine.slice(0, 30);
+    var ownText = function (i) { return fmt(T.ownLine, { kind: kindWord(l.holder_kind[i]), stake: stakeText(l.stake_pct[i]), date: l.as_of[i] }); };
+    var newsText = function (i) { return fmt(T.named, { n: l.n[i], outlets: l.outlets[i] }); };
+    var section = function (key, title, rows, text, note) {
+      if (!rows.length) { return; }
+      var sec = el("section", "jaringan-section"), ul = el("ul", "jaringan-links");
+      sec.dataset.section = key;
+      sec.appendChild(el("h4", "", title));
+      if (note) { sec.appendChild(el("p", "jaringan-hop-meta jaringan-co", note)); }
+      rows.forEach(function (i) {
+        var other = l.a[i] === P.sel ? l.b[i] : l.a[i], li = el("li"), btn = el("button", "jaringan-link-btn");
+        btn.type = "button";
+        btn.appendChild(news(el("span"), nameOf(other)));
+        btn.appendChild(el("small", "", " " + text(i)));
+        btn.addEventListener("click", function () { showProof(P.sel, other, P.linkProof); setSheet("half"); });
+        li.appendChild(btn); ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      card.appendChild(sec);
+    };
+    var ownRows = owns ? mine.filter(isOwn) : [];
+    section("holders", T.secHolders, ownRows.filter(function (i) { return l.holder[i] !== P.sel; }), ownText);
+    section("stakes", T.secStakes, ownRows.filter(function (i) { return l.holder[i] === P.sel; }), ownText);
+    section("news", T.secNews, named ? mine.filter(isNews) : [], newsText, T.disclaimer);
     box.appendChild(card);
     var linkProof = el("div", "jaringan-linkproof");
     box.appendChild(linkProof);

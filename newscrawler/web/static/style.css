@@ -3681,6 +3681,9 @@ body.is-overlay-open {
   border: 1px solid rgba(232, 236, 245, .2); border-radius: var(--radius-sm); background: transparent; color: var(--jar3d-ink);
 }
 .jaringan-co { color: var(--jar3d-muted); }
+.jaringan-section h4 { margin: .5rem 0 .3rem; font-size: var(--step--1); color: var(--jar3d-ink-strong); }
+.jaringan-section .jaringan-co { margin-top: 0; }
+.jaringan-link-btn small { display: block; overflow-wrap: anywhere; }
 .jaringan-disclaimer { margin: 0; font-size: var(--step--1); }
 @media (max-width: 480px) {
   .jaringan3d-stage { min-height: 340px; }
