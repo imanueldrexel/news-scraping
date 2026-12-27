@@ -284,9 +284,9 @@ class TestAC2EntityInspectorAndChipWiring:
 
     def test_entity_chips_in_templates_wire_htmx_to_context_inspector(self, phase2_env):
         index_html = phase2_env.get("/").text
-        assert 'hx-get="/entitas/10/inspector"' in index_html
-        assert 'hx-target="#context-inspector"' in index_html
-        assert 'href="/entitas/10"' in index_html
+        assert 'hx-get="/entitas/10/inspector"' not in index_html     # SYS-367: no rising chips on /
+        assert 'hx-target="#context-inspector"' not in index_html
+        assert 'href="/entitas/10"' not in index_html
 
         edisi_html = phase2_env.get("/edisi/2026-12-16").text
         assert 'hx-get="/entitas/10/inspector"' in edisi_html

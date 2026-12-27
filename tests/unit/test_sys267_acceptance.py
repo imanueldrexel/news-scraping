@@ -165,16 +165,15 @@ def env(monkeypatch, credited):
 def test_ac5_home_deck_and_entitas_list_render_rising_rows_under_one_heading(env):
     from newscrawler.core import web_copy as copy
     from tests.unit import test_rag_page
-    assert hasattr(copy, "RISING_HEADING"), "web_copy.RISING_HEADING must exist (SYS-267)"
-    assert copy.RISING_HEADING == "Naik daun pekan ini"
+    assert not hasattr(copy, "RISING_HEADING")     # SYS-367: the rising list is off both pages
     for path in ("/", "/entitas"):
         html = env.get(path).text
-        assert copy.RISING_HEADING in html, path
-        assert 'href="/entitas/10"' in html and "Kejaksaan Agung" in html, path
-        assert 'href="/entitas/11"' in html, path
+        assert "Naik daun pekan ini" not in html, path
+        assert 'href="/entitas/10"' not in html and "Kejaksaan Agung" not in html, path
+        assert 'href="/entitas/11"' not in html, path
         assert test_rag_page._reader_leaks(html) == [], path
     fragment = env.get("/entitas", headers={"HX-Request": "true"}).text
-    assert copy.RISING_HEADING in fragment and "<html" not in fragment
+    assert "Naik daun pekan ini" not in fragment and "<html" not in fragment
 
 
 def test_ac5_old_ramai_dibahas_strings_are_gone():

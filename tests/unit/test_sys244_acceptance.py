@@ -150,15 +150,14 @@ def test_ac1_shared_header_theme_toggle_and_wcag_tokens(env):
 def test_ac2_rising_entities_strip_directory_and_htmx_live_search(env):
     client, _, _, _ = env
 
-    # Main page `/` shows rising entity chips + browse link to /entitas
+    # SYS-367: `/` shows no rising chips; it still links to /entitas
     home_html = client.get("/").text
-    assert 'href="/entitas/10"' in home_html and "Bank Indonesia" in home_html
-    assert 'href="/entitas/11"' in home_html and "Sri Mulyani Indrawati" in home_html
+    assert 'href="/entitas/10"' not in home_html and 'href="/entitas/11"' not in home_html
     assert 'href="/entitas"' in home_html
 
-    # `/entitas` with empty q shows the rising entities list
+    # SYS-367: `/entitas` with empty q shows no rising list
     dir_html = client.get("/entitas").text
-    assert 'href="/entitas/10"' in dir_html and 'href="/entitas/11"' in dir_html
+    assert 'href="/entitas/10"' not in dir_html and 'href="/entitas/11"' not in dir_html
 
     # `/entitas?q=bank` with HX-Request: true returns ONLY the results fragment (no full document shell)
     frag = client.get("/entitas", params={"q": "bank"}, headers={"HX-Request": "true"}).text

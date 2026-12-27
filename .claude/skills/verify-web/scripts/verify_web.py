@@ -271,9 +271,9 @@ def drive_entitas(rec: Recorder, base: str, query: Optional[str]) -> bool:
     cards = soup.select("a.entity-dir-card")
     if query is None:
         if not cards:
-            return rec.step("rising directory", False, "no a.entity-dir-card on /entitas and no --query given")
+            return rec.step("directory", False, "no a.entity-dir-card on /entitas and no --query given")
         query = cards[0].select_one(".entity-dir-name").get_text(strip=True)
-    rec.step("rising directory", True, f"{len(cards)} cards; searching for {query!r}")
+    rec.step("directory", True, f"{len(cards)} cards; searching for {query!r}")
 
     # What htmx sends while the reader types: GET /entitas?q=..&jenis= with HX-Request.
     r = rec.request("GET", base + "/entitas", "entitas-search-fragment", hx=True, params={"q": query, "jenis": ""})
@@ -356,8 +356,8 @@ THEMES = ("light", "dark")
 
 
 def _discover_pages(rec: Recorder, base: str) -> list:
-    """(label, path) of the 12 page kinds: /, /entitas, an entity, /grup, a group, /edisi, an edition, the
-    four SVG surfaces and /jaringan (SYS-346). Ids come from the private instance's own links and a read-only id lookup."""
+    """(label, path) of the 11 page kinds: /, /entitas, an entity, /grup, a group, /edisi, an edition, the
+    three SVG surfaces and /jaringan (SYS-346). Ids come from the private instance's own links and a read-only id lookup."""
     pages = [("home", "/"), ("entitas", "/entitas")]
 
     def first_href(path: str, pattern: str) -> Optional[str]:
@@ -378,7 +378,7 @@ def _discover_pages(rec: Recorder, base: str) -> list:
     import check_svg_surfaces_p95 as svg_ids   # read-only id lookup
     peta_eid, alur_eid, ev_id = svg_ids._discover_ids()
     pages += [("svg-peta-grup", f"/entitas/{peta_eid}/peta-grup"), ("svg-alur", f"/entitas/{alur_eid}/alur"),
-              ("svg-spektrum", f"/peristiwa/{ev_id}/spektrum"), ("svg-media-peta", "/media/peta"),
+              ("svg-spektrum", f"/peristiwa/{ev_id}/spektrum"),
               ("jaringan", "/jaringan")]
     return pages
 
@@ -415,7 +415,7 @@ def _page_problems(m: dict, label: str, lang: str, w: int) -> list:
         if t["w"] < 44 or t["h"] < 44:
             problems.append(f"More toggle {t['w']:.0f}x{t['h']:.0f} < 44x44")
         small = [f"{i['w']:.0f}x{i['h']:.0f}" for i in mo["items"] if i["w"] < 44 or i["h"] < 44]
-        if small or len(mo["items"]) < 2:
+        if small or len(mo["items"]) < 1:
             problems.append(f"More menu items {small or len(mo['items'])}")
         if mo["overlaps"] or not mo["in_view"]:
             problems.append(f"More menu overlap {mo['overlaps']} in_view={mo['in_view']}")
@@ -565,7 +565,7 @@ def main(argv=None) -> int:
     sub.add_parser("doctor")
     sp = sub.add_parser("drive")
     sp.add_argument("journey", choices=["home", "entitas", "search"])
-    sp.add_argument("--query", help="entitas: the entity name to search (default: first rising card)")
+    sp.add_argument("--query", help="entitas: the entity name to search (default: first card)")
     sp.add_argument("--question", default="Bagaimana kinerja Bank Indonesia pekan ini?",
                     help="search: the question typed in the search box")
     sub.add_parser("cleanup")

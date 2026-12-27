@@ -115,25 +115,6 @@
       {% endif %}
     </section>
     {% endif %}
-
-    {% if rising %}
-    <section class="trending-deck" aria-labelledby="rising-heading">
-      <div class="deck-header">
-        <h2 id="rising-heading">{{ copy.RISING_HEADING }}</h2>
-        <a class="deck-link" href="/entitas">{{ copy.TRENDING_BROWSE }}</a>
-      </div>
-      <ul class="entity-pills">
-        {% for ent in rising %}
-        <li>
-          <a class="entity-pill" href="/entitas/{{ ent.entity_id }}" hx-get="/entitas/{{ ent.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">
-            <span class="entity-pill-name">{{ ent.name }}</span>
-            <span class="entity-pill-kind">{{ copy.ENTITY_KINDS[ent.entity_type] }}</span>
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
-    </section>
-    {% endif %}
   </div>
 
   <div id="thread"></div>

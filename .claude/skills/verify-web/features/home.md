@@ -1,6 +1,6 @@
 # Home page
 
-The home page (`GET /`) greets the reader with the date line and a hero line built from the corpus size. It shows the question form with its topic, portal and date filters, and a strip of entities rising this week.
+The home page (`GET /`) greets the reader with the date line and a hero line built from the corpus size. It shows the question form with its topic, portal and date filters.
 
 ## Sub-features
 
@@ -8,7 +8,6 @@ The home page (`GET /`) greets the reader with the date line and a hero line bui
 - `home-form` shows the question box `#query-input`. It posts to `/api/query/form` and puts the result into `#thread`.
 - `home-filters` lists the topics `#filter-topic`, the portals `#filter-source` (from the store), the `rentang` radios and the custom dates `#filter-from`/`#filter-to`.
 - `home-prefill` puts `?q=` into the question box. The entity page's "ask" button links here.
-- `home-rising` shows the rising-entities strip under `#rising-heading`.
 
 ## How to get to it (user POV)
 
@@ -31,5 +30,4 @@ Preconditions:
 ## Gotchas
 
 - `SiteStatsCache` caches the counts, so a crawl that lands during the run does not change the hero line straight away.
-- The rising strip can be empty on a quiet week. It is not asserted.
 - Google Fonts links in `<head>` are external. They do not load over plain HTTP checks, and nothing should depend on them.

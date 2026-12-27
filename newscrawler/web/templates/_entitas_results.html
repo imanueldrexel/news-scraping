@@ -1,4 +1,4 @@
-{#- SYS-244: htmx live search results and default rising list fragment (SYS-267) for /entitas.
+{#- SYS-244: htmx live search results and discovery tabs fragment for /entitas.
     SYS-279: kind and ticker pills, the results count, and the filter chips out of band on an htmx swap. -#}
 {#- SYS-279: the Semua/Tokoh/Lembaga chips. entitas_cari.html renders them in the search form; an htmx swap
     re-renders them out of band so the pressed chip and #entity-jenis follow the results. The hidden input
@@ -41,10 +41,10 @@
 </section>
 {% else %}
 <nav class="entity-tabs" id="entity-discovery-tabs" role="tablist" aria-label="{{ copy.ENTITY_TABS_LABEL }}">
-  {% for t_val, t_label in (("emiten", copy.ENTITY_TAB_EMITEN), ("makro", copy.ENTITY_TAB_MAKRO), ("lonjakan", copy.ENTITY_TAB_LONJAKAN)) %}
-  <a class="entity-tab{% if (tab or 'lonjakan') == t_val %} is-active{% endif %}"
+  {% for t_val, t_label in (("emiten", copy.ENTITY_TAB_EMITEN), ("makro", copy.ENTITY_TAB_MAKRO)) %}
+  <a class="entity-tab{% if (tab or 'emiten') == t_val %} is-active{% endif %}"
      role="tab"
-     aria-selected="{{ 'true' if (tab or 'lonjakan') == t_val else 'false' }}"
+     aria-selected="{{ 'true' if (tab or 'emiten') == t_val else 'false' }}"
      href="/entitas?tab={{ t_val }}{% if jenis %}&amp;jenis={{ jenis }}{% endif %}"
      hx-get="/entitas?tab={{ t_val }}"
      hx-include="#entity-jenis"
@@ -53,7 +53,7 @@
      hx-push-url="true">{{ t_label }}</a>
   {% endfor %}
 </nav>
-{% if (tab or "lonjakan") == "emiten" %}
+{% if tab == "emiten" %}
 <section class="entity-results" id="tab-panel-emiten" aria-labelledby="emiten-heading">
   <div class="entity-results-head">
     <h2 id="emiten-heading">{{ copy.ENTITY_EMITEN_HEADING }}</h2>
@@ -79,7 +79,7 @@
   <p class="empty" role="status">{{ copy.ENTITY_TAB_EMPTY }}</p>
   {% endif %}
 </section>
-{% elif (tab or "lonjakan") == "makro" %}
+{% elif tab == "makro" %}
 <section class="entity-results" id="tab-panel-makro" aria-labelledby="makro-heading">
   <div class="entity-results-head">
     <h2 id="makro-heading">{{ copy.ENTITY_MAKRO_HEADING }}</h2>
@@ -104,29 +104,6 @@
   {% else %}
   <p class="empty" role="status">{{ copy.ENTITY_TAB_EMPTY }}</p>
   {% endif %}
-</section>
-{% elif rising %}
-<section class="entity-results" id="tab-panel-lonjakan" aria-labelledby="rising-heading">
-  <div class="entity-results-head">
-    <h2 id="rising-heading">{{ copy.RISING_HEADING }}</h2>
-    <span class="entity-meta">{{ copy.ENTITY_COUNT.format(n=copy.angka(rising | length)) }}</span>
-  </div>
-  <ol class="entity-directory">
-    {% for r in rising %}
-    <li>
-      <a class="entity-dir-card" href="/entitas/{{ r.entity_id }}"
-         hx-get="/entitas/{{ r.entity_id }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML">
-        <span class="entity-dir-badges">
-          <span class="badge-pill">{{ copy.ENTITY_KINDS[r.entity_type] }}</span>
-          {% if r.ticker %}<span class="badge-pill badge-accent">{{ r.ticker }}</span>{% endif %}
-        </span>
-        <span class="entity-dir-name">{{ r.name }}</span>
-        <span class="entity-meta">{{ copy.ENTITY_MENTIONS.format(n=copy.angka(r.mention_count)) }}</span>
-        {% if r.trigger_headline %}<span class="entity-dir-trigger"{{ news_lang() }}>{{ r.trigger_headline }}</span>{% endif %}
-      </a>
-    </li>
-    {% endfor %}
-  </ol>
 </section>
 {% endif %}
 {% endif %}

@@ -345,7 +345,6 @@ async def index(request: Request, q: str = ""):
         "hero_line": web_copy.hero_line(stats.articles, stats.portals, stats.updated_wib, today),
         "topics": [(t, web_copy.topic_name(t)) for t in web_filters.TOPIC_CHOICES],
         "portals": stats.portal_options,
-        "rising": getattr(stats, "rising_entities", ()),
         "prefill_q": q.strip()[:RAG_QUESTION_MAX_CHARS],
         "active_nav": "home",
         "shell": shell,
@@ -355,33 +354,31 @@ async def index(request: Request, q: str = ""):
 
 @app.get("/entitas", response_class=HTMLResponse)
 async def entitas_search(request: Request, q: str = "", jenis: str = "", tab: str = ""):
-    """SYS-133 / SYS-244 / SYS-267 / SYS-316: entity search and 3-tab Postgres-only discovery.
+    """SYS-133 / SYS-244 / SYS-316 / SYS-367: entity search and 2-tab Postgres-only discovery.
 
     SYS-279: `jenis` PERSON/ORGANIZATION keeps that kind only; anything else shows both.
-    SYS-316: `tab` selects `lonjakan` (default), `emiten` (Emiten IDX), or `makro` (Penggerak Makro 7H)."""
+    SYS-316: `tab` selects `emiten` (Emiten IDX, default) or `makro` (Penggerak Makro 7H)."""
     query = q.strip()
     kind = jenis if jenis in entity_pages.PAGE_TYPES else ""
-    active_tab = tab if tab in entity_pages.DISCOVERY_TABS else "lonjakan"
+    active_tab = tab if tab in entity_pages.DISCOVERY_TABS else "emiten"
     hx = bool(request.headers.get("HX-Request"))
 
     def _load():
         store = _get_entity_store()
         today = date.today()
-        res, ris, issuers, leaders = [], [], [], []
+        res, issuers, leaders = [], [], []
         if query:
             res = entity_pages.search(store, query, kind)
-        elif active_tab == "emiten":
-            issuers = entity_pages.listed_issuers(store)
         elif active_tab == "makro":
             leaders = entity_pages.macro_leaders_7d(store, today, kind=kind)
         else:
-            ris = entity_pages.rising_with_context(store, today, kind=kind)
-        return res, ris, issuers, leaders, None if hx else _shell_context()
+            issuers = entity_pages.listed_issuers(store)
+        return res, issuers, leaders, None if hx else _shell_context()
 
-    results, rising, issuers, leaders, shell = await run_in_threadpool(_load)
+    results, issuers, leaders, shell = await run_in_threadpool(_load)
     ctx = {
         "q": query, "jenis": kind, "tab": active_tab,
-        "results": results, "rising": rising, "issuers": issuers, "leaders": leaders,
+        "results": results, "issuers": issuers, "leaders": leaders,
         "notice": None, "active_nav": "entitas", "hx": hx, "shell": shell,
     }
     if hx:
@@ -405,7 +402,7 @@ async def entitas_page(request: Request, entity_id: int):
     view, radar, shell = await run_in_threadpool(_load)
     if view is None:
         return templates.TemplateResponse(request, "entitas_cari.html", {
-            "q": "", "jenis": "", "tab": "lonjakan", "results": [], "rising": [], "issuers": [], "leaders": [],
+            "q": "", "jenis": "", "tab": "", "results": [], "issuers": [], "leaders": [],
             "notice": web_copy.ENTITY_NOT_FOUND,
             "active_nav": "entitas", "shell": shell}, status_code=404)
     ask_href = "/?" + urlencode({"q": web_copy.ENTITY_ASK_QUESTION.format(name=view.entity.name)})
@@ -547,7 +544,7 @@ async def entitas_alur(request: Request, entity_id: int):
 
 @app.get("/peristiwa/{event_id}/spektrum", response_class=HTMLResponse)
 async def peristiwa_spektrum(request: Request, event_id: int):
-    """SYS-341 (#707, ADR-054): Cascade Gantt + Framing Compass SVG + HTMX fragment."""
+    """SYS-341 (#707, ADR-054): Publication Cascade Gantt SVG + HTMX fragment."""
     is_hx = request.headers.get("hx-request") == "true"
 
     def _load():
@@ -569,21 +566,6 @@ async def peristiwa_inspector(request: Request, event_id: int):
     if detail is None:
         return HTMLResponse("", status_code=404)
     return templates.TemplateResponse(request, "_svg_detail_inspector.html", {"detail": detail})
-
-
-@app.get("/media/peta", response_class=HTMLResponse)
-async def media_peta(request: Request):
-    """SYS-341 (#707, ADR-054): 38-Portal Editorial Alignment Heatmap SVG + HTMX fragment."""
-    is_hx = request.headers.get("hx-request") == "true"
-
-    def _load():
-        view = _get_svg_surface_store().load_media_heatmap()
-        shell = None if is_hx else _shell_context()
-        return view, shell
-
-    view, shell = await run_in_threadpool(_load)
-    tpl = "_svg_media_peta.html" if is_hx else "svg_media_peta.html"
-    return templates.TemplateResponse(request, tpl, {"view": view, "active_nav": "grup", "shell": shell})
 
 
 @app.get("/media/{source}/inspector", response_class=HTMLResponse)

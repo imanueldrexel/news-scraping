@@ -13,9 +13,11 @@
     </div>
   </div>
 
+  {% if detail.full_href %}
   <div class="inspector-actions">
     <a class="btn btn-secondary btn-sm" href="{{ detail.full_href }}">{{ detail.full_label }}</a>
   </div>
+  {% endif %}
 
   {% if detail["items"] %}
   <section class="inspector-section">

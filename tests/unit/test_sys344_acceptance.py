@@ -267,10 +267,10 @@ def _id_chrome_leaks(text):
 
 
 PHASE3_ROUTES = [
-    ("/", {}, ["Perry Warjiyo"]),
+    ("/", {}, []),                                                       # SYS-367: no rising chips
     ("/entitas", {}, ["Bank Central Asia"]),
     ("/entitas?q=bank", {}, ["Bank Central Asia"]),
-    ("/entitas?jenis=PERSON", {"HX-Request": "true"}, ["Perry Warjiyo"]),
+    ("/entitas?jenis=PERSON", {"HX-Request": "true"}, ["Bank Central Asia"]),   # SYS-367: emiten tab
     ("/entitas?tab=emiten", {"HX-Request": "true"}, ["Bank Central Asia"]),
     ("/entitas/10", {}, ["Bank Central Asia", "Bank Indonesia"]),
     ("/entitas/10/inspector", {"HX-Request": "true"}, ["Bank Central Asia"]),
@@ -338,7 +338,7 @@ def _svg_client(monkeypatch, ttl_s):
     return TestClient(app_mod.app)
 
 
-SVG_PATHS = ["/entitas/101/peta-grup", "/entitas/101/alur", "/peristiwa/502/spektrum", "/media/peta",
+SVG_PATHS = ["/entitas/101/peta-grup", "/entitas/101/alur", "/peristiwa/502/spektrum",
              "/peristiwa/502/inspector", "/media/KOMPAS/inspector"]
 
 
@@ -364,9 +364,6 @@ def test_ac2_svg_cache_never_leaks_one_language_into_the_other(monkeypatch):
     assert copy_id.SVG_DELTA_PIONEER in id1 and copy_id.SVG_DELTA_PIONEER not in en1
     assert copy_en.SVG_DELTA_PIONEER in en1 and copy_en.SVG_DELTA_PIONEER not in id1
     assert en1 == en2 and id1 == id2
-    media = [_get(client, "/media/peta", lang).text for lang in ("en", "id", "en", "id")]
-    assert media[0] == media[2] and media[1] == media[3] and media[0] != media[1]
-    assert copy_en.SVG_MEDIA_PETA_HEADING in media[0] and copy_id.SVG_MEDIA_PETA_HEADING in media[1]
 
 
 def test_ac2_svg_cache_key_carries_the_language():

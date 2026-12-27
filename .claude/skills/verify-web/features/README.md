@@ -28,7 +28,7 @@ Each feature file has an H1 title and one paragraph, then exactly these H2s in o
 
 ## Features
 
-- [Home page](./home.md) covers the landing page: hero line, question form, filters and the rising-entities strip.
+- [Home page](./home.md) covers the landing page: hero line, question form and filters.
 - [Tanya Berita question](./ask.md) covers asking a question: the retrieve step and its source cards, the follow-up form and the answer placeholder.
-- [Entity pages](./entitas.md) covers /entitas: the rising directory, live name search, the entity dossier and Linimasa paging.
+- [Entity pages](./entitas.md) covers /entitas: the entity directory, live name search, the entity dossier and Linimasa paging.
 - [Health endpoint](./health.md) covers /api/health and /api/stats, which monitors and the doctor read.
