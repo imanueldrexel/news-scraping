@@ -365,6 +365,21 @@
   }
 
   // ── path + proof drawer ────────────────────────────────────────────────────────────────────────────────────
+  // One KSEI row as a sentence, "holder holds x% of issuer", whatever order the path walks the pair in.
+  function ownershipLine(o, byId) {
+    var p = document.createElement("p"), stake = Number(o.stake_pct).toFixed(2).replace(/\.?0+$/, "");
+    if (document.documentElement.lang === "id") { stake = stake.replace(".", ","); }
+    fmt(T.holds, { stake: stake }).split(/(\{holder\}|\{issuer\})/).forEach(function (part) {
+      var end = part === "{holder}" ? byId[o.holder] : part === "{issuer}" ? byId[o.issuer] : null;
+      if (!end) { p.appendChild(document.createTextNode(part)); return; }
+      var s = document.createElement("span"); s.textContent = end.name; tag(s, true); p.appendChild(s);
+    });
+    var kind = { controller: T.kindController, affiliate: T.kindAffiliate, holder: T.kindHolder }[o.holder_kind] || o.holder_kind;
+    var meta = document.createElement("small");
+    meta.textContent = " \u00b7 " + fmt(T.kseiMeta, { kind: kind, date: o.as_of });
+    p.appendChild(meta);
+    return p;
+  }
   function clearPath() {
     S.path = []; S.pathNodes = [];
     $("jaringan-hops").textContent = ""; $("jaringan-verdict").textContent = ""; $("jaringan-verdict").className = "jaringan-verdict";
@@ -390,12 +405,14 @@
         S.edges.push({ a: h.a, b: h.b, npmi: 0.5, n: h.shared });
         var li = document.createElement("li"), head = document.createElement("h3");
         head.appendChild(document.createTextNode(fmt(T.hop, { n: i + 1 }) + ": "));
-        [byId[h.a], " → ", byId[h.b]].forEach(function (part) {
+        [byId[h.a], " \u2014 ", byId[h.b]].forEach(function (part) {
           if (typeof part === "string") { head.appendChild(document.createTextNode(part)); return; }
           var s = document.createElement("span"); s.textContent = part.name; tag(s, true); head.appendChild(s);
         });
         li.appendChild(head);
-        var meta = document.createElement("p"); meta.className = "jaringan-hop-meta"; meta.textContent = h.label || fmt(T.shared, { n: h.shared }); li.appendChild(meta);
+        var meta = h.ownership ? ownershipLine(h.ownership, byId) : document.createElement("p");
+        if (!h.ownership) { meta.textContent = h.label || fmt(T.shared, { n: h.shared }); }
+        meta.className = "jaringan-hop-meta"; li.appendChild(meta);
         if (h.kind === "ownership") { li.className = "jaringan-hop-ownership"; }
         var ul = document.createElement("ul"); ul.className = "jaringan-proofs";
         h.headlines.forEach(function (hl) {

@@ -19,6 +19,7 @@ from newscrawler.core import web_copy as copy_id
 from newscrawler.core import web_copy_en as copy_en
 from tests.unit import test_sys346_acceptance as t346
 from tests.unit.test_sys346_acceptance import _get
+from tests.unit.test_sys354_acceptance import _client as evidence_client, ego_dir  # noqa: F401
 from tests.unit.test_sys356_acceptance import client  # noqa: F401 -- the wired /jaringan fixture
 
 REPO = Path(__file__).resolve().parents[2]
@@ -336,7 +337,7 @@ class TestAC5Notice:
             assert not any(n["hidden"] for n in walk(news))
 
     @pytest.mark.parametrize("lang", LANGS)
-    def test_it_stays_on_the_proof_card_the_api_and_the_footer(self, client, tmp_path, lang):
+    def test_it_stays_on_the_proof_card_the_api_and_the_footer(self, client, monkeypatch, tmp_path, ego_dir, lang):
         notice = (copy_id if lang == "id" else copy_en).JARINGAN_PROOF_DISCLAIMER
         news = {"label": "named", "disclaimer": notice, "headlines": []}
         out = _panel(client, tmp_path, lang, [_news_link(5, 9)], {"/api/jaringan/proof": _proof(1, 5, [], news)},
@@ -344,10 +345,10 @@ class TestAC5Notice:
         card = by_class(out["snaps"][0], "jaringan-linkproof")[0]
         assert text_of(card).count(notice) == 1
         assert "→" not in text_of(by_tag(card, "h3")[0])
-        api = _get(client, "/api/jaringan/proof?a=1&b=4&w=12m", lang).json()
-        assert api["news"]["disclaimer"] == notice
         footer = re.findall(r'<p class="jaringan-disclaimer">(.*?)</p>', _page(client, lang), re.S)
         assert notice in [html_lib.unescape(f).strip() for f in footer]
+        api = _get(evidence_client(monkeypatch, ego_dir), "/api/jaringan/proof?a=1&b=2&w=12m", lang).json()
+        assert api["news"]["disclaimer"] == notice
 
 
 # ── AC4 ───────────────────────────────────────────────────────────────────────────────────────────────────────
