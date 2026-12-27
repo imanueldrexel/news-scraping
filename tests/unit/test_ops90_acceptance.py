@@ -321,6 +321,7 @@ class TestAC3ScheduledExtractionWiring:
         "build_journalist_graph.py",
         "build_entity_baselines.py",
         "build_affiliations_quotes.py",
+        "build_story_arc_dags.py",  # OPS-98 (#766): the seventh builder
     )
 
     def test_ac3_all_six_builders_registered_and_invoked_after_lexeme_df(self, monkeypatch):

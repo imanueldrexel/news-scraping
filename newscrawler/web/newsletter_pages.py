@@ -757,7 +757,7 @@ class NewsletterStore:
                             item.setdefault("source_name", item.get("outlet", ""))
                             normalized_qh.append(item)
                     raw_data = {**raw_data, "quick_hits": normalized_qh}
-                doc = EditionDoc.from_dict(raw_data)
+                doc = public_safe.reorder_edition_doc(EditionDoc.from_dict(raw_data))    # OPS-98
             except (OSError, ValueError, KeyError) as exc:
                 logger.warning("Invalid edition JSON %s: %s", json_path, safe_log.describe(exc))
                 return None

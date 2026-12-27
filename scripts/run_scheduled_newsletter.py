@@ -190,9 +190,12 @@ def _email_enabled() -> bool:
 
 
 def _web_url(target_date) -> str:
+    """The edition's web address, or "" (no link: a bare path cannot be opened by a recipient)."""
     base = os.getenv("NEWSLETTER_WEB_BASE_URL", "").strip().rstrip("/")
-    path = f"/edisi/{target_date.isoformat()}"
-    return f"{base}{path}" if base else path
+    if not base:
+        logger.warning("NEWSLETTER_WEB_BASE_URL is not set; the newsletter is sent without an edition link")
+        return ""
+    return f"{base}/edisi/{target_date.isoformat()}"
 
 
 def _load_edition_doc(digest_path):
