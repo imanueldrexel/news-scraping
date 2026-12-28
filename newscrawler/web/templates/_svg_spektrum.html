@@ -4,16 +4,20 @@
     <div class="entity-badges">
       <span class="badge-pill badge-accent">{{ copy.SVG_SPEKTRUM_HEADING }}</span>
       {% if view.event.date_label %}<span class="badge-pill">{{ view.event.date_label }}</span>{% endif %}
-      <span class="badge-pill" id="sidik-outlets">{{ copy.SIDIK_OUTLETS.format(n=view.reach.n_outlets) }}</span>
-      <span class="badge-pill" id="sidik-groups">{{ copy.SIDIK_GROUPS.format(n=view.reach.n_groups) }}</span>
-      <span class="badge-pill" id="sidik-texts">{{ copy.SIDIK_TEXTS.format(n=view.reach.n_texts) }}</span>
     </div>
     <h1 id="svg-spektrum-heading"{{ news_lang() }}>{{ view.event.label }}</h1>
+    <div class="sidik-summary">
+      <span id="sidik-outlets">{{ copy.SIDIK_OUTLETS.format(n=view.reach.n_outlets) }}</span>
+      <span id="sidik-groups">{{ copy.SIDIK_GROUPS.format(n=view.reach.n_groups) }}</span>
+      <span id="sidik-texts">{{ copy.SIDIK_TEXTS.format(n=view.reach.n_texts) }}</span>
+    </div>
     <p class="svg-surface-hint">{{ copy.SIDIK_TEXTS_NOTE }}</p>
-    <p class="svg-surface-hint">{{ copy.SVG_INSPECTOR_HINT }}</p>
+    <p class="svg-surface-hint hint-keys">{{ copy.SVG_INSPECTOR_HINT }}</p>
+    <p class="svg-surface-hint hint-touch">{{ copy.SVG_TAP_HINT }}</p>
   </div>
 
-  <div class="svg-canvas-wrap">
+  {# On a phone the publication list below is the one list (SYS-377). #}
+  <div class="svg-canvas-wrap sidik-cascade">
     <h2>{{ copy.SVG_SPEKTRUM_GANTT_HEADING }}</h2>
     <div class="svg-canvas-desktop">
       <svg class="svg-diagram" viewBox="0 0 {{ view.gantt_width }} {{ view.gantt_height }}" role="img" aria-label="{{ copy.SVG_SPEKTRUM_GANTT_HEADING }}">
@@ -38,23 +42,6 @@
         {% endfor %}
       </svg>
     </div>
-    <div class="svg-mobile-fallback">
-      <ol class="svg-tree-list">
-        {% for b in view.cascade_bars %}
-        <li class="svg-tree-item">
-          <a class="svg-tree-link"
-             href="{{ b.inspector_url }}"
-             hx-get="{{ b.inspector_url }}"
-             hx-target="#context-inspector"
-             hx-swap="innerHTML"
-             data-focus-restore="escape">
-            <span>{{ b.outlet_name }} ({{ b.media_group }})</span>
-            <span class="svg-tree-meta">{{ b.delta_label }} · <span{{ news_lang() }}>{{ b.short_headline }}</span></span>
-          </a>
-        </li>
-        {% endfor %}
-      </ol>
-    </div>
   </div>
 </section>
 <section class="svg-surface surface-card" aria-labelledby="sidik-list-heading">
@@ -66,7 +53,7 @@
     <li class="svg-tree-item">
       {% if p.link %}<a class="svg-tree-link" href="{{ p.link }}" rel="noopener noreferrer"{{ news_lang() }}>{{ p.headline }}</a>
       {% else %}<span class="svg-tree-link"{{ news_lang() }}>{{ p.headline }}</span>{% endif %}
-      <span class="svg-tree-meta">{% if p.time_label %}{{ p.time_label }} · {% endif %}{{ p.outlet_name }}</span>
+      <span class="svg-tree-meta">{% if p.time_label %}{{ p.time_label }} · {{ p.delay_label }} · {% endif %}{% if p.source %}<button type="button" class="svg-outlet-btn" hx-get="/media/{{ p.source }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML" data-focus-restore="escape">{{ p.outlet_name }}</button>{% else %}{{ p.outlet_name }}{% endif %}</span>
     </li>
     {% endfor %}
   </ol>

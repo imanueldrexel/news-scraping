@@ -10,6 +10,10 @@ SYS-376 (#776), stacked lead stories on /edisi/{date}:
     venv\Scripts\python.exe scripts\check_web_ux.py stack-off     # reduced motion or no JS: a normal list (AC4)
     venv\Scripts\python.exe scripts\check_web_ux.py stack-perf    # scroll frame times, source link height (AC5)
 
+SYS-377 (#777), Story Fingerprint and story-flow pages:
+    venv\Scripts\python.exe scripts\check_web_ux.py spektrum      # one phone list with delays, height (AC2)
+    venv\Scripts\python.exe scripts\check_web_ux.py alur          # readable diagram text in its own frame (AC3)
+
 Each run starts its own web server on a free port (never 8000, the owner's) with a read-only database session,
 no API key and no .env, and stops it again. It only GETs pages and taps them; no question is ever asked, so no model is
 called. Exit 0 = every check passed, 1 = a check failed, 2 = could not run.
@@ -583,6 +587,137 @@ def run_stack_perf(ux: Ux) -> None:
              f" with {[round(v, 1) for v in p95['with']]} without {[round(v, 1) for v in p95['without']]}")
 
 
+# ── SYS-377: Story Fingerprint and story-flow pages ──────────────────────────
+
+SPEKTRUM_EVENTS = (61332, 5278)
+HEIGHT_EVENT = 61332                 # AC2 bounds the height of this page
+MAX_SPEKTRUM_HEIGHT = 3000
+PUBLICATION_LIMIT = 48
+ALUR_ENTITY = 301
+ALUR_WIDTHS = ((600, 900), (768, 1024), (1440, 900))
+MIN_TEXT_PX = 11
+
+SPEKTRUM_JS = "(() => {" + HELPERS_JS + r"""
+  const main = document.querySelector('main.page'), de = document.documentElement;
+  const rows = Array.from(document.querySelectorAll('#sidik-publications > li'));
+  const more = document.querySelector('#sidik-more');
+  return {
+    links: Array.from(main.querySelectorAll('a[href]')).filter(shown).map((a) => a.getAttribute('href')),
+    listed: Array.from(main.querySelectorAll('li')).filter(shown).length,
+    rows: rows.map((li) => ({href: (li.querySelector('a') || {getAttribute: () => ''}).getAttribute('href'),
+      meta: li.querySelector('.svg-tree-meta').textContent.replace(/\s+/g, ' ').trim()})),
+    more: more && shown(more) ? more.textContent.trim() : '',
+    height: de.scrollHeight, overflow_px: de.scrollWidth - de.clientWidth,
+    hints: ['.hint-keys', '.hint-touch'].map((c) => shown(document.querySelector(c))),
+  };
+})()"""
+
+ALUR_JS = "(() => {" + HELPERS_JS + r"""
+  const de = document.documentElement, frame = document.querySelector('.svg-canvas-desktop');
+  const svg = frame.querySelector('svg'), list = document.querySelector('.svg-mobile-fallback');
+  const out = {canvas: shown(frame), list: shown(list), overflow_px: de.scrollWidth - de.clientWidth,
+               hints: ['.hint-keys', '.hint-touch'].map((c) => shown(document.querySelector(c)))};
+  if (!out.canvas) { return out; }
+  const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+  const texts = Array.from(svg.querySelectorAll('text'));
+  out.texts = texts.length;
+  out.min_px = Math.min(...texts.map((t) => parseFloat(getComputedStyle(t).fontSize) * scale));
+  out.frame = [frame.clientWidth, frame.scrollWidth, getComputedStyle(frame).overflowX];
+  frame.scrollLeft = 1e6;
+  out.scrolled = frame.scrollLeft;
+  frame.scrollLeft = 0;
+  return out;
+})()"""
+
+
+def _publications(event_id: int) -> list:
+    """(link, minutes after the first published article or None) of every article, earliest first (read-only)."""
+    sys.path.insert(0, str(ROOT))
+    from sqlalchemy import text
+    from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
+    with SQLAlchemyClient().get_session() as session:
+        rows = session.execute(text(
+            "SELECT s.link, s.published_at FROM event_members m JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
+            "WHERE m.event_id = :evid ORDER BY s.published_at ASC NULLS LAST, m.sitemap_id ASC"),
+            {"evid": event_id}).fetchall()
+    first = min((r.published_at for r in rows if r.published_at), default=None)
+    return [(r.link, (r.published_at - first).total_seconds() / 60 if r.published_at else None) for r in rows]
+
+
+def _delay_shown(meta: str, minutes, lang: str) -> bool:
+    pioneer, after = (("First mover (0 min)", "+{} min") if lang == "en" else ("Pelopor (0 mnt)", "+{} mnt"))
+    if minutes is None:
+        return not re.search(r"WIB|Pelopor|First mover|\+\d+ (min|mnt)", meta)
+    shown = round(minutes, 1)
+    return (pioneer if shown < 1.0 else after.format(int(round(shown)))) + " \u00b7" in meta
+
+
+def _touch(ux: Ux, on: bool) -> None:
+    ux.browser.call("Emulation.setTouchEmulationEnabled", enabled=on)
+
+
+def run_spektrum(ux: Ux) -> None:
+    for event_id in SPEKTRUM_EVENTS:
+        members = _publications(event_id)
+        expected = members[:PUBLICATION_LIMIT]
+        for lang in LANGS:
+            _touch(ux, True)
+            where = ux.open(f"/peristiwa/{event_id}/spektrum", lang, PHONES[0])
+            m = ux.js(SPEKTRUM_JS)
+            wanted = sorted(link for link, _d in expected)
+            ux.check(where, "every listed article visible exactly once with its outbound link",
+                     bool(expected) and sorted(m["links"]) == wanted and m["listed"] == len(expected)
+                     and [r["href"] for r in m["rows"]] == [link for link, _d in expected],
+                     f"{len(members)} articles, {len(expected)} expected, {len(m['links'])} links, {m['listed']} rows")
+            late = [r["meta"] for r, (_l, d) in zip(m["rows"], expected) if not _delay_shown(r["meta"], d, lang)]
+            ux.check(where, "each dated article shows its delay", not late, f"{len(late)} wrong {late[:3]}")
+            hidden = len(members) - len(expected)
+            ux.check(where, "the +N line matches the articles not listed",
+                     (f"+{hidden} " in m["more"]) if hidden else not m["more"], f"{hidden} hidden, line {m['more']!r}")
+            if event_id == HEIGHT_EVENT:
+                ux.check(where, f"page at most {MAX_SPEKTRUM_HEIGHT}px tall", m["height"] <= MAX_SPEKTRUM_HEIGHT,
+                         f"{m['height']}px")
+            ux.check(where, "0px horizontal overflow", m["overflow_px"] == 0, f"{m['overflow_px']}px")
+            ux.check(where, "touch shows the tap hint only", m["hints"] == [False, True], f"[keys, tap]={m['hints']}")
+            ux.tap(".svg-outlet-btn")
+            ux.browser._drain(1.0)
+            opened = ux.js("(() => ({open: !document.querySelector('#context-inspector').hidden}))()")
+            ux.check(where, "tapping an outlet name opens its details", opened["open"])
+            _touch(ux, False)
+            where = ux.open(f"/peristiwa/{event_id}/spektrum", lang, DESKTOP)
+            m = ux.js(SPEKTRUM_JS)
+            ux.check(where, "without touch the key hint stays", m["hints"] == [True, False], f"[keys, tap]={m['hints']}")
+
+
+def run_alur(ux: Ux) -> None:
+    path = f"/entitas/{ALUR_ENTITY}/alur"
+    for lang in LANGS:
+        for size in ALUR_WIDTHS:
+            _touch(ux, False)
+            where = ux.open(path, lang, size)
+            m = ux.js(ALUR_JS)
+            ux.check(where, "the diagram is shown", m["canvas"] and not m["list"] and m.get("texts", 0) > 0,
+                     f"{m.get('texts')} texts")
+            if not m["canvas"]:
+                continue
+            ux.check(where, f"every diagram text at least {MIN_TEXT_PX}px", m["min_px"] >= MIN_TEXT_PX - 0.01,
+                     f"smallest {m['min_px']:.2f}px")
+            client, content, overflow = m["frame"]
+            ux.check(where, "the diagram scrolls sideways inside its own frame",
+                     content > client and overflow == "auto" and m["scrolled"] > 0,
+                     f"frame {client}px, content {content}px, scrolled to {m['scrolled']}")
+            ux.check(where, "0px page overflow", m["overflow_px"] == 0, f"{m['overflow_px']}px")
+            ux.check(where, "without touch the key hint stays", m["hints"] == [True, False], f"[keys, tap]={m['hints']}")
+        _touch(ux, True)
+        where = ux.open(path, lang, PHONES[0])
+        m = ux.js(ALUR_JS)
+        ux.check(where, "the list shows instead of the diagram", m["list"] and not m["canvas"],
+                 f"list={m['list']} diagram={m['canvas']}")
+        ux.check(where, "0px page overflow", m["overflow_px"] == 0, f"{m['overflow_px']}px")
+        ux.check(where, "touch shows the tap hint only", m["hints"] == [False, True], f"[keys, tap]={m['hints']}")
+        _touch(ux, False)
+
+
 COMMANDS = {
     "home": (run_home, "calm phone home (SYS-375 AC4)"),
     "spacing": (run_spacing, "space under the header, overflow, desktop scrollbar (SYS-375 AC5)"),
@@ -590,6 +725,8 @@ COMMANDS = {
     "stack-focus": (run_stack_focus, "no focused link is covered (SYS-376 AC3)"),
     "stack-off": (run_stack_off, "reduced motion or no JavaScript: a normal list (SYS-376 AC4)"),
     "stack-perf": (run_stack_perf, "scroll frame times and source link height (SYS-376 AC5)"),
+    "spektrum": (run_spektrum, "one phone publication list with delays, page height (SYS-377 AC2)"),
+    "alur": (run_alur, "diagram text of 11px+ in its own scroll frame (SYS-377 AC3)"),
 }
 
 

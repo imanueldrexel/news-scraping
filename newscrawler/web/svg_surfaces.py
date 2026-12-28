@@ -178,12 +178,23 @@ def _wib_label(moment: datetime) -> str:
     return copy.waktu_wib(moment.astimezone(_WIB))
 
 
+def _delay(ts: Any, first_ts: Optional[datetime]) -> Tuple[Optional[float], str]:
+    """Minutes from the first publication and their label; no minutes when either time is unknown."""
+    if first_ts is None or not isinstance(ts, datetime):
+        return None, copy.SVG_DELTA_UNDATED
+    delta_min = round(max(0.0, (ts - first_ts).total_seconds() / 60.0), 1)
+    if delta_min >= 1.0:
+        return delta_min, copy.SVG_DELTA_MIN.format(n=int(round(delta_min)))
+    return delta_min, copy.SVG_DELTA_PIONEER
+
+
 def build_publication_view(rows: List[dict]) -> dict:
     """Counts over every member, and the first PUBLICATION_LIMIT of them; `rows` come earliest first, undated last.
 
     Not `media_reach.compute_story_reach`: that collapses near-identical texts before it counts outlets."""
     group_map = media_reach.load_media_groups()
     sources = {str(r["sources"] or "").strip().upper() for r in rows} - {""}
+    first_ts = min((r["posted_at"] for r in rows if isinstance(r["posted_at"], datetime)), default=None)
     publications = []
     for r in rows[:PUBLICATION_LIMIT]:
         source = str(r["sources"] or "").strip().upper()
@@ -194,6 +205,8 @@ def build_publication_view(rows: List[dict]) -> dict:
         link = r["link"] or ""
         publications.append({
             "time_label": _wib_label(r["posted_at"]) if isinstance(r["posted_at"], datetime) else "",
+            "delay_label": _delay(r["posted_at"], first_ts)[1] if isinstance(r["posted_at"], datetime) else "",
+            "source": source,
             "outlet_name": outlet,
             "headline": headline or link,
             "link": link if link.startswith(("http://", "https://")) else "",
@@ -486,16 +499,7 @@ def build_event_spectrum_view(event: dict, members: List[dict]) -> dict:
         if not src or src in seen_sources:
             continue
         seen_sources.add(src)
-        ts = m.get("posted_at")
-        delta_min = None        # no publication time: listed last, with no bar
-        if first_ts is not None and isinstance(ts, datetime):
-            delta_min = round(max(0.0, (ts - first_ts).total_seconds() / 60.0), 1)
-        if delta_min is None:
-            delta_label = copy.SVG_DELTA_UNDATED
-        elif delta_min >= 1.0:
-            delta_label = copy.SVG_DELTA_MIN.format(n=int(round(delta_min)))
-        else:
-            delta_label = copy.SVG_DELTA_PIONEER
+        delta_min, delta_label = _delay(m.get("posted_at"), first_ts)   # no time: listed last, with no bar
         group_name = _group_display(_SOURCE_TO_GROUP.get(src, _INDEPENDENT))
         cascade_bars.append({
             "source": src,

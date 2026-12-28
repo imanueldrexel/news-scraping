@@ -3336,6 +3336,37 @@ body.is-overlay-open {
   color: var(--ink-2);
   font-size: var(--step--1);
 }
+/* SYS-377: the page heading leads; section headings stay below it. */
+#svg-spektrum-heading, #svg-alur-heading { font-size: clamp(var(--step-1), 4vw, var(--step-2)); }
+.svg-canvas-wrap h2 { margin: 0 0 .5rem; font-size: var(--step-1); }
+.svg-surface-hint.hint-touch { display: none; }
+@media (pointer: coarse) {
+  .svg-surface-hint.hint-keys { display: none; }
+  .svg-surface-hint.hint-touch { display: block; }
+}
+/* The three counts are read together, so they stay side by side. */
+.sidik-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  padding: .6rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.svg-outlet-btn {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .svg-canvas-wrap {
   width: 100%;
   max-width: 100%;
@@ -3347,8 +3378,10 @@ body.is-overlay-open {
 }
 .svg-diagram {
   display: block;
-  width: 100%;
   height: auto;
+}
+.svg-diagram:not([width]) {
+  width: 100%;
   max-width: 100%;
 }
 .svg-node {
@@ -3398,7 +3431,7 @@ body.is-overlay-open {
 }
 .svg-node-badge-turning {
   fill: var(--svg-turning-ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 .svg-edge-path {
@@ -3480,7 +3513,8 @@ body.is-overlay-open {
   }
 }
 @media (max-width: 480px) {
-  .svg-canvas-desktop {
+  .svg-canvas-desktop,
+  .sidik-cascade {
     display: none;
   }
   .svg-mobile-fallback {
