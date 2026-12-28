@@ -7,12 +7,13 @@
     </div>
     <h1 id="svg-alur-heading">{{ view.entity.name }}</h1>
     <p class="svg-surface-sub">{{ copy.SVG_ALUR_SUB }}</p>
-    <p class="svg-surface-hint">{{ copy.SVG_INSPECTOR_HINT }}</p>
+    <p class="svg-surface-hint hint-keys">{{ copy.SVG_INSPECTOR_HINT }}</p>
+    <p class="svg-surface-hint hint-touch">{{ copy.SVG_TAP_HINT }}</p>
   </div>
 
   {% if view.nodes %}
   <div class="svg-canvas-wrap svg-canvas-desktop">
-    <svg class="svg-diagram" viewBox="0 0 {{ view.svg_width }} {{ view.svg_height }}" role="img" aria-label="{{ copy.SVG_ALUR_TITLE.format(name=view.entity.name) }}">
+    <svg class="svg-diagram" width="{{ view.svg_width }}" height="{{ view.svg_height }}" viewBox="0 0 {{ view.svg_width }} {{ view.svg_height }}" role="img" aria-label="{{ copy.SVG_ALUR_TITLE.format(name=view.entity.name) }}">
       {% for e in view.edges %}
       <path class="svg-edge-path" d="{{ e.d }}" />
       {% endfor %}
