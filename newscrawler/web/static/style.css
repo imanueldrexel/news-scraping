@@ -2767,6 +2767,8 @@ body.is-overlay-open {
   .page {
     padding: var(--page-top) .85rem calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
+  /* SYS-375: home's hero has its own space, and the edition card must clear the bottom bar. */
+  .page:has(#search-form) { padding-top: 0; }
 
   .hero {
     padding: .65rem 0 .45rem;
