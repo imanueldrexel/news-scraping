@@ -20,6 +20,8 @@
   --warn-bg: #FFF9EA;
   --warn-ink: #78350F;
   --focus: #1A5699;
+  --scrim: #0B1624;
+  --shadow-color: #0B1624;
   --edisi-masthead: #E5F2FB;
   --edisi-paper: #FCFDFE;
   --edisi-ink: #162A3D;
@@ -63,8 +65,8 @@
   --gap-section: clamp(1.75rem, 5vw, 3.5rem);
   --gap-block: 1rem;
   --page-top: clamp(1rem, 3vw, 1.5rem);
-  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
-  --shadow-md: 0 8px 28px -8px color-mix(in srgb, var(--ink) 12%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 5%, transparent);
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--shadow-color) 6%, transparent);
+  --shadow-md: 0 8px 28px -8px color-mix(in srgb, var(--shadow-color) 12%, transparent), 0 2px 6px color-mix(in srgb, var(--shadow-color) 5%, transparent);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
@@ -75,6 +77,7 @@
     --bg: #0B121D; --surface: #111C2C; --surface-2: #18273B; --ink: #EAF3FA; --ink-2: #9DB4C8;
     --line: #253A50; --control-line: #6C869E; --accent: #7EB6F7; --accent-ink: #0B121D; --accent-soft: #172B45;
     --link: #7EB6F7; --warn-bg: #2A2314; --warn-ink: #FDE68A; --focus: #7EB6F7;
+    --scrim: #02060C; --shadow-color: #000000;
     --edisi-masthead: #132538; --edisi-paper: #0F1724; --edisi-ink: #EAF3FA; --edisi-ink-muted: #9DB4C8;
     --edisi-coral: #F29C5B; --edisi-coral-text: #F29C5B; --edisi-coral-ink: #162A3D; --edisi-butter: #262116; --edisi-mint: #122A25;
     --edisi-border: #253A50; --edisi-up: #5FD39B; --edisi-down: #F98B83;
@@ -92,6 +95,7 @@
   --bg: #0B121D; --surface: #111C2C; --surface-2: #18273B; --ink: #EAF3FA; --ink-2: #9DB4C8;
   --line: #253A50; --control-line: #6C869E; --accent: #7EB6F7; --accent-ink: #0B121D; --accent-soft: #172B45;
   --link: #7EB6F7; --warn-bg: #2A2314; --warn-ink: #FDE68A; --focus: #7EB6F7;
+  --scrim: #02060C; --shadow-color: #000000;
   --edisi-masthead: #132538; --edisi-paper: #0F1724; --edisi-ink: #EAF3FA; --edisi-ink-muted: #9DB4C8;
   --edisi-coral: #F29C5B; --edisi-coral-text: #F29C5B; --edisi-coral-ink: #162A3D; --edisi-butter: #262116; --edisi-mint: #122A25;
   --edisi-border: #253A50; --edisi-up: #5FD39B; --edisi-down: #F98B83;
@@ -277,8 +281,10 @@ a { color: var(--link); }
 .page {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 0 1.25rem 5rem;
+  padding: var(--page-top) 1.25rem 5rem;
 }
+/* SYS-375: home's hero has its own space, and the edition card must clear the bottom bar. */
+.page:has(#search-form) { padding-top: 0; }
 
 /* ── Hero (centered landing before first question) ── */
 .hero {
@@ -415,6 +421,11 @@ a { color: var(--link); }
   color: var(--accent);
   filter: none;
 }
+.btn-secondary[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .btn-sm { min-height: 36px; padding: .35rem .8rem; font-size: var(--step--1); }
 
 /* ── Inline filter toolbar inside command box ── */
@@ -532,7 +543,7 @@ a { color: var(--link); }
   font: inherit;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-sm);
   padding: .4rem .75rem;
 }
@@ -1011,6 +1022,8 @@ a { color: var(--link); }
 .entity-row-name { font-weight: 600; color: var(--link); }
 
 .entity-head { margin-top: 1.5rem; }
+/* SYS-383: the page's own top padding is the gap above a first card. */
+.page > .entity-head:first-child { margin-top: 0; }
 .entity-head-top {
   display: flex;
   flex-wrap: wrap;
@@ -1869,7 +1882,7 @@ body:has(.edisi-stories.is-stack) .mobile-nav {
     position: fixed;
     inset: 0;
     z-index: 44;
-    background: color-mix(in srgb, var(--ink) 42%, transparent);
+    background: color-mix(in srgb, var(--scrim) 42%, transparent);
   }
   .context-inspector {
     position: fixed;
@@ -2213,7 +2226,7 @@ a.inspector-comention-chip:hover { border-color: var(--accent); color: var(--acc
 .omni-backdrop {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--ink) 48%, transparent);
+  background: color-mix(in srgb, var(--scrim) 48%, transparent);
 }
 .omni-panel {
   position: relative;
@@ -2246,7 +2259,6 @@ a.inspector-comention-chip:hover { border-color: var(--accent); color: var(--acc
   color: var(--ink);
   font: inherit;
   font-size: 1rem;
-  outline: none;
 }
 .omni-results {
   flex: 1 1 auto;
@@ -2755,7 +2767,7 @@ body.is-overlay-open {
 #papan-pasar, #dalam-60-detik, #berita-utama, #sekilas-lainnya {
   scroll-margin-top: 112px;
 }
-#linimasa-section, #ksei-section, #berita-section, #aktivitas-section, #rail-section {
+#linimasa-section, #radar-grup-section, #ksei-section, #berita-section, #aktivitas-section, #rail-section {
   scroll-margin-top: 68px;
 }
 
@@ -2770,9 +2782,10 @@ body.is-overlay-open {
   .entity-main, .entity-rail { display: contents; }
   #ksei-section { order: 1; }
   #linimasa-section { order: 2; }
-  #aktivitas-section { order: 3; }
-  #berita-section { order: 4; }
-  #rail-section { order: 5; }
+  #radar-grup-section { order: 3; }
+  #aktivitas-section { order: 4; }
+  #berita-section { order: 5; }
+  #rail-section { order: 6; }
 }
 
 @media (max-width: 640px) {
@@ -2799,9 +2812,6 @@ body.is-overlay-open {
   .page {
     padding: var(--page-top) .85rem calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
-  /* SYS-375: home's hero has its own space, and the edition card must clear the bottom bar. */
-  .page:has(#search-form) { padding-top: 0; }
-
   .hero {
     padding: .65rem 0 .45rem;
     text-align: left;
@@ -3151,7 +3161,8 @@ body.is-overlay-open {
   gap: .35rem;
   min-width: 0;
 }
-.radar-group-title {
+.radar-group-title,
+.entity-section h3.radar-group-title {
   margin: 0;
   font-size: var(--step-1);
   line-height: 1.3;
@@ -3295,7 +3306,8 @@ body.is-overlay-open {
   font-weight: 600;
   white-space: nowrap;
 }
-.radar-num {
+.radar-num,
+.radar-table td.radar-num {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -3384,6 +3396,7 @@ body.is-overlay-open {
   width: 100%;
   max-width: 100%;
 }
+.svg-surface + .svg-surface { margin-top: var(--gap-block); }
 .svg-node {
   cursor: pointer;
 }
@@ -3566,7 +3579,7 @@ body.is-overlay-open {
 }
 
 /* ── /jaringan: Canvas explorer of the general entity network (SYS-346, #719, ADR-055) ── */
-.jaringan-page { display: flex; flex-direction: column; gap: 1rem; padding-top: 1.25rem; min-width: 0; }
+.jaringan-page { display: flex; flex-direction: column; gap: 1rem; padding-top: var(--page-top); min-width: 0; }
 .jaringan-head h1 { font-size: var(--step-2); }
 .jaringan-controls {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; min-width: 0;
@@ -3787,6 +3800,30 @@ body.is-overlay-open {
 }
 @media (prefers-reduced-motion: reduce) {
   .jaringan-sheet { transition: none; }
+}
+
+/* ── SYS-383: on phones the /jaringan controls fold behind one button, so the map is on the first screen ── */
+.jaringan-toggle { display: none; }
+@media (max-width: 640px) and (scripting: enabled) {
+  .jaringan-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 .75rem;
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .jaringan-toggle::after { content: "▾"; content: "▾" / ""; color: var(--ink-2); }
+  .jaringan-toggle[aria-expanded="true"]::after { content: "▴"; content: "▴" / ""; }
+  .jaringan-toggle[aria-expanded="false"] ~ .jaringan-controls,
+  .jaringan-toggle[aria-expanded="false"] ~ .jaringan3d-bar { display: none; }
 }
 
 /* ── SYS-375: one Filter button on phones ── */

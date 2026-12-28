@@ -577,6 +577,7 @@ JARINGAN_PROOF_NONE = "No KSEI ownership row or 2 articles from 2 outlets prove 
 JARINGAN_PROOF_DISCLAIMER = "co-mentioned, not affiliation or wrongdoing"
 
 # SYS-356 (#730, ADR-057): the 3D page. "Co-mentioned" is not a claim of a relationship; no copy says the two are linked.
+JARINGAN_CONTROLS = "Map controls"
 JARINGAN_ADVANCED = "Advanced"
 JARINGAN_MOTION = "Motion settings"
 JARINGAN_GRAVITY = "Gravity"

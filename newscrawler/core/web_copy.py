@@ -555,6 +555,7 @@ JARINGAN_PROOF_NONE = "Belum ada bukti kepemilikan KSEI atau 2 artikel dari 2 me
 JARINGAN_PROOF_DISCLAIMER = "disebut bersama, bukan afiliasi atau pelanggaran"
 
 # SYS-356 (#730, ADR-057): the 3D page. "Disebut bersama" is not a claim of a relationship; no copy says the two are linked.
+JARINGAN_CONTROLS = "Kontrol peta"
 JARINGAN_ADVANCED = "Lanjutan"
 JARINGAN_MOTION = "Atur gerak"
 JARINGAN_GRAVITY = "Gravitasi"

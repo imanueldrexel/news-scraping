@@ -37,11 +37,11 @@
       {%- endif %}
     </nav>
     <nav class="entity-jump-nav" aria-label="{{ copy.ENTITY_JUMP_LABEL }}">
+      {% if page.listed %}<a class="jump-pill" href="#ksei-section">{{ copy.ENTITY_KSEI }}</a>{% endif %}
       {% if page.timeline %}<a class="jump-pill jump-pill-primary" href="#linimasa-section">{{ copy.ENTITY_TIMELINE }}</a>{% endif %}
       {% if radar %}<a class="jump-pill" href="#radar-grup-section">{{ copy.ENTITY_RADAR_JUMP }}</a>{% endif %}
-      {% if page.listed %}<a class="jump-pill" href="#ksei-section">{{ copy.ENTITY_KSEI }}</a>{% endif %}
-      <a class="jump-pill" href="#berita-section">{{ copy.ENTITY_HEADLINES }}</a>
       <a class="jump-pill" href="#aktivitas-section">{{ copy.ENTITY_JUMP_WEEKS }}</a>
+      <a class="jump-pill" href="#berita-section">{{ copy.ENTITY_HEADLINES }}</a>
       <a class="jump-pill" href="#rail-section">{{ copy.ENTITY_RAIL_STORIES if page.rail_mode == "same_story" else copy.ENTITY_RAIL_PAIRS }}</a>
     </nav>
   </section>
