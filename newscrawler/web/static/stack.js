@@ -1,0 +1,64 @@
+// SYS-376: stack the lead stories of a daily edition while scrolling. No library; without it they are a normal list.
+(function () {
+  var deck = document.querySelector("[data-stack]");
+  if (!deck || !window.IntersectionObserver || !window.ResizeObserver) { return; }
+  var ok = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 600px)");
+  var cards = Array.prototype.filter.call(deck.children, function (el) { return el.matches(".edisi-story-card"); });
+  var VEIL = 0.12, SHRINK = 0.05;       // VEIL: check_web_ux.py stack keeps text at 4.5:1 under it, light and dark
+  var box = [], done = [], top = 0, bottom = 0, seen = "", near = false, queued = false, released = false;
+
+  function clear() {
+    deck.classList.remove("is-stack");
+    done = [];
+    cards.forEach(function (c) { c.style.transform = ""; c.style.removeProperty("--veil"); });
+  }
+  // Everything a re-measure depends on; transforms and stacking do not change any of it.
+  function state() {
+    return [window.innerWidth, window.innerHeight, ok.matches, released, deck.getBoundingClientRect().top + window.scrollY]
+      .concat(cards.map(function (c) { return c.offsetHeight; })).join();
+  }
+  function measure() {                 // positions are read here, never while scrolling
+    seen = state();
+    clear();
+    if (released || !ok.matches || cards.length < 2) { return; }
+    var jump = document.getElementById("edisi-jump-bar"), nav = document.querySelector(".mobile-nav");
+    top = (jump ? parseFloat(window.getComputedStyle(jump).top) + jump.offsetHeight : 0) + 4;
+    bottom = (nav && nav.offsetHeight) || 16;
+    box = cards.map(function (c) { var r = c.getBoundingClientRect(); return { y: r.top + window.scrollY, h: r.height }; });
+    cards.forEach(function (c, i) { c.style.setProperty("--card-h", box[i].h + "px"); });
+    deck.style.setProperty("--stack-top", top + "px");
+    deck.style.setProperty("--stack-bottom", bottom + "px");
+    deck.classList.add("is-stack");
+    ask();
+  }
+  function remeasure() { if (state() !== seen) { measure(); } }
+  function paint() {                   // only transform and opacity (--veil) change here
+    queued = false;
+    if (!deck.classList.contains("is-stack")) { return; }
+    var y = window.scrollY;            // read once, before any write
+    for (var i = 0; i < cards.length - 1; i++) {
+      var pin = Math.min(top, window.innerHeight - bottom - box[i].h);
+      var room = Math.min(box[i].h, window.innerHeight - top - bottom);
+      var p = Math.max(0, Math.min(1, (pin + box[i].h - (box[i + 1].y - y)) / room));
+      if (p === done[i]) { continue; }
+      done[i] = p;
+      cards[i].style.transform = p ? "scale(" + (1 - SHRINK * p).toFixed(4) + ")" : "";
+      cards[i].style.setProperty("--veil", (VEIL * p).toFixed(3));
+    }
+  }
+  function ask() { if (near && !queued) { queued = true; window.requestAnimationFrame(paint); } }
+
+  new IntersectionObserver(function (entries) { near = entries[entries.length - 1].isIntersecting; ask(); }).observe(deck);
+  var resized = new ResizeObserver(remeasure);      // arc drawer, rotation, font swap above the deck
+  cards.concat(deck.parentNode).forEach(function (el) { resized.observe(el); });
+  window.addEventListener("scroll", ask, { passive: true });
+  window.addEventListener("resize", remeasure);
+  ok.addEventListener("change", remeasure);
+  deck.addEventListener("focusin", function (e) {   // keyboard reader: a normal list for the rest of this visit
+    if (!e.target.matches(":focus-visible")) { return; }
+    released = true;
+    clear();
+    e.target.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  measure();
+})();

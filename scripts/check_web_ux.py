@@ -4,6 +4,12 @@ r"""SYS-375 (#775): browser checks of the reader's web UI, in headless Chrome.
     venv\Scripts\python.exe scripts\check_web_ux.py home      # calm phone home (AC4)
     venv\Scripts\python.exe scripts\check_web_ux.py spacing   # page spacing and desktop scrollbar (AC5)
 
+SYS-376 (#776), stacked lead stories on /edisi/{date}:
+    venv\Scripts\python.exe scripts\check_web_ux.py stack         # no hidden line, no overflow, contrast (AC2)
+    venv\Scripts\python.exe scripts\check_web_ux.py stack-focus   # no covered link while tabbing (AC3)
+    venv\Scripts\python.exe scripts\check_web_ux.py stack-off     # reduced motion or no JS: a normal list (AC4)
+    venv\Scripts\python.exe scripts\check_web_ux.py stack-perf    # scroll frame times, source link height (AC5)
+
 Each run starts its own web server on a free port (never 8000, the owner's) with a read-only database session,
 no API key and no .env, and stops it again. It only GETs pages and taps them; no question is ever asked, so no model is
 called. Exit 0 = every check passed, 1 = a check failed, 2 = could not run.
@@ -12,6 +18,7 @@ A new ticket adds a subcommand: write `run_<name>(ux)` and register it in COMMAN
 import argparse
 import os
 import re
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -148,9 +155,9 @@ class Ux:
         self.failed += not ok
         print(f"{'PASS' if ok else 'FAIL'} {where} | {name}" + (f" | {detail}" if detail else ""))
 
-    def open(self, path: str, lang: str, size, javascript: bool = True) -> str:
+    def open(self, path: str, lang: str, size, javascript: bool = True, theme: str = "light") -> str:
         self.browser.call("Emulation.setScriptExecutionDisabled", value=not javascript)
-        m = self.browser.measure(self.base + path, self.base, lang, "light", *size)
+        m = self.browser.measure(self.base + path, self.base, lang, theme, *size)
         where = f"{path} {lang} {size[0]}x{size[1]}" + ("" if javascript else " no-js")
         problems = [p for p, bad in (("page did not load", not m.get("ready")),
                                      (f"html lang={m.get('html_lang')}", m.get("html_lang") != lang),
@@ -164,6 +171,17 @@ class Ux:
         if value is None:
             raise RuntimeError(f"probe returned nothing: {expression[:80]}")
         return value
+
+    def wait(self, expression: str):
+        """Evaluate an expression that returns a promise (a scroll sweep needs real animation frames)."""
+        self.browser.ws.settimeout(240)
+        try:
+            result = self.browser.call("Runtime.evaluate", expression=expression, returnByValue=True, awaitPromise=True)
+        finally:
+            self.browser.ws.settimeout(30)
+        if "exceptionDetails" in result or result.get("result", {}).get("value") is None:
+            raise RuntimeError(f"probe failed: {result.get('exceptionDetails', {}).get('text')} {expression[:80]}")
+        return result["result"]["value"]
 
     def tap(self, selector: str) -> None:
         """A real click at the element's centre, after bringing it on screen."""
@@ -249,9 +267,329 @@ def run_spacing(ux: Ux) -> None:
             ux.check(where, "no vertical scrollbar", m["scroll_px"] <= 0, f"{m['scroll_px']}px beyond the window")
 
 
+# ── SYS-376: stacked lead stories ────────────────────────────────────────────
+
+STACK_EDITIONS = 8
+STACK_SIZES = PHONES + (DESKTOP,)
+MIN_CONTRAST = 4.5
+MAX_PERF_RATIO = 1.25
+PERF_RUNS = 5
+
+STACK_HELPERS_JS = HELPERS_JS + r"""
+const cards = Array.from(document.querySelectorAll('#berita-utama > .edisi-story-card'));
+const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+const go = (y) => window.scrollTo({top: y, behavior: 'instant'});
+"""
+
+# A text line is "hidden" if no scroll position shows it clear of later cards and of the top, jump and bottom bars.
+# "Clear" is what a tap would hit: at every sample point of the line the topmost element belongs to its own card.
+SWEEP_JS = "(async () => {" + STACK_HELPERS_JS + r"""
+  const lines = [];
+  for (const card of cards) {
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const el = node.parentElement, closed = el.closest('details:not([open])');
+      if (!node.textContent.trim() || (closed && !el.closest('summary'))) { continue; }
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      Array.from(range.getClientRects()).forEach((r, i) => {
+        if (r.width > 1 && r.height > 1) { lines.push({card: card, range: range, i: i, text: node.textContent.trim().slice(0, 50)}); }
+      });
+    }
+  }
+  const clear = (line) => {
+    const r = line.range.getClientRects()[line.i];
+    if (!r || r.top < 0 || r.bottom > innerHeight) { return false; }
+    const xs = [r.left + 1, r.left + r.width / 2, r.right - 1], ys = [r.top + 2, r.top + r.height / 2, r.bottom - 2];
+    return xs.every((x) => ys.every((y) => { const hit = document.elementFromPoint(x, y); return !!hit && line.card.contains(hit); }));
+  };
+  let open = lines.slice(), stacked = 0, scaled = 0, veil = 0, overflow = 0;
+  go(0); await frame();
+  for (let y = 0; ; y += 24) {
+    go(Math.min(y, maxScroll())); await frame();
+    open = open.filter((line) => !clear(line));
+    const boxes = cards.map(box);
+    cards.forEach((card, i) => {
+      const cs = getComputedStyle(card);
+      if (cs.position === 'sticky' && i + 1 < cards.length && boxes[i + 1].top < boxes[i].bottom - 8) { stacked += 1; }
+      if (cs.transform !== 'none') { scaled += 1; }
+      veil = Math.max(veil, Number(getComputedStyle(card, '::after').opacity) * (getComputedStyle(card, '::after').content === 'none' ? 0 : 1));
+    });
+    overflow = Math.max(overflow, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (y >= maxScroll()) { break; }
+  }
+  go(0);
+  return {cards: cards.length, lines: lines.length, hidden: open.map((l) => l.card.id + ': ' + l.text), stacked: stacked,
+          scaled: scaled, veil: veil, overflow_px: overflow};
+})()"""
+
+OPEN_ARCS_JS = "(async () => {" + STACK_HELPERS_JS + r"""
+  const arcs = Array.from(document.querySelectorAll('#berita-utama details'));
+  arcs.forEach((d) => { d.open = true; });
+  await new Promise((done) => setTimeout(done, 300));      // the ResizeObserver re-measures
+  return {arcs: arcs.length};
+})()"""
+
+# Every text colour on a card, dimmed by the strongest veil seen: both the text and its background move towards it.
+CONTRAST_JS = "(() => {" + STACK_HELPERS_JS + r"""
+  const veil = %f;
+  const ctx = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  const rgba = (css) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = css; ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat([1]);
+  const paper = rgba(getComputedStyle(document.body).backgroundColor);
+  const wash = rgba(getComputedStyle(cards[0], '::after').backgroundColor);
+  const backdrop = (el) => { const layers = [];
+    for (let n = el; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > 0) { layers.push(c); } if (c[3] === 1) { break; } }
+    return layers.reverse().reduce((under, c) => over(c, under), paper); };
+  const lum = (c) => [0, 1, 2].map((i) => { const v = c[i] / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  let worst = {ratio: 99, what: 'no text'};
+  for (const card of cards) {
+    for (const el of [card, ...card.querySelectorAll('*')]) {
+      const text = Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
+      if (!text || !shown(el)) { continue; }
+      const bg = backdrop(el), fg = over(rgba(getComputedStyle(el).color), bg);
+      const dim = (c) => over([wash[0], wash[1], wash[2], veil], c);
+      const r = ratio(dim(fg), dim(bg));
+      if (r < worst.ratio) { worst = {ratio: r, what: label(el) + ' "' + text.slice(0, 40) + '"'}; }
+    }
+  }
+  return worst;
+})()"""
+
+
+def _editions(ux: Ux) -> list:
+    """The latest editions' paths, newest first, with their number of lead stories."""
+    import requests
+    listing = requests.get(ux.base + "/edisi", timeout=60).text
+    paths = sorted(set(re.findall(r'href="(/edisi/\d{4}-\d\d-\d\d)"', listing)), reverse=True)[:STACK_EDITIONS]
+    if not paths:
+        raise RuntimeError("/edisi lists no edition: set NEWSLETTER_DIGESTS_DIR to a folder with *-edition.json")
+    return [(p, requests.get(ux.base + p, timeout=60).text.count('class="edisi-story-card"')) for p in paths]
+
+
+def _latest_stacked(ux: Ux) -> str:
+    for path, leads in _editions(ux):
+        if leads >= 2:
+            return path
+    raise RuntimeError(f"none of the {STACK_EDITIONS} latest editions has 2 lead stories")
+
+
+def run_stack(ux: Ux) -> None:
+    editions = _editions(ux)
+    ux.check("/edisi", f"{STACK_EDITIONS} latest editions, at least one with 2+ lead stories",
+             len(editions) == STACK_EDITIONS and any(n >= 2 for _p, n in editions),
+             " ".join(f"{p[7:]}={n}" for p, n in editions))
+    worst = {"light": (99, ""), "dark": (99, "")}
+    for path, leads in editions:
+        for size in STACK_SIZES:
+            veil = 0.0
+            for theme in ("light", "dark"):
+                where = ux.open(path, "id", size, theme=theme) + f" {theme}"
+                for state in ("closed", "opened"):
+                    if state == "opened":
+                        ux.wait(OPEN_ARCS_JS)
+                    at = f"{where} arcs {state}"
+                    if theme == "light":
+                        m = ux.wait(SWEEP_JS)
+                        veil = max(veil, m["veil"])
+                        stacks = m["stacked"] > 0 and m["veil"] > 0 and m["scaled"] > 0 if leads >= 2 else m["stacked"] == 0
+                        ux.check(at, "lead stories stack" if leads >= 2 else "one story, nothing stacks", stacks,
+                                 f"{m['cards']} cards, stacked at {m['stacked']} positions, veil {m['veil']:.3f}")
+                        ux.check(at, "0 hidden text lines", not m["hidden"],
+                                 f"{len(m['hidden'])} of {m['lines']} hidden {m['hidden'][:4]}")
+                        ux.check(at, "0px horizontal overflow", m["overflow_px"] == 0, f"{m['overflow_px']}px")
+                    if leads >= 2:
+                        c = ux.js(CONTRAST_JS % veil)
+                        worst[theme] = min(worst[theme], (c["ratio"], f"{path} {c['what']}"))
+                        ux.check(at, f"text at veil {veil:.2f} keeps {MIN_CONTRAST}:1",
+                                 veil > 0 and c["ratio"] >= MIN_CONTRAST, f"{c['ratio']:.2f}:1 at {c['what']}")
+    for theme, (ratio, what) in worst.items():
+        print(f"worst contrast under the veil, {theme}: {ratio:.2f}:1 at {what}")
+
+
+# A link is covered when a tap on it would land on something else: a later card or one of the bars.
+FOCUS_JS = "(() => {" + STACK_HELPERS_JS + r"""
+  const el = document.activeElement, deck = document.querySelector('#berita-utama');
+  if (!el || !deck.contains(el) || el.tagName !== 'A') { return {inside: !!el && deck.contains(el), link: null}; }
+  // Middle of each edge and the centre: the corners of a pill-shaped chip are not part of it.
+  const covered = Array.from(el.getClientRects()).some((r) => {
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, inset = Math.min(r.height, r.width) / 2;
+    return [[cx, cy], [cx, r.top + 2], [cx, r.bottom - 2], [r.left + inset, cy], [r.right - inset, cy]]
+      .some((p) => { const hit = document.elementFromPoint(p[0], p[1]); return !hit || hit.closest('a') !== el; });
+  });
+  return {inside: true, link: Array.from(deck.querySelectorAll('a[href]')).indexOf(el), covered: covered,
+          name: el.closest('.edisi-story-card').id + ' ' + el.textContent.trim().slice(0, 30)};
+})()"""
+
+# Put focus just outside the deck, after scrolling to where the deck is stacked, so the Tab key walks into it.
+ENTER_JS = "(async () => {" + STACK_HELPERS_JS + r"""
+  const forward = %s, deck = document.querySelector('#berita-utama');
+  const all = Array.from(document.querySelectorAll('a[href], button, input, summary, select, textarea'))
+    .filter((el) => el.getClientRects().length && !el.closest('[hidden]'));
+  const outside = all.filter((el) => !deck.contains(el) && (deck.compareDocumentPosition(el) & (forward ? 2 : 4)));
+  const start = forward ? outside[outside.length - 1] : outside[0];
+  go(deck.getBoundingClientRect().bottom + scrollY - innerHeight); await frame();
+  const stacked = deck.classList.contains('is-stack');
+  if (start) { start.focus({preventScroll: true}); }
+  return {start: !!start, stacked: stacked, links: deck.querySelectorAll('a[href]').length};
+})()"""
+
+
+def _tab(ux: Ux, back: bool) -> None:
+    for kind in ("rawKeyDown", "keyUp"):
+        ux.browser.call("Input.dispatchKeyEvent", type=kind, key="Tab", code="Tab", windowsVirtualKeyCode=9,
+                        nativeVirtualKeyCode=9, modifiers=8 if back else 0)
+    ux.browser._drain(0.1)
+
+
+def run_stack_focus(ux: Ux) -> None:
+    path = _latest_stacked(ux)
+    for lang in LANGS:
+        for size in (PHONES[0], DESKTOP):
+            for back in (False, True):
+                # A fresh load each way: the backward walk must start on a stacked deck too.
+                where = ux.open(path, lang, size) + (" backwards" if back else " forwards")
+                entry = ux.wait(ENTER_JS % ("false" if back else "true"))
+                ux.check(where, "the deck is stacked before the first Tab", entry["stacked"] and entry["start"], str(entry))
+                seen, covered, entered = set(), [], False
+                for _ in range(entry["links"] * 3 + 40):
+                    _tab(ux, back)
+                    at = ux.js(FOCUS_JS)
+                    if at["inside"]:
+                        entered = True
+                        if at["link"] is not None:
+                            seen.add(at["link"])
+                            if at["covered"]:
+                                covered.append(at["name"])
+                    elif entered:
+                        break
+                ux.check(where, "every link in the deck gets focus", entry["links"] > 0 and len(seen) == entry["links"],
+                         f"{len(seen)}/{entry['links']}")
+                ux.check(where, "0 focused links covered", not covered, f"{len(covered)} covered {covered[:4]}")
+
+
+# Synchronous: with JavaScript off there is no animation frame to wait for, and nothing may move anyway.
+LIST_JS = "(() => {" + STACK_HELPERS_JS + r"""
+  const bad = new Set();
+  let overlap = 0;
+  for (let y = 0; ; y += 80) {
+    go(Math.min(y, maxScroll()));
+    cards.forEach((card, i) => {
+      const cs = getComputedStyle(card), after = getComputedStyle(card, '::after');
+      if (cs.position === 'sticky') { bad.add(card.id + ' sticky'); }
+      if (cs.transform !== 'none') { bad.add(card.id + ' scaled'); }
+      if (after.content !== 'none' && Number(after.opacity) > 0) { bad.add(card.id + ' dimmed'); }
+      if (cs.opacity !== '1' || !shown(card)) { bad.add(card.id + ' not shown'); }
+      if (i + 1 < cards.length && box(cards[i + 1]).top < box(card).bottom - 0.5) { overlap += 1; }
+    });
+    if (y >= maxScroll()) { break; }
+  }
+  go(0);
+  return {cards: cards.length, bad: Array.from(bad), overlap: overlap};
+})()"""
+
+
+def run_stack_off(ux: Ux) -> None:
+    path = _latest_stacked(ux)
+    for lang in LANGS:
+        for size in (PHONES[0], DESKTOP):
+            where = ux.open(path, lang, size)
+            m = ux.wait(SWEEP_JS)
+            ux.check(where, "control: with motion and JavaScript the stories do stack", m["stacked"] > 0,
+                     f"stacked at {m['stacked']} positions")
+            for off in ("reduced-motion", "no-js"):
+                if off == "no-js":
+                    where = ux.open(path, lang, size, javascript=False)
+                else:
+                    where = ux.open(path, lang, size)
+                    ux.browser.call("Emulation.setEmulatedMedia", features=[
+                        {"name": "prefers-color-scheme", "value": "light"},
+                        {"name": "prefers-reduced-motion", "value": "reduce"}])
+                    ux.browser.call("Page.reload")           # "when the page loads", with the preference already set
+                    ux.browser._drain(2.0)
+                    where += " reduced-motion"
+                    reduced = ux.js("(() => ({reduce: matchMedia('(prefers-reduced-motion: reduce)').matches}))()")
+                    ux.check(where, "the preference is in force", reduced["reduce"])
+                m = ux.js(LIST_JS)
+                ux.check(where, "no lead story is sticky, scaled or dimmed", m["cards"] >= 2 and not m["bad"],
+                         f"{m['cards']} cards {m['bad'][:4]}")
+                ux.check(where, "stories show as a normal list", m["overlap"] == 0, f"{m['overlap']} overlaps")
+
+
+# The same page without the stack: data-stack leaves before the deferred script runs (readyState "interactive").
+NO_STACK_JS = ("document.addEventListener('readystatechange', () => { if (document.readyState === 'interactive') {"
+               " document.querySelectorAll('[data-stack]').forEach((el) => el.removeAttribute('data-stack')); } });")
+
+FRAMES_JS = "(async () => {" + STACK_HELPERS_JS + r"""
+  go(0); await frame();
+  const deltas = [], end = maxScroll();
+  await new Promise((done) => {
+    let y = 0, last = null;
+    const step = (now) => {
+      if (last !== null) { deltas.push(now - last); }
+      last = now;
+      if (y >= end) { done(); return; }
+      y += 40; go(y); requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  go(0);
+  deltas.sort((a, b) => a - b);
+  return {p95: deltas[Math.min(deltas.length - 1, Math.floor(deltas.length * 0.95))], frames: deltas.length,
+          stack: !!document.querySelector('.is-stack')};
+})()"""
+
+SOURCE_LINKS_JS = "(() => {" + STACK_HELPERS_JS + r"""
+  const links = Array.from(document.querySelectorAll('.edisi-page a[target="_blank"]')).filter(shown);
+  return {count: links.length, small: links.map((a) => ({a: a, h: Math.min(...Array.from(a.getClientRects()).map((r) => r.height))}))
+    .filter((l) => l.h < 23.5).map((l) => label(l.a) + ' ' + l.h.toFixed(1) + 'px')};
+})()"""
+
+
+def run_stack_perf(ux: Ux) -> None:
+    path = _latest_stacked(ux)
+    for size in (PHONES[0], DESKTOP):
+        for lang in LANGS:
+            where = ux.open(path, lang, size)
+            m = ux.js(SOURCE_LINKS_JS)
+            ux.check(where, f"every source link is {MIN_TARGET_PX}px+ tall", m["count"] > 0 and not m["small"],
+                     f"{m['count']} links, small: {m['small'][:5]}")
+
+    p95 = {"with": [], "without": []}
+    try:
+        for run in range(PERF_RUNS):
+            for kind in (("with", "without") if run % 2 == 0 else ("without", "with")):
+                script = (ux.browser.call("Page.addScriptToEvaluateOnNewDocument", source=NO_STACK_JS)["identifier"]
+                          if kind == "without" else None)
+                ux.open(path, "id", PHONES[0])
+                ux.browser.call("Emulation.setCPUThrottlingRate", rate=4)
+                m = ux.wait(FRAMES_JS)
+                ux.browser.call("Emulation.setCPUThrottlingRate", rate=1)
+                if script:
+                    ux.browser.call("Page.removeScriptToEvaluateOnNewDocument", identifier=script)
+                ux.check(f"{path} run {run + 1} {kind}", "the stack is " + ("on" if kind == "with" else "off"),
+                         m["stack"] == (kind == "with"), f"p95 {m['p95']:.1f}ms over {m['frames']} frames")
+                p95[kind].append(m["p95"])
+    finally:
+        ux.browser.call("Emulation.setCPUThrottlingRate", rate=1)
+    with_stack, without = statistics.median(p95["with"]), statistics.median(p95["without"])
+    ux.check(path, f"median p95 frame time with the stack at most {MAX_PERF_RATIO}x without",
+             with_stack <= MAX_PERF_RATIO * without,
+             f"{with_stack:.1f}ms vs {without:.1f}ms = {with_stack / without:.2f}x;"
+             f" with {[round(v, 1) for v in p95['with']]} without {[round(v, 1) for v in p95['without']]}")
+
+
 COMMANDS = {
     "home": (run_home, "calm phone home (SYS-375 AC4)"),
     "spacing": (run_spacing, "space under the header, overflow, desktop scrollbar (SYS-375 AC5)"),
+    "stack": (run_stack, "stacked lead stories hide no line and keep contrast (SYS-376 AC2)"),
+    "stack-focus": (run_stack_focus, "no focused link is covered (SYS-376 AC3)"),
+    "stack-off": (run_stack_off, "reduced motion or no JavaScript: a normal list (SYS-376 AC4)"),
+    "stack-perf": (run_stack_perf, "scroll frame times and source link height (SYS-376 AC5)"),
 }
 
 
@@ -273,6 +611,7 @@ def _wait_ready(base: str, proc: subprocess.Popen) -> None:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
+    sys.stdout.reconfigure(errors="replace")     # edition text has characters a cp1252 console cannot print
     sys.path.insert(0, str(SKILL_SCRIPTS))
     import cdp_layout
     import verify_web   # its port, spend and main-checkout data helpers; launching stays here (no .env, no keys)

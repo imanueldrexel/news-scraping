@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ copy.EDISI_PAGE_TITLE.format(title=edition.title, dateline=edition.dateline) }}{% endblock %}
+{#- SYS-376: two or more lead stories stack while scrolling. Rollback: remove data-stack below. #}
+{% block head_extra %}{% if not edition.is_fallback and edition.lead_stories and edition.lead_stories|length > 1 %}<script src="/static/stack.js" defer></script>{% endif %}{% endblock %}
 {% block content %}
 {#- SYS-369: the English edition's text is not marked as Indonesian; the poll stays Indonesian. #}
 {% set edition_lang = "" if edition.lang == "en" else news_lang() %}
@@ -68,7 +70,7 @@
       {% endif %}
 
       {% if edition.lead_stories %}
-      <section class="edisi-stories" id="berita-utama" aria-labelledby="stories-heading">
+      <section class="edisi-stories" id="berita-utama" aria-labelledby="stories-heading"{% if edition.lead_stories|length > 1 %} data-stack{% endif %}>
         <h2 class="edisi-section-kicker" id="stories-heading">{{ copy.EDISI_STORIES_TITLE }}</h2>
         {% for story in edition.lead_stories %}
         <section class="edisi-story-card" id="story-{{ story.id }}">
