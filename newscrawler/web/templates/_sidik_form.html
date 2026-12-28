@@ -1,0 +1,10 @@
+{#- SYS-368: a plain GET form, so it works without JavaScript. -#}
+<form class="sidik-form" id="sidik-form" method="get" action="/sidik">
+  <label for="sidik-url">{{ copy.SIDIK_LABEL }}</label>
+  <p class="svg-surface-hint">{{ copy.SIDIK_HINT }}</p>
+  <div class="sidik-row">
+    <input type="url" name="url" id="sidik-url" value="{{ value or '' }}"
+           maxlength="2048" required autocomplete="off">
+    <button type="submit" class="btn btn-primary">{{ copy.SIDIK_SUBMIT }}</button>
+  </div>
+</form>

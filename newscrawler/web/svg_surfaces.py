@@ -6,19 +6,24 @@ precomputed table is absent. Zero ML imports, zero stock prices, and zero paywal
 article body text.
 
 SYS-367: an event without a stored label is titled by its earliest headline and outlet.
+
+SYS-368 (Sidik Berita): a pasted news link is looked up by exact matches on `sitemaps.link`, and the event
+page counts outlets, media groups and distinct texts over all members and lists its publications.
 """
 from collections import OrderedDict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import threading
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
+from urllib.parse import urlsplit
 
 import networkx as nx
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 
+from newscrawler.core import media_reach
 from newscrawler.core import newsletter_copy as nc
 from newscrawler.core import public_safe
 from newscrawler.web import i18n
@@ -27,6 +32,9 @@ from newscrawler.web.i18n import copy
 CACHE_TTL_S = 300.0
 FAILURE_CACHE_TTL_S = 60.0
 MAX_CACHE_ENTRIES = 512
+MAX_LINK_CHARS = 2048
+PUBLICATION_LIMIT = 48
+_WIB = timezone(timedelta(hours=7))
 
 _MEDIA_GROUPS_PATH = Path(__file__).resolve().parents[1] / "core" / "reference" / "media_groups.json"
 _BLOCKED_PORTALS = ("TEMPO", "TIRTO")
@@ -134,6 +142,69 @@ def _event_titles(session, event_ids: List[int]) -> Dict[int, str]:
         {"eids": sorted(event_ids)},
     ).fetchall()
     return {int(r.event_id): _headline_title(r.headline, r.sources) for r in rows}
+
+
+# ── Sidik Berita (SYS-368) ────────────────────────────────────────────────────
+
+
+def link_candidates(value: str) -> Optional[List[str]]:
+    """The exact `sitemaps.link` values a pasted link may be stored as, or None when it is not a web link.
+
+    The crawler stores most links with `?page=all` appended, also after another query (`?id=7?page=all`).
+    Fragment, `utm_*`, `page=all`, a trailing slash and the scheme are what may differ; nothing else is."""
+    value = (value or "").strip()
+    if not value or len(value) > MAX_LINK_CHARS or "\x00" in value:
+        return None
+    try:
+        parts = urlsplit(value)
+        host = parts.netloc.lower()
+    except ValueError:
+        return None
+    if parts.scheme not in ("http", "https") or not host:
+        return None
+    query = parts.query.rstrip("/").replace("?page=all", "&page=all")
+    kept = "&".join(q for q in query.split("&") if q and q != "page=all" and not q.lower().startswith("utm_"))
+    path = parts.path.rstrip("/")
+    suffixes = [f"?{kept}", f"?{kept}?page=all", f"?{kept}&page=all"] if kept else ["", "?page=all"]
+    schemes = (parts.scheme, "http" if parts.scheme == "https" else "https")
+    candidates = [value.split("#", 1)[0]]
+    candidates += [f"{s}://{host}{path}{slash}{suffix}" for s in schemes for slash in ("", "/") for suffix in suffixes]
+    return list(dict.fromkeys(candidates))
+
+
+def _wib_label(moment: datetime) -> str:
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return copy.waktu_wib(moment.astimezone(_WIB))
+
+
+def build_publication_view(rows: List[dict]) -> dict:
+    """Counts over every member, and the first PUBLICATION_LIMIT of them; `rows` come earliest first, undated last.
+
+    Not `media_reach.compute_story_reach`: that collapses near-identical texts before it counts outlets."""
+    group_map = media_reach.load_media_groups()
+    sources = {str(r["sources"] or "").strip().upper() for r in rows} - {""}
+    publications = []
+    for r in rows[:PUBLICATION_LIMIT]:
+        source = str(r["sources"] or "").strip().upper()
+        outlet = _outlet_display(source)
+        headline = " ".join((r["headline"] or "").split())
+        if public_safe.is_public_safe() and public_safe.is_benchmark_wrap(headline):
+            headline = public_safe.link_card_headline(headline, outlet)
+        link = r["link"] or ""
+        publications.append({
+            "time_label": _wib_label(r["posted_at"]) if isinstance(r["posted_at"], datetime) else "",
+            "outlet_name": outlet,
+            "headline": headline or link,
+            "link": link if link.startswith(("http://", "https://")) else "",
+        })
+    return {
+        "n_outlets": len(sources),
+        "n_groups": len({media_reach.media_group_of(s, group_map) for s in sources}),
+        "n_texts": len({r["canonical_sitemap_id"] for r in rows}),
+        "publications": publications,
+        "n_hidden": len(rows) - len(publications),
+    }
 
 
 # ── Deterministic SVG Layout Builders ─────────────────────────────────────────
@@ -778,7 +849,57 @@ class SvgSurfaceStore:
                 for r in mem_rows
             ]
 
-            return build_event_spectrum_view(event, members)
+            # Every member, for the counts and the publication list. `m.*` carries canonical_sitemap_id.
+            all_rows = session.execute(
+                text(
+                    "SELECT m.*, s.sources, s.headline, s.link, s.published_at AS posted_at "
+                    "FROM event_members m JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
+                    "WHERE m.event_id = :evid "
+                    "ORDER BY s.published_at ASC NULLS LAST, m.sitemap_id ASC"
+                ),
+                {"evid": event_id},
+            ).fetchall()
+            view = build_event_spectrum_view(event, members)
+            view["reach"] = build_publication_view([
+                {
+                    "canonical_sitemap_id": getattr(r, "canonical_sitemap_id", None) or r.sitemap_id,
+                    "sources": r.sources,
+                    "headline": r.headline,
+                    "link": r.link,
+                    "posted_at": r.posted_at,
+                }
+                for r in all_rows
+            ])
+            return view
+
+    def lookup_link(self, candidates: List[str]) -> Tuple[bool, Optional[int]]:
+        """(the link is in the archive, its event). Exact matches on sitemaps.link only; a retired event
+        is followed along successor_id. Not cached: the key would be whatever a visitor pasted."""
+        with self.client.get_session() as session:
+            session.execute(text("SET LOCAL jit = off"))
+            rows = session.execute(
+                text(
+                    "SELECT s.link, m.event_id FROM sitemaps s "
+                    "LEFT JOIN event_members m ON m.sitemap_id = s.sitemap_id "
+                    "WHERE s.link = ANY(:links)"
+                ),
+                {"links": candidates},
+            ).fetchall()
+            if not rows:
+                return False, None
+            best = min(rows, key=lambda r: (r.event_id is None, candidates.index(r.link)))
+            event_id, seen = best.event_id, set()
+            while event_id is not None and event_id not in seen:
+                seen.add(event_id)
+                ev = session.execute(
+                    text("SELECT status, successor_id FROM events WHERE event_id = :evid"), {"evid": event_id}
+                ).fetchone()
+                if ev is None:
+                    break
+                if ev.status != "retired":
+                    return True, int(event_id)
+                event_id = ev.successor_id
+            return True, None
 
     def load_event_inspector(self, event_id: int) -> Optional[dict]:
         """Lightweight read-only event inspector payload (headlines + outlet metadata only)."""

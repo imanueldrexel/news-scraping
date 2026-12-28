@@ -513,6 +513,23 @@ a { color: var(--link); }
   font-size: var(--step--1);
 }
 
+/* ── SYS-368: link lookup ── */
+.sidik-form { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.sidik-form label { font-weight: 600; }
+.sidik-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sidik-row input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: .4rem .75rem;
+}
+.sidik-row .btn { min-height: 44px; }
+
 /* ── Landing decks (example prompts + trending entities bridge) ── */
 .landing-decks {
   max-width: 780px;

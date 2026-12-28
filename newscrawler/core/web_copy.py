@@ -328,6 +328,20 @@ SVG_INSPECTOR_HINT = "Klik atau tekan Enter pada simpul untuk membuka detail di 
 SVG_MOBILE_TREE_LABEL = "Daftar hierarki aksesibel"
 SVG_COUNT_ARCS = "{n} alur"
 SVG_COUNT_PORTALS = "{n} portal"
+# SYS-368: Sidik Berita. Repeated text has one name, "teks yang hampir sama", and no explanation of why.
+SIDIK_HEADING = "Sidik Berita"
+SIDIK_HINT = "Tempel tautan berita untuk melihat berapa portal dan grup media yang memberitakannya."
+SIDIK_LABEL = "Tautan berita"
+SIDIK_SUBMIT = "Cek tautan"
+SIDIK_INVALID = "Ini bukan tautan yang valid. Tempel alamat lengkap yang diawali http:// atau https://."
+SIDIK_NOT_FOUND = "Tautan ini tidak ada di arsip kami."
+SIDIK_NOT_GROUPED = "Artikel ini ada di arsip kami, tetapi belum dikelompokkan ke dalam peristiwa."
+SIDIK_OUTLETS = "{n} portal"
+SIDIK_GROUPS = "{n} grup media independen"
+SIDIK_TEXTS = "{n} teks berbeda"
+SIDIK_TEXTS_NOTE = "Teks yang hampir sama dihitung satu."
+SIDIK_LIST_HEADING = "Daftar terbitan"
+SIDIK_MORE = "+{n} artikel lain tidak ditampilkan"
 
 # Labels that used to be hardcoded in the SVG builders (SYS-344).
 SVG_GROUP_INDEPENDENT = "Independen"
@@ -391,6 +405,11 @@ def format_as_of(raw: Optional[str]) -> str:
         except ValueError:
             return text
     return text
+
+
+def waktu_wib(moment: datetime) -> str:
+    """'25 Nov 2026, 01.30 WIB'. `moment` is WIB."""
+    return f"{tanggal_singkat(moment.date())}, {moment.hour:02d}.{moment.minute:02d} WIB"
 
 
 def bulan_tahun(d: date) -> str:
