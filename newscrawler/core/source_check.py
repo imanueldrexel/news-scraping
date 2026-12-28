@@ -21,6 +21,7 @@ read the way the newsletter writes one.
 """
 import re
 from datetime import date, timedelta
+from decimal import Decimal
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from newscrawler.core import newsletter_copy as copy
@@ -132,6 +133,81 @@ def unsupported_number(text: str, source: str, dates: Iterable[Tuple[int, int]] 
     for number in _NUMBER.findall(without_dates(text)):
         if not values(number) & available:
             return number
+    return None
+
+
+# ── SYS-369: English text held to an Indonesian source, by scale ──────────────
+
+_SCALES = {"thousand": 3, "ribu": 3, "rb": 3, "million": 6, "mn": 6, "juta": 6, "jt": 6,
+           "billion": 9, "bn": 9, "miliar": 9, "milyar": 9, "trillion": 12, "tn": 12, "triliun": 12}
+_SCALE_WORD = "|".join(sorted(_SCALES, key=len, reverse=True))
+_MONEY = r"(?:Rp|IDR|US\$|USD|\$)\s?"
+# A number, the other end of a range ("5-7", "5 to Rp7"), then the scale that applies to both.
+_QUANTITY = re.compile(
+    rf"(?P<a>\d+(?:[.,]\d+)*)(?:\s*(?:-|–|—|to|hingga|sampai)\s*(?:{_MONEY})?(?P<b>\d+(?:[.,]\d+)*))?"
+    rf"(?:\s*(?i:(?P<scale>{_SCALE_WORD}))\b|(?<=\d)\s?(?P<letter>[TM])\b)?")
+_EN_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+              "November", "December")
+_EN_MONTH_OF = {name: n for n, month in enumerate(_EN_MONTHS, 1) for name in (month, month[:3])}
+_EN_MONTH = "|".join(sorted(_EN_MONTH_OF, key=len, reverse=True))
+# "27 December", "December 27": a capitalised month only, so "5 may rise" is no date.
+_EN_DATE = re.compile(rf"(?<![\w.,])(?:(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<m1>{_EN_MONTH})\b"
+                      rf"|(?P<m2>{_EN_MONTH})\b\.?\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?(?![\w]|[.,]\d))")
+
+
+def _english_values(number: str, scaled: bool) -> Set[str]:
+    """`values` for a number written in English: ',' thousands, '.' decimal. An unscaled "10.000" may be
+    copied from Indonesian, so both readings stand; a scaled "10.075 billion" is a decimal only."""
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", number):
+        whole, _, fraction = number.replace(",", "").partition(".")
+        return {_canonical(whole, fraction)}
+    if re.fullmatch(r"\d+\.\d+", number):
+        whole, fraction = number.split(".")
+        decimal = {_canonical(whole, fraction)}
+        return decimal if scaled or len(fraction) != 3 else decimal | {_canonical(whole + fraction)}
+    return values(number)
+
+
+def _quantities(text: str, english: bool) -> Iterable[Tuple[str, Set[Decimal]]]:
+    """(as written, the absolute values it can stand for) of every number in `text`, scale applied."""
+    for m in _QUANTITY.finditer(text):
+        word, letter = (m.group("scale") or "").lower(), m.group("letter")
+        exponent = _SCALES.get(word) or ({"T": 12, "M": 9}.get(letter) if not english else None)
+        for number in (m.group("a"), m.group("b")):
+            if number is None:
+                continue
+            if english:
+                found = _english_values(number, exponent is not None)
+            elif exponent is not None and re.fullmatch(r"\d+,\d+", number):
+                found = {_canonical(*number.split(","))}     # "Rp10,075 miliar" is ten and a fraction
+            else:
+                found = values(number)
+            yield (f"{number} {word}".strip() if word else number,
+                   {Decimal(v.replace(",", ".")).scaleb(exponent or 0) for v in found})
+
+
+def unsupported_english_number(text: str, source: str) -> Optional[str]:
+    """SYS-369: the first number or date of the English `text` that the Indonesian `source` does not
+    state, or None. Numbers are compared by absolute value, so "Rp10.075 billion" is "Rp10,075 miliar"
+    and "Rp10 trillion" is not "Rp10 miliar". A date passes when the source names that day and month."""
+    def date_stated(m):
+        day = int(m.group("d1") or m.group("d2"))
+        if _date_in(day, _EN_MONTH_OF[m.group("m1") or m.group("m2")], source):
+            return " "
+        missing.append(m.group(0))
+        return " "
+
+    missing: List[str] = []
+    rest = _EN_DATE.sub(date_stated, text)
+    for _, day, month, written in _dates(rest):
+        if not _date_in(day, month, source):
+            missing.append(written)
+    if missing:
+        return missing[0]
+    available = {v for _, found in _quantities(source, english=False) for v in found}
+    for written, found in _quantities(without_dates(rest), english=True):
+        if not found & available:
+            return written
     return None
 
 

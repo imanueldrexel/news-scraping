@@ -25,6 +25,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from newscrawler.core import safe_log
 from newscrawler.core import comentions
+from newscrawler.core import english_edition
 from newscrawler.core import public_safe
 from newscrawler.web.i18n import copy
 from newscrawler.web import i18n
@@ -171,6 +172,7 @@ class EditionView:
     footer: str = ""
     is_fallback: bool = False
     fallback_blocks: List[FallbackBlock] = field(default_factory=list)
+    lang: str = "id"   # SYS-369: the language of the edition's own text
 
 
 def _safe_url(raw: str) -> str:
@@ -743,8 +745,22 @@ class NewsletterStore:
         if json_path.is_file():
             try:
                 raw_data = json.loads(json_path.read_text(encoding="utf-8"))
+                lang, english = "id", None
+                if isinstance(raw_data, dict) and i18n.current_lang() == "en":    # SYS-369
+                    english = english_edition.load_matching(self.digests_dir / f"{iso}-en.json", raw_data)
                 if isinstance(raw_data, dict) and public_safe.is_public_safe():
                     raw_data = public_safe.scrub_edition_payload(raw_data)
+                id_titles: Dict[int, str] = {}
+                if english is not None:
+                    # the Indonesian titles and order (OPS-98) are kept; only the text is swapped
+                    id_doc = public_safe.reorder_edition_doc(EditionDoc.from_dict(raw_data))
+                    id_titles = {s.id: s.judul for s in id_doc.lead_stories}
+                    order = {story_id: n for n, story_id in enumerate(id_titles)}
+                    raw_data = public_safe.scrub_edition_payload(english, lang="en") \
+                        if public_safe.is_public_safe() else english
+                    raw_data = {**raw_data, "lead_stories": sorted(
+                        raw_data.get("lead_stories") or [], key=lambda s: order[int(s["id"])])}
+                    lang = "en"
                 if isinstance(raw_data, dict) and isinstance(raw_data.get("quick_hits"), list):
                     normalized_qh = []
                     for idx, qh in enumerate(raw_data["quick_hits"], start=1):
@@ -757,7 +773,9 @@ class NewsletterStore:
                             item.setdefault("source_name", item.get("outlet", ""))
                             normalized_qh.append(item)
                     raw_data = {**raw_data, "quick_hits": normalized_qh}
-                doc = public_safe.reorder_edition_doc(EditionDoc.from_dict(raw_data))    # OPS-98
+                doc = EditionDoc.from_dict(raw_data)
+                if lang == "id":
+                    doc = public_safe.reorder_edition_doc(doc)    # OPS-98
             except (OSError, ValueError, KeyError) as exc:
                 logger.warning("Invalid edition JSON %s: %s", json_path, safe_log.describe(exc))
                 return None
@@ -820,7 +838,8 @@ class NewsletterStore:
                     {"date": tp.date, "label": tp.label, "source": tp.source}
                     for tp in s.timeline
                 )
-                ask_href = "/?" + urlencode({"q": copy.EDISI_ASK_QUESTION.format(title=s.judul)}) if s.judul else ""
+                asked = id_titles.get(s.id, s.judul)    # the search reads Indonesian best
+                ask_href = "/?" + urlencode({"q": copy.EDISI_ASK_QUESTION.format(title=asked)}) if asked else ""
                 stories.append(StoryView(
                     id=s.id,
                     topic=s.topic,
@@ -887,6 +906,7 @@ class NewsletterStore:
                 digest_date=digest_date,
                 title=doc.title or copy.EDISI_TITLE,
                 dateline=(doc.dateline if i18n.current_lang() == "id" else "") or copy.tanggal_panjang(digest_date),
+                lang=lang,
                 hook=str(raw_data.get("hook") or "").strip(),
                 sixty_seconds=list(doc.sixty_seconds),
                 market_strip=safe_strip,

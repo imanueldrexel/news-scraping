@@ -82,6 +82,8 @@ FOLLOWUP_LABEL = "Tanya lanjutan tentang topik ini…"
 NEW_QUESTION = "Pertanyaan baru"
 
 # The answer prompt's fixed sentence for thin evidence (SYS-99); the model writes it verbatim.
+DISCLOSURE_ENGLISH_ANSWER = ("Disusun AI dalam bahasa Inggris dari artikel berbahasa Indonesia dan bisa keliru. "
+                             "Cek sumbernya untuk detail.")
 NOT_ENOUGH = "Artikel yang ada belum cukup untuk menjawab ini dengan pasti."
 
 # ── States (SYS-94, SYS-99, SYS-101) ────────────────────────────────────────

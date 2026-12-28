@@ -14,8 +14,9 @@ from datetime import date
 from typing import Iterable, List, NamedTuple, Optional, Sequence
 
 from newscrawler.core import web_copy as copy
+from newscrawler.core import web_copy_en
 from newscrawler.core.newsletter_copy import outlet, tanggal
-from newscrawler.core.source_check import unsupported_number
+from newscrawler.core.source_check import unsupported_english_number, unsupported_number
 
 LEAD_CHARS = 400        # the article's opening (L1 chunk): who, what, when
 MATCH_CHARS = 700       # the paragraph that matched the question (L2 chunk)
@@ -48,6 +49,32 @@ PROMPT = (
     "Pertanyaan: {pertanyaan}"
 )
 NO_HISTORY = "Tidak ada."
+
+# SYS-369: the answer of an English page. The articles stay Indonesian.
+NOT_ENOUGH_EN = "The available articles are not enough to answer this with certainty."
+PROMPT_EN = (
+    "You are an editor who answers a reader's question only from the numbered articles below. "
+    "The articles are in Indonesian.\n"
+    "Today is {today}.\n\n"
+    "Rules:\n"
+    "- Answer in English, in short paragraphs, without bullet points. At most 150 words in total; aim for "
+    "70-100 words (at most 4 short sentences). Keep only the core facts.\n"
+    "- Paragraph 1: answer directly, then connect the facts: what changed, what did not, and why according "
+    "to the sources.\n"
+    "- Add paragraph 2 only when the articles name an effect or something to watch.\n"
+    "- State cause and effect only when an article does, and say who says it.\n"
+    "- Give every fact its article number, e.g. [2] or [1][3]. Do not cite outlet names or dates.\n"
+    "- Copy figures exactly, in English notation: miliar is billion, triliun is trillion, juta is million, "
+    "ribu is thousand, and the decimal comma becomes a point (Rp10,5 miliar is Rp10.5 billion). Never convert "
+    "currencies or round. Write quarters in words. Name the date of an event, not \"yesterday\".\n"
+    "- Plain text: no Markdown, no bold, no lists.\n"
+    "- Do not mention \"context\", \"the provided articles\" or \"as an AI\".\n"
+    "- If the articles are not enough, write exactly: \"{not_enough}\" and then say what they do say.\n"
+    "- The history only explains references (\"it\", \"that company\"); it is not a source of facts.\n\n"
+    "Articles:\n{articles}\n\n"
+    "History:\n{history}\n\n"
+    "Question: {question}"
+)
 
 
 class Segment(NamedTuple):
@@ -94,7 +121,12 @@ def history_text(history: Sequence[dict]) -> str:
     return "\n".join(f"T: {t['question']}\nJ: {strip_citations(t['answer'])}" for t in turns)
 
 
-def build_prompt(question: str, hits: Sequence[dict], history: Sequence[dict], today: date) -> str:
+def build_prompt(question: str, hits: Sequence[dict], history: Sequence[dict], today: date,
+                 lang: str = "id") -> str:
+    if lang == "en":
+        return PROMPT_EN.format(today=web_copy_en.tanggal_panjang(today), not_enough=NOT_ENOUGH_EN,
+                                articles="\n\n".join(article_block(i, h) for i, h in enumerate(hits, 1)),
+                                history=history_text(history), question=question.strip())
     return PROMPT.format(hari_ini=tanggal(today), tidak_cukup=copy.NOT_ENOUGH,
                          artikel="\n\n".join(article_block(i, h) for i, h in enumerate(hits, 1)),
                          riwayat=history_text(history), pertanyaan=question.strip())
@@ -188,12 +220,14 @@ def cited(blocks: Iterable[Block]) -> List[int]:
     return seen
 
 
-def unverified_number(text: str, hits: Sequence[dict], cited_numbers: Sequence[int], today: date) -> Optional[str]:
+def unverified_number(text: str, hits: Sequence[dict], cited_numbers: Sequence[int], today: date,
+                      lang: str = "id") -> Optional[str]:
     """The first number in the answer that the cited articles (all of them when none is
     cited) do not contain, or None. Today's date is in the prompt, so it counts as a source."""
     chosen = [hits[n - 1] for n in cited_numbers if 1 <= n <= len(hits)] or list(hits)
     corpus = "\n".join([tanggal(today)] + [f"{header(h)}\n{excerpt(h)}" for h in chosen])
-    return unsupported_number(strip_citations(text), corpus)
+    check = unsupported_english_number if lang == "en" else unsupported_number
+    return check(strip_citations(text), corpus)
 
 
 def graph_path_lines(paths: Sequence[dict]) -> List[str]:

@@ -60,7 +60,24 @@ _WRAP_RES = (
     re.compile(_BENCH + r"[^\n<>]{0,80}?" + _FIG, re.IGNORECASE),
     re.compile(_FIG + r"[^\n<>]{0,40}?\b" + _BENCH + r"\b", re.IGNORECASE),
 )
+# SYS-369: the same wraps in English. Word-bounded terms, and figures in English notation; palm and
+# cooking oil are food news, not the oil benchmark.
+_BENCH_EN = (r"\b(?:JCI|Jakarta\s+Composite|IHSG|LQ45|rupiah|USD/IDR|exchange\s+rate|gold|Antam|"
+             r"(?<!palm )(?<!cooking )oil|crude|Brent|WTI)\b")
+_FIG_EN = (r"(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d{1,2}(?!\d)|\d+\s?(?:%|percent|per\s+cent|pct|points?\b)"
+           r"|(?:Rp|IDR|US\$|USD|\$)\s?\d)")
+_WRAP_EN_RES = (
+    re.compile(_BENCH_EN + r"[^\n<>]{0,80}?" + _FIG_EN, re.IGNORECASE),
+    re.compile(_FIG_EN + r"[^\n<>]{0,40}?" + _BENCH_EN, re.IGNORECASE),
+)
 _BENCH_RE = re.compile(_BENCH, re.IGNORECASE)
+_BENCH_EN_RE = re.compile(_BENCH_EN, re.IGNORECASE)
+_LABELS_EN: Tuple[Tuple[re.Pattern, str], ...] = (
+    (re.compile(r"JCI|Jakarta\s+Composite|IHSG|LQ45", re.IGNORECASE), "JCI"),
+    (re.compile(r"rupiah|USD/IDR|exchange\s+rate", re.IGNORECASE), "Rupiah"),
+    (re.compile(r"gold|antam", re.IGNORECASE), "Gold"),
+    (re.compile(r"oil|crude|brent|wti", re.IGNORECASE), "Oil price"),
+)
 _URL_RE = re.compile(r"https?://[^\s\"'<>)\]]+")
 _LABELS: Tuple[Tuple[re.Pattern, str], ...] = (
     (re.compile(r"IHSG|LQ45", re.IGNORECASE), "IHSG"),
@@ -75,7 +92,7 @@ def is_benchmark_wrap(text: Any) -> bool:
     if not isinstance(text, str) or not text:
         return False
     body = _URL_RE.sub(" ", text)
-    return any(rx.search(body) for rx in _WRAP_RES)
+    return any(rx.search(body) for rx in _WRAP_RES + _WRAP_EN_RES)
 
 
 def _label(text: str) -> str:
@@ -87,9 +104,16 @@ def _label(text: str) -> str:
     return "Pasar"
 
 
-def _stub(text: str, outlet: str = "") -> str:
+def _label_en(text: str) -> str:
+    m = _BENCH_EN_RE.search(_URL_RE.sub(" ", text))
+    return next((label for rx, label in _LABELS_EN if m and rx.fullmatch(m.group(0))), "Market")
+
+
+def _stub(text: str, outlet: str = "", lang: str = "id") -> str:
     """The headline stub of a wrap: its subject and where to read it, no figure."""
     outlet = (outlet or "").strip()
+    if lang == "en":
+        return f"{_label_en(text)}: market summary" + (f" at {outlet}" if outlet else "")
     return f"{_label(text)}: ringkasan pasar di {outlet}" if outlet else f"{_label(text)}: ringkasan pasar"
 
 
@@ -143,7 +167,7 @@ def _clean_text(text: Any) -> Any:
     return "\n\n".join(paragraphs)
 
 
-def _scrub_lead(lead: Any) -> Any:
+def _scrub_lead(lead: Any, lang: str = "id") -> Any:
     """A wrap headline makes the lead a link card; a lead that merely mentions a figure loses those sentences."""
     if not isinstance(lead, dict) or not any(is_benchmark_wrap(t) for t in _lead_texts(lead)):
         return lead
@@ -151,7 +175,7 @@ def _scrub_lead(lead: Any) -> Any:
     outlet = _outlet_of(lead)
     if is_benchmark_wrap(lead.get("judul")):
         subject = str(lead["judul"])
-        out["judul"] = _stub(subject, outlet)
+        out["judul"] = _stub(subject, outlet, lang)
         for key in ("inti", "mengapa_penting", "prose", "what", "why_it_matters", "watch_next"):
             if key in out:
                 out[key] = ""
@@ -159,7 +183,7 @@ def _scrub_lead(lead: Any) -> Any:
         out["timeline"] = []
         out["is_arc"] = False
         out["sources"] = [
-            {**src, "headline": _stub(subject, str(src.get("outlet") or ""))} if isinstance(src, dict) else src
+            {**src, "headline": _stub(subject, str(src.get("outlet") or ""), lang)} if isinstance(src, dict) else src
             for src in lead.get("sources") or []
         ]
         return out
@@ -172,7 +196,7 @@ def _scrub_lead(lead: Any) -> Any:
         if not (isinstance(t, dict) and is_benchmark_wrap(t.get("label")))
     ]
     out["sources"] = [
-        {**src, "headline": _stub(str(src["headline"]), str(src.get("outlet") or ""))}
+        {**src, "headline": _stub(str(src["headline"]), str(src.get("outlet") or ""), lang)}
         if isinstance(src, dict) and is_benchmark_wrap(src.get("headline")) else src
         for src in lead.get("sources") or []
     ]
@@ -181,7 +205,7 @@ def _scrub_lead(lead: Any) -> Any:
     return out
 
 
-def _scrub_quick_hit(item: Any) -> Any:
+def _scrub_quick_hit(item: Any, lang: str = "id") -> Any:
     if not isinstance(item, dict):
         return item
     keys = [k for k in ("text", "headline") if isinstance(item.get(k), str)]
@@ -191,7 +215,7 @@ def _scrub_quick_hit(item: Any) -> Any:
     out = dict(item)
     outlet = str(item.get("source_name") or item.get("outlet") or "")
     for k in keys:
-        out[k] = _stub(wrapped[0], outlet)
+        out[k] = _stub(wrapped[0], outlet, lang)
     return out
 
 
@@ -222,19 +246,20 @@ def reorder_edition_doc(doc):
     return replace(doc, lead_stories=bodied_leads_first(doc.lead_stories))
 
 
-def scrub_edition_payload(payload: dict) -> dict:
+def scrub_edition_payload(payload: dict, lang: str = "id") -> dict:
     """A copy of an edition.json payload with no strip, no lake flag and no benchmark figure.
 
     The strip and every `verified_by_lake` flag are dropped. A lead or quick hit that is a
     benchmark wrap becomes a link card (stub headline, outlet, link). The hook, the stat of the
-    day, the 60-second lines and `watch_next` lose any line that is a wrap. Idempotent."""
+    day, the 60-second lines and `watch_next` lose any line that is a wrap. Idempotent.
+    `lang` is the payload's language (SYS-369): the stubs are written in it."""
     if not isinstance(payload, dict):
         return payload
     out = _drop_keys(copy.deepcopy(payload), frozenset({"market_strip", "verified_by_lake"}))
     if "lead_stories" in out:
-        out["lead_stories"] = [_scrub_lead(s) for s in out.get("lead_stories") or []]
+        out["lead_stories"] = [_scrub_lead(s, lang) for s in out.get("lead_stories") or []]
     if "quick_hits" in out:
-        out["quick_hits"] = [_scrub_quick_hit(q) for q in out.get("quick_hits") or []]
+        out["quick_hits"] = [_scrub_quick_hit(q, lang) for q in out.get("quick_hits") or []]
     if "sixty_seconds" in out:
         out["sixty_seconds"] = [s for s in out.get("sixty_seconds") or [] if not is_benchmark_wrap(s)]
     for key in ("hook", "stat_of_day"):
