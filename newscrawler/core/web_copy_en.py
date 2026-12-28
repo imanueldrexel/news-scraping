@@ -115,6 +115,8 @@ COPIED_ANSWER = "Copied"
 FOLLOWUP_LABEL = "Ask a follow-up about this topic…"
 NEW_QUESTION = "New question"
 
+DISCLOSURE_ENGLISH_ANSWER = ("Written by AI in English from Indonesian source articles and may be wrong. "
+                             "Check the sources for details.")
 NOT_ENOUGH = _id.NOT_ENOUGH
 
 # ── States ──────────────────────────────────────────────────────────────────

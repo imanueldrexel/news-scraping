@@ -62,7 +62,7 @@ from newscrawler.core.peak_hours import cost_usd, is_peak
 from newscrawler.core.summarizer import QuotaExhausted, SummarizerError, build_summarizer
 from newscrawler.domain.repositories.chunk_search_repository import SearchFilters
 from newscrawler.web import answer as answer_text
-from newscrawler.web import abbreviations, followup, keywords
+from newscrawler.web import abbreviations, followup, glossary, keywords
 from newscrawler.web.filters import Filters
 
 logger = logging.getLogger(__name__)
@@ -97,6 +97,7 @@ class AnswerResult:
     output_tokens: int = 0
     cost_usd: float = 0.0
     graph_paths: list = field(default_factory=list)
+    lang: str = "id"                        # SYS-369: the language the answer is written in
 
 
 def posted_date(value) -> Optional[date]:
@@ -253,19 +254,21 @@ class QueryProcessor:
         fills the rest."""
         query = self.resolve(question, history)
         cue = keywords.recency_cue(query.cue_text)
-        kq = self._keyword_query(*query.questions)
+        # SYS-369: an English question is searched by its Indonesian words too; an Indonesian one as typed
+        kq = self._keyword_query(*(glossary.translate(q) or q for q in query.questions))
+        text_ = glossary.with_indonesian(query.text)
         window = self._soft_window(cue, filters)
         if window is None:
-            ranked, counts = self._ranked(query.text, kq, filters, today, cue)
+            ranked, counts = self._ranked(text_, kq, filters, today, cue)
             counts["window"] = None
         else:
-            in_window, counts = self._ranked(query.text, kq, window, today, cue)
+            in_window, counts = self._ranked(text_, kq, window, today, cue)
             leaders = self._window_leaders(kq, in_window)
             if len(leaders) >= RAG_TOP_K:
                 rest = in_window
                 counts["window"] = f"{window.days}d"
             else:
-                rest, counts = self._ranked(query.text, kq, filters, today, cue)
+                rest, counts = self._ranked(text_, kq, filters, today, cue)
                 counts["window"] = f"{window.days}d+{len(leaders)}"
             led = {h.get("sitemap_id") for h in leaders}
             ranked = leaders + [h for h in rest if h.get("sitemap_id") not in led]
@@ -1073,7 +1076,9 @@ class QueryProcessor:
     # ── Answer ───────────────────────────────────────────────────────────────
 
     def answer(self, question: str, hits: Sequence[dict], history: Sequence[dict],
-               today: Optional[date] = None) -> AnswerResult:
+               today: Optional[date] = None, lang: Optional[str] = None) -> AnswerResult:
+        """`lang` defaults to the page's language (SYS-369; "id" outside a web request)."""
+        lang = lang or i18n.current_lang()
         today = today or date.today()
         if not hits:
             return AnswerResult(NO_HITS)
@@ -1085,7 +1090,7 @@ class QueryProcessor:
 
         start = time.monotonic()
         try:
-            reply = self.summarizer.complete(answer_text.build_prompt(question, hits, history, today))
+            reply = self.summarizer.complete(answer_text.build_prompt(question, hits, history, today, lang))
         except QuotaExhausted as e:
             logger.warning(f"rag answer unavailable: {self.summarizer.name} daily quota ({e.quota or safe_log.describe(e)})")
             return AnswerResult(UNAVAILABLE)
@@ -1109,12 +1114,12 @@ class QueryProcessor:
             path_block = answer_text.format_graph_path_block(hippo_paths)
             if path_block is not None:
                 blocks.append(path_block)
-        unverified = answer_text.unverified_number(cleaned, hits, answer_text.cited(blocks), today)
+        unverified = answer_text.unverified_number(cleaned, hits, answer_text.cited(blocks), today, lang)
         logger.info(f"rag answer status=ok ms={int((time.monotonic() - start) * 1000)} model={self.summarizer.name} "
                     f"tokens={reply.input_tokens}/{reply.output_tokens} cost=${dollars:.5f} "
                     f"words={len(cleaned.split())} unverified={safe_log.value(unverified)}")
         return AnswerResult(OK, cleaned, blocks, unverified, reply.input_tokens, reply.output_tokens, dollars,
-                            graph_paths=hippo_paths)
+                            graph_paths=hippo_paths, lang=lang)
 
     def _over_daily_cap(self, key: str, what: str = "answer") -> bool:
         try:
@@ -1142,7 +1147,8 @@ class QueryProcessor:
         """`session_history`: the answered turns (the prompt). `thread`: every question asked in the
         session (retrieval, SYS-104); without it, the answered turns' questions."""
         hits = self.retrieve(question, filters, today, history=session_history if thread is None else thread)
-        result = self.answer(question, hits, session_history, today)
+        with i18n.pinned("id"):   # SYS-369: the JSON API is not the page; it answers in Indonesian
+            result = self.answer(question, hits, session_history, today)
         with i18n.pinned("id"):   # SYS-344: the JSON API is not the page; its source dates stay Indonesian
             sources = [card(h["n"], h) for h in hits]
         return {

@@ -178,7 +178,43 @@ def _run(target_date, log_path) -> int:
     _notify(line + (" · log %s" % log_path if log_path else ""))
     if row is not None and row.article_count:
         _deliver(target_date, str(path), getattr(path, "edition", None), row)
+    _write_english_edition(target_date, str(path), getattr(path, "edition", None))
     return 1 if row is not None and not row.article_count else 0
+
+
+def _write_english_edition(target_date, digest_path, edition_path) -> None:
+    """SYS-369: digests/YYYY-MM-DD-en.json, translated from the finished Indonesian edition. After the
+    deliveries; a failure leaves no English file, logs one warning and changes nothing else."""
+    try:
+        from newscrawler.core import english_edition
+        from newscrawler.core.newsletter_edition import edition_json_path
+
+        en_path = english_edition.en_path(digest_path)
+        if os.path.exists(en_path):
+            os.remove(en_path)    # a rebuilt day must not keep the previous run's translation
+        json_path = edition_json_path(digest_path)
+        if not edition_path or not os.path.exists(json_path):
+            return
+        english_edition.write(json_path, en_path, _english_model(), target_date)
+        logger.info("English edition written: %s", en_path)
+    except Exception as e:  # noqa: BLE001 -- the Indonesian edition is written and delivered
+        logger.warning("English edition not written for %s: %s: %s", target_date, type(e).__name__, str(e)[:300])
+
+
+def _english_model():
+    """The newsletter's model with room for a whole edition; its calls are counted (ADR-001)."""
+    from newscrawler.core import summarizer
+    from newscrawler.core.english_edition import MAX_TOKENS, TIMEOUT_S
+    from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy_knowledge_data_source import (
+        SQLAlchemyKnowledgeDataSource,
+    )
+    from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
+
+    model = summarizer.build_summarizer(usage=SQLAlchemyKnowledgeDataSource(SQLAlchemyClient()),
+                                        max_tokens=MAX_TOKENS, timeout_s=TIMEOUT_S)
+    if model is None:
+        raise RuntimeError("no model is configured")
+    return model
 
 
 def _send_pdf_enabled() -> bool:
