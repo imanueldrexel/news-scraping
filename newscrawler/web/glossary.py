@@ -138,16 +138,30 @@ def _in_name(words: List[str], i: int) -> bool:
     return words[i].lower() in ("of", "the") and i > 0 and words[i - 1][:1].isupper()
 
 
+def _opens_in_english(words: List[str], low: List[str]) -> bool:
+    """A grammar word first ("Is Telkom profitable?"), or "The" first with another English marker outside a
+    name ("The outlook for IHSG"). An Indonesian question naming an English title opens with its own word."""
+    if not low:
+        return False
+    if low[0] in _GRAMMAR_MARKERS:
+        return True
+    return low[0] == "the" and not _in_name(words, 0) and any(
+        w in _ENGLISH_MARKERS and not _in_name(words, i) for i, w in enumerate(low) if i)
+
+
 def _is_english(words: List[str]) -> bool:
-    """No Indonesian function word, and English grammar: two grammar words; or, in a question with no
-    other Indonesian word, one of them or a marker outside a name. "Dampak kebijakan The Fed" and "nasib
-    bank of china" hold Indonesian words and no grammar, so they are Indonesian."""
+    """No Indonesian function word, and English grammar. An English opening settles it, since the archive
+    word list holds English words ("delayed", "profitable"). Otherwise an Indonesian word keeps the question
+    Indonesian ("Dampak kebijakan The Fed"), unless there are two grammar words and no title: one opening
+    with an Indonesian word and capitalising a later grammar word ("Lagu What Is Love")."""
     low = [w.lower() for w in words]
     if set(low) & _INDONESIAN_MARKERS:
         return False
-    grammar = sum(w in _GRAMMAR_MARKERS for w in low)
-    if grammar >= 2:
+    if _opens_in_english(words, low):
         return True
+    grammar = [i for i, w in enumerate(low) if w in _GRAMMAR_MARKERS]
+    if len(grammar) >= 2:
+        return not (_is_indonesian_word(words[0]) and any(words[i][:1].isupper() for i in grammar))
     if any(_is_indonesian_word(w) for w in words):
         return False
     return bool(grammar) or any(w in _ENGLISH_MARKERS and not _in_name(words, i) for i, w in enumerate(low))
