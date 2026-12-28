@@ -631,17 +631,22 @@ ALUR_JS = "(() => {" + HELPERS_JS + r"""
 
 
 def _publications(event_id: int) -> list:
-    """(link, minutes after the first published article or None) of every article, earliest first (read-only)."""
-    sys.path.insert(0, str(ROOT))
-    from sqlalchemy import text
-    from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
-    with SQLAlchemyClient().get_session() as session:
-        rows = session.execute(text(
-            "SELECT s.link, s.published_at FROM event_members m JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
-            "WHERE m.event_id = :evid ORDER BY s.published_at ASC NULLS LAST, m.sitemap_id ASC"),
-            {"evid": event_id}).fetchall()
-    first = min((r.published_at for r in rows if r.published_at), default=None)
-    return [(r.link, (r.published_at - first).total_seconds() / 60 if r.published_at else None) for r in rows]
+    """(link, minutes after the first published article or None) of every article, earliest first.
+
+    Plain psycopg2, as verify_web does: importing newscrawler would need a .env, which this script never loads."""
+    import psycopg2
+    conn = psycopg2.connect(host=os.getenv("POSTGRES_DB_HOST", "localhost"), port=int(os.getenv("POSTGRES_DB_PORT", 5431)),
+                            user=os.getenv("POSTGRES_DB_USER", "postgres"), password=os.getenv("POSTGRES_DB_PASS", "postgres"),
+                            dbname=os.getenv("POSTGRES_DB_NAME", "newsaggregator"), connect_timeout=10)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT s.link, s.published_at FROM event_members m JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
+                        "WHERE m.event_id = %s ORDER BY s.published_at ASC NULLS LAST, m.sitemap_id ASC", (event_id,))
+            rows = cur.fetchall()
+    finally:
+        conn.close()
+    first = min((at for _link, at in rows if at), default=None)
+    return [(link, (at - first).total_seconds() / 60 if at else None) for link, at in rows]
 
 
 def _delay_shown(meta: str, minutes, lang: str) -> bool:
