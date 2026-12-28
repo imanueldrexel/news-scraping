@@ -24,7 +24,7 @@ import logging
 import threading
 import time
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlencode
@@ -67,6 +67,7 @@ from newscrawler.web.site_stats import SiteStatsCache
 from newscrawler.web.turn_store import TurnStore
 
 logger = logging.getLogger(__name__)
+_WIB = timezone(timedelta(hours=7))
 logging.basicConfig(level=logging.INFO)
 # Under uvicorn the root logger is already configured, so basicConfig above is a no-op and
 # this module's INFO lines (the warm-up time, SYS-102) would be dropped at WARNING.
@@ -349,6 +350,8 @@ async def index(request: Request, q: str = ""):
         "active_nav": "home",
         "shell": shell,
         "latest_edition": latest_edition,
+        "latest_edition_is_today": bool(latest_edition)
+        and latest_edition["iso_date"] == datetime.now(_WIB).date().isoformat(),
     })
 
 

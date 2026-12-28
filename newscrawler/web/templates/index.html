@@ -26,7 +26,10 @@
           <button type="submit" class="btn btn-primary" id="ask-button">{{ copy.ASK }}</button>
         </div>
 
-        <div class="filter-bar">
+        {#- SYS-375: phones with scripting fold the filters behind this button (style.css); page.js flips it. #}
+        <button type="button" class="filter-toggle" data-filter-toggle aria-expanded="false" aria-controls="filter-panel">{{ copy.FILTER_TOGGLE }}</button>
+
+        <div class="filter-bar" id="filter-panel">
           <div class="filter-controls">
             <div class="field-inline">
               <label class="visually-hidden" for="filter-topic">{{ copy.TOPIC_LABEL }}</label>
@@ -94,7 +97,7 @@
     <section class="home-edition-card" id="home-edition-card" aria-label="{{ copy.HOME_EDITION_LABEL }}">
       <div class="home-edition-head">
         <div class="home-edition-meta">
-          <span class="home-edition-kicker">{{ copy.RAIL_EDISI_TODAY }}</span>
+          <span class="home-edition-kicker">{{ copy.RAIL_EDISI_TODAY if latest_edition_is_today else copy.HOME_EDITION_LATEST }}</span>
           <span class="home-edition-date">{{ latest_edition.dateline }}</span>
           {% if latest_edition.article_count and latest_edition.outlet_count %}
           <span class="home-edition-counts">{{ copy.EDISI_ARCHIVE_COUNTS.format(articles=copy.angka(latest_edition.article_count), portals=copy.angka(latest_edition.outlet_count)) }}</span>

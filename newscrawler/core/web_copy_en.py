@@ -281,6 +281,7 @@ MOBILE_PINNED_LABEL = "Pinned entities"
 OMNI_QUICK_HEADING = "Quick access"
 EDISI_ARCHIVE_MONTH_JUMP_LABEL = "Jump to archive month"
 HOME_EDITION_LABEL = "Latest edition summary"
+HOME_EDITION_LATEST = "Latest edition"
 
 # ── Conglomerate Group Radar ────────────────────────────────────────────────
 GRUP_TITLE = "Group Radar"
@@ -362,7 +363,6 @@ SVG_COUNT_PORTALS = "{n} outlets"
 # SYS-368: Sidik Berita. Repeated text has one name, "nearly identical text", and no explanation of why.
 SIDIK_HEADING = "Story Fingerprint"
 SIDIK_HINT = "Paste a news link to see how many outlets and media groups reported the story."
-SIDIK_LABEL = "News link"
 SIDIK_SUBMIT = "Check link"
 SIDIK_INVALID = "This is not a valid link. Paste the full address, starting with http:// or https://."
 SIDIK_NOT_FOUND = "This link is not in our archive."
