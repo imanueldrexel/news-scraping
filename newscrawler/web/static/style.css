@@ -1457,6 +1457,36 @@ a { color: var(--link); }
   padding: 1.3rem 1.45rem;
   box-shadow: var(--shadow-sm);
 }
+/* SYS-376: stacked lead stories. static/stack.js adds .is-stack; without it (or with reduced motion) a normal list.
+   --veil is the dimming of a covered card; the pseudo-element takes it from its card. */
+@property --veil { syntax: "<number>"; inherits: false; initial-value: 0; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  .edisi-stories.is-stack > .edisi-story-card {
+    position: sticky;
+    /* short card: pin under the bars; tall card: pin once its last line is on screen */
+    top: min(var(--stack-top), calc(100svh - var(--stack-bottom) - var(--card-h)));
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+  .edisi-stories.is-stack > .edisi-story-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--edisi-paper);
+    --veil: inherit;
+    opacity: var(--veil);
+    will-change: opacity;
+    pointer-events: none;
+  }
+}
+/* SYS-376: blurring the bars over the pinned cards doubled the frame time, so they are solid while the deck is stacked. */
+body:has(.edisi-stories.is-stack) .topbar,
+body:has(.edisi-stories.is-stack) .mobile-nav {
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 .edisi-story-kicker {
   display: inline-block;
   padding: .18rem .6rem;
@@ -1579,6 +1609,8 @@ a { color: var(--link); }
   font-size: .75rem;
   font-weight: 700;
 }
+/* SYS-376: source links are at least 24px tall. */
+.edisi-quick-link, .edisi-ticker-meta a { display: inline-flex; align-items: center; min-height: 24px; }
 .edisi-quick-link { font-size: var(--step--1); font-weight: 600; color: var(--edisi-coral-text); }
 
 /* Stat of the day */
