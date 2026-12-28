@@ -59,6 +59,10 @@
   --step-2: 1.45rem;
   --step-3: 2.25rem;
   --topbar-h: 52px;
+  /* SYS-375: one gap between ideas, one inside an idea, and the space under the header. */
+  --gap-section: clamp(1.75rem, 5vw, 3.5rem);
+  --gap-block: 1rem;
+  --page-top: clamp(1rem, 3vw, 1.5rem);
   --shadow-sm: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
   --shadow-md: 0 8px 28px -8px color-mix(in srgb, var(--ink) 12%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 5%, transparent);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -121,10 +125,13 @@ a { color: var(--link); }
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  background: var(--bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar { background: color-mix(in srgb, var(--bg) 86%, transparent); }
 }
 .topbar-inner {
   max-width: 1180px;
@@ -416,6 +423,7 @@ a { color: var(--link); }
   background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
   padding: .55rem .75rem;
 }
+.filter-toggle { display: none; }
 .filter-controls {
   display: flex;
   flex-wrap: wrap;
@@ -1296,7 +1304,7 @@ a { color: var(--link); }
   border-radius: var(--radius);
   padding: 1.5rem 1.65rem;
 }
-.edisi-archive-hero { margin-bottom: 1.4rem; }
+.edisi-archive-hero { margin-bottom: var(--gap-section); }
 .edisi-masthead-top {
   display: flex;
   align-items: center;
@@ -1808,7 +1816,7 @@ a { color: var(--link); }
     gap: 1.1rem;
     position: sticky;
     top: var(--topbar-h);
-    min-height: calc(100vh - var(--topbar-h));
+    min-height: calc(100vh - var(--topbar-h) - 1px);
     padding: 1.1rem .85rem 1.25rem;
     border-right: 1px solid var(--line);
     background: var(--bg);
@@ -1817,7 +1825,7 @@ a { color: var(--link); }
   .context-inspector {
     position: sticky;
     top: var(--topbar-h);
-    min-height: calc(100vh - var(--topbar-h));
+    min-height: calc(100vh - var(--topbar-h) - 1px);
     border-left: 1px solid var(--line);
     background: var(--surface);
     padding: 1.1rem 1rem 1.5rem;
@@ -2583,6 +2591,7 @@ body.is-overlay-open {
 }
 
 .home-edition-card {
+  position: relative;
   margin: .85rem 0 1.15rem;
   padding: .85rem 1rem;
   border: 1px solid var(--line);
@@ -2632,6 +2641,7 @@ body.is-overlay-open {
   white-space: nowrap;
 }
 .home-edition-link:hover { text-decoration: underline; }
+.home-edition-link::after { content: ""; position: absolute; inset: -1px; }
 .home-market-strip {
   list-style: none;
   margin: 0;
@@ -2755,8 +2765,10 @@ body.is-overlay-open {
   }
 
   .page {
-    padding: 0 .85rem calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    padding: var(--page-top) .85rem calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
+  /* SYS-375: home's hero has its own space, and the edition card must clear the bottom bar. */
+  .page:has(#search-form) { padding-top: 0; }
 
   .hero {
     padding: .65rem 0 .45rem;
@@ -2792,7 +2804,7 @@ body.is-overlay-open {
     display: none;
   }
   .home-edition-link {
-    min-height: auto;
+    min-height: 24px;
     line-height: 1.25;
   }
   .home-market-strip {
@@ -3270,7 +3282,7 @@ body.is-overlay-open {
 .svg-surface {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--gap-block);
   min-width: 0;
   max-width: 100%;
 }
@@ -3709,4 +3721,27 @@ body.is-overlay-open {
 }
 @media (prefers-reduced-motion: reduce) {
   .jaringan-sheet { transition: none; }
+}
+
+/* ── SYS-375: one Filter button on phones ── */
+@media (max-width: 640px) and (scripting: enabled) {
+  .filter-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 .75rem;
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .filter-toggle::after { content: "▾"; content: "▾" / ""; color: var(--ink-2); }
+  .filter-toggle[aria-expanded="true"]::after { content: "▴"; content: "▴" / ""; }
+  .filter-toggle[aria-expanded="false"] + .filter-bar { display: none; }
 }

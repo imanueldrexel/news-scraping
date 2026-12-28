@@ -411,6 +411,13 @@
       return;
     }
 
+    // SYS-375: phones fold the filters; style.css shows them while the button says expanded.
+    var filterBtn = event.target.closest("[data-filter-toggle]");
+    if (filterBtn) {
+      filterBtn.setAttribute("aria-expanded", filterBtn.getAttribute("aria-expanded") === "true" ? "false" : "true");
+      return;
+    }
+
     // Omni modal triggers & backdrop
     if (event.target.closest("[data-omni-open]")) {
       openOmni();

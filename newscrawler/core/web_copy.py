@@ -252,6 +252,7 @@ MOBILE_PINNED_LABEL = "Entitas disematkan"
 OMNI_QUICK_HEADING = "Akses cepat"
 EDISI_ARCHIVE_MONTH_JUMP_LABEL = "Loncat ke bulan arsip"
 HOME_EDITION_LABEL = "Ringkasan edisi terbaru"
+HOME_EDITION_LATEST = "Edisi terbaru"
 
 # ── Conglomerate Group Radar (SYS-326 #687, ADR-042) ────────────────────────
 GRUP_TITLE = "Radar Grup"
@@ -333,7 +334,6 @@ SVG_COUNT_PORTALS = "{n} portal"
 # SYS-368: Sidik Berita. Repeated text has one name, "teks yang hampir sama", and no explanation of why.
 SIDIK_HEADING = "Sidik Berita"
 SIDIK_HINT = "Tempel tautan berita untuk melihat berapa portal dan grup media yang memberitakannya."
-SIDIK_LABEL = "Tautan berita"
 SIDIK_SUBMIT = "Cek tautan"
 SIDIK_INVALID = "Ini bukan tautan yang valid. Tempel alamat lengkap yang diawali http:// atau https://."
 SIDIK_NOT_FOUND = "Tautan ini tidak ada di arsip kami."
