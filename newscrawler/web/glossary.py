@@ -1,12 +1,15 @@
 """SYS-369 (#768): an English question searched in an Indonesian archive, at $0.
 
-A fixed glossary of policy, macro and regulatory terms and an English stop list; no model. A question
-counts as English when it holds an English function word and no Indonesian one, so an Indonesian
-question, loanwords and English names included, is searched exactly as typed. Words in neither list
-(names, tickers) are kept.
+A fixed glossary of policy, macro and regulatory terms and an English stop list; no model. An
+Indonesian question, loanwords and English names ("The Fed", "Bank of China") included, is searched
+exactly as typed; `_is_english` says how the two are told apart. Words in neither list (names,
+tickers) are kept.
 """
+import os
 import re
 from typing import List, Optional
+
+from newscrawler.core import story_words
 
 _TOKEN = re.compile(r"\w[\w.,-]*\w|\w", re.UNICODE)
 
@@ -17,6 +20,14 @@ _INDONESIAN_MARKERS = frozenset(
     "apa apakah bagaimana kenapa mengapa siapa kapan berapa mana dimana gimana yang dan di ke dari untuk dengan "
     "pada ini itu akan dalam oleh atau juga sebagai karena soal tentang terkait terhadap bahwa antara sejak adalah "
     "ada tidak belum sudah bisa jadi saja kah".split())
+
+# The words of an English question's grammar. A name seldom holds one, while "the", "of" or "for" sit in many.
+_GRAMMAR_MARKERS = frozenset(
+    "what how why who when where which whose is are was were do does did will would can could should has have "
+    "had".split())
+
+# Words seen in the Indonesian archive (ADR-032). Some are English: `_is_indonesian_word` takes those out.
+_CORPUS_WORDS = story_words.read_words(os.path.join(os.path.dirname(os.path.abspath(__file__)), "common_words.txt"))
 
 # English function words and question filler: none of them may steer the keyword search.
 _STOPWORDS = _ENGLISH_MARKERS | frozenset(
@@ -92,6 +103,7 @@ _GLOSSARY = {
     "decision": "keputusan", "reform": "reformasi", "incentive": "insentif", "stimulus": "stimulus",
 }
 _LONGEST = max(len(k.split()) for k in _GLOSSARY)
+_GLOSSARY_WORDS = frozenset(word for term in _GLOSSARY for word in term.split())
 
 
 def _words(question: str) -> List[str]:
@@ -110,9 +122,35 @@ def _singulars(phrase: str) -> List[str]:
     return forms
 
 
+def _is_indonesian_word(word: str) -> bool:
+    """A word of the Indonesian archive that is neither English filler nor a glossary term."""
+    low = word.lower()
+    return low in _CORPUS_WORDS and low not in _STOPWORDS and not any(f in _GLOSSARY_WORDS for f in _singulars(low))
+
+
+def _in_name(words: List[str], i: int) -> bool:
+    """Whether the marker at `i` belongs to a name: "The Boring ...", "Bank of China"."""
+    after = words[i + 1] if i + 1 < len(words) else ""
+    if not after[:1].isupper():
+        return False
+    if words[i] == "The":
+        return True
+    return words[i].lower() in ("of", "the") and i > 0 and words[i - 1][:1].isupper()
+
+
 def _is_english(words: List[str]) -> bool:
-    low = {w.lower() for w in words}
-    return bool(low & _ENGLISH_MARKERS) and not low & _INDONESIAN_MARKERS
+    """No Indonesian function word, and English grammar: two grammar words; or, in a question with no
+    other Indonesian word, one of them or a marker outside a name. "Dampak kebijakan The Fed" and "nasib
+    bank of china" hold Indonesian words and no grammar, so they are Indonesian."""
+    low = [w.lower() for w in words]
+    if set(low) & _INDONESIAN_MARKERS:
+        return False
+    grammar = sum(w in _GRAMMAR_MARKERS for w in low)
+    if grammar >= 2:
+        return True
+    if any(_is_indonesian_word(w) for w in words):
+        return False
+    return bool(grammar) or any(w in _ENGLISH_MARKERS and not _in_name(words, i) for i, w in enumerate(low))
 
 
 def _translated(words: List[str]) -> tuple:
