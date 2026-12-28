@@ -537,6 +537,12 @@ a { color: var(--link); }
   padding: .4rem .75rem;
 }
 .sidik-row .btn { min-height: 44px; }
+.sidik-similar { margin-top: 1rem; }
+.sidik-similar ul { list-style: none; margin: 0; padding: 0; }
+.sidik-similar li { padding: .6rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.sidik-similar li p { margin: 0; }
+.sidik-similar-link, .sidik-similar-event { display: block; min-height: 24px; padding: .2rem 0; }
+.sidik-similar-event { font-size: var(--step--1); }
 
 /* ── Landing decks (example prompts + trending entities bridge) ── */
 .landing-decks {

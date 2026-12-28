@@ -14,12 +14,16 @@ SYS-377 (#777), Story Fingerprint and story-flow pages:
     venv\Scripts\python.exe scripts\check_web_ux.py spektrum      # one phone list with delays, height (AC2)
     venv\Scripts\python.exe scripts\check_web_ux.py alur          # readable diagram text in its own frame (AC3)
 
+SYS-382 (#783), Story Fingerprint with a link or a headline:
+    venv\Scripts\python.exe scripts\check_web_ux.py sidik         # suggestions, targets, no errors, p95 (AC5)
+
 Each run starts its own web server on a free port (never 8000, the owner's) with a read-only database session,
 no API key and no .env, and stops it again. It only GETs pages and taps them; no question is ever asked, so no model is
 called. Exit 0 = every check passed, 1 = a check failed, 2 = could not run.
 A new ticket adds a subcommand: write `run_<name>(ux)` and register it in COMMANDS.
 """
 import argparse
+import math
 import os
 import re
 import statistics
@@ -28,6 +32,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_SCRIPTS = ROOT / ".claude" / "skills" / "verify-web" / "scripts"
@@ -723,6 +728,116 @@ def run_alur(ux: Ux) -> None:
         _touch(ux, False)
 
 
+# ── SYS-382: link or headline, similar headlines ─────────────────────────────
+
+SIDIK_PICKS = 80                 # recent links and headlines tried until one has suggestions
+SIDIK_WARM_RUNS = 20
+MAX_SIDIK_PAGE_MS = 100
+MAX_SIDIK_MATCH_MS = 5
+
+SIDIK_JS = "(() => {" + HELPERS_JS + r"""
+  const de = document.documentElement;
+  const targets = Array.from(document.querySelectorAll('#sidik-similar-list a, #sidik-form input, #sidik-form button'))
+    .filter(shown);
+  return {
+    rows: document.querySelectorAll('#sidik-similar-list > li').length,
+    grouped: document.querySelectorAll('#sidik-similar-list a[href^="/peristiwa/"]').length,
+    links: document.querySelectorAll('#sidik-similar-list a').length,
+    controls: document.querySelectorAll('#sidik-form input, #sidik-form button').length,
+    small: targets.filter((el) => box(el).width < 23.5 || box(el).height < 23.5)
+      .map((el) => label(el) + ' ' + Math.round(box(el).width) + 'x' + Math.round(box(el).height)),
+    overflow_px: Math.max(0, de.scrollWidth - de.clientWidth), scroll_px: de.scrollHeight - de.clientHeight,
+  };
+})()"""
+
+
+def _recent_inputs() -> tuple:
+    """(recent links without an event page, recent headlines of grouped articles), newest first. Read-only."""
+    import psycopg2
+    conn = psycopg2.connect(host=os.getenv("POSTGRES_DB_HOST", "localhost"), port=int(os.getenv("POSTGRES_DB_PORT", 5431)),
+                            user=os.getenv("POSTGRES_DB_USER", "postgres"), password=os.getenv("POSTGRES_DB_PASS", "postgres"),
+                            dbname=os.getenv("POSTGRES_DB_NAME", "newsaggregator"), connect_timeout=10)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT f.link FROM fast_lane_items f LEFT JOIN sitemaps s ON s.link = f.link "
+                        "WHERE s.link IS NULL AND f.first_seen_at > now() - interval '24 hours' "
+                        "ORDER BY f.first_seen_at DESC LIMIT %s", (SIDIK_PICKS,))
+            links = [r[0] for r in cur.fetchall()]
+            cur.execute("SELECT s.headline FROM sitemaps s JOIN event_members m ON m.sitemap_id = s.sitemap_id "
+                        "ORDER BY s.sitemap_id DESC LIMIT %s", (SIDIK_PICKS,))
+            headlines = [r[0] for r in cur.fetchall() if r[0]]
+    finally:
+        conn.close()
+    return links, headlines
+
+
+def _pick(session, base: str, values: list):
+    """(path, has a grouped suggestion) of the first value whose page lists headlines, preferring a grouped one."""
+    fallback = None
+    for value in values:
+        path = "/sidik?" + urlencode({"url": value})
+        page = session.get(base + path, timeout=60, allow_redirects=False)
+        if page.status_code != 200 or 'id="sidik-similar-list"' not in page.text:
+            continue
+        if 'class="sidik-similar-event"' in page.text:
+            return path, True
+        fallback = fallback or (path, False)
+    return fallback
+
+
+def _p95(values: list) -> float:
+    return sorted(values)[math.ceil(0.95 * len(values)) - 1]
+
+
+def _warm_times(session, base: str, path: str) -> tuple:
+    """(page ms, matching ms from Server-Timing) of SIDIK_WARM_RUNS lookups after one warm-up."""
+    session.get(base + path, timeout=60)
+    page_ms, match_ms = [], []
+    for _ in range(SIDIK_WARM_RUNS):
+        started = time.perf_counter()
+        r = session.get(base + path, timeout=60)
+        page_ms.append((time.perf_counter() - started) * 1000)
+        timing = re.search(r"sidik-match;dur=([\d.]+)", r.headers.get("Server-Timing", ""))
+        if r.status_code != 200 or not timing:
+            raise RuntimeError(f"warm lookup {r.status_code}, Server-Timing {r.headers.get('Server-Timing')!r}")
+        match_ms.append(float(timing.group(1)))
+    return page_ms, match_ms
+
+
+def run_sidik(ux: Ux) -> None:
+    import requests
+    session = requests.Session()
+    links, headlines = _recent_inputs()
+    picks = {"link": _pick(session, ux.base, links), "headline": _pick(session, ux.base, headlines)}
+    for kind, pick in picks.items():
+        ux.check("sidik", f"a current {kind} with suggestions", bool(pick), pick[0] if pick else "none found")
+    ux.check("sidik", "at least one suggestion is grouped", any(p and p[1] for p in picks.values()))
+    if not all(picks.values()):
+        return
+    for kind, (path, _grouped) in picks.items():
+        page_ms, match_ms = _warm_times(session, ux.base, path)
+        ux.check(f"sidik {kind}", f"page p95 under {MAX_SIDIK_PAGE_MS}ms over {SIDIK_WARM_RUNS} warm lookups",
+                 _p95(page_ms) < MAX_SIDIK_PAGE_MS,
+                 f"p95 {_p95(page_ms):.1f}ms median {statistics.median(page_ms):.1f}ms")
+        ux.check(f"sidik {kind}", f"matching p95 under {MAX_SIDIK_MATCH_MS}ms", _p95(match_ms) < MAX_SIDIK_MATCH_MS,
+                 f"p95 {_p95(match_ms):.2f}ms median {statistics.median(match_ms):.2f}ms")
+    for lang in LANGS:
+        for size in PHONES + (DESKTOP,):
+            for kind, path in [(k, p[0]) for k, p in picks.items()] + [("bare", "/sidik")]:
+                where = ux.open(path, lang, size)
+                errors = ux.browser._console_errors()
+                if kind == "bare":   # the contracted 400 of a bare /sidik (S6) is Chrome's own log line, not a page error
+                    errors = [e for e in errors if not ("status of 400" in e and e.endswith(ux.base + "/sidik"))]
+                m = ux.js(SIDIK_JS)
+                ux.check(where, "0 console errors", not errors, "; ".join(errors[:3]))
+                ux.check(where, "0px horizontal overflow", m["overflow_px"] == 0, f"{m['overflow_px']}px")
+                ux.check(where, f"suggestion links and form controls at least {MIN_TARGET_PX}px",
+                         m["controls"] == 2 and not m["small"] and (kind == "bare" or (m["rows"] > 0 and m["links"] > 0)),
+                         f"{m['rows']} rows, {m['links']} links, {m['grouped']} grouped, small {m['small']}")
+                if kind == "bare" and size == DESKTOP:
+                    ux.check(where, "no vertical scroll", m["scroll_px"] <= 0, f"{m['scroll_px']}px beyond the window")
+
+
 COMMANDS = {
     "home": (run_home, "calm phone home (SYS-375 AC4)"),
     "spacing": (run_spacing, "space under the header, overflow, desktop scrollbar (SYS-375 AC5)"),
@@ -732,6 +847,7 @@ COMMANDS = {
     "stack-perf": (run_stack_perf, "scroll frame times and source link height (SYS-376 AC5)"),
     "spektrum": (run_spektrum, "one phone publication list with delays, page height (SYS-377 AC2)"),
     "alur": (run_alur, "diagram text of 11px+ in its own scroll frame (SYS-377 AC3)"),
+    "sidik": (run_sidik, "link or headline with similar headlines (SYS-382 AC5)"),
 }
 
 

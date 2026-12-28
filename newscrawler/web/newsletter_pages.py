@@ -457,8 +457,19 @@ class NewsletterStore:
         return out
 
     def latest_edition_date(self) -> Optional[str]:
-        editions = self.list_editions(limit=1)
-        return editions[0].iso_date if editions else None
+        """`list_editions(limit=1)`'s date, from file names alone: every page shell asks for it, and reading
+        each edition made that cost over 100 ms (SYS-382 AC5)."""
+        public = public_safe.is_public_safe()
+        dates = []
+        if self.digests_dir.is_dir():
+            for entry in self.digests_dir.iterdir():
+                m = _JSON_FILE_RE.match(entry.name) or (None if public else _MD_FILE_RE.match(entry.name))
+                if m and entry.is_file() and parse_digest_date(m.group(1)) is not None:
+                    dates.append(m.group(1))
+        if not public:
+            dates += [iso for iso, row in self._db_digest_rows(limit=1).items()
+                      if row["file_path"] and Path(row["file_path"]).is_file()]
+        return max(dates, default=None)
 
     def latest_edition_summary(self) -> Optional[dict]:
         """SYS-317: Lightweight, _reader_leaks-safe latest edition summary (dateline, counts, numeric Papan Pasar)."""

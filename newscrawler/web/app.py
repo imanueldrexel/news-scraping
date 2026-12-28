@@ -21,6 +21,7 @@ refuse_extra_workers()  # OPS-74: before the heavy imports; sessions live in thi
 import hashlib
 import json
 import logging
+import re
 import threading
 import time
 from contextlib import asynccontextmanager
@@ -60,6 +61,7 @@ from newscrawler.web import entity_pages
 from newscrawler.web import filters as web_filters
 from newscrawler.web import group_radar
 from newscrawler.web import newsletter_pages
+from newscrawler.web import similar_headlines
 from newscrawler.web import svg_surfaces
 from newscrawler.web.query_processor import FAILED, OK, AnswerResult, QueryProcessor, card
 from newscrawler.web.session_manager import SessionManager
@@ -357,26 +359,57 @@ async def index(request: Request, q: str = ""):
 
 @app.get("/sidik", response_class=HTMLResponse)
 async def sidik(request: Request, url: str = ""):
-    """SYS-368: a pasted news link -> its event page. SQL only; the link is never fetched."""
+    """SYS-368 / SYS-382: a pasted news link -> its event page, else similar headlines; a pasted headline ->
+    similar headlines. SQL and word matching only; the link is never fetched and no model is called."""
     value = url.strip()
     candidates = svg_surfaces.link_candidates(value)
+    words = set()
+    if candidates is not None:
+        words = similar_headlines.slug_words(value)
+    elif (len(value) <= svg_surfaces.MAX_LINK_CHARS and "\x00" not in value and re.search(r"\s", value)):
+        words = similar_headlines.content_words(value)
+    headline = candidates is None and len(words) >= similar_headlines.MIN_WORDS
 
     def _load():
-        found, event_id = (False, None) if candidates is None else _get_svg_surface_store().lookup_link(candidates)
-        return found, event_id, None if event_id is not None else _shell_context()
+        found, seen, event_id, similar, match_ms = False, False, None, None, None
+        if candidates is not None or headline:
+            store = _get_svg_surface_store()
+            if candidates is not None:
+                found, event_id = store.lookup_link(candidates)
+                if event_id is not None:
+                    return found, seen, event_id, similar, match_ms, None
+                seen = not found and store.seen_in_fast_feed(candidates)
+            similar = []
+            if len(words) >= similar_headlines.MIN_WORDS:
+                index = store.headline_index()
+                started = time.perf_counter()
+                matches = index.match(words, "" if headline else similar_headlines.site_of(value))
+                match_ms = (time.perf_counter() - started) * 1000
+                similar = store.similar_views(matches)
+        return found, seen, event_id, similar, match_ms, _shell_context()
 
-    found, event_id, shell = await run_in_threadpool(_load)
+    found, seen, event_id, similar, match_ms, shell = await run_in_threadpool(_load)
     if event_id is not None:
         return RedirectResponse(f"/peristiwa/{event_id}/spektrum", status_code=303)
-    if candidates is None:
+    status_code, similar_heading = 200, web_copy.SIDIK_SIMILAR_OTHERS
+    if headline:
+        notice = web_copy.SIDIK_HEADLINE_NOTE if similar else web_copy.SIDIK_SIMILAR_NONE_HEADLINE
+        similar_heading, similar = web_copy.SIDIK_SIMILAR_YOURS, similar or None
+    elif candidates is None:
         notice, status_code = web_copy.SIDIK_INVALID, 400
     elif found:
-        notice, status_code = web_copy.SIDIK_NOT_GROUPED, 200
+        notice = web_copy.SIDIK_NOT_GROUPED
+    elif seen:
+        notice = web_copy.SIDIK_SEEN_FAST
     else:
         notice, status_code = web_copy.SIDIK_NOT_FOUND, 404
-    return templates.TemplateResponse(request, "sidik.html", {
-        "value": value[:svg_surfaces.MAX_LINK_CHARS], "notice": notice, "active_nav": "home", "shell": shell,
+    response = templates.TemplateResponse(request, "sidik.html", {
+        "value": value[:svg_surfaces.MAX_LINK_CHARS], "notice": notice, "similar": similar,
+        "similar_heading": similar_heading, "active_nav": "home", "shell": shell,
     }, status_code=status_code)
+    if match_ms is not None:
+        response.headers["Server-Timing"] = f"sidik-match;dur={match_ms:.2f}"
+    return response
 
 
 @app.get("/entitas", response_class=HTMLResponse)
