@@ -203,6 +203,19 @@ def _link_batches(links: List[str]):
         yield batch
 
 
+def _decode_title(title: Optional[str]) -> str:
+    """A feed title with its HTML codes read, also when encoded twice ("&amp;amp;"); three passes at most.
+
+    The result is plain text: the templates escape it again."""
+    text_val = title or ""
+    for _ in range(3):
+        decoded = html.unescape(text_val)
+        if decoded == text_val:
+            break
+        text_val = decoded
+    return text_val
+
+
 def _wib_label(moment: datetime) -> str:
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=timezone.utc)
@@ -1006,9 +1019,9 @@ class SvgSurfaceStore:
                 "WHERE first_seen_at >= :since",
                 {"since": now - timedelta(hours=_FAST_HOURS)},
             )
-        items = [{"source": r.source, "link": r.link or "", "headline": html.unescape(r.headline or ""),
+        items = [{"source": r.source, "link": r.link or "", "headline": _decode_title(r.headline),
                   "moment": r.moment, "fast": False} for r in archive]
-        items += [{"source": r.source, "link": r.link or "", "headline": html.unescape(r.headline or ""),
+        items += [{"source": r.source, "link": r.link or "", "headline": _decode_title(r.headline),
                    "moment": r.published_at or r.first_seen_at, "fast": True} for r in fast]
         return HeadlineIndex(items)
 
