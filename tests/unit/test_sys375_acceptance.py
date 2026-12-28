@@ -167,7 +167,8 @@ def test_ac1_one_filter_button_controls_the_inline_filters(home, lang):
     button = buttons[0]
     assert button["attrs"]["aria-expanded"] == "false"
     assert button["attrs"].get("type") == "button", "a tap must not submit the question"
-    assert _text(button) == "Filter" == COPY[lang].FILTER_TOGGLE
+    # "Filters" in English: SYS-344 forbids the two copy tables from holding the same string.
+    assert _text(button) == {"en": "Filters", "id": "Filter"}[lang] == COPY[lang].FILTER_TOGGLE
 
     panel = _by_id(form, button["attrs"]["aria-controls"])
     assert button not in list(_walk(panel)), "the button must stay when the filters fold"
