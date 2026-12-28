@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ copy.SIDIK_HEADING }}{% endblock %}
+{% block content %}
+<main class="page">
+  <section class="surface-card">
+    <h1>{{ copy.SIDIK_HEADING }}</h1>
+    <p class="form-notice" id="sidik-message" role="alert">{{ notice }}</p>
+    {% include "_sidik_form.html" %}
+  </section>
+</main>
+{% endblock %}

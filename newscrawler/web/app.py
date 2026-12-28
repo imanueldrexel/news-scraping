@@ -31,7 +31,7 @@ from urllib.parse import urlencode
 
 from fastapi import FastAPI, Form, Request
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -350,6 +350,30 @@ async def index(request: Request, q: str = ""):
         "shell": shell,
         "latest_edition": latest_edition,
     })
+
+
+@app.get("/sidik", response_class=HTMLResponse)
+async def sidik(request: Request, url: str = ""):
+    """SYS-368: a pasted news link -> its event page. SQL only; the link is never fetched."""
+    value = url.strip()
+    candidates = svg_surfaces.link_candidates(value)
+
+    def _load():
+        found, event_id = (False, None) if candidates is None else _get_svg_surface_store().lookup_link(candidates)
+        return found, event_id, None if event_id is not None else _shell_context()
+
+    found, event_id, shell = await run_in_threadpool(_load)
+    if event_id is not None:
+        return RedirectResponse(f"/peristiwa/{event_id}/spektrum", status_code=303)
+    if candidates is None:
+        notice, status_code = web_copy.SIDIK_INVALID, 400
+    elif found:
+        notice, status_code = web_copy.SIDIK_NOT_GROUPED, 200
+    else:
+        notice, status_code = web_copy.SIDIK_NOT_FOUND, 404
+    return templates.TemplateResponse(request, "sidik.html", {
+        "value": value[:svg_surfaces.MAX_LINK_CHARS], "notice": notice, "active_nav": "home", "shell": shell,
+    }, status_code=status_code)
 
 
 @app.get("/entitas", response_class=HTMLResponse)

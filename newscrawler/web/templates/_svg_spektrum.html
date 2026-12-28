@@ -4,9 +4,12 @@
     <div class="entity-badges">
       <span class="badge-pill badge-accent">{{ copy.SVG_SPEKTRUM_HEADING }}</span>
       {% if view.event.date_label %}<span class="badge-pill">{{ view.event.date_label }}</span>{% endif %}
-      <span class="badge-pill">{{ copy.SVG_COUNT_PORTALS.format(n=view.event.n_outlets) }}</span>
+      <span class="badge-pill" id="sidik-outlets">{{ copy.SIDIK_OUTLETS.format(n=view.reach.n_outlets) }}</span>
+      <span class="badge-pill" id="sidik-groups">{{ copy.SIDIK_GROUPS.format(n=view.reach.n_groups) }}</span>
+      <span class="badge-pill" id="sidik-texts">{{ copy.SIDIK_TEXTS.format(n=view.reach.n_texts) }}</span>
     </div>
     <h1 id="svg-spektrum-heading"{{ news_lang() }}>{{ view.event.label }}</h1>
+    <p class="svg-surface-hint">{{ copy.SIDIK_TEXTS_NOTE }}</p>
     <p class="svg-surface-hint">{{ copy.SVG_INSPECTOR_HINT }}</p>
   </div>
 
@@ -53,4 +56,19 @@
       </ol>
     </div>
   </div>
+</section>
+<section class="svg-surface surface-card" aria-labelledby="sidik-list-heading">
+  <div class="svg-surface-head">
+    <h2 id="sidik-list-heading">{{ copy.SIDIK_LIST_HEADING }}</h2>
+  </div>
+  <ol class="svg-tree-list" id="sidik-publications">
+    {% for p in view.reach.publications %}
+    <li class="svg-tree-item">
+      {% if p.link %}<a class="svg-tree-link" href="{{ p.link }}" rel="noopener noreferrer"{{ news_lang() }}>{{ p.headline }}</a>
+      {% else %}<span class="svg-tree-link"{{ news_lang() }}>{{ p.headline }}</span>{% endif %}
+      <span class="svg-tree-meta">{% if p.time_label %}{{ p.time_label }} · {% endif %}{{ p.outlet_name }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if view.reach.n_hidden %}<p class="svg-surface-hint" id="sidik-more">{{ copy.SIDIK_MORE.format(n=view.reach.n_hidden) }}</p>{% endif %}
 </section>
