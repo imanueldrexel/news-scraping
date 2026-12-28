@@ -9,11 +9,16 @@ SYS-367: an event without a stored label is titled by its earliest headline and 
 
 SYS-368 (Sidik Berita): a pasted news link is looked up by exact matches on `sitemaps.link`, and the event
 page counts outlets, media groups and distinct texts over all members and lists its publications.
+
+SYS-382: without an event page, recent headlines that share words with the link or pasted headline are listed
+(`similar_headlines`), from an in-memory index of the archive and the fast feed.
 """
 from collections import OrderedDict
 from datetime import date, datetime, timedelta, timezone
+import html
 import json
 from pathlib import Path
+import re
 import threading
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -28,6 +33,7 @@ from newscrawler.core import newsletter_copy as nc
 from newscrawler.core import public_safe
 from newscrawler.web import i18n
 from newscrawler.web.i18n import copy
+from newscrawler.web.similar_headlines import HeadlineIndex
 
 CACHE_TTL_S = 300.0
 FAILURE_CACHE_TTL_S = 60.0
@@ -38,6 +44,14 @@ _WIB = timezone(timedelta(hours=7))
 
 _MEDIA_GROUPS_PATH = Path(__file__).resolve().parents[1] / "core" / "reference" / "media_groups.json"
 _BLOCKED_PORTALS = ("TEMPO", "TIRTO")
+_ARCHIVE_DAYS = 3                      # WIB days, today included
+_FAST_HOURS = 72
+# One statement of link values stays under this: past ~8 KB a round trip to Postgres stalls ~44 ms here.
+_LINK_BATCH_BYTES = 6000
+# Query parameters that never tell two articles apart.
+_JUNK_PARAM_RE = re.compile(r"(?i)^(utm_[^=]*|fbclid|gclid|igshid|ref|page)(=|$)|^(single|amp)=1$")
+_JUNK_AFTER_QUERY_RE = re.compile(r"(?i)\?(?=(?:utm_\w+|fbclid|gclid|igshid|ref|page|single|amp)=)")
+_HOST_PREFIX_RE = re.compile(r"^(?:www|m|amp)\.")
 
 _PRECOMPUTED_TABLES = frozenset({
     "entity_effective_ownership",
@@ -148,10 +162,12 @@ def _event_titles(session, event_ids: List[int]) -> Dict[int, str]:
 
 
 def link_candidates(value: str) -> Optional[List[str]]:
-    """The exact `sitemaps.link` values a pasted link may be stored as, or None when it is not a web link.
+    """The exact `sitemaps.link` (or `fast_lane_items.link`) values a pasted link may be stored as, or None
+    when it is not a web link.
 
     The crawler stores most links with `?page=all` appended, also after another query (`?id=7?page=all`).
-    Fragment, `utm_*`, `page=all`, a trailing slash and the scheme are what may differ; nothing else is."""
+    Fragment, tracking and paging parameters, a trailing slash or `/amp`, a `www.`, `m.` or `amp.` host and
+    the scheme are what may differ; nothing else is."""
     value = (value or "").strip()
     if not value or len(value) > MAX_LINK_CHARS or "\x00" in value:
         return None
@@ -162,14 +178,42 @@ def link_candidates(value: str) -> Optional[List[str]]:
         return None
     if parts.scheme not in ("http", "https") or not host:
         return None
-    query = parts.query.rstrip("/").replace("?page=all", "&page=all")
-    kept = "&".join(q for q in query.split("&") if q and q != "page=all" and not q.lower().startswith("utm_"))
-    path = parts.path.rstrip("/")
+    query = _JUNK_AFTER_QUERY_RE.sub("&", parts.query.rstrip("/"))
+    kept = "&".join(q for q in query.split("&") if q and not _JUNK_PARAM_RE.match(q.rstrip("/")))
+    path = re.sub(r"/amp$", "", parts.path.rstrip("/"))
     suffixes = [f"?{kept}", f"?{kept}?page=all", f"?{kept}&page=all"] if kept else ["", "?page=all"]
     schemes = (parts.scheme, "http" if parts.scheme == "https" else "https")
+    base = _HOST_PREFIX_RE.sub("", host)
+    hosts = dict.fromkeys([host, base, f"www.{base}", f"m.{base}", f"amp.{base}"])
     candidates = [value.split("#", 1)[0]]
-    candidates += [f"{s}://{host}{path}{slash}{suffix}" for s in schemes for slash in ("", "/") for suffix in suffixes]
+    candidates += [f"{s}://{h}{p}{slash}{suffix}" for h in hosts for p in (path, f"{path}/amp") for s in schemes
+                   for slash in ("", "/") for suffix in suffixes]
     return list(dict.fromkeys(candidates))
+
+
+def _link_batches(links: List[str]):
+    batch, size = [], 0
+    for link in links:
+        if batch and size + len(link) > _LINK_BATCH_BYTES:
+            yield batch
+            batch, size = [], 0
+        batch.append(link)
+        size += len(link)
+    if batch:
+        yield batch
+
+
+def _decode_title(title: Optional[str]) -> str:
+    """A feed title with its HTML codes read, also when encoded twice ("&amp;amp;"); three passes at most.
+
+    The result is plain text: the templates escape it again."""
+    text_val = title or ""
+    for _ in range(3):
+        decoded = html.unescape(text_val)
+        if decoded == text_val:
+            break
+        text_val = decoded
+    return text_val
 
 
 def _wib_label(moment: datetime) -> str:
@@ -217,6 +261,22 @@ def build_publication_view(rows: List[dict]) -> dict:
         "n_texts": len({r["canonical_sitemap_id"] for r in rows}),
         "publications": publications,
         "n_hidden": len(rows) - len(publications),
+    }
+
+
+def _similar_view(item: dict, event: Optional[dict]) -> dict:
+    outlet = _outlet_display(item["source"])
+    headline = " ".join(item["headline"].split())
+    if public_safe.is_public_safe() and public_safe.is_benchmark_wrap(headline):
+        headline = public_safe.link_card_headline(headline, outlet)
+    link = item["link"]
+    return {
+        "outlet_name": outlet,
+        "origin": copy.SIDIK_ORIGIN_FAST if item["fast"] else copy.SIDIK_ORIGIN_ARCHIVE,
+        "headline": headline or link,
+        "time_label": _wib_label(item["moment"]) if isinstance(item["moment"], datetime) else "",
+        "link": link if link.startswith(("http://", "https://")) else "",
+        "event": event,
     }
 
 
@@ -563,10 +623,14 @@ class SvgSurfaceStore:
         self._clock = clock
         self._lock = threading.Lock()
         self._cache: "OrderedDict[tuple, Tuple[float, Any]]" = OrderedDict()
+        self._index_lock = threading.Lock()
+        self._index: Optional[Tuple[float, HeadlineIndex]] = None
 
     def clear_cache(self) -> None:
         with self._lock:
             self._cache.clear()
+        with self._index_lock:
+            self._index = None
 
     def _cached(self, key: tuple, loader: Callable[[], Any], is_empty_fn: Optional[Callable[[Any], bool]] = None) -> Any:
         key = (i18n.current_lang(),) + tuple(key)   # SYS-344: en and id views never share an entry
@@ -853,57 +917,136 @@ class SvgSurfaceStore:
                 for r in mem_rows
             ]
 
-            # Every member, for the counts and the publication list. `m.*` carries canonical_sitemap_id.
-            all_rows = session.execute(
-                text(
-                    "SELECT m.*, s.sources, s.headline, s.link, s.published_at AS posted_at "
-                    "FROM event_members m JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
-                    "WHERE m.event_id = :evid "
-                    "ORDER BY s.published_at ASC NULLS LAST, m.sitemap_id ASC"
-                ),
-                {"evid": event_id},
-            ).fetchall()
             view = build_event_spectrum_view(event, members)
-            view["reach"] = build_publication_view([
-                {
-                    "canonical_sitemap_id": getattr(r, "canonical_sitemap_id", None) or r.sitemap_id,
-                    "sources": r.sources,
-                    "headline": r.headline,
-                    "link": r.link,
-                    "posted_at": r.posted_at,
-                }
-                for r in all_rows
-            ])
+            view["reach"] = self._event_reach(session, event_id)
             return view
+
+    def _event_reach(self, session, event_id: int) -> dict:
+        """Counts and publication list over every member. `m.*` carries canonical_sitemap_id."""
+        rows = session.execute(
+            text(
+                "SELECT m.*, s.sources, s.headline, s.link, s.published_at AS posted_at "
+                "FROM event_members m JOIN sitemaps s ON s.sitemap_id = m.sitemap_id "
+                "WHERE m.event_id = :evid "
+                "ORDER BY s.published_at ASC NULLS LAST, m.sitemap_id ASC"
+            ),
+            {"evid": event_id},
+        ).fetchall()
+        return build_publication_view([
+            {
+                "canonical_sitemap_id": getattr(r, "canonical_sitemap_id", None) or r.sitemap_id,
+                "sources": r.sources,
+                "headline": r.headline,
+                "link": r.link,
+                "posted_at": r.posted_at,
+            }
+            for r in rows
+        ])
 
     def lookup_link(self, candidates: List[str]) -> Tuple[bool, Optional[int]]:
         """(the link is in the archive, its event). Exact matches on sitemaps.link only; a retired event
         is followed along successor_id. Not cached: the key would be whatever a visitor pasted."""
         with self.client.get_session() as session:
             session.execute(text("SET LOCAL jit = off"))
-            rows = session.execute(
-                text(
-                    "SELECT s.link, m.event_id FROM sitemaps s "
-                    "LEFT JOIN event_members m ON m.sitemap_id = s.sitemap_id "
-                    "WHERE s.link = ANY(:links)"
-                ),
-                {"links": candidates},
-            ).fetchall()
+            query = text(
+                "SELECT s.link, m.event_id FROM sitemaps s "
+                "LEFT JOIN event_members m ON m.sitemap_id = s.sitemap_id "
+                "WHERE s.link = ANY(:links)"
+            )
+            rows = [row for batch in _link_batches(candidates)
+                    for row in session.execute(query, {"links": batch}).fetchall()]
             if not rows:
                 return False, None
             best = min(rows, key=lambda r: (r.event_id is None, candidates.index(r.link)))
-            event_id, seen = best.event_id, set()
-            while event_id is not None and event_id not in seen:
-                seen.add(event_id)
-                ev = session.execute(
-                    text("SELECT status, successor_id FROM events WHERE event_id = :evid"), {"evid": event_id}
-                ).fetchone()
-                if ev is None:
-                    break
-                if ev.status != "retired":
-                    return True, int(event_id)
-                event_id = ev.successor_id
-            return True, None
+            return True, self._live_event(session, best.event_id)
+
+    def _live_event(self, session, event_id: Optional[int]) -> Optional[int]:
+        """The event itself, or the successor a retired one points to; None when there is none."""
+        seen = set()
+        while event_id is not None and event_id not in seen:
+            seen.add(event_id)
+            ev = session.execute(
+                text("SELECT status, successor_id FROM events WHERE event_id = :evid"), {"evid": event_id}
+            ).fetchone()
+            if ev is None:
+                break
+            if ev.status != "retired":
+                return int(event_id)
+            event_id = ev.successor_id
+        return None
+
+    # ── SYS-382: fast feed and similar headlines ─────────────────────────────
+
+    def _fast_feed_rows(self, session, sql: str, params: dict) -> list:
+        """Rows of a `fast_lane_items` query; none when this database has no such table."""
+        try:
+            return session.execute(text(sql), params).fetchall()
+        except Exception as exc:
+            if not (_is_undefined_table(exc) or "no such table" in str(exc).lower()):
+                raise
+            _safe_rollback_and_jit_off(session)
+            return []
+
+    def seen_in_fast_feed(self, candidates: List[str]) -> bool:
+        with self.client.get_session() as session:
+            session.execute(text("SET LOCAL jit = off"))
+            return any(self._fast_feed_rows(
+                session, "SELECT link FROM fast_lane_items WHERE link = ANY(:links)", {"links": batch})
+                for batch in _link_batches(candidates))
+
+    def headline_index(self) -> HeadlineIndex:
+        """The word index of recent headlines, rebuilt at most once per cache TTL."""
+        with self._index_lock:
+            if self._index is not None and self._clock() < self._index[0]:
+                return self._index[1]
+            index = self._build_headline_index()
+            self._index = (self._clock() + self._ttl_s, index) if self._ttl_s > 0 else None
+            return index
+
+    def _build_headline_index(self) -> HeadlineIndex:
+        now = datetime.now(timezone.utc)
+        first_day = now.astimezone(_WIB) - timedelta(days=_ARCHIVE_DAYS - 1)
+        with self.client.get_session() as session:
+            session.execute(text("SET LOCAL jit = off"))
+            archive = session.execute(
+                text("SELECT sources AS source, link, headline, published_at AS moment FROM sitemaps "
+                     "WHERE posted_at >= :day"),
+                {"day": int(first_day.strftime("%Y%m%d"))},
+            ).fetchall()
+            fast = self._fast_feed_rows(
+                session,
+                "SELECT source, link, headline, published_at, first_seen_at FROM fast_lane_items "
+                "WHERE first_seen_at >= :since",
+                {"since": now - timedelta(hours=_FAST_HOURS)},
+            )
+        items = [{"source": r.source, "link": r.link or "", "headline": _decode_title(r.headline),
+                  "moment": r.moment, "fast": False} for r in archive]
+        items += [{"source": r.source, "link": r.link or "", "headline": _decode_title(r.headline),
+                   "moment": r.published_at or r.first_seen_at, "fast": True} for r in fast]
+        return HeadlineIndex(items)
+
+    def similar_views(self, items: List[dict]) -> List[dict]:
+        """What the page shows for each matched headline, with its live event's counts when it has one."""
+        if not items:
+            return []
+        # An archive item carries its stored link; a fast-feed link may be stored with `?page=all`.
+        spellings = [[item["link"], f"{item['link']}?page=all"] if item["fast"] else [item["link"]] for item in items]
+        with self.client.get_session() as session:
+            session.execute(text("SET LOCAL jit = off"))
+            query = text("SELECT s.link, m.event_id FROM sitemaps s "
+                         "JOIN event_members m ON m.sitemap_id = s.sitemap_id WHERE s.link = ANY(:links)")
+            links = list(dict.fromkeys(link for group in spellings for link in group))
+            rows = [row for batch in _link_batches(links)
+                    for row in session.execute(query, {"links": batch}).fetchall()]
+            member_of = {r.link: r.event_id for r in rows}
+            events: Dict[int, dict] = {}
+            views = []
+            for item, group in zip(items, spellings):
+                event_id = self._live_event(session, next((member_of[c] for c in group if c in member_of), None))
+                if event_id is not None and event_id not in events:
+                    events[event_id] = dict(self._event_reach(session, event_id), event_id=event_id)
+                views.append(_similar_view(item, events.get(event_id)))
+        return views
 
     def load_event_inspector(self, event_id: int) -> Optional[dict]:
         """Lightweight read-only event inspector payload (headlines + outlet metadata only)."""

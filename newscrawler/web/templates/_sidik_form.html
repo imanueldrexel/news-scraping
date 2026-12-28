@@ -3,7 +3,7 @@
   <label for="sidik-url">{{ copy.SIDIK_HEADING }}</label>
   <p class="svg-surface-hint">{{ copy.SIDIK_HINT }}</p>
   <div class="sidik-row">
-    <input type="url" name="url" id="sidik-url" value="{{ value or '' }}" placeholder="{{ 'https://…' }}"
+    <input type="text" name="url" id="sidik-url" value="{{ value or '' }}" placeholder="{{ 'https://…' }}"
            maxlength="2048" required autocomplete="off">
     <button type="submit" class="btn btn-primary">{{ copy.SIDIK_SUBMIT }}</button>
   </div>
