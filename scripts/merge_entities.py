@@ -579,7 +579,7 @@ def _set_tickers(session, tickers: Dict[int, Optional[str]], only_free: bool = F
                         {"e": entity_id, "t": ticker})
 
 
-def _unwind(session, targets, between=lambda: None) -> None:
+def _unwind(session, targets, between=lambda: ()) -> None:
     """_take_back, with a ticker that another entity holds by now turned into a refusal (#794)."""
     try:
         _take_back(session, targets, between)
@@ -592,7 +592,8 @@ def _unwind(session, targets, between=lambda: None) -> None:
 
 def _take_back(session, targets, between) -> None:
     """Undo the open merges `targets` (merge ids) across batches: take back them and their dependents newest first,
-    run `between`, then apply the untargeted ones again in order under their own batch ids. Raises UndoBlocked,
+    run `between` (it returns the entities whose ticker it set), then apply the untargeted ones again in order under
+    their own batch ids. Raises UndoBlocked,
     before any write, when a target's survivor was merged away by a later merge that is not targeted. The caller
     commits, or rolls back on an error."""
     merges = session.execute(text(
@@ -615,11 +616,16 @@ def _take_back(session, targets, between) -> None:
     for m in reversed(unwound):
         _undo_merge(session, m)
     _set_tickers(session, tickers, only_free=True)
-    between()
+    reset = set(between())
     for m in unwound:
         if m.merge_id not in targets:
             e = m.merged_entity
             _merge(session, m.batch_id, m.survivor_id, Row(e["entity_id"], e["name"], e["ticker"], 0, 0, None))
+            # a ticker the survivor took from this entity was held by it until now (#795); given back here, before
+            # a later replay logs the survivor
+            ticker = tickers.get(m.survivor_id)
+            if ticker and m.survivor_id not in reset:
+                _set_tickers(session, {m.survivor_id: ticker}, only_free=True)
     for entity_id in {i for m in unwound for i in (m.survivor_id, m.merged_entity["entity_id"])}:
         _recount_if_changed(session, entity_id)
 
@@ -652,6 +658,7 @@ def undo_batch(session, batch_id: str) -> int:
         _set_tickers(session, original)
         session.execute(text("UPDATE entity_ticker_removals SET undone_at = NOW() WHERE batch_id = :b "
                              "AND undone_at IS NULL"), {"b": batch_id})
+        return original
 
     try:
         _unwind(session, merge_ids, restore_tickers)
