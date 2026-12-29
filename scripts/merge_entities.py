@@ -57,6 +57,7 @@ from dotenv import load_dotenv
 load_dotenv(os.path.join(ROOT, ".env"))
 
 from sqlalchemy import text  # noqa: E402
+from sqlalchemy.exc import IntegrityError  # noqa: E402
 
 from newscrawler.core.batch2_hubs import (  # noqa: E402
     BATCH2_MANIFEST_NAME,
@@ -484,8 +485,13 @@ MERGE_COLUMNS = ("merge_id, batch_id, survivor_id, merged_entity, repointed_ment
 def _undo_merge(session, m) -> None:
     """Reverse one entity_merges row. Only exact once every later merge that depends on it is reversed (_unwind)."""
     merged = m.merged_entity
+    # a merge never changes the survivor's ticker, so only one it has since taken from the merged entity is freed
     session.execute(text(
-        "UPDATE entities e SET ticker = r.ticker, first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
+        "UPDATE entities SET ticker = NULL WHERE entity_id = :s AND ticker = :t AND "
+        "CAST(:before AS text) IS DISTINCT FROM :t"),
+        {"s": m.survivor_id, "t": merged["ticker"], "before": m.survivor_before["ticker"]})
+    session.execute(text(
+        "UPDATE entities e SET first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
         "mention_count = r.mention_count, updated_at = r.updated_at FROM jsonb_populate_record(NULL::entities, "
         "CAST(:j AS jsonb)) r WHERE e.entity_id = :s"), {"j": _jsonb(m.survivor_before), "s": m.survivor_id})
     session.execute(text("INSERT INTO entities SELECT * FROM jsonb_populate_record(NULL::entities, "
@@ -574,9 +580,21 @@ def _set_tickers(session, tickers: Dict[int, Optional[str]], only_free: bool = F
 
 
 def _unwind(session, targets, between=lambda: None) -> None:
+    """_take_back, with a ticker that another entity holds by now turned into a refusal (#794)."""
+    try:
+        _take_back(session, targets, between)
+    except IntegrityError as e:
+        if "entities_ticker_uq" not in str(e.orig):
+            raise
+        raise UndoBlocked("a ticker to give back is held by another entity: %s"
+                          % e.orig.diag.message_detail) from e
+
+
+def _take_back(session, targets, between) -> None:
     """Undo the open merges `targets` (merge ids) across batches: take back them and their dependents newest first,
     run `between`, then apply the untargeted ones again in order under their own batch ids. Raises UndoBlocked,
-    before any write, when a target's survivor was merged away by a later merge that is not targeted."""
+    before any write, when a target's survivor was merged away by a later merge that is not targeted. The caller
+    commits, or rolls back on an error."""
     merges = session.execute(text(
         "SELECT %s FROM entity_merges WHERE merge_id >= :i AND undone_at IS NULL ORDER BY merge_id" % MERGE_COLUMNS),
         {"i": min(targets)}).fetchall() if targets else []
