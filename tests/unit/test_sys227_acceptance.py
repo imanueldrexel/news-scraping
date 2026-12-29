@@ -35,8 +35,8 @@ def _mentions(ds):
 
 def test_ac1_an_alias_row_gives_the_survivor_and_creates_no_entity():
     survivor_org, survivor_person = 2678, 1989
-    kx, ds, _ = _extractor({"komisi pemberantasan korupsi kpk": survivor_org,
-                            "purbaya yudi sadewa": survivor_person})
+    kx, ds, _ = _extractor({("ORGANIZATION", "komisi pemberantasan korupsi kpk"): survivor_org,
+                            ("PERSON", "purbaya yudi sadewa"): survivor_person})
     _process(kx, persons=["Purbaya Yudi Sadewa"], orgs=["Komisi Pemberantasan Korupsi (KPK)"])
     assert sorted(_mentions(ds)) == sorted([survivor_person, survivor_org])
     ds.upsert_entity.assert_not_called()
