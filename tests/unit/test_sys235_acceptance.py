@@ -123,7 +123,7 @@ _HU, _AR = 318024, 82225          # prod entity ids of "HU" and "AR"
 def _run_b1(persons):
     ds = MagicMock()
     ds.get_today_api_call_count.return_value = 0
-    ds.load_alias_map.return_value = {"hu": _HU, "ar": _AR}   # the existing initials-named entities
+    ds.load_alias_map.return_value = {("PERSON", "hu"): _HU, ("PERSON", "ar"): _AR}   # the existing initials-named entities
     ds.load_listed_anchors.return_value = []
     ds.load_ticker_entities.return_value = []
     ds.load_organization_names.return_value = []
