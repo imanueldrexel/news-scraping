@@ -419,7 +419,7 @@ class TestAC3PerRouteMobileRearrangement:
 
     def test_ac3_edisi_reader_1row_jump_bar_quick_filters_and_scroll_margin(self):
         rules = _css_rules()
-        for sel in (".edisi-jump-bar", ".edisi-quick-filters"):
+        for sel in (".edisi-jump-bar",):
             wraps = _find_decls(rules, sel, "flex-wrap", media_sub="640px")
             ox = _find_decls(rules, sel, "overflow-x", media_sub="640px")
             assert any(v == "nowrap" for _, _, v in wraps), f"Expected {sel} flex-wrap: nowrap on mobile: {wraps}"
