@@ -40,6 +40,7 @@ def _clean(c):
     with c.get_session() as s:
         ids = "SELECT entity_id FROM entities WHERE normalized_name LIKE '%sys219%'"
         s.execute(text(f"DELETE FROM entity_relations WHERE subject_id IN ({ids}) OR object_id IN ({ids})"))
+        s.execute(text(f"DELETE FROM entity_ticker_removals WHERE entity_id IN ({ids})"))
         s.execute(text(f"DELETE FROM entity_aliases WHERE entity_id IN ({ids})"))
         s.execute(text("DELETE FROM entities WHERE normalized_name LIKE '%sys219%'"))
         s.execute(text("DELETE FROM listed_company_aliases WHERE ticker IN (:x, :y)"), {"x": X, "y": Y})
