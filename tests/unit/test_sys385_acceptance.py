@@ -80,6 +80,9 @@ def test_ac1_the_h1_rule_holds_the_clamp():
 
 def test_ac1_every_font_size_is_a_step_inherit_or_the_h1_rule():
     allowed = {"inherit"} | {f"var(--{n})" for n in STEPS}
+    for name in STEPS:      # a fallback is allowed only when it repeats that token's own rem value
+        rem = float(re.search(r"--%s\s*:\s*([\d.]+)rem" % name, CSS).group(1))
+        allowed |= {f"var(--{name}, {text}rem)" for text in (f"{rem:g}", f"{rem:g}".lstrip("0"))}
     bad = [f"{sel} {{ {value} }}" for _m, sel, value in _rule_values("font-size")
            if value.replace("!important", "").strip() not in allowed and not (sel.strip() == "h1" and value == H1_CLAMP)]
     assert not bad, f"{len(bad)} off-scale sizes, e.g. {bad[:10]}"
@@ -262,13 +265,14 @@ EXTERNAL = re.compile(r'icon\(\s*"external"')
 def test_ac3_every_new_tab_link_ends_with_the_external_icon():
     links = 0
     for name, source in _templates().items():
-        for match in re.finditer(r'<a\b(?:[^<>]|\{\{.*?\}\}|\{%.*?%\})*?target="_blank"(?:[^<>]|\{\{.*?\}\}|\{%.*?%\})*>'
+        jinja = r"\{\{(?:(?!\}\}).)*\}\}|\{%(?:(?!%\}).)*%\}"      # each stops at its first closing braces
+        for match in re.finditer(r'<a\b(?:[^<>{}]|' + jinja + r')*?target="_blank"(?:[^<>{}]|' + jinja + r')*>'
                                  r'(.*?)</a>', source, re.S):
             links += 1
             inside = re.search(r'\{\{\s*icon\(\s*"external",\s*16\s*\)\s*\}\}\s*$', match.group(1))
             after = re.match(r'\s*\{\{\s*icon\(\s*"external",\s*16\s*\)\s*\}\}', source[match.end():])
             assert inside or after, (name, match.group(0))
-    assert links >= 13, links
+    assert links == 14, links
 
 
 @pytest.mark.parametrize("script", ["jaringan.js", "jaringan3d_page.js"])
