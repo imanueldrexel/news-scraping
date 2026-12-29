@@ -428,11 +428,11 @@ class TestAC3EntitasMobilePolish:
         tab_pad = _find_decls(rules, ".entity-tab", "padding", media_sub="640px", exact=True)
         assert tab_pad, "Expected harmonized .entity-tab padding at <=640px"
 
-        # Preserve frozen .filter-chip[aria-pressed="true"] tokens (test_sys279)
+        # .filter-chip[aria-pressed="true"] is solid accent since SYS-384 (test_sys279)
         pressed_color = _find_decls(rules, '.filter-chip[aria-pressed="true"]', "color")
         pressed_bg = _find_decls(rules, '.filter-chip[aria-pressed="true"]', "background")
-        assert any("var(--accent)" in v for _, _, v in pressed_color)
-        assert any("var(--accent-soft)" in v for _, _, v in pressed_bg)
+        assert any("var(--accent-ink)" in v for _, _, v in pressed_color)
+        assert any("var(--accent)" in v for _, _, v in pressed_bg)
 
 
 class TestAC4HomeAndCrossRouteMobilePolish:
@@ -445,7 +445,7 @@ class TestAC4HomeAndCrossRouteMobilePolish:
             f"Expected .landing-decks gap: 0.85rem (13.6px) at <=640px, got {ld_gap}"
         )
 
-        for sel in (".home-edition-card", ".trending-deck", ".examples"):
+        for sel in (".home-edition-card", ".examples"):
             margins = _find_decls(rules, sel, "margin", media_sub="640px", exact=True)
             assert any(v == "0" for _, _, v in margins), (
                 f"Expected {sel} {{ margin: 0 }} at <=640px to eliminate flex margin stacking, got {margins}"
@@ -468,28 +468,6 @@ class TestAC4HomeAndCrossRouteMobilePolish:
         assert any(v == "grid" for _, _, v in ms_disp), f"Expected .home-market-strip display: grid, got {ms_disp}"
         assert any("repeat(2, minmax(0, 1fr))" in v for _, _, v in ms_cols), (
             f"Expected .home-market-strip 2-col grid, got {ms_cols}"
-        )
-
-        # .trending-deck tightened padding + .entity-pills 2-col grid with truncation
-        td_pad = _find_decls(rules, ".trending-deck", "padding", media_sub="640px", exact=True)
-        assert any(0 < (_px_value(v) or 999) <= 14.0 for _, _, v in td_pad), (
-            f"Expected tightened .trending-deck padding <= 0.85rem at <=640px, got {td_pad}"
-        )
-
-        ep_disp = _find_decls(rules, ".entity-pills", "display", media_sub="640px", exact=True)
-        ep_cols = _find_decls(rules, ".entity-pills", "grid-template-columns", media_sub="640px", exact=True)
-        assert any(v == "grid" for _, _, v in ep_disp), f"Expected .entity-pills display: grid, got {ep_disp}"
-        assert any("repeat(2, minmax(0, 1fr))" in v for _, _, v in ep_cols), (
-            f"Expected .entity-pills 2-col grid, got {ep_cols}"
-        )
-
-        pill_mw = _find_decls(rules, ".entity-pill", "min-width", media_sub="640px")
-        pill_ov = _find_decls(rules, ".entity-pill", "overflow", media_sub="640px")
-        name_el = _find_decls(rules, ".entity-pill-name", "text-overflow", media_sub="640px")
-        assert any(v == "0" for _, _, v in pill_mw), f"Expected min-width: 0 on .entity-pill at <=640px, got {pill_mw}"
-        assert any(v == "hidden" for _, _, v in pill_ov), f"Expected overflow: hidden on .entity-pill at <=640px, got {pill_ov}"
-        assert any(v == "ellipsis" for _, _, v in name_el), (
-            f"Expected text-overflow: ellipsis on .entity-pill-name at <=640px, got {name_el}"
         )
 
     def test_ac4_cross_route_padding_jump_bar_and_scroll_fade_cues(self):

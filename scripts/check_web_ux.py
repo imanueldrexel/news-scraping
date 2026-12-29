@@ -20,6 +20,9 @@ SYS-382 (#783), Story Fingerprint with a link or a headline:
 SYS-383 (#784), layout, diagrams, controls and dark overlays:
     venv\Scripts\python.exe scripts\check_web_ux.py layout        # jumps, gaps, tables, diagrams, /jaringan (AC3, AC4)
 
+SYS-384 (#785), spacing, border depth, tags against chips:
+    venv\Scripts\python.exe scripts\check_web_ux.py surfaces      # padding, boxes, borders, rings, targets (AC3, AC4)
+
 Each run starts its own web server on a free port (never 8000, the owner's) with a read-only database session,
 no API key and no .env, and stops it again. It only GETs pages and taps them; no question is ever asked, so no model is
 called. Exit 0 = every check passed, 1 = a check failed, 2 = could not run.
@@ -1112,6 +1115,217 @@ def run_layout(ux: Ux) -> None:
     _jaringan(ux)
 
 
+# ── SYS-384: one spacing scale, two border levels, square tags against pill chips ──
+
+SURFACE_PAGES = ("/", "/sidik", "/entitas", "/entitas/20", "/entitas/301", "/entitas/301/alur", "/entitas/20/peta-grup",
+                 "/peristiwa/61332/spektrum", "/jaringan", "/edisi", "/grup", "/grup/492017")
+TARGET_PAGES = ("/entitas", "/grup")
+MAX_BOX_DEPTH = 2
+MAX_EDGE_SPREAD_PX = 1
+MAX_INNER_DIFF_PX = 2
+
+STATIC_LABEL_SELECTORS = ("span.edisi-entity-chip", "span.edisi-source-chip", "span.inspector-comention-chip", ".topic",
+                          ".badge-pill", ".rail-count", ".timeline-month", ".timeline-counts-pill",
+                          ".edisi-story-kicker", ".edisi-quick-tag", ".edisi-badge-coral", ".edisi-badge-mint",
+                          ".edisi-consensus-pill")
+CHIP_SELECTORS = ("a.edisi-entity-chip, a.edisi-source-chip, a.inspector-comention-chip, .entity-chip, a.jump-pill,"
+                  " .filter-chip, .chip-radio span, .examples button, .edisi-jump-link, .edisi-topic-chip, .entity-tab,"
+                  " .radar-member-chip, .ksei-group-chip, .edisi-month-pill, .lang-toggle, .jaringan-pill,"
+                  " .active-filters button, .mobile-pinned-chip")
+FIELD_SELECTORS = (".command-shell, .followup, input[type=text], input[type=url], input[type=search],"
+                   " input[type=date], input:not([type]), select, textarea")
+STRIP_SELECTORS = (".mobile-pinned-strip, .edisi-month-jump, .examples, .edisi-jump-bar, .edisi-topic-chips,"
+                   " .entity-tabs, .entity-jump-nav, .chips, .home-market-strip")
+
+BOXES_JS = _layout_js(r"""
+  const boxed = (el) => { const cs = getComputedStyle(el);
+    return ['Top', 'Right', 'Bottom', 'Left'].every((s) => parseFloat(cs['border' + s + 'Width']) > 0
+      && cs['border' + s + 'Style'] !== 'none' && rgba(cs['border' + s + 'Color'])[3] > 0); };
+  let depth = 0, deepest = '';
+  const dashed = [];
+  Array.from(document.body.querySelectorAll('*')).filter((el) => !el.closest('svg') && shown(el) && boxed(el)).forEach((el) => {
+    const chain = [el];
+    for (let n = el.parentElement; n; n = n.parentElement) { if (boxed(n)) { chain.push(n); } }
+    if (chain.length > depth) { depth = chain.length; deepest = chain.reverse().map(label).join(' > '); }
+  });
+  Array.from(document.querySelectorAll('.empty')).filter(shown).forEach((el) => {
+    let inside = false;
+    for (let n = el.parentElement; n; n = n.parentElement) { inside = inside || boxed(n); }
+    if (inside && getComputedStyle(el).borderTopStyle === 'dashed' && parseFloat(getComputedStyle(el).borderTopWidth) > 0) {
+      dashed.push(el.textContent.trim().slice(0, 40)); }
+  });
+  return {depth: depth, deepest: deepest, dashed: dashed};
+""")
+
+EDITION_JS = _layout_js(r"""
+  const cards = Array.from(document.querySelectorAll('.edisi-masthead, .edisi-notice, .edisi-market-strip, .edisi-sixty,'
+    + ' .edisi-story-card, .edisi-sponsor, .edisi-quick-hits, .edisi-stat, .edisi-poll, .edisi-watch-next,'
+    + ' .edisi-fallback-body')).filter(shown);
+  const textLeft = (card) => { let left = Infinity;
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim() || !shown(node.parentElement)) { continue; }
+      const range = document.createRange(); range.selectNodeContents(node);
+      Array.from(range.getClientRects()).filter((r) => r.width > 1).forEach((r) => { left = Math.min(left, r.left); });
+    }
+    return left; };
+  const lefts = cards.map((c) => [label(c), textLeft(c)]).filter(([, x]) => x !== Infinity);
+  const stories = document.querySelector('#berita-utama');
+  let heading = null;
+  if (stories) {
+    const h = stories.querySelector('.edisi-section-kicker'), first = stories.querySelector('.edisi-story-card');
+    let above = stories.previousElementSibling;
+    while (above && !shown(above)) { above = above.previousElementSibling; }
+    heading = {below: box(first).top - box(h).bottom, above: above ? box(h).top - box(above).bottom : null};
+  }
+  return {lefts: lefts, heading: heading};
+""")
+
+HOME_CARD_JS = _layout_js(r"""
+  const card = document.querySelector('#home-edition-card');
+  if (!card || !shown(card)) { return {shown: false}; }
+  const r = box(card), cs = getComputedStyle(card), kids = Array.from(card.children).filter(shown).map(box);
+  return {shown: true, top: Math.min(...kids.map((k) => k.top)) - r.top - parseFloat(cs.borderTopWidth),
+          bottom: r.bottom - parseFloat(cs.borderBottomWidth) - Math.max(...kids.map((k) => k.bottom))};
+""")
+
+# A static label and a linked chip of the same name, both built by the page's own stylesheet.
+PAIRS_JS = _layout_js(r"""
+  return ['edisi-entity-chip', 'edisi-source-chip', 'inspector-comention-chip'].map((cls) => {
+    const made = ['span', 'a'].map((tag) => { const el = document.createElement(tag); el.className = cls; el.textContent = 'x';
+      if (tag === 'a') { el.href = '#'; } document.body.appendChild(el); return el; });
+    const [s, a] = made.map((el) => { const cs = getComputedStyle(el); return [cs.borderTopLeftRadius, cs.borderTopWidth]; });
+    made.forEach((el) => el.remove());
+    return {cls: cls, fixed: s, linked: a};
+  });
+""")
+
+BORDERS_JS = "(() => {" + LAYOUT_JS + r"""
+  const out = [];
+  let count = 0;
+  Array.from(document.querySelectorAll(%r)).filter(shown).forEach((el) => {
+    const cs = getComputedStyle(el);
+    if (parseFloat(cs.borderTopWidth) === 0 || cs.borderTopStyle === 'none') {
+      if (el.matches('input, select, textarea')) { return; }     // a field inside a shell: the shell carries the border
+      out.push(label(el) + ' no border'); return; }
+    count += 1;
+    const under = backdrop(el.parentElement), r = ratio(over(rgba(cs.borderTopColor), under), under);
+    if (r < 3) { out.push(label(el) + ' ' + r.toFixed(2)); }
+  });
+  return {count: count, low: out};
+})()"""
+
+# Every focusable element in a scrolling strip: the whole ring stays inside the strip's own box.
+RINGS_JS = "(() => {" + LAYOUT_JS + r"""
+  const clipped = [];
+  let count = 0;
+  Array.from(document.querySelectorAll(%r)).filter(shown).forEach((strip) => {
+    if (getComputedStyle(strip).overflowX !== 'auto') { return; }
+    Array.from(strip.querySelectorAll('a[href], button, input')).filter((el) => !el.closest('[hidden]')).forEach((el) => {
+      el.focus({focusVisible: true});
+      el.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
+      const ringed = el.matches('.chip-radio input') ? el.nextElementSibling : el;
+      const cs = getComputedStyle(ringed);
+      if (cs.outlineStyle === 'none') { clipped.push(label(ringed) + ' no ring'); return; }
+      count += 1;
+      const reach = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth), r = box(ringed), s = box(strip);
+      if (r.left - reach < s.left - 0.5 || r.right + reach > s.right + 0.5 || r.top - reach < s.top - 0.5
+          || r.bottom + reach > s.bottom + 0.5) { clipped.push(label(ringed) + ' ' + el.textContent.trim().slice(0, 20)); }
+    });
+    strip.scrollLeft = 0;
+  });
+  if (document.activeElement) { document.activeElement.blur(); }
+  window.scrollTo(0, 0);
+  return {count: count, clipped: clipped};
+})()"""
+
+# Links, buttons and chips outside a sentence: an inline link next to loose text is part of that sentence.
+TARGETS_JS = "(() => {" + HELPERS_JS + r"""
+  const inSentence = (el) => getComputedStyle(el).display === 'inline'
+    && Array.from(el.parentElement.childNodes).some((n) => n.nodeType === 3 && /\p{L}/u.test(n.textContent));
+  const all = Array.from(document.querySelectorAll('a[href], button, summary')).filter((el) => shown(el) && !inSentence(el));
+  return {count: all.length, small: all.filter((el) => box(el).height < 43.5)
+    .map((el) => label(el) + ' "' + el.textContent.trim().slice(0, 20) + '" ' + Math.round(box(el).height))};
+})()"""
+
+STYLE_OF_JS = """(() => { const el = document.querySelector('[data-hover-probe]'); const cs = getComputedStyle(el);
+  return [cs.color, cs.backgroundColor, cs.borderTopColor, cs.transform, cs.boxShadow, cs.textDecorationLine].join('|'); })()"""
+
+
+def _static_hover(ux: Ux) -> tuple:
+    """Hover the first static label of each kind on the page; (hovered, those whose look changed)."""
+    hovered, changed = 0, []
+    ux.browser._eval("(() => { const s = document.createElement('style'); s.textContent = '*{transition:none!important}';"
+                     " document.head.appendChild(s); return true; })()")
+    for selector in STATIC_LABEL_SELECTORS:
+        point = ux.browser._eval(
+            "(() => {" + HELPERS_JS + f" document.querySelectorAll('[data-hover-probe]').forEach((e) => e.removeAttribute('data-hover-probe'));"
+            f" const el = Array.from(document.querySelectorAll({selector!r})).find(shown); if (!el) {{ return false; }}"
+            " el.setAttribute('data-hover-probe', ''); el.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'});"
+            " const r = box(el); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+        if not point:
+            continue
+        ux.browser.call("Input.dispatchMouseEvent", type="mouseMoved", x=0, y=0)
+        before = ux.js(STYLE_OF_JS)
+        ux.browser.call("Input.dispatchMouseEvent", type="mouseMoved", x=point[0], y=point[1])
+        ux.browser._drain(0.1)
+        hovered += 1
+        if ux.js(STYLE_OF_JS) != before:
+            changed.append(selector)
+    ux.browser.call("Input.dispatchMouseEvent", type="mouseMoved", x=0, y=0)
+    return hovered, changed
+
+
+def run_surfaces(ux: Ux) -> None:
+    latest = [path for path, _leads in _editions(ux)[:2]]
+    ux.browser.call("Emulation.setFocusEmulationEnabled", enabled=True)    # or :focus never matches headless
+    hovered_total = 0
+    for lang in LANGS:
+        for size in LAYOUT_SIZES:
+            for theme in ("light", "dark"):
+                for path in SURFACE_PAGES + tuple(latest):
+                    where = ux.open(path, lang, size, theme=theme) + f" {theme}"
+                    if path == "/jaringan":
+                        _until(ux, "!window.JaringanPage || window.JaringanPage.state().ready", 90)
+                    m = ux.js(BOXES_JS)
+                    ux.check(where, f"at most {MAX_BOX_DEPTH} nested bordered boxes", m["depth"] <= MAX_BOX_DEPTH,
+                             f"{m['depth']}: {m['deepest']}")
+                    ux.check(where, "no dashed empty box inside a card", not m["dashed"], str(m["dashed"]))
+                    if path in latest:
+                        m = ux.js(EDITION_JS)
+                        xs = [x for _n, x in m["lefts"]]
+                        ux.check(where, f"card text left edges within {MAX_EDGE_SPREAD_PX}px",
+                                 len(xs) >= 2 and max(xs) - min(xs) <= MAX_EDGE_SPREAD_PX,
+                                 str([(n, round(x, 1)) for n, x in m["lefts"]]))
+                        h = m["heading"]
+                        if h:
+                            ux.check(where, "Top stories is closer to its first card than to the section above",
+                                     h["above"] is not None and h["below"] < h["above"],
+                                     f"{h['below']:.1f}px below, {h['above']}px above")
+                    if path == "/":
+                        m = ux.js(HOME_CARD_JS)
+                        ux.check(where, f"home edition card inner space top and bottom within {MAX_INNER_DIFF_PX}px",
+                                 m["shown"] and abs(m["top"] - m["bottom"]) <= MAX_INNER_DIFF_PX, str(m))
+                        pairs = ux.js(PAIRS_JS)
+                        same = [p["cls"] for p in pairs if p["fixed"][0] == p["linked"][0] or p["fixed"][1] == p["linked"][1]]
+                        ux.check(where, "static and linked labels differ in radius and border", not same, str(pairs))
+                    m = ux.js(BORDERS_JS % CHIP_SELECTORS)
+                    ux.check(where, "chip borders at least 3:1", not m["low"], f"{m['count']} chips, low {m['low'][:5]}")
+                    m = ux.js(BORDERS_JS % FIELD_SELECTORS)
+                    ux.check(where, "text field borders at least 3:1", not m["low"], f"{m['count']} fields, low {m['low'][:5]}")
+                    m = ux.js(RINGS_JS % STRIP_SELECTORS)
+                    ux.check(where, "no clipped focus ring in a scrolling strip", not m["clipped"],
+                             f"{m['count']} rings, clipped {m['clipped'][:5]}")
+                    if path in TARGET_PAGES and size == PHONES[0]:
+                        m = ux.js(TARGETS_JS)
+                        ux.check(where, "links, buttons and chips are 44px+ high", m["count"] > 0 and not m["small"],
+                                 f"{len(m['small'])} of {m['count']} small {m['small'][:8]}")
+                    hovered, changed = _static_hover(ux)
+                    hovered_total += hovered
+                    ux.check(where, "hovering a static label changes nothing", not changed, f"{hovered} hovered, changed {changed}")
+    ux.check("surfaces", "static labels were found to hover", hovered_total > 0, f"{hovered_total}")
+
+
 COMMANDS = {
     "home": (run_home, "calm phone home (SYS-375 AC4)"),
     "spacing": (run_spacing, "space under the header, overflow, desktop scrollbar (SYS-375 AC5)"),
@@ -1123,6 +1337,7 @@ COMMANDS = {
     "alur": (run_alur, "diagram text of 11px+ in its own scroll frame (SYS-377 AC3)"),
     "sidik": (run_sidik, "link or headline with similar headlines (SYS-382 AC5)"),
     "layout": (run_layout, "jumps, gaps, tables, diagrams, controls and /jaringan (SYS-383 AC3, AC4)"),
+    "surfaces": (run_surfaces, "card padding, border depth, tags against chips, focus and targets (SYS-384 AC3, AC4)"),
 }
 
 
