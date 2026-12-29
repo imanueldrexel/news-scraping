@@ -9,6 +9,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 from datetime import date
 from pathlib import Path
 from typing import List, Optional
@@ -26,14 +27,18 @@ PROMPT = (
     "- Return ONLY a JSON object {{\"t\": [...]}} with the same number of strings, in the same order.\n"
     "- Add no fact and drop none. Never add investment advice or a forecast.\n"
     "- Copy every figure in English notation: miliar is billion, triliun is trillion, juta is million, ribu "
-    "is thousand, the decimal comma becomes a point. Never convert currencies, round, or turn words into "
-    "digits. Write quarters and semesters in words.\n"
+    "is thousand. The Indonesian thousands point becomes a comma (\"Rp11.608 triliun\" is "
+    "\"Rp11,608 trillion\") and the decimal comma becomes a point (\"29,9%\" is \"29.9%\"), so \"1.250,50\" "
+    "is \"1,250.50\"; a year such as 2026 gets no separator. Never convert currencies, round, or turn words "
+    "into digits. Write quarters and semesters in words.\n"
     "- Keep names, tickers and links as they are.\n"
     "{payload}"
 )
 
 _LEAD_KEYS = ("judul", "inti", "mengapa_penting", "prose", "what", "why_it_matters", "watch_next")
 _TOP_KEYS = ("title", "hook", "stat_of_day", "degraded_notice", "footer", "watch_next")
+_FIGURE = re.compile(r"(?:(?:Rp|US\$)\s?)?\d+(?:[.,]\d+)*(?:\s?(?:miliar|milyar|triliun|juta|ribu)\b)?", re.IGNORECASE)
+_EN_SCALE = {"miliar": "billion", "milyar": "billion", "triliun": "trillion", "juta": "million", "ribu": "thousand"}
 
 
 class EnglishEditionError(Exception):
@@ -43,6 +48,17 @@ class EnglishEditionError(Exception):
 def en_path(digest_path: str) -> str:
     """digests/2026-10-04.md -> digests/2026-10-04-en.json"""
     return os.path.splitext(digest_path)[0] + "-en.json"
+
+
+def _english_spellings(original: str) -> str:
+    """SYS-386: the original's figures that English writes differently, for the retry."""
+    found = []
+    for figure in _FIGURE.findall(original):
+        english = figure.translate(str.maketrans(".,", ",."))
+        english = re.sub("|".join(_EN_SCALE), lambda m: _EN_SCALE[m.group(0).lower()], english, flags=re.IGNORECASE)
+        if english != figure:
+            found.append(f"\"{figure}\" is \"{english}\"")
+    return f" In English write {', '.join(found)}" if found else ""
 
 
 def _fingerprint(payload: dict) -> str:
@@ -99,7 +115,7 @@ def translate(payload: dict, model, day: date) -> dict:
         for text, original in zip(texts, originals):
             wrong = unsupported_english_number(text, original)
             if wrong:
-                raise Rejected("number", f"\"{wrong}\" is not in the original: {original}")
+                raise Rejected("number", f"\"{wrong}\" is not in the original: {original}{_english_spellings(original)}")
         return texts
 
     outcome = ask_json(model, PROMPT.format(payload=json.dumps({"t": originals}, ensure_ascii=False)), check,
