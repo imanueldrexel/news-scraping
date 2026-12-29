@@ -17,6 +17,9 @@ SYS-377 (#777), Story Fingerprint and story-flow pages:
 SYS-382 (#783), Story Fingerprint with a link or a headline:
     venv\Scripts\python.exe scripts\check_web_ux.py sidik         # suggestions, targets, no errors, p95 (AC5)
 
+SYS-383 (#784), layout, diagrams, controls and dark overlays:
+    venv\Scripts\python.exe scripts\check_web_ux.py layout        # jumps, gaps, tables, diagrams, /jaringan (AC3, AC4)
+
 Each run starts its own web server on a free port (never 8000, the owner's) with a read-only database session,
 no API key and no .env, and stops it again. It only GETs pages and taps them; no question is ever asked, so no model is
 called. Exit 0 = every check passed, 1 = a check failed, 2 = could not run.
@@ -148,7 +151,7 @@ def server_env(base: dict) -> dict:
     """The server's environment: no key or token, a read-only database session, no model warm-up."""
     env = {k: v for k, v in base.items() if not SECRET_NAME.search(k)}
     env["PGOPTIONS"] = f"{env.get('PGOPTIONS', '')} {READ_ONLY_OPTION}".strip()
-    env.update(RAG_WARM_AT_STARTUP="0", PYTHONUNBUFFERED="1")
+    env.update(RAG_WARM_AT_STARTUP="0", PYTHONUNBUFFERED="1", TIMELINE_ENABLED="1")   # SYS-383: timelines to jump to
     return env
 
 
@@ -838,6 +841,277 @@ def run_sidik(ux: Ux) -> None:
                     ux.check(where, "no vertical scroll", m["scroll_px"] <= 0, f"{m['scroll_px']}px beyond the window")
 
 
+# ── SYS-383: layout, diagrams, controls and overlays ─────────────────────────
+
+LAYOUT_SIZES = (DESKTOP, PHONES[0])
+JUMP_ENTITIES = (20, 301)
+FIRST_CARD_PAGES = ("/sidik", "/jaringan", "/grup", "/grup/492017", "/entitas/20", "/entitas/301/alur",
+                    "/entitas/20/peta-grup", "/peristiwa/61332/spektrum")
+TOP_GAP = (16, 24)
+MIN_CARD_GAP_PX = 12
+MIN_NON_TEXT = 3.0
+MIN_MAP_PX = 338
+
+LAYOUT_JS = HELPERS_JS + r"""
+const bar = () => box(document.querySelector('.topbar')).bottom;
+const ctx = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+const rgba = (css) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = css; ctx.fillRect(0, 0, 1, 1);
+  const d = ctx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat([1]);
+const backdrop = (el) => { const layers = [];
+  for (let n = el; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > 0) { layers.push(c); } if (c[3] === 1) { break; } }
+  return layers.reverse().reduce((under, c) => over(c, under), [255, 255, 255, 1]); };
+const lum = (c) => [0, 1, 2].map((i) => { const v = c[i] / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+"""
+
+
+def _layout_js(body: str) -> str:
+    return "(() => {" + LAYOUT_JS + body + "})()"
+
+
+JUMPS_JS = "(async () => {" + LAYOUT_JS + r"""
+  document.documentElement.style.scrollBehavior = 'auto';
+  const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  const pills = Array.from(document.querySelectorAll('.jump-pill[href^="#"]')).filter(shown);
+  const jumps = [], tops = [];
+  for (const pill of pills) {
+    const href = pill.getAttribute('href'), section = document.querySelector(href);
+    const heading = section && section.querySelector('h1, h2, h3');
+    if (!heading) { jumps.push({href: href, top: null}); continue; }
+    window.scrollTo(0, 0); history.replaceState(null, '', location.pathname); await frame();
+    pill.click(); await frame();
+    jumps.push({href: href, top: box(heading).top, bar: bar()});
+    window.scrollTo(0, 0); await frame();
+    tops.push({href: href, top: box(section).top + scrollY});
+  }
+  window.scrollTo(0, 0);
+  return {jumps: jumps, tops: tops};
+})()"""
+
+FIRST_CARD_JS = _layout_js(r"""
+  const first = Array.from(document.querySelector('main').children).find(shown);
+  return {gap: first ? box(first).top - bar() : null, first: first ? label(first) : null};
+""")
+
+CARD_GAP_JS = _layout_js(r"""
+  const cards = Array.from(document.querySelectorAll('main > .svg-surface')).filter(shown);
+  return {cards: cards.length, gaps: cards.slice(1).map((c, i) => box(c).top - box(cards[i]).bottom)};
+""")
+
+NUMBERS_JS = _layout_js(r"""
+  const columns = {}, wrong = [];
+  Array.from(document.querySelectorAll('table')).forEach((table, t) => {
+    table.querySelectorAll('td.radar-num').forEach((td) => {
+      if (!shown(td)) { return; }
+      const range = document.createRange(); range.selectNodeContents(td);
+      const rects = Array.from(range.getClientRects()).filter((r) => r.width > 1);
+      if (getComputedStyle(td).textAlign !== 'right') { wrong.push(td.textContent.trim()); }
+      if (rects.length) { (columns[t + ':' + td.cellIndex] ||= []).push(Math.max(...rects.map((r) => r.right))); }
+    });
+  });
+  const spread = Object.values(columns).map((xs) => Math.max(...xs) - Math.min(...xs));
+  return {cells: Object.values(columns).reduce((n, xs) => n + xs.length, 0), wrong: wrong, spread: Math.max(0, ...spread)};
+""")
+
+GROUP_TITLES_JS = _layout_js(r"""
+  return {titles: Array.from(document.querySelectorAll('.radar-group-title')).map((el) => {
+    const cs = getComputedStyle(el); return [cs.fontSize, cs.marginTop]; })};
+""")
+
+DIAGRAM_JS = _layout_js(r"""
+  const svg = document.querySelector('.svg-canvas-desktop svg');
+  if (!svg || !shown(svg)) { return {shown: false}; }
+  const inside = (t, r) => t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.top >= r.top - 0.5 && t.bottom <= r.bottom + 0.5;
+  const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5
+    && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+  const out = [];
+  let titles = 0;
+  svg.querySelectorAll('g.svg-node').forEach((g) => {
+    const rect = g.querySelector('rect.svg-node-box'), title = g.querySelector('.svg-node-title');
+    if (!rect || !title) { return; }
+    titles += 1;
+    if (!inside(box(title), box(rect))) { out.push(title.textContent.trim()); }
+  });
+  const rects = Array.from(svg.querySelectorAll('rect.svg-node-box')).map(box);
+  const labels = Array.from(svg.querySelectorAll(':scope > text'));
+  return {shown: true, titles: titles, out: out, labels: labels.length,
+          touching: labels.filter((t) => rects.some((r) => hit(box(t), r))).map((t) => t.textContent.trim())};
+""")
+
+FIELD_JS = _layout_js(r"""
+  const input = document.querySelector('.sidik-row input');
+  const line = rgba(getComputedStyle(input).borderTopColor);
+  return {ratio: Math.min(ratio(line, backdrop(input)), ratio(line, backdrop(input.parentElement)))};
+""")
+
+RING_JS = _layout_js(r"""
+  const input = document.querySelector('#omni-input');
+  input.focus();
+  const cs = getComputedStyle(input);
+  return {focused: document.activeElement === input, style: cs.outlineStyle, width: parseFloat(cs.outlineWidth),
+          ratio: ratio(rgba(cs.outlineColor), backdrop(input))};
+""")
+
+PRESSED_JS = _layout_js(r"""
+  return Object.fromEntries(['jaringan-view', 'jaringan-freeze'].map((id) => {
+    const el = document.getElementById(id), was = el.getAttribute('aria-pressed');
+    el.style.transition = 'none';
+    const look = (on) => { el.setAttribute('aria-pressed', on); const cs = getComputedStyle(el);
+      return cs.backgroundColor + ' / ' + cs.borderTopColor; };
+    const out = {off: look('false'), on: look('true')};
+    el.setAttribute('aria-pressed', was);
+    return [id, out];
+  }));
+""")
+
+# The page behind an overlay: each surface colour with the overlay's paint on top is no lighter than without it.
+OVERLAY_JS = r"""
+  const el = document.querySelector(%r);
+  if (!el || !shown(el)) { return {shown: false}; }
+  const paint = rgba(getComputedStyle(el).backgroundColor), root = getComputedStyle(document.documentElement);
+  const behind = ['--bg', '--surface', '--surface-2', '--ink', '--ink-2', '--accent'];
+  return {shown: true, alpha: paint[3], lighter: behind.filter((name) => {
+    const c = rgba(root.getPropertyValue(name).trim()); return lum(over(paint, c)) > lum(c) + 1e-6; })};
+"""
+
+MAP_JS = _layout_js(r"""
+  const nav = document.querySelector('.mobile-nav');
+  const map = Array.from(document.querySelectorAll('#jaringan3d-stage, #jaringan-wrap')).find(shown);
+  if (!map) { return {map: null, visible: 0}; }
+  window.scrollTo(0, 0);
+  const r = box(map), floor = nav && shown(nav) ? box(nav).top : innerHeight;
+  return {map: label(map), visible: Math.min(r.bottom, floor) - Math.max(r.top, bar())};
+""")
+
+# The controls of the map's form and toolbar; a closed <details> keeps its own content, its summary counts.
+CONTROLS_JS = _layout_js(r"""
+  const all = Array.from(document.querySelectorAll('#jaringan-controls :is(button, input, select, summary),'
+    + ' #jaringan3d-bar :is(button, input, select, summary)')).filter((el) => {
+    const closed = el.closest('details:not([open])');
+    return !el.closest('[hidden]') && !(closed && !(el.tagName === 'SUMMARY' && el.parentElement === closed));
+  });
+  const key = (el, i) => i + ' ' + label(el);
+  const onPage = (el) => { if (!el.checkVisibility()) { return false; } const r = box(el); return r.width > 0 && r.height > 0; };
+  return {total: all.length, hidden: all.map((el, i) => [el, i]).filter(([el]) => !onPage(el)).map(([el, i]) => key(el, i))};
+""")
+
+
+def _until(ux: Ux, expression: str, seconds: float = 60.0) -> bool:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if ux.browser._eval(expression):
+            return True
+        ux.browser._drain(0.3)
+    return False
+
+
+def _jumps(ux: Ux) -> None:
+    for entity in JUMP_ENTITIES:
+        for lang in LANGS:
+            for size in LAYOUT_SIZES:
+                where = ux.open(f"/entitas/{entity}", lang, size)
+                m = ux.wait(JUMPS_JS)
+                under = [f"{j['href']} {j['top'] if j['top'] is None else round(j['top'])}" for j in m["jumps"]
+                         if j["top"] is None or j["top"] < j["bar"] - 0.5 or j["top"] > size[1]]
+                ux.check(where, "every jump pill shows its heading below the top bar", len(m["jumps"]) >= 4 and not under,
+                         f"{len(m['jumps'])} pills, hidden {under}")
+                if size[0] < 960:
+                    order = [t["href"] for t in sorted(m["tops"], key=lambda t: t["top"])]
+                    wanted = [t["href"] for t in m["tops"]]
+                    ux.check(where, "sections follow the pill order", order == wanted, f"pills {wanted}, sections {order}")
+
+
+def _spacing_and_tables(ux: Ux) -> None:
+    for lang in LANGS:
+        for size in LAYOUT_SIZES:
+            for path in FIRST_CARD_PAGES:
+                where = ux.open(path, lang, size)
+                m = ux.js(FIRST_CARD_JS)
+                ux.check(where, f"first card starts {TOP_GAP[0]} to {TOP_GAP[1]}px below the top bar",
+                         m["gap"] is not None and TOP_GAP[0] - 0.5 <= m["gap"] <= TOP_GAP[1] + 0.5,
+                         f"{m['gap']}px at {m['first']}")
+                if path.endswith("/spektrum"):
+                    m = ux.js(CARD_GAP_JS)
+                    ux.check(where, f"the two cards are {MIN_CARD_GAP_PX}px+ apart",
+                             m["cards"] == 2 and min(m["gaps"]) >= MIN_CARD_GAP_PX - 0.5, str(m))
+                elif path == "/grup/492017":
+                    m = ux.js(NUMBERS_JS)
+                    ux.check(where, "numbers right-aligned, one right edge per column",
+                             m["cells"] > 0 and not m["wrong"] and m["spread"] <= 1,
+                             f"{m['cells']} cells, {len(m['wrong'])} not right, spread {m['spread']:.2f}px")
+                elif path == "/grup":
+                    titles = ux.js(GROUP_TITLES_JS)["titles"]
+                    ux.check(where, "group titles are 18px with no top margin",
+                             bool(titles) and all(t == ["18px", "0px"] for t in titles),
+                             f"{len(titles)} titles {sorted(set(map(tuple, titles)))}")
+
+
+def _diagrams(ux: Ux) -> None:
+    for path in ("/entitas/301/alur", "/entitas/20/alur", "/entitas/20/peta-grup"):
+        for lang in LANGS:
+            where = ux.open(path, lang, DESKTOP)
+            m = ux.js(DIAGRAM_JS)
+            ux.check(where, "every node title lies inside its box", m["shown"] and m["titles"] > 0 and not m["out"],
+                     f"{m.get('titles')} titles, outside {m.get('out', [])[:4]}")
+            if path.endswith("peta-grup"):
+                ux.check(where, "no ownership label touches a box", m["shown"] and m["labels"] > 0 and not m["touching"],
+                         f"{m.get('labels')} labels, touching {m.get('touching', [])[:6]}")
+
+
+def _controls(ux: Ux) -> None:
+    for lang in LANGS:
+        for theme in ("light", "dark"):
+            where = ux.open("/sidik", lang, DESKTOP, theme=theme) + f" {theme}"
+            m = ux.js(FIELD_JS)
+            ux.check(where, f"link field border at least {MIN_NON_TEXT}:1", m["ratio"] >= MIN_NON_TEXT, f"{m['ratio']:.2f}:1")
+            ux.tap("[data-omni-open]")
+            m = ux.js(RING_JS)
+            ux.check(where, f"focused search field shows a 2px+ ring at {MIN_NON_TEXT}:1",
+                     m["focused"] and m["style"] != "none" and m["width"] >= 2 and m["ratio"] >= MIN_NON_TEXT,
+                     f"{m['style']} {m['width']}px {m['ratio']:.2f}:1 focused={m['focused']}")
+            if theme == "dark":
+                m = ux.js(_layout_js(OVERLAY_JS % ".omni-backdrop"))
+                ux.check(where, "the search overlay makes the page no lighter",
+                         m["shown"] and m["alpha"] > 0 and not m["lighter"], str(m))
+        where = ux.open("/jaringan", lang, DESKTOP)
+        for name, look in ux.js(PRESSED_JS).items():
+            ux.check(where, f"#{name} looks different when pressed", look["off"] != look["on"], str(look))
+        where = ux.open("/peristiwa/61332/spektrum", lang, PHONES[0], theme="dark") + " dark"
+        ux.tap(".svg-outlet-btn")
+        _until(ux, "!document.querySelector('#context-inspector').hidden", 20)
+        ux.browser._drain(0.5)
+        m = ux.js(_layout_js(OVERLAY_JS % ".inspector-backdrop"))
+        ux.check(where, "the details overlay makes the page no lighter",
+                 m["shown"] and m["alpha"] > 0 and not m["lighter"], str(m))
+
+
+def _jaringan(ux: Ux) -> None:
+    for lang in LANGS:
+        for view, path in (("3d", "/jaringan"), ("2d", "/jaringan?m=2d")):
+            where = ux.open(path, lang, PHONES[0])
+            _until(ux, "!window.JaringanPage || window.JaringanPage.state().ready", 90)
+            ux.browser._drain(1.0)
+            m = ux.js(MAP_JS)
+            ux.check(where, f"the map shows {MIN_MAP_PX}px+ between the bars",
+                     m["visible"] >= MIN_MAP_PX - 0.5 and (view == "3d" or m["map"] == "#jaringan-wrap"),
+                     f"{m['visible']:.0f}px of {m['map']}")
+            before = ux.js(CONTROLS_JS)
+            ux.tap(".jaringan-toggle")
+            after = ux.js(CONTROLS_JS)
+            ux.check(where, "one tap reaches every folded control", bool(before["hidden"]) and not after["hidden"],
+                     f"{len(before['hidden'])} of {before['total']} folded, still hidden {after['hidden']}")
+
+
+def run_layout(ux: Ux) -> None:
+    _jumps(ux)
+    _spacing_and_tables(ux)
+    _diagrams(ux)
+    _controls(ux)
+    _jaringan(ux)
+
+
 COMMANDS = {
     "home": (run_home, "calm phone home (SYS-375 AC4)"),
     "spacing": (run_spacing, "space under the header, overflow, desktop scrollbar (SYS-375 AC5)"),
@@ -848,6 +1122,7 @@ COMMANDS = {
     "spektrum": (run_spektrum, "one phone publication list with delays, page height (SYS-377 AC2)"),
     "alur": (run_alur, "diagram text of 11px+ in its own scroll frame (SYS-377 AC3)"),
     "sidik": (run_sidik, "link or headline with similar headlines (SYS-382 AC5)"),
+    "layout": (run_layout, "jumps, gaps, tables, diagrams, controls and /jaringan (SYS-383 AC3, AC4)"),
 }
 
 

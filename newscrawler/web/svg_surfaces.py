@@ -113,6 +113,23 @@ def _short_label(text_val: str, limit: int = 24) -> str:
     return cleaned[: max(1, limit - 1)].rstrip() + "…"
 
 
+def _text_px(value: str) -> float:
+    """A generous width estimate of .svg-node-title text (12px, weight 600)."""
+    return sum(11.0 if c in "MWmw@%" else 4.2 if c in " .,:;'!|ijlIftr()[]-" else 8.6 if c.isupper() else 7.2
+               for c in value)
+
+
+def _fit_label(text_val: str, max_px: float) -> str:
+    """The text, cut with an ellipsis until it fits a node box."""
+    cleaned = " ".join((text_val or "").split())
+    if _text_px(cleaned) <= max_px:
+        return cleaned
+    cut = cleaned
+    while len(cut) > 1 and _text_px(cut.rstrip() + "…") > max_px:
+        cut = cut[:-1]
+    return cut.rstrip() + "…"
+
+
 def _fmt_pct(val: Optional[float]) -> str:
     if val is None:
         return "—"
@@ -351,6 +368,9 @@ def build_ownership_pyramid_view(entity: dict, stakes: List[dict], blind_spot_id
             "is_cycle": is_cyc,
         })
 
+    stake_in_root = {int(s["holder_entity_id"]): float(s.get("effective_pct") or 0.0)
+                     for s in stakes if int(s["target_entity_id"]) == root_id}
+
     layers: Dict[int, List[dict]] = {}
     for node in nodes_by_id.values():
         layers.setdefault(node["layer"], []).append(node)
@@ -384,11 +404,12 @@ def build_ownership_pyramid_view(entity: dict, stakes: List[dict], blind_spot_id
                 badges.append(copy.SVG_BADGE_CYCLE)
             if n["is_blind_spot"]:
                 badges.append(copy.SVG_BADGE_BLINDSPOT)
-            eff_str = _fmt_pct(n["effective_pct"]) if n["layer"] > 0 else copy.SVG_PYRAMID_ROOT_TAG
+            eff_str = (copy.SVG_PYRAMID_ROOT_TAG if n["entity_id"] == root_id
+                       else _fmt_pct(stake_in_root.get(n["entity_id"], n["effective_pct"])))
             positioned_nodes.append({
                 "entity_id": n["entity_id"],
                 "name": n["name"],
-                "short_name": _short_label(n["name"], 22),
+                "short_name": _fit_label(n["name"], node_w - 18),
                 "ticker": n["ticker"],
                 "layer": lvl,
                 "x": x,
@@ -408,13 +429,26 @@ def build_ownership_pyramid_view(entity: dict, stakes: List[dict], blind_spot_id
         if e["source"] in pos_map and e["target"] in pos_map:
             sx, sy = pos_map[e["source"]]
             tx, ty = pos_map[e["target"]]
-            x1, y1 = sx + node_w // 2, sy + node_h
-            x2, y2 = tx + node_w // 2, ty
-            mid_y = (y1 + y2) // 2
+            x1, x2 = sx + node_w // 2, tx + node_w // 2
+            if sy == ty:
+                y1 = y2 = sy + node_h
+                c1 = c2 = y1 + gap_y - 6
+                label_x, label_y = (x1 + x2) // 2, y1 + gap_y - 5   # below the next-row labels
+                svg_h = max(svg_h, y1 + gap_y + pad_y)
+            else:
+                down = 1 if ty > sy else -1
+                y1, y2 = (sy + node_h, ty) if down > 0 else (sy, ty + node_h)
+                c1 = c2 = (y1 + y2) // 2
+                if abs(y2 - y1) == gap_y:
+                    label_x, label_y = (x1 + x2) // 2, c1 + 4
+                elif e["source"] == root_id:  # skips a row: label next to the other company, one per edge
+                    label_x, label_y = x2, y2 - down * (gap_y // 2) + 4
+                else:
+                    label_x, label_y = x1, y1 + down * (gap_y // 2) + 4
             positioned_edges.append({
-                "d": f"M {x1} {y1} C {x1} {mid_y}, {x2} {mid_y}, {x2} {y2}",
-                "label_x": (x1 + x2) // 2,
-                "label_y": mid_y - 4,
+                "d": f"M {x1} {y1} C {x1} {c1}, {x2} {c2}, {x2} {y2}",
+                "label_x": label_x,
+                "label_y": label_y,
                 "effective_label": e["effective_label"],
                 "is_cycle": e["is_cycle"],
             })
@@ -510,7 +544,7 @@ def build_story_arc_dag_view(entity: dict, arcs: List[dict], edges: List[dict], 
             positioned_nodes.append({
                 "event_id": ev_id,
                 "label": ev.get("label") or copy.SVG_EVENT_FALLBACK.format(id=ev_id),
-                "short_label": _short_label(ev.get("label") or copy.SVG_EVENT_FALLBACK.format(id=ev_id), 26),
+                "short_label": _fit_label(ev.get("label") or copy.SVG_EVENT_FALLBACK.format(id=ev_id), node_w - 38),
                 "date_label": date_label,
                 "n_outlets": outlets,
                 "n_canonical": int(ev.get("n_canonical") or 0),

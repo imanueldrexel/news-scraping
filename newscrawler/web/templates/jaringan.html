@@ -36,6 +36,9 @@
     <p class="svg-surface-sub">{{ copy.JARINGAN_SUB }}</p>
   </header>
 
+  <button type="button" class="jaringan-toggle" data-filter-toggle aria-expanded="false"
+          aria-controls="jaringan-controls{% if three_d %} jaringan3d-bar{% endif %}">{{ copy.JARINGAN_CONTROLS }}</button>
+
   {%- set filters %}
     <div class="field jaringan-field">
       <label for="jaringan-window">{{ copy.JARINGAN_WINDOW_LABEL }}</label>
