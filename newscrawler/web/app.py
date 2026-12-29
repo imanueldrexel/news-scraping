@@ -113,6 +113,8 @@ def _jaringan_href() -> str:
 
 
 templates.env.globals["jaringan_href"] = _jaringan_href
+# SYS-385: the one icon macro, for every template.
+templates.env.globals["icon"] = templates.env.get_template("_icons.html").module.icon
 # SYS-348: `noindex` only on the owner's private loopback view.
 templates.env.globals["private_prices_allowed"] = public_safe.private_prices_allowed
 app.mount("/static", StaticFiles(directory=str(_BASE / "static")), name="static")

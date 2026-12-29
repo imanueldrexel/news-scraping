@@ -37,6 +37,10 @@
     return e;
   }
   function news(e, text) { e.textContent = text; e.lang = "id"; return e; }
+  function external(a) {   // SYS-385: the publisher link leaves the site
+    var tpl = document.getElementById("icon-external");
+    if (tpl && tpl.content) { a.appendChild(tpl.content.firstElementChild.cloneNode(true)); }
+  }
   function kindOfType(t) { return t === "PERSON" ? "P" : t === "LOCATION" ? "L" : "O"; }
   function say(text) {
     var n = $("jaringan-notice");
@@ -223,6 +227,7 @@
         var li = el("li"), t;
         if (h.url) { t = el("a"); t.href = h.url; t.target = "_blank"; t.rel = "noopener noreferrer"; } else { t = el("span"); }
         li.appendChild(news(t, h.headline));
+        if (h.url) { external(t); }
         li.appendChild(el("small", "", " " + h.source + (h.date ? " · " + h.date : "")));
         if (h.snippet) { li.appendChild(news(el("q", "jaringan-snippet"), h.snippet)); }
         ul.appendChild(li);

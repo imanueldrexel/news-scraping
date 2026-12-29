@@ -3,7 +3,7 @@
 {% block content %}
 <main class="page">
   <section class="entity-head surface-card" aria-labelledby="entity-name">
-    <a class="entity-breadcrumb" href="/entitas">{{ copy.ENTITY_BREADCRUMB }}</a>
+    <a class="entity-breadcrumb" href="/entitas">{{ icon("chevron", 16) }}{{ copy.ENTITY_BREADCRUMB }}</a>
     <div class="entity-head-top">
       <div class="entity-head-main">
         <div class="entity-badges">
@@ -224,7 +224,7 @@
         <ol class="entity-articles">
           {% for a in page.headlines %}
           <li>
-            {% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+            {% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}{{ icon("external", 16) }}</a>{% else %}{{ a.headline }}{% endif %}
             <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span>
           </li>
           {% endfor %}
@@ -322,7 +322,7 @@
             <p class="rail-name"{{ news_lang() }}>{{ s.judul }}</p>
             <ul class="entity-articles">
               {% for a in s.articles %}
-              <li{{ news_lang() }}>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+              <li{{ news_lang() }}>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}{{ icon("external", 16) }}</a>{% else %}{{ a.headline }}{% endif %}
                 <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span></li>
               {% endfor %}
             </ul>
@@ -344,10 +344,10 @@
             </p>
             {% if p.articles %}
             <details>
-              <summary>{{ copy.ENTITY_SHARED }}</summary>
+              <summary>{{ icon("chevron", 16) }}{{ copy.ENTITY_SHARED }}</summary>
               <ul class="entity-articles">
                 {% for a in p.articles %}
-                <li{{ news_lang() }}>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+                <li{{ news_lang() }}>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}{{ icon("external", 16) }}</a>{% else %}{{ a.headline }}{% endif %}
                   <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span></li>
                 {% endfor %}
               </ul>

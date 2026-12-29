@@ -23,6 +23,9 @@ SYS-383 (#784), layout, diagrams, controls and dark overlays:
 SYS-384 (#785), spacing, border depth, tags against chips:
     venv\Scripts\python.exe scripts\check_web_ux.py surfaces      # padding, boxes, borders, rings, targets (AC3, AC4)
 
+SYS-385 (#786), type scale, serif headlines and icons:
+    venv\Scripts\python.exe scripts\check_web_ux.py typography    # 12px floor, faces, icons, close targets (AC4)
+
 Each run starts its own web server on a free port (never 8000, the owner's) with a read-only database session,
 no API key and no .env, and stops it again. It only GETs pages and taps them; no question is ever asked, so no model is
 called. Exit 0 = every check passed, 1 = a check failed, 2 = could not run.
@@ -1326,6 +1329,150 @@ def run_surfaces(ux: Ux) -> None:
     ux.check("surfaces", "static labels were found to hover", hovered_total > 0, f"{hovered_total}")
 
 
+# ── SYS-385: type scale, serif headlines, icons ──────────────────────────────
+
+MIN_TEXT_PX = 12
+MIN_FIELD_PX = 16
+MIN_CLOSE_PX = 44
+ICON_STROKE_PX = 1.5
+HEADLINES = (".card-title", ".entity-articles li", ".timeline-label", ".timeline-single-source a", ".edisi-quick-text",
+             "#sidik-publications .svg-tree-link", ".sidik-similar-link", ".inspector-angles a", ".inspector-list-item",
+             ".inspector-moment-label", ".edisi-story-title")
+TOOLS = ("button:not(.svg-tree-link)", "nav a", "table th", "table td", "input", "select", "textarea", ".filter-chip",
+         ".chip-radio span")
+CLOSERS = ("button[data-omni-close]", "[data-inspector-close]", "[data-pick-clear]", ".rail-unpin-btn",
+           "[data-remove-filter]")
+
+TYPE_JS = "(() => {" + HELPERS_JS + r"""
+  const family = (el) => getComputedStyle(el).fontFamily.split(',')[0].replace(/["']/g, '').trim();
+  const name = (el) => label(el) + ' "' + (el.textContent || el.value || '').trim().slice(0, 30) + '"';
+  const small = [], arial = [];
+  let texts = 0;
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('template, script, style, .icon-sprite')) { continue; }
+    const svg = el instanceof SVGElement;
+    const field = el.matches('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea');
+    const text = field || Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!text || el.tagName === 'OPTION' || !shown(el)) { continue; }
+    texts += 1;
+    let px = parseFloat(getComputedStyle(el).fontSize);
+    if (svg && el.getScreenCTM) { const m = el.getScreenCTM(); px *= Math.hypot(m.a, m.b); }
+    if (px < MIN - 0.05) { small.push(name(el) + ' ' + px.toFixed(1) + 'px'); }
+    if (/^arial$/i.test(family(el))) { arial.push(name(el)); }
+  }
+  const fields = Array.from(document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea'))
+    .filter(shown).filter((el) => parseFloat(getComputedStyle(el).fontSize) < FIELD - 0.05)
+    .map((el) => name(el) + ' ' + getComputedStyle(el).fontSize);
+  const faces = (selectors, want) => {
+    let count = 0; const wrong = [];
+    for (const sel of selectors) {
+      for (const el of document.querySelectorAll(sel)) {
+        if (!shown(el)) { continue; }
+        count += 1;
+        if (family(el) !== want) { wrong.push(sel + ' ' + name(el) + ' ' + family(el)); }
+      }
+    }
+    return {count: count, wrong: wrong};
+  };
+  const bigger = [];
+  let h3 = null;
+  for (const el of document.querySelectorAll('h3, h4')) {
+    if (!shown(el)) { continue; }
+    if (el.tagName === 'H3') { h3 = el; continue; }
+    if (h3 && parseFloat(getComputedStyle(el).fontSize) > parseFloat(getComputedStyle(h3).fontSize) + 0.05) {
+      bigger.push(name(el) + ' over ' + name(h3));
+    }
+  }
+  let icons = 0; const strokes = [];
+  for (const el of document.querySelectorAll('svg.icon')) {
+    if (!shown(el)) { continue; }
+    icons += 1;
+    const width = el.clientWidth || parseFloat(getComputedStyle(el).width);
+    const px = parseFloat(getComputedStyle(el).strokeWidth) * width / 24;
+    const use = el.querySelector('use');
+    if (Math.abs(px - STROKE) > 0.1 || !use || !use.getAttribute('href').startsWith('#') || !document.querySelector(use.getAttribute('href'))) {
+      strokes.push(label(el.parentElement) + ' ' + px.toFixed(2) + 'px');
+    }
+  }
+  let closers = 0; const tight = [];
+  for (const sel of CLOSE) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (!shown(el)) { continue; }
+      closers += 1;
+      const r = box(el);
+      if (r.width < TARGET - 0.5 || r.height < TARGET - 0.5 || !el.getAttribute('aria-label')) {
+        tight.push(sel + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+      }
+    }
+  }
+  const foreign = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => !u.startsWith(location.origin) && !u.startsWith('data:'));
+  return {texts: texts, small: small, arial: arial, fields: fields, serif: faces(SERIF, 'Nusa Serif'), sans: faces(SANS, 'Nusa Sans'),
+          bigger: bigger, icons: icons, strokes: strokes, closers: closers, tight: tight, foreign: foreign};
+})()"""
+
+
+def _type_checks(ux: Ux, where: str, size, totals: dict) -> None:
+    import json
+    probe = TYPE_JS
+    for key, value in (("MIN", MIN_TEXT_PX), ("FIELD", MIN_FIELD_PX), ("TARGET", MIN_CLOSE_PX),
+                       ("STROKE", ICON_STROKE_PX), ("SERIF", list(HEADLINES)), ("SANS", list(TOOLS)),
+                       ("CLOSE", list(CLOSERS))):
+        probe = re.sub(r"(?<![\w.])%s(?![\w:])" % key, lambda _m: json.dumps(value), probe)
+    m = ux.js(probe)
+    phone = size == PHONES[0]
+    ux.check(where, f"no visible text under {MIN_TEXT_PX}px", m["texts"] > 0 and not m["small"],
+             f"{m['texts']} texts, small {m['small'][:6]}")
+    ux.check(where, "no text in Arial", not m["arial"], str(m["arial"][:6]))
+    if phone:
+        ux.check(where, f"fields at least {MIN_FIELD_PX}px", not m["fields"], str(m["fields"][:6]))
+        ux.check(where, f"close targets at least {MIN_CLOSE_PX}px with a name", not m["tight"],
+                 f"{m['closers']} closers, {m['tight'][:6]}")
+    ux.check(where, "headlines in Nusa Serif", not m["serif"]["wrong"], f"{m['serif']['count']} headlines, {m['serif']['wrong'][:5]}")
+    ux.check(where, "tools in Nusa Sans", not m["sans"]["wrong"], f"{m['sans']['count']} tools, {m['sans']['wrong'][:5]}")
+    ux.check(where, "no h4 larger than the h3 above it", not m["bigger"], str(m["bigger"][:5]))
+    ux.check(where, f"icon strokes {ICON_STROKE_PX}px", not m["strokes"], f"{m['icons']} icons, {m['strokes'][:5]}")
+    ux.check(where, "nothing loads from another host", not m["foreign"], str(m["foreign"][:5]))
+    totals["serif"] += m["serif"]["count"]
+    totals["icons"] += m["icons"]
+    totals["closers"] += m["closers"] if phone else 0
+
+
+def _open_inspector(ux: Ux, path: str, lang: str, size, trigger: str) -> str:
+    where = ux.open(path, lang, size) + f" {trigger}"
+    ux.browser._eval(f"(() => {{ const el = Array.from(document.querySelectorAll({trigger!r}))"
+                     ".find((e) => e.getBoundingClientRect().width > 1); if (el) { el.dispatchEvent("
+                     "new MouseEvent('click', {bubbles: true, cancelable: true})); } })()")
+    opened = _until(ux, "!!document.querySelector('#context-inspector:not([hidden]) .inspector-header')", 30)
+    ux.check(where, "the inspector opens", opened)
+    return where
+
+
+def run_typography(ux: Ux) -> None:
+    latest = [path for path, _leads in _editions(ux)[:2]]
+    headline = _recent_inputs()[1][0]
+    similar = "/sidik?" + urlencode({"url": headline})
+    totals = {"serif": 0, "icons": 0, "closers": 0}
+    for lang in LANGS:
+        for size in (PHONES[0], DESKTOP):
+            for path in SURFACE_PAGES + tuple(latest) + (similar,):
+                where = ux.open(path, lang, size)
+                if path == "/jaringan":
+                    _until(ux, "!window.JaringanPage || window.JaringanPage.state().ready", 90)
+                _type_checks(ux, where, size, totals)
+            # the search dialog, with one pinned entity so its remove button is measured
+            ux.open("/", lang, size)
+            ux.browser._eval("localStorage.setItem('na-pinned-entities', JSON.stringify([{id: '20', name: 'Bank Indonesia', ticker: ''}]))")
+            where = ux.open("/", lang, size) + " search dialog"
+            ux.browser._eval("document.querySelector('.topbar-omni-btn').click()")
+            _type_checks(ux, where, size, totals)
+            ux.browser._eval("localStorage.removeItem('na-pinned-entities')")
+            for path, trigger in (("/entitas", ".entity-dir-card"), ("/entitas/301/alur", ".svg-node, .svg-tree-link"),
+                                  ("/peristiwa/61332/spektrum", ".svg-outlet-btn")):
+                _type_checks(ux, _open_inspector(ux, path, lang, size, trigger), size, totals)
+    ux.check("typography", "headlines, icons and close buttons were found", all(totals.values()), str(totals))
+
+
+
 COMMANDS = {
     "home": (run_home, "calm phone home (SYS-375 AC4)"),
     "spacing": (run_spacing, "space under the header, overflow, desktop scrollbar (SYS-375 AC5)"),
@@ -1338,6 +1485,7 @@ COMMANDS = {
     "sidik": (run_sidik, "link or headline with similar headlines (SYS-382 AC5)"),
     "layout": (run_layout, "jumps, gaps, tables, diagrams, controls and /jaringan (SYS-383 AC3, AC4)"),
     "surfaces": (run_surfaces, "card padding, border depth, tags against chips, focus and targets (SYS-384 AC3, AC4)"),
+    "typography": (run_typography, "text size, faces, icons and close targets (SYS-385 AC4)"),
 }
 
 

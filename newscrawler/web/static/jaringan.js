@@ -20,6 +20,10 @@
   // SYS-356 (#730): on the 3D page `data-view` is set; this script then draws only what the page hands it
   // (window.Jaringan2D.show) and reports the reader's choices as `jaringan:*` events on #jaringan.
   var VIEW = !!root.dataset.view;
+  function external(a) {   // SYS-385: the publisher link leaves the site
+    var tpl = document.getElementById("icon-external");
+    if (tpl && tpl.content) { a.appendChild(tpl.content.firstElementChild.cloneNode(true)); }
+  }
   function emit(name, detail) { root.dispatchEvent(new CustomEvent("jaringan:" + name, { detail: detail })); }
 
   var S = {
@@ -418,7 +422,7 @@
         h.headlines.forEach(function (hl) {
           var p = document.createElement("li"), t;
           if (hl.url) { t = document.createElement("a"); t.href = hl.url; t.target = "_blank"; t.rel = "noopener noreferrer"; } else { t = document.createElement("span"); }
-          t.textContent = hl.headline; tag(t, true); p.appendChild(t);
+          t.textContent = hl.headline; tag(t, true); if (hl.url) { external(t); } p.appendChild(t);
           var src = document.createElement("small"); src.textContent = " " + hl.source; p.appendChild(src);
           if (hl.snippet) {   // the sentence that names both ends: news, so lang="id" whatever the page language
             var snippet = document.createElement("q"); snippet.className = "jaringan-snippet"; snippet.textContent = hl.snippet; tag(snippet, true); p.appendChild(snippet);

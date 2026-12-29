@@ -37,7 +37,7 @@
   </header>
 
   <button type="button" class="jaringan-toggle" data-filter-toggle aria-expanded="false"
-          aria-controls="jaringan-controls{% if three_d %} jaringan3d-bar{% endif %}">{{ copy.JARINGAN_CONTROLS }}</button>
+          aria-controls="jaringan-controls{% if three_d %} jaringan3d-bar{% endif %}">{{ copy.JARINGAN_CONTROLS }}{{ icon("chevron", 16) }}</button>
 
   {%- set filters %}
     <div class="field jaringan-field">
@@ -74,7 +74,7 @@
                placeholder="{{ copy.JARINGAN_PICK_PLACEHOLDER }}"{% if pick %} hidden{% endif %}>
         <span class="jaringan-chip" id="jaringan-{{ side }}-chip"{% if not pick %} hidden{% endif %}>
           <span class="jaringan-chip-name"{{ news_lang() }}>{{ pick[1] if pick else "" }}</span>
-          <button type="button" class="jaringan-chip-x" data-pick-clear="{{ side }}" aria-label="{{ copy.JARINGAN_CLEAR }}">×</button>
+          <button type="button" class="jaringan-chip-x" data-pick-clear="{{ side }}" aria-label="{{ copy.JARINGAN_CLEAR }}">{{ icon("close", 20) }}</button>
         </span>
         <ul class="jaringan-suggest" id="jaringan-{{ side }}-list" role="listbox" hidden></ul>
       </div>
@@ -94,7 +94,7 @@
 {{ picks }}
 {{ actions }}
     <details class="jaringan-advanced">
-      <summary>{{ copy.JARINGAN_ADVANCED }}</summary>
+      <summary>{{ icon("chevron", 16) }}{{ copy.JARINGAN_ADVANCED }}</summary>
       <div class="jaringan-advanced-body">
 {{ filters }}
       </div>
@@ -125,7 +125,7 @@
       <button type="button" class="btn btn-secondary btn-sm" id="jaringan-share">{{ copy.JARINGAN_SHARE }}</button>
     </div>
     <details class="jaringan-motion">
-      <summary>{{ copy.JARINGAN_MOTION }}</summary>
+      <summary>{{ icon("chevron", 16) }}{{ copy.JARINGAN_MOTION }}</summary>
       <div class="jaringan-motion-body">
         <label for="jaringan-gravity">{{ copy.JARINGAN_GRAVITY }}</label>
         <input type="range" id="jaringan-gravity" min="0" max="100" value="0">
@@ -145,9 +145,9 @@
       <canvas id="jaringan-canvas" class="jaringan-canvas" width="300" height="300" tabindex="0"
               role="img" aria-label="{{ copy.JARINGAN_CANVAS_LABEL }}"></canvas>
       <div class="jaringan-zoom">
-        <button type="button" class="btn btn-secondary btn-sm" data-zoom="in" aria-label="{{ copy.JARINGAN_ZOOM_IN }}" title="{{ copy.JARINGAN_ZOOM_IN }}">+</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-zoom="out" aria-label="{{ copy.JARINGAN_ZOOM_OUT }}" title="{{ copy.JARINGAN_ZOOM_OUT }}">−</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-zoom="fit" aria-label="{{ copy.JARINGAN_ZOOM_RESET }}" title="{{ copy.JARINGAN_ZOOM_RESET }}">⤢</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="in" aria-label="{{ copy.JARINGAN_ZOOM_IN }}" title="{{ copy.JARINGAN_ZOOM_IN }}">{{ icon("plus", 20) }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="out" aria-label="{{ copy.JARINGAN_ZOOM_OUT }}" title="{{ copy.JARINGAN_ZOOM_OUT }}">{{ icon("minus", 20) }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="fit" aria-label="{{ copy.JARINGAN_ZOOM_RESET }}" title="{{ copy.JARINGAN_ZOOM_RESET }}">{{ icon("fit", 20) }}</button>
       </div>
       <p class="jaringan-status" id="jaringan-status" role="status" aria-live="polite">{{ copy.JARINGAN_LOADING }}</p>
       <ul class="jaringan-legend" id="jaringan-legend" aria-hidden="true"></ul>
@@ -167,9 +167,9 @@
           <p class="jaringan-empty" id="jaringan-empty">{{ copy.JARINGAN_DRAWER_EMPTY }}</p>
           <p class="jaringan-hop-meta" id="jaringan-summary"></p>
           <div class="jaringan-stepper" id="jaringan-stepper" hidden>
-            <button type="button" class="btn btn-secondary btn-sm" id="jaringan-hop-prev" aria-label="{{ copy.JARINGAN_HOP_PREV }}" title="{{ copy.JARINGAN_HOP_PREV }}">‹</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="jaringan-hop-prev" aria-label="{{ copy.JARINGAN_HOP_PREV }}" title="{{ copy.JARINGAN_HOP_PREV }}">{{ icon("chevron", 20) }}</button>
             <span id="jaringan-hop-label" role="status"></span>
-            <button type="button" class="btn btn-secondary btn-sm" id="jaringan-hop-next" aria-label="{{ copy.JARINGAN_HOP_NEXT }}" title="{{ copy.JARINGAN_HOP_NEXT }}">›</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="jaringan-hop-next" aria-label="{{ copy.JARINGAN_HOP_NEXT }}" title="{{ copy.JARINGAN_HOP_NEXT }}">{{ icon("chevron", 20) }}</button>
           </div>
           <ol class="jaringan-hops" id="jaringan-hops"></ol>
           <div class="jaringan-proof" id="jaringan-proof" aria-live="polite"></div>
@@ -186,9 +186,9 @@
       <canvas id="jaringan-canvas" class="jaringan-canvas" width="300" height="300" tabindex="0"
               role="img" aria-label="{{ copy.JARINGAN_CANVAS_LABEL }}"></canvas>
       <div class="jaringan-zoom">
-        <button type="button" class="btn btn-secondary btn-sm" data-zoom="in" aria-label="{{ copy.JARINGAN_ZOOM_IN }}" title="{{ copy.JARINGAN_ZOOM_IN }}">+</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-zoom="out" aria-label="{{ copy.JARINGAN_ZOOM_OUT }}" title="{{ copy.JARINGAN_ZOOM_OUT }}">−</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-zoom="fit" aria-label="{{ copy.JARINGAN_ZOOM_RESET }}" title="{{ copy.JARINGAN_ZOOM_RESET }}">⤢</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="in" aria-label="{{ copy.JARINGAN_ZOOM_IN }}" title="{{ copy.JARINGAN_ZOOM_IN }}">{{ icon("plus", 20) }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="out" aria-label="{{ copy.JARINGAN_ZOOM_OUT }}" title="{{ copy.JARINGAN_ZOOM_OUT }}">{{ icon("minus", 20) }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-zoom="fit" aria-label="{{ copy.JARINGAN_ZOOM_RESET }}" title="{{ copy.JARINGAN_ZOOM_RESET }}">{{ icon("fit", 20) }}</button>
       </div>
       <p class="jaringan-status" id="jaringan-status" role="status" aria-live="polite">{{ copy.JARINGAN_LOADING }}</p>
       <ul class="jaringan-legend" id="jaringan-legend" aria-hidden="true"></ul>

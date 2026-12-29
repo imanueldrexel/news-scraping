@@ -42,7 +42,7 @@
               {% endfor %}
             </ul>
             {% endif %}
-            {% if c.link %}<a class="card-link" href="{{ c.link }}" target="_blank" rel="noopener noreferrer">{{ copy.READ_AT.format(outlet=c.outlet) }}</a>{% endif %}
+            {% if c.link %}<a class="card-link" href="{{ c.link }}" target="_blank" rel="noopener noreferrer">{{ copy.READ_AT.format(outlet=c.outlet) }}{{ icon("external", 16) }}</a>{% endif %}
           </div>
         </li>
         {% endfor %}
@@ -76,6 +76,6 @@
 <ul class="active-filters" id="active-filters" hx-swap-oob="true" aria-label="{{ copy.ACTIVE_FILTERS_LABEL }}"
     data-remove-template="{{ copy.REMOVE_FILTER }}">
   {%- for field, label in filters.chips() %}
-  <li><button type="button" data-remove-filter="{{ field }}" aria-label="{{ copy.REMOVE_FILTER.format(label=label) }}">{{ label }} <span aria-hidden="true">×</span></button></li>
+  <li><button type="button" data-remove-filter="{{ field }}" aria-label="{{ copy.REMOVE_FILTER.format(label=label) }}">{{ label }} {{ icon("close", 16) }}</button></li>
   {%- endfor %}
 </ul>

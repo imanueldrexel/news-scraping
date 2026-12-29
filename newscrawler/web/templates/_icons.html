@@ -1,0 +1,4 @@
+{#- SYS-385: every interface icon, from the sprite in base.html (static/icons-NOTICE.txt). size is 16 or 20. -#}
+{%- macro icon(name, size) -%}
+<svg class="icon icon-{{ name }} icon-{{ size }}" width="{{ size }}" height="{{ size }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}

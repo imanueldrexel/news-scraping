@@ -15,7 +15,7 @@
       {% if item.source_name or item.as_of %}
       <div class="edisi-ticker-meta">
         {% if item.source_url and item.source_name %}
-        <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ item.source_name }}</a>
+        <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ item.source_name }}{{ icon("external", 16) }}</a>
         {% elif item.source_name %}
         <span>{{ item.source_name }}</span>
         {% endif %}
