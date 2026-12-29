@@ -121,7 +121,7 @@ def _clean_test_db_at_session_start():
         _apply_pending_migrations(conn)
         with conn.cursor() as cur:
             cur.execute(
-                "TRUNCATE chunks, entity_mentions, entity_aliases, entities, "
+                "TRUNCATE chunks, entity_mentions, entity_aliases, entity_merges, entities, "
                 "articles, api_usage_log, crawl_log, sitemaps "
                 "RESTART IDENTITY CASCADE"
             )
