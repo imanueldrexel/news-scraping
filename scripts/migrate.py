@@ -89,6 +89,7 @@ MIGRATIONS = [
     "migrate_event_voice_balance.sql",
     "migrate_briefing_profiles.sql",
     "migrate_story_arc_dags.sql",
+    "migrate_entity_merges_past_survivor.sql",
 ]
 
 # Superseded/dead files kept in scripts/ for reference only -- excluded from both the
