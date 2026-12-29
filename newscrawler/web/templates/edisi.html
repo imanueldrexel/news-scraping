@@ -9,7 +9,7 @@
   <article class="edisi-shell">
     <section class="edisi-masthead" aria-labelledby="edisi-title">
       <div class="edisi-masthead-top">
-        <a class="edisi-back-link" href="/edisi">{{ copy.EDISI_ARCHIVE_BACK }}</a>
+        <a class="edisi-back-link" href="/edisi">{{ icon("chevron", 16) }}{{ copy.EDISI_ARCHIVE_BACK }}</a>
         <span class="edisi-dateline">{{ edition.dateline }}</span>
       </div>
       <h1 class="edisi-title" id="edisi-title"{{ edition_lang }}>{{ edition.title }}</h1>
@@ -40,7 +40,7 @@
           {% endfor %}
         </ul>
         {% elif block.kind == "link" %}
-        <p><a class="edisi-source-chip" href="{{ block.href }}" target="_blank" rel="noopener noreferrer">{{ block.text }}</a></p>
+        <p><a class="edisi-source-chip" href="{{ block.href }}" target="_blank" rel="noopener noreferrer">{{ block.text }}{{ icon("external", 16) }}</a></p>
         {% else %}
         <p{{ edition_lang }}>{{ block.text }}</p>
         {% endif %}
@@ -104,7 +104,7 @@
           {% if story.is_arc and (story.timeline or story.watch_next) %}
           <details class="edisi-arc-drawer" id="arc-{{ story.id }}">
             <summary class="edisi-arc-summary">
-              <span class="edisi-arc-title">{{ copy.EDISI_ARC_LABEL }}</span>
+              <span class="edisi-arc-title">{{ icon("chevron", 16) }}{{ copy.EDISI_ARC_LABEL }}</span>
               {% if story.timeline %}<span class="edisi-arc-count">{{ copy.EDISI_ARC_COUNT.format(n=copy.angka(story.timeline | length)) }}</span>{% endif %}
             </summary>
             <div class="edisi-arc-body">
@@ -158,7 +158,7 @@
           <div class="edisi-sources" aria-label="{{ copy.EDISI_SOURCES_LABEL }}">
             {% for src in story.sources %}
               {% if src.url %}
-              <a class="edisi-source-chip" href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ copy.READ_AT.format(outlet=src.outlet) }}</a>
+              <a class="edisi-source-chip" href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ copy.READ_AT.format(outlet=src.outlet) }}{{ icon("external", 16) }}</a>
               {% else %}
               <span class="edisi-source-chip">{{ src.outlet }}</span>
               {% endif %}
@@ -179,7 +179,7 @@
         {% if edition.sponsor_slot.title %}<h2 class="edisi-sponsor-title"{{ edition_lang }}>{{ edition.sponsor_slot.title }}</h2>{% endif %}
         {% if edition.sponsor_slot.body %}<p class="edisi-sponsor-body"{{ edition_lang }}>{{ edition.sponsor_slot.body }}</p>{% endif %}
         {% if edition.sponsor_slot.cta_url and edition.sponsor_slot.cta_text %}
-        <a class="edisi-sponsor-cta" href="{{ edition.sponsor_slot.cta_url }}" target="_blank" rel="noopener noreferrer">{{ edition.sponsor_slot.cta_text }}</a>
+        <a class="edisi-sponsor-cta" href="{{ edition.sponsor_slot.cta_url }}" target="_blank" rel="noopener noreferrer">{{ edition.sponsor_slot.cta_text }}{{ icon("external", 16) }}</a>
         {% endif %}
       </aside>
       {% endif %}
@@ -203,7 +203,7 @@
             <span class="edisi-quick-tag">{{ hit.section_short }}</span>
             <span class="edisi-quick-text"{{ edition_lang }}>{{ hit.text }}</span>
             {% if hit.source_url and hit.source_name %}
-            <a class="edisi-quick-link" href="{{ hit.source_url }}" target="_blank" rel="noopener noreferrer">{{ hit.source_name }}</a>
+            <a class="edisi-quick-link" href="{{ hit.source_url }}" target="_blank" rel="noopener noreferrer">{{ hit.source_name }}{{ icon("external", 16) }}</a>
             {% endif %}
           </li>
           {% endfor %}

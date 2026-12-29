@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ copy.GRUP_DETAIL_TITLE.format(name=group.holder_name) }}{% endblock %}
+{% block serif_preload %}{% endblock %}
 {% block content %}
 <main class="page">
   <section class="entity-head surface-card" aria-labelledby="grup-detail-name">
-    <a class="entity-breadcrumb" href="/grup">{{ copy.GRUP_BACK }}</a>
+    <a class="entity-breadcrumb" href="/grup">{{ icon("chevron", 16) }}{{ copy.GRUP_BACK }}</a>
     <div class="entity-head-top">
       <div class="entity-head-main">
         <div class="entity-badges">

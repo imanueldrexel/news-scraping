@@ -9,7 +9,7 @@
       <p class="inspector-meta">{{ detail.subtitle }}</p>
     </div>
     <div class="inspector-head-controls">
-      <button type="button" class="inspector-close-btn" data-inspector-close aria-label="{{ copy.INSPECTOR_CLOSE }}">×</button>
+      <button type="button" class="inspector-close-btn" data-inspector-close aria-label="{{ copy.INSPECTOR_CLOSE }}">{{ icon("close", 20) }}</button>
     </div>
   </div>
 
@@ -25,7 +25,7 @@
       {% for it in detail["items"] %}
       <li class="inspector-list-item">
         {% if it.link %}
-        <a href="{{ it.link }}" target="_blank" rel="noopener noreferrer">{{ it.title }}</a>
+        <a href="{{ it.link }}" target="_blank" rel="noopener noreferrer">{{ it.title }}{{ icon("external", 16) }}</a>
         {% else %}
         <strong{{ news_lang() }}>{{ it.title }}</strong>
         {% endif %}

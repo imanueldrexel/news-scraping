@@ -158,7 +158,7 @@ class TestTurn:
         html = _ask(client).text
         assert "Berdasarkan 2 artikel" in html
         assert "Kontan" in html and "Senin, 5 Okt 2026" in html and ">Pasar<" in html
-        assert "Baca di Kontan →" in html
+        assert "Baca di Kontan" in html
         assert _reader_leaks(html) == []
 
     def test_scraped_text_is_escaped_and_a_non_http_link_is_dropped(self, page):

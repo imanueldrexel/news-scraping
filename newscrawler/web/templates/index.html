@@ -27,7 +27,7 @@
         </div>
 
         {#- SYS-375: phones with scripting fold the filters behind this button (style.css); page.js flips it. #}
-        <button type="button" class="filter-toggle" data-filter-toggle aria-expanded="false" aria-controls="filter-panel">{{ copy.FILTER_TOGGLE }}</button>
+        <button type="button" class="filter-toggle" data-filter-toggle aria-expanded="false" aria-controls="filter-panel">{{ copy.FILTER_TOGGLE }}{{ icon("chevron", 16) }}</button>
 
         <div class="filter-bar" id="filter-panel">
           <div class="filter-controls">

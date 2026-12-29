@@ -15,15 +15,15 @@
   {% if m.angles|length == 1 %}
   {% set a = m.angles[0] %}
   <div class="timeline-single-source{% if not m.label %} is-primary{% endif %}"{{ news_lang() }}>
-    {% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}<span>{{ a.headline }}</span>{% endif %}
+    {% if a.link %}<span class="timeline-source-link"><a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{{ icon("external", 16) }}</span>{% else %}<span>{{ a.headline }}</span>{% endif %}
     <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span>
   </div>
   {% elif m.angles %}
   <details class="timeline-angles-box">
-    <summary>{{ copy.ENTITY_TIMELINE_ANGLES.format(n=copy.angka(m.angles|length)) }}</summary>
+    <summary>{{ icon("chevron", 16) }}{{ copy.ENTITY_TIMELINE_ANGLES.format(n=copy.angka(m.angles|length)) }}</summary>
     <ul class="entity-articles timeline-angles">
       {% for a in m.angles %}
-      <li{{ news_lang() }}>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}</a>{% else %}{{ a.headline }}{% endif %}
+      <li{{ news_lang() }}>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.headline }}{{ icon("external", 16) }}</a>{% else %}{{ a.headline }}{% endif %}
         <span class="entity-meta">{{ a.outlet }}{% if a.date %} · {{ a.date }}{% endif %}</span></li>
       {% endfor %}
     </ul>

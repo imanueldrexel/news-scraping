@@ -13,6 +13,17 @@
 
   function $(id) { return document.getElementById(id); }
 
+  // SYS-385: icons are cloned from the <template> elements base.html renders.
+  function appendIcon(el, id) {
+    var tpl = $(id);
+    if (tpl && tpl.content) { el.appendChild(tpl.content.firstElementChild.cloneNode(true)); }
+  }
+
+  // SYS-385: the pages say Ctrl K; a Mac has the command key.
+  if (/Mac/.test(navigator.platform || "")) {
+    document.querySelectorAll(".omni-kbd").forEach(function (kbd) { kbd.textContent = "⌘K"; });
+  }
+
   function currentTheme() {
     var explicit = document.documentElement.dataset.theme;
     if (explicit === "dark" || explicit === "light") { return explicit; }
@@ -82,10 +93,7 @@
       btn.dataset.removeFilter = c.field;
       btn.setAttribute("aria-label", tpl.replace("{label}", c.label));
       btn.textContent = c.label + " ";
-      var x = document.createElement("span");
-      x.setAttribute("aria-hidden", "true");
-      x.textContent = "×";
-      btn.appendChild(x);
+      appendIcon(btn, "icon-close");
       li.appendChild(btn);
       list.appendChild(li);
     });
@@ -163,7 +171,7 @@
     rm.className = "rail-unpin-btn";
     rm.dataset.unpinId = String(pin.id);
     rm.setAttribute("aria-label", unpinLabel);
-    rm.textContent = "×";
+    appendIcon(rm, "icon-close");
     item.appendChild(link);
     item.appendChild(rm);
     if (window.htmx && typeof window.htmx.process === "function") {

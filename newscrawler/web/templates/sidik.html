@@ -17,7 +17,7 @@
       <li>
         <p class="svg-surface-hint">{{ item.outlet_name }} · {{ item.origin }}{% if item.time_label %} · {{ item.time_label }}{% endif %}</p>
         {% if item.link %}
-        <a class="sidik-similar-link" href="{{ item.link }}" target="_blank" rel="noopener noreferrer"{{ news_lang() }}>{{ item.headline }}</a>
+        <a class="sidik-similar-link" href="{{ item.link }}" target="_blank" rel="noopener noreferrer"{{ news_lang() }}>{{ item.headline }}{{ icon("external", 16) }}</a>
         {% else %}
         <span class="sidik-similar-link"{{ news_lang() }}>{{ item.headline }}</span>
         {% endif %}
