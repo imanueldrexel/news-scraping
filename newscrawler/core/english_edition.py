@@ -38,6 +38,7 @@ PROMPT = (
 _LEAD_KEYS = ("judul", "inti", "mengapa_penting", "prose", "what", "why_it_matters", "watch_next")
 _TOP_KEYS = ("title", "hook", "stat_of_day", "degraded_notice", "footer", "watch_next")
 _FIGURE = re.compile(r"(?:(?:Rp|US\$)\s?)?\d+(?:[.,]\d+)*(?:\s?(?:miliar|milyar|triliun|juta|ribu)\b)?", re.IGNORECASE)
+_OTHER_POINT = re.compile(r"\.(?!\d{3}(?!\d))")      # SYS-387: "16.00", "4.0" -- not a thousands point
 _EN_SCALE = {"miliar": "billion", "milyar": "billion", "triliun": "trillion", "juta": "million", "ribu": "thousand"}
 
 
@@ -54,6 +55,8 @@ def _english_spellings(original: str) -> str:
     """SYS-386: the original's figures that English writes differently, for the retry."""
     found = []
     for figure in _FIGURE.findall(original):
+        if _OTHER_POINT.search(figure):
+            continue
         english = figure.translate(str.maketrans(".,", ",."))
         english = re.sub("|".join(_EN_SCALE), lambda m: _EN_SCALE[m.group(0).lower()], english, flags=re.IGNORECASE)
         if english != figure:
