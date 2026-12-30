@@ -38,6 +38,9 @@ _MONTH_OF.update({m.lower(): k for k, m in enumerate(copy.MONTHS_SHORT, 1)})
 # "24 September", "24 Sep 2026": the year is part of the date, not a number of its own. Not inside a
 # word: "M2 Agustus 2026" is the money supply of August (replay 2026-09-24), not 2 August.
 _LONG_DATE = re.compile(rf"(?<![\w.,])(\d{{1,2}})\s+({'|'.join(_MONTH_WORDS)})\b(?:\s+(\d{{4}}))?", re.IGNORECASE)
+# SYS-372: the first day of "18-23 Desember", "18 hingga 23 Desember", which `_date_in` does not see.
+_RANGE_START = re.compile(rf"(?<![\w.,/])(\d{{1,2}})\s*(?:-|–|—|hingga|sampai(?:\s+dengan)?|s\.d\.|s/d)\s*"
+                          rf"\d{{1,2}}\s+({'|'.join(_MONTH_WORDS)})\b", re.IGNORECASE)
 _ANY_YEAR = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")       # a source that names any year (#424)
 
 
@@ -189,10 +192,14 @@ def _quantities(text: str, english: bool) -> Iterable[Tuple[str, Set[Decimal]]]:
 def unsupported_english_number(text: str, source: str) -> Optional[str]:
     """SYS-369: the first number or date of the English `text` that the Indonesian `source` does not
     state, or None. Numbers are compared by absolute value, so "Rp10.075 billion" is "Rp10,075 miliar"
-    and "Rp10 trillion" is not "Rp10 miliar". A date passes when the source names that day and month."""
+    and "Rp10 trillion" is not "Rp10 miliar". A date passes when the source names that day and month, or
+    starts a range of that month with that day (SYS-372: "December 18-23" for "18-23 Desember")."""
+    starts = {(int(day), _MONTH_OF[month.lower()]) for day, month in _RANGE_START.findall(source)}
+
     def date_stated(m):
         day = int(m.group("d1") or m.group("d2"))
-        if _date_in(day, _EN_MONTH_OF[m.group("m1") or m.group("m2")], source):
+        month = _EN_MONTH_OF[m.group("m1") or m.group("m2")]
+        if (day, month) in starts or _date_in(day, month, source):
             return " "
         missing.append(m.group(0))
         return " "

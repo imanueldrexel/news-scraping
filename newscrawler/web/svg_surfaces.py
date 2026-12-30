@@ -595,12 +595,15 @@ def build_event_spectrum_view(event: dict, members: List[dict]) -> dict:
         seen_sources.add(src)
         delta_min, delta_label = _delay(m.get("posted_at"), first_ts)   # no time: listed last, with no bar
         group_name = _group_display(_SOURCE_TO_GROUP.get(src, _INDEPENDENT))
+        headline = m.get("headline") or ""
+        if public_safe.is_public_safe() and public_safe.is_benchmark_wrap(" ".join(headline.split())):
+            headline = public_safe.link_card_headline(headline, _outlet_display(src))
         cascade_bars.append({
             "source": src,
             "outlet_name": _outlet_display(src),
             "media_group": group_name,
-            "headline": m.get("headline") or "",
-            "short_headline": _short_label(m.get("headline") or "", 44),
+            "headline": headline,
+            "short_headline": _short_label(headline, 44),
             "link": m.get("link") or "",
             "delta_min": delta_min,
             "delta_label": delta_label,
