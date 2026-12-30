@@ -26,8 +26,8 @@ Not touched: FAISS docstore `metadata.title` on the saved rows' chunks
 (display-only in RAG hits; the SQL side of a hit reads sitemaps.headline).
 
 Usage:
-    python scripts/repair_placeholder_headlines.py --dry-run [--website TIRTO,TEMPO] [--limit N]
-    python scripts/repair_placeholder_headlines.py [--website TIRTO,TEMPO]
+    python scripts/repair_placeholder_headlines.py --dry-run [--website TEMPO] [--limit N]
+    python scripts/repair_placeholder_headlines.py [--website TEMPO]
 """
 import argparse
 import json
@@ -53,7 +53,7 @@ logger.setLevel(logging.INFO)
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKUP_DIR = os.path.join(REPO_ROOT, "backups")
-DEFAULT_WEBSITES = ("TIRTO", "TEMPO")
+DEFAULT_WEBSITES = ("TEMPO",)
 
 _CANDIDATES_SQL = text("""
     SELECT s.sitemap_id, s.sources, s.headline, s.link, s.crawl_status,

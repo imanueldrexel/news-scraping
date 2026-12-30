@@ -78,15 +78,15 @@ OUTLET_NAMES = {
     "SUARA":          "Suara.com",
     "SUARAMERDEKA":   "Suara Merdeka",
     "TEMPO":          "Tempo",
-    "TIRTO":          "Tirto",
     "TRIBUN":         "Tribunnews",
     "TVONENEWS":      "tvOnenews",
     "VIVA":           "VIVA",
     "WARTAEKONOMI":   "Warta Ekonomi",
-    # retired 2026-09 (CLAUDE.md), still in old rows
+    # retired sources, still in old rows
     "BATAMPOS":       "Batam Pos",
     "GRIDID":         "Grid.ID",
     "KAPANLAGI":      "KapanLagi",
+    "TIRTO":          "Tirto",
 }
 
 
