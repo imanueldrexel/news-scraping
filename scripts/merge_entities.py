@@ -17,7 +17,7 @@ Usage:
 
 Exit codes: 0 ok, 1 a group failed or there is no anchor to resolve against, 2 refused (a scheduled crawl holds
 the run lock, extract_knowledge / extract_links is running: they write entities and entity_relations, or an undo
-is blocked by a later merge that it does not target).
+is blocked by a later merge that it does not target or by a later batch's ticker).
 entity_ticker_removals.old_ticker is '' when the entity had no ticker before the batch gave it one.
 entity_relations rows follow the merged entity (SYS-222): a row that would duplicate the survivor's (news) or
 point the survivor at itself is deleted, and a ticker group with a merge whose ksei row would collide with the
@@ -653,6 +653,19 @@ def undo_batch(session, batch_id: str) -> int:
     if blocking:
         logger.error("refused: merge %d (batch %s) merged away entity %s, whose ticker batch %s changed; undo it "
                      "first; nothing was changed", blocking.merge_id, blocking.batch_id, blocking.entity_id, batch_id)
+        session.rollback()
+        return 2
+    # restoring this batch's old ticker must not write over one a later batch gave the entity since (#797)
+    later = session.execute(text(
+        "SELECT l.batch_id, l.entity_id, e.ticker FROM entity_ticker_removals r "
+        "JOIN entity_ticker_removals l ON l.entity_id = r.entity_id AND l.batch_id <> r.batch_id "
+        "AND l.applied_at > r.applied_at AND l.undone_at IS NULL "
+        "JOIN entities e ON e.entity_id = r.entity_id "
+        "WHERE r.batch_id = :b AND r.undone_at IS NULL AND e.ticker IS NOT NULL "
+        "AND e.ticker IS DISTINCT FROM NULLIF(r.old_ticker, '') ORDER BY l.applied_at DESC"), {"b": batch_id}).first()
+    if later:
+        logger.error("refused: batch %s changed the ticker of entity %s after batch %s (it now holds %s); undo it "
+                     "first; nothing was changed", later.batch_id, later.entity_id, batch_id, later.ticker)
         session.rollback()
         return 2
     if not merge_ids and not session.execute(removals_of, {"b": batch_id}).first():
