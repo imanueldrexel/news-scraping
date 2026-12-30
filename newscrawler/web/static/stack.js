@@ -6,6 +6,7 @@
   var cards = Array.prototype.filter.call(deck.children, function (el) { return el.matches(".edisi-story-card"); });
   var VEIL = 0.12, SHRINK = 0.05;       // VEIL: check_web_ux.py stack keeps text at 4.5:1 under it, light and dark
   var box = [], done = [], top = 0, bottom = 0, seen = "", near = false, queued = false, released = false;
+  var opening = null;                  // SYS-379: the arc summary just tapped, and where it was on screen
 
   function clear() {
     deck.classList.remove("is-stack");
@@ -18,6 +19,8 @@
       .concat(cards.map(function (c) { return c.offsetHeight; })).join();
   }
   function measure() {                 // positions are read here, never while scrolling
+    var held = opening, off = 0;
+    opening = null;
     seen = state();
     clear();
     if (released || !ok.matches || cards.length < 2) { return; }
@@ -25,10 +28,13 @@
     top = (jump ? parseFloat(window.getComputedStyle(jump).top) + jump.offsetHeight : 0) + 4;
     bottom = (nav && nav.offsetHeight) || 16;
     box = cards.map(function (c) { var r = c.getBoundingClientRect(); return { y: r.top + window.scrollY, h: r.height }; });
+    if (held) { off = held.el.getBoundingClientRect().top + window.scrollY - box[held.i].y; }
     cards.forEach(function (c, i) { c.style.setProperty("--card-h", box[i].h + "px"); });
     deck.style.setProperty("--stack-top", top + "px");
     deck.style.setProperty("--stack-bottom", bottom + "px");
     deck.classList.add("is-stack");
+    // A taller card pins higher, so scroll back to where its place in the list leaves the summary where it was.
+    if (held) { window.scrollTo({ top: box[held.i].y + off - held.top, behavior: "instant" }); }
     ask();
   }
   function remeasure() { if (state() !== seen) { measure(); } }
@@ -65,6 +71,12 @@
     released = true;
     clear();
     e.target.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  deck.addEventListener("click", function (e) {   // before the drawer opens
+    var summary = e.target.closest("summary");
+    if (!summary || summary.parentElement.open || !deck.classList.contains("is-stack")) { return; }
+    var i = cards.indexOf(summary.closest(".edisi-story-card"));
+    if (i >= 0) { opening = { el: summary, i: i, top: summary.getBoundingClientRect().top }; }
   });
   window.addEventListener("hashchange", land);
   window.addEventListener("load", function () {   // a reload or Back keeps the reader's own position
