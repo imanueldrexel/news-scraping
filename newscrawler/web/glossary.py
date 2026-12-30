@@ -128,6 +128,12 @@ def _is_indonesian_word(word: str) -> bool:
     return low in _CORPUS_WORDS and low not in _STOPWORDS and not any(f in _GLOSSARY_WORDS for f in _singulars(low))
 
 
+def _is_passive_verb(word: str) -> bool:
+    """An Indonesian "di-" verb whose root the archive also uses: ditangkap, ditahan."""
+    low = word.lower()
+    return low.startswith("di") and low[2:] in _CORPUS_WORDS and _is_indonesian_word(low)
+
+
 def _in_name(words: List[str], i: int) -> bool:
     """Whether the marker at `i` belongs to a name: "The Boring ...", "Bank of China"."""
     after = words[i + 1] if i + 1 < len(words) else ""
@@ -140,11 +146,12 @@ def _in_name(words: List[str], i: int) -> bool:
 
 def _opens_in_english(words: List[str], low: List[str]) -> bool:
     """A grammar word first ("Is Telkom profitable?"), or "The" first with another English marker outside a
-    name ("The outlook for IHSG"). An Indonesian question naming an English title opens with its own word."""
+    name ("The outlook for IHSG"). An Indonesian question naming an English title opens with its own word.
+    A grammar word before a capitalised word and a later passive verb is a name ("Will Smith ditangkap")."""
     if not low:
         return False
     if low[0] in _GRAMMAR_MARKERS:
-        return True
+        return not (words[1:] and words[1][:1].isupper() and any(_is_passive_verb(w) for w in words[2:]))
     return low[0] == "the" and not _in_name(words, 0) and any(
         w in _ENGLISH_MARKERS and not _in_name(words, i) for i, w in enumerate(low) if i)
 
