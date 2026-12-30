@@ -9,6 +9,8 @@ SYS-376 (#776), stacked lead stories on /edisi/{date}:
     venv\Scripts\python.exe scripts\check_web_ux.py stack-focus   # no covered link while tabbing (AC3)
     venv\Scripts\python.exe scripts\check_web_ux.py stack-off     # reduced motion or no JS: a normal list (AC4)
     venv\Scripts\python.exe scripts\check_web_ux.py stack-perf    # scroll frame times, source link height (AC5)
+    venv\Scripts\python.exe scripts\check_web_ux.py stack-anchor  # a #story-N move shows the title (SYS-378 AC1)
+    venv\Scripts\python.exe scripts\check_web_ux.py stack-drawer  # a tapped arc summary stays put (SYS-379 AC1)
 
 SYS-377 (#777), Story Fingerprint and story-flow pages:
     venv\Scripts\python.exe scripts\check_web_ux.py spektrum      # one phone list with delays, height (AC2)
@@ -490,12 +492,13 @@ def run_stack_focus(ux: Ux) -> None:
                 ux.check(where, "0 focused links covered", not covered, f"{len(covered)} covered {covered[:4]}")
 
 
-# Synchronous: with JavaScript off there is no animation frame to wait for, and nothing may move anyway.
-LIST_JS = "(() => {" + STACK_HELPERS_JS + r"""
+# Waits for animation frames at every position: stack.js paints in requestAnimationFrame, so a synchronous sweep
+# never sees a transform (SYS-380).
+LIST_JS = "(async () => {" + STACK_HELPERS_JS + r"""
   const bad = new Set();
   let overlap = 0;
   for (let y = 0; ; y += 80) {
-    go(Math.min(y, maxScroll()));
+    go(Math.min(y, maxScroll())); await frame();
     cards.forEach((card, i) => {
       const cs = getComputedStyle(card), after = getComputedStyle(card, '::after');
       if (cs.position === 'sticky') { bad.add(card.id + ' sticky'); }
@@ -509,6 +512,9 @@ LIST_JS = "(() => {" + STACK_HELPERS_JS + r"""
   go(0);
   return {cards: cards.length, bad: Array.from(bad), overlap: overlap};
 })()"""
+
+# With JavaScript off there is no animation frame to wait for, and nothing may move anyway.
+NO_JS_LIST_JS = LIST_JS.replace("(async () => {", "(() => {", 1).replace(" await frame();", "")
 
 
 def run_stack_off(ux: Ux) -> None:
@@ -532,7 +538,7 @@ def run_stack_off(ux: Ux) -> None:
                     where += " reduced-motion"
                     reduced = ux.js("(() => ({reduce: matchMedia('(prefers-reduced-motion: reduce)').matches}))()")
                     ux.check(where, "the preference is in force", reduced["reduce"])
-                m = ux.js(LIST_JS)
+                m = ux.js(NO_JS_LIST_JS) if off == "no-js" else ux.wait(LIST_JS)
                 ux.check(where, "no lead story is sticky, scaled or dimmed", m["cards"] >= 2 and not m["bad"],
                          f"{m['cards']} cards {m['bad'][:4]}")
                 ux.check(where, "stories show as a normal list", m["overlap"] == 0, f"{m['overlap']} overlaps")
@@ -599,6 +605,94 @@ def run_stack_perf(ux: Ux) -> None:
              with_stack <= MAX_PERF_RATIO * without,
              f"{with_stack:.1f}ms vs {without:.1f}ms = {with_stack / without:.2f}x;"
              f" with {[round(v, 1) for v in p95['with']]} without {[round(v, 1) for v in p95['without']]}")
+
+
+# SYS-378: move to #story-N (or take the fresh load), wait until the page is still, then hit-test the story title.
+# A title point is a miss when it is off screen or the topmost element there is not part of its own card.
+ANCHOR_JS = "(async () => {" + STACK_HELPERS_JS + r"""
+  const id = %s, from = %s;
+  const still = async () => { for (let last = null, same = 0, n = 0; same < 5 && n < 300; n += 1) {
+    await frame(); same = scrollY === last ? same + 1 : 0; last = scrollY; } };
+  await still();
+  if (from !== 'load') { go(from === 'top' ? 0 : maxScroll()); await still(); location.hash = '#' + id; await still(); }
+  const card = document.getElementById(id), title = card.querySelector('.edisi-story-title');
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  const lines = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+  const missed = lines.filter((r) => r.top < 0 || r.bottom > innerHeight
+    || [r.left + 1, r.left + r.width / 2, r.right - 1].some((x) => [r.top + 2, r.top + r.height / 2, r.bottom - 2]
+      .some((y) => { const hit = document.elementFromPoint(x, y); return !hit || !card.contains(hit); })));
+  return {lines: lines.length, missed: missed.length, top: Math.round(box(title).top)};
+})()"""
+
+
+def run_stack_anchor(ux: Ux) -> None:
+    path = _latest_stacked(ux)
+    for size in (PHONES[0], DESKTOP):
+        ux.open(path, "id", size)
+        ids = ux.js("(() => Array.from(document.querySelectorAll('#berita-utama > .edisi-story-card'), (c) => c.id))()")
+        ux.check(path, "2+ lead stories to move to", len(ids) >= 2, " ".join(ids))
+        for story in ids:
+            for start in ("load", "top", "end"):
+                where = ux.open(f"{path}#{story}" if start == "load" else path, "id", size)
+                m = ux.wait(ANCHOR_JS % (repr(story), repr(start)))
+                ux.check(f"{where} from {start}", f"#{story} title is not covered", m["lines"] > 0 and not m["missed"],
+                         f"{m['missed']}/{m['lines']} lines missed, title top {m['top']}px")
+
+
+# SYS-379: put an arc summary `past` px beyond mid-screen (by its place in the list), and report where a tap would land.
+DRAWERS = "Array.from(document.querySelectorAll('#berita-utama .edisi-arc-summary'))"
+AIM_JS = "(async () => {" + STACK_HELPERS_JS + r"""
+  const i = %d, past = %d;
+  const summaries = """ + DRAWERS + r""";
+  summaries.forEach((s) => { s.parentElement.open = false; });
+  const settle = () => new Promise((done) => setTimeout(done, 150));      // the ResizeObserver re-measures
+  go(0); await settle(); await frame();
+  const el = summaries[i];
+  go(Math.min(box(el).top + scrollY - innerHeight / 2 + past, maxScroll())); await frame(); await frame();
+  const r = box(el), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+  return {name: el.closest('.edisi-story-card').id, x: x, y: y, top: r.top, reachable: !!hit && el.contains(hit)};
+})()"""
+
+MOVED_JS = "(async () => {" + STACK_HELPERS_JS + r"""
+  const el = """ + DRAWERS + r"""[%d];
+  await new Promise((done) => setTimeout(done, 300)); await frame(); await frame();
+  return {top: box(el).top, open: el.parentElement.open};
+})()"""
+
+DRAWER_EDITIONS = 3
+DRAWER_PAST_PX = (0, 60, 200)
+MAX_SUMMARY_MOVE_PX = 8
+
+
+def run_stack_drawer(ux: Ux) -> None:
+    paths = [p for p, leads in _editions(ux) if leads >= 2][:DRAWER_EDITIONS]
+    ux.check("/edisi", f"{DRAWER_EDITIONS} latest editions with 2+ lead stories", len(paths) == DRAWER_EDITIONS,
+             " ".join(paths))
+    total = 0
+    for path in paths:
+        for size in STACK_SIZES:
+            where = ux.open(path, "id", size)
+            count = ux.js(f"(() => ({{n: {DRAWERS}.length}}))()")["n"]
+            taps, moved = 0, []
+            for i in range(count):
+                for past in DRAWER_PAST_PX:
+                    aim = ux.wait(AIM_JS % (i, past))
+                    if not aim["reachable"]:
+                        continue
+                    for kind in ("mousePressed", "mouseReleased"):
+                        ux.browser.call("Input.dispatchMouseEvent", type=kind, x=aim["x"], y=aim["y"], button="left",
+                                        clickCount=1)
+                    after = ux.wait(MOVED_JS % i)
+                    taps += 1
+                    delta = after["top"] - aim["top"]
+                    if not after["open"] or abs(delta) > MAX_SUMMARY_MOVE_PX:
+                        moved.append(f"{aim['name']} +{past}: {aim['top']:.0f}->{after['top']:.0f}px"
+                                     + ("" if after["open"] else " (did not open)"))
+            total += taps
+            ux.check(where, f"a tapped arc summary moves at most {MAX_SUMMARY_MOVE_PX}px", not moved,
+                     f"{len(moved)} of {taps} taps on {count} drawers moved {moved}")
+    ux.check("/edisi", "arc summaries were reachable and tapped", total > 0, f"{total} taps")
 
 
 # ── SYS-377: Story Fingerprint and story-flow pages ──────────────────────────
@@ -1479,6 +1573,8 @@ COMMANDS = {
     "stack": (run_stack, "stacked lead stories hide no line and keep contrast (SYS-376 AC2)"),
     "stack-focus": (run_stack_focus, "no focused link is covered (SYS-376 AC3)"),
     "stack-off": (run_stack_off, "reduced motion or no JavaScript: a normal list (SYS-376 AC4)"),
+    "stack-anchor": (run_stack_anchor, "a #story-N move shows the story title (SYS-378 AC1)"),
+    "stack-drawer": (run_stack_drawer, "opening an arc drawer keeps its summary still (SYS-379 AC1)"),
     "stack-perf": (run_stack_perf, "scroll frame times and source link height (SYS-376 AC5)"),
     "spektrum": (run_spektrum, "one phone publication list with delays, page height (SYS-377 AC2)"),
     "alur": (run_alur, "diagram text of 11px+ in its own scroll frame (SYS-377 AC3)"),

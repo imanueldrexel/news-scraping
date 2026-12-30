@@ -2734,7 +2734,7 @@ body.is-overlay-open {
   border-radius: var(--radius-sm);
   background: var(--surface);
 }
-#papan-pasar, #dalam-60-detik, #berita-utama, #sekilas-lainnya {
+#papan-pasar, #dalam-60-detik, #berita-utama, #sekilas-lainnya, .edisi-story-card {
   scroll-margin-top: 112px;
 }
 #linimasa-section, #radar-grup-section, #ksei-section, #berita-section, #aktivitas-section, #rail-section {
