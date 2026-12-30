@@ -9,6 +9,7 @@ SYS-376 (#776), stacked lead stories on /edisi/{date}:
     venv\Scripts\python.exe scripts\check_web_ux.py stack-focus   # no covered link while tabbing (AC3)
     venv\Scripts\python.exe scripts\check_web_ux.py stack-off     # reduced motion or no JS: a normal list (AC4)
     venv\Scripts\python.exe scripts\check_web_ux.py stack-perf    # scroll frame times, source link height (AC5)
+    venv\Scripts\python.exe scripts\check_web_ux.py stack-anchor  # a #story-N move shows the title (SYS-378 AC1)
 
 SYS-377 (#777), Story Fingerprint and story-flow pages:
     venv\Scripts\python.exe scripts\check_web_ux.py spektrum      # one phone list with delays, height (AC2)
@@ -603,6 +604,39 @@ def run_stack_perf(ux: Ux) -> None:
              with_stack <= MAX_PERF_RATIO * without,
              f"{with_stack:.1f}ms vs {without:.1f}ms = {with_stack / without:.2f}x;"
              f" with {[round(v, 1) for v in p95['with']]} without {[round(v, 1) for v in p95['without']]}")
+
+
+# SYS-378: move to #story-N (or take the fresh load), wait until the page is still, then hit-test the story title.
+# A title point is a miss when it is off screen or the topmost element there is not part of its own card.
+ANCHOR_JS = "(async () => {" + STACK_HELPERS_JS + r"""
+  const id = %s, from = %s;
+  const still = async () => { for (let last = null, same = 0, n = 0; same < 5 && n < 300; n += 1) {
+    await frame(); same = scrollY === last ? same + 1 : 0; last = scrollY; } };
+  await still();
+  if (from !== 'load') { go(from === 'top' ? 0 : maxScroll()); await still(); location.hash = '#' + id; await still(); }
+  const card = document.getElementById(id), title = card.querySelector('.edisi-story-title');
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  const lines = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+  const missed = lines.filter((r) => r.top < 0 || r.bottom > innerHeight
+    || [r.left + 1, r.left + r.width / 2, r.right - 1].some((x) => [r.top + 2, r.top + r.height / 2, r.bottom - 2]
+      .some((y) => { const hit = document.elementFromPoint(x, y); return !hit || !card.contains(hit); })));
+  return {lines: lines.length, missed: missed.length, top: Math.round(box(title).top)};
+})()"""
+
+
+def run_stack_anchor(ux: Ux) -> None:
+    path = _latest_stacked(ux)
+    for size in (PHONES[0], DESKTOP):
+        ux.open(path, "id", size)
+        ids = ux.js("(() => Array.from(document.querySelectorAll('#berita-utama > .edisi-story-card'), (c) => c.id))()")
+        ux.check(path, "2+ lead stories to move to", len(ids) >= 2, " ".join(ids))
+        for story in ids:
+            for start in ("load", "top", "end"):
+                where = ux.open(f"{path}#{story}" if start == "load" else path, "id", size)
+                m = ux.wait(ANCHOR_JS % (repr(story), repr(start)))
+                ux.check(f"{where} from {start}", f"#{story} title is not covered", m["lines"] > 0 and not m["missed"],
+                         f"{m['missed']}/{m['lines']} lines missed, title top {m['top']}px")
 
 
 # ── SYS-377: Story Fingerprint and story-flow pages ──────────────────────────
@@ -1483,6 +1517,7 @@ COMMANDS = {
     "stack": (run_stack, "stacked lead stories hide no line and keep contrast (SYS-376 AC2)"),
     "stack-focus": (run_stack_focus, "no focused link is covered (SYS-376 AC3)"),
     "stack-off": (run_stack_off, "reduced motion or no JavaScript: a normal list (SYS-376 AC4)"),
+    "stack-anchor": (run_stack_anchor, "a #story-N move shows the story title (SYS-378 AC1)"),
     "stack-perf": (run_stack_perf, "scroll frame times and source link height (SYS-376 AC5)"),
     "spektrum": (run_spektrum, "one phone publication list with delays, page height (SYS-377 AC2)"),
     "alur": (run_alur, "diagram text of 11px+ in its own scroll frame (SYS-377 AC3)"),
