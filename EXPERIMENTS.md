@@ -6149,3 +6149,10 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Clusters (160, read by QA):** co-mention only 118 (47 person has another role, 46 no `role_text`, 14 adversary/case party, 11 look real but carry no role evidence), news outlet 1; role-backed 41 (15 wrong org, 1 wrong former, 2 not a person, 3 disputable, 20 org named in `role_label` but no excerpt names the person).
 - **Conclusion / do not repeat:** a co-mention is not affiliation evidence, and the `role_text` path alone is also far below the bar. The evaluator shows judges headlines only, so some role-backed rows are rejected for missing evidence; that does not change the verdict (all role-backed failures counted correct = `81/200`). Do not re-run the live eval until the builder changes.
 - **Links:** `SYS-335 #699`, `#799`, ADR-049 `G49-2`, `newscrawler/core/person_affiliations.py`, `tickets/SYS-335.md`.
+
+### 2026-12-30 — SYS-335 (#699) AC3 round 2: `person_affiliation` two-seed live `n=200` — PASS, LB `0.9495` / `0.9242` (bar `0.88`)
+- **Question / hypothesis:** does the `4e61e37` builder (role clause must name the organisation, article-sentence evidence) clear the bar on the contract seed and on a second one?
+- **Setup:** `scripts/eval_quotes_affiliations.py --seed 20261219|20261221 --sample 200 --task person_affiliation`, prod read-only, `deepseek-v4-flash` + `glm-5.3-flash` strict-AND. 12,287 affiliations built from 390,129 mentions on role articles.
+- **Result:** calibration `36/36`, kappa `1.000`, wrong recall `14/14`. Seed 20261219 `195/200`, LB `0.9495`; seed 20261221 `191/200`, LB `0.9242`; 4 shared items. Spend `$0.0850` logged plus about `$0.07` estimated for a run stopped mid-way.
+- **Conclusion / do not repeat:** PASS. Precision came with volume: 12,287 rows against 43,011 in prod. Run the live eval with a shell limit above 10 minutes. Residual defects are in SYS-394 (#801). Production still needs `--rebuild`.
+- **Links:** `#699`, `#799`, `#801`, `tickets/SYS-335.md`, `%APPDATA%\orca\chat-scratch\39f8aa8defed91fe6ce3e4380d83659c\auto-build\sys335-qa-r2-evidence`
