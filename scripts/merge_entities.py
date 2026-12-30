@@ -216,7 +216,7 @@ def _move_affiliations(session, survivor_id: int, merged_id: int):
     return moved, deleted
 
 
-def _merge(session, batch_id: str, survivor_id: int, merged: Row) -> None:
+def _merge(session, batch_id: str, survivor_id: int, merged: Row, ledger_ticker: Optional[str] = None) -> None:
     before = session.execute(text("SELECT to_jsonb(e) FROM entities e WHERE entity_id = :s"),
                              {"s": survivor_id}).scalar()
     entity = session.execute(text("SELECT to_jsonb(e) FROM entities e WHERE entity_id = :m"),
@@ -252,6 +252,8 @@ def _merge(session, batch_id: str, survivor_id: int, merged: Row) -> None:
         {"m": merged.entity_id})]
     session.execute(text("DELETE FROM entities WHERE entity_id = :m"), {"m": merged.entity_id})
     _recount(session, survivor_id)
+    if ledger_ticker:       # a replay whose entity was restored without it (_undo_merge)
+        entity["ticker"] = ledger_ticker
     entity["_repointed_aliases"] = moved_aliases       # the ledger has no column for them
     entity["_repointed_relations"] = relations
     entity["_deleted_relations"] = dropped
@@ -482,8 +484,10 @@ MERGE_COLUMNS = ("merge_id, batch_id, survivor_id, merged_entity, repointed_ment
                  "aliases_added, survivor_before")
 
 
-def _undo_merge(session, m) -> None:
-    """Reverse one entity_merges row. Only exact once every later merge that depends on it is reversed (_unwind)."""
+def _undo_merge(session, m, replayed: bool = False) -> bool:
+    """Reverse one entity_merges row. Only exact once every later merge that depends on it is reversed (_unwind).
+    replayed: the merge is applied again, so the entity is deleted again and a ticker another entity holds by now is
+    left off instead of refusing (#796). -> whether it was left off."""
     merged = m.merged_entity
     # a merge never changes the survivor's ticker, so only one it has since taken from the merged entity is freed
     session.execute(text(
@@ -494,8 +498,10 @@ def _undo_merge(session, m) -> None:
         "UPDATE entities e SET first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
         "mention_count = r.mention_count, updated_at = r.updated_at FROM jsonb_populate_record(NULL::entities, "
         "CAST(:j AS jsonb)) r WHERE e.entity_id = :s"), {"j": _jsonb(m.survivor_before), "s": m.survivor_id})
+    left_off = bool(replayed and merged["ticker"] and session.execute(
+        text("SELECT 1 FROM entities WHERE ticker = :t"), {"t": merged["ticker"]}).scalar())
     session.execute(text("INSERT INTO entities SELECT * FROM jsonb_populate_record(NULL::entities, "
-                         "CAST(:j AS jsonb))"), {"j": _jsonb(merged)})
+                         "CAST(:j AS jsonb))"), {"j": _jsonb(dict(merged, ticker=None) if left_off else merged)})
     session.execute(text("INSERT INTO entity_ticker_removals SELECT * FROM jsonb_populate_recordset("
                          "NULL::entity_ticker_removals, CAST(:j AS jsonb))"),
                     {"j": _jsonb(merged.get("_deleted_ticker_removals", []))})
@@ -525,6 +531,7 @@ def _undo_merge(session, m) -> None:
     session.execute(text("UPDATE entity_aliases SET entity_id = :m WHERE alias_id = ANY(CAST(:ids AS bigint[]))"),
                     {"m": merged["entity_id"], "ids": merged.get("_repointed_aliases", [])})
     session.execute(text("UPDATE entity_merges SET undone_at = NOW() WHERE merge_id = :i"), {"i": m.merge_id})
+    return left_off
 
 
 def _other_ends(session, m):
@@ -613,14 +620,17 @@ def _take_back(session, targets, between) -> None:
     tickers.update({r.entity_id: r.ticker for r in session.execute(text(
         "SELECT entity_id, ticker FROM entities WHERE entity_id = ANY(:e)"),
         {"e": [m.survivor_id for m in unwound]})})
+    left_off = {}       # merge_id -> the ticker its restored entity could not take
     for m in reversed(unwound):
-        _undo_merge(session, m)
+        if _undo_merge(session, m, replayed=m.merge_id not in targets):
+            left_off[m.merge_id] = m.merged_entity["ticker"]
     _set_tickers(session, tickers, only_free=True)
     reset = set(between())
     for m in unwound:
         if m.merge_id not in targets:
             e = m.merged_entity
-            _merge(session, m.batch_id, m.survivor_id, Row(e["entity_id"], e["name"], e["ticker"], 0, 0, None))
+            _merge(session, m.batch_id, m.survivor_id, Row(e["entity_id"], e["name"], e["ticker"], 0, 0, None),
+                   left_off.get(m.merge_id))
             # a ticker the survivor took from this entity was held by it until now (#795); given back here, before
             # a later replay logs the survivor
             ticker = tickers.get(m.survivor_id)
