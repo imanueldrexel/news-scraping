@@ -423,8 +423,6 @@ async def entitas_search(request: Request, q: str = "", jenis: str = "", tab: st
     query = q.strip()
     kind = jenis if jenis in entity_pages.PAGE_TYPES else ""
     active_tab = tab if tab in entity_pages.DISCOVERY_TABS else "emiten"
-    if not query and active_tab == "emiten":
-        kind = ""   # SYS-371: the issuer directory takes no kind; a Tokoh/Lembaga chip opens `makro`
     hx = bool(request.headers.get("HX-Request"))
 
     def _load():
@@ -436,7 +434,8 @@ async def entitas_search(request: Request, q: str = "", jenis: str = "", tab: st
         elif active_tab == "makro":
             leaders = entity_pages.macro_leaders_7d(store, today, kind=kind)
         else:
-            issuers = entity_pages.listed_issuers(store)
+            # SYS-371: every listed issuer is an organisation, so Tokoh leaves the list empty
+            issuers = [] if kind == "PERSON" else entity_pages.listed_issuers(store)
         return res, issuers, leaders, None if hx else _shell_context()
 
     results, issuers, leaders, shell = await run_in_threadpool(_load)
