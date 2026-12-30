@@ -1,15 +1,16 @@
 {#- SYS-244: htmx live search results and discovery tabs fragment for /entitas.
+    SYS-371: without a query a Tokoh/Lembaga chip opens the `makro` tab, the one that filters by kind.
     SYS-279: kind and ticker pills, the results count, and the filter chips out of band on an htmx swap. -#}
 {#- SYS-279: the Semua/Tokoh/Lembaga chips. entitas_cari.html renders them in the search form; an htmx swap
     re-renders them out of band so the pressed chip and #entity-jenis follow the results. The hidden input
     comes first: a chip's own value is then the last `jenis` of a no-JS submit, and the last one wins. -#}
-{% macro entity_chips(jenis, oob) -%}
+{% macro entity_chips(jenis, oob, tab="") -%}
 <div class="filter-chips" id="entity-chips" role="group" aria-label="{{ copy.ENTITY_FILTER_LABEL }}"{% if oob %} hx-swap-oob="true"{% endif %}>
   <input type="hidden" name="jenis" id="entity-jenis" value="{{ jenis }}">
   {% for value, label in (("", copy.ENTITY_FILTER_ALL), ("PERSON", copy.ENTITY_KINDS["PERSON"]), ("ORGANIZATION", copy.ENTITY_KINDS["ORGANIZATION"])) %}
   <button type="submit" class="filter-chip" name="jenis" value="{{ value }}" formnovalidate
           aria-pressed="{{ 'true' if jenis == value else 'false' }}"
-          hx-get="/entitas" hx-vals='{"jenis": "{{ value }}"}' hx-include="#entity-q"
+          hx-get="/entitas" hx-vals='{"jenis": "{{ value }}"{% if value or tab == "makro" %}, "tab": "makro"{% endif %}}' hx-include="#entity-q"
           hx-target="#entity-results-box" hx-swap="innerHTML" hx-push-url="true">{{ label }}</button>
   {% endfor %}
 </div>
@@ -107,4 +108,4 @@
 </section>
 {% endif %}
 {% endif %}
-{% if hx %}{{ entity_chips(jenis, true) }}{% endif %}
+{% if hx %}{{ entity_chips(jenis, true, tab) }}{% endif %}

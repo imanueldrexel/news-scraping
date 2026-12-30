@@ -423,6 +423,8 @@ async def entitas_search(request: Request, q: str = "", jenis: str = "", tab: st
     query = q.strip()
     kind = jenis if jenis in entity_pages.PAGE_TYPES else ""
     active_tab = tab if tab in entity_pages.DISCOVERY_TABS else "emiten"
+    if not query and active_tab == "emiten":
+        kind = ""   # SYS-371: the issuer directory takes no kind; a Tokoh/Lembaga chip opens `makro`
     hx = bool(request.headers.get("HX-Request"))
 
     def _load():
