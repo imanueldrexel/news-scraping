@@ -1068,7 +1068,12 @@ def prune(panel, client, batch_id: str, dry_run: bool) -> int:
                 if reason:
                     print(f"refused: {reason}; nothing undone")
                     return 2
-                me.undo_merges(session, batch_id, [merges[k][0] for k in wrong])
+                try:
+                    me.undo_merges(session, batch_id, [merges[k][0] for k in wrong])
+                except me.UndoBlocked as e:
+                    session.rollback()
+                    print(f"refused: {e}; nothing undone")
+                    return 2
         except run_lock.RunLockHeld as e:
             print(f"refused: {e}; nothing undone")
             return 2
