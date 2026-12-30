@@ -170,15 +170,19 @@ class EgoIndex:
         sel = np.zeros(self.size, dtype=bool)
         sel[order] = True
         own, net, ids, size = self.own, self.net, self.ids, self.size
-        # ownership: the best row of each chosen pair (a pair can be held both ways)
+        # ownership: the best row of each chosen pair; a pair held both ways also keeps the other holder's best row
         rows: Dict[Tuple[int, int], int] = {}
+        held: Dict[Tuple[Tuple[int, int], int], int] = {}            # (pair, holder id) -> its best row
+        rank = lambda r: (int(own.kind[r]), -float(own.stake[r]))   # noqa: E731
         for u in order:
             for v, row in self.own_adj.get(u, ()):
                 if v != u and sel[v]:
                     key = (u, v) if u < v else (v, u)
-                    old = rows.get(key)
-                    if old is None or (int(own.kind[row]), -float(own.stake[row])) < (int(own.kind[old]), -float(own.stake[old])):
-                        rows[key] = row
+                    for best, k in ((rows, key), (held, (key, int(own.holder[row])))):
+                        old = best.get(k)
+                        if old is None or rank(row) < rank(old):
+                            best[k] = row
+        back = {key: row for (key, holder), row in held.items() if holder != int(own.holder[rows[key]])}
         # news: every provable edge between two chosen nodes, as arrays (u < v)
         us, vs, ps = [], [], []
         for u in order:
@@ -204,7 +208,7 @@ class EgoIndex:
         # mandatory: every ownership link and each node's link to its parent (a parent link is an ownership or a news edge)
         news_must = np.nonzero(in_par & ~in_own)[0]
         if len(rows) + len(news_must) > cap:                 # more than the cap: parents first, then the larger stakes
-            return self._capped(rows, nu, nv, news_must, parent, cap, ncnt, nout, nnpmi)
+            return self._capped(rows, back, nu, nv, news_must, parent, cap, ncnt, nout, nnpmi)
         news_at = {(int(nu[j]), int(nv[j])): int(j) for j in np.nonzero(in_own)[0]}   # the news half of an ownership pair
         room = cap - len(rows) - len(news_must)
         top = np.zeros(0, dtype=np.int64)
@@ -219,9 +223,9 @@ class EgoIndex:
         nj = np.concatenate([news_must, top]).astype(np.int64)
         return self._columns(np.concatenate([ou, nu[nj]]), np.concatenate([ov, nv[nj]]),
                              np.concatenate([orow, np.full(len(nj), -1, dtype=np.int64)]),
-                             np.concatenate([oj, nj]), ncnt, nout, nnpmi)
+                             np.concatenate([oj, nj]), ncnt, nout, nnpmi, back)
 
-    def _capped(self, rows, nu, nv, news_must, parent, cap, ncnt, nout, nnpmi):
+    def _capped(self, rows, back, nu, nv, news_must, parent, cap, ncnt, nout, nnpmi):
         """The (rare) case of more mandatory links than the cap: parent links first, then the larger stakes."""
         own, ids = self.own, self.ids
         parents = {(c, p) if c < p else (p, c) for c, p in parent.items() if p >= 0}
@@ -233,10 +237,11 @@ class EgoIndex:
         v = np.array([k[1] for k, _ in must], dtype=np.int64)
         row = np.array([r if r >= 0 else -1 for _, r in must], dtype=np.int64)
         j = np.array([-1 - r if r < 0 else -1 for _, r in must], dtype=np.int64)
-        return self._columns(u, v, row, j, ncnt, nout, nnpmi)
+        return self._columns(u, v, row, j, ncnt, nout, nnpmi, back)
 
-    def _columns(self, u, v, row, j, ncnt, nout, nnpmi) -> Dict[str, list]:
-        """Columnar links of the pairs (u, v) (node indices, u < v): `row` is the ownership row or -1, `j` the news edge or -1."""
+    def _columns(self, u, v, row, j, ncnt, nout, nnpmi, back) -> Dict[str, list]:
+        """Columnar links of the pairs (u, v) (node indices, u < v): `row` is the ownership row or -1, `j` the news edge or -1.
+        `back` maps a pair held both ways to the other holder's row, the `back_*` columns (SYS-366)."""
         ids, own = self.ids, self.own
         order = np.lexsort((ids[v], ids[u]))
         u, v, row, j = u[order], v[order], row[order], j[order]
@@ -250,11 +255,17 @@ class EgoIndex:
             return out.tolist()
 
         details = [own.row_info(int(r)) for r in row[has_own]]
+        other = [back.get((x, y)) for x, y in zip(u.tolist(), v.tolist())]
+        has_back = np.array([r is not None for r in other], dtype=bool)
+        backs = [own.row_info(int(r)) for r in other if r is not None]
         return {"a": np.minimum(ia, ib).tolist(), "b": np.maximum(ia, ib).tolist(), "kind": kind.tolist(),
                 "holder": column(has_own, [d["holder"] for d in details]),
                 "holder_kind": column(has_own, [d["holder_kind"] for d in details]),
                 "stake_pct": column(has_own, [d["stake_pct"] for d in details]),
                 "as_of": column(has_own, [d["as_of"] for d in details]),
+                "back_holder_kind": column(has_back, [d["holder_kind"] for d in backs]),
+                "back_stake_pct": column(has_back, [d["stake_pct"] for d in backs]),
+                "back_as_of": column(has_back, [d["as_of"] for d in backs]),
                 "n": column(has_news, ncnt[j[has_news]].tolist()),
                 "outlets": column(has_news, nout[j[has_news]].tolist()),
                 "npmi": column(has_news, np.round(nnpmi[j[has_news]], 3).tolist())}
