@@ -94,6 +94,14 @@ def main(argv=None) -> int:
     for r in rows:
         by_source[r.sources] = by_source.get(r.sources, 0) + 1
     logger.info("%d article(s) with a byline that is not a name: %s", len(rows), by_source)
+    if not args.no_fetch:
+        from newscrawler.core.crawler_dict_list import CRAWLER_DICT
+        # a retired source has no crawler: its rows cannot be re-read and are left as they are (#800)
+        retired = [r for r in rows if r.sources not in CRAWLER_DICT]
+        if retired:
+            logger.warning("%d article(s) of a source without a crawler are left unchanged: %s",
+                           len(retired), sorted({r.sources for r in retired}))
+            rows = [r for r in rows if r.sources in CRAWLER_DICT]
     if args.limit:
         rows = rows[:args.limit]
     if not rows:
@@ -103,7 +111,6 @@ def main(argv=None) -> int:
     if args.no_fetch:
         new_values = {r.articles_id: [] for r in rows}
     else:
-        from newscrawler.core.crawler_dict_list import CRAWLER_DICT
         for i, r in enumerate(rows):
             new_values[r.articles_id] = refetch_byline(CRAWLER_DICT[r.sources], r.link)
             if i < 10 or args.dry_run:

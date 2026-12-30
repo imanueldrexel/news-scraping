@@ -128,9 +128,12 @@ _HEAD_RE = re.compile(
 # A former marker counts at the clause start or before a title, so "Asosiasi Mobil Bekas" is not former.
 _FORMER_CLAUSE_RE = re.compile(
     rf"(?:^|\b)(?:mantan|eks|bekas|former|ex)[\s-]+(?={_LEAD}(?:{_HEAD_WORDS})\b)"
-    r"|^(?:mantan|eks|bekas|purnawirawan|former|ex)\b",
+    r"|^(?:mantan|eks|bekas|purnawirawan|former|ex)\b"
+    r"|\(\s*(?:mantan|eks|bekas|purnawirawan|former|ex)\s*\)",    # "Direktur Utama Telkom (mantan)"
     re.IGNORECASE,
 )
+# "(mantan Kapolresta Tangerang)" is an earlier post in brackets, not a marker on the title before it (#801).
+_EARLIER_POST_RE = re.compile(r"\(\s*(?:mantan|eks|bekas|former|ex)\b[\s-]+[^()\s][^()]*\)", re.IGNORECASE)
 _PARTY = (
     r"(?:tersangka|terdakwa|korban|saksi|terpidana|terlapor|pelapor|penggugat|tergugat|calon|kandidat|bakal|"
     r"cawapres|capres|kuasa|pengacara|pengamat|politisi|politikus|kader|kini|sekarang)"
@@ -153,7 +156,7 @@ _NOT_PERSON_RE = re.compile(
     r"^(?:istri|suami|anak|ibu(?:nda)?|ayah(?:anda)?|orang\s?tua|keluarga|adik|kakak|sepupu|korban|warga|pelaku|"
     r"tersangka|terdakwa|saksi|penggugat|tergugat|penulis|sopir|pengemudi|pekerja|seorang|petugas|juru\s+bicara|"
     r"jubir|kuasa\s+hukum|pihak|pengacara|admin|pemilik|oknum|pria|wanita|perempuan|narasumber|kepala|ketua|"
-    r"direktur|manajemen|humas|karyawan|pegawai)\b",
+    r"direktur|menteri|manajemen|humas|karyawan|pegawai)\b",
     re.IGNORECASE,
 )
 _OFFICE_NAME_RE = re.compile(r"(?:waka|ka)(?:pol(?:da|res\w*|sek|ri)|jati|jari)\b", re.IGNORECASE)
@@ -352,7 +355,7 @@ def _split_clauses(role: str) -> Tuple[Tuple[str, bool], ...]:
             clause = clause.strip(" ,;/-")
             if not clause:
                 continue
-            if _FORMER_CLAUSE_RE.search(clause):
+            if _FORMER_CLAUSE_RE.search(_EARLIER_POST_RE.sub("", clause)):
                 former = True
             elif re.match(r"(?:kini|sekarang|saat ini)\b", clause, re.IGNORECASE):
                 former = False
