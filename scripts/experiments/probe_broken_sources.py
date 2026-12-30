@@ -45,7 +45,8 @@ from newscrawler.domain.entities.extraction.url_data import URL
 # All fixed by 2026-09-20 except BISNIS (SRC-03, genuine Cloudflare challenge).
 # BATAMPOS and KAPANLAGI were retired (SRC-17/SRC-18) rather than fixed --
 # removed from URL/WebsiteName entirely, so they'd KeyError here now.
-DEFAULT = ["ANTARANEWS", "TIRTO", "SUARA",
+# TIRTO was retired the same way (SRC-110).
+DEFAULT = ["ANTARANEWS", "SUARA",
            "BISNIS", "IDNTIMES", "INEWS", "LIPUTAN6", "MERDEKA", "TEMPO"]
 
 # Known/likely homes for the sources whose enum entry is empty or off-site.

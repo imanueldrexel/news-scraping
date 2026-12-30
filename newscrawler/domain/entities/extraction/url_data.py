@@ -23,10 +23,6 @@ class URL(enum.Enum):
     LIPUTAN6 = "https://www.liputan6.com/sitemap.xml"
     IDXCHANNEL = "https://www.idxchannel.com/sitemap.xml"
     MEDIAINDONESIA = "https://mediaindonesia.com/sitemap.xml"
-    # SRC-16 (#95): the old /s/sitemap-content.xml path 404s; the live index
-    # is a two-level structure -- this lists per-section monthly sub-indexes
-    # (insider/ekonomi.xml, insider/bisnis.xml, ...), see TirtoCrawler._get_branches.
-    TIRTO = "https://tirto.id/sitemap/news.xml"
     # SRC-59 (#260): sitemap_news.xml answers 404 since 2026-10-06; the index lists the live
     # sitemap_post.xml (lastmod only), see InvestorIDCrawler._get_branches.
     INVESTORID = "https://investor.id/sitemap.xml"

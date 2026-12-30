@@ -92,9 +92,6 @@ from newscrawler.infrastructure.datasource.scrapers.suara_merdeka.suaramerdeka_c
 from newscrawler.infrastructure.datasource.scrapers.tempo.tempo_crawler import (
     TempoCrawler,
 )
-from newscrawler.infrastructure.datasource.scrapers.tirto.tirto_crawler import (
-    TirtoCrawler,
-)
 from newscrawler.infrastructure.datasource.scrapers.tribun.tribun_crawler import (
     TribunCrawler,
 )
@@ -122,7 +119,6 @@ CRAWLER_DICT = {
     WebsiteName.IDXCHANNEL.value: IdxChannelCrawler(),
     WebsiteName.MEDIAINDONESIA.value: MediaIndonesiaCrawler(),
     WebsiteName.VIVA.value: VivaCrawler(),
-    WebsiteName.TIRTO.value: TirtoCrawler(),
     WebsiteName.INVESTORID.value: InvestorIDCrawler(),
     WebsiteName.BERITASATU.value: BeritaSatuCrawler(),
     WebsiteName.SUARA.value: SuaraCrawler(),

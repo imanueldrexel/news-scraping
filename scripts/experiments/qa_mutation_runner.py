@@ -209,9 +209,6 @@ M = [
  # OPS-34 (#202)
  ("ops34_no_queue", "scripts/notify_telegram.py", "        return _queue_unconfigured(message, queue_on_failure)", "        logger.error('x'); return False"),
  ("ops34_warning", "scripts/notify_telegram.py", 'logger.error(f"{missing} not set -- alert NOT sent', 'logger.warning(f"{missing} not set -- alert NOT sent'),
- # SRC-32 (#117)
- ("src32_no_window", "newscrawler/infrastructure/datasource/scrapers/tirto/tirto_crawler.py", "if dt >= cutoff]", "if False]"),
- ("src32_oldest_first", "newscrawler/infrastructure/datasource/scrapers/tirto/tirto_crawler.py", "dated.sort(reverse=True)", "dated.sort()"),
  # DBT-21 (#72)
  ("dbt21_no_refusal", "scripts/dedupe_chunks.py", "if divergent and not args.allow_divergent:", "if False:"),
  # DBT-16 (#51)

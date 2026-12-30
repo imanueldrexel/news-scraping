@@ -6141,3 +6141,10 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Result:** that was FALSE. Equal routes add up to costs one ulp apart, and fewer heap entries move where the bidirectional search stops (QA: 37 of 254,260 tie graphs, one path -> no_clean_path). 2,240 real pairs had shown 0. Now the old search alone chooses; a walk over all routes up to the 3rd cheapest cost only proves `no_clean_path`. 0 differences on 500,000 synthetic and 4,480 real answers.
 - **Conclusion / do not repeat:** do not prune a search whose tie-breaking must be kept; prune only a separate proof. Real-data differentials do not show tie bugs: generate graphs with two costs. Build every one-time structure together: p95 of 20 forgives one slow request, not two.
 - **Links:** #731, #737, 31d8db0, 185f9a3, `newscrawler/core/general_network.py`
+
+### 2026-12-30 — SRC-110 (#798): TIRTO retired from active crawling
+- **Question / hypothesis:** Can TIRTO be removed from crawling without losing the display of its stored rows?
+- **Method:** production read-only counts quoted in #798 (not re-queried here); offline `tests/unit/test_src110_acceptance.py`. No request to `tirto.id`.
+- **Result:** 1,190 `sitemaps` rows (1,181 `saved`, 9 `rejected_filter`), 1,181 `articles`; last non-zero crawl 2026-11-23. Registries, default script lists and the two `src32_*` mutants removed; `OUTLET_NAMES`, `media_groups.json`, `_BLOCKED_PORTALS` and the byline pattern kept.
+- **Conclusion / do not repeat:** `tirto.id` answers with a Cloudflare managed challenge (SRC-71 #569); a source we cannot read is retired, not evaded. Do not re-add it without an owner decision.
+- **Links:** `SRC-110 #798`, `SRC-71 #569`, `tickets/SRC-110.md`.
