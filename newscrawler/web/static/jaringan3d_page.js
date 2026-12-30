@@ -289,7 +289,14 @@
     var rank = function (i) { return owns && isOwn(i) ? 0 : 1; };      // ownership rows first, then the strongest news
     mine.sort(function (p, q) { return rank(p) - rank(q) || (l.n[q] || 0) - (l.n[p] || 0) || p - q; });
     mine = mine.slice(0, 30);
-    var ownText = function (i) { return fmt(T.ownLine, { kind: kindWord(l.holder_kind[i]), stake: stakeText(l.stake_pct[i]), date: l.as_of[i] }); };
+    // A pair that holds each other carries the second stake in the back_ columns (SYS-366): `held` = the selected party's own.
+    var ownText = function (held) {
+      return function (i) {
+        var p = (l.holder[i] === P.sel) === held ? "" : "back_";
+        return fmt(T.ownLine, { kind: kindWord(l[p + "holder_kind"][i]), stake: stakeText(l[p + "stake_pct"][i]), date: l[p + "as_of"][i] });
+      };
+    };
+    var mutual = function (i) { return !!l.back_stake_pct && l.back_stake_pct[i] != null; };
     var newsText = function (i) { return fmt(T.named, { n: l.n[i], outlets: l.outlets[i] }); };
     var section = function (key, title, rows, text, note) {
       if (!rows.length) { return; }
@@ -309,8 +316,8 @@
       card.appendChild(sec);
     };
     var ownRows = owns ? mine.filter(isOwn) : [];
-    section("holders", T.secHolders, ownRows.filter(function (i) { return l.holder[i] !== P.sel; }), ownText);
-    section("stakes", T.secStakes, ownRows.filter(function (i) { return l.holder[i] === P.sel; }), ownText);
+    section("holders", T.secHolders, ownRows.filter(function (i) { return mutual(i) || l.holder[i] !== P.sel; }), ownText(false));
+    section("stakes", T.secStakes, ownRows.filter(function (i) { return mutual(i) || l.holder[i] === P.sel; }), ownText(true));
     section("news", T.secNews, named ? mine.filter(isNews) : [], newsText, T.disclaimer);
     box.appendChild(card);
     var linkProof = el("div", "jaringan-linkproof");

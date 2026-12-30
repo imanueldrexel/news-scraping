@@ -434,7 +434,8 @@ async def entitas_search(request: Request, q: str = "", jenis: str = "", tab: st
         elif active_tab == "makro":
             leaders = entity_pages.macro_leaders_7d(store, today, kind=kind)
         else:
-            issuers = entity_pages.listed_issuers(store)
+            # SYS-371: every listed issuer is an organisation, so Tokoh leaves the list empty
+            issuers = [] if kind == "PERSON" else entity_pages.listed_issuers(store)
         return res, issuers, leaders, None if hx else _shell_context()
 
     results, issuers, leaders, shell = await run_in_threadpool(_load)

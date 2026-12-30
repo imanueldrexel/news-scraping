@@ -626,7 +626,8 @@ class JaringanService:
 
     def _ego_none(self, lang, window, available: bool, message: str, seed: Optional[int]) -> dict:
         nodes = {k: [] for k in ("id", "name", "type", "cluster", "x", "y", "ring", "parent")}
-        links = {k: [] for k in ("a", "b", "kind", "holder", "holder_kind", "stake_pct", "as_of", "n", "outlets", "npmi")}
+        links = {k: [] for k in ("a", "b", "kind", "holder", "holder_kind", "stake_pct", "as_of",
+                                 "back_holder_kind", "back_stake_pct", "back_as_of", "n", "outlets", "npmi")}
         return {**self._chrome(lang, window, available), "strict": False, "seed": seed, "default": False,
                 "examples": [], "message": message, "nodes": nodes, "name_lang": NEWS_LANG, "links": links,
                 "stats": {"nodes": 0, "links": 0}}
