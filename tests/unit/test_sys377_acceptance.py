@@ -164,7 +164,7 @@ def test_ac4_touch_viewports_get_a_tap_hint_and_others_keep_the_key_hint(world, 
         keys = [n for n in nodes if "hint-keys" in _classes(n)]
         touch = [n for n in nodes if "hint-touch" in _classes(n)]
         assert [_text(n) for n in keys] == [copy.SVG_INSPECTOR_HINT], name
-        assert [_text(n) for n in touch] == [copy.SVG_TAP_HINT], name
+        assert [_text(n) for n in touch] == [copy.SVG_OUTLET_TAP_HINT if name == "spektrum" else copy.SVG_TAP_HINT], name
     assert not re.search(r"\b(enter|esc|escape|tab|keyboard)\b", copy.SVG_TAP_HINT, re.I)
     assert copy_id.SVG_TAP_HINT != copy_en.SVG_TAP_HINT
     assert re.search(r"(?<![\w-])\.svg-surface-hint\.hint-touch\s*\{[^}]*display:\s*none", CSS)
