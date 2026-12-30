@@ -6142,6 +6142,13 @@ QA's grouped numbers on the 2,974-pair set were cause 0.607, denial 0.801, end 0
 - **Conclusion / do not repeat:** do not prune a search whose tie-breaking must be kept; prune only a separate proof. Real-data differentials do not show tie bugs: generate graphs with two costs. Build every one-time structure together: p95 of 20 forgives one slow request, not two.
 - **Links:** #731, #737, 31d8db0, 185f9a3, `newscrawler/core/general_network.py`
 
+### 2026-12-30 — SRC-112 (#802): TEMPO retired from active crawling
+- **Question / hypothesis:** Can TEMPO be removed from crawling without losing the display of its stored rows?
+- **Method:** production read-only counts quoted in #802 (not re-queried here); offline `tests/unit/test_src112_acceptance.py`. No request to `tempo.co`.
+- **Result:** 849 `sitemaps` rows (518 `saved`, 131 `rejected_filter`, 200 `pending`), 518 `articles`; last non-zero crawl 2026-09-30 00:23 UTC. Registries and default script lists removed, `repair_placeholder_headlines.py --website` now required; `OUTLET_NAMES`, `media_groups.json`, `_BLOCKED_PORTALS`, `SOURCE_AUTHORITY` and the byline patterns kept.
+- **Conclusion / do not repeat:** `www.tempo.co` has answered our crawler with a Cloudflare 403 since 2026-09-30 (SRC-56 #205); the owner retired it (item 168 e3442), replacing the 2026-10-03 "paused" decision. Do not re-add it without an owner decision.
+- **Links:** `SRC-112 #802`, `SRC-56 #205`, `tickets/SRC-112.md`.
+
 ### 2026-12-30 — SRC-110 (#798): TIRTO retired from active crawling
 - **Question / hypothesis:** Can TIRTO be removed from crawling without losing the display of its stored rows?
 - **Method:** production read-only counts quoted in #798 (not re-queried here); offline `tests/unit/test_src110_acceptance.py`. No request to `tirto.id`.

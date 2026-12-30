@@ -77,7 +77,6 @@ OUTLET_NAMES = {
     "SINDONEWS":      "SINDOnews",
     "SUARA":          "Suara.com",
     "SUARAMERDEKA":   "Suara Merdeka",
-    "TEMPO":          "Tempo",
     "TRIBUN":         "Tribunnews",
     "TVONENEWS":      "tvOnenews",
     "VIVA":           "VIVA",
@@ -86,6 +85,7 @@ OUTLET_NAMES = {
     "BATAMPOS":       "Batam Pos",
     "GRIDID":         "Grid.ID",
     "KAPANLAGI":      "KapanLagi",
+    "TEMPO":          "Tempo",
     "TIRTO":          "Tirto",
 }
 

@@ -89,9 +89,6 @@ from newscrawler.infrastructure.datasource.scrapers.suara_group.suara_crawler im
 from newscrawler.infrastructure.datasource.scrapers.suara_merdeka.suaramerdeka_crawler import (
     SuaraMerdekaCrawler,
 )
-from newscrawler.infrastructure.datasource.scrapers.tempo.tempo_crawler import (
-    TempoCrawler,
-)
 from newscrawler.infrastructure.datasource.scrapers.tribun.tribun_crawler import (
     TribunCrawler,
 )
@@ -111,7 +108,6 @@ CRAWLER_DICT = {
     WebsiteName.CNBC.value: CNBCCrawler(),
     WebsiteName.KOMPAS.value: KompasCrawler(),
     WebsiteName.TRIBUN.value: TribunCrawler(),
-    WebsiteName.TEMPO.value: TempoCrawler(),
     WebsiteName.ANTARANEWS.value: AntaraNewsCrawler(),
     WebsiteName.KONTAN.value: KontanCrawler(),
     WebsiteName.BISNIS.value: BisnisCrawler(),
