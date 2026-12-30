@@ -450,7 +450,7 @@ def test_ac2_default_log_dir_is_the_repos_logs(monkeypatch):
 
 
 rc = crawl.rc
-ALL = ("--phase", "sitemap", "--website", "KOMPAS,TEMPO,CNBC")
+ALL = ("--phase", "sitemap", "--website", "KOMPAS,TRIBUN,CNBC")
 
 
 @pytest.fixture(autouse=True)
@@ -496,13 +496,13 @@ def test_ac3_disk_full_names_each_source(harness, detail):
 @pytest.mark.parametrize("status", ["timeout", "failed"])
 def test_ac3_disk_full_counts_any_status_and_both_phases_once(monkeypatch, harness, status):
     monkeypatch.delenv("SCHEDULE_FULL_TEXT_WEBSITES", raising=False)
-    outcomes = _failed(ENOSPC[0], "TEMPO", phase="full_text", status=status)
+    outcomes = _failed(ENOSPC[0], "TRIBUN", phase="full_text", status=status)
     outcomes.update(_failed(ENOSPC[0], "KOMPAS", phase="sitemap"))
     outcomes.update(_failed(ENOSPC[0], "KOMPAS", phase="full_text"))
 
-    seen = harness(outcomes, argv=("--phase", "both", "--website", "KOMPAS,TEMPO,CNBC"))
+    seen = harness(outcomes, argv=("--phase", "both", "--website", "KOMPAS,TRIBUN,CNBC"))
 
-    assert seen["notified"][1:] == ["disk full: KOMPAS, TEMPO"], seen["notified"]
+    assert seen["notified"][1:] == ["disk full: KOMPAS, TRIBUN"], seen["notified"]
 
 
 def test_ac3_both_causes_one_message_qdrant_first(monkeypatch, harness):
@@ -539,7 +539,7 @@ def test_ac3_neither_cause_sends_only_the_summary(monkeypatch, harness, note):
     if note is not None:
         _drain_returns(monkeypatch, note)
 
-    seen = harness(_failed("RuntimeError: boom", "TEMPO"), argv=ALL)
+    seen = harness(_failed("RuntimeError: boom", "TRIBUN"), argv=ALL)
 
     assert len(seen["notified"]) == 1 and seen["notified"][0].startswith("3 sources"), seen["notified"]
 

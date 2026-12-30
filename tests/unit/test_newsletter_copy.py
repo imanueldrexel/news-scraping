@@ -82,7 +82,7 @@ class TestOutletNames:
 
     def test_the_authority_table_names_real_sources(self):
         """SYS-85 (#245): 'ANTARA' never matched the stored 'ANTARANEWS'."""
-        sources = {w.value for w in WebsiteName}
+        sources = set(copy.OUTLET_NAMES)
         assert set(SOURCE_AUTHORITY) <= sources, set(SOURCE_AUTHORITY) - sources
         assert SOURCE_AUTHORITY["ANTARANEWS"] == 0.70
 

@@ -75,13 +75,6 @@ class TestScheduledSources:
         for name, why in REAL_EXCLUDED.items():
             assert "#" in why, "every exclusion cites the ticket that justifies it: %s" % name
 
-    def test_tempo_is_paused_under_src56(self, monkeypatch):
-        """Owner decision 2026-10-03: TEMPO (Cloudflare fingerprint block) is
-        paused, not retired, until Tempo grants access."""
-        monkeypatch.setattr(rc, "DEFAULT_EXCLUDED", REAL_EXCLUDED)
-        sources, skipped = rc._scheduled_sources(["KOMPAS", "TEMPO"])
-        assert sources == ["KOMPAS"] and "#205" in skipped["TEMPO"]
-
 
 class TestFullTextSelection:
     def test_unset_means_every_scheduled_source(self, monkeypatch):
@@ -183,7 +176,7 @@ def harness(monkeypatch, tmp_path):
     seen = {"closed_rows": [], "notified": [], "last_runs": {}, "store": (CLEAN_COUNTS, [], "r.json"),
             "store_checks": 0}
     monkeypatch.setattr(sac, "SQLAlchemyClient", _FakeClient)
-    monkeypatch.setattr(rc, "_healthy_list", lambda: ["KOMPAS", "TEMPO", "CNBC"])
+    monkeypatch.setattr(rc, "_healthy_list", lambda: ["KOMPAS", "TRIBUN", "CNBC"])
     monkeypatch.setattr(rc, "_counts", lambda session: {})
     monkeypatch.setattr(rc, "zero_save_sources", lambda session: [])
     monkeypatch.setattr(rc, "hours_since_last_crawl", lambda session: 1.0)
@@ -211,18 +204,18 @@ def harness(monkeypatch, tmp_path):
 
 class TestRunLoop:
     def test_a_timed_out_source_does_not_stop_the_next_and_its_log_row_is_closed(self, harness):
-        seen = harness({("TEMPO", "sitemap"): ("timeout", "exceeded 900s; worker process killed")})
-        assert seen["worker"].calls == [("KOMPAS", "sitemap"), ("TEMPO", "sitemap"), ("CNBC", "sitemap")]
-        assert seen["closed_rows"] == [("TEMPO", "sitemap", "T0",
+        seen = harness({("TRIBUN", "sitemap"): ("timeout", "exceeded 900s; worker process killed")})
+        assert seen["worker"].calls == [("KOMPAS", "sitemap"), ("TRIBUN", "sitemap"), ("CNBC", "sitemap")]
+        assert seen["closed_rows"] == [("TRIBUN", "sitemap", "T0",
                                         "killed by run_scheduled_crawl: exceeded 900s; worker process killed")]
         assert seen["rc"] == 1
-        assert "FAILED: TEMPO" in seen["notified"][-1]
+        assert "FAILED: TRIBUN" in seen["notified"][-1]
         assert seen["worker"].closed
 
     def test_a_plain_failure_leaves_the_log_row_to_the_pipeline(self, harness):
         """The child survived and the pipeline's own log_crawl_failed closed the
         row; rewriting it would overwrite the real error."""
-        seen = harness({("TEMPO", "sitemap"): ("failed", "RuntimeError: boom")})
+        seen = harness({("TRIBUN", "sitemap"): ("failed", "RuntimeError: boom")})
         assert seen["closed_rows"] == []
         assert seen["rc"] == 1
 
@@ -247,7 +240,7 @@ class TestRunLoop:
         monkeypatch.setattr(rc, "RUN_BUDGET", 5000)
         seen = harness(argv=("--phase", "sitemap", "--timeout", "900"))
         assert seen["worker"].calls == [("KOMPAS", "sitemap")]
-        assert "TEMPO/sitemap" in seen["notified"][-1] and "CNBC/sitemap" in seen["notified"][-1]
+        assert "TRIBUN/sitemap" in seen["notified"][-1] and "CNBC/sitemap" in seen["notified"][-1]
 
     def test_the_worker_is_closed_even_when_the_loop_raises(self, harness, monkeypatch):
         def boom(session):
@@ -265,9 +258,9 @@ class TestFailedStartsStopTheRun:
     CANNOT = ("init_failed", "crawler could not start: ConnectionError: huggingface.co getaddrinfo failed")
 
     def test_two_failed_starts_in_a_row_stop_the_run_with_one_clear_failure(self, harness):
-        seen = harness({("KOMPAS", "sitemap"): self.CANNOT, ("TEMPO", "sitemap"): self.CANNOT},
+        seen = harness({("KOMPAS", "sitemap"): self.CANNOT, ("TRIBUN", "sitemap"): self.CANNOT},
                        argv=("--phase", "both"))
-        assert seen["worker"].calls == [("KOMPAS", "sitemap"), ("TEMPO", "sitemap")]
+        assert seen["worker"].calls == [("KOMPAS", "sitemap"), ("TRIBUN", "sitemap")]
         line = seen["notified"][-1]
         assert "STOPPED: the crawler could not start 2 times in a row (ConnectionError: huggingface.co" in line
         assert "4 source run(s) not started" in line      # CNBC/sitemap + the three full_text runs
@@ -276,13 +269,13 @@ class TestFailedStartsStopTheRun:
 
     def test_a_successful_start_in_between_resets_the_count(self, harness):
         seen = harness({("KOMPAS", "sitemap"): self.CANNOT, ("CNBC", "sitemap"): self.CANNOT})
-        assert [c[0] for c in seen["worker"].calls] == ["KOMPAS", "TEMPO", "CNBC"]
+        assert [c[0] for c in seen["worker"].calls] == ["KOMPAS", "TRIBUN", "CNBC"]
         assert "STOPPED" not in seen["notified"][-1]
         assert "FAILED: CNBC, KOMPAS" in seen["notified"][-1]
 
     def test_a_source_failing_on_its_own_does_not_count(self, harness):
         seen = harness({("KOMPAS", "sitemap"): ("failed", "RuntimeError: boom"),
-                        ("TEMPO", "sitemap"): ("failed", "RuntimeError: boom")})
+                        ("TRIBUN", "sitemap"): ("failed", "RuntimeError: boom")})
         assert len(seen["worker"].calls) == 3 and "STOPPED" not in seen["notified"][-1]
 
 
@@ -520,9 +513,9 @@ class TestRunLog:
         return logs[0]
 
     def test_the_run_log_holds_the_per_source_lines_and_the_summary(self, harness, tmp_path):
-        seen = harness({("TEMPO", "sitemap"): ("failed", "RuntimeError: boom")})
+        seen = harness({("TRIBUN", "sitemap"): ("failed", "RuntimeError: boom")})
         text = self._log(tmp_path).read_text(encoding="utf-8")
-        assert "[sitemap 2/3] TEMPO -> failed (RuntimeError: boom)" in text
+        assert "[sitemap 2/3] TRIBUN -> failed (RuntimeError: boom)" in text
         assert "SUMMARY:" in text
         assert "log %s" % self._log(tmp_path) in seen["notified"][-1]
 
@@ -583,9 +576,9 @@ class TestStoreCheck:
         crash = "worker process crashed (exit code 3221225477 = 0xC0000005 access violation)"
         harness.seen["store"] = ({"chunks_pending_embedding": 666, "articles_no_chunks": 0},
                                  ["chunks_pending_embedding"], "r.json")
-        seen = harness(outcomes={("TEMPO", "full_text"): ("failed", crash)}, argv=("--phase", "full_text"))
+        seen = harness(outcomes={("TRIBUN", "full_text"): ("failed", crash)}, argv=("--phase", "full_text"))
         line = seen["notified"][-1]
-        assert "FAILED: TEMPO" in line
+        assert "FAILED: TRIBUN" in line
         assert "STORE DIVERGENT: chunks_pending_embedding 666" in line
         assert "vectors pending" not in line
 
@@ -673,11 +666,11 @@ class TestStarvationOrder:
             harness(argv=("--phase", "full_text", "--timeout", "900"), worker=w)
             return [c[0] for c in w.calls]
 
-        assert one_run() == ["KOMPAS", "TEMPO"]            # CNBC skipped
+        assert one_run() == ["KOMPAS", "TRIBUN"]            # CNBC skipped
         assert "CNBC/full_text (run budget" in harness.seen["notified"][-1]
-        # crawl_log now says KOMPAS and TEMPO completed; CNBC never did.
+        # crawl_log now says KOMPAS and TRIBUN completed; CNBC never did.
         harness.seen["last_runs"] = dict(runs_done)
-        assert one_run() == ["CNBC", "KOMPAS"]             # TEMPO, the most recent, waits
+        assert one_run() == ["CNBC", "KOMPAS"]             # TRIBUN, the most recent, waits
 
     def test_the_projection_is_in_the_summary_when_it_does_not_fit(self, harness, monkeypatch):
         monkeypatch.setattr(rc, "RUN_BUDGET", 1000)
@@ -773,8 +766,8 @@ class TestSitemapRetryInTheRun:
         worker = _FlakyWorker({("KOMPAS", "sitemap"): [DNS, ("ok", "")], ("CNBC", "sitemap"): [DNS, ("ok", "")]})
         seen = harness(worker=worker)
         assert seen["rc"] == 0
-        assert worker.calls == [("KOMPAS", "sitemap"), ("TEMPO", "sitemap"), ("CNBC", "sitemap"),
-                                ("KOMPAS", "sitemap"), ("CNBC", "sitemap")], "TEMPO was fine and is not retried"
+        assert worker.calls == [("KOMPAS", "sitemap"), ("TRIBUN", "sitemap"), ("CNBC", "sitemap"),
+                                ("KOMPAS", "sitemap"), ("CNBC", "sitemap")], "TRIBUN was fine and is not retried"
         summary = seen["notified"][-1]
         assert "FAILED" not in summary and "recovered on retry: CNBC, KOMPAS" in summary
         assert self.pauses == [rc.RETRY_PAUSE_S], "one pause before the retries"
