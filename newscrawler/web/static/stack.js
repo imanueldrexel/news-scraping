@@ -47,6 +47,12 @@
     }
   }
   function ask() { if (near && !queued) { queued = true; window.requestAnimationFrame(paint); } }
+  // SYS-378: the browser scrolls a sticky card by where it is stuck, so a #story-N move goes to its place in the list.
+  function land() {
+    var i = cards.map(function (c) { return "#" + c.id; }).indexOf(window.location.hash);
+    if (i < 0 || !deck.classList.contains("is-stack")) { return; }
+    window.scrollTo({ top: box[i].y - top, behavior: "instant" });
+  }
 
   new IntersectionObserver(function (entries) { near = entries[entries.length - 1].isIntersecting; ask(); }).observe(deck);
   var resized = new ResizeObserver(remeasure);      // arc drawer, rotation, font swap above the deck
@@ -59,6 +65,11 @@
     released = true;
     clear();
     e.target.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  window.addEventListener("hashchange", land);
+  window.addEventListener("load", function () {   // a reload or Back keeps the reader's own position
+    var visit = window.performance.getEntriesByType("navigation")[0];
+    if (!visit || visit.type === "navigate") { window.requestAnimationFrame(land); }
   });
   measure();
 })();
