@@ -23,6 +23,7 @@ import json
 import os
 from pathlib import Path
 import random
+import re
 import sys
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -37,7 +38,7 @@ load_dotenv(ROOT / ".env")
 from newscrawler.core import judge_panel as jp  # noqa: E402
 from newscrawler.core.clean_graph import CLEAN_ENTITY_TYPES  # noqa: E402
 from newscrawler.core.person_affiliations import (  # noqa: E402
-    ComentionInput,
+    AffiliationRecord,
     EntityNode,
     MentionInput,
     build_affiliations,
@@ -277,6 +278,118 @@ def sample_live_quotes_readonly(
     return chosen, stats
 
 
+MAX_EXCERPTS = 3
+MAX_SENTENCE_CHARS = 400
+_EVIDENCE_ARTICLES = 6
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])[\"\u201d\u2019]?\s+(?=[\"\u201c\u2018]?[A-Z0-9])|\n+")
+_ABBREVIATION_END_RE = re.compile(r"\b(?:Dr|Drs|Dra|Ir|Prof|H|Hj|KH|Jl|No|[A-Z])\.$")
+_DEGREE_TAIL_RE = re.compile(r",.*$")
+_RANKS = frozenset("dr drs dra ir prof h hj kh kombes akbp kompol akp iptu irjen brigjen mayjen letjen jenderal pol".split())
+
+
+def _words(text: str) -> List[str]:
+    return re.findall(r"\w+", text.lower())
+
+
+def _sentences(text: str) -> List[str]:
+    out: List[str] = []
+    for part in _SENTENCE_SPLIT_RE.split(text or ""):
+        part = " ".join(part.split())
+        if not part:
+            continue
+        if out and _ABBREVIATION_END_RE.search(out[-1]):
+            out[-1] = f"{out[-1]} {part}"
+        else:
+            out.append(part)
+    return out
+
+
+def person_sentences(text: str, person_name: str) -> List[str]:
+    """Sentences naming the person: the full name without rank or degree, else first plus last name."""
+    words = _words(_DEGREE_TAIL_RE.sub("", person_name))
+    while len(words) > 1 and words[0] in _RANKS:
+        words = words[1:]
+    if not words:
+        return []
+    sentences = [(s, f" {' '.join(_words(s))} ") for s in _sentences(text)]
+    for needle in (" ".join(words), f"{words[0]} {words[-1]}"):
+        found = [s for s, folded in sentences if f" {needle} " in folded]
+        if found:
+            return found
+    return []
+
+
+def _clip(sentence: str, person_name: str) -> str:
+    """At most MAX_SENTENCE_CHARS, keeping the person's last name inside the window."""
+    if len(sentence) <= MAX_SENTENCE_CHARS:
+        return sentence
+    words = _words(_DEGREE_TAIL_RE.sub("", person_name))
+    at = sentence.lower().find(words[-1]) if words else -1
+    start = max(0, min(at - MAX_SENTENCE_CHARS // 2, len(sentence) - MAX_SENTENCE_CHARS))
+    return sentence[start : start + MAX_SENTENCE_CHARS]
+
+
+def select_evidence_excerpts(
+    articles: Sequence[Tuple[str, str]], person_name: str, role_label: str
+) -> List[str]:
+    """Up to 3 `headline -- sentence` excerpts from (headline, article text) pairs, newest first.
+
+    The sentence is the one naming the person that shares most words with `role_label`; without one the
+    headline stands alone. `role_label` is never written into an excerpt: the builder cannot vouch for itself.
+    """
+    role = set(_words(role_label))
+    with_sentence: List[str] = []
+    headline_only: List[str] = []
+    for headline, text in articles:
+        head = " ".join((headline or "").split())
+        sentences = person_sentences(text, person_name)
+        if sentences:
+            best = max(sentences, key=lambda s: len(role & set(_words(s))))
+            with_sentence.append(f"{head} -- {_clip(best, person_name)}")
+        elif head:
+            headline_only.append(head)
+    return (with_sentence or headline_only)[:MAX_EXCERPTS]
+
+
+def affiliation_item_id(
+    person_id: int, org_id: int, is_former: bool, role_label: str, excerpts: Sequence[str]
+) -> str:
+    """The judge cache is keyed by item id, not content, so the id carries a hash of what the judge is shown."""
+    digest = hashlib.sha256("\x1f".join([role_label, *excerpts]).encode("utf-8")).hexdigest()[:12]
+    return f"aff|{person_id}|{org_id}|{'F' if is_former else 'A'}|{digest}"
+
+
+def _evidence_articles(cur, aff: AffiliationRecord, person: EntityNode, org: EntityNode) -> List[Tuple[str, str]]:
+    """(headline, text) of the newest articles whose own `role_text` produces this affiliation."""
+    cur.execute(
+        """
+        SELECT s.sitemap_id, s.headline, a.extracted_text, m1.role_text
+        FROM entity_mentions m1
+        JOIN sitemaps s ON s.sitemap_id = m1.sitemap_id
+        JOIN articles a ON a.sitemap_id = m1.sitemap_id
+        WHERE m1.entity_id = %s AND m1.role_text IS NOT NULL
+          AND EXISTS (SELECT 1 FROM entity_mentions m2 WHERE m2.sitemap_id = m1.sitemap_id AND m2.entity_id = %s)
+        ORDER BY s.posted_at DESC NULLS LAST, s.sitemap_id DESC
+        """,
+        (aff.person_entity_id, aff.org_entity_id),
+    )
+    articles: List[Tuple[str, str]] = []
+    seen = set()
+    for sid, headline, text, role_text in cur.fetchall():
+        if sid in seen:
+            continue
+        mentions = [
+            MentionInput(sid, aff.person_entity_id, role_text),
+            MentionInput(sid, aff.org_entity_id),
+        ]
+        if any(r.is_former == aff.is_former for r in build_affiliations(entities=[person, org], mentions=mentions)):
+            seen.add(sid)
+            articles.append((headline or "", text or ""))
+            if len(articles) == _EVIDENCE_ARTICLES:
+                break
+    return articles
+
+
 def sample_live_affiliations_readonly(
     conn,
     *,
@@ -284,7 +397,10 @@ def sample_live_affiliations_readonly(
     seed: int,
     allow_comention_fallback: bool = True,
 ) -> Tuple[List[dict], Dict[str, object]]:
-    """Read-only deterministic build & sampling of person-org affiliations from live DB."""
+    """Read-only deterministic build & sampling of person-org affiliations from live DB.
+
+    `allow_comention_fallback` (`--no-comention-fallback`) is kept for old command lines; the builder ignores it.
+    """
     with conn.cursor() as cur:
         cur.execute(
             "SELECT EXISTS ("
@@ -321,25 +437,9 @@ def sample_live_affiliations_readonly(
                 for sid, eid, rtext, pa in cur.fetchall()
             ]
 
-        comentions: List[ComentionInput] = []
-        if allow_comention_fallback:
-            cur.execute(
-                "SELECT entity_a, entity_b, n_articles, npmi "
-                "FROM entity_comentions WHERE n_articles >= 5 AND npmi >= 0.45"
-            )
-            comentions = [
-                ComentionInput(int(a), int(b), int(cnt), float(npmi))
-                for a, b, cnt, npmi in cur.fetchall()
-            ]
+        affs = build_affiliations(entities=entities, mentions=mentions)
 
-        affs = build_affiliations(
-            entities=entities,
-            mentions=mentions,
-            comentions=comentions,
-            allow_comention_fallback=allow_comention_fallback,
-        )
-
-        # Sample deterministically before fetching evidence headlines
+        # Sample deterministically before fetching evidence
         ordered = sorted(affs, key=lambda a: (a.person_entity_id, a.org_entity_id, a.is_former))
         rng = random.Random(seed + 1)
         rng.shuffle(ordered)
@@ -352,22 +452,12 @@ def sample_live_affiliations_readonly(
         for a in chosen_affs:
             p = ent_by_id[a.person_entity_id]
             o = ent_by_id[a.org_entity_id]
-            cur.execute(
-                """
-                SELECT s.headline
-                FROM entity_mentions m1
-                JOIN entity_mentions m2 ON m2.sitemap_id = m1.sitemap_id
-                JOIN sitemaps s ON s.sitemap_id = m1.sitemap_id
-                WHERE m1.entity_id = %s AND m2.entity_id = %s
-                ORDER BY s.posted_at DESC NULLS LAST, s.sitemap_id DESC
-                LIMIT 3
-                """,
-                (a.person_entity_id, a.org_entity_id),
-            )
-            excerpts = [r[0] for r in cur.fetchall() if r[0]]
+            excerpts = select_evidence_excerpts(_evidence_articles(cur, a, p, o), p.name, a.role_label)
             items.append(
                 {
-                    "item_id": f"aff|{a.person_entity_id}|{a.org_entity_id}|{'F' if a.is_former else 'A'}",
+                    "item_id": affiliation_item_id(
+                        a.person_entity_id, a.org_entity_id, a.is_former, a.role_label, excerpts
+                    ),
                     "person_entity_id": a.person_entity_id,
                     "org_entity_id": a.org_entity_id,
                     "person_name": p.name,
@@ -385,7 +475,6 @@ def sample_live_affiliations_readonly(
     stats = {
         "has_role_text_column": has_role,
         "role_mentions_loaded": len(mentions),
-        "comentions_loaded": len(comentions),
         "total_affiliations_built": len(affs),
         "sampled_affiliations": len(items),
     }
