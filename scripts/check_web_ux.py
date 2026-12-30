@@ -490,12 +490,13 @@ def run_stack_focus(ux: Ux) -> None:
                 ux.check(where, "0 focused links covered", not covered, f"{len(covered)} covered {covered[:4]}")
 
 
-# Synchronous: with JavaScript off there is no animation frame to wait for, and nothing may move anyway.
-LIST_JS = "(() => {" + STACK_HELPERS_JS + r"""
+# Waits for animation frames at every position: stack.js paints in requestAnimationFrame, so a synchronous sweep
+# never sees a transform (SYS-380).
+LIST_JS = "(async () => {" + STACK_HELPERS_JS + r"""
   const bad = new Set();
   let overlap = 0;
   for (let y = 0; ; y += 80) {
-    go(Math.min(y, maxScroll()));
+    go(Math.min(y, maxScroll())); await frame();
     cards.forEach((card, i) => {
       const cs = getComputedStyle(card), after = getComputedStyle(card, '::after');
       if (cs.position === 'sticky') { bad.add(card.id + ' sticky'); }
@@ -509,6 +510,9 @@ LIST_JS = "(() => {" + STACK_HELPERS_JS + r"""
   go(0);
   return {cards: cards.length, bad: Array.from(bad), overlap: overlap};
 })()"""
+
+# With JavaScript off there is no animation frame to wait for, and nothing may move anyway.
+NO_JS_LIST_JS = LIST_JS.replace("(async () => {", "(() => {", 1).replace(" await frame();", "")
 
 
 def run_stack_off(ux: Ux) -> None:
@@ -532,7 +536,7 @@ def run_stack_off(ux: Ux) -> None:
                     where += " reduced-motion"
                     reduced = ux.js("(() => ({reduce: matchMedia('(prefers-reduced-motion: reduce)').matches}))()")
                     ux.check(where, "the preference is in force", reduced["reduce"])
-                m = ux.js(LIST_JS)
+                m = ux.js(NO_JS_LIST_JS) if off == "no-js" else ux.wait(LIST_JS)
                 ux.check(where, "no lead story is sticky, scaled or dimmed", m["cards"] >= 2 and not m["bad"],
                          f"{m['cards']} cards {m['bad'][:4]}")
                 ux.check(where, "stories show as a normal list", m["overlap"] == 0, f"{m['overlap']} overlaps")
