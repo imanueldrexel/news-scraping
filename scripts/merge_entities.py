@@ -16,11 +16,15 @@ Usage:
     python scripts/merge_entities.py --undo-batch <id>     # reverse a batch, newest change first
 
 Exit codes: 0 ok, 1 a group failed or there is no anchor to resolve against, 2 refused (a scheduled crawl holds
-the run lock, or extract_knowledge / extract_links is running: they write entities and entity_relations).
+the run lock, extract_knowledge / extract_links is running: they write entities and entity_relations, or an undo
+is blocked by a later merge that it does not target).
 entity_ticker_removals.old_ticker is '' when the entity had no ticker before the batch gave it one.
 entity_relations rows follow the merged entity (SYS-222): a row that would duplicate the survivor's (news) or
 point the survivor at itself is deleted, and a ticker group with a merge whose ksei row would collide with the
 survivor's on (holder, issuer, as_of) is skipped whole ("ksei collision") for the owner to decide.
+person_org_affiliations and article_quotes rows follow too (SYS-389, ADR-058): an affiliation whose key the
+survivor already has is deleted, and the ledger holds every moved and deleted row. An undo crosses batches: it
+takes back every later merge that depends on an undone one and applies those again under their own batch ids.
 
 SYS-225 (#497, ADR-034 §3, §5): `--top N` plans a batch over persons and organisations instead: the top N by
 mentions and their variants, grouped by a shared QID (data/wikidata/keys.jsonl, SYS-224) or ticker or a name
@@ -53,6 +57,7 @@ from dotenv import load_dotenv
 load_dotenv(os.path.join(ROOT, ".env"))
 
 from sqlalchemy import text  # noqa: E402
+from sqlalchemy.exc import IntegrityError  # noqa: E402
 
 from newscrawler.core.batch2_hubs import (  # noqa: E402
     BATCH2_MANIFEST_NAME,
@@ -87,6 +92,10 @@ class KseiCollision(Exception):
 
 class TickerOnMerged(Exception):
     """A batch merge would delete an entity that holds a ticker the survivor lacks; its group is skipped."""
+
+
+class UndoBlocked(Exception):
+    """An undo needs a later merge that it does not target to be taken back first (ADR-058); nothing was written."""
 
 
 class Row(NamedTuple):
@@ -168,6 +177,45 @@ def _recount(session, entity_id: int) -> None:
         " WHERE entity_id = :e) s WHERE entities.entity_id = :e"), {"e": entity_id})
 
 
+def _recount_if_changed(session, entity_id: int) -> None:
+    """_recount, written only when the count differs: an undo with no later mentions stays exact row for row."""
+    session.execute(text(
+        "UPDATE entities SET mention_count = s.c, first_seen_at = s.mn, last_seen_at = s.mx FROM "
+        "(SELECT count(*) AS c, min(posted_at) AS mn, max(posted_at) AS mx FROM entity_mentions "
+        " WHERE entity_id = :e) s WHERE entities.entity_id = :e AND entities.mention_count IS DISTINCT FROM s.c"),
+        {"e": entity_id})
+
+
+AFFILIATION_KEY = "person_entity_id = :p AND org_entity_id = :o AND is_former = :f"
+QUOTE_COLUMNS = ("speaker_entity_id", "speaker_org_id")
+
+
+def _affiliation_key(row, merged_id: int, survivor_id: int) -> dict:
+    """The key `row` has once merged_id is survivor_id."""
+    swap = lambda e: survivor_id if e == merged_id else e  # noqa: E731
+    return {"p": swap(row["person_entity_id"]), "o": swap(row["org_entity_id"]), "f": row["is_former"]}
+
+
+def _move_affiliations(session, survivor_id: int, merged_id: int):
+    """Move the merged entity's affiliations to the survivor; where the survivor already has the key, its row stays
+    and the merged one goes. -> (moved, deleted) rows as they were: the table has no surrogate id."""
+    rows = [r[0] for r in session.execute(text(
+        "SELECT to_jsonb(a) FROM person_org_affiliations a WHERE person_entity_id = :m OR org_entity_id = :m "
+        "ORDER BY person_entity_id, org_entity_id, is_former"), {"m": merged_id})]
+    moved, deleted = [], []
+    for row in rows:
+        old = _affiliation_key(row, merged_id, merged_id)
+        new = _affiliation_key(row, merged_id, survivor_id)
+        if session.execute(text("SELECT 1 FROM person_org_affiliations WHERE " + AFFILIATION_KEY), new).scalar():
+            session.execute(text("DELETE FROM person_org_affiliations WHERE " + AFFILIATION_KEY), old)
+            deleted.append(row)
+        else:
+            session.execute(text("UPDATE person_org_affiliations SET person_entity_id = :np, org_entity_id = :no "
+                                 "WHERE " + AFFILIATION_KEY), dict(old, np=new["p"], no=new["o"]))
+            moved.append(row)
+    return moved, deleted
+
+
 def _merge(session, batch_id: str, survivor_id: int, merged: Row) -> None:
     before = session.execute(text("SELECT to_jsonb(e) FROM entities e WHERE entity_id = :s"),
                              {"s": survivor_id}).scalar()
@@ -191,10 +239,14 @@ def _merge(session, batch_id: str, survivor_id: int, merged: Row) -> None:
         "SELECT 1 FROM entity_relations k WHERE k.source = 'news' AND k.relation_type = r.relation_type "
         "AND k.sitemap_id = r.sitemap_id AND ((r.subject_id = :m AND k.subject_id = :s AND k.object_id = r.object_id) "
         "OR (r.object_id = :m AND k.object_id = :s AND k.subject_id = r.subject_id)))) RETURNING to_jsonb(r)"), ids)]
-    relations = [{"relation_id": r[0], "side": "subject"} for r in session.execute(text(
-        "UPDATE entity_relations SET subject_id = :s WHERE subject_id = :m RETURNING relation_id"), ids)]
-    relations += [{"relation_id": r[0], "side": "object"} for r in session.execute(text(
-        "UPDATE entity_relations SET object_id = :s WHERE object_id = :m RETURNING relation_id"), ids)]
+    relations = [{"relation_id": r[0], "side": "subject", "other": r[1]} for r in session.execute(text(
+        "UPDATE entity_relations SET subject_id = :s WHERE subject_id = :m RETURNING relation_id, object_id"), ids)]
+    relations += [{"relation_id": r[0], "side": "object", "other": r[1]} for r in session.execute(text(
+        "UPDATE entity_relations SET object_id = :s WHERE object_id = :m RETURNING relation_id, subject_id"), ids)]
+    moved_affiliations, deleted_affiliations = _move_affiliations(session, survivor_id, merged.entity_id)
+    quotes = {column: [r[0] for r in session.execute(text(
+        "UPDATE article_quotes SET %s = :s WHERE %s = :m RETURNING quote_id" % (column, column)), ids)]
+        for column in QUOTE_COLUMNS}
     deleted_ticker_removals = [r[0] for r in session.execute(text(
         "DELETE FROM entity_ticker_removals r WHERE r.entity_id = :m RETURNING to_jsonb(r)"),
         {"m": merged.entity_id})]
@@ -204,6 +256,9 @@ def _merge(session, batch_id: str, survivor_id: int, merged: Row) -> None:
     entity["_repointed_relations"] = relations
     entity["_deleted_relations"] = dropped
     entity["_deleted_ticker_removals"] = deleted_ticker_removals
+    entity["_moved_affiliations"] = moved_affiliations
+    entity["_deleted_affiliations"] = deleted_affiliations
+    entity["_repointed_quotes"] = quotes
     session.execute(text(
         "INSERT INTO entity_merges (batch_id, survivor_id, merged_entity, repointed_mentions, deleted_mentions, "
         "aliases_added, survivor_before) VALUES (:b, :s, CAST(:me AS jsonb), :rm, CAST(:dm AS jsonb), :aa, "
@@ -423,15 +478,20 @@ def _refusal(session) -> Optional[str]:
     return None
 
 
-MERGE_COLUMNS = ("merge_id, survivor_id, merged_entity, repointed_mentions, deleted_mentions, aliases_added, "
-                 "survivor_before")
+MERGE_COLUMNS = ("merge_id, batch_id, survivor_id, merged_entity, repointed_mentions, deleted_mentions, "
+                 "aliases_added, survivor_before")
 
 
 def _undo_merge(session, m) -> None:
-    """Reverse one entity_merges row. Only exact while it is the survivor's newest merge not yet undone."""
+    """Reverse one entity_merges row. Only exact once every later merge that depends on it is reversed (_unwind)."""
     merged = m.merged_entity
+    # a merge never changes the survivor's ticker, so only one it has since taken from the merged entity is freed
     session.execute(text(
-        "UPDATE entities e SET ticker = r.ticker, first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
+        "UPDATE entities SET ticker = NULL WHERE entity_id = :s AND ticker = :t AND "
+        "CAST(:before AS text) IS DISTINCT FROM :t"),
+        {"s": m.survivor_id, "t": merged["ticker"], "before": m.survivor_before["ticker"]})
+    session.execute(text(
+        "UPDATE entities e SET first_seen_at = r.first_seen_at, last_seen_at = r.last_seen_at, "
         "mention_count = r.mention_count, updated_at = r.updated_at FROM jsonb_populate_record(NULL::entities, "
         "CAST(:j AS jsonb)) r WHERE e.entity_id = :s"), {"j": _jsonb(m.survivor_before), "s": m.survivor_id})
     session.execute(text("INSERT INTO entities SELECT * FROM jsonb_populate_record(NULL::entities, "
@@ -441,6 +501,17 @@ def _undo_merge(session, m) -> None:
                     {"j": _jsonb(merged.get("_deleted_ticker_removals", []))})
     session.execute(text("UPDATE entity_mentions SET entity_id = :m WHERE mention_id = ANY(CAST(:ids AS bigint[]))"),
                     {"m": merged["entity_id"], "ids": m.repointed_mentions})
+    moved = merged.get("_moved_affiliations", [])
+    for row in moved:
+        session.execute(text("DELETE FROM person_org_affiliations WHERE " + AFFILIATION_KEY),
+                        _affiliation_key(row, merged["entity_id"], m.survivor_id))
+    session.execute(text("INSERT INTO person_org_affiliations SELECT * FROM jsonb_populate_recordset("
+                         "NULL::person_org_affiliations, CAST(:j AS jsonb))"),
+                    {"j": _jsonb(moved + merged.get("_deleted_affiliations", []))})
+    for column in QUOTE_COLUMNS:
+        session.execute(text("UPDATE article_quotes SET %s = :m WHERE quote_id = ANY(CAST(:ids AS bigint[]))"
+                             % column),
+                        {"m": merged["entity_id"], "ids": merged.get("_repointed_quotes", {}).get(column, [])})
     for side in ("subject", "object"):
         session.execute(text("UPDATE entity_relations SET %s_id = :m WHERE relation_id = ANY(CAST(:ids AS bigint[]))"
                              % side), {"m": merged["entity_id"], "ids": [
@@ -456,62 +527,159 @@ def _undo_merge(session, m) -> None:
     session.execute(text("UPDATE entity_merges SET undone_at = NOW() WHERE merge_id = :i"), {"i": m.merge_id})
 
 
-def undo_batch(session, batch_id: str) -> int:
+def _other_ends(session, m):
+    """(the other ends of the affiliations and relations this merge moved or deleted, the relation ids)."""
+    me = m.merged_entity
+    repointed = me.get("_repointed_relations", [])
+    deleted = me.get("_deleted_relations", [])
+    ends = {r[k] for r in deleted for k in ("subject_id", "object_id")}
+    ends |= {r[k] for k in ("person_entity_id", "org_entity_id")
+             for r in me.get("_moved_affiliations", []) + me.get("_deleted_affiliations", [])}
+    ends |= {r["other"] for r in repointed if "other" in r}
+    unnamed = [r["relation_id"] for r in repointed if "other" not in r]     # logged before SYS-389
+    if unnamed:
+        for r in session.execute(text("SELECT subject_id, object_id FROM entity_relations WHERE relation_id = "
+                                      "ANY(CAST(:ids AS bigint[]))"), {"ids": unnamed}):
+            ends |= {r.subject_id, r.object_id}
+    return ends - {me["entity_id"]}, {r["relation_id"] for r in repointed + deleted}
+
+
+def _with_dependents(session, merges, targets):
+    """The targeted merges and every later open one that depends on one of them, in merge order. A later merge
+    depends on an earlier one when they share the survivor, when one of its two entities is that survivor or the
+    other end of an affiliation or relation the earlier one moved or deleted (a key the two can collide on), when
+    it touched one of the same relations, or when it merged away the name the earlier one added as an alias."""
+    entities, relations, names, out = set(), set(), set(), []
+    for m in merges:
+        me = m.merged_entity
+        ends, touched = _other_ends(session, m)
+        if not (m.merge_id in targets or {m.survivor_id, me["entity_id"]} & entities or touched & relations
+                or me["normalized_name"] in names):
+            continue
+        out.append(m)
+        entities |= ends | {m.survivor_id}
+        relations |= touched
+        if m.aliases_added:
+            names.add(me["normalized_name"])
+    return out
+
+
+def _set_tickers(session, tickers: Dict[int, Optional[str]], only_free: bool = False) -> None:
+    """Give each entity its ticker; the ones that change are cleared first so a ticker can move between them.
+    only_free: a ticker another entity holds by then is not given a second time."""
+    changed = {}
+    for entity_id, ticker in tickers.items():
+        cleared = session.execute(text("UPDATE entities SET ticker = NULL WHERE entity_id = :e AND ticker IS "
+                                       "DISTINCT FROM :t RETURNING entity_id"), {"e": entity_id, "t": ticker}).scalar()
+        if cleared and ticker:
+            changed[entity_id] = ticker
+    for entity_id, ticker in changed.items():
+        free = " AND NOT EXISTS (SELECT 1 FROM entities o WHERE o.ticker = :t)" if only_free else ""
+        session.execute(text("UPDATE entities SET ticker = :t WHERE entity_id = :e" + free),
+                        {"e": entity_id, "t": ticker})
+
+
+def _unwind(session, targets, between=lambda: ()) -> None:
+    """_take_back, with a ticker that another entity holds by now turned into a refusal (#794)."""
+    try:
+        _take_back(session, targets, between)
+    except IntegrityError as e:
+        if "entities_ticker_uq" not in str(e.orig):
+            raise
+        raise UndoBlocked("a ticker to give back is held by another entity: %s"
+                          % e.orig.diag.message_detail) from e
+
+
+def _take_back(session, targets, between) -> None:
+    """Undo the open merges `targets` (merge ids) across batches: take back them and their dependents newest first,
+    run `between` (it returns the entities whose ticker it set), then apply the untargeted ones again in order under
+    their own batch ids. Raises UndoBlocked,
+    before any write, when a target's survivor was merged away by a later merge that is not targeted. The caller
+    commits, or rolls back on an error."""
     merges = session.execute(text(
-        "SELECT %s FROM entity_merges WHERE batch_id = :b AND undone_at IS NULL ORDER BY merge_id DESC" % MERGE_COLUMNS),
-        {"b": batch_id}).fetchall()
-    removals = session.execute(text(
-        "SELECT entity_id, old_ticker FROM entity_ticker_removals WHERE batch_id = :b AND undone_at IS NULL"),
-        {"b": batch_id}).fetchall()
-    if not merges and not removals:
+        "SELECT %s FROM entity_merges WHERE merge_id >= :i AND undone_at IS NULL ORDER BY merge_id" % MERGE_COLUMNS),
+        {"i": min(targets)}).fetchall() if targets else []
+    survivors = {}
+    for m in merges:
+        gone = m.merged_entity["entity_id"]
+        if m.merge_id in targets:
+            survivors[m.survivor_id] = m.merge_id
+        elif gone in survivors:
+            raise UndoBlocked("merge %d (batch %s) merged away entity %d, the survivor of merge %d; undo it first"
+                              % (m.merge_id, m.batch_id, gone, survivors[gone]))
+    unwound = _with_dependents(session, merges, targets)
+    # tickers are not a merge's to change (they are logged in entity_ticker_removals): keep each entity's latest
+    tickers = {m.merged_entity["entity_id"]: m.merged_entity["ticker"] for m in unwound}
+    tickers.update({r.entity_id: r.ticker for r in session.execute(text(
+        "SELECT entity_id, ticker FROM entities WHERE entity_id = ANY(:e)"),
+        {"e": [m.survivor_id for m in unwound]})})
+    for m in reversed(unwound):
+        _undo_merge(session, m)
+    _set_tickers(session, tickers, only_free=True)
+    reset = set(between())
+    for m in unwound:
+        if m.merge_id not in targets:
+            e = m.merged_entity
+            _merge(session, m.batch_id, m.survivor_id, Row(e["entity_id"], e["name"], e["ticker"], 0, 0, None))
+            # a ticker the survivor took from this entity was held by it until now (#795); given back here, before
+            # a later replay logs the survivor
+            ticker = tickers.get(m.survivor_id)
+            if ticker and m.survivor_id not in reset:
+                _set_tickers(session, {m.survivor_id: ticker}, only_free=True)
+    for entity_id in {i for m in unwound for i in (m.survivor_id, m.merged_entity["entity_id"])}:
+        _recount_if_changed(session, entity_id)
+
+
+def undo_batch(session, batch_id: str) -> int:
+    merge_ids = set(session.execute(text(
+        "SELECT merge_id FROM entity_merges WHERE batch_id = :b AND undone_at IS NULL"), {"b": batch_id}).scalars())
+    removals_of = text("SELECT entity_id, old_ticker FROM entity_ticker_removals WHERE batch_id = :b "
+                       "AND undone_at IS NULL ORDER BY applied_at")
+    # an entity merged away since took its removal rows into that merge's ledger row
+    blocking = session.execute(text(
+        "SELECT merge_id, batch_id, merged_entity->>'entity_id' AS entity_id FROM entity_merges WHERE undone_at IS NULL "
+        "AND batch_id <> :b AND merged_entity->'_deleted_ticker_removals' @> CAST(:j AS jsonb) ORDER BY merge_id"),
+        {"b": batch_id, "j": _jsonb([{"batch_id": batch_id, "undone_at": None}])}).first()
+    if blocking:
+        logger.error("refused: merge %d (batch %s) merged away entity %s, whose ticker batch %s changed; undo it "
+                     "first; nothing was changed", blocking.merge_id, blocking.batch_id, blocking.entity_id, batch_id)
+        session.rollback()
+        return 2
+    if not merge_ids and not session.execute(removals_of, {"b": batch_id}).first():
         logger.error("nothing to undo for batch %s (unknown, or already undone)", batch_id)
         return 1
-    for m in merges:
-        _undo_merge(session, m)
-    for r in removals:
-        session.execute(text("UPDATE entities SET ticker = NULLIF(:t, '') WHERE entity_id = :e"),
-                        {"t": r.old_ticker, "e": r.entity_id})
-    session.execute(text("UPDATE entity_ticker_removals SET undone_at = NOW() WHERE batch_id = :b AND undone_at IS NULL"),
-                    {"b": batch_id})
+    changes = []
+
+    def restore_tickers():
+        original: Dict[int, Optional[str]] = {}
+        for r in session.execute(removals_of, {"b": batch_id}):
+            changes.append(r)
+            original.setdefault(r.entity_id, r.old_ticker or None)
+        _set_tickers(session, original)
+        session.execute(text("UPDATE entity_ticker_removals SET undone_at = NOW() WHERE batch_id = :b "
+                             "AND undone_at IS NULL"), {"b": batch_id})
+        return original
+
+    try:
+        _unwind(session, merge_ids, restore_tickers)
+    except UndoBlocked as e:
+        session.rollback()
+        logger.error("refused: %s; nothing was changed", e)
+        return 2
     session.commit()
-    logger.info("undid batch %s: %d merge(s), %d ticker change(s)", batch_id, len(merges), len(removals))
+    logger.info("undid batch %s: %d merge(s), %d ticker change(s)", batch_id, len(merge_ids), len(changes))
     return 0
 
 
 def undo_merges(session, batch_id: str, merge_ids) -> int:
-    """Undo each of `merge_ids` on its own and keep the batch's other merges (SYS-225 AC4). A merge is exact to
-    undo only as its survivor's newest, so per survivor every merge from the earliest target on is undone newest
-    first, and the ones not targeted are merged again in their order. The survivor is recounted: extraction may
-    have written to it since the batch. One transaction; returns the number undone."""
+    """Undo these merges of one batch and keep every other merge (SYS-225 AC4, SYS-389): _unwind, in one
+    transaction. Returns the number undone."""
     targets = set(merge_ids)
-    merges = session.execute(text(
-        "SELECT %s FROM entity_merges WHERE batch_id = :b AND undone_at IS NULL ORDER BY merge_id" % MERGE_COLUMNS),
-        {"b": batch_id}).fetchall()
-    unknown = targets - {m.merge_id for m in merges}
+    unknown = targets - set(session.execute(text(
+        "SELECT merge_id FROM entity_merges WHERE batch_id = :b AND undone_at IS NULL"), {"b": batch_id}).scalars())
     if unknown:
         raise ValueError("not open merges of batch %s: %s" % (batch_id, sorted(unknown)))
-    by_survivor: Dict[int, list] = defaultdict(list)
-    for m in merges:
-        by_survivor[m.survivor_id].append(m)
-    for survivor_id, group in by_survivor.items():
-        hit = [m.merge_id for m in group if m.merge_id in targets]
-        if not hit:
-            continue
-        tail = [m for m in group if m.merge_id >= hit[0]]
-        for m in reversed(tail):
-            _undo_merge(session, m)
-        remerged = False
-        for m in tail:
-            if m.merge_id not in targets:
-                e = m.merged_entity
-                _merge(session, batch_id, survivor_id, Row(e["entity_id"], e["name"], e["ticker"], 0, 0, None))
-                remerged = True
-        current_mentions = session.execute(
-            text("SELECT count(*) FROM entity_mentions WHERE entity_id = :e"), {"e": survivor_id}
-        ).scalar()
-        before_mentions = tail[0].survivor_before.get("mention_count")
-        if remerged or current_mentions != before_mentions:
-            _recount(session, survivor_id)
+    _unwind(session, targets)
     session.commit()
     logger.info("batch %s: undid %d merge(s) on their own", batch_id, len(targets))
     return len(targets)
@@ -533,7 +701,12 @@ def undo_merged(session, batch_id: str, entity_ids, dry_run: bool = False) -> in
         print("nothing to undo for %s: no open merge in batch %s" % (missing, batch_id))
     if dry_run or not merges:
         return 0
-    undo_merges(session, batch_id, [m.merge_id for m in merges])
+    try:
+        undo_merges(session, batch_id, [m.merge_id for m in merges])
+    except UndoBlocked as e:
+        session.rollback()
+        logger.error("refused: %s; nothing was changed", e)
+        return 2
     print("undid %d merge(s) of batch %s" % (len(merges), batch_id))
     return 0
 

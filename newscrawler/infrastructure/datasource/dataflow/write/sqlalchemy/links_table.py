@@ -30,10 +30,15 @@ class ListedCompanyAliasesTable(Base):
 
 class EntityMergesTable(Base):
     __tablename__ = "entity_merges"
+    # SYS-389 (migrate_entity_merges_past_survivor.sql): survivor_id is history, not a foreign key.
+    __table_args__ = (
+        Index("entity_merges_merged_id", text("((merged_entity->>'entity_id')::bigint)"),
+              postgresql_where=text("undone_at IS NULL")),
+    )
 
     merge_id           = Column(BigInteger, primary_key=True, autoincrement=True)
     batch_id           = Column(String, nullable=False)
-    survivor_id        = Column(BigInteger, ForeignKey("entities.entity_id"), nullable=False)
+    survivor_id        = Column(BigInteger, nullable=False)
     merged_entity      = Column(JSONB, nullable=False)
     repointed_mentions = Column(ARRAY(BigInteger), nullable=False)
     deleted_mentions   = Column(JSONB, nullable=False)
