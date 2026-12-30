@@ -30,6 +30,15 @@ class InvestorIDCrawler(Crawler):
         self.website_name = WebsiteName.INVESTORID.value
         self.website_url = URL.INVESTORID.value
 
+    @classmethod
+    def _declares_premium(cls, soup, link: Optional[str] = None) -> bool:
+        """SRC-107 (#760): a preview page without JSON-LD also says so in the heading of its
+        subscription block, which the fallback extractors can leave out of the text."""
+        if super()._declares_premium(soup, link):
+            return True
+        return any(cls.PREMIUM_MARKER.search(" ".join(h.get_text(" ").split()))
+                   for h in soup.find_all("h3"))
+
     @staticmethod
     def _get_branches(soup) -> Dict[str, str]:
         """SRC-59 (#260): `soup` is investor.id's index (basic / post / news). The news sitemap
