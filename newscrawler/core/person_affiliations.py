@@ -1,13 +1,15 @@
 """SYS-335 (#699, ADR-049): Zero-cost person-organization affiliation builder with is_former guard.
 
-Combines persisted `entity_mentions.role_text` (SYS-319) with SYS-320 clean-graph
-`('PERSON', 'ORGANIZATION')` entities and high-NPMI co-mentions at $0/day LLM cost.
+Matches persisted `entity_mentions.role_text` (SYS-319) against SYS-320 clean-graph
+`('PERSON', 'ORGANIZATION')` entities at $0/day LLM cost. A row needs one clause of `role_text` with an
+office title that also names the organisation (#799); co-mention alone is never an affiliation (G49-2).
 """
 from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 import re
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
@@ -17,6 +19,7 @@ from newscrawler.core.clean_graph import (
     is_clean_node,
     is_ksei_person_guarded,
     load_credited_source_names,
+    load_verified_ticker_aliases,
 )
 from newscrawler.core.entity_normalizer import EntityNormalizer
 
@@ -44,13 +47,6 @@ CORSEC_SPOKESPERSON_RE = re.compile(
     re.IGNORECASE,
 )
 
-_LEGAL_STOPWORDS: Set[str] = {
-    "pt", "tbk", "persero", "perum", "cv", "ud", "inc", "ltd", "corp", "co",
-    "group", "grup", "indonesia", "nasional", "republik", "negara", "dan",
-    "of", "the", "bank", "kementerian", "badan", "lembaga", "komisi", "dinas",
-    "direktorat", "jenderal", "pusat", "dewan", "perusahaan", "perseroan",
-}
-
 # Well-known Indonesian institutional/corporate shorthands -> canonical distinctive keywords
 _ORG_ACRONYM_MAP: Dict[str, Tuple[str, ...]] = {
     "bri": ("bank rakyat indonesia", "bbri"),
@@ -64,7 +60,7 @@ _ORG_ACRONYM_MAP: Dict[str, Tuple[str, ...]] = {
     "idx": ("bursa efek indonesia", "bei"),
     "kpk": ("komisi pemberantasan korupsi",),
     "pln": ("perusahaan listrik negara", "pln"),
-    "telkom": ("telekomunikasi indonesia", "telkom", "tlkm"),
+    "telkom": ("telekomunikasi indonesia", "telkom indonesia", "telkom", "tlkm"),
     "pertamina": ("pertamina",),
     "garuda": ("garuda indonesia", "giaa"),
     "mandiri": ("bank mandiri", "bmri"),
@@ -99,21 +95,129 @@ _ORG_ACRONYM_MAP: Dict[str, Tuple[str, ...]] = {
     "xl": ("xl axiata", "excl"),
 }
 
-# Generic titles that do not themselves specify which organization
-_GENERIC_TITLE_TOKENS: Set[str] = {
-    "direktur", "utama", "dirut", "wakil", "presiden", "presdir", "komisaris",
-    "independen", "komut", "ketua", "sekretaris", "perusahaan", "corporate",
-    "secretary", "corsec", "investor", "relations", "humas", "juru", "bicara",
-    "jubir", "menteri", "gubernur", "deputi", "kepala", "biro", "divisi",
-    "departemen", "manajemen", "pejabat", "staf", "khusus", "ahli", "pengamat",
-    "ekonom", "analis", "peneliti", "anggota", "mantan", "eks", "bekas",
-    "purnawirawan", "former", "ex", "ceo", "cfo", "coo", "vp", "svp", "evp",
-    "head", "of", "public", "communication", "communications", "keuangan",
-    "operasional", "kepatuhan", "bisnis", "komersial", "risiko", "umum",
-    "pelaksana", "tugas", "plt", "plh", "jenderal", "dirjen", "inspektur",
-    "irjen", "kapolda", "kapolri", "panglima", "jaksa", "agung", "hakim",
-    "kuasa", "hukum", "pengacara", "ketua", "dewan", "komisioner", "eksekutif",
-}
+# Ranks, temporary-office and former markers that may precede the office title of a clause.
+_LEAD = (
+    r"(?:(?:mantan|eks|bekas|purnawirawan|former|ex|kini|sekarang|juga|yang|saat ini|sebagai|merangkap|selaku|"
+    r"plt|plh|pj|pjs|ps|penjabat|pelaksana tugas|pelaksana harian|ad interim|senior|kombes|akbp|irjen|brigjen|"
+    r"letjen|mayjen|jenderal|laksamana|kompol|akp|iptu|pol|tni)[\s.\-]+)*"
+)
+# Office titles. Suspects, victims, candidates, outside lawyers, shareholders and family are not titles.
+_HEAD_WORDS = (
+    r"wakil|waka|kepala(?!\s+keluarga)|menteri|wamen\w*|menko\w*|mensesneg|direktur|dirut|wadirut|presdir|"
+    r"dir\w*krim\w*|dirres\w*|dirlantas|dirjen|direksi|ketua|waketum|ketum|sekjen|wasekjen|sekretaris|sekda|"
+    r"anggota(?!\s+keluarga)|gubernur|wagub|bupati|wabup|wali\s*kota|walikota|camat|lurah|kapol\w*|wakapol\w*|"
+    r"kasat\w*|wakasat\w*|kasi\w*|kabid\w*|kasub\w*|kanit\w*|kabag\w*|karo\w*|kadiv\w*|kakor\w*|kabareskrim|"
+    r"wakabareskrim|kapuspen\w*|kapusdat\w*|kapus\w*|kajati|wakajati|kajari|kasipenkum|kadis\w*|kadin\w*|kaban|"
+    r"kbo|dan(?:dim|rem|kor\w*|sat\w*|lan\w*|pus\w*|jen\w*|yon\w*)|wadan\w*|pangdam|pangkog\w*|panglima|komandan|"
+    r"irwasum|irwasda|inspektur|irjen|juru\s+bicara|jubir|humas|komisaris|komut|komisioner|komite|"
+    r"general\s+manager|gm|manager|manajer|assistant|asisten|asdep|deputi|staf|tenaga\s+ahli|"
+    r"penasihat(?!\s+hukum)|koordinator|korwil|pimpinan|pemimpin|pendiri|founder|co-?founder|chairman|chairwoman|"
+    r"chief|co-?ceo|ceo|cfo|coo|cto|cmo|president|vice\s+president|vp|svp|evp|avp|head|director|managing|"
+    r"executive|sevp|panit\w*|dirtipid\w*|dirpol\w*|project|region|corporate|public\s+relations|"
+    r"investor\s+relations|country|regional|area|group|department|southeast|rektor|dekan|dosen|guru\s+besar|"
+    r"profesor|peneliti|analis|analyst|ekonom|economist|prakirawan|forecaster|hakim|jaksa|presiden|"
+    r"perdana\s+menteri|sultan|uskup|bendahara|pengurus|pembina|pengawas|dewan|board|partner|penyidik|"
+    r"karopenmas|spokesperson|spokesman|secretary|senator|duta\s+besar|dubes|rais|katib|widyaiswara|penyuluh|"
+    r"petinggi|pejabat|bos|pemilik(?!\s+saham)|owner"
+)
+# The clause starts with a title, or ends it English style ("Digital Strategy Head BTN").
+_HEAD_RE = re.compile(
+    rf"^{_LEAD}(?:{_HEAD_WORDS})\b|^(?:[\w&,.\-]+\s+){{1,6}}(?:director|head|manager|officer|president)\b",
+    re.IGNORECASE,
+)
+# A former marker counts at the clause start or before a title, so "Asosiasi Mobil Bekas" is not former.
+_FORMER_CLAUSE_RE = re.compile(
+    rf"(?:^|\b)(?:mantan|eks|bekas|former|ex)[\s-]+(?={_LEAD}(?:{_HEAD_WORDS})\b)"
+    r"|^(?:mantan|eks|bekas|purnawirawan|former|ex)\b",
+    re.IGNORECASE,
+)
+_PARTY = (
+    r"(?:tersangka|terdakwa|korban|saksi|terpidana|terlapor|pelapor|penggugat|tergugat|calon|kandidat|bakal|"
+    r"cawapres|capres|kuasa|pengacara|pengamat|politisi|politikus|kader|kini|sekarang)"
+)
+_NEW_CLAUSE = rf"(?:{_LEAD}(?:{_HEAD_WORDS})|{_PARTY}|mantan|eks|bekas)\b"
+_SPLIT_RE = re.compile(
+    r"\s*[;|]\s*|\s+/\s+|/(?=\s*(?:mantan|eks|bekas))"
+    rf"|\s*,\s*(?={_NEW_CLAUSE})"
+    rf"|\s+(?:yang\s+juga|sekaligus|merangkap|serta)\s+(?={_NEW_CLAUSE})"
+    r"|\s+(?=\b(?:kini|sekarang)\b)",
+    re.IGNORECASE,
+)
+_AND_RE = re.compile(rf"\s+(?:dan|and|&)\s+(?={_NEW_CLAUSE})", re.IGNORECASE)
+# What follows these names a case, a counterpart or a scope, not the employer.
+_CUT_RE = re.compile(
+    r"\b(?:untuk|terhadap|kepada|kasus|terkait|asal|melawan|periode|bidang\s+hubungan\s+dengan|for\s+the)\b.*$",
+    re.IGNORECASE,
+)
+_NOT_PERSON_RE = re.compile(
+    r"^(?:istri|suami|anak|ibu(?:nda)?|ayah(?:anda)?|orang\s?tua|keluarga|adik|kakak|sepupu|korban|warga|pelaku|"
+    r"tersangka|terdakwa|saksi|penggugat|tergugat|penulis|sopir|pengemudi|pekerja|seorang|petugas|juru\s+bicara|"
+    r"jubir|kuasa\s+hukum|pihak|pengacara|admin|pemilik|oknum|pria|wanita|perempuan|narasumber|kepala|ketua|"
+    r"direktur|manajemen|humas|karyawan|pegawai)\b",
+    re.IGNORECASE,
+)
+_OFFICE_NAME_RE = re.compile(r"(?:waka|ka)(?:pol(?:da|res\w*|sek|ri)|jati|jari)\b", re.IGNORECASE)
+_INITIALS_ALIAS_RE = re.compile(r"[A-Z]{1,4}\s+alias\b")
+_COUNTRIES = frozenset(
+    "as amerika israel iran inggris jepang china tiongkok cina korea korsel korut malaysia singapura filipina "
+    "thailand vietnam india pakistan rusia ukraina prancis jerman italia spanyol australia belanda turki turkiye "
+    "mesir qatar lebanon suriah irak yaman palestina uea kuba venezuela brasil argentina meksiko kanada myanmar "
+    "kamboja laos brunei arab saudi eropa taiwan hongkong afghanistan yordania kuwait oman bahrain swiss swedia "
+    "norwegia denmark finlandia polandia hungaria austria belgia portugal yunani selandia nigeria sudan libya "
+    "aljazair maroko tunisia kolombia chile peru bangladesh nepal sri timor".split()
+)
+# Words that cannot identify an organisation on their own.
+_SINGLE_BLOCK = frozenset(
+    "pemerintah kementerian polisi kepolisian dinas partai universitas istana kabinet kota kabupaten provinsi "
+    "negara yayasan koperasi bank grup group rumah sakit sekolah kampus pengadilan kejaksaan dewan komisi lembaga "
+    "badan direktorat sekretariat perusahaan perseroan indonesia jakarta bandung surabaya bali jawa media tim "
+    "satgas polda polres polsek kodim koramil fraksi dpp dpd dpw dpc bumn bumd umkm asn pers nasional daerah pusat "
+    "presiden menteri direktur ketua kepala humas komite forum asosiasi federasi serikat aliansi hakim jaksa "
+    "mahkamah dprd kpud pt cv tbk persero rs puskesmas kantor cabang unit divisi biro departemen agung republik ri "
+    "keuangan hukum energi pangan pendidikan kesehatan digital global asia utama umum senior riset ekonomi bisnis "
+    "teknologi investasi capital energy agama pertanian perdagangan perhubungan sekuritas securities markets "
+    "research chief lantas reskrim satreskrim satlantas ditreskrimum ditlantas direksi komisaris sekjen warga islam "
+    "kristen katolik pemuda mahasiswa buruh desa kelurahan kecamatan".split()
+)
+# Real institutions whose two words are both in _SINGLE_BLOCK.
+_TWO_WORD_ORGS = frozenset(
+    ["bank indonesia", "kejaksaan agung", "mahkamah agung", "dewan pers", "badan pangan"]
+    + ["kementerian " + w for w in "keuangan agama hukum pertanian perdagangan perhubungan kesehatan pendidikan umum".split()]
+)
+_LEGAL_WORDS = frozenset("pt tbk persero perum cv inc ltd corp co llc plc perumda limited".split())
+# An office title that implies its institution (exact name only).
+_OFFICE_INSTITUTION = (
+    (re.compile(r"^kapol(?=(?:resta|restabes|res|sek|da)\b)(\w+)(.*)$"), r"pol\1\2"),
+    (re.compile(r"^kapolri$"), "polri"),
+    (re.compile(r"^bupati (.+)$"), r"pemerintah kabupaten \1"),
+    (re.compile(r"^wali ?kota (.+)$"), r"pemerintah kota \1"),
+    (re.compile(r"^gubernur (?!bank\b|the fed|bi$|boj|federal)(.+)$"), r"pemerintah provinsi \1"),
+    (re.compile(r"^menteri (.+)$"), r"kementerian \1"),
+    (re.compile(r"^jaksa agung$"), "kejaksaan agung"),
+    (re.compile(r"^kajati (.+)$"), r"kejaksaan tinggi \1"),
+    (re.compile(r"^kajari (.+)$"), r"kejaksaan negeri \1"),
+    (re.compile(r"^(?:kepala dinas|kadis) (.+)$"), r"dinas \1"),
+    (re.compile(r"^camat (.+)$"), r"kecamatan \1"),
+    (re.compile(r"^lurah (.+)$"), r"kelurahan \1"),
+    (re.compile(r"^rektor (.+)$"), r"\1"),
+)
+_PREFIX_ALIASES = (
+    ("pemkab ", "pemerintah kabupaten "),
+    ("pemkot ", "pemerintah kota "),
+    ("pemprov ", "pemerintah provinsi "),
+    ("kejati ", "kejaksaan tinggi "),
+    ("kejari ", "kejaksaan negeri "),
+    ("pemerintah kelurahan ", "kelurahan "),
+    ("kepolisian daerah ", "polda "),
+    ("kepolisian resor ", "polres "),
+    ("kepolisian sektor ", "polsek "),
+)
+# Shorthands too ambiguous to expand on their own.
+_AMBIGUOUS_ACRONYMS = frozenset("bumn ma mandiri xl garuda astra".split())
+_LEAD_RE = re.compile(rf"^{_LEAD}", re.IGNORECASE)
+_REPUBLIC_SUFFIX_RE = re.compile(r"\s+(?:ri|republik indonesia)$")
+# After a company name, these name a branch of it rather than a longer-named subsidiary.
+_BRANCH_TAIL_RE = re.compile(r"(?:unit|cabang|area|wilayah|regional|region|divisi|divre|daop|daerah|kantor|up3|uid|uiw|uip)\b")
 
 
 @dataclass(frozen=True)
@@ -188,61 +292,129 @@ def _norm(text: str) -> str:
     return _NORMALIZER.normalize(text or "")
 
 
-def _org_signature(org: EntityNode) -> Tuple[str, str, Set[str], Optional[str]]:
-    """Return (full_norm, short_norm, distinctive_tokens, safe_ticker) for an ORGANIZATION node."""
-    full_norm = _norm(org.name)
-    tokens = [t for t in full_norm.split() if t]
-    short_tokens = [t for t in tokens if t not in {"pt", "tbk", "persero", "perum"}]
-    short_norm = " ".join(short_tokens)
-    distinctive = {t for t in short_tokens if len(t) >= 3 and t not in _LEGAL_STOPWORDS}
-    ticker = (org.ticker or "").strip().upper() or None
-    if ticker and ticker in COLLISION_TICKERS:
-        ticker = None
-    return full_norm, short_norm, distinctive, ticker
+def _fold(text: str) -> str:
+    for short, full in _PREFIX_ALIASES:
+        if text.startswith(short):
+            text = full + text[len(short):]
+    return _REPUBLIC_SUFFIX_RE.sub("", text)
 
 
-def _role_org_match_score(role_norm: str, role_tokens: Set[str], org: EntityNode) -> float:
-    """Score how explicitly `role_text` names `org`. Returns 0.0 when no match."""
-    if not role_norm:
-        return 0.0
-    full_norm, short_norm, distinctive, ticker = _org_signature(org)
-
-    # 1. Exact full or short normalized org name inside role_text (word-bounded)
-    if short_norm and len(short_norm) >= 3 and re.search(rf"\b{re.escape(short_norm)}\b", role_norm):
-        return 1.0 + min(0.2, 0.02 * len(short_norm.split()))
-    if full_norm and len(full_norm) >= 3 and re.search(rf"\b{re.escape(full_norm)}\b", role_norm):
-        return 1.0
-
-    # 2. Non-collision ticker mention inside role_text
-    if ticker and ticker.lower() in role_tokens:
-        return 0.95
-
-    # 3. Known Indonesian org acronym/shorthand match
-    for acro, expansions in _ORG_ACRONYM_MAP.items():
-        if acro in role_tokens:
-            for exp in expansions:
-                if exp in full_norm or exp in short_norm or (ticker and exp == ticker.lower()):
-                    return 0.92
-
-    # 4. Distinctive token overlap (e.g. "pertamina" in "mantan dirut pertamina")
-    overlap = distinctive & role_tokens
-    if overlap:
-        # Require either all distinctive tokens, >=2 tokens, or a strong >=5-char distinctive token
-        if len(overlap) >= 2 or len(overlap) == len(distinctive) or any(len(t) >= 5 for t in overlap):
-            ratio = len(overlap) / max(1, len(distinctive))
-            return 0.70 + 0.20 * ratio
-
-    return 0.0
+def _name_form(text: str) -> str:
+    """Normalized words without legal forms."""
+    return " ".join(t for t in _norm(re.sub(r"[/,()\[\]]", " ", text)).split() if t not in _LEGAL_WORDS)
 
 
-def _role_has_explicit_org_cue(role_norm: str, role_tokens: Set[str]) -> bool:
-    """Return True if role_text appears to name a specific org (beyond generic title words)."""
-    if not role_tokens:
-        return False
-    if any(tok in _ORG_ACRONYM_MAP for tok in role_tokens):
-        return True
-    non_title = [t for t in role_tokens if t not in _GENERIC_TITLE_TOKENS and len(t) >= 3]
-    return len(non_title) >= 1
+@lru_cache(maxsize=None)
+def _org_names(name: str) -> frozenset:
+    """Complete name forms of an organisation: without legal words, the bracketed name, exact acronym equivalents."""
+    raws = [re.sub(r"\([^)]*\)", " ", name), name] + re.findall(r"\(([^)]+)\)", name)
+    forms = {form for form in (_fold(_name_form(raw)) for raw in raws) if form}
+    for acronym, expansions in _ORG_ACRONYM_MAP.items():
+        if acronym in _AMBIGUOUS_ACRONYMS:
+            continue
+        full = {_fold(_name_form(e)) for e in expansions if len(e.split()) > 1}
+        if acronym in forms or full & forms:
+            forms |= {acronym} | full
+
+    def identifies(form: str) -> bool:
+        words = form.split()
+        if len(words) == 1:
+            w = words[0]
+            return len(w) >= 2 and not w.isdigit() and w not in _SINGLE_BLOCK and w not in _COUNTRIES
+        return len(words) > 2 or form in _TWO_WORD_ORGS or not all(w in _SINGLE_BLOCK for w in words)
+
+    return frozenset(filter(identifies, forms))
+
+
+@lru_cache(maxsize=None)
+def _issuer_short_names(name: str, ticker: str) -> frozenset:
+    """Listed issuers only: verified aliases (data/reference) and leading short forms of two or more words."""
+    forms = set()
+    for alias in load_verified_ticker_aliases().get(ticker, ()):
+        form = _name_form(alias)
+        if form and not (len(form.split()) == 1 and (form in _SINGLE_BLOCK or len(form) < 4)):
+            forms.add(form)
+    words = _name_form(re.sub(r"\([^)]*\)", " ", name)).split()
+    for base in [words] + ([words[1:]] if words[:1] == ["bank"] else []):
+        for n in range(2, len(words)):
+            if not all(w in _SINGLE_BLOCK or w == "internasional" for w in base[:n]):
+                forms.add(" ".join(base[:n]))
+    return frozenset(forms)
+
+
+@lru_cache(maxsize=None)
+def _split_clauses(role: str) -> Tuple[Tuple[str, bool], ...]:
+    """(clause, is_former) pairs. A former marker covers its own clause and those joined to it by 'dan'."""
+    out: List[Tuple[str, bool]] = []
+    for part in _SPLIT_RE.split(" ".join(role.split())):
+        former = False
+        for clause in _AND_RE.split(part or ""):
+            clause = clause.strip(" ,;/-")
+            if not clause:
+                continue
+            if _FORMER_CLAUSE_RE.search(clause):
+                former = True
+            elif re.match(r"(?:kini|sekarang|saat ini)\b", clause, re.IGNORECASE):
+                former = False
+            out.append((clause, former))
+    return tuple(out)
+
+
+def _match_clause(clause: str, orgs, company_names: Set[str]) -> Optional[Tuple[float, int]]:
+    """Return (score, org_entity_id) for the organisation this clause names after its title, else None.
+
+    `orgs` holds (entity_id, name forms, ticker) of the article. Longest name wins, then the leftmost.
+    """
+    if not _HEAD_RE.match(clause):
+        return None
+    cut = _CUT_RE.sub("", clause)
+    text = _name_form(cut)
+    if not text:
+        return None
+    core = _REPUBLIC_SUFFIX_RE.sub("", re.sub(r"^wakil ", "", _LEAD_RE.sub("", text + " ").strip()))
+    implied = next((_fold(rx.sub(repl, core)) for rx, repl in _OFFICE_INSTITUTION if rx.match(core)), None)
+    folded = " " + text + " "
+    for short, full in _PREFIX_ALIASES:
+        folded = folded.replace(" " + short, " " + full)
+
+    # (words matched, -position, -entity_id, score, matched span in `folded`)
+    candidates = []
+    for oid, names, ticker in orgs:
+        if ticker:
+            found = re.search(rf"(?<!\w){re.escape(ticker)}(?!\w)", cut)
+            if found and found.start() > 0:
+                candidates.append((1, -found.start(), -oid, 0.95, None))
+        for name in names:
+            if name == implied:
+                candidates.append((len(name.split()) + 1, 0, -oid, 0.92, None))
+            start = folded.find(f" {name} ")
+            while start >= 0:
+                end = start + len(name) + 1
+                following = folded[end:].split()[:1]
+                # A title has to come before the organisation; a country after it names a foreign body.
+                if start > 0 and not (following and following[0] in _COUNTRIES):
+                    candidates.append((len(name.split()), -start, -oid, 1.0, (start + 1, end)))
+                start = folded.find(f" {name} ", start + 1)
+    if not candidates:
+        return None
+    _, _, neg_oid, score, span = max(candidates, key=lambda c: c[:3])
+    if span is not None:
+        name, tail = folded[span[0]:span[1]], folded[span[1]:].split()
+        longer = any(f"{name} {' '.join(tail[:n])}" in company_names for n in range(1, min(6, len(tail)) + 1))
+        # "Bursa Efek Indonesia (BEI)": a bracket after the name is its own acronym, not a longer company.
+        if longer and not _BRANCH_TAIL_RE.match(tail[0]) and not re.search(
+            rf"\(\s*(?:pt\s+)?{re.escape(tail[0])}\b", cut, re.IGNORECASE
+        ):
+            return None
+    return score, -neg_oid
+
+
+def _is_not_a_person(name: str) -> bool:
+    """Descriptors, offices, lower-case phrases and initials with an alias that NER tagged as PERSON."""
+    n = name.strip()
+    return bool(
+        n[:1].islower() or _NOT_PERSON_RE.match(n) or _OFFICE_NAME_RE.match(n) or _INITIALS_ALIAS_RE.match(n)
+    )
 
 
 def build_affiliations(
@@ -259,152 +431,91 @@ def build_affiliations(
     Enforces:
     - SYS-320 CLEAN_ENTITY_TYPES = ('PERSON', 'ORGANIZATION') and credited-source filtering.
     - Multi-word & KSEI homonym guard on PERSON entities (0 single-word homonym merges).
-    - Strict `mantan`/`eks`/`bekas` -> `is_former = True` separation.
+    - One clause of `role_text` with an office title that also names the organisation; `role_label` is that
+      clause, and `mantan`/`eks`/`bekas` set `is_former` per clause.
+
+    `comentions`, `min_comention_*` and `allow_comention_fallback` are accepted for existing callers and
+    ignored: a co-mention is not evidence of a role (#799).
     """
     credited = load_credited_source_names()
-    clean_persons: Dict[int, EntityNode] = {}
-    clean_orgs: Dict[int, EntityNode] = {}
-
+    persons: Set[int] = set()
+    orgs: Dict[int, EntityNode] = {}
     for ent in entities:
-        if ent.entity_type not in CLEAN_ENTITY_TYPES:
-            continue
-        if not is_clean_node(ent, credited_names=credited):
+        if ent.entity_type not in CLEAN_ENTITY_TYPES or not is_clean_node(ent, credited_names=credited):
             continue
         if ent.entity_type == "PERSON":
-            if is_ksei_person_guarded(ent.name):
-                continue
-            clean_persons[ent.entity_id] = ent
-        elif ent.entity_type == "ORGANIZATION":
-            clean_orgs[ent.entity_id] = ent
+            if not is_ksei_person_guarded(ent.name) and not _is_not_a_person(ent.name):
+                persons.add(ent.entity_id)
+        else:
+            orgs[ent.entity_id] = ent
 
-    # Index clean person-org co-mention NPMI for disambiguation and fallback
-    comention_map: Dict[Tuple[int, int], ComentionInput] = {}
-    for cm in comentions:
-        a, b = cm.entity_a, cm.entity_b
-        if a in clean_persons and b in clean_orgs:
-            comention_map[(a, b)] = cm
-        elif b in clean_persons and a in clean_orgs:
-            comention_map[(b, a)] = cm
+    # Multi-word names of "PT ..." companies: a clause naming a longer one names the subsidiary, not the parent.
+    company_names = {
+        form
+        for o in orgs.values()
+        if re.match(r"PT\b", o.name)
+        for form in _org_names(o.name)
+        if len(form.split()) > 1
+    }
 
-    # Group mentions by sitemap_id
-    orgs_by_sitemap: Dict[int, List[int]] = defaultdict(list)
+    orgs_by_sitemap: Dict[int, Set[int]] = defaultdict(set)
     person_role_mentions: List[MentionInput] = []
     for m in mentions:
-        if m.entity_id in clean_orgs:
-            if m.entity_id not in orgs_by_sitemap[m.sitemap_id]:
-                orgs_by_sitemap[m.sitemap_id].append(m.entity_id)
-        elif m.entity_id in clean_persons and m.role_text and m.role_text.strip():
+        if m.entity_id in orgs:
+            orgs_by_sitemap[m.sitemap_id].add(m.entity_id)
+        elif m.entity_id in persons and m.role_text and m.role_text.strip():
             person_role_mentions.append(m)
 
-    # Accumulator keyed by (person_entity_id, org_entity_id, is_former)
+    def org_entry(oid: int):
+        o = orgs[oid]
+        ticker = (o.ticker or "").strip().upper()
+        ticker = "" if ticker in COLLISION_TICKERS else ticker
+        names = _org_names(o.name)
+        return oid, (names | _issuer_short_names(o.name, ticker)) if ticker else names, ticker
+
+    # Accumulators keyed by (person_entity_id, org_entity_id, is_former)
     role_counts: Dict[Tuple[int, int, bool], Counter] = defaultdict(Counter)
     ev_sitemaps: Dict[Tuple[int, int, bool], Set[int]] = defaultdict(set)
     score_sum: Dict[Tuple[int, int, bool], float] = defaultdict(float)
     corsec_flag: Dict[Tuple[int, int, bool], bool] = defaultdict(bool)
-    first_seen_map: Dict[Tuple[int, int, bool], date] = {}
-    last_seen_map: Dict[Tuple[int, int, bool], date] = {}
+    seen_dates: Dict[Tuple[int, int, bool], List[date]] = defaultdict(list)
 
     for m in person_role_mentions:
-        role_raw = " ".join(m.role_text.split())
-        role_norm = _norm(role_raw)
-        role_tokens = set(role_norm.split())
-        former = is_former_role(role_raw)
-        corsec = is_corsec_or_spokesperson_role(role_raw)
-
-        article_orgs = orgs_by_sitemap.get(m.sitemap_id, ())
-        matched_org_id: Optional[int] = None
-        base_conf = 0.0
-
-        # 1. Explicit org match among article's clean ORGANIZATION mentions
-        scored: List[Tuple[float, int]] = []
-        for oid in article_orgs:
-            sc = _role_org_match_score(role_norm, role_tokens, clean_orgs[oid])
-            if sc > 0.0:
-                scored.append((sc, oid))
-        if scored:
-            scored.sort(key=lambda x: (-x[0], x[1]))
-            if len(scored) == 1 or scored[0][0] > scored[1][0]:
-                matched_org_id = scored[0][1]
-                base_conf = min(0.95, 0.84 + 0.10 * min(1.0, scored[0][0]))
-        else:
-            # 2. Generic role_text (no conflicting org named inside role_text)
-            if not _role_has_explicit_org_cue(role_norm, role_tokens):
-                if len(article_orgs) == 1:
-                    matched_org_id = article_orgs[0]
-                    base_conf = 0.78
-                elif len(article_orgs) > 1:
-                    cm_scored = [
-                        (comention_map[(m.entity_id, oid)].npmi, comention_map[(m.entity_id, oid)].co_count, oid)
-                        for oid in article_orgs
-                        if (m.entity_id, oid) in comention_map
-                        and comention_map[(m.entity_id, oid)].npmi >= 0.35
-                        and comention_map[(m.entity_id, oid)].co_count >= 3
-                    ]
-                    if cm_scored:
-                        cm_scored.sort(key=lambda x: (-x[0], -x[1], x[2]))
-                        matched_org_id = cm_scored[0][2]
-                        base_conf = 0.75
-
-        if matched_org_id is None:
+        article_orgs = [org_entry(oid) for oid in sorted(orgs_by_sitemap.get(m.sitemap_id, ()))]
+        if not article_orgs:
             continue
+        for clause, former in _split_clauses(m.role_text):
+            matched = _match_clause(clause, article_orgs, company_names)
+            if matched is None:
+                continue
+            score, oid = matched
+            key = (m.entity_id, oid, former)
+            if m.sitemap_id in ev_sitemaps[key]:
+                continue
+            ev_sitemaps[key].add(m.sitemap_id)
+            role_counts[key][clause] += 1
+            score_sum[key] += min(0.95, 0.84 + 0.10 * score)
+            corsec_flag[key] |= is_corsec_or_spokesperson_role(clause)
+            dt = _posted_at_to_date(m.posted_at)
+            if dt is not None:
+                seen_dates[key].append(dt)
 
-        key = (m.entity_id, matched_org_id, former)
-        if m.sitemap_id in ev_sitemaps[key]:
-            continue
-        ev_sitemaps[key].add(m.sitemap_id)
-        role_counts[key][role_raw] += 1
-        score_sum[key] += base_conf
-        if corsec:
-            corsec_flag[key] = True
-        dt = _posted_at_to_date(m.posted_at)
-        if dt is not None:
-            if key not in first_seen_map or dt < first_seen_map[key]:
-                first_seen_map[key] = dt
-            if key not in last_seen_map or dt > last_seen_map[key]:
-                last_seen_map[key] = dt
-
-    results: Dict[Tuple[int, int, bool], AffiliationRecord] = {}
-    for key, sids in ev_sitemaps.items():
+    results: List[AffiliationRecord] = []
+    for key in sorted(ev_sitemaps):
         pid, oid, former = key
-        cnt = len(sids)
-        top_role = role_counts[key].most_common(1)[0][0]
-        avg_conf = score_sum[key] / cnt
-        conf = round(min(0.99, avg_conf + min(0.05, 0.01 * (cnt - 1))), 4)
-        results[key] = AffiliationRecord(
-            person_entity_id=pid,
-            org_entity_id=oid,
-            role_label=top_role,
-            is_former=former,
-            is_corsec_or_spokesperson=corsec_flag[key],
-            evidence_count=cnt,
-            confidence=conf,
-            first_seen=first_seen_map.get(key),
-            last_seen=last_seen_map.get(key),
-        )
-
-    # Secondary high-NPMI co-mention fallback (only when no role_text affiliation exists for (pid, oid))
-    if allow_comention_fallback:
-        existing_pairs = {(pid, oid) for pid, oid, _ in results}
-        for (pid, oid), cm in sorted(comention_map.items()):
-            if (pid, oid) in existing_pairs:
-                continue
-            if cm.co_count < min_comention_count or cm.npmi < min_comention_npmi:
-                continue
-            conf = round(min(0.85, 0.55 + 0.30 * min(1.0, cm.npmi)), 4)
-            key = (pid, oid, False)
-            results[key] = AffiliationRecord(
+        cnt = len(ev_sitemaps[key])
+        conf = round(min(0.99, score_sum[key] / cnt + min(0.05, 0.01 * (cnt - 1))), 4)
+        results.append(
+            AffiliationRecord(
                 person_entity_id=pid,
                 org_entity_id=oid,
-                role_label="co_mentioned_affiliate",
-                is_former=False,
-                is_corsec_or_spokesperson=False,
-                evidence_count=int(cm.co_count),
+                role_label=role_counts[key].most_common(1)[0][0],
+                is_former=former,
+                is_corsec_or_spokesperson=corsec_flag[key],
+                evidence_count=cnt,
                 confidence=conf,
-                first_seen=None,
-                last_seen=None,
+                first_seen=min(seen_dates[key], default=None),
+                last_seen=max(seen_dates[key], default=None),
             )
-
-    return sorted(
-        results.values(),
-        key=lambda r: (r.person_entity_id, r.org_entity_id, r.is_former),
-    )
+        )
+    return results

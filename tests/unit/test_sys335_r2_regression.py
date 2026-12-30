@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -15,6 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 def _script(name):
     spec = importlib.util.spec_from_file_location(f"{name}_sys335_r2", REPO_ROOT / "scripts" / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod  # dataclass() looks the module up
     spec.loader.exec_module(mod)
     return mod
 
@@ -91,6 +93,16 @@ def test_longer_company_name_in_the_clause_is_a_subsidiary(role, subsidiary):
     ]
     mentions = [MentionInput(10, 1, role, 20261201), MentionInput(10, 2, None, 20261201)]
     assert build_affiliations(entities=ents, mentions=mentions) == []
+
+
+def test_bracketed_own_acronym_is_not_a_subsidiary():
+    ents = [
+        EntityNode(1, "Sudarmanto Wijaya", "PERSON"),
+        EntityNode(2, "Bursa Efek Indonesia", "ORGANIZATION"),
+        EntityNode(3, "PT Bursa Efek Indonesia (BEI)", "ORGANIZATION"),  # known company, not in this article
+    ]
+    mentions = [MentionInput(10, 1, "Direktur Bursa Efek Indonesia (BEI)", 20261201), MentionInput(10, 2, None, 20261201)]
+    assert [a.org_entity_id for a in build_affiliations(entities=ents, mentions=mentions)] == [2]
 
 
 # Clauses.

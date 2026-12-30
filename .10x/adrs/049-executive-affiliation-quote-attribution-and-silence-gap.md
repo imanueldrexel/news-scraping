@@ -36,6 +36,8 @@ Verified baseline measurements on `newsaggregator` at `HEAD 78a2ccf` / `51df3f5`
 | **G49-2 (Affiliations)** | Person-org affiliation precision | `n=200`: one-sided 95% Wilson LB `>= 0.88` (`<= 16/200` errors, `92.0%`); `100%` `mantan`/`eks`/`bekas` titles marked `is_former = true` | Calibrated `judge_panel.py --task person_affiliation` (`data/intel_eval/person_affiliation_guide.md`, `>= 30` constructed anchors, `>= 10` failing wrong-org/`mantan`-active pairs, `agreement >= 0.90`, `kappa >= 0.60`, `>= 3/4` failing recall; `SYS-335`), logged in `EXPERIMENTS.md` | `~$0.10` one-time | Require `role_text` match only (drop co-mention fallback) if LB `< 0.88` |
 | **G49-3 (Silence Gap)** | Corsec false-alert rate | (a) `0` false `SILENCE_GAP` alerts across `50` deterministic realistic crisis fixtures; AND (b) `0` missed-Corsec false alerts in a **forward shadow run after `>= 14 days` of live `role_text` accumulation** post-`SYS-319` | Unit/integration 50-fixture replay + forward `>= 14d` shadow audit (`SYS-336`), logged in `EXPERIMENTS.md` | `$0` | Expand issuer-statement regex/role dictionary or raise threshold `4h -> 6h` before enabling alerts |
 
+**2026-12-30: G49-2 fallback triggered (#799).** The live `n=200` affiliation run scored 40/200 (LB 0.1576). The builder now emits a row only when one clause of `role_text` has an office title and names the organisation; the co-mention fallback described under Decision is dropped. Gate, guide, anchors and bar are unchanged.
+
 ## Non-goals
 
 - Backfilling `entity_mentions.role_text` on 388k historical articles via paid LLM re-extraction.
