@@ -270,7 +270,7 @@ PHASE3_ROUTES = [
     ("/", {}, []),                                                       # SYS-367: no rising chips
     ("/entitas", {}, ["Bank Central Asia"]),
     ("/entitas?q=bank", {}, ["Bank Central Asia"]),
-    ("/entitas?jenis=PERSON", {"HX-Request": "true"}, ["Bank Central Asia"]),   # SYS-367: emiten tab
+    ("/entitas?jenis=PERSON", {"HX-Request": "true"}, []),   # SYS-371: Tokoh lists no issuer (item 170 e3470)
     ("/entitas?tab=emiten", {"HX-Request": "true"}, ["Bank Central Asia"]),
     ("/entitas/10", {}, ["Bank Central Asia", "Bank Indonesia"]),
     ("/entitas/10/inspector", {"HX-Request": "true"}, ["Bank Central Asia"]),
