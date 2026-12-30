@@ -22,6 +22,9 @@ _DESK_AUTHORS = frozenset({"redaksi", "news", "kilas", "referensi"})
 # "Sidhartha Shukla-Bloomberg News" / "Bloomberg News" above a wire story's lede. A longer
 # line (several authors) counts only with the dash before the agency.
 _WIRE_BYLINE_RE = re.compile(r"^(.{0,60}|.{0,200}[-\u2013\u2014]\s*)\bBloomberg( News)?$")
+# A names-only author line with its "Bloomberg, " dateline in the next paragraph (SRC-108): a short
+# line that does not end a sentence.
+_AUTHOR_LINE_RE = re.compile(r"^.{0,100}(?<![.!?\"\u201d])$")
 _DATELINE_RE = re.compile(r"^(Bloomberg Technoz,[^-–—]{0,40}[-–—]|Bloomberg,)\s*")
 # "(lav)", the editor's initials closing a page, and the wire story's "-Dengan asistensi ..." credit.
 _CREDIT_RE = re.compile(r"^(\([a-z]{2,5}\)$|[-\u2013\u2014]+\s*Dengan asistensi\b)")
@@ -137,7 +140,8 @@ class BloombergTechnozCrawler(Crawler):
         # split/join, not preprocess_text: hand-wrapped longform lines must not glue words
         texts = [" ".join(block.get_text("").split()) for block in blocks]
         texts = [t for t in texts if t and not _CREDIT_RE.match(t)]
-        if texts and _WIRE_BYLINE_RE.match(texts[0]):
+        if texts and (_WIRE_BYLINE_RE.match(texts[0]) or
+                      len(texts) > 1 and texts[1].startswith("Bloomberg,") and _AUTHOR_LINE_RE.match(texts[0])):
             texts = texts[1:]
         if texts:
             texts[0] = _DATELINE_RE.sub("", texts[0])
