@@ -30,6 +30,7 @@ from newscrawler.web.query_processor import safe_link
 PAGE_TYPES = ("PERSON", "ORGANIZATION")     # a location has no page (ADR-034 §1)
 RAIL_MODES = ("comention", "same_story")
 SEARCH_LIMIT = 50
+MERGE_HOPS = 10             # SYS-390: the most open merges a dead /entitas id is followed through
 RISING_LIMIT = 10
 RISING_RECENT_DAYS = 7      # ADR-039 / SYS-265: burst of the last week against the 28 days before it
 RISING_BASE_DAYS = 28
@@ -270,6 +271,21 @@ def page(store, entity_id: int, today: date) -> Optional[Page]:
     return Page(entity, _weeks(store, entity_id, today), _headlines(store, entity_id), rail_mode, pairs, stories,
                 _listed(store, entity) if entity.entity_type == "ORGANIZATION" else None,
                 timeline_page(store, entity_id))
+
+
+def survivor(store, entity_id: int) -> Optional[int]:
+    """SYS-390 (ADR-058): the person or organisation that an id with no entity was merged into; None when the open
+    merges end nowhere, at a location, loop, or are longer than MERGE_HOPS."""
+    seen = {entity_id}
+    for _ in range(MERGE_HOPS):
+        entity_id = store.merged_into(entity_id)
+        if entity_id is None or entity_id in seen:
+            return None
+        entity = store.entity(entity_id)
+        if entity is not None:
+            return entity_id if entity.entity_type in PAGE_TYPES else None
+        seen.add(entity_id)
+    return None
 
 
 def inspector(store, entity_id: int, today: date) -> Optional[Page]:
@@ -584,6 +600,13 @@ class EntityStore:
         rows = self._all("SELECT entity_id, name, entity_type, mention_count, ticker FROM entities "
                          "WHERE entity_id = :id", id=entity_id)
         return EntityRow(*rows[0]) if rows else None
+
+    def merged_into(self, entity_id: int) -> Optional[int]:
+        """SYS-390: the survivor of the open merge that removed this id."""
+        rows = self._all("SELECT survivor_id FROM entity_merges WHERE undone_at IS NULL "
+                         "AND (merged_entity->>'entity_id')::bigint = :id ORDER BY merge_id DESC LIMIT 1",
+                         id=entity_id)
+        return rows[0][0] if rows else None
 
     def names(self, entity_id: int) -> List[str]:
         return [r[0] for r in self._all(

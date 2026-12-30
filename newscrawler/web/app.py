@@ -450,18 +450,28 @@ async def entitas_search(request: Request, q: str = "", jenis: str = "", tab: st
 
 @app.get("/entitas/{entity_id}", response_class=HTMLResponse)
 async def entitas_page(request: Request, entity_id: int):
-    """SYS-133 (ADR-034) / SYS-244 / SYS-326: one person's or organisation's page across every portal; 404 for a location."""
+    """SYS-133 (ADR-034) / SYS-244 / SYS-326: one person's or organisation's page across every portal; 404 for a location.
+    SYS-390: an id that was merged away answers 302 to its survivor."""
     def _load():
-        view = entity_pages.page(_get_entity_store(), entity_id, date.today())
+        store = _get_entity_store()
+        view = entity_pages.page(store, entity_id, date.today())
         radar = None
-        if view is not None:
+        if view is None:
+            target = entity_pages.survivor(store, entity_id)
+            if target is not None:
+                return None, None, None, target
+        else:
             try:
                 radar = group_radar.entity_view(_get_group_radar_store(), entity_id)
             except Exception as exc:  # noqa: BLE001 -- entity page renders cleanly without precomputed radar
                 logger.warning("Group radar unavailable for an entity page: %s", safe_log.describe(exc))
-        return view, radar, _shell_context()
+        return view, radar, _shell_context(), None
 
-    view, radar, shell = await run_in_threadpool(_load)
+    view, radar, shell, target = await run_in_threadpool(_load)
+    if target is not None:      # 302, not 301: an undo brings the old page back
+        lang = request.query_params.get("lang")
+        query = "" if lang is None else "?" + urlencode({"lang": lang})
+        return RedirectResponse(f"/entitas/{target}{query}", status_code=302)
     if view is None:
         return templates.TemplateResponse(request, "entitas_cari.html", {
             "q": "", "jenis": "", "tab": "", "results": [], "issuers": [], "leaders": [],
