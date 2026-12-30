@@ -26,8 +26,8 @@ Not touched: FAISS docstore `metadata.title` on the saved rows' chunks
 (display-only in RAG hits; the SQL side of a hit reads sitemaps.headline).
 
 Usage:
-    python scripts/repair_placeholder_headlines.py --dry-run [--website TEMPO] [--limit N]
-    python scripts/repair_placeholder_headlines.py [--website TEMPO]
+    python scripts/repair_placeholder_headlines.py --dry-run --website OKEZONE [--limit N]
+    python scripts/repair_placeholder_headlines.py --website OKEZONE
 """
 import argparse
 import json
@@ -53,7 +53,6 @@ logger.setLevel(logging.INFO)
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKUP_DIR = os.path.join(REPO_ROOT, "backups")
-DEFAULT_WEBSITES = ("TEMPO",)
 
 _CANDIDATES_SQL = text("""
     SELECT s.sitemap_id, s.sources, s.headline, s.link, s.crawl_status,
@@ -113,7 +112,7 @@ def apply_titles(session, rows, titles: Dict[int, str]) -> Tuple[int, int]:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="Count, fetch, show a sample; change nothing")
-    parser.add_argument("--website", default=",".join(DEFAULT_WEBSITES))
+    parser.add_argument("--website", required=True, help="Comma-separated sources to repair")
     parser.add_argument("--limit", type=int, default=None, help="Dry-run only: fetch at most N pages for the sample")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args(argv)

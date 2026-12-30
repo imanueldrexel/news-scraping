@@ -4,7 +4,6 @@ import enum
 class URL(enum.Enum):
     KOMPAS = "https://news.kompas.com/news/sitemap.xml"
     TRIBUN = "https://www.tribunnews.com/sitemap.xml"
-    TEMPO = "https://www.tempo.co/sitemap.xml"
     CNBC = "https://www.cnbcindonesia.com/sitemap.xml"
     CNN = "https://www.cnnindonesia.com/sitemap.xml"
     JPNN = "https://www.jpnn.com/sitemap.xml"

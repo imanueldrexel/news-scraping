@@ -232,10 +232,10 @@ def test_f3_the_verdict_line_keeps_a_leftover_collection(world, faked, capsys):
 
 
 # F4
-def test_f4_a_source_the_scheduled_crawl_excludes_is_refused_before_the_stop(world, faked, capsys):
+def test_f4_a_source_the_scheduled_crawl_excludes_is_refused_before_the_stop(world, faked, capsys, monkeypatch):
     import run_scheduled_crawl
 
-    assert run_scheduled_crawl.DEFAULT_EXCLUDED, "nothing is excluded: pick this test's source by hand"
+    monkeypatch.setattr(run_scheduled_crawl, "DEFAULT_EXCLUDED", {"KOMPAS": "SRC-00 (#0) example"})
     for website in run_scheduled_crawl.DEFAULT_EXCLUDED:
         code, out = _outage(faked, capsys, website.lower())
         assert code == 2, out

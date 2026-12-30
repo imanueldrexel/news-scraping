@@ -50,7 +50,7 @@ def test_ac2_a_run_that_asks_for_tirto_is_refused_by_name():
     assert "TIRTO" not in wanted and "TIRTO" not in skipped
 
 
-@pytest.mark.parametrize("script", ["backfill_missing_articles", "repair_placeholder_headlines"])
+@pytest.mark.parametrize("script", ["backfill_missing_articles"])
 def test_ac3_every_default_source_is_registered(script):
     defaults = _script(script).DEFAULT_WEBSITES
 

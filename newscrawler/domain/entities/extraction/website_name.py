@@ -6,7 +6,6 @@ class WebsiteName(Enum):
     PIKIRANRAKYAT = "PIKIRANRAKYAT"
     KOMPAS = "KOMPAS"
     TRIBUN = "TRIBUN"
-    TEMPO = "TEMPO"
     LIPUTAN6 = "LIPUTAN6"
     CNBC = "CNBC"
     CNN = "CNN"
