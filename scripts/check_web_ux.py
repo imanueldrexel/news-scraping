@@ -615,6 +615,11 @@ ANCHOR_JS = "(async () => {" + STACK_HELPERS_JS + r"""
     await frame(); same = scrollY === last ? same + 1 : 0; last = scrollY; } };
   await still();
   if (from !== 'load') { go(from === 'top' ? 0 : maxScroll()); await still(); location.hash = '#' + id; await still(); }
+  if (from === 'repeat') {                  // SYS-402: the same link again from the page end fires no hashchange
+    go(maxScroll()); await still();
+    const link = document.body.appendChild(document.createElement('a'));
+    link.href = '#' + id; link.click(); link.remove(); await still();
+  }
   const card = document.getElementById(id), title = card.querySelector('.edisi-story-title');
   const range = document.createRange();
   range.selectNodeContents(title);
@@ -633,7 +638,7 @@ def run_stack_anchor(ux: Ux) -> None:
         ids = ux.js("(() => Array.from(document.querySelectorAll('#berita-utama > .edisi-story-card'), (c) => c.id))()")
         ux.check(path, "2+ lead stories to move to", len(ids) >= 2, " ".join(ids))
         for story in ids:
-            for start in ("load", "top", "end"):
+            for start in ("load", "top", "end") + (("repeat",) if size == PHONES[0] else ()):
                 where = ux.open(f"{path}#{story}" if start == "load" else path, "id", size)
                 m = ux.wait(ANCHOR_JS % (repr(story), repr(start)))
                 ux.check(f"{where} from {start}", f"#{story} title is not covered", m["lines"] > 0 and not m["missed"],
@@ -643,9 +648,9 @@ def run_stack_anchor(ux: Ux) -> None:
 # SYS-379: put an arc summary `past` px beyond mid-screen (by its place in the list), and report where a tap would land.
 DRAWERS = "Array.from(document.querySelectorAll('#berita-utama .edisi-arc-summary'))"
 AIM_JS = "(async () => {" + STACK_HELPERS_JS + r"""
-  const i = %d, past = %d;
+  const i = %d, past = %d, opened = %d;
   const summaries = """ + DRAWERS + r""";
-  summaries.forEach((s) => { s.parentElement.open = false; });
+  summaries.forEach((s, n) => { s.parentElement.open = !!opened && n === i; });
   const settle = () => new Promise((done) => setTimeout(done, 150));      // the ResizeObserver re-measures
   go(0); await settle(); await frame();
   const el = summaries[i];
@@ -657,42 +662,72 @@ AIM_JS = "(async () => {" + STACK_HELPERS_JS + r"""
 MOVED_JS = "(async () => {" + STACK_HELPERS_JS + r"""
   const el = """ + DRAWERS + r"""[%d];
   await new Promise((done) => setTimeout(done, 300)); await frame(); await frame();
-  return {top: box(el).top, open: el.parentElement.open};
+  return {top: box(el).top, open: el.parentElement.open, end: scrollY >= maxScroll() - 1};
 })()"""
 
 DRAWER_EDITIONS = 3
 DRAWER_PAST_PX = (0, 60, 200)
+DRAWER_TAPS = tuple((size, DRAWER_PAST_PX) for size in STACK_SIZES) + (((768, 1024), (400,)),)   # SYS-400
+# SYS-400 was seen on this edition; newer editions push it out of the latest 3, where nothing at +400 is tappable.
+SYS400_CASE = ("/edisi/2026-12-26", (768, 1024), (400,))
 MAX_SUMMARY_MOVE_PX = 8
+
+
+def _tap_drawer(ux: Ux, i: int, aim: dict) -> dict:
+    for kind in ("mousePressed", "mouseReleased"):
+        ux.browser.call("Input.dispatchMouseEvent", type=kind, x=aim["x"], y=aim["y"], button="left", clickCount=1)
+    return ux.wait(MOVED_JS % i)
+
+
+def _close_drawers(ux: Ux, where: str, count: int) -> int:
+    """SYS-401: tap each open drawer closed. A move down with the page at its end is the end clamping it: not counted."""
+    taps, clamped, moved = 0, 0, []
+    for i in range(count):
+        for past in DRAWER_PAST_PX:
+            aim = ux.wait(AIM_JS % (i, past, 1))
+            if not aim["reachable"]:
+                continue
+            after = _tap_drawer(ux, i, aim)
+            delta = after["top"] - aim["top"]
+            if after["end"] and delta > MAX_SUMMARY_MOVE_PX and not after["open"]:
+                clamped += 1
+                continue
+            taps += 1
+            if after["open"] or abs(delta) > MAX_SUMMARY_MOVE_PX:
+                moved.append(f"{aim['name']} +{past}: {aim['top']:.0f}->{after['top']:.0f}px"
+                             + (" (did not close)" if after["open"] else ""))
+    ux.check(where, f"an arc summary tapped closed moves at most {MAX_SUMMARY_MOVE_PX}px", not moved,
+             f"{len(moved)} of {taps} closes on {count} drawers moved {moved}; {clamped} clamped by the page end")
+    return taps
 
 
 def run_stack_drawer(ux: Ux) -> None:
     paths = [p for p, leads in _editions(ux) if leads >= 2][:DRAWER_EDITIONS]
     ux.check("/edisi", f"{DRAWER_EDITIONS} latest editions with 2+ lead stories", len(paths) == DRAWER_EDITIONS,
              " ".join(paths))
-    total = 0
-    for path in paths:
-        for size in STACK_SIZES:
-            where = ux.open(path, "id", size)
-            count = ux.js(f"(() => ({{n: {DRAWERS}.length}}))()")["n"]
-            taps, moved = 0, []
-            for i in range(count):
-                for past in DRAWER_PAST_PX:
-                    aim = ux.wait(AIM_JS % (i, past))
-                    if not aim["reachable"]:
-                        continue
-                    for kind in ("mousePressed", "mouseReleased"):
-                        ux.browser.call("Input.dispatchMouseEvent", type=kind, x=aim["x"], y=aim["y"], button="left",
-                                        clickCount=1)
-                    after = ux.wait(MOVED_JS % i)
-                    taps += 1
-                    delta = after["top"] - aim["top"]
-                    if not after["open"] or abs(delta) > MAX_SUMMARY_MOVE_PX:
-                        moved.append(f"{aim['name']} +{past}: {aim['top']:.0f}->{after['top']:.0f}px"
-                                     + ("" if after["open"] else " (did not open)"))
-            total += taps
-            ux.check(where, f"a tapped arc summary moves at most {MAX_SUMMARY_MOVE_PX}px", not moved,
-                     f"{len(moved)} of {taps} taps on {count} drawers moved {moved}")
-    ux.check("/edisi", "arc summaries were reachable and tapped", total > 0, f"{total} taps")
+    total = closed = 0
+    for path, size, pasts in [(p, s, q) for p in paths for s, q in DRAWER_TAPS] + [SYS400_CASE]:
+        where = ux.open(path, "id", size)
+        count = ux.js(f"(() => ({{n: {DRAWERS}.length}}))()")["n"]
+        taps, moved = 0, []
+        for i in range(count):
+            for past in pasts:
+                aim = ux.wait(AIM_JS % (i, past, 0))
+                if not aim["reachable"]:
+                    continue
+                after = _tap_drawer(ux, i, aim)
+                taps += 1
+                delta = after["top"] - aim["top"]
+                if not after["open"] or abs(delta) > MAX_SUMMARY_MOVE_PX:
+                    moved.append(f"{aim['name']} +{past}: {aim['top']:.0f}->{after['top']:.0f}px"
+                                 + ("" if after["open"] else " (did not open)"))
+        total += taps
+        ux.check(where, f"a tapped arc summary moves at most {MAX_SUMMARY_MOVE_PX}px", not moved,
+                 f"{len(moved)} of {taps} taps on {count} drawers moved {moved}")
+        if size in STACK_SIZES:
+            closed += _close_drawers(ux, where, count)
+    ux.check("/edisi", "arc summaries were reachable and tapped", total > 0 and closed > 0,
+             f"{total} opening taps, {closed} closing taps")
 
 
 # ── SYS-377: Story Fingerprint and story-flow pages ──────────────────────────
