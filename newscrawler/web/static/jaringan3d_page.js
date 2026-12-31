@@ -85,6 +85,8 @@
       var own = h.kind === "ownership" ? h.ownership || {} : null;
       var row = { a: lo, b: hi, kind: own ? "own" : "news", holder: own ? own.holder : null, holder_kind: own ? own.holder_kind : null,
         stake_pct: own ? own.stake_pct : null, as_of: own ? own.as_of : null, n: own ? null : h.shared, outlets: null, npmi: null };
+      var back = h.ownership_back;          // SYS-399: the other stake of a mutual holding
+      if (back) { row.back_holder_kind = back.holder_kind; row.back_stake_pct = back.stake_pct; row.back_as_of = back.as_of; }
       Object.keys(links).forEach(function (k) { links[k].push(row[k] == null ? null : row[k]); });
     });
     return { nodes: cols, links: links, seed: ego.seed, legend: ego.legend };
