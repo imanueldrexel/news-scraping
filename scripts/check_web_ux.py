@@ -662,6 +662,9 @@ MOVED_JS = "(async () => {" + STACK_HELPERS_JS + r"""
 
 DRAWER_EDITIONS = 3
 DRAWER_PAST_PX = (0, 60, 200)
+DRAWER_TAPS = tuple((size, DRAWER_PAST_PX) for size in STACK_SIZES) + (((768, 1024), (400,)),)   # SYS-400
+# SYS-400 was seen on this edition; newer editions push it out of the latest 3, where nothing at +400 is tappable.
+SYS400_CASE = ("/edisi/2026-12-26", (768, 1024), (400,))
 MAX_SUMMARY_MOVE_PX = 8
 
 
@@ -670,28 +673,27 @@ def run_stack_drawer(ux: Ux) -> None:
     ux.check("/edisi", f"{DRAWER_EDITIONS} latest editions with 2+ lead stories", len(paths) == DRAWER_EDITIONS,
              " ".join(paths))
     total = 0
-    for path in paths:
-        for size in STACK_SIZES:
-            where = ux.open(path, "id", size)
-            count = ux.js(f"(() => ({{n: {DRAWERS}.length}}))()")["n"]
-            taps, moved = 0, []
-            for i in range(count):
-                for past in DRAWER_PAST_PX:
-                    aim = ux.wait(AIM_JS % (i, past))
-                    if not aim["reachable"]:
-                        continue
-                    for kind in ("mousePressed", "mouseReleased"):
-                        ux.browser.call("Input.dispatchMouseEvent", type=kind, x=aim["x"], y=aim["y"], button="left",
-                                        clickCount=1)
-                    after = ux.wait(MOVED_JS % i)
-                    taps += 1
-                    delta = after["top"] - aim["top"]
-                    if not after["open"] or abs(delta) > MAX_SUMMARY_MOVE_PX:
-                        moved.append(f"{aim['name']} +{past}: {aim['top']:.0f}->{after['top']:.0f}px"
-                                     + ("" if after["open"] else " (did not open)"))
-            total += taps
-            ux.check(where, f"a tapped arc summary moves at most {MAX_SUMMARY_MOVE_PX}px", not moved,
-                     f"{len(moved)} of {taps} taps on {count} drawers moved {moved}")
+    for path, size, pasts in [(p, s, q) for p in paths for s, q in DRAWER_TAPS] + [SYS400_CASE]:
+        where = ux.open(path, "id", size)
+        count = ux.js(f"(() => ({{n: {DRAWERS}.length}}))()")["n"]
+        taps, moved = 0, []
+        for i in range(count):
+            for past in pasts:
+                aim = ux.wait(AIM_JS % (i, past))
+                if not aim["reachable"]:
+                    continue
+                for kind in ("mousePressed", "mouseReleased"):
+                    ux.browser.call("Input.dispatchMouseEvent", type=kind, x=aim["x"], y=aim["y"], button="left",
+                                    clickCount=1)
+                after = ux.wait(MOVED_JS % i)
+                taps += 1
+                delta = after["top"] - aim["top"]
+                if not after["open"] or abs(delta) > MAX_SUMMARY_MOVE_PX:
+                    moved.append(f"{aim['name']} +{past}: {aim['top']:.0f}->{after['top']:.0f}px"
+                                 + ("" if after["open"] else " (did not open)"))
+        total += taps
+        ux.check(where, f"a tapped arc summary moves at most {MAX_SUMMARY_MOVE_PX}px", not moved,
+                 f"{len(moved)} of {taps} taps on {count} drawers moved {moved}")
     ux.check("/edisi", "arc summaries were reachable and tapped", total > 0, f"{total} taps")
 
 
