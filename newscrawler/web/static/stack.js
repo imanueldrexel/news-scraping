@@ -6,7 +6,7 @@
   var cards = Array.prototype.filter.call(deck.children, function (el) { return el.matches(".edisi-story-card"); });
   var VEIL = 0.12, SHRINK = 0.05;       // VEIL: check_web_ux.py stack keeps text at 4.5:1 under it, light and dark
   var box = [], done = [], top = 0, bottom = 0, seen = "", near = false, queued = false, released = false;
-  var opening = null;                  // SYS-379: the arc summary just tapped, and where it was on screen
+  var opening = null;                  // SYS-379/401: the arc summary just tapped, and where it was on screen
 
   function clear() {
     deck.classList.remove("is-stack");
@@ -29,7 +29,13 @@
     bottom = (nav && nav.offsetHeight) || 16;
     box = cards.map(function (c) { var r = c.getBoundingClientRect(); return { y: r.top + window.scrollY, h: r.height }; });
     if (held) { off = held.el.getBoundingClientRect().top + window.scrollY - box[held.i].y; }
-    cards.forEach(function (c, i) { c.style.setProperty("--card-h", box[i].h + "px"); });
+    box.forEach(function (b, i) {
+      // SYS-401: a shorter card would pin lower and carry the summary with it, so a closed one keeps its place.
+      var pinH = held && held.closing && i === held.i ? Math.max(b.h, window.innerHeight - bottom - held.top + off) : b.h;
+      b.pinH = pinH;
+      b.pin = Math.min(top, window.innerHeight - bottom - pinH);
+    });
+    cards.forEach(function (c, i) { c.style.setProperty("--card-h", box[i].pinH + "px"); });
     deck.style.setProperty("--stack-top", top + "px");
     deck.style.setProperty("--stack-bottom", bottom + "px");
     deck.classList.add("is-stack");
@@ -42,7 +48,7 @@
     for (var n = 0; n < 3; n++) {
       paint();                         // the scale of a covered card moves the summary too
       var y = box[held.i].y - window.scrollY, at = cards[held.i].getBoundingClientRect().top;
-      var pin = Math.min(top, window.innerHeight - bottom - box[held.i].h);
+      var pin = box[held.i].pin;
       var gap = held.el.getBoundingClientRect().top - held.top;
       if (at <= y + 1 || at >= pin - 1 || Math.abs(gap) <= 1) { return; }
       window.scrollBy({ top: gap, behavior: "instant" });
@@ -54,7 +60,7 @@
     if (!deck.classList.contains("is-stack")) { return; }
     var y = window.scrollY;            // read once, before any write
     for (var i = 0; i < cards.length - 1; i++) {
-      var pin = Math.min(top, window.innerHeight - bottom - box[i].h);
+      var pin = box[i].pin;
       var room = Math.min(box[i].h, window.innerHeight - top - bottom);
       var p = Math.max(0, Math.min(1, (pin + box[i].h - (box[i + 1].y - y)) / room));
       if (p === done[i]) { continue; }
@@ -83,11 +89,12 @@
     clear();
     e.target.scrollIntoView({ block: "center", behavior: "instant" });
   });
-  deck.addEventListener("click", function (e) {   // before the drawer opens
+  deck.addEventListener("click", function (e) {   // before the drawer opens or closes
     var summary = e.target.closest("summary");
-    if (!summary || summary.parentElement.open || !deck.classList.contains("is-stack")) { return; }
+    if (!summary || !deck.classList.contains("is-stack")) { return; }
     var i = cards.indexOf(summary.closest(".edisi-story-card"));
-    if (i >= 0) { opening = { el: summary, i: i, top: summary.getBoundingClientRect().top }; }
+    if (i < 0) { return; }
+    opening = { el: summary, i: i, closing: summary.parentElement.open, top: summary.getBoundingClientRect().top };
   });
   window.addEventListener("hashchange", land);
   window.addEventListener("load", function () {   // a reload or Back keeps the reader's own position
