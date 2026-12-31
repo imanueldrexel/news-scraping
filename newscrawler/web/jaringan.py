@@ -462,6 +462,9 @@ class JaringanService:
                 info = own.row_info(hop.own_row)
                 hops.append({"a": u, "b": v, "kind": "ownership", "shared": 0, "headlines": [],
                              "ownership": {**info, "source": "KSEI"}, "label": self._own_label(info)})
+                back = self._back_row(own, info)
+                if back is not None:
+                    hops[-1]["ownership_back"] = back
                 continue
             pu, pv = net.index_of(u), net.index_of(v)
             edge = int(net.ev_edge[net.position(pu, pv)])
@@ -484,6 +487,15 @@ class JaringanService:
         status, message = ("direct", c.JARINGAN_PATH_DIRECT) if res.status == "direct" else (
             "hidden_path", c.JARINGAN_PATH_HIDDEN)
         return {**out, "status": status, "message": message, "tried": res.tried, "nodes": nodes, "hops": hops}
+
+    @staticmethod
+    def _back_row(own: gn.Ownership, info: dict) -> Optional[dict]:
+        """SYS-399: when the two parties of an ownership row hold each other, the issuer's best row in the holder."""
+        rows = [r for o, r in own.neighbors(info["issuer"]) if o == info["holder"]
+                and int(own.holder[r]) == info["issuer"]]
+        if not rows:
+            return None
+        return own.row_info(min(rows, key=lambda r: (int(own.kind[r]), -float(own.stake[r]))))
 
     @staticmethod
     def _own_label(info: dict) -> str:
