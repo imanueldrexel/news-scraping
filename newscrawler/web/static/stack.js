@@ -97,6 +97,10 @@
     opening = { el: summary, i: i, closing: summary.parentElement.open, top: summary.getBoundingClientRect().top };
   });
   window.addEventListener("hashchange", land);
+  document.addEventListener("click", function (e) {   // SYS-402: a link to the current #story-N fires no hashchange
+    var a = e.target.closest("a[href]");
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && a.href === window.location.href) { window.requestAnimationFrame(land); }
+  });
   window.addEventListener("load", function () {   // a reload or Back keeps the reader's own position
     var visit = window.performance.getEntriesByType("navigation")[0];
     if (!visit || visit.type === "navigate") { window.requestAnimationFrame(land); }
