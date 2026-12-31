@@ -615,6 +615,11 @@ ANCHOR_JS = "(async () => {" + STACK_HELPERS_JS + r"""
     await frame(); same = scrollY === last ? same + 1 : 0; last = scrollY; } };
   await still();
   if (from !== 'load') { go(from === 'top' ? 0 : maxScroll()); await still(); location.hash = '#' + id; await still(); }
+  if (from === 'repeat') {                  // SYS-402: the same link again from the page end fires no hashchange
+    go(maxScroll()); await still();
+    const link = document.body.appendChild(document.createElement('a'));
+    link.href = '#' + id; link.click(); link.remove(); await still();
+  }
   const card = document.getElementById(id), title = card.querySelector('.edisi-story-title');
   const range = document.createRange();
   range.selectNodeContents(title);
@@ -633,7 +638,7 @@ def run_stack_anchor(ux: Ux) -> None:
         ids = ux.js("(() => Array.from(document.querySelectorAll('#berita-utama > .edisi-story-card'), (c) => c.id))()")
         ux.check(path, "2+ lead stories to move to", len(ids) >= 2, " ".join(ids))
         for story in ids:
-            for start in ("load", "top", "end"):
+            for start in ("load", "top", "end") + (("repeat",) if size == PHONES[0] else ()):
                 where = ux.open(f"{path}#{story}" if start == "load" else path, "id", size)
                 m = ux.wait(ANCHOR_JS % (repr(story), repr(start)))
                 ux.check(f"{where} from {start}", f"#{story} title is not covered", m["lines"] > 0 and not m["missed"],
