@@ -106,6 +106,10 @@ _LONGEST = max(len(k.split()) for k in _GLOSSARY)
 _GLOSSARY_WORDS = frozenset(word for term in _GLOSSARY for word in term.split())
 
 
+# What a headline says of a person, with no English reading (SYS-398): none of them has a "di-" verb.
+_NAME_PREDICATES = frozenset("tewas buron meninggal wafat".split())
+
+
 def _words(question: str) -> List[str]:
     return _TOKEN.findall(re.sub(r"[’']s\b", "", question or "").replace("’", " ").replace("'", " "))
 
@@ -129,9 +133,11 @@ def _is_indonesian_word(word: str) -> bool:
 
 
 def _is_passive_verb(word: str) -> bool:
-    """An Indonesian "di-" verb whose root the archive also uses: ditangkap, ditahan."""
+    """An Indonesian "di-" verb whose root the archive also uses, bare or with "me-": ditangkap, diadili
+    ("mengadili")."""
     low = word.lower()
-    return low.startswith("di") and low[2:] in _CORPUS_WORDS and _is_indonesian_word(low)
+    return low.startswith("di") and _is_indonesian_word(low) and any(
+        prefix + low[2:] in _CORPUS_WORDS for prefix in ("", "me", "mem", "men", "meng"))
 
 
 def _in_name(words: List[str], i: int) -> bool:
@@ -147,11 +153,13 @@ def _in_name(words: List[str], i: int) -> bool:
 def _opens_in_english(words: List[str], low: List[str]) -> bool:
     """A grammar word first ("Is Telkom profitable?"), or "The" first with another English marker outside a
     name ("The outlook for IHSG"). An Indonesian question naming an English title opens with its own word.
-    A grammar word before a capitalised word and a later passive verb is a name ("Will Smith ditangkap")."""
+    A grammar word before a capitalised word and a later passive verb or name predicate is a name ("Will Smith
+    ditangkap", "Do Kwon buron")."""
     if not low:
         return False
     if low[0] in _GRAMMAR_MARKERS:
-        return not (words[1:] and words[1][:1].isupper() and any(_is_passive_verb(w) for w in words[2:]))
+        return not (words[1:] and words[1][:1].isupper() and any(
+            _is_passive_verb(w) or w.lower() in _NAME_PREDICATES for w in words[2:]))
     return low[0] == "the" and not _in_name(words, 0) and any(
         w in _ENGLISH_MARKERS and not _in_name(words, i) for i, w in enumerate(low) if i)
 
