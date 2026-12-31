@@ -34,8 +34,19 @@
     deck.style.setProperty("--stack-bottom", bottom + "px");
     deck.classList.add("is-stack");
     // A taller card pins higher, so scroll back to where its place in the list leaves the summary where it was.
-    if (held) { window.scrollTo({ top: box[held.i].y + off - held.top, behavior: "instant" }); }
+    if (held) { window.scrollTo({ top: box[held.i].y + off - held.top, behavior: "instant" }); settle(held); }
     ask();
+  }
+  // SYS-400: at the deck's end a card is neither at its place in the list nor pinned; close the gap left over.
+  function settle(held) {
+    for (var n = 0; n < 3; n++) {
+      paint();                         // the scale of a covered card moves the summary too
+      var y = box[held.i].y - window.scrollY, at = cards[held.i].getBoundingClientRect().top;
+      var pin = Math.min(top, window.innerHeight - bottom - box[held.i].h);
+      var gap = held.el.getBoundingClientRect().top - held.top;
+      if (at <= y + 1 || at >= pin - 1 || Math.abs(gap) <= 1) { return; }
+      window.scrollBy({ top: gap, behavior: "instant" });
+    }
   }
   function remeasure() { if (state() !== seen) { measure(); } }
   function paint() {                   // only transform and opacity (--veil) change here
