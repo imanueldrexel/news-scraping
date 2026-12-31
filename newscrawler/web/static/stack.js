@@ -30,8 +30,9 @@
     box = cards.map(function (c) { var r = c.getBoundingClientRect(); return { y: r.top + window.scrollY, h: r.height }; });
     if (held) { off = held.el.getBoundingClientRect().top + window.scrollY - box[held.i].y; }
     box.forEach(function (b, i) {
-      // SYS-401: a shorter card would pin lower and carry the summary with it, so a closed one keeps its place.
-      var pinH = held && held.closing && i === held.i ? Math.max(b.h, window.innerHeight - bottom - held.top + off) : b.h;
+      // SYS-401: a shorter card would pin lower and carry the summary with it, so a closed one keeps its place,
+      // and so does one that is reopened while it still holds that place (#814).
+      var pinH = held && held.keep && i === held.i ? Math.max(b.h, window.innerHeight - bottom - held.top + off) : b.h;
       b.pinH = pinH;
       b.pin = Math.min(top, window.innerHeight - bottom - pinH);
     });
@@ -94,7 +95,8 @@
     if (!summary || !deck.classList.contains("is-stack")) { return; }
     var i = cards.indexOf(summary.closest(".edisi-story-card"));
     if (i < 0) { return; }
-    opening = { el: summary, i: i, closing: summary.parentElement.open, top: summary.getBoundingClientRect().top };
+    opening = { el: summary, i: i, keep: summary.parentElement.open || box[i].pinH > box[i].h,
+                top: summary.getBoundingClientRect().top };
   });
   window.addEventListener("hashchange", land);
   document.addEventListener("click", function (e) {   // SYS-402: a link to the current #story-N fires no hashchange
