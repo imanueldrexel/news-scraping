@@ -962,7 +962,10 @@ _FUTURE_DATE_CUE = re.compile(
     r"|dipastikan|diharapkan|berharap|mengharapkan"
     r"|(?:di|mem)?perkirakan|(?:di|mem)?prediksi|(?:di|mem)?proyeksi(?:kan)?|(?:di|mem)?prakirakan"
     r"|dicanangkan|berpotensi|diestimasi(?:kan)?|diagendakan|diupayakan"
-    r"|(?:di|meng)?imbau|himbau|tenggat|batas\s+waktu|paling\s+lambat|hingga|sampai|s\.d\.?|s/d|menuju|jelang|menjelang)\b",
+    r"|(?:di|meng)?imbau|himbau|tenggat|batas\s+waktu|paling\s+lambat|hingga|sampai|s\.d\.?|s/d|menuju|jelang|menjelang"
+    # SYS-407 (#817): schedule words the 16-31 Dec 2026 editions were refused over.
+    r"|dibacakan|disalurkan|dibuka|ditutup|menggelar|menyelenggarakan|memberlakukan|diberlakukan|memperingatkan"
+    r"|membatalkan|potensi|sebelum|cum\s+dividen|ex\s+date)\b",
     re.IGNORECASE,
 )
 _ENTITY_SLASH = re.compile(r"(?<![A-Za-z0-9/])([A-Z][A-Za-z]{1,})/([A-Z][A-Za-z]{1,})(?![A-Za-z0-9/])")
