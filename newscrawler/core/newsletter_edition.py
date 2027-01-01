@@ -1062,6 +1062,33 @@ def _markdown(by_id, choice: Choice, sekilas, unsummarized: int, digest_date: da
     return "\n".join(lines) + "\n"
 
 
+def _fill_utama(pool: Sequence[Candidate], choice: Choice, previous: Sequence[Shown], policy: EditorPolicy,
+                target: int, excluded: Set[int]) -> None:
+    """Appends the next stories by portal count until `choice.utama` holds `target`: one per duplicate group,
+    the section quota, none of `excluded` and none that repeats the previous edition."""
+    by_id = {c.id: c for c in pool}
+    taken = {_group_of(i, choice.groups) for i in choice.utama}
+    for c in _by_portals(pool):
+        if len(choice.utama) >= target:
+            break
+        if (c.id in choice.utama or c.id in excluded or _group_of(c.id, choice.groups) in taken
+                or sum(by_id[i].topic == c.topic for i in choice.utama) >= policy.max_per_section
+                or repeats_previous(c.story.judul, c.story.inti, previous)):
+            continue
+        choice.utama.append(c.id)
+        taken.add(_group_of(c.id, choice.groups))
+
+
+def _fill_sixty(by_id: Dict[int, Candidate], choice: Choice, policy: EditorPolicy,
+                usable: Callable[[str], bool] = lambda sentence: True) -> None:
+    """Refills the 60-second block up to the policy minimum from the top stories that have no sentence."""
+    for cid in choice.utama:
+        if len(choice.sixty) >= min(policy.sixty_min, len(choice.utama)):
+            break
+        if cid not in {i for i, _ in choice.sixty} and usable(by_id[cid].story.sekilas):
+            choice.sixty.append((cid, by_id[cid].story.sekilas))
+
+
 def drop_repeated_tops(cands: Sequence[Candidate], choice: Choice, previous: Sequence[Shown],
                        policy: EditorPolicy = POLICY_TODAY) -> None:
     """SYS-89: a top story that repeats the previous edition without a new fact leaves `choice` (in place);
@@ -1076,21 +1103,36 @@ def drop_repeated_tops(cands: Sequence[Candidate], choice: Choice, previous: Seq
     logger.info(f"Top stories dropped as repeats of the previous edition: {[by_id[i].story.judul for i in repeated]}")
     choice.utama[:] = [i for i in choice.utama if i not in repeated]
     choice.sixty[:] = [(i, sentence) for i, sentence in choice.sixty if i not in repeated]
-    taken = {_group_of(i, choice.groups) for i in choice.utama}
-    for c in _by_portals(cands):
-        if len(choice.utama) >= policy.utama_min:
-            break
-        if (c.id in choice.utama or c.id in repeated or _group_of(c.id, choice.groups) in taken
-                or sum(by_id[i].topic == c.topic for i in choice.utama) >= policy.max_per_section
-                or repeats_previous(c.story.judul, c.story.inti, previous)):
-            continue
-        choice.utama.append(c.id)
-        taken.add(_group_of(c.id, choice.groups))
-    for cid in choice.utama:
-        if len(choice.sixty) >= min(policy.sixty_min, len(choice.utama)):
-            break
-        if cid not in {i for i, _ in choice.sixty}:
-            choice.sixty.append((cid, by_id[cid].story.sekilas))
+    _fill_utama(cands, choice, previous, policy, policy.utama_min, repeated)
+    _fill_sixty(by_id, choice, policy)
+
+
+def _has_public_body(cand: Candidate, arc: Optional[StoryArc], digest_date: date) -> bool:
+    """SYS-406: whether the story, told by `arc` (None: its plain summary), still has a body after the
+    public-safe scrub."""
+    doc = _build_doc({cand.id: cand}, Choice([cand.id], []), [], 0, digest_date, 0, 0, 0,
+                     {cand.id: arc} if arc is not None else None, fmt="v2")
+    return public_safe._has_body(public_safe.scrub_edition_doc(doc).lead_stories[0])
+
+
+def _replace_emptied_arcs(pool: Sequence[Candidate], choice: Choice, arcs: Dict[int, StoryArc],
+                          previous: Sequence[Shown], policy: EditorPolicy, digest_date: date) -> None:
+    """SYS-406: a top story whose arc the public-safe scrub would empty leaves `choice` and `arcs` (in
+    place) for the next eligible story, appended last and told by its plain summary. With no other
+    eligible story it keeps a place, by its own plain summary."""
+    by_id = {c.id: c for c in pool}
+    emptied = [i for i in choice.utama if i in arcs and not _has_public_body(by_id[i], arcs[i], digest_date)]
+    if not emptied:
+        return
+    logger.info(f"Arc leads replaced, emptied by the public-safe scrub: {[by_id[i].story.judul for i in emptied]}")
+    target = len(choice.utama)
+    for cid in emptied:
+        del arcs[cid]
+    choice.utama[:] = [i for i in choice.utama if i not in emptied]
+    _fill_utama(pool, choice, previous, policy, target, set(emptied))
+    _fill_utama([by_id[i] for i in choice.utama + emptied], choice, previous, policy, target, set())
+    choice.sixty[:] = [(i, sentence) for i, sentence in choice.sixty if i in choice.utama]
+    _fill_sixty(by_id, choice, policy, usable=lambda sentence: not public_safe.is_benchmark_wrap(sentence))
 
 
 def build(summarizer, sections: Sequence[dict], digest_date: date, article_count: int,
@@ -1114,13 +1156,20 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     strip = [] if public_safe.is_public_safe() else \
         market_strip_mod.build_market_strip(sections, digest_date, price_source=price_source)
     policy = POLICY_TODAY if arcs is None else POLICY_ARCS
-    choice, fallback, reasons = choose(
-        summarizer, cands, digest_date, no_call_reason, policy,
-        market_strip=strip if mode == "v2" else (),
-        fmt=mode,
-    )
+    # SYS-406: in a public-safe build only a story the scrub leaves a body may lead (the editor sees no other)
+    public = public_safe.is_public_safe() and mode == "v2"
+    pool = [c for c in cands if c.summarized and _has_public_body(c, None, digest_date)] if public else cands
+    if public and not pool:
+        logger.warning("No story can lead the public-safe edition (all are market wraps): quick hits only.")
+        choice, fallback, reasons = Choice([], []), False, []
+    else:
+        choice, fallback, reasons = choose(
+            summarizer, pool, digest_date, no_call_reason, policy,
+            market_strip=strip if mode == "v2" else (),
+            fmt=mode,
+        )
     before = shown_before(previous)
-    drop_repeated_tops(cands, choice, before, policy)
+    drop_repeated_tops(pool, choice, before, policy)
     written, arc_stats, arc_trace = None, None, None
     if arcs is not None:
         if summarizer is None:
@@ -1130,6 +1179,8 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
                          "stopped": no_call_reason}
         else:
             written, arc_stats, arc_trace = write_arcs(summarizer, cands, choice, digest_date, arcs, fmt=mode)
+        if public:
+            _replace_emptied_arcs(pool, choice, written, before, policy, digest_date)
     digest_stories = sum(len(s["clusters"]) for s in sections)
     markdown, count, sekilas = render(cands, choice, digest_date, article_count, outlet_count, digest_stories,
                                       written, before, group_news, market_strip=strip, fmt=mode)
@@ -1146,7 +1197,7 @@ def build(summarizer, sections: Sequence[dict], digest_date: date, article_count
     unsummarized = sum(1 for c in cands if not c.summarized)
     doc = _build_doc(by_id, choice, sekilas, unsummarized, digest_date, article_count, outlet_count,
                      digest_stories, written, group_news, strip, editor_fallback=fallback, fmt=mode)
-    if public_safe.is_public_safe() and mode == "v2":
+    if public:
         doc = public_safe.reorder_edition_doc(public_safe.scrub_edition_doc(doc))    # OPS-98
         markdown = _render_v2_markdown(doc)
         count = reader_words(markdown)
