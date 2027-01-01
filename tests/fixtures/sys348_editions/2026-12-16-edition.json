@@ -1,0 +1,554 @@
+{
+  "date": "2026-12-16",
+  "title": "Rangkuman Berita",
+  "dateline": "Rabu, 16 Desember 2026 · ±5 menit baca",
+  "sixty_seconds": [
+    "Indonesia dan AS menandatangani amendemen perjanjian dagang ART di sela KTT G20 Miami.",
+    "Yenny Wahid dan 29 orang tertahan di Kantor Kowani, polisi turun tangan.",
+    "BI menyimulasikan dampak kenaikan BBM subsidi terhadap inflasi 2027, belum masuk proyeksi dasar.",
+    "Korlantas memprediksi 3.122.765 kendaraan keluar Jakarta saat Nataru, puncak 23 Desember."
+  ],
+  "market_strip": [
+    {
+      "symbol": "IHSG",
+      "label": "IHSG",
+      "value": "5.076,01",
+      "change": "0,87%",
+      "change_pct": -0.87,
+      "direction": "down",
+      "source_url": "https://investor.id/market/466042/proyeksi-ihsg-kamis-17-desember-2026-uji-level-support?page=all",
+      "source_name": "Investor.id",
+      "verified_by_lake": true,
+      "as_of": "2026-12-16"
+    },
+    {
+      "symbol": "USD/IDR",
+      "label": "USD/IDR",
+      "value": "Rp18.404",
+      "change": "6,25 persen",
+      "change_pct": 6.25,
+      "direction": "up",
+      "source_url": "https://www.cnbcindonesia.com/market/20261216150442-17-794799/bi-rate-naik-rupiah-ditutup-ke-posisi-rp18385-per-dolar-as?page=all",
+      "source_name": "CNBC Indonesia",
+      "verified_by_lake": false,
+      "as_of": "2026-12-16"
+    },
+    {
+      "symbol": "EMAS_ANTAM",
+      "label": "Emas Antam",
+      "value": "Rp2.483.000 per gram",
+      "change": "Rp12.000",
+      "change_pct": null,
+      "direction": "up",
+      "source_url": "https://investor.id/market/465942/harga-emas-antam-antm-balik-menguat-buyback-naik-lebih-gahar?page=all",
+      "source_name": "Investor.id",
+      "verified_by_lake": false,
+      "as_of": "2026-12-16"
+    },
+    {
+      "symbol": "MINYAK",
+      "label": "Minyak Brent",
+      "value": "US$ 83,17 per barel",
+      "change": "1,9%",
+      "change_pct": -1.9,
+      "direction": "down",
+      "source_url": "https://internasional.kontan.co.id/news/harga-minyak-ambruk-ke-level-terendah-4-bulan-terseret-kekhawatiran-permintaan?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-16"
+    }
+  ],
+  "lead_stories": [
+    {
+      "id": 5,
+      "topic": "macro_policy",
+      "section_name": "Kebijakan & Makroekonomi",
+      "judul": "Indonesia-AS teken amendemen perjanjian dagang ART",
+      "inti": "Indonesia dan AS menandatangani amendemen Perjanjian Perdagangan Resiprokal (ART) di sela KTT G20 Miami, Selasa (15/12/2026).",
+      "poin": [
+        "Penandatanganan dilakukan Menko Perekonomian Airlangga Hartarto bersama USTR Jamieson Greer setelah perundingan intensif.",
+        "Amendemen merespons kebijakan tarif AS, khususnya investigasi Section 301 Trade Act of 1974, dan mengurangi risiko tarif tambahan."
+      ],
+      "mengapa_penting": "Amendemen menjaga kepastian akses pasar ekspor dan melindungi sektor padat karya domestik, menurut pemerintah.",
+      "prose": "",
+      "portals": 20,
+      "sources": [
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/macroeconomy/466030/indonesia-perkuat-kepastian-tarif-dan-akses-pasar-ekspor-lewatamendemen-art?page=all",
+          "headline": "Indonesia Perkuat Kepastian Tarif dan Akses Pasar Ekspor Lewat Amendemen ART",
+          "sitemap_id": 612116
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261216185409-4-794898/lindungi-pelaku-usaha-ri-amendemen-perjanjian-dagang-dengan-as?page=all",
+          "headline": "Lindungi Pelaku Usaha, RI Amendemen Perjanjian Dagang dengan AS",
+          "sitemap_id": 610296
+        },
+        {
+          "outlet": "IDX Channel",
+          "url": "https://www.idxchannel.com/economics/ri-as-teken-amendemen-perjanjian-dagang-kurangi-risiko-pengenaan-tarif-tambahan?page=all",
+          "headline": "RI-AS Teken Amendemen Perjanjian Dagang, Kurangi Risiko Pengenaan Tarif Tambahan",
+          "sitemap_id": 611715
+        }
+      ],
+      "timeline": [],
+      "terkait_tickers": [],
+      "is_arc": false,
+      "what": "Indonesia dan AS menandatangani amendemen Perjanjian Perdagangan Resiprokal (ART) di sela KTT G20 Miami, Selasa (15/12/2026).",
+      "why_it_matters": "Amendemen menjaga kepastian akses pasar ekspor dan melindungi sektor padat karya domestik, menurut pemerintah.",
+      "watch_next": ""
+    },
+    {
+      "id": 19,
+      "topic": "law_crime",
+      "section_name": "Hukum & Kriminal",
+      "judul": "Yenny Wahid dilaporkan disekap di Kantor Kowani, polisi turun tangan",
+      "inti": "Yenny Wahid dan 29 orang tertahan di Kantor Kowani, Menteng, Selasa (15/12/2026), setelah pintu digembok dari luar.",
+      "poin": [
+        "Dirreskrimum Polda Metro Jaya Kombes Imron Ermawan menyatakan laporan polisi ditarik dari Polsek Metro Menteng ke Direktorat Reserse Kriminal Umum.",
+        "Kapolres Metro Jakarta Pusat Kombes Ronny Lumban Gaol menyebut penggembokan dipicu dualisme kepengurusan kubu Yenny dan Nannie Hadi Tjahjanto."
+      ],
+      "mengapa_penting": "Perselisihan kepengurusan Kowani antara kubu Yenny Wahid dan Nannie Hadi Tjahjanto memicu laporan polisi dari kedua pihak.",
+      "prose": "",
+      "portals": 19,
+      "sources": [
+        {
+          "outlet": "Kompas.com",
+          "url": "https://megapolitan.kompas.com/read/2026/12/16/06352981/drama-yenny-wahid-di-kantor-kowani-dorong-dorongan-digembok-hingga-polisi?page=all",
+          "headline": "Drama Yenny Wahid di Kantor KOWANI: Dorong-dorongan, Digembok, hingga Polisi Turun Tangan",
+          "sitemap_id": 608481
+        },
+        {
+          "outlet": "IDN Times",
+          "url": "https://www.idntimes.com/news/indonesia/humas-kowani-ungkap-kondisi-yenny-wahid-usai-diduga-disandera-00-7cdnt-k98rtd?page=all",
+          "headline": "Humas Kowani Ungkap Kondisi Yenny Wahid Usai Diduga Disandera",
+          "sitemap_id": 608047
+        },
+        {
+          "outlet": "Beritasatu",
+          "url": "https://www.beritasatu.com/nasional/3048639/kronologi-yenny-wahid-terkunci-di-kantor-sekretariat-kowani?page=all",
+          "headline": "Kronologi Yenny Wahid Terkunci di Kantor Sekretariat Kowani",
+          "sitemap_id": 609991
+        }
+      ],
+      "timeline": [],
+      "terkait_tickers": [],
+      "is_arc": false,
+      "what": "Yenny Wahid dan 29 orang tertahan di Kantor Kowani, Menteng, Selasa (15/12/2026), setelah pintu digembok dari luar.",
+      "why_it_matters": "Perselisihan kepengurusan Kowani antara kubu Yenny Wahid dan Nannie Hadi Tjahjanto memicu laporan polisi dari kedua pihak.",
+      "watch_next": ""
+    },
+    {
+      "id": 10,
+      "topic": "commodities_energy",
+      "section_name": "Komoditas & Energi",
+      "judul": "BI Simulasikan Dampak Kenaikan BBM Subsidi ke Inflasi 2027",
+      "inti": "Bank Indonesia telah menyimulasikan dampak kenaikan harga BBM bersubsidi terhadap inflasi 2027, tetapi belum memasukkannya ke proyeksi dasar.",
+      "poin": [
+        "Simulasi mencakup potensi kenaikan harga Pertalite dan Solar serta dampaknya terhadap biaya transportasi dan distribusi barang.",
+        "Deputi Gubernur Senior BI Aida S. Budiman menyebut keputusan kenaikan harga BBM bersubsidi merupakan kewenangan pemerintah."
+      ],
+      "mengapa_penting": "",
+      "prose": "Bank Indonesia sudah menyimulasikan dampak kenaikan harga BBM bersubsidi, termasuk Pertalite dan Solar, terhadap inflasi 2027. Skenario itu belum masuk proyeksi dasar inflasi BI yang masih di sasaran 2,5% plus minus 1%.\n\nSimulasi ini memetakan dampak langsung ke inflasi dan dampak tidak langsung lewat kenaikan biaya transportasi serta distribusi barang, termasuk pangan. Wacana kenaikan harga BBM bersubsidi pada 2027 mencuat di tengah tekanan kenaikan harga minyak dunia dan pelemahan nilai tukar rupiah. Pemerintah membuka opsi penyesuaian harga BBM subsidi tahun depan.",
+      "portals": 17,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://nasional.kontan.co.id/news/bi-sudah-simulasikan-dampak-kenaikan-bbm-subsidi-terhadap-inflasi-2027-ini-hasilnya?page=all",
+          "headline": "BI Sudah Simulasikan Dampak Kenaikan BBM Subsidi terhadap Inflasi 2027, Ini Hasilnya",
+          "sitemap_id": 613039
+        },
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/macroeconomy/466075/giliran-bi-bicara-skenario-kenaikan-harga-bbm-bersubsidi?page=all",
+          "headline": "Giliran BI Bicara Skenario Kenaikan Harga BBM Bersubsidi",
+          "sitemap_id": 612073
+        },
+        {
+          "outlet": "IDX Channel",
+          "url": "https://www.idxchannel.com/economics/bi-siapkan-simulasi-dampak-kenaikan-harga-pertalite-dan-solar-terhadap-inflasi-2027?page=all",
+          "headline": "BI Siapkan Simulasi Dampak Kenaikan Harga Pertalite dan Solar terhadap Inflasi 2027",
+          "sitemap_id": 611705
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-27",
+          "label": "Respons Airlangga Terkait Isu Kenaikan Harga BBM Bersubsidi pada Awal 2027",
+          "sitemap_id": 506041,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-11-28",
+          "label": "Harga BBM Subsidi Berpotensi Naik pada 2027, DPR Ingatkan Risiko Inflasi",
+          "sitemap_id": 509478,
+          "source": "Kontan"
+        },
+        {
+          "date": "2026-11-29",
+          "label": "Wacana BBM Subsidi Naik 2027, DPR Ingatkan Risiko Inflasi",
+          "sitemap_id": 513173,
+          "source": "Warta Ekonomi"
+        },
+        {
+          "date": "2026-12-01",
+          "label": "Harga Minyak US$ 100 Jadi Alarm Kenaikan Harga BBM",
+          "sitemap_id": 519766,
+          "source": "Investor.id"
+        },
+        {
+          "date": "2026-12-02",
+          "label": "Harga BBM Subsidi Naik pada 2027? Ini Jawaban Bahlil",
+          "sitemap_id": 527097,
+          "source": "Okezone"
+        },
+        {
+          "date": "2026-12-05",
+          "label": "Ekonom Waspadai Harga BBM Subsidi Naik pada Januari 2027, Biaya Distribusi Pangan Bisa Terdampak",
+          "sitemap_id": 551379,
+          "source": "Kompas.com"
+        },
+        {
+          "date": "2026-12-06",
+          "label": "BBM Subsidi Tahun 2027 Bakal Naik? Ini Kata Menteri ESDM",
+          "sitemap_id": 555505,
+          "source": "Pikiran Rakyat"
+        },
+        {
+          "date": "2026-12-11",
+          "label": "Pemerintah Buka Opsi Penyesuaian Harga BBM Subsidi Tahun Depan",
+          "sitemap_id": 584217,
+          "source": "Investor.id"
+        },
+        {
+          "date": "2026-12-14",
+          "label": "Harga BBM Pertalite Naik 2027? Ini Kata Wamenkeu",
+          "sitemap_id": 596249,
+          "source": "CNBC Indonesia"
+        },
+        {
+          "date": "2026-12-15",
+          "label": "Siap-Siap! Pemerintah Buka Opsi Kenaikan Harga BBM Pertalite di 2027",
+          "sitemap_id": 606334,
+          "source": "Okezone"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Bank Indonesia sudah menyimulasikan dampak kenaikan harga BBM bersubsidi, termasuk Pertalite dan Solar, terhadap inflasi 2027. Skenario itu belum masuk proyeksi dasar inflasi BI yang masih di sasaran 2,5% plus minus 1%.",
+      "why_it_matters": "Simulasi ini memetakan dampak langsung ke inflasi dan dampak tidak langsung lewat kenaikan biaya transportasi serta distribusi barang, termasuk pangan.",
+      "watch_next": ""
+    },
+    {
+      "id": 13,
+      "topic": "consumer",
+      "section_name": "Konsumen & Bisnis",
+      "judul": "3,1 Juta Kendaraan Bakal Keluar Jakarta Saat Nataru",
+      "inti": "Korlantas Polri memprediksi 3.122.765 kendaraan meninggalkan Jakarta selama libur Nataru, dengan puncak arus 23 Desember 2026.",
+      "poin": [
+        "Puncak arus keluar Jakarta diperkirakan 23 Desember 2026 sebanyak sekitar 205.000 kendaraan, bersamaan dengan penerapan WFA.",
+        "Arus masuk Jakarta diproyeksikan 3.106.387 kendaraan dan diperkirakan memuncak pada 3 Januari 2027."
+      ],
+      "mengapa_penting": "",
+      "prose": "Korlantas Polri memprediksi 3.122.765 kendaraan akan meninggalkan Jakarta selama libur Nataru 2026/2027. Puncak arus keluar Jakarta diperkirakan terjadi pada 23 Desember 2026 dengan sekitar 205.000 kendaraan.\n\nJasa Marga memperkirakan 50% kendaraan mengarah ke Trans Jawa, 29% ke Merak, dan 20% ke Bogor. Empat gerbang tol utama diprediksi jadi pusat pergerakan arus lalu lintas. Sejak pekan lalu, Korlantas sudah memprediksi puncak arus keluar Jakarta pada 23 Desember 2026 dan menyiapkan skenario rekayasa lalu lintas, termasuk contraflow. Puncak arus keluar Jakarta dijadwalkan 23 Desember 2026, bersamaan dengan penerapan work from anywhere.",
+      "portals": 9,
+      "sources": [
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261216114657-4-794682/312-juta-kendaraan-bakal-melintas-saat-nataru-ini-titik-titik-padat?page=all",
+          "headline": "3,12 Juta Kendaraan Bakal Melintas Saat Nataru, Ini Titik-Titik Padat",
+          "sitemap_id": 610369
+        },
+        {
+          "outlet": "Kompas.com",
+          "url": "https://nasional.kompas.com/read/2026/12/16/16303801/31-juta-kendaraan-diprediksi-tinggalkan-jakarta-di-libur-nataru-puncaknya-23?page=all",
+          "headline": "3,1 Juta Kendaraan Diprediksi Tinggalkan Jakarta di Libur Nataru, Puncaknya 23 Desember",
+          "sitemap_id": 612454
+        },
+        {
+          "outlet": "Beritasatu",
+          "url": "https://www.beritasatu.com/ekonomi/3048680/jasa-marga-prediksi-31-juta-kendaraan-keluar-jakarta-saat-nataru?page=all",
+          "headline": "Jasa Marga Prediksi 3,1 Juta Kendaraan Keluar Jakarta Saat Nataru",
+          "sitemap_id": 610039
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-07",
+          "label": "3,1 Juta Kendaraan Diprediksi Keluar Jakarta Saat Nataru",
+          "sitemap_id": 562309,
+          "source": "Kompas.com"
+        },
+        {
+          "date": "2026-12-08",
+          "label": "Libur Nataru, 3,1 Juta Kendaraan Diprediksi Tinggalkan Jakarta",
+          "sitemap_id": 563803,
+          "source": "CNN Indonesia"
+        },
+        {
+          "date": "2026-12-11",
+          "label": "Korlantas Prediksi Puncak Arus Mudik Natal-Tahun Baru pada 23 Desember 2026",
+          "sitemap_id": 584512,
+          "source": "Kompas.com"
+        },
+        {
+          "date": "2026-12-12",
+          "label": "23 Desember Diprediksi Jadi Puncak Kendaraan Keluar Jakarta, Korlantas Siapkan Contraflow",
+          "sitemap_id": 587727,
+          "source": "iNews"
+        },
+        {
+          "date": "2026-12-13",
+          "label": "Korlantas Polri Prediksi Puncak Arus Kendaraan Keluar Jakarta 23 Desember 2026",
+          "sitemap_id": 594367,
+          "source": "Tribunnews"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Korlantas Polri memprediksi 3.122.765 kendaraan akan meninggalkan Jakarta selama libur Nataru 2026/2027. Puncak arus keluar Jakarta diperkirakan terjadi pada 23 Desember 2026 dengan sekitar 205.000 kendaraan.",
+      "why_it_matters": "Jasa Marga memperkirakan 50% kendaraan mengarah ke Trans Jawa, 29% ke Merak, dan 20% ke Bogor. Empat gerbang tol utama diprediksi jadi pusat pergerakan arus lalu lintas.",
+      "watch_next": "Puncak arus keluar Jakarta dijadwalkan 23 Desember 2026, bersamaan dengan penerapan work from anywhere."
+    }
+  ],
+  "quick_hits": [
+    {
+      "id": 1,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "IHSG melemah 0,87% ke 5.076,01 pada Rabu (16/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://investor.id/market/466042/proyeksi-ihsg-kamis-17-desember-2026-uji-level-support?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 2,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "BI naikkan suku bunga acuan jadi 6,25 persen, rupiah menguat ke Rp18.404.",
+      "guaranteed": true,
+      "source_url": "https://www.cnbcindonesia.com/market/20261216150442-17-794799/bi-rate-naik-rupiah-ditutup-ke-posisi-rp18385-per-dolar-as?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 3,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Emas Antam naik Rp12.000 ke Rp2.483.000 per gram pada Rabu (16/12).",
+      "guaranteed": true,
+      "source_url": "https://investor.id/market/465942/harga-emas-antam-antm-balik-menguat-buyback-naik-lebih-gahar?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 4,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "BI-Rate naik 25 bps menjadi 6,25 persen pada RDG 15-16 Desember 2026.",
+      "guaranteed": true,
+      "source_url": "https://investor.id/finance/466062/birate-625-bi-pantau-dampak-ke-biaya-dana-dan-bunga-kredit?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 6,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "BSU 2026 Rp600.000 cair lewat Kantor Pos sejak Senin (14/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://nasional.kontan.co.id/news/kantor-pos-mulai-salurkan-bsu-2026-ini-cara-cek-penerima-dan-syarat-pengambilannya?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 7,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "BRI berusia 131 tahun dan tetap menjadi motor penggerak ekonomi kerakyatan.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/news/20261216163227-4-794848/131-tahun-bri-konsisten-dorong-ekonomi-kerakyatan?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 8,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "Wapres targetkan kopi Wamena Rp20 triliun dan 100 ribu lapangan kerja.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/news/amran-sebut-kopi-wamena-berpotensi-raup-rp20-triliun-targetkan-produksi-100-ribu-ton?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 9,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "Garuda bidik 139 pesawat laik operasi pada September 2027.",
+      "guaranteed": false,
+      "source_url": "https://money.kompas.com/read/2026/12/16/185426726/garuda-indonesia-siapkan-ekspansi-armada-target-139-pesawat-pada-2027?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 12,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Brent dan WTI turun hampir 2% pada Selasa (15/12/2026) ke level terendah empat bulan.",
+      "guaranteed": false,
+      "source_url": "https://internasional.kontan.co.id/news/harga-minyak-ambruk-ke-level-terendah-4-bulan-terseret-kekhawatiran-permintaan?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 14,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Transaksi QRIS OVO naik 52% pada 2026, didominasi pembayaran receh.",
+      "guaranteed": false,
+      "source_url": "https://keuangan.kontan.co.id/news/transaksi-qris-ovo-tumbuh-52-pada-2026-pembayaran-nominal-kecil-makin-dominan?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 15,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "ASDP siapkan 18 lintasan pantauan nasional dan dua jalur gratis Jawa–Bali.",
+      "guaranteed": false,
+      "source_url": "https://surabaya.kompas.com/read/2026/12/16/150340078/antisipasi-antrean-di-ketapang-saat-nataru-asdp-siapkan-5-buffer-zone?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 16,
+      "topic": "politics_government",
+      "section_short": "Politik",
+      "text": "Wapres Amran memimpin rakor pemulihan Papua dan mengutus bantuan alsintan.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/foto-1/foto/wapres-amran-pimpin-rakor-pemulihan-pascakonflik-dan-pembangunan-papua?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 17,
+      "topic": "politics_government",
+      "section_short": "Politik",
+      "text": "MK menolak gugatan hak pensiun Gibran karena pemohon tanpa kedudukan hukum.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/national/466051/mk-nyatakan-gugatan-soal-pencalonan-prabowogibran-tidak-dapat-diterima?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 18,
+      "topic": "politics_government",
+      "section_short": "Politik",
+      "text": "Polda Metro Jaya siagakan 3.267 personel untuk pengamanan Nataru 2026.",
+      "guaranteed": false,
+      "source_url": "https://megapolitan.kompas.com/read/2026/12/16/19285441/operasi-lilin-jaya-2026-dimulai-23-desember-polda-metro-siagakan-3267?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 22,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "Longsor Cicurug-Parungkuda ganggu KA Pangrango, 435 penumpang dialihkan ke bus.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/news/20261216172311-4-794866/jalur-ka-bogor-sukabumi-lumpuh-diterjang-longsor-penumpang-terdampak?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 23,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "BMKG prakirakan hujan di enam wilayah Jakarta pada Rabu (16/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://regional.kontan.co.id/news/waspada-hujan-petir-di-jaksel-hari-ini-cek-prediksi-cuaca-16-desember-2026?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 24,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "Kemlu: 47 WNI terdampak ledakan pabrik Serbia, 8 masih dirawat.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kompas.com/read/2026/12/16/15171621/kemlu-47-wni-terdampak-ledakan-pabrik-di-serbia-3-orang-masih-dicari?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 25,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Prabowo dan pemimpin MIKTA sepakat perkuat kerja sama multilateral di KTT G20 Miami.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kompas.com/read/2026/12/16/01202301/prabowo-dan-pemimpin-mikta-sepakat-perkuat-kerja-sama-multilateral-hadapi?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 26,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Prabowo hadiri sesi kedua KTT G20 Miami bertema Energy and Abundance.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/news/20261216100643-7-794636/momen-aksi-prabowo-di-ktt-g20-miami-bercanda-dengan-xi-jinping?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 27,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Jensen Huang akui selingkuh dengan lebih banyak WNA dalam sidang tertutup Kongres AS.",
+      "guaranteed": false,
+      "source_url": "https://internasional.kontan.co.id/news/pengakuan-jensen-huang-soal-hubungan-gelap-kembali-guncang-nvidia?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 28,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "UU Paten baru memangkas waktu tunggu pemeriksaan substantif 18 bulan.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/market/20261216153022-17-794807/ada-uu-paten-baru-proses-pengurusan-tak-lagi-harus-tunggu-18-bulan?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 29,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Industri kripto Indonesia menuju fase matang pada 2027 dengan regulasi dan keamanan siber.",
+      "guaranteed": false,
+      "source_url": "https://money.kompas.com/read/2026/12/16/211051726/industri-kripto-2027-regulasi-keamanan-siber-dan-inovasi-jadi-sorotan?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 30,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "PwC soroti peluang investasi data center di tengah ekspansi AI.",
+      "guaranteed": false,
+      "source_url": "https://industri.kontan.co.id/news/booming-ai-buka-peluang-investasi-data-center-pasokan-listrik-jadi-tantangan?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 31,
+      "topic": "health_education",
+      "section_short": "Kesehatan & Pendidikan",
+      "text": "MA menolak kasasi UGM soal keterbukaan dokumen akademik Jokowi.",
+      "guaranteed": false,
+      "source_url": "https://www.beritasatu.com/nasional/3048632/kasasi-ugm-soal-keterbukaan-informasi-ijazah-jokowi-ditolak-ma?page=all",
+      "source_name": "Beritasatu"
+    },
+    {
+      "id": 32,
+      "topic": "health_education",
+      "section_short": "Kesehatan & Pendidikan",
+      "text": "17.355 lulusan baru resmi memulai MagangHub 2026 Batch 3B.",
+      "guaranteed": false,
+      "source_url": "https://www.antaranews.com/berita/5924345/kemnaker-17355-peserta-resmi-mulai-maganghub-2026-batch-3b",
+      "source_name": "Antara"
+    }
+  ],
+  "article_count": 5397,
+  "outlet_count": 33,
+  "digest_stories": 96,
+  "unsummarized": 1,
+  "editor_fallback": false,
+  "arcs_enabled": true,
+  "degraded_notice": "Sebagian ringkasan tidak tersedia hari ini; 1 berita hanya ada di edisi lengkap.",
+  "footer": "Disarikan dari 5.397 artikel di 33 portal berita Indonesia dengan konteks 30 hari terakhir. Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas. Edisi lengkap memuat 96 berita.",
+  "format": "v2",
+  "schema_version": "2.0",
+  "hook": "Hari ini keputusan resmi dan angka besar datang bersamaan, dari dagang sampai arus mudik.",
+  "stat_of_day": "3.122.765 kendaraan diprediksi keluar Jakarta saat Nataru, puncak 23 Desember 2026."
+}

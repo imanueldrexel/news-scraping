@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "description": "Frozen Indonesian media-conglomerate group map (ADR-043 / SYS-327). Maps registered portal source codes to their parent media group for syndication-collapsed story-level Share of Voice and PR-blast classification.",
+  "groups": {
+    "MNC": [
+      "INEWS",
+      "SINDONEWS",
+      "OKEZONE",
+      "IDXCHANNEL"
+    ],
+    "CT Corp": [
+      "DETIK",
+      "CNN",
+      "CNBC"
+    ],
+    "KG Media": [
+      "KOMPAS",
+      "KONTAN",
+      "TRIBUN",
+      "GRIDID"
+    ],
+    "Emtek": [
+      "LIPUTAN6",
+      "MERDEKA"
+    ],
+    "B-Universe": [
+      "BERITASATU",
+      "INVESTORID"
+    ],
+    "Media Group": [
+      "METROTVNEWS",
+      "MEDIAINDONESIA"
+    ],
+    "VIVA": [
+      "VIVA",
+      "TVONENEWS"
+    ],
+    "IDN Media": [
+      "IDNTIMES",
+      "FORTUNEIDN"
+    ]
+  },
+  "independent": [
+    "ANTARANEWS",
+    "BISNIS",
+    "BLOOMBERGTECHNOZ",
+    "EMITENNEWS",
+    "ERAID",
+    "IDNFINANCIALS",
+    "INFOBANKNEWS",
+    "INILAH",
+    "JPNN",
+    "KATADATA",
+    "KUMPARAN",
+    "PIKIRANRAKYAT",
+    "RRI",
+    "SUARA",
+    "SUARAMERDEKA",
+    "TEMPO",
+    "TIRTO",
+    "WARTAEKONOMI"
+  ]
+}

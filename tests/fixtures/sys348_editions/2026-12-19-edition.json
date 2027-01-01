@@ -1,0 +1,569 @@
+{
+  "date": "2026-12-19",
+  "title": "Rangkuman Berita",
+  "dateline": "Sabtu, 19 Desember 2026 · ±5 menit baca",
+  "sixty_seconds": [
+    "Prabowo mendorong revisi UU Kewarganegaraan agar anak kawin campur bisa berkewarganegaraan ganda.",
+    "Dari KTT G20 Miami, Prabowo membawa pulang peluang investasi sekitar Rp62 triliun.",
+    "Hujan deras merendam sejumlah titik Jakarta dan mengganggu akses MRT serta Transjakarta.",
+    "IEU-CEPA berlaku 1 Januari 2027 dengan target perdagangan RI-Uni Eropa naik 30 persen."
+  ],
+  "market_strip": [
+    {
+      "symbol": "IHSG",
+      "label": "IHSG",
+      "value": "5.191,499",
+      "change": "",
+      "change_pct": null,
+      "direction": "down",
+      "source_url": "https://money.kompas.com/read/2026/12/19/073900626/ihsg-turun-tipis-dalam-sepekan-kapitalisasi-pasar-saham-jadi-rp-8.643-triliun?page=all",
+      "source_name": "Kompas.com",
+      "verified_by_lake": false,
+      "as_of": "2026-12-19"
+    },
+    {
+      "symbol": "EMAS_ANTAM",
+      "label": "Emas Antam",
+      "value": "Rp2.458.000 per gram",
+      "change": "Rp15.000",
+      "change_pct": null,
+      "direction": "down",
+      "source_url": "https://investasi.kontan.co.id/news/harga-emas-antam-turun-rp-15000-pada-19-desember-2026-cek-daftarnya?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-19"
+    }
+  ],
+  "lead_stories": [
+    {
+      "id": 16,
+      "topic": "politics_government",
+      "section_name": "Politik & Pemerintahan",
+      "judul": "Prabowo Dorong Kewarganegaraan Ganda untuk Anak Kawin Campur",
+      "inti": "Prabowo mengarahkan revisi UU Nomor 12 Tahun 2006 agar anak kawin campur WNI-WNA bisa berkewarganegaraan ganda.",
+      "poin": [
+        "Arahan disampaikan dalam pertemuan terbatas di Hambalang pada Oktober lalu, menurut Kepala Bakom Syahganda Nainggolan.",
+        "Revisi disebut bagian upaya merangkul diaspora agar berkarya di Tanah Air tanpa cemas soal status kewarganegaraan."
+      ],
+      "mengapa_penting": "Revisi disebut memberi kepastian hukum bagi anak-anak hasil perkawinan campuran, menurut Syahganda.",
+      "prose": "Kepala Bakom RI Syahganda Nainggolan mengungkap arahan Presiden Prabowo Subianto agar revisi UU Nomor 12 Tahun 2006 membuka peluang kewarganegaraan ganda bagi anak hasil perkawinan campuran WNI-WNA. Arahan itu disampaikan dalam pertemuan terbatas di Hambalang pada Oktober lalu.\n\nRevisi ini disebut sebagai upaya merangkul diaspora Indonesia agar bisa berkarya di Tanah Air tanpa kecemasan soal status kewarganegaraan. Sebelumnya, Menkum Supratman Andi Agtas menyatakan anak kawin campur yang sudah punya SK kewarganegaraan semestinya tak sulit mengurus paspor dan NIK. Pembahasan revisi UU juga sempat memunculkan wacana kewarganegaraan ganda tanpa batas.",
+      "portals": 16,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://nasional.kontan.co.id/news/prabowo-dorong-kewarganegaraan-ganda-terbatas-anak-hasil-kawin-campur-jadi-sasaran?page=all",
+          "headline": "Prabowo Dorong Kewarganegaraan Ganda Terbatas, Anak Hasil Kawin Campur Jadi Sasaran",
+          "sitemap_id": 634030
+        },
+        {
+          "outlet": "Kompas.com",
+          "url": "https://nasional.kompas.com/read/2026/12/19/12040971/arahan-prabowo-diaspora-berpeluang-miliki-dwi-kewarganegeraan?page=all",
+          "headline": "Arahan Prabowo, Diaspora Berpeluang Miliki Dwi Kewarganegeraan",
+          "sitemap_id": 633750
+        },
+        {
+          "outlet": "Beritasatu",
+          "url": "https://www.beritasatu.com/nasional/3049607/prabowo-ingin-anak-kawin-campur-bisa-punya-kewarganegaraan-ganda?page=all",
+          "headline": "Prabowo Ingin Anak Kawin Campur Bisa Punya Kewarganegaraan Ganda",
+          "sitemap_id": 632370
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-20",
+          "label": "Menteri Hukum: Anak Kawin Campur yang Punya SK Harusnya Tak Sulit Urus Paspor",
+          "sitemap_id": 471573,
+          "source": "Kompas.com"
+        },
+        {
+          "date": "2026-11-23",
+          "label": "Revisi UU Kewarganegaraan, Batas Usia Pilih Status WNI Jadi 26 Tahun",
+          "sitemap_id": 481319,
+          "source": "Beritasatu"
+        },
+        {
+          "date": "2026-11-30",
+          "label": "Bocoran RUU Kewarganegaraan, Bakal Atur Warga Negara Ganda Tak Terbatas",
+          "sitemap_id": 518324,
+          "source": "VIVA"
+        },
+        {
+          "date": "2026-12-04",
+          "label": "DPR Perjuangkan Kewarganegaraan Ganda Tanpa Batas dalam Revisi UU Kewarganegaraan",
+          "sitemap_id": 549830,
+          "source": "tvOnenews"
+        },
+        {
+          "date": "2026-12-05",
+          "label": "Muncul Usulan Kewarganegaraan Ganda Tanpa Batas",
+          "sitemap_id": 553023,
+          "source": "Kompas.com"
+        },
+        {
+          "date": "2026-12-06",
+          "label": "Tak Perlu Lepas Paspor Asing? DPR Dorong Kewarganegaraan Ganda Tanpa Batas",
+          "sitemap_id": 557219,
+          "source": "Warta Ekonomi"
+        },
+        {
+          "date": "2026-12-07",
+          "label": "Yusril Setuju Kewarganegaraan Ganda Tanpa Batas, tapi Tak Berlaku Sembarangan?",
+          "sitemap_id": 567645,
+          "source": "Warta Ekonomi"
+        },
+        {
+          "date": "2026-12-08",
+          "label": "Apa Itu Dwi-Kewarganegaraan yang Disetujui Menko Yusril?",
+          "sitemap_id": 564033,
+          "source": "detikcom"
+        },
+        {
+          "date": "2026-12-09",
+          "label": "Bagaimana Seseorang Bisa Memiliki Dwikewarganegaraan di Indonesia?",
+          "sitemap_id": 569827,
+          "source": "Beritasatu"
+        },
+        {
+          "date": "2026-12-10",
+          "label": "Revisi UU Kewarganegaraan, Siapa WNI yang Bisa Punya 2 Paspor?",
+          "sitemap_id": 576142,
+          "source": "Beritasatu"
+        },
+        {
+          "date": "2026-12-13",
+          "label": "Menkum Tegaskan Kewarganegaraan Ganda Bersifat Terbatas, Tak Bisa Diajukan Perorangan",
+          "sitemap_id": 593264,
+          "source": "IDX Channel"
+        },
+        {
+          "date": "2026-12-18",
+          "label": "Yusril Ingatkan Sejarah Dwikewarganegaraan RI-China, Revisi UU Harus Lindungi Kepentingan Nasional",
+          "sitemap_id": 629435,
+          "source": "Pikiran Rakyat"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Kepala Bakom RI Syahganda Nainggolan mengungkap arahan Presiden Prabowo Subianto agar revisi UU Nomor 12 Tahun 2006 membuka peluang kewarganegaraan ganda bagi anak hasil perkawinan campuran WNI-WNA. Arahan itu disampaikan dalam pertemuan terbatas di Hambalang pada Oktober lalu.",
+      "why_it_matters": "Revisi ini disebut sebagai upaya merangkul diaspora Indonesia agar bisa berkarya di Tanah Air tanpa kecemasan soal status kewarganegaraan.",
+      "watch_next": ""
+    },
+    {
+      "id": 5,
+      "topic": "macro_policy",
+      "section_name": "Kebijakan & Makroekonomi",
+      "judul": "Prabowo Bawa Pulang Peluang Investasi Rp62 Triliun dari G20 Miami",
+      "inti": "Presiden Prabowo Subianto membawa pulang peluang investasi US$3,4 miliar atau sekitar Rp62 triliun dari KTT G20 2026 di Miami, AS.",
+      "poin": [
+        "Peluang investasi difokuskan pada teknologi energi, riset dan sains, serta keamanan siber, menurut Seskab Teddy Indra Wijaya.",
+        "Peluang itu diperoleh melalui koordinasi dengan Danantara dan Departemen Perdagangan AS, kata Seskab Teddy Indra Wijaya."
+      ],
+      "mengapa_penting": "",
+      "prose": "Presiden Prabowo Subianto mengamankan peluang investasi US$3,4 miliar atau sekitar Rp62 triliun dari KTT G20 2026 di Miami. Seskab Teddy Indra Wijaya menyebut dana diarahkan ke teknologi energi, riset dan sains, serta keamanan siber.\n\nPeluang ini menambah capaian investasi luar negeri Prabowo dalam dua bulan terakhir, yang menurut Seskab Teddy totalnya hampir US$95 miliar. Sebelum G20 Miami, Prabowo menghadiri KTT APEC di Shenzhen pada November 2026. Lawatan ke China itu menghasilkan peluang investasi US$91 miliar.",
+      "portals": 8,
+      "sources": [
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/macroeconomy/466520/prabowo-bawa-pulang-potensi-investasi-hampir-us-95-miliar?page=all",
+          "headline": "Prabowo Bawa Pulang Potensi Investasi Hampir US$ 95 Miliar",
+          "sitemap_id": 633528
+        },
+        {
+          "outlet": "Beritasatu",
+          "url": "https://www.beritasatu.com/ekonomi/3049674/prabowo-kantongi-potensi-investasi-rp-62-triliun-dari-ktt-g20?page=all",
+          "headline": "Prabowo Kantongi Potensi Investasi Rp 62 Triliun dari KTT G20",
+          "sitemap_id": 632395
+        },
+        {
+          "outlet": "Liputan6",
+          "url": "https://www.liputan6.com/news/read/8357105/prabowo-bawa-peluang-investasi-rp-62-triliun-dari-forum-g20-di-as",
+          "headline": "Prabowo Bawa Peluang Investasi Rp 62 Triliun dari Forum G20 di AS",
+          "sitemap_id": 634107
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-19",
+          "label": "Prabowo Bidik Investasi 86,8 M Dolar AS dari Rangkaian KTT APEC",
+          "sitemap_id": 467814,
+          "source": "Tirto"
+        },
+        {
+          "date": "2026-11-20",
+          "label": "Kala Prabowo Bawa Oleh-oleh Senilai Rp 16.000 Triliun dari KTT APEC...",
+          "sitemap_id": 468922,
+          "source": "Kompas.com"
+        },
+        {
+          "date": "2026-11-21",
+          "label": "Lawatan Prabowo ke Filipina dan China Bawa Angin Segar bagi Ekonomi",
+          "sitemap_id": 474917,
+          "source": "Beritasatu"
+        },
+        {
+          "date": "2026-12-13",
+          "label": "Prabowo Bawa Agenda Ketahanan Energi hingga Investasi di KTT G20 Miami",
+          "sitemap_id": 592624,
+          "source": "Beritasatu"
+        },
+        {
+          "date": "2026-12-14",
+          "label": "Baru Mulai KTT, Prabowo Kantongi Komitmen Investasi AS US$3,4 Miliar",
+          "sitemap_id": 604016,
+          "source": "Inilah.com"
+        },
+        {
+          "date": "2026-12-15",
+          "label": "Diplomasi Prabowo Hasilkan Potensi Investasi Hampir Rp5.319 T",
+          "sitemap_id": 607766,
+          "source": "CNN Indonesia"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "Komitmen Investasi US$300 Miliar Dinilai Cerminkan Meningkatnya Kepercayaan Global ke RI",
+          "sitemap_id": 613478,
+          "source": "Media Indonesia"
+        },
+        {
+          "date": "2026-12-17",
+          "label": "Bidik Penguatan Ekonomi dan Rupiah, Pemerintah Genjot Investasi dan Hilirisasi untuk Pendongkrak",
+          "sitemap_id": 623377,
+          "source": "VIVA"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Presiden Prabowo Subianto mengamankan peluang investasi US$3,4 miliar atau sekitar Rp62 triliun dari KTT G20 2026 di Miami. Seskab Teddy Indra Wijaya menyebut dana diarahkan ke teknologi energi, riset dan sains, serta keamanan siber.",
+      "why_it_matters": "Peluang ini menambah capaian investasi luar negeri Prabowo dalam dua bulan terakhir, yang menurut Seskab Teddy totalnya hampir US$95 miliar.",
+      "watch_next": ""
+    },
+    {
+      "id": 23,
+      "topic": "disaster_accident",
+      "section_name": "Bencana & Kecelakaan",
+      "judul": "Hujan deras rendam sejumlah titik di Jakarta pada Sabtu (19/12/2026)",
+      "inti": "Hujan deras mengguyur Jakarta pada Sabtu (19/12/2026), menyebabkan genangan di sejumlah titik dan mengganggu akses MRT serta Transjakarta.",
+      "poin": [
+        "BPBD DKI mencatat tiga RT dan tiga ruas jalan tergenang hingga pukul 18.00 WIB.",
+        "Genangan di Blok M Hub membuat MRT membatasi akses pengunjung di Entrance Energetic."
+      ],
+      "mengapa_penting": "Genangan mengganggu akses MRT dan memaksa Transjakarta mengalihkan rute.",
+      "prose": "",
+      "portals": 20,
+      "sources": [
+        {
+          "outlet": "Kompas.com",
+          "url": "https://megapolitan.kompas.com/read/2026/12/19/19002851/hujan-deras-guyur-jakarta-hari-ini-3-rt-dan-3-ruas-jalan-masih-tergenang?page=all",
+          "headline": "Hujan Deras Guyur Jakarta Hari Ini, 3 RT dan 3 Ruas Jalan Masih Tergenang hingga 60 Cm",
+          "sitemap_id": 633773
+        },
+        {
+          "outlet": "detikcom",
+          "url": "https://finance.detik.com/infrastruktur/d-8805333/blok-m-hub-kebanjiran-mrt-batasi-sementara-akses-pengunjung?page=all",
+          "headline": "Blok M Hub Kebanjiran, MRT Batasi Sementara Akses Pengunjung",
+          "sitemap_id": 632742
+        },
+        {
+          "outlet": "Beritasatu",
+          "url": "https://www.beritasatu.com/dki-jakarta/3049704/banjir-rendam-jalan-darmawangsa-jaksel-sejumlah-kendaraan-mogok?page=all",
+          "headline": "Banjir Rendam Jalan Darmawangsa Jaksel, Sejumlah Kendaraan Mogok",
+          "sitemap_id": 632458
+        }
+      ],
+      "timeline": [],
+      "terkait_tickers": [],
+      "is_arc": false,
+      "what": "Hujan deras mengguyur Jakarta pada Sabtu (19/12/2026), menyebabkan genangan di sejumlah titik dan mengganggu akses MRT serta Transjakarta.",
+      "why_it_matters": "Genangan mengganggu akses MRT dan memaksa Transjakarta mengalihkan rute.",
+      "watch_next": ""
+    },
+    {
+      "id": 4,
+      "topic": "macro_policy",
+      "section_name": "Kebijakan & Makroekonomi",
+      "judul": "IEU-CEPA Berlaku 1 Januari 2027, Tarif Nol untuk 90,4% Produk RI",
+      "inti": "IEU-CEPA berlaku 1 Januari 2027 dan perdagangan Indonesia-Uni Eropa ditargetkan naik 30 persen menjadi US$25,39 miliar.",
+      "poin": [
+        "Menurut Menko Perekonomian Airlangga Hartarto, target itu lebih tinggi dari proyeksi tanpa IEU-CEPA sebesar US$19,6 miliar pada 2027."
+      ],
+      "mengapa_penting": "Perjanjian memperluas akses pasar dan meningkatkan daya saing produk ekspor nasional di Eropa, kata Airlangga.",
+      "prose": "Indonesia dan Uni Eropa memberlakukan IEU-CEPA mulai 1 Januari 2027. Sebanyak 90,4% pos tarif produk Indonesia mendapat bea masuk nol di pasar Uni Eropa, dan perdagangan RI-UE ditargetkan naik 30% menjadi sekitar US$25,39 miliar.\n\nAkses pasar dan daya saing produk ekspor nasional meningkat, dengan minyak kelapa sawit, tekstil, alas kaki, serta produk pertanian dan perikanan bernilai tambah berpotensi menikmati pembebasan tarif. Sebelumnya, ekspor RI sekitar US$5,6 miliar terancam kembali dikenakan tarif normal Uni Eropa saat skema GSP berakhir. IEU-CEPA menggantikan skema GSP yang berakhir sehari sebelum perjanjian berlaku. Penerapan sementara berlangsung sementara dokumen masih diterjemahkan untuk 15 negara.",
+      "portals": 9,
+      "sources": [
+        {
+          "outlet": "Kompas.com",
+          "url": "https://money.kompas.com/read/2026/12/19/071800526/tarif-impor-dipangkas-ini-barang-eropa-yang-berpeluang-lebih-murah-di?page=all",
+          "headline": "Tarif Impor Dipangkas, Ini Barang Eropa yang Berpeluang Lebih Murah di Indonesia",
+          "sitemap_id": 633966
+        },
+        {
+          "outlet": "Antara",
+          "url": "https://www.antaranews.com/berita/5928332/airlangga-perdagangan-ri-ue-dibidik-naik-30-persen-seiring-ieu-cepa",
+          "headline": "Airlangga: Perdagangan RI-UE dibidik naik 30 persen seiring IEU-CEPA",
+          "sitemap_id": 630581
+        },
+        {
+          "outlet": "Beritasatu",
+          "url": "https://www.beritasatu.com/ekonomi/3049569/ieu-cepa-berlaku-2027-ekspor-ri-ke-eropa-dibidik-naik-30-persen?page=all",
+          "headline": "IEU-CEPA Berlaku 2027, Ekspor RI ke Eropa Dibidik Naik 30 Persen",
+          "sitemap_id": 632405
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-19",
+          "label": "GSP Berakhir 2027, Ekspor RI Rp102,1 T Terancam Tarif Normal Uni Eropa",
+          "sitemap_id": 465450,
+          "source": "CNN Indonesia"
+        },
+        {
+          "date": "2026-12-10",
+          "label": "Tarif 90,4% Produk RI Jadi Nol, Investasi Eropa Ikut Dibidik",
+          "sitemap_id": 581654,
+          "source": "Liputan6"
+        },
+        {
+          "date": "2026-12-18",
+          "label": "IEU CEPA Berlaku 1 Januari 2027, Target Dagang RI Naik Jadi US$25,3 M",
+          "sitemap_id": 630745,
+          "source": "CNBC Indonesia"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Indonesia dan Uni Eropa memberlakukan IEU-CEPA mulai 1 Januari 2027. Sebanyak 90,4% pos tarif produk Indonesia mendapat bea masuk nol di pasar Uni Eropa, dan perdagangan RI-UE ditargetkan naik 30% menjadi sekitar US$25,39 miliar.",
+      "why_it_matters": "Akses pasar dan daya saing produk ekspor nasional meningkat, dengan minyak kelapa sawit, tekstil, alas kaki, serta produk pertanian dan perikanan bernilai tambah berpotensi menikmati pembebasan tarif.",
+      "watch_next": "Penerapan sementara berlangsung sementara dokumen masih diterjemahkan untuk 15 negara."
+    }
+  ],
+  "quick_hits": [
+    {
+      "id": 1,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Emas Antam melemah Rp15.000 ke Rp2.458.000 per gram pada Sabtu (19/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://investasi.kontan.co.id/news/harga-emas-antam-turun-rp-15000-pada-19-desember-2026-cek-daftarnya?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 2,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "IHSG melemah tipis 0,06% sepekan ke 5.191,499 pada Jumat (18/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://money.kompas.com/read/2026/12/19/073900626/ihsg-turun-tipis-dalam-sepekan-kapitalisasi-pasar-saham-jadi-rp-8.643-triliun?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 3,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Tiga jenama emas Pegadaian turun kompak pada Sabtu (19/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://money.kompas.com/read/2026/12/19/143953126/harga-emas-hari-ini-19-desember-2026-antam-galeri-24-pegadaian-ubs?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 6,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "Ekonom prediksi ekonomi 2027 stagnan, swasta diminta jadi penggerak utama.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/national/466518/ekonom-ingatkan-sektor-swasta-harus-jadi-motor-utama-pertumbuhan-ekonomi-ri-2027?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 7,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "BTN menyiapkan Rp19,04 triliun untuk transaksi nasabah selama Nataru.",
+      "guaranteed": false,
+      "source_url": "https://keuangan.kontan.co.id/news/btn-siapkan-uang-tunai-rp-1904-triliun-untuk-kebutuhan-nataru?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 8,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "Freeport tanam mangrove di Indramayu, total 9 juta bibit hingga November 2026.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/national/466535/tanam-9-juta-bibit-mangrove-freeport-perkuat-ketahanan-pesisir-indonesia?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 9,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "Mandiri dan BRI umumkan dividen interim 2026, dibayar Januari 2027.",
+      "guaranteed": false,
+      "source_url": "https://keuangan.kontan.co.id/news/bank-mandiri-dan-bri-bagikan-dividen-interim-2026-simak-jadwal-pembayarannya?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 10,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Bulog jamin mutu dan harga beras SPHP di Koperasi Merah Putih Bogor.",
+      "guaranteed": false,
+      "source_url": "https://www.antaranews.com/berita/5929019/dirut-bulog-wali-kota-bogor-tinjau-kdkmp-pastikan-mutu-beras-sphp",
+      "source_name": "Antara"
+    },
+    {
+      "id": 11,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Harga BBM subsidi dan nonsubsidi tetap hingga 31 Desember 2026.",
+      "guaranteed": false,
+      "source_url": "https://industri.kontan.co.id/news/bahlil-pastikan-harga-bbm-subsidi-dan-nonsubsidi-tak-naik-hingga-akhir-2026?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 12,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Wapres Amran minta harga pangan terkendali selama Nataru 2026-2027.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kompas.com/read/2026/12/19/13592891/wapres-amran-minta-harga-pangan-tak-melonjak-jelang-nataru-2027?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 13,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Posko Terpadu Nataru dibuka di YIA dan Soekarno-Hatta menjelang libur akhir tahun.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/news/posko-terpadu-nataru-2026-dibuka-di-bandara-yia-ada-20-penerbangan-ekstra?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 14,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "KAI jual 2,15 juta tiket Nataru, sisa 1,46 juta kursi.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/economics/penjualan-tiket-nataru-kai-capai-215-juta-800-ribu-dari-program-diskon?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 17,
+      "topic": "politics_government",
+      "section_short": "Politik",
+      "text": "Prabowo akan memilih Menteri Pertanian pengganti Amran dalam 1-2 hari.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kompas.com/read/2026/12/19/14261861/kata-wapres-amran-soal-sosok-tepat-pengganti-dirinya-sebagai-mentan?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 18,
+      "topic": "politics_government",
+      "section_short": "Politik",
+      "text": "Kapolri copot kalung perwira siswa Akpol, Gubernur Akpol sebut pembinaan disiplin.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kompas.com/read/2026/12/19/13345851/saat-kapolri-suyudi-copot-paksa-kalung-aksesoris-dari-leher-perwira-remaja?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 19,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Enji ditetapkan tersangka senjata api ilegal setelah SS tewas tertembak di rumahnya.",
+      "guaranteed": false,
+      "source_url": "https://www.idxchannel.com/news/breaking-news-polda-metro-tetapkan-enji-tersangka-dugaan-kepemilikan-senpi-ilegal?page=all",
+      "source_name": "IDX Channel"
+    },
+    {
+      "id": 22,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "KKEP menghukum demosi lima tahun eks Kapolresta Malang Kota Danang Setiyo Pambudi Sukarno.",
+      "guaranteed": true,
+      "source_url": "https://nasional.kompas.com/read/2026/12/19/09555521/eks-kapolresta-malang-didemosi-5-tahun-buntut-pernyataan-4-pelaku-pembunuhan?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 24,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "Pohon angsana tumbang saat hujan deras dan angin kencang merusak pos Istana.",
+      "guaranteed": true,
+      "source_url": "https://nasional.kompas.com/read/2026/12/19/18352751/cctv-rekam-detik-detik-pohon-tumbang-di-kompleks-istana-gerbang-bpip-rusak?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 25,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "Gempa M7,2 guncang Hokkaido, Jepang keluarkan peringatan gempa besar.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/news/20261219051143-4-795572/gempa-kekuatan-m72-guncang-hokkaido-tsunami-sempat-ancam-jepang-lagi?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 26,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "AS jual senjata US$6 miliar ke Israel tanpa persetujuan Kongres.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/news/20261219203226-4-795668/mengerikan-as-jual-senjata-rp111-t-ke-israel-dan-tak-izin-kongres?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 27,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "KTT G20 Miami 2026 hasilkan Doral Declaration, Indonesia turut mendukung.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/international/466538/ktt-g20-miami-2026-hasilkan-doral-declaration-dorong-pertumbuhan-ekonomi-dan-ketahanan-energi?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 28,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Trump berencana bertemu Kim Jong Un pada 2027.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/international/466479/trump-ungkap-rencana-bertemu-kim-jong-un-tahun-depan?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 29,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Kesepakatan G20 Miami dinilai buka peluang penguatan pertahanan siber Indonesia.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/national/466514/menkomdigi-diplomasi-presiden-prabowo-di-miami-buka-penguatan-industri-keamanan-siber?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 30,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "AS memasukkan 47 perusahaan, termasuk Megaspeed Indonesia, ke daftar hitam dagang.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/international/466497/terseret-isu-nvidia-megaspeed-indonesia-masuk-daftar-hitamas?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 31,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "BGN targetkan 20.000 CCTV dapur SPPG terhubung pusat akhir 2026.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kompas.com/read/2026/12/19/15493791/bgn-targetkan-lebih-dari-20000-cctv-dapur-sppg-terhubung-ke-pusat-pada-akhir?page=all",
+      "source_name": "Kompas.com"
+    }
+  ],
+  "article_count": 3255,
+  "outlet_count": 32,
+  "digest_stories": 96,
+  "unsummarized": 0,
+  "editor_fallback": false,
+  "arcs_enabled": true,
+  "degraded_notice": "",
+  "footer": "Disarikan dari 3.255 artikel di 32 portal berita Indonesia dengan konteks 30 hari terakhir. Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas. Edisi lengkap memuat 96 berita.",
+  "format": "v2",
+  "schema_version": "2.0",
+  "hook": "Dari harga emas hingga kursi menteri, Sabtu ini terasa seperti hari di mana banyak hal mulai bergerak ke arah yang belum pasti.",
+  "stat_of_day": "US$3,4 miliar atau sekitar Rp62 triliun peluang investasi dibawa Prabowo dari KTT G20 Miami."
+}

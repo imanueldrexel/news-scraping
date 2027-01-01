@@ -22,10 +22,22 @@ _SECTION = re.compile(r"^https://investor\.id/([a-z-]+)/\d+/")
 class InvestorIDCrawler(Crawler):
     SOFT_BRANCH_DENY = SOURCE_SOFT_LEAVES["INVESTORID"]     # SRC-62: one definition with the category gate
 
+    # SRC-102 (#741): the subscription block under a premium preview, as found in stored rows.
+    PREMIUM_MARKER = re.compile(r"Akses konten premium dari\s*Investor\.ID\s*dengan cara bergabung")
+
     def __init__(self):
         super(InvestorIDCrawler, self).__init__()
         self.website_name = WebsiteName.INVESTORID.value
         self.website_url = URL.INVESTORID.value
+
+    @classmethod
+    def _declares_premium(cls, soup, link: Optional[str] = None) -> bool:
+        """SRC-107 (#760): a preview page without JSON-LD also says so in the heading of its
+        subscription block, which the fallback extractors can leave out of the text."""
+        if super()._declares_premium(soup, link):
+            return True
+        return any(cls.PREMIUM_MARKER.search(" ".join(h.get_text(" ").split()))
+                   for h in soup.find_all("h3"))
 
     @staticmethod
     def _get_branches(soup) -> Dict[str, str]:

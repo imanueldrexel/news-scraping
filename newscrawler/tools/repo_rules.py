@@ -33,11 +33,8 @@ FROZEN_LAYERS = {
 }
 # The scraper registry is the one composition root: CRAWLER_DICT imports every scraper by design.
 SCRAPER_REGISTRY = ("newscrawler/core/crawler_dict_list.py", "newscrawler.infrastructure.datasource.scrapers.")
-# A writer loads through index_generation.load_index (SYS-53 generation check), never FAISS.load_local.
-FROZEN_LOAD_LOCAL = {
-    "newscrawler/infrastructure/datasource/dataflow/write/faiss/index_generation.py",
-    "newscrawler/infrastructure/datasource/dataflow/write/faiss/faiss_news_data_source.py",
-}
+# No module loads a FAISS store any more (ADR-040 P2-c, SYS-304): the frozen set is empty.
+FROZEN_LOAD_LOCAL = set()
 
 
 def _rel(root, path):
@@ -163,15 +160,16 @@ def create_all_violations(root):
 
 
 def load_local_violations(root):
-    return [(_rel(root, p), f"{_rel(root, p)}:{ln}: FAISS.load_local outside index_generation.load_index "
-                            "(SYS-53: a save would skip the generation check)")
+    return [(_rel(root, p), f"{_rel(root, p)}:{ln}: FAISS.load_local (the FAISS stores retired in ADR-040 P2-c, SYS-304)")
             for p, ln in _calls(root, "load_local")]
 
 
 PROTOTYPE_DIRS = ("services", "shared", "model_inference")
 PROTOTYPE_FILES = ("docker-compose.yml", ".env.example")
 # sha256 of the prototype as of OPS-74 (2026-12-08). It is abandoned: nothing may extend or change it.
-PROTOTYPE_DIGEST = "4f683ddbda2a5d6776b0b7ca7bf96c92f7af043ec29ed4a7aff9c26244836edf"
+# SYS-348 (2026-12-22): the only change since is the NusaRadar flags block appended to .env.example
+# (the ticket asks for the three flags to be documented there); the digest is that file's new content.
+PROTOTYPE_DIGEST = "0fa40d9cdc617465da4abe0906a248ed342ead23fa5388428e60149de53a0312"
 
 
 def prototype_digest(root):

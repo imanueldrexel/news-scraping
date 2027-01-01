@@ -19,3 +19,7 @@
 - Residuals measured: two spellings with no shared article and no containment ("SMAN 7 Kota Malang" / "SMA Negeri 7 Kota Malang") both stay (max 2 of 10); single linkage can chain a story's cast into one cluster, which hides names.
 - The build must read the base window through the same index and keep JIT off; a longer base window is the cost lever (83 days: 1,240 ms, 56: 595 ms, 28: 381 ms).
 - Shared buffers could not be flushed read-only: the timing is for an unseen window and a fresh session, not a cold disk.
+
+## Amendment 2026-12-28 (SYS-367 #765): the rising list is off the pages
+
+Owner approved (2026-12-28, item 157, event e3022). `/` and `/entitas` no longer show the rising heading, tab or chips, `/` runs no rising query, and `/entitas` opens on the `emiten` tab. The ranking above stays in `entity_pages.py` with its tests; no page calls it.

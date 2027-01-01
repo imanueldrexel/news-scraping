@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Any, Dict, Optional
 from pydantic.dataclasses import dataclass
 
@@ -12,3 +13,4 @@ class NewsDetailsDTO:
     # its confidence among the news classes; None when the row predates the probe.
     topic: Optional[str] = None
     topic_confidence: Optional[float] = None
+    published_at: Optional[datetime] = None

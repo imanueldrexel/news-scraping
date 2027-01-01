@@ -6,29 +6,27 @@ extractor fetches them again through the real pipeline.
 EMITENNEWS leaves <p> unclosed. html.parser nested every paragraph inside the one
 before it, so each stored paragraph held the rest of the article too, and all 935
 EMITENNEWS articles saved on 2026-09-26 carry a body 3-5x its real length. The
-copies went into three stores: `articles.extracted_text`, the `chunks` rows, and
-their NEWS_L1/NEWS_L2 vectors.
+copies went into three places: `articles.extracted_text`, the `chunks` rows, and
+their Qdrant points.
 
-This script does not re-extract text itself. It removes a cascaded article from
-all three stores together and puts its sitemap back in the queue. The next
+This script does not re-extract text itself. It removes a cascaded article's
+rows and puts its sitemap back in the queue (the chunk DELETE queues the points
+for removal; the reconciler deletes them, SYS-304). The next
 `full_text` then fetches the page, extracts it with the fixed extractor, runs the
 filter, chunks, embeds and saves it exactly like any new article. Re-implementing
 that path here would mean a second copy of the pipeline to keep in sync.
 
 Per sitemap, in this order:
-  1. its vectors are deleted from NEWS_L1/NEWS_L2 (atomic save). They must go:
-     SYS-17's reuse path finds an existing vector by (sitemap, level, index) and
-     would link the new chunk rows to the old cascaded vectors.
-  2. its `chunks` rows, then its `articles` row, are deleted (chunks reference
+  1. its `chunks` rows, then its `articles` row, are deleted (chunks reference
      articles). `entity_mentions` must be empty for it; the script refuses
      otherwise, because extracted entities would be lost.
-  3. the sitemap is reset to `crawl_status = 'pending'`, `last_crawl_attempt =
+  2. the sitemap is reset to `crawl_status = 'pending'`, `last_crawl_attempt =
      NULL`, so `load_all_sitemaps` offers it on the next run.
 
 Selection is by content, not by source: an article qualifies only when
 `core.utils.utils.is_cascaded` says its stored paragraphs cascade.
 
-Dry run by default. `--apply` first copies NEWS_L1/NEWS_L2 and writes the rows it
+Dry run by default. `--apply` first writes the rows it
 deletes to backups/src54_<stamp>/. It refuses while a scheduled crawl holds the
 run lock (OPS-26) or a crawl_log row is `started` in the last 4 h.
 
@@ -39,7 +37,6 @@ import argparse
 import json
 import logging
 import os
-import shutil
 import sys
 from datetime import datetime, timezone
 
@@ -49,12 +46,9 @@ load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 
 from sqlalchemy import text  # noqa: E402
 
-from newscrawler.core.constants import VECTOR_DB_NAME_L1, VECTOR_DB_NAME_L2  # noqa: E402
 from newscrawler.core.utils.utils import is_cascaded  # noqa: E402
 # DBT-67 (ADR-015): shared with the other store repairs.
-from newscrawler.tools.store_repair import (  # noqa: E402
-    NoEmbeddings, crawl_running as _crawl_running, vector_ids_for,
-)
+from newscrawler.tools.store_repair import crawl_running as _crawl_running  # noqa: E402
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -76,7 +70,7 @@ def main(argv=None) -> int:
     ap.add_argument("--website", required=True, help="Source to scan, e.g. EMITENNEWS")
     ap.add_argument("--apply", action="store_true", help="Write (default: dry run)")
     args = ap.parse_args(argv)
-    # OPS-26 (#175): not while a scheduled crawl holds FAISS in memory.
+    # OPS-26 (#175): not while a scheduled crawl is saving and reconciling chunks.
     from newscrawler.tools.run_lock import refused_by_run_lock
     if args.apply and refused_by_run_lock(logger):
         return 2
@@ -103,31 +97,20 @@ def main(argv=None) -> int:
         logger.info("Nothing to re-queue.")
         return 0
 
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.index_generation import load_index
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import ChunkFAISSDatasource
-
-    # SYS-53: load_index records the generation read; the save refuses if it changed.
-    stores = {db: load_index(db, NoEmbeddings())
-              for db in (VECTOR_DB_NAME_L1, VECTOR_DB_NAME_L2)}
-    doomed_vectors = {db: vector_ids_for(vs.docstore._dict, targets) for db, vs in stores.items()}
-    for db, ids in doomed_vectors.items():
-        logger.info("  %s: %d vector(s) to delete", db, len(ids))
-
     if not args.apply:
-        logger.info("[dry-run] nothing written. `--apply` to delete these from all three stores and re-queue.")
+        logger.info("[dry-run] nothing written. `--apply` to delete these rows and re-queue.")
         return 0
     if mentions:
         logger.error("%d entity mention(s) would be lost; this script only handles unextracted articles", mentions)
         return 2
     if running:
-        logger.error("%d crawl(s) still 'started' in the last 4 h; refusing to rewrite FAISS under a running crawl",
+        logger.error("%d crawl(s) still 'started' in the last 4 h; refusing to rewrite chunks under a running crawl",
                      running)
         return 2
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     backup = os.path.join(BACKUP_DIR, "src54_%s" % stamp)
-    for db in stores:
-        shutil.copytree(db, os.path.join(backup, os.path.basename(db.rstrip("/\\"))))
+    os.makedirs(backup, exist_ok=True)
     with client.get_session() as session:
         dump = {
             "articles": [dict(r._mapping) for r in session.execute(text(
@@ -142,16 +125,7 @@ def main(argv=None) -> int:
         }
     with open(os.path.join(backup, "rows.json"), "w", encoding="utf-8") as f:
         json.dump(dump, f, default=str)
-    logger.info("backup: %s (FAISS + %d article, %d chunk rows)", backup, len(dump["articles"]), len(dump["chunks"]))
-
-    # Vectors first: a failure after this point leaves articles without vectors,
-    # which check_store_consistency reports and the requeue below would heal; the
-    # other order would leave vectors the reuse path links to on the next crawl.
-    for db, ids in doomed_vectors.items():
-        if ids:
-            stores[db].delete(ids)
-            ChunkFAISSDatasource._atomic_save_local(stores[db], db)
-            logger.info("%s: deleted %d vector(s), saved", db, len(ids))
+    logger.info("backup: %s (%d article, %d chunk rows)", backup, len(dump["articles"]), len(dump["chunks"]))
 
     with client.get_session() as session:
         n_chunks = session.execute(text("DELETE FROM chunks WHERE sitemap_id = ANY(:i)"), {"i": targets}).rowcount
@@ -161,7 +135,7 @@ def main(argv=None) -> int:
             "UPDATE sitemaps SET crawl_status = 'pending', last_crawl_attempt = NULL WHERE sitemap_id = ANY(:i)"),
             {"i": targets}).rowcount
         session.commit()
-    logger.info("deleted %d chunk row(s) and %d article(s); re-queued %d sitemap(s)",
+    logger.info("deleted %d chunk row(s) (queued for Qdrant by the trigger) and %d article(s); re-queued %d sitemap(s)",
                 n_chunks, n_articles, n_requeued)
     return 0
 

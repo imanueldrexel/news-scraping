@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "ticket": "SYS-327",
+  "issue": 688,
+  "generated_at_utc": "2026-12-19T14:36:54Z",
+  "seed": 20261219,
+  "target_sample_size": 150,
+  "sample_size": 26,
+  "guide": "data/intel_eval/pr_blast_guide.md",
+  "guide_sha256": "243d82e9c0b3e1aac34f41e90c782ae7a2b0451e90ff5dd5c78763c8ef835262",
+  "spend_usd": 0.0,
+  "bars": {
+    "min_sample_size": 150,
+    "wilson_lb_95": 0.88,
+    "max_antaranews_in_pr_blast": 0,
+    "z_one_sided_95": 1.645
+  },
+  "calibration": {
+    "calibrated": true,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "recall": 1.0,
+    "n": 40,
+    "failing_n": 20,
+    "failing_found": 20,
+    "constructed_only": true
+  },
+  "scan_counts": {
+    "burst_events_scanned": 447,
+    "pr_blast": 26,
+    "wire": 28,
+    "scoop": 171,
+    "organic": 222,
+    "antaranews_in_pr_blast": 0
+  },
+  "result": {
+    "correct": 22,
+    "wrong": 4,
+    "n": 26,
+    "precision": 0.8462,
+    "wilson_lb_95": 0.698
+  },
+  "badge_enabled": false,
+  "status": "badge_hidden_off_switch",
+  "retained_origin_kinds": [
+    "wire",
+    "scoop",
+    "organic"
+  ],
+  "off_switch_reasons": [
+    "sample_shortfall:26<150",
+    "wilson_lb_below_bar:0.6980<0.88"
+  ]
+}

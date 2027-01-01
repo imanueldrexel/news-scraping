@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """
 SYS-17/SYS-25 repair: re-chunk articles missing chunks at any expected level (L1
-and/or L2) despite already having an `articles` row (and, usually, existing FAISS
-vectors from a prior run whose SQL insert never landed). Re-chunks directly from
+and/or L2) despite already having an `articles` row. Re-chunks directly from
 articles.extracted_text (prose since SYS-18) instead of re-crawling the network, so
-the exact text originally chunked is reused and the (sitemap_id, chunk_level,
-chunk_index) keys line up with whatever is already in FAISS -- the fixed
-save_chunk_data (DataFlowRepositoryImpl) then recovers those exact embedding_ids
-instead of creating duplicate vectors.
+the exact text originally chunked is reused. save_chunk_data (DataFlowRepositoryImpl)
+inserts the rows and queues them, and the reconciler embeds them (SYS-304).
 
 SYS-25: a sitemap with chunks at one level and not the other used to be invisible
 to this script too -- it only selected sitemaps with *zero* chunks rows. The query
@@ -19,11 +16,11 @@ the level it already has.
 This is also the only chunk backfill tool (DBT-24, #79): the older
 scripts/backfill_chunks.py selected by chunks.article_id (never written by the
 live pipeline, so it selected every article), chunked post-SYS-18 prose as one
-paragraph, and embedded into a VECTOR_DB_DIR index nothing reads -- it was
+paragraph, and embedded into an index nothing reads -- it was
 deleted rather than rewritten into a copy of this script. Everything written
 here goes through DataFlowRepositoryImpl.save_chunk_data, i.e. the same
-HierarchicalChunker, the same ChunkFAISSDatasource and the same NEWS_L1/NEWS_L2
-indexes search_l2() and the newsletter read.
+HierarchicalChunker and the same queue the reconciler fills Qdrant from, which
+search_l2() and the newsletter read.
 
 Usage:
     python scripts/backfill_orphan_chunks.py [--website NAME] [--dry-run]
@@ -57,8 +54,8 @@ def main(argv=None) -> dict:
     parser.add_argument("--website", default=None, help="Limit to one source (default: all)")
     parser.add_argument("--dry-run", action="store_true", help="Report counts without writing")
     args = parser.parse_args(argv)
-    # OPS-26/DBT-43: this writes NEWS_L1/L2 (through save_chunk_data); refuse at the
-    # door while a scheduled crawl holds them, before any fetch or write.
+    # OPS-26/DBT-43: this saves chunks (through save_chunk_data); refuse at the
+    # door while a scheduled crawl is saving them, before any fetch or write.
     from newscrawler.tools.run_lock import refused_by_run_lock
     if not args.dry_run and refused_by_run_lock(logger):
         return 2
@@ -82,7 +79,13 @@ def main(argv=None) -> dict:
     chunker = HierarchicalChunker()
     repo = DataFlowRepositoryImpl(client)
 
-    repaired, empty, failed = rechunk_articles(repo, chunker, rows)
+    # SYS-304: the saved rows are only queued; the block's exit reconciles them to Qdrant, and a failed
+    # or skipped reconcile (the rows stay queued) is named here instead of vanishing.
+    with repo.deferred_embeddings(args.website or "backfill_orphan_chunks"):
+        repaired, empty, failed = rechunk_articles(repo, chunker, rows)
+    note = repo.pop_reconcile_note()
+    if note:
+        logger.warning("%s", note)
 
     logger.info("Done. repaired=%d empty=%d failed=%d (of %d)", repaired, empty, failed, len(rows))
     summary.update(repaired=repaired, empty=empty, failed=failed)

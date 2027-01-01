@@ -65,6 +65,7 @@ class EntityMentionsTable(Base):
     chunk_id        = Column(BigInteger, ForeignKey("chunks.chunk_id"), nullable=True)
     context_snippet = Column(String, nullable=True)
     event_type      = Column(String, nullable=True)
+    role_text       = Column(String, nullable=True)
     posted_at       = Column(Date, nullable=False)
     source          = Column(String, nullable=False)
     created_at      = Column(TIMESTAMP, default=datetime.utcnow)
@@ -76,6 +77,7 @@ class EntityMentionsTable(Base):
         self.chunk_id        = model.chunk_id
         self.context_snippet = model.context_snippet
         self.event_type      = model.event_type
+        self.role_text       = model.role_text
         self.posted_at       = model.posted_at
         self.source          = model.source
         self.created_at      = datetime.utcnow()
@@ -119,7 +121,13 @@ Index("idx_entity_comentions_b", EntityComentionsTable.entity_b)
 class EventsTable(Base):
     """SYS-259 (migrate_entity_timeline.sql): corpus-level events (ADR-036), written by core/timeline_build.py."""
     __tablename__ = "events"
-    __table_args__ = (CheckConstraint("status IN ('active', 'frozen', 'retired')", name="events_status_check"),)
+    __table_args__ = (
+        CheckConstraint("status IN ('active', 'frozen', 'retired')", name="events_status_check"),
+        CheckConstraint(
+            "origin_kind IS NULL OR origin_kind IN ('scoop', 'wire', 'pr_blast', 'organic')",
+            name="events_origin_kind_check",
+        ),
+    )
 
     event_id          = Column(BigInteger, primary_key=True, autoincrement=True)
     status            = Column(String, nullable=False, default="active")
@@ -134,6 +142,7 @@ class EventsTable(Base):
     n_articles        = Column(Integer, nullable=False, default=0)
     n_canonical       = Column(Integer, nullable=False, default=0)
     n_outlets         = Column(Integer, nullable=False, default=0)
+    origin_kind       = Column(String, nullable=True)
     updated_at        = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
 
 

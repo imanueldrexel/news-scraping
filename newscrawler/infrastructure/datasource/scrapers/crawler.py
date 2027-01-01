@@ -1,8 +1,10 @@
 import collections
+import json
 import logging
 import os
 import re
 import threading
+from datetime import datetime
 from newspaper import Article
 from abc import abstractmethod
 from concurrent.futures.thread import ThreadPoolExecutor
@@ -34,6 +36,25 @@ logger.setLevel(logging.INFO)
 # lock; the network fetch stays parallel. Measured on 480 extractions: locked
 # 33 s vs threaded 32 s (EXPERIMENTS.md 2026-09-26 QA entry), so it costs nothing.
 LXML_PARSE_LOCK = threading.Lock()
+
+# SRC-101 (#740): the article URL is requested without the `?page=all` that `_get_link` adds to the
+# stored link (the stored form must not change, or every listed article looks new).
+FETCH_WITHOUT_PAGE_ALL = (WebsiteName.JPNN.value, WebsiteName.MERDEKA.value)
+
+
+def article_fetch_url(website_name: Optional[str], link: str) -> str:
+    """The address to request for a stored article link (also used by the repair scripts, SRC-104)."""
+    return link.replace("?page=all", "") if website_name in FETCH_WITHOUT_PAGE_ALL else link
+
+
+class _FetchedUrl(str):
+    """SRC-101 (#740): an article URL that carries the page already fetched, so the last fallback
+    parses that page instead of downloading it again."""
+
+    def __new__(cls, url: str, html: str):
+        fetched = super().__new__(cls, url)
+        fetched.html = html
+        return fetched
 
 
 class NewsDetailsBatch(list):
@@ -86,6 +107,9 @@ class SitemapListing(list):
 
 
 # SRC-58: a branch-fetch reason that says the branch is not there, as opposed to "not now".
+# SRC-105: an article number in a path, five digits or more; a yyyymmdd folder is not one.
+_ARTICLE_ID = re.compile(r"(?<!\d)(?!20\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?!\d))\d{5,}")
+
 _GONE_REASON = re.compile(r"^(HTTP 404|HTTP 410|soft-404\b)|LocationParseError|InvalidURL|MissingSchema|InvalidSchema")
 
 
@@ -692,7 +716,7 @@ class Crawler:
             fetch = self._fetch_news_details
             if throttle is not None:
                 def fetch(sitemap):
-                    if not throttle.should_fetch():
+                    if not throttle.begin(sitemap.sitemap_id):
                         return None, NOT_FETCHED_REASON
                     result, reason = self._fetch_news_details(sitemap)
                     throttle.record(sitemap.sitemap_id, None if result else reason)
@@ -732,9 +756,7 @@ class Crawler:
         actually happened (HTTP status, timeout, soft-404, exception type) -- the
         log line alone was never queryable."""
         try:
-            url = sitemap.link
-            if self.website_name == "JPNN":
-                url = sitemap.link.replace("?page=all", "")
+            url = article_fetch_url(self.website_name, sitemap.link)
             soup, fetch_reason = self._load_page(url)
             if soup is None:
                 return None, fetch_reason or "page loader returned no document"
@@ -743,6 +765,9 @@ class Crawler:
                 # AttributeError on a missing container) when the layout drifts. A crash
                 # must count as "extractor failed", not discard the article, so the
                 # fallback chain still runs and the sitemap still gets marked attempted.
+                # SRC-101: taken before any extractor touches the soup (some decompose tags).
+                page_html = str(soup)
+                premium = self._declares_premium(soup, sitemap.link)
                 try:
                     reporter = self._get_reporter_from_text(soup)
                     # SRC-10 (#65): a hand-written selector can drift onto a
@@ -759,7 +784,10 @@ class Crawler:
                 # OPS-02: track which extractor's output actually won, so "OK" in
                 # check_crawlers.py can be told apart from "the site selector is dead
                 # and a fallback is quietly doing all the work".
-                if self.PRIMARY_EXTRACTOR == "trafilatura":
+                if premium:
+                    # SRC-102: nothing to extract, the page says it is a preview.
+                    extracted_text, extractor_used = [], None
+                elif self.PRIMARY_EXTRACTOR == "trafilatura":
                     # DBT-05 (#24): no site selector for this source; trafilatura is
                     # its extractor by design, newspaper below its fallback.
                     extracted_text = clean_body_paragraphs(self._trafilatura_fallback(soup))
@@ -786,14 +814,20 @@ class Crawler:
                             extractor_used = "trafilatura"
                         extracted_text = combined
 
-                if not self._has_usable_text(extracted_text):
+                if not premium and not self._has_usable_text(extracted_text):
+                    url = _FetchedUrl(url, page_html)  # SRC-101: parse the page we have, no second download
                     newspaper_text = clean_body_paragraphs(self._newspaper_fallback(url))
                     combined = self._best_of(extracted_text, newspaper_text)
                     if newspaper_text is not None and combined is newspaper_text:
                         extractor_used = "newspaper"
                     extracted_text = combined
 
-                if not self._has_usable_text(extracted_text):
+                # SRC-102 (#741): a premium preview keeps headline and link only.
+                if not premium and self._has_premium_marker(extracted_text):
+                    premium = True
+                if premium:
+                    extracted_text, extractor_used = [], None
+                elif not self._has_usable_text(extracted_text):
                     logger.warning(
                         f"All extractors returned empty or too-short text for {url} "
                         f"({self._text_length(extracted_text)} chars)"
@@ -831,17 +865,227 @@ class Crawler:
                     "extractor": extractor_used,
                     "headline_from_page": headline_from_page,
                 }
+                if premium:
+                    meta_data["premium"] = True
+                try:
+                    published_at = self._get_page_published_at(soup)
+                except Exception as p_err:
+                    logger.warning(f"Published-at extraction raised for {url}: {p_err!r}")
+                    published_at = None
                 return NewsDetailsDTO(
                     sitemap_id=sitemap.sitemap_id,
                     extracted_text=extracted_text,
                     reporter=reporter,
                     meta_data=meta_data,
+                    published_at=published_at,
                 ), None
             # A BeautifulSoup with no content is falsy; nothing to extract from.
             return None, "empty document"
         except BaseException as e:
             logger.info(f"Error in get_content {sitemap.link}. Reason: {e}")
             return None, f"{type(e).__name__}: {e}"[:200]
+
+    # SRC-102: the text an outlet puts under a cut premium preview; None where none is confirmed.
+    PREMIUM_MARKER: Optional[re.Pattern] = None
+
+    _JSONLD_ARTICLE_TYPES = frozenset({
+        "NewsArticle",
+        "Article",
+        "ReportageNewsArticle",
+        "AnalysisNewsArticle",
+        "WebPage",
+        "VideoObject",
+    })
+    _PAGE_PUBLISHED_META_ATTRS = (
+        ("property", "article:published_time"),
+        ("name", "article:published_time"),
+        ("property", "og:article:published_time"),
+        ("itemprop", "datePublished"),
+        ("name", "publishdate"),
+        ("name", "dtk:publishdate"),
+        ("name", "cXenseParse:recs:publishtime"),
+        ("name", "DC.date.issued"),
+    )
+
+    @classmethod
+    def _iter_jsonld_nodes(cls, payload):
+        if isinstance(payload, list):
+            for item in payload:
+                yield from cls._iter_jsonld_nodes(item)
+        elif isinstance(payload, dict):
+            yield payload
+            graph = payload.get("@graph")
+            if isinstance(graph, list):
+                for item in graph:
+                    yield from cls._iter_jsonld_nodes(item)
+
+    @classmethod
+    def _declares_premium(cls, soup, link: Optional[str] = None) -> bool:
+        """SRC-102 (#741): schema.org `isAccessibleForFree` = false. A document node (top level,
+        list member, `@graph` member) decides; a `hasPart` false counts only when no document node
+        says true. SRC-103 (#745): only the nodes describing this page's own article are read."""
+        flags, part_flags = [], []
+        for node in cls._own_jsonld_nodes(soup, link):
+            flags.append(cls._jsonld_bool(node.get("isAccessibleForFree")))
+            for part in cls._iter_jsonld_nodes(node.get("hasPart")):
+                part_flags.append(cls._jsonld_bool(part.get("isAccessibleForFree")))
+        if False in flags:
+            return True
+        return True not in flags and False in part_flags
+
+    @classmethod
+    def _own_jsonld_nodes(cls, soup, link: Optional[str]) -> List[dict]:
+        """The article and page nodes that do not name another page's address. When no article node
+        is left, the address form differs from ours. The first article node is the article unless a
+        node other than an `ItemPage` names this page (#755). Where a page node does name it, the
+        article nodes spelling this page's address another way are read too, and so is a sole
+        article node at a short `/?p=N` address (SRC-105)."""
+        canonical = soup.find("link", rel="canonical")
+        here = {cls._page_key(u) for u in (link, canonical.get("href") if canonical else None)} - {None}
+        own, articles, elsewhere = [], [], []
+        named_here = named_by_item_page = False
+        for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
+            try:
+                payload = json.loads((script.string or script.get_text() or "").strip(), strict=False)
+            except (ValueError, TypeError):
+                continue
+            for node in cls._iter_jsonld_nodes(payload):
+                types = node.get("@type")
+                types = [str(t) for t in (types if isinstance(types, list) else [types])]
+                is_article = any(t.endswith(("Article", "BlogPosting")) or t == "CreativeWork" for t in types)
+                if not is_article and not {"WebPage", "ItemPage", "VideoObject"} & set(types):
+                    continue
+                if is_article:
+                    articles.append(node)
+                addresses = []
+                for field in ("url", "mainEntityOfPage", "@id"):
+                    value = node.get(field)
+                    value = value.get("@id") or value.get("url") if isinstance(value, dict) else value
+                    if isinstance(value, str) and value.startswith(("http", "/")):
+                        key = cls._page_key(value)
+                        if key and (field != "@id" or key[0]):  # a "/#/schema/..." id names no page
+                            addresses.append(key)
+                matches = any(a in here for a in addresses)
+                if is_article or {"WebPage", "VideoObject"} & set(types):
+                    named_here = named_here or matches
+                else:
+                    named_by_item_page = named_by_item_page or matches
+                if matches or not addresses:
+                    own.append(node)
+                elif is_article:
+                    elsewhere.append((node, addresses))
+        if not any(node in own for node in articles):
+            if not named_here:
+                own += articles[:1]
+            if named_here or named_by_item_page:
+                # a short address carries no slug: trusted only for the sole article of a long-address page
+                short_counts = len(articles) == 1 and not any(cls._is_short_address(h) for h in here)
+                own += [n for n, keys in elsewhere
+                        if any(short_counts and cls._is_short_address(k) or any(cls._same_article(k, h) for h in here)
+                               for k in keys)]
+        return own
+
+    @staticmethod
+    def _is_short_address(key: Tuple[str, str]) -> bool:
+        """`/?p=123`, a post number on the site root."""
+        return not key[0] and re.fullmatch(r"p=\d+", key[1]) is not None
+
+    @staticmethod
+    def _same_article(one: Tuple[str, str], other: Tuple[str, str]) -> bool:
+        """SRC-105: two `_page_key`s that spell one article differently (`/amp`, `?amp=1`, `?page=0`,
+        a short address). Article numbers decide where both have one; else the same path, or the same
+        slug of three words or more (two where just one of them is an AMP address, #754)."""
+        def read(key):
+            """(path without `/amp`, query that names a page, AMP address?)"""
+            segments = key[0].split("/")
+            params = [q for q in key[1].split("&") if q]
+            amp = "amp" in segments or any(q.split("=")[0] == "amp" for q in params)
+            query = [q for q in params if q.split("=")[0] != "amp" and not q.startswith(("page=", "utm_"))]
+            return "/".join(x for x in segments if x != "amp"), query, amp
+
+        def slug(path):
+            return re.sub(r"\.(html?|php)$", "", path.rsplit("/", 1)[-1])
+
+        (path, query, amp), (other_path, other_query, other_amp) = read(one), read(other)
+        if query != other_query:
+            return False
+        ids, other_ids = set(_ARTICLE_ID.findall(path)), set(_ARTICLE_ID.findall(other_path))
+        if ids and other_ids:
+            return bool(ids & other_ids)
+        words = 1 if amp != other_amp else 2
+        return path == other_path or (slug(path) == slug(other_path) and slug(path).count("-") >= words)
+
+    @staticmethod
+    def _page_key(url) -> Optional[Tuple[str, str]]:
+        """(path, query) of an address: scheme, host spelling, fragment, a closing slash and
+        `?page=all` do not make another page. None for a missing, non-text or unparseable one
+        (#752): that is no address, not a failed fetch."""
+        if not isinstance(url, str) or not url:
+            return None
+        try:
+            parsed = urlparse(url)
+        except ValueError:  # "http://[x"
+            return None
+        query = "&".join(q for q in parsed.query.split("&") if q and q != "page=all")
+        return parsed.path.rstrip("/"), query
+
+    @staticmethod
+    def _jsonld_bool(value) -> Optional[bool]:
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            # "False", "false" and "http://schema.org/False" are all in use.
+            return {"true": True, "false": False}.get(value.strip().rsplit("/", 1)[-1].lower())
+        return None
+
+    @classmethod
+    def _has_premium_marker(cls, extracted_text) -> bool:
+        if cls.PREMIUM_MARKER is None or not extracted_text:
+            return False
+        text = extracted_text if isinstance(extracted_text, str) else "\n".join(p for p in extracted_text if p)
+        return bool(cls.PREMIUM_MARKER.search(text))
+
+    @classmethod
+    def _is_jsonld_article_node(cls, node: dict) -> bool:
+        node_type = node.get("@type")
+        if isinstance(node_type, str):
+            return node_type in cls._JSONLD_ARTICLE_TYPES
+        if isinstance(node_type, list):
+            return any(t in cls._JSONLD_ARTICLE_TYPES for t in node_type)
+        return False
+
+    @classmethod
+    def _get_page_published_at(cls, soup) -> Optional[datetime]:
+        fallback = None
+        for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
+            raw_json = (script.string or script.get_text() or "").strip()
+            if not raw_json:
+                continue
+            try:
+                payload = json.loads(raw_json, strict=False)
+            except (ValueError, TypeError):
+                continue
+            for node in cls._iter_jsonld_nodes(payload):
+                raw_date = node.get("datePublished")
+                if not isinstance(raw_date, str):
+                    continue
+                parsed = parse_published_at(raw_date.strip())
+                if parsed is None:
+                    continue
+                if cls._is_jsonld_article_node(node):
+                    return parsed
+                if fallback is None:
+                    fallback = parsed
+        if fallback is not None:
+            return fallback
+
+        for attr, value in cls._PAGE_PUBLISHED_META_ATTRS:
+            tag = soup.find("meta", attrs={attr: value})
+            if tag and tag.get("content"):
+                parsed = parse_published_at(str(tag["content"]).strip())
+                if parsed is not None:
+                    return parsed
+        return None
 
     @staticmethod
     def _slug_has_id_tail(link: str) -> bool:
@@ -938,8 +1182,14 @@ class Crawler:
     @staticmethod
     def _newspaper_fallback(url) -> Union[List[str], None]:
         try:
-            article = Article(url)
-            article.download()
+            html = getattr(url, "html", None)
+            if html is None:
+                article = Article(url)
+                article.download()
+            else:
+                # fetch_images=False: parse() would otherwise request the page's images.
+                article = Article(str(url), fetch_images=False)
+                article.download(input_html=html)
             with LXML_PARSE_LOCK:  # SYS-52: newspaper parses with lxml
                 article.parse()
         except Exception as n_err:

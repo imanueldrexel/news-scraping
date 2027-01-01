@@ -30,8 +30,15 @@ class TestPrompt:
     def test_carries_the_fixed_not_enough_sentence_and_the_rules(self):
         prompt = a.build_prompt("q", [_hit()], [], TODAY)
         assert f'tulis persis: "{copy.NOT_ENOUGH}"' in prompt
-        assert "Total maks. 120 kata" in prompt
+        assert "Total maks. 150 kata" in prompt
         assert "tanpa Markdown" in prompt
+
+    def test_prompt_enforces_concise_sentence_and_word_budget(self):
+        prompt = a.build_prompt("q", [_hit()], [], TODAY)
+        assert "Target padat 70–100 kata" in prompt
+        assert "maks. 4 kalimat pendek, tiap kalimat maks. 25 kata" in prompt
+        assert "Paragraf 1 cukup 2–3 kalimat" in prompt
+        assert "Paragraf 2 opsional 1 kalimat" in prompt
 
     def test_no_internal_source_name_or_raw_date_in_the_articles(self):
         prompt = a.build_prompt("q", [_hit()], [], TODAY)

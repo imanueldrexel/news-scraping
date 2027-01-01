@@ -14,8 +14,9 @@ from datetime import date
 from typing import Iterable, List, NamedTuple, Optional, Sequence
 
 from newscrawler.core import web_copy as copy
+from newscrawler.core import web_copy_en
 from newscrawler.core.newsletter_copy import outlet, tanggal
-from newscrawler.core.source_check import unsupported_number
+from newscrawler.core.source_check import unsupported_english_number, unsupported_number
 
 LEAD_CHARS = 400        # the article's opening (L1 chunk): who, what, when
 MATCH_CHARS = 700       # the paragraph that matched the question (L2 chunk)
@@ -26,12 +27,20 @@ PROMPT = (
     "Kamu redaktur yang menjawab pertanyaan pembaca hanya dari artikel bernomor di bawah.\n"
     "Hari ini {hari_ini}.\n\n"
     "Aturan:\n"
-    "- Kalimat pertama langsung menjawab. Lalu paling banyak 3 poin pendukung. Total maks. 120 kata.\n"
+    "- Jawab dalam paragraf pendek, tanpa poin. Total maks. 150 kata. "
+    "Target padat 70–100 kata (maks. 4 kalimat pendek, tiap kalimat maks. 25 kata: Paragraf 1 cukup 2–3 kalimat, "
+    "Paragraf 2 opsional 1 kalimat); rangkum inti terpenting saja, jangan daftarkan semua pasal, "
+    "detail sekunder, reaksi tiap pihak, atau angka yang mirip.\n"
+    "- Paragraf 1: jawab langsung, lalu hubungkan fakta-faktanya: apa yang berubah, apa yang tetap, dan apa penyebabnya menurut sumber.\n"
+    "- Paragraf 2 hanya jika artikel menyebut dampak atau hal yang perlu dipantau. Jika tidak, cukup satu paragraf.\n"
+    "- Sebab-akibat hanya jika artikel menyatakannya, dan sebut siapa yang mengatakannya.\n"
+    "- Istilah teknis (mis. NIM, CoF) boleh dijelaskan singkat dalam kurung, tanpa angka.\n"
+    "- Jika artikel membahas lebih dari satu peristiwa, sebut tiap peristiwa dalam satu kalimat.\n"
     "- Setiap fakta diberi nomor artikelnya, mis. [2] atau [1][3]. Jangan tulis nama portal atau tanggal "
     "sebagai kutipan.\n"
     "- Salin angka persis seperti di artikel. Sebut tanggal kejadian (mis. \"Senin, 5 Oktober\"), bukan "
     "\"kemarin\".\n"
-    "- Teks biasa: tanpa Markdown, tanpa tebal, poin diawali \"- \".\n"
+    "- Teks biasa: tanpa Markdown, tanpa tebal, tanpa poin.\n"
     "- Jangan sebut \"konteks\", \"artikel yang diberikan\", atau \"sebagai AI\".\n"
     "- Jika artikel tidak cukup, tulis persis: \"{tidak_cukup}\" lalu sebut apa yang memang dikatakan artikel.\n"
     "- Riwayat percakapan hanya untuk memahami rujukan (\"itu\", \"perusahaan tadi\"), bukan sumber fakta.\n\n"
@@ -41,6 +50,32 @@ PROMPT = (
 )
 NO_HISTORY = "Tidak ada."
 
+# SYS-369: the answer of an English page. The articles stay Indonesian.
+NOT_ENOUGH_EN = "The available articles are not enough to answer this with certainty."
+PROMPT_EN = (
+    "You are an editor who answers a reader's question only from the numbered articles below. "
+    "The articles are in Indonesian.\n"
+    "Today is {today}.\n\n"
+    "Rules:\n"
+    "- Answer in English, in short paragraphs, without bullet points. At most 150 words in total; aim for "
+    "70-100 words (at most 4 short sentences). Keep only the core facts.\n"
+    "- Paragraph 1: answer directly, then connect the facts: what changed, what did not, and why according "
+    "to the sources.\n"
+    "- Add paragraph 2 only when the articles name an effect or something to watch.\n"
+    "- State cause and effect only when an article does, and say who says it.\n"
+    "- Give every fact its article number, e.g. [2] or [1][3]. Do not cite outlet names or dates.\n"
+    "- Copy figures exactly, in English notation: miliar is billion, triliun is trillion, juta is million, "
+    "ribu is thousand, and the decimal comma becomes a point (Rp10,5 miliar is Rp10.5 billion). Never convert "
+    "currencies or round. Write quarters in words. Name the date of an event, not \"yesterday\".\n"
+    "- Plain text: no Markdown, no bold, no lists.\n"
+    "- Do not mention \"context\", \"the provided articles\" or \"as an AI\".\n"
+    "- If the articles are not enough, write exactly: \"{not_enough}\" and then say what they do say.\n"
+    "- The history only explains references (\"it\", \"that company\"); it is not a source of facts.\n\n"
+    "Articles:\n{articles}\n\n"
+    "History:\n{history}\n\n"
+    "Question: {question}"
+)
+
 
 class Segment(NamedTuple):
     kind: str               # "text" | "cite"
@@ -49,8 +84,8 @@ class Segment(NamedTuple):
 
 
 class Block(NamedTuple):
-    kind: str               # "p" | "ul"
-    items: List[List[Segment]]  # one segment list for a paragraph, one per bullet for a list
+    kind: str               # "p" | "ul" | "graph_path"
+    items: List[List[Segment]]  # one segment list for a paragraph, one per bullet/path for a list
 
 
 # ── Prompt ──────────────────────────────────────────────────────────────────
@@ -86,7 +121,12 @@ def history_text(history: Sequence[dict]) -> str:
     return "\n".join(f"T: {t['question']}\nJ: {strip_citations(t['answer'])}" for t in turns)
 
 
-def build_prompt(question: str, hits: Sequence[dict], history: Sequence[dict], today: date) -> str:
+def build_prompt(question: str, hits: Sequence[dict], history: Sequence[dict], today: date,
+                 lang: str = "id") -> str:
+    if lang == "en":
+        return PROMPT_EN.format(today=web_copy_en.tanggal_panjang(today), not_enough=NOT_ENOUGH_EN,
+                                articles="\n\n".join(article_block(i, h) for i, h in enumerate(hits, 1)),
+                                history=history_text(history), question=question.strip())
     return PROMPT.format(hari_ini=tanggal(today), tidak_cukup=copy.NOT_ENOUGH,
                          artikel="\n\n".join(article_block(i, h) for i, h in enumerate(hits, 1)),
                          riwayat=history_text(history), pertanyaan=question.strip())
@@ -180,9 +220,34 @@ def cited(blocks: Iterable[Block]) -> List[int]:
     return seen
 
 
-def unverified_number(text: str, hits: Sequence[dict], cited_numbers: Sequence[int], today: date) -> Optional[str]:
+def unverified_number(text: str, hits: Sequence[dict], cited_numbers: Sequence[int], today: date,
+                      lang: str = "id") -> Optional[str]:
     """The first number in the answer that the cited articles (all of them when none is
     cited) do not contain, or None. Today's date is in the prompt, so it counts as a source."""
     chosen = [hits[n - 1] for n in cited_numbers if 1 <= n <= len(hits)] or list(hits)
     corpus = "\n".join([tanggal(today)] + [f"{header(h)}\n{excerpt(h)}" for h in chosen])
-    return unsupported_number(strip_citations(text), corpus)
+    check = unsupported_english_number if lang == "en" else unsupported_number
+    return check(strip_citations(text), corpus)
+
+
+def graph_path_lines(paths: Sequence[dict]) -> List[str]:
+    """Deterministic plain-text path lines for HippoRAG multi-hop evidence ($0/day LLM)."""
+    lines: List[str] = []
+    seen = set()
+    for p in paths or ():
+        raw = str((p.get("text") if isinstance(p, dict) else p) or "").strip()
+        if not raw:
+            continue
+        cleaned = clean(raw).replace("\n", " ")
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            lines.append(cleaned)
+    return lines
+
+
+def format_graph_path_block(paths: Sequence[dict]) -> Optional[Block]:
+    """Deterministic non-LLM graph path block for multi-hop /tanya answers (SYS-339, ADR-052)."""
+    lines = graph_path_lines(paths)
+    if not lines:
+        return None
+    return Block("graph_path", [[Segment("text", line)] for line in lines])

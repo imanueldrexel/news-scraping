@@ -3,19 +3,26 @@
     exists; its href is built from the turn id and the card number, never from the model's text. -#}
 {% macro render(items) %}{% for s in items %}{% if s.kind == "cite" %}<a class="cite" href="#src-{{ turn_id }}-{{ s.n }}" aria-label="{{ copy.CITE_LABEL.format(n=s.n) }}">{{ s.text }}</a>{% else %}{{ s.text }}{% endif %}{% endfor %}{% endmacro %}
 {% if result.status == "ok" %}
+{#- SYS-369: an English answer is not marked as Indonesian; its graph path lines still are. #}
+{% set answer_lang = "" if result.lang == "en" else news_lang() %}
 <div class="answer-card">
   <div class="answer-body">
     {% for block in result.blocks %}
     {% if block.kind == "ul" %}
-    <ul>{% for item in block.items %}<li>{{ render(item) }}</li>{% endfor %}</ul>
+    <ul{{ answer_lang }}>{% for item in block.items %}<li>{{ render(item) }}</li>{% endfor %}</ul>
+    {% elif block.kind == "graph_path" %}
+    <div class="graph-path-block" role="note" aria-label="{{ copy.GRAPH_PATH_ARIA }}">
+      <p class="graph-path-title">{{ copy.GRAPH_PATH_HEADING }}</p>
+      <ul{{ news_lang() }}>{% for item in block.items %}<li>{{ render(item) }}</li>{% endfor %}</ul>
+    </div>
     {% else %}
-    <p>{{ render(block.items[0]) }}</p>
+    <p{{ answer_lang }}>{{ render(block.items[0]) }}</p>
     {% endif %}
     {% endfor %}
   </div>
   {% if result.unverified %}<p class="notice" role="note">{{ copy.UNVERIFIED }}</p>{% endif %}
   <div class="answer-footer">
-    <p class="disclosure">{{ copy.DISCLOSURE }}</p>
+    <p class="disclosure">{{ copy.DISCLOSURE_ENGLISH_ANSWER if result.lang == "en" else copy.DISCLOSURE }}</p>
     <button type="button" class="btn btn-quiet btn-sm copy-btn" data-copy-answer
             data-copy-label="{{ copy.COPY_ANSWER }}" data-copied-label="{{ copy.COPIED_ANSWER }}">
       {{ copy.COPY_ANSWER }}

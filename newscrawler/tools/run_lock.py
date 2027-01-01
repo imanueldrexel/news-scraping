@@ -1,27 +1,25 @@
 """OPS-26 (#175): a lock held for the whole scheduled crawl, not per source.
 
-The scheduled crawl's worker loads NEWS_L1/NEWS_L2 once and keeps them in memory
-across every source of the run (DBT-10 makes that in-memory copy authoritative
-until each source's flush). Any other process that rewrites FAISS during the run
-is overwritten by the next flush: deleted vectors come back while their deleted
-`chunks` rows do not. That is the half-and-half divergence OPS-04's first
-`--apply` produced.
+The scheduled crawl's worker keeps the crawlers, the e5-large news filter and MiniLM in memory
+across every source of the run, and each source's chunk rows are queued for Qdrant as they are
+saved (SYS-293). Any other process that rewrites chunks, or reconciles the queue, during the run
+races the crawl's own reconcile. Until SYS-304 (ADR-040 P2-c) the lock also kept a second writer
+from overwriting the crawl's in-memory vector stores at its next flush; those stores are gone,
+and the lock remains for the scripts that rewrite rows and for the reconciler (`reconcile_lock`).
 
-The FAISS-writing scripts used to guard on a `crawl_log` row in `started`. That
-row exists only while one *source* runs. It is absent while the worker loads the
-stores (~30 s at the start of a run, and again after an OPS-22 kill respawns
-it) and between two sources, which is exactly when a repair could slip in.
+The scripts that rewrite stored rows used to guard on a `crawl_log` row in `started`. That
+row exists only while one *source* runs. It is absent while the worker loads its models
+(~30 s at the start of a run, and again after an OPS-22 kill respawns it) and between two
+sources, which is exactly when a repair could slip in.
 
 So `run_scheduled_crawl.py` holds this lock from before `worker.start()` until
-the worker is closed. Every script that rewrites FAISS calls
-`refuse_if_running()` before its first write (FAISS or SQL), and the one place
-all FAISS saves go through, `ChunkFAISSDatasource._atomic_save_local`, refuses
-too unless the caller is the lock's owner or its worker (`refuse_foreign_writer`). The lock is a file holding the owner's
+the worker is closed. Every script that rewrites rows calls
+`refuse_if_running()` before its first write, and the manual crawl's entry point refuses too
+unless the caller is the lock's owner or its worker (`refuse_foreign_writer`). The lock is a file holding the owner's
 pid. A lock whose owner is gone is stale (Task Scheduler's
 `ExecutionTimeLimit`, a reboot or a power loss ends the process without running
 `finally`) and is taken over; the worker's parent watchdog ends the child
-within seconds of the parent, so a dead owner means no worker is left holding
-the stores.
+within seconds of the parent, so a dead owner means no worker is left running.
 
 OPS-31 (#184): "gone" is not "the pid is dead". Windows reuses pids quickly
 (about 5% of a dead run's pids are live again at any moment on this laptop, and
@@ -30,8 +28,7 @@ until someone deleted it. So the lock also records its owner's process creation
 time, and the owner is alive only while a process with that pid AND that
 creation time exists.
 
-The lock only answers "is a scheduled crawl running now?". Whether a save may
-replace the index on disk is SYS-53's generation check (index_generation.py).
+The lock only answers "is a scheduled crawl running now?".
 """
 import json
 import os
@@ -118,15 +115,15 @@ def _held_message(info, path) -> str:
         name = live[0].name() if live else "?"
     except Exception:
         name = "?"
-    return ("a %s (%s, pid %s, started %s) holds %s; its worker keeps FAISS in memory and its "
-            "next flush would overwrite this write. Run this after the crawl ends. If no scheduled crawl is "
+    return ("a %s (%s, pid %s, started %s) holds %s; its worker is saving and reconciling "
+            "chunks, and this write would race it. Run this after the crawl ends. If no scheduled crawl is "
             "running (Task Scheduler shows the task Ready, and no python process has run_scheduled_crawl.py "
             "on its command line), the lock is stale: delete %s by hand."
             % (info.get("purpose", "scheduled crawl"), name, info.get("pid"), info.get("started_at"), path, path))
 
 
 def refuse_foreign_writer(path=None):
-    """The FAISS save chokepoint's check: the scheduled run itself (the lock's
+    """The manual crawl's check: the scheduled run itself (the lock's
     owner) and its worker (the owner's child) may write; anyone else is refused."""
     refuse_if_running(path, allow_pids=(os.getpid(), os.getppid()))
 
@@ -199,7 +196,7 @@ def reconcile_lock(path=None):
 
 
 def refused_by_run_lock(log) -> bool:
-    """For a FAISS-writing script's write path: True (and the reason logged at
+    """For a row-rewriting script's write path: True (and the reason logged at
     ERROR) when a scheduled crawl holds the lock. Callers exit 2."""
     try:
         refuse_if_running()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""
 Re-chunk the stored articles whose L2 chunks the current chunker cuts differently. L2 only:
-L1 rows, L1 vectors and entity mentions (which point at L1) are never touched.
+L1 rows, L1 points and entity mentions (which point at L1) are never touched.
 
 - SYS-105 (#275): the chunker kept an article's trailing sign-off as its own L2 chunk ("(jon)").
   `--min-words N` (default 15, the search's own minimum) takes the articles that hold an L2 chunk
@@ -16,17 +16,16 @@ L1 rows, L1 vectors and entity mentions (which point at L1) are never touched.
       venv\Scripts\python.exe scripts\rechunk_stale_chunks.py [--source DETIK] [--min-words 15 | --all]
 
   Step 2, `--apply` (every source, or --source NAME), holding the run lock throughout:
-    1. one backup for the run, under backups/<tag>_<source>_<stamp>/: a copy of NEWS_L2 and the
-       L2 rows about to go (l2_rows.jsonl);
-    2. delete the targets' L2 vectors (one atomic, generation-checked save);
-    3. one SQL transaction: delete the targets' L2 rows (DBT-64's index makes the mention FK check
-       cheap);
-    4. per source, re-chunk from the stored text: `save_chunk_data` keeps the L1 row and vector it
-       finds (SYS-17/SYS-25) and embeds the new L2, `--group` articles per embedding batch and one
-       FAISS flush per `--block` articles, until --until HH:MM;
-    5. re-attach any mention left without a chunk by an earlier version of this script;
-    6. `ANALYZE chunks`, so the keyword half's pg_stats reflects the new rows (ADR-006).
-  `--apply --resume` after a stop runs 4-6 only (the articles without L2 rows), with no new backup.
+    1. one backup for the run, under backups/<tag>_<source>_<stamp>/: the L2 rows about to go
+       (l2_rows.jsonl);
+    2. one SQL transaction: delete the targets' L2 rows (DBT-64's index makes the mention FK check
+       cheap); the DELETE queues each row for Qdrant (SYS-293), so the reconciler removes its point;
+    3. per source, re-chunk from the stored text: `save_chunk_data` keeps the L1 row it finds
+       (SYS-17/SYS-25) and saves the new L2 rows, `--group` articles per save and one reconcile
+       (which embeds them, SYS-304) per `--block` articles, until --until HH:MM;
+    4. re-attach any mention left without a chunk by an earlier version of this script;
+    5. `ANALYZE chunks`, so the keyword half's pg_stats reflects the new rows (ADR-006).
+  `--apply --resume` after a stop runs 3-5 only (the articles without L2 rows), with no new backup.
 
       venv\Scripts\python.exe scripts\rechunk_stale_chunks.py --all --apply --until 06:15
       venv\Scripts\python.exe scripts\rechunk_stale_chunks.py --apply --resume --until 11:30
@@ -38,7 +37,6 @@ import argparse
 import json
 import logging
 import os
-import shutil
 import sys
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -59,7 +57,7 @@ from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlch
 from newscrawler.tools import store_repair  # noqa: E402
 # DBT-67 (ADR-015): the shared repair steps, imported by name (redirect store_repair.BACKUP_DIR, not a copy).
 from newscrawler.tools.store_repair import (  # noqa: E402
-    MIN_RUN_MINUTES, crawl_running, delete_vectors, faiss_dirs, parse_until, rechunk, too_close,
+    MIN_RUN_MINUTES, crawl_running, parse_until, rechunk, too_close,
 )
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
@@ -68,7 +66,7 @@ logger.setLevel(logging.INFO)
 
 DEFAULT_MIN_WORDS = 15
 FRAGMENT_WORDS = 10     # what QA counted (SYS-105's Done-when: none left that is not a whole article)
-DEFAULT_BLOCK = 5000    # articles per FAISS flush: each flush rewrites the whole NEWS_L2 pair
+DEFAULT_BLOCK = 5000    # articles per reconcile
 DEFAULT_GROUP = 50      # articles per embedding batch
 
 _LAYOUT = ("(SELECT array_agg(c.token_count ORDER BY c.chunk_index) FROM chunks c "
@@ -161,11 +159,10 @@ def load_targets(client, source, min_words, all_articles=False):
     return targets
 
 
-def backup_l2(client, ids, l2_dir, path):
-    """A copy of NEWS_L2 and the L2 rows about to be deleted (JSON lines), under `path`."""
+def backup_l2(client, ids, path):
+    """The L2 rows about to be deleted (JSON lines), under `path`."""
     store_repair.require_free_disk(os.path.dirname(path))
     os.makedirs(path, exist_ok=True)
-    shutil.copytree(l2_dir, os.path.join(path, os.path.basename(l2_dir.rstrip("/\\"))))
     n = 0
     with open(os.path.join(path, "l2_rows.jsonl"), "w", encoding="utf-8") as f:
         for start in range(0, len(ids), 5000):
@@ -173,7 +170,7 @@ def backup_l2(client, ids, l2_dir, path):
                 for r in session.execute(L2_ROWS_SQL, {"ids": ids[start:start + 5000]}):
                     f.write(json.dumps(dict(r._mapping), default=str) + "\n")
                     n += 1
-    logger.info("backup: %s (NEWS_L2 + %d L2 row(s))", path, n)
+    logger.info("backup: %s (%d L2 row(s))", path, n)
     return path
 
 
@@ -191,11 +188,10 @@ def apply(args, client=None, make_repo=None) -> int:
 
 
 def _apply_locked(args, client, make_repo) -> int:
-    _, l2_dir = faiss_dirs()
     with client.get_session() as session:
         logger.info("database: %s", session.execute(text("SELECT current_database()")).scalar())
         if crawl_running(session):
-            logger.error("a crawl_log row is 'started' in the last 4 h; refusing to rewrite FAISS under a running crawl")
+            logger.error("a crawl_log row is 'started' in the last 4 h; refusing to rewrite chunks under a running crawl")
             return 2
     source = args.source.upper() if args.source else None
     deadline = parse_until(args.until)
@@ -203,7 +199,7 @@ def _apply_locked(args, client, make_repo) -> int:
         logger.error("--until %s is less than %d minutes away; refusing before any backup or delete (SYS-111)",
                      args.until, MIN_RUN_MINUTES)
         return 2
-    summary = {"articles": 0, "l2_rows_deleted": 0, "vectors_deleted": 0}
+    summary = {"articles": 0, "l2_rows_deleted": 0}
     if not args.resume:
         targets = load_targets(client, source, args.min_words, args.all)
         print(report(targets, constants.CHUNK_MAX_TOKENS))
@@ -212,19 +208,17 @@ def _apply_locked(args, client, make_repo) -> int:
         if ids:
             stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
             tag = "sys109" if args.all else "sys105"
-            summary["backup"] = backup_l2(client, ids, l2_dir,
+            summary["backup"] = backup_l2(client, ids,
                                           os.path.join(store_repair.BACKUP_DIR, "%s_%s_%s" % (tag, source or "ALL", stamp)))
-            summary["vectors_deleted"] = sum(delete_vectors([(sid, None) for sid in ids], [l2_dir]).values())
             with client.get_session() as session:
                 summary["l2_rows_deleted"] = session.execute(DELETE_L2_SQL, {"ids": ids}).rowcount
                 session.commit()
-            logger.info("deleted %d L2 row(s) and %d vector(s) of %d article(s)", summary["l2_rows_deleted"],
-                        summary["vectors_deleted"], len(ids))
+            logger.info("deleted %d L2 row(s) of %d article(s) (queued for Qdrant)", summary["l2_rows_deleted"],
+                        len(ids))
     if make_repo is None:
         from newscrawler.infrastructure.repositories.dataflow.data_flow_repository_impl import DataFlowRepositoryImpl
         make_repo = DataFlowRepositoryImpl
-    # One repository (one load of the encoder and both indexes) for every source, built after the
-    # deletes above so it loads the index they saved.
+    # One repository (one lazy encoder) for every source.
     built = {}
 
     def shared_repo(c):
@@ -263,14 +257,14 @@ def main(argv=None) -> int:
     parser.add_argument("--apply", action="store_true", help="Write (default: the dry run)")
     parser.add_argument("--resume", action="store_true",
                         help="With --apply: re-chunk the articles a stopped run left without L2 rows; no backup")
-    parser.add_argument("--block", type=int, default=DEFAULT_BLOCK, help="Articles per FAISS flush (default 5000)")
+    parser.add_argument("--block", type=int, default=DEFAULT_BLOCK, help="Articles per reconcile (default 5000)")
     parser.add_argument("--group", type=int, default=DEFAULT_GROUP, help="Articles per embedding batch (default 50)")
     parser.add_argument("--until", default=None, metavar="HH:MM", help="Stop starting blocks at this local time")
     args = parser.parse_args(argv)
 
     if args.apply:
-        # OPS-26/DBT-43: this writes NEWS_L2 (through repair_boilerplate_bodies' helpers); refuse at
-        # the door while a crawl holds the run lock, before the database or the indexes are touched.
+        # OPS-26/DBT-43: this rewrites chunks (through repair_boilerplate_bodies' helpers); refuse at
+        # the door while a crawl holds the run lock, before the database is touched.
         from newscrawler.tools.run_lock import refused_by_run_lock
         if refused_by_run_lock(logger):
             return 2

@@ -173,6 +173,8 @@ class TestGeneratorShowsAStoryAtMostTwice:
         return gen.generate(date(2026, 9, 28))
 
     def test_the_scandal_keeps_two_slots_and_the_other_cases_move_up(self, monkeypatch, tmp_path):
+        # DBT-95: fixture uses 1-portal law_crime clusters; opt in to full-archive summarization.
+        monkeypatch.setenv("NEWSLETTER_SUMMARIZE_ALL", "1")
         s = FakeSummarizer()
         gen, ds = self._generator(monkeypatch, s)
         path = self._run(gen, ds, monkeypatch, tmp_path)
@@ -230,6 +232,8 @@ class TestGeneratorShowsAStoryAtMostTwice:
         assert "pengelompokan cerita gagal di 1 bagian" in ng.SummaryStats(**stats).describe()
 
     def test_quota_while_grouping_stops_every_call(self, monkeypatch, tmp_path, caplog):
+        # DBT-95: fixture uses 1-portal law_crime clusters; opt in to full-archive summarization.
+        monkeypatch.setenv("NEWSLETTER_SUMMARIZE_ALL", "1")
         s = FakeSummarizer(group_answer=QuotaExhausted("429", "PerDay"))
         gen, ds = self._generator(monkeypatch, s)
         with caplog.at_level(logging.WARNING, logger=ng.logger.name):
@@ -246,6 +250,8 @@ class TestGeneratorShowsAStoryAtMostTwice:
         assert not _grouping(s.prompts)
 
     def test_consecutive_grouping_failures_stop_the_calls(self, monkeypatch, tmp_path):
+        # DBT-95: fixture uses 1-portal law_crime clusters; opt in to full-archive summarization.
+        monkeypatch.setenv("NEWSLETTER_SUMMARIZE_ALL", "1")
         monkeypatch.setattr(ng, "NEWSLETTER_MAX_CONSECUTIVE_SUMMARY_ERRORS", 1)
         s = FakeSummarizer(group_answer=SummarizerError("down"))
         gen, ds = self._generator(monkeypatch, s)

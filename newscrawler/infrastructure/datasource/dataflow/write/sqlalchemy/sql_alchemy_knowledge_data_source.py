@@ -1,6 +1,6 @@
 import logging
-from datetime import date, datetime
-from typing import Dict, List, NamedTuple, Optional
+from datetime import date, datetime, timezone
+from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from sqlalchemy import text
 
@@ -209,10 +209,10 @@ class SQLAlchemyKnowledgeDataSource:
             WITH ins AS (
                 INSERT INTO entity_mentions
                     (entity_id, sitemap_id, article_id, chunk_id,
-                     context_snippet, event_type, posted_at, source, created_at)
+                     context_snippet, event_type, role_text, posted_at, source, created_at)
                 VALUES
                     (:entity_id, :sitemap_id, :article_id, :chunk_id,
-                     :context_snippet, :event_type, :posted_at, :source, NOW())
+                     :context_snippet, :event_type, :role_text, :posted_at, :source, NOW())
                 ON CONFLICT (entity_id, sitemap_id) DO NOTHING
                 RETURNING entity_id, posted_at
             )
@@ -231,6 +231,7 @@ class SQLAlchemyKnowledgeDataSource:
             "chunk_id":        model.chunk_id,
             "context_snippet": model.context_snippet,
             "event_type":      model.event_type,
+            "role_text":       model.role_text,
             "posted_at":       model.posted_at,
             "source":          model.source,
         }
@@ -257,12 +258,14 @@ class SQLAlchemyKnowledgeDataSource:
 
     # ── Alias map ────────────────────────────────────────────────────────────
 
-    def load_alias_map(self) -> Dict[str, int]:
-        """Returns {normalized_alias: entity_id} for all known aliases."""
-        sql = text("SELECT normalized_alias, entity_id FROM entity_aliases")
+    def load_alias_map(self) -> Dict[Tuple[str, str], int]:
+        """Returns {(entity_type, normalized_alias): entity_id} for all known aliases (SYS-388: an alias of an
+        organisation says nothing about a place or a person of the same name)."""
+        sql = text("SELECT a.normalized_alias, a.entity_id, e.entity_type FROM entity_aliases a "
+                   "JOIN entities e ON e.entity_id = a.entity_id")
         with self.client.get_session() as session:
             rows = session.execute(sql).fetchall()
-        return {row.normalized_alias: row.entity_id for row in rows}
+        return {(row.entity_type, row.normalized_alias): row.entity_id for row in rows}
 
     def load_listed_anchors(self) -> Dict[str, str]:
         """SYS-119: {normalised alias: ticker} of the listed companies (what `resolve` reads)."""
@@ -282,10 +285,35 @@ class SQLAlchemyKnowledgeDataSource:
             return {row.ticker: row.entity_id for row in session.execute(sql).fetchall()}
 
     def load_organization_names(self) -> list:
-        """SYS-119: (entity_id, name) of every organisation, oldest first."""
-        sql = text("SELECT entity_id, name FROM entities WHERE entity_type = 'ORGANIZATION' ORDER BY entity_id")
+        """SYS-119: (entity_id, name) of every organisation, most mentioned first, then oldest (SYS-388)."""
+        sql = text("SELECT entity_id, name FROM entities WHERE entity_type = 'ORGANIZATION' "
+                   "ORDER BY mention_count DESC, entity_id ASC")
         with self.client.get_session() as session:
             return [(row.entity_id, row.name) for row in session.execute(sql).fetchall()]
+
+    def attach_ticker(self, entity_id: int, ticker: str, session=None) -> bool:
+        """SYS-388: give an entity the ticker its name earned, only if it has none and no other entity holds it.
+        The change is logged in entity_ticker_removals (old_ticker '', batch ingest-YYYYMMDD), so
+        `merge_entities.py --undo-batch` takes it back. True when written."""
+        sql = text("""
+            WITH upd AS (
+                UPDATE entities SET ticker = :ticker, updated_at = NOW()
+                WHERE entity_id = :entity_id AND ticker IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM entities WHERE ticker = :ticker)
+                RETURNING entity_id
+            )
+            INSERT INTO entity_ticker_removals (entity_id, batch_id, old_ticker)
+            SELECT entity_id, :batch_id, '' FROM upd
+            RETURNING entity_id
+        """)
+        params = {"entity_id": entity_id, "ticker": ticker,
+                  "batch_id": "ingest-" + datetime.now(timezone.utc).strftime("%Y%m%d")}
+        if session is not None:
+            return session.execute(sql, params).fetchone() is not None
+        with self.client.get_session() as session:
+            attached = session.execute(sql, params).fetchone() is not None
+            session.commit()
+        return attached
 
     # ── API usage counter ────────────────────────────────────────────────────
 

@@ -104,13 +104,12 @@ def env(monkeypatch):
     )
 
     monkeypatch.setattr(app_mod, "_get_processor", lambda: fake_proc)
-    monkeypatch.setattr(app_mod, "_refresh_faiss_if_stale", lambda: None)
     monkeypatch.setattr(app_mod, "_get_site_stats", lambda: SimpleNamespace(get=lambda: fake_stats))
     monkeypatch.setattr(app_mod, "_get_entity_store", lambda: store, raising=False)
     monkeypatch.setattr(app_mod, "_turns", TurnStore())
     monkeypatch.setattr(app_mod, "_sessions", SessionManager())
     monkeypatch.setattr(entity_pages, "ENTITY_RAIL", "comention")
-    return TestClient(app_mod.app), w, store, fake_proc
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"}), w, store, fake_proc
 
 
 # ── AC1 ──────────────────────────────────────────────────────────────────────
@@ -151,15 +150,14 @@ def test_ac1_shared_header_theme_toggle_and_wcag_tokens(env):
 def test_ac2_rising_entities_strip_directory_and_htmx_live_search(env):
     client, _, _, _ = env
 
-    # Main page `/` shows rising entity chips + browse link to /entitas
+    # SYS-367: `/` shows no rising chips; it still links to /entitas
     home_html = client.get("/").text
-    assert 'href="/entitas/10"' in home_html and "Bank Indonesia" in home_html
-    assert 'href="/entitas/11"' in home_html and "Sri Mulyani Indrawati" in home_html
+    assert 'href="/entitas/10"' not in home_html and 'href="/entitas/11"' not in home_html
     assert 'href="/entitas"' in home_html
 
-    # `/entitas` with empty q shows the rising entities list
+    # SYS-367: `/entitas` with empty q shows no rising list
     dir_html = client.get("/entitas").text
-    assert 'href="/entitas/10"' in dir_html and 'href="/entitas/11"' in dir_html
+    assert 'href="/entitas/10"' not in dir_html and 'href="/entitas/11"' not in dir_html
 
     # `/entitas?q=bank` with HX-Request: true returns ONLY the results fragment (no full document shell)
     frag = client.get("/entitas", params={"q": "bank"}, headers={"HX-Request": "true"}).text
@@ -288,7 +286,7 @@ def test_ac5_rising_and_article_entity_filtering_and_no_faiss_on_entitas(monkeyp
         raise AssertionError("FAISS processor must not be loaded by /entitas routes")
 
     monkeypatch.setattr(app_mod, "_get_processor", _forbid_faiss)
-    client = TestClient(app_mod.app)
+    client = TestClient(app_mod.app, cookies={"ns2_lang": "id"})
     assert client.get("/entitas").status_code == 200
     assert client.get("/entitas", params={"q": "bank"}, headers={"HX-Request": "true"}).status_code == 200
     assert client.get("/entitas/203").status_code == 200

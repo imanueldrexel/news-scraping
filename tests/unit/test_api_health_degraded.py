@@ -75,7 +75,6 @@ class TestHealthPayload:
     def _payload(self, monkeypatch, failing=()):
         import newscrawler.web.app as app
         monkeypatch.setattr(app, "_get_stats_ds", lambda: SQLAlchemyNewsletterDataSource(_Client(failing)))
-        monkeypatch.setattr(app, "_faiss_doc_counts", lambda: {"l1": 0, "l2": 0})
         return app._health_payload()
 
     def test_ok_when_every_metric_answered(self, monkeypatch):
@@ -107,7 +106,6 @@ class TestHealthPayload:
                 return _ZeroSession(())
 
         monkeypatch.setattr(app, "_get_stats_ds", lambda: SQLAlchemyNewsletterDataSource(_ZeroClient()))
-        monkeypatch.setattr(app, "_faiss_doc_counts", lambda: {"l1": 0, "l2": 0})
         p = app._health_payload()
         assert p["status"] == "ok" and p["articles_indexed"] == 0
 
@@ -129,7 +127,6 @@ class TestHealthEndpointStatusCode:
         from fastapi.testclient import TestClient
         import newscrawler.web.app as app
         monkeypatch.setattr(app, "_get_stats_ds", lambda: SQLAlchemyNewsletterDataSource(_Client(failing)))
-        monkeypatch.setattr(app, "_faiss_doc_counts", lambda: {"l1": 0, "l2": 0})
         return TestClient(app.app)
 
     def test_200_when_healthy(self, monkeypatch):

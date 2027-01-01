@@ -158,6 +158,7 @@
    - a partial GIN index `WHERE chunk_level = 2`;
    - dense and FTS retrieval in parallel threads;
    - *(addendum 2026-12-06, owner-approved)* `SET LOCAL work_mem = '64MB'` on the FTS statement: at the 4MB default, common-word bitmaps went lossy and warm p95 stayed at `473–509 ms`; with it, `398 ms` (EXPERIMENTS 2026-12-06).
+   - *(addendum 2026-12-13, SYS-307 #644)* `_fts_sql`'s `WHERE` asks the GIN index for the keyword rule itself (`_precise_tsquery`): an OR of the `need`-subsets of anchors ANDed, then ANDed with the OR of the names, as per-word bind parameters; `:anchors` remains where the rule needs it (need 1, one anchor, past 20 operands) and in `ts_rank_cd`. On prod, warm FTS p95 `556.8 ms` (a0a8c30) -> `117.8` / `114.1 ms` on two consecutive runs with `ids identical 50/50`, and warm `retrieve()` p95 `390` / `405 ms` with `cards identical 72/72` (EXPERIMENTS 2026-12-13). The trap below is not lifted in general: this ANDs only what the rule already requires.
    - *Measured PG 12 trap:* do **not** push `AND` combinations into `to_tsquery` globally. PG 12 underestimated `rupiah & melemah` (`423` rows estimated against `10,810` actual) and disabled parallel workers (`437 ms` → `813 ms`).
    - **Qdrant sparse vectors are deferred to a future ADR.** Trigger: FTS warm p95 above `500 ms` on prod.
      - ADR-006's rules (a name is required; IDF-weighted *coverage*) are not a plain sparse dot product, so parity there is a project of its own.

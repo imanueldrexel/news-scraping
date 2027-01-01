@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from datetime import date
+from datetime import date, datetime
 from typing import Dict, List, Optional, Set, Tuple
 
 from newscrawler.domain.dtos.dataflow.details.chunk_dto import ChunkDTO
@@ -31,20 +31,24 @@ class DataFlowRepository:
         raise NotImplementedError
 
     def deferred_embeddings(self, website: Optional[str] = None):
-        """DBT-10: a context manager under which vector-store writes are persisted
-        once, at exit. The default does nothing special (every save persists)."""
+        """DBT-10 / SYS-304: a context manager for one source's write block; on exit the
+        chunks it saved or deleted are reconciled into the vector index. The default does nothing special."""
         from contextlib import nullcontext
         return nullcontext(self)
 
     def discard_terminal_embeddings(self, website: str) -> int:
-        """SYS-54/SYS-57: remove the vectors and chunk rows of this source's
-        sitemaps that can never get an article. The default has no vector store."""
+        """SYS-54/SYS-57: remove the chunk rows of this source's sitemaps that can never get an
+        article (the reconciler removes their points). The default has none."""
         return 0
 
     def mark_sitemaps_attempted(self, sitemap_ids: List[int]) -> None:
         raise NotImplementedError
 
     def mark_sitemaps_status(self, sitemap_ids: List[int], status: str) -> None:
+        raise NotImplementedError
+
+    def mark_sitemaps_premium(self, sitemap_ids: List[int]) -> None:
+        """SRC-102: settle premium previews: never fetched again, reason `premium`."""
         raise NotImplementedError
 
     def increment_fetch_failures(self, sitemap_ids: List[int], error_msg: str = None) -> None:
@@ -72,6 +76,9 @@ class DataFlowRepository:
     def update_sitemap_headlines(self, headlines_by_id: Dict[int, str]) -> int:
         """SYS-33: write the page's real title over a URL-slug placeholder
         headline once the page has been fetched. Returns rows changed."""
+        raise NotImplementedError
+
+    def update_sitemap_published_at(self, published_at_by_id: Dict[int, datetime]) -> int:
         raise NotImplementedError
 
     def extract_knowledge(self, batch_size: Optional[int] = None) -> int:

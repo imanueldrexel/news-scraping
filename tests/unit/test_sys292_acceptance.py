@@ -1,7 +1,8 @@
 """SYS-292 (#605) acceptance tests -- ADR-040 P1-b: the ChunkSearchRepository port,
-the Qdrant adapter, the read-only FAISS adapter, and the one-writer guard.
+the Qdrant adapter, and the one-writer guard.
 
-Frozen at the red commit; never edited afterwards.
+Frozen at the red commit. SYS-304 (ADR-040 P2-c, D1) retired AC3, the read-only FAISS adapter test, with the adapter
+and the FAISS stores it read; nothing else here was edited.
 """
 import ast
 import importlib
@@ -19,7 +20,6 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 PORT_MOD = "newscrawler.domain.repositories.chunk_search_repository"
 QDRANT_MOD = "newscrawler.infrastructure.repositories.chunk_search.qdrant_chunk_search_repository"
-FAISS_MOD = "newscrawler.infrastructure.repositories.chunk_search.faiss_chunk_search_repository"
 GUARD_TEST = os.path.join(REPO, "tests", "unit", "test_vector_writer_guard.py")
 
 
@@ -177,98 +177,6 @@ def test_ac2_qdrant_adapter_collections_writes_encoder_refusal_and_health():
     assert unreachable.health() == "unavailable"
     _, _, empty, _ = _qdrant()
     assert empty.health() == "unavailable"
-
-
-# ── AC3: the read-only FAISS adapter on an in-memory store ─────────────────────
-
-class _Keys:
-    """chunk rows for the in-memory store: embedding_id <-> (chunk_id, topic)."""
-
-    def __init__(self, rows):
-        self.rows = rows  # embedding_id -> (chunk_id, topic)
-
-    def by_embedding(self, level, embedding_ids):
-        return {e: self.rows[e] for e in embedding_ids if e in self.rows}
-
-    def by_chunk(self, level, chunk_ids):
-        inv = {cid: e for e, (cid, _) in self.rows.items()}
-        return {c: inv[c] for c in chunk_ids if c in inv}
-
-
-def _faiss_store(docs, dim=8):
-    import faiss
-    from langchain_community.docstore.in_memory import InMemoryDocstore
-    from langchain_community.vectorstores import FAISS
-    from langchain.schema import Document
-    index = faiss.IndexFlatL2(dim)
-    ds, ids = {}, {}
-    for pos, (eid, vec, meta) in enumerate(docs):
-        index.add(np.asarray([vec], dtype="float32"))
-        ds[eid] = Document(page_content=f"doc {eid}", metadata=meta)
-        ids[pos] = eid
-    return FAISS(embedding_function=MagicMock(), index=index, docstore=InMemoryDocstore(ds),
-                 index_to_docstore_id=ids)
-
-
-def test_ac3_faiss_adapter_cosine_scale_filters_and_read_only():
-    port = _load(PORT_MOD)
-    mod = _load(FAISS_MOD)
-    dim = 8
-    l2_docs, l1_docs, rows = [], [], {}
-    for i in range(6):
-        meta = {"sitemap_id": 100 + i, "chunk_level": 2, "chunk_index": 0, "source": "KOMPAS" if i < 3 else "DETIK",
-                "posted_at": str(20261201 + i), "title": "t", "category": ""}
-        l2_docs.append((f"e2-{i}", _unit(i, dim), meta))
-        rows[f"e2-{i}"] = (200 + i, "ekonomi" if i % 2 else "politik")
-        l1_docs.append((f"e1-{i}", _unit(50 + i, dim), dict(meta, chunk_level=1)))
-        rows[f"e1-{i}"] = (300 + i, "ekonomi" if i % 2 else "politik")
-    repo = mod.FaissChunkSearchRepository({1: _faiss_store(l1_docs, dim), 2: _faiss_store(l2_docs, dim)}, _Keys(rows))
-    assert isinstance(repo, port.ChunkSearchRepository)
-
-    q = np.asarray(_unit(0, dim)) * 0.6 + np.asarray(_unit(1, dim)) * 0.4
-    q = (q / np.linalg.norm(q)).astype("float32")
-    hits = repo.search(2, q.tolist(), 3, port.SearchFilters())
-    assert all(isinstance(h, port.ChunkHit) for h in hits) and len(hits) == 3
-    for h in hits:
-        i = h.chunk_id - 200
-        cos = float(np.dot(q, np.asarray(_unit(i, dim))))
-        d = float(np.sum((q - np.asarray(_unit(i, dim))) ** 2))
-        assert abs(h.score - cos) < 1e-4 and abs(h.score - (1 - d / 2)) < 1e-4, (h, cos)
-        assert h.sitemap_id == 100 + i and h.posted_at == 20261201 + i
-    assert [h.score for h in hits] == sorted([h.score for h in hits], reverse=True)
-
-    # filters: posted_at range inclusive, sources any-of, topics any-of; all combined (Qdrant must)
-    f = port.SearchFilters(posted_from=20261202, posted_to=20261205, sources=["DETIK"], topics=["ekonomi"])
-    got = sorted(h.chunk_id for h in repo.search(2, q.tolist(), 10, f))
-    assert got == [203], got  # 205 is ekonomi on DETIK but posted 20261206, past the inclusive end
-    got = sorted(h.chunk_id for h in repo.search(2, q.tolist(), 10, port.SearchFilters(posted_to=20261202)))
-    assert got == [200, 201], got
-    # k is honoured after filtering, not before
-    assert len(repo.search(2, q.tolist(), 2, port.SearchFilters(sources=["DETIK"]))) == 2
-
-    vecs = repo.vectors(2, [202, 999])
-    assert set(vecs) == {202} and np.allclose(vecs[202], _unit(2, dim), atol=1e-6)
-    leads = repo.lead_vectors([104, 777])
-    assert set(leads) == {104} and np.allclose(leads[104], _unit(54, dim), atol=1e-6)
-    assert repo.count(2) == 6 and repo.count(1) == 6
-
-    seen, page = [], None
-    while True:
-        res = repo.scroll(2, page)
-        assert isinstance(res, port.ScrollPage)
-        seen.extend(p.chunk_id for p in res.points)
-        assert all(isinstance(p, port.ChunkPoint) for p in res.points)
-        page = res.next_page
-        if page is None:
-            break
-    assert sorted(seen) == [200, 201, 202, 203, 204, 205]
-    assert repo.health() == "ok"
-
-    pt = port.ChunkPoint(chunk_id=1, sitemap_id=1, posted_at=20261201, topic=None, source="KOMPAS", vector=_unit(1, dim))
-    for write in (lambda: repo.upsert(2, [pt]), lambda: repo.delete(2, [200]), lambda: repo.set_payload(2, [pt])):
-        with pytest.raises(NotImplementedError):
-            write()
-    assert repo.count(2) == 6
 
 
 # ── AC4: the one-writer guard ─────────────────────────────────────────────────

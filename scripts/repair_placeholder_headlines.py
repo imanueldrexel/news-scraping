@@ -26,8 +26,8 @@ Not touched: FAISS docstore `metadata.title` on the saved rows' chunks
 (display-only in RAG hits; the SQL side of a hit reads sitemaps.headline).
 
 Usage:
-    python scripts/repair_placeholder_headlines.py --dry-run [--website TIRTO,TEMPO] [--limit N]
-    python scripts/repair_placeholder_headlines.py [--website TIRTO,TEMPO]
+    python scripts/repair_placeholder_headlines.py --dry-run --website OKEZONE [--limit N]
+    python scripts/repair_placeholder_headlines.py --website OKEZONE
 """
 import argparse
 import json
@@ -45,7 +45,7 @@ load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 from sqlalchemy import text
 
 from newscrawler.domain.dtos.dataflow.details.site_map_dto import SitemapDTO
-from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler
+from newscrawler.infrastructure.datasource.scrapers.crawler import Crawler, article_fetch_url
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -53,7 +53,6 @@ logger.setLevel(logging.INFO)
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKUP_DIR = os.path.join(REPO_ROOT, "backups")
-DEFAULT_WEBSITES = ("TIRTO", "TEMPO")
 
 _CANDIDATES_SQL = text("""
     SELECT s.sitemap_id, s.sources, s.headline, s.link, s.crawl_status,
@@ -84,7 +83,7 @@ def find_placeholders(session, websites) -> List:
 def fetch_title(crawler, link: str) -> Tuple[Optional[str], Optional[str]]:
     """(title, error). Uses the crawler's own page loader and title extraction."""
     try:
-        soup = crawler.page_loader.get_soup(link)
+        soup = crawler.page_loader.get_soup(article_fetch_url(getattr(crawler, "website_name", None), link))
     except Exception as e:  # noqa: BLE001 -- one bad page must not stop the run
         return None, f"{type(e).__name__}: {e}"[:120]
     if soup is None:
@@ -113,7 +112,7 @@ def apply_titles(session, rows, titles: Dict[int, str]) -> Tuple[int, int]:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="Count, fetch, show a sample; change nothing")
-    parser.add_argument("--website", default=",".join(DEFAULT_WEBSITES))
+    parser.add_argument("--website", required=True, help="Comma-separated sources to repair")
     parser.add_argument("--limit", type=int, default=None, help="Dry-run only: fetch at most N pages for the sample")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args(argv)

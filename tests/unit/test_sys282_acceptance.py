@@ -75,7 +75,7 @@ def env(monkeypatch):
     monkeypatch.setattr(entity_pages.comentions, "load_credited_source_ids", lambda *a, **k: frozenset())
     monkeypatch.setattr(entity_pages, "build_groups", lambda edges: Groups([frozenset({LISTED, MEMBER})], []))
     monkeypatch.setattr(entity_pages, "TIMELINE_ENABLED", False)
-    return TestClient(app_mod.app)
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
 
 class _Weeks(HTMLParser):
@@ -187,7 +187,7 @@ def test_ac3_comention_count_pills_and_same_story_mode(env, monkeypatch):
     details = re.search(r"<details>(.*?)</details>", card, re.S)
     assert details and copy.ENTITY_SHARED in details.group(1)
     assert "Bank Central Asia dan Sri Mulyani Bahas Dividen" in details.group(1)
-    assert re.search(r'\.rail-count\s*\{[^}]*border-radius:\s*999px', test_rag_contrast.CSS), "no .rail-count pill rule"
+    assert re.search(r'\.rail-count\s*\{[^}]*border-radius:\s*var\(--radius-tag\)', test_rag_contrast.CSS), "no .rail-count tag rule"
 
     monkeypatch.setattr(entity_pages, "ENTITY_RAIL", "same_story")
     story = _section(env.get(f"/entitas/{LISTED}").text, "rail-section")

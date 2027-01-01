@@ -71,15 +71,70 @@ class KompasCrawler(Crawler):
                     texts.append(sentence)
             return texts
 
+    _REPORTER_ROLE_RE = re.compile(
+        r"^(?:penulis|reporter|wartawan|jurnalis|kontributor|koresponden)\b",
+        re.IGNORECASE,
+    )
+    _NON_REPORTER_ROLE_RE = re.compile(
+        r"^(?:sumber|source|editor|penyunting|redaktur|foto|photo|video|tim\s+redaksi)\b",
+        re.IGNORECASE,
+    )
+
+    @classmethod
+    def _is_reporter_credit_role(cls, role_text: str) -> bool:
+        cleaned = re.sub(r"[\s:;\-]+$", "", (role_text or "").strip())
+        if not cleaned or cls._NON_REPORTER_ROLE_RE.match(cleaned):
+            return False
+        return bool(cls._REPORTER_ROLE_RE.match(cleaned))
+
+    @classmethod
+    def _credit_item_role(cls, item) -> str:
+        span = item.find("span")
+        if span:
+            span_text = " ".join(span.get_text(" ").split())
+            if span_text:
+                return span_text
+        item_id = (item.get("id") or "").strip()
+        if item_id:
+            return item_id
+        label_parts = []
+        for child in item.children:
+            if getattr(child, "name", None) == "a":
+                break
+            if isinstance(child, str):
+                text = " ".join(child.split())
+                if text:
+                    label_parts.append(text)
+        return " ".join(label_parts).strip()
+
     def _get_reporter_from_text(self, soup) -> List[str]:
-        reporters = []
-        layers = soup.find_all("div", attrs={"class": "read__credit__item"})
-        for reporter in layers:
-            reporter = reporter.find("a")
-            if reporter:
-                reporter = reporter.get_text(" ")
-                if reporter:
-                    reporter = reporter.strip()
-                    reporters.append(reporter)
+        reporters: List[str] = []
+        seen = set()
+
+        def _add(name: str) -> None:
+            cleaned = " ".join(name.split()).strip(" ,;:-")
+            if not cleaned:
+                return
+            key = cleaned.casefold()
+            if key not in seen:
+                seen.add(key)
+                reporters.append(cleaned)
+
+        for item in soup.find_all("div", attrs={"class": "read__credit__item"}):
+            role = self._credit_item_role(item)
+            if not self._is_reporter_credit_role(role):
+                continue
+            for link in item.find_all("a"):
+                _add(link.get_text(" "))
+
+        for block in soup.find_all("div", attrs={"class": "credit-title"}):
+            role_el = block.find("p")
+            if not role_el or not self._is_reporter_credit_role(role_el.get_text(" ")):
+                continue
+            name_els = block.find_all("div", attrs={"class": "credit-title-nameEditor"})
+            if not name_els:
+                name_els = block.find_all("div", attrs={"class": "credit-title-name"})
+            for name_el in name_els:
+                _add(name_el.get_text(" "))
 
         return reporters

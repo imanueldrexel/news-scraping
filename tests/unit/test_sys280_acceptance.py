@@ -64,7 +64,7 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(entity_pages, "ENTITY_RAIL", "comention")
     monkeypatch.setattr(entity_pages, "TIMELINE_OFF_FLAG", tmp_path / "absent.flag")
     monkeypatch.setattr(entity_pages, "TIMELINE_ENABLED", True)
-    return TestClient(app_mod.app), w, store, tmp_path
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"}), w, store, tmp_path
 
 
 class _Tree(HTMLParser):

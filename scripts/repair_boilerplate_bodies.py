@@ -15,14 +15,13 @@ retrieves and the extractor reads.
 
   Step 2, `--apply --source NAME`, repairs one source (owner decision 2026-10-04: per source,
   DETIK first). Holding the run lock throughout, in this order:
-    1. back up NEWS_L1/NEWS_L2 and the rows about to change (backups/sys73_<source>_<stamp>/);
-    2. delete the changed articles' vectors from both indexes (one atomic, generation-checked save each);
-    3. one SQL transaction: delete their entity mentions (and reset those articles for extraction), delete
-       their chunk rows, write the cleaned text;
-    4. re-chunk and re-embed them from the stored text in blocks of --block articles, one FAISS flush per
-       block (`deferred_embeddings`), until --until HH:MM (local) if given;
-    5. recompute the counters of the entities that lost mentions (SYS-20).
-  Killed or stopped at the deadline between 3 and 4, the articles have no chunks and nothing else
+    1. back up the rows about to change (backups/sys73_<source>_<stamp>/rows.json);
+    2. one SQL transaction: delete their entity mentions (and reset those articles for extraction), delete
+       their chunk rows (the DELETE queues each for Qdrant, SYS-293), write the cleaned text;
+    3. re-chunk them from the stored text in blocks of --block articles, one reconcile per block
+       (`deferred_embeddings`: the reconciler embeds the new rows, SYS-304), until --until HH:MM (local) if given;
+    4. recompute the counters of the entities that lost mentions (SYS-20).
+  Killed or stopped at the deadline between 2 and 3, the articles have no chunks and nothing else
   changes: `--rechunk-only` (or scripts/backfill_orphan_chunks.py) finishes the job. The step is
   idempotent: a second run finds no article whose cleaned text differs.
 
@@ -59,7 +58,7 @@ from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlch
 # DBT-67 (ADR-015): the shared repair steps. Imported by name, so a test that patches this script's
 # name patches this script's call; BACKUP_DIR is read in the module (redirect store_repair.BACKUP_DIR).
 from newscrawler.tools.store_repair import (  # noqa: E402
-    DEFAULT_BLOCK, MIN_RUN_MINUTES, backup, crawl_running, delete_vectors, faiss_dirs, parse_until, rechunk,
+    DEFAULT_BLOCK, MIN_RUN_MINUTES, backup, crawl_running, parse_until, rechunk,
     recount_entity_counts, too_close,
 )
 
@@ -232,7 +231,6 @@ def _apply_locked(args, source, client, make_repo) -> int:
     # SYS-111: one deadline for the whole run. Resolved again after a rewrite that outlasted it,
     # "HH:MM" would mean tomorrow and the re-chunk would never stop.
     deadline = parse_until(args.until)
-    dirs = faiss_dirs()
     if not args.rechunk_only and too_close(deadline):
         logger.error("--until %s is less than %d minutes away; refusing before any backup or delete (SYS-111)",
                      args.until, MIN_RUN_MINUTES)
@@ -240,19 +238,17 @@ def _apply_locked(args, source, client, make_repo) -> int:
     with client.get_session() as session:
         logger.info("database: %s", session.execute(text("SELECT current_database()")).scalar())
         if crawl_running(session):
-            logger.error("a crawl_log row is 'started' in the last 4 h; refusing to rewrite FAISS under a running crawl")
+            logger.error("a crawl_log row is 'started' in the last 4 h; refusing to rewrite chunks under a running crawl")
             return 2
         rows = session.execute(text(
             "SELECT a.sitemap_id, a.extracted_text FROM articles a JOIN sitemaps s USING (sitemap_id) "
             "WHERE s.sources = :w ORDER BY a.sitemap_id"), {"w": source}).fetchall()
     targets = [] if args.rechunk_only else select_targets((r.sitemap_id, r.extracted_text) for r in rows)
     logger.info("%s: %d article(s), %d to rewrite", source, len(rows), len(targets))
-    summary = {"rewritten": 0, "mentions_deleted": 0, "reset_for_extraction": 0, "chunk_rows_deleted": 0,
-               "vectors_deleted": 0}
+    summary = {"rewritten": 0, "mentions_deleted": 0, "reset_for_extraction": 0, "chunk_rows_deleted": 0}
     if targets:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        summary["backup"] = backup(client, source, targets, dirs, stamp)
-        summary["vectors_deleted"] = sum(delete_vectors(targets, dirs).values())
+        summary["backup"] = backup(client, source, targets, stamp)
         with client.get_session() as session:
             m, reset, c, n = rewrite_rows(session, targets)
         summary.update(mentions_deleted=m, reset_for_extraction=reset, chunk_rows_deleted=c, rewritten=n)
@@ -286,15 +282,15 @@ def main(argv=None) -> int:
     parser.add_argument("--apply", action="store_true", help="Write: repair --source (default: the dry run)")
     parser.add_argument("--rechunk-only", action="store_true",
                         help="With --apply: only re-chunk the source's articles that have no chunks")
-    parser.add_argument("--block", type=int, default=DEFAULT_BLOCK, help="Articles per FAISS flush (default 1000)")
+    parser.add_argument("--block", type=int, default=DEFAULT_BLOCK, help="Articles per reconcile (default 1000)")
     parser.add_argument("--until", default=None, metavar="HH:MM", help="Stop starting blocks at this local time")
     args = parser.parse_args(argv)
 
     if args.apply or args.rechunk_only:
         if not args.source:
             parser.error("--apply needs --source (one source at a time)")
-        # OPS-26/DBT-43: this writes NEWS_L1/L2; refuse at the door while a crawl holds the run lock,
-        # before the database or the indexes are touched.
+        # OPS-26/DBT-43: this rewrites chunks; refuse at the door while a crawl holds the run lock,
+        # before the database is touched.
         from newscrawler.tools.run_lock import refused_by_run_lock
         if refused_by_run_lock(logger):
             return 2

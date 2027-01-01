@@ -1,10 +1,11 @@
 import collections
 import json
 import logging
+from collections import ChainMap
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, Optional, Tuple
 
 from newscrawler.core.constants import (
     GEMINI_DAILY_CALL_LIMIT,
@@ -18,7 +19,7 @@ from newscrawler.core.constants import (
 )
 from newscrawler.core.comentions import is_initials_only
 from newscrawler.core.entity_normalizer import EntityNormalizer
-from newscrawler.core.entity_resolution import normalise_org, resolve
+from newscrawler.core.entity_resolution import AnchorIndex, find_organisation, normalise_org, resolve
 from newscrawler.core.extraction_provider import (
     Completion,
     GeminiProvider,
@@ -126,6 +127,18 @@ def normalize_event_type(value) -> Optional[str]:
         return None
     return text if text in EVENT_TYPES else "other"
 
+ROLE_TEXT_MAX_CHARS = 200
+
+
+def clean_role_text(value) -> Optional[str]:
+    if not isinstance(value, str):
+        return None
+    cleaned = " ".join(value.split())
+    if not cleaned:
+        return None
+    return cleaned[:ROLE_TEXT_MAX_CHARS].rstrip() or None
+
+
 ARTICLE_CHARS = 3000   # how much of an article the prompt carries
 
 
@@ -181,6 +194,9 @@ class KnowledgeExtractor:
     anchors = None
     ticker_entities = None
     org_names = None
+    # SYS-388: what the current article added to the caches ({"alias"|"ticker"|"org": {key: entity_id}}), read
+    # first; published to them after its commit, dropped with its rollback.
+    _stage = None
 
     def __init__(self, knowledge_datasource, api_key: str = None,
                  model_name: str = None, daily_limit: int = None,
@@ -205,7 +221,7 @@ class KnowledgeExtractor:
         self.workers     = max(1, workers or KNOWLEDGE_WORKERS)
         self._now        = now or (lambda: datetime.now(timezone.utc))
         self.normalizer  = EntityNormalizer()
-        self.alias_map: Dict[str, int] = {}
+        self.alias_map: Dict[Tuple[str, str], int] = {}    # (entity_type, normalized_alias) -> entity_id
 
         if self._provider is None:
             logger.warning("No extraction provider configured (KNOWLEDGE_LLM_PROVIDER, GEMINI_API_KEY, "
@@ -241,11 +257,14 @@ class KnowledgeExtractor:
             return ExtractionResult(0, stopped=stop)
 
         self.alias_map = self.ds.load_alias_map()
-        self.anchors = dict(self.ds.load_listed_anchors())
+        self.anchors = AnchorIndex(dict(self.ds.load_listed_anchors()))
         self.ticker_entities = dict(self.ds.load_ticker_entities())
         self.org_names = {}
-        for entity_id, org_name in self.ds.load_organization_names():
-            self.org_names.setdefault(normalise_org(org_name), entity_id)
+        for entity_id, org_name in self.ds.load_organization_names():    # most mentioned first
+            key = normalise_org(org_name)
+            if key:     # a name of legal words only ("PT Tbk") stands for no organisation
+                self.org_names.setdefault(key, entity_id)
+        self._stage = None
         logger.info(f"Loaded {len(self.alias_map)} aliases. Provider {self.model_name}; {self.workers} worker(s); "
                     f"up to {KNOWLEDGE_MAX_PER_RUN} articles this run, {self.batch_size} per query.")
 
@@ -372,15 +391,36 @@ class KnowledgeExtractor:
                 skipped = self._process_extraction(extraction, article_meta, session)
                 self.ds.mark_article_extracted(article_id, session=session)
                 session.commit()
+            self._publish_stage()
             run.processed += 1
             run.initials_skipped += skipped
             logger.debug(f"Processed article {article_id}")
         except Exception as e:
+            self._stage = None      # SYS-388: its ids were rolled back
             # A deterministic, content-specific failure (malformed entity shape, a DB constraint
             # this article's data violates) -- distinct from ProviderTransientError above, and
             # legitimately counts against the cap.
             logger.error(f"Error processing article {article_id}: {e}")
             self.ds.record_extraction_failure(article_id, str(e))
+
+    # ── Caches ───────────────────────────────────────────────────────────────
+
+    def _cache(self, kind: str) -> ChainMap:
+        """The "alias", "ticker" or "org" cache as the current article sees it: a write goes to its stage."""
+        if self._stage is None:
+            self._stage = {"alias": {}, "ticker": {}, "org": {}}
+        if self.ticker_entities is None:
+            self.ticker_entities = {}
+        if self.org_names is None:
+            self.org_names = {}
+        published = {"alias": self.alias_map, "ticker": self.ticker_entities, "org": self.org_names}[kind]
+        return ChainMap(self._stage[kind], published)
+
+    def _publish_stage(self) -> None:
+        for kind in list(self._stage or ()):
+            staged, published = self._cache(kind).maps
+            published.update(staged)
+        self._stage = None
 
     # ── Provider call ────────────────────────────────────────────────────────
 
@@ -397,10 +437,11 @@ class KnowledgeExtractor:
         event_type   = normalize_event_type(extraction.get("event_type"))
         article_text = article_meta["extracted_text"]
 
-        names = [p.get("name", "").strip() for p in self._valid_dicts(extraction.get("persons"))]
+        persons = self._valid_dicts(extraction.get("persons"))
+        names = [p.get("name", "").strip() for p in persons]
         full_names = [n for n in names if len(self.normalizer.normalize(n).split()) > 1]
         initials_skipped = 0
-        for name in names:
+        for person, name in zip(persons, names):
             if not name:
                 continue
             if is_initials_only(name):      # SYS-235: never create a global PERSON entity for initials
@@ -410,7 +451,8 @@ class KnowledgeExtractor:
             if entity_id is None:
                 initials_skipped += 1
                 continue
-            self._insert_mention(entity_id, article_meta, event_type, article_text, name, session)
+            role_text = clean_role_text(person.get("role"))
+            self._insert_mention(entity_id, article_meta, event_type, article_text, name, session, role_text=role_text)
 
         for org in self._valid_dicts(extraction.get("organizations")):
             name = org.get("name", "").strip()
@@ -448,11 +490,12 @@ class KnowledgeExtractor:
                             subtype: Optional[str], ticker: Optional[str], session) -> int:
         """The entity's id. Counting and the seen-dates belong to the mention
         (SYS-20): insert_entity_mention moves them when it inserts one."""
-        entity_id = self.normalizer.resolve_alias(name, self.alias_map)
+        aliases = self._cache("alias")
+        normalized = self.normalizer.normalize(name)
+        entity_id = aliases.get((entity_type, normalized))
         if entity_id:
             return entity_id
 
-        normalized = self.normalizer.normalize(name)
         model = EntityModel(
             name=name,
             normalized_name=normalized,
@@ -461,7 +504,7 @@ class KnowledgeExtractor:
             ticker=ticker,
         )
         entity_id = self.ds.upsert_entity(model, session=session)
-        self.alias_map[normalized] = entity_id
+        aliases[(entity_type, normalized)] = entity_id
         return entity_id
 
     def _resolve_person(self, name: str, full_names: list, session) -> Optional[int]:
@@ -479,35 +522,38 @@ class KnowledgeExtractor:
         return self._resolve_or_upsert(name, "PERSON", subtype=None, ticker=None, session=session)
 
     def _resolve_org(self, name: str, org: dict, session) -> int:
-        """An organisation's entity id (SYS-119, ADR-009): an alias row; else the entity of the ticker its name
-        earns from the anchors (`resolve`: the model's own ticker earns nothing); else the entity with the same
-        normalise_org name; else a new one, with the ticker only if the name earned it."""
-        entity_id = self.normalizer.resolve_alias(name, self.alias_map)
-        if entity_id:
-            return entity_id
-        ticker = resolve(name, org.get("ticker"), self.anchors or {}).ticker
-        key = normalise_org(name)
-        entity_id = (self.ticker_entities or {}).get(ticker) if ticker else (self.org_names or {}).get(key)
-        if entity_id:
-            return entity_id
+        """An organisation's entity id (SYS-119, ADR-009, ADR-058): an alias row; else `find_organisation` with the
+        ticker its name earns from the anchors (`resolve`: the model's own ticker earns nothing); else a new one,
+        with the ticker only if the name is the company itself."""
+        aliases = self._cache("alias")
         normalized = self.normalizer.normalize(name)
+        entity_id = aliases.get(("ORGANIZATION", normalized))
+        if entity_id:
+            return entity_id
+        if not isinstance(self.anchors, AnchorIndex):
+            self.anchors = AnchorIndex(self.anchors or {})
+        found = resolve(name, org.get("ticker"), self.anchors)
+        key = normalise_org(name)
+        tickers, names = self._cache("ticker"), self._cache("org")
+        entity_id = find_organisation(found.ticker, found.tier, key, tickers, names,
+                                      lambda e, t: self.ds.attach_ticker(e, t, session=session))
+        if entity_id:
+            return entity_id
+        ticker = found.ticker if found.tier == 1 else None
         entity_id = self.ds.upsert_entity(EntityModel(
             name=name, normalized_name=normalized, entity_type="ORGANIZATION",
             subtype=self._infer_subtype({**org, "ticker": ticker}), ticker=ticker), session=session)
-        self.alias_map[normalized] = entity_id
-        if self.org_names is None:
-            self.org_names = {}
+        aliases[("ORGANIZATION", normalized)] = entity_id
         if key:
-            self.org_names.setdefault(key, entity_id)
+            names.setdefault(key, entity_id)
         if ticker:
-            if self.ticker_entities is None:
-                self.ticker_entities = {}
-            self.ticker_entities.setdefault(ticker, entity_id)
+            tickers.setdefault(ticker, entity_id)
         return entity_id
 
     def _insert_mention(self, entity_id: int, article_meta: dict,
                          event_type: Optional[str], article_text: str,
-                         entity_name: str, session) -> None:
+                         entity_name: str, session,
+                         role_text: Optional[str] = None) -> None:
         posted_at  = self._posted_at_to_date(article_meta["posted_at"])
         chunk_id   = self.ds.get_l1_chunk_id_for_article(article_meta["sitemap_id"])
         snippet    = self.normalizer.extract_context_snippet(article_text, entity_name)
@@ -521,6 +567,7 @@ class KnowledgeExtractor:
             event_type=event_type,
             posted_at=posted_at,
             source=article_meta["source"],
+            role_text=role_text,
         )
         self.ds.insert_entity_mention(model, session=session)
 

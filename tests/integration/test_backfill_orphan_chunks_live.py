@@ -1,6 +1,7 @@
 """
 DBT-24 (#79) / DBT-19 (#69): scripts/backfill_orphan_chunks.py against a live
-PostgreSQL and a real (temp-directory) FAISS store.
+PostgreSQL. SYS-304: the script saves rows and queues them; the reconciler (stubbed in `no_embed`, a safety
+net: it needs Qdrant and MiniLM) is what embeds them, in the nightly index upkeep.
 
 backfill_chunks.py was deleted under DBT-24 because its own test module seeded
 json.dumps(paragraphs) -- a format the live pipeline stopped writing at SYS-18 --
@@ -12,15 +13,13 @@ module is the test that ticket asked for, pointed at the tool that survives:
     script is a no-op on it; a second run writes nothing),
   * an article missing only one level IS selected (SYS-25's level-aware WHERE --
     the DBT-19 mutation survivor: no test used to exercise this clause),
-  * every vector it writes lands in NEWS_L1/NEWS_L2 (not a side index) and is
-    found by ChunkFAISSDatasource.search_l2().
+  * every row it writes has a NULL embedding_id, status 'embedded', and a
+    chunk_index_queue row in the same transaction (SYS-304, ADR-040 P2-c).
 
-Uses a temp FAISS directory, never the real NEWS_L1/NEWS_L2.
+Writes no FAISS index, whatever the working directory.
 """
 import importlib.util
 import os
-import shutil
-import tempfile
 import uuid
 
 import pytest
@@ -52,6 +51,8 @@ def client():
             s.execute(text("SELECT 1"))
     except Exception as exc:
         pytest.skip(f"Cannot connect to test DB: {exc}")
+    with c.get_session() as s:
+        t0 = s.execute(text("SELECT clock_timestamp()")).scalar()
     yield c
     with c.get_session() as s:
         s.execute(text("DELETE FROM chunks WHERE sitemap_id IN (SELECT sitemap_id FROM sitemaps WHERE sources = :s)"),
@@ -59,17 +60,27 @@ def client():
         s.execute(text("DELETE FROM articles WHERE sitemap_id IN (SELECT sitemap_id FROM sitemaps WHERE sources = :s)"),
                   {"s": SOURCE})
         s.execute(text("DELETE FROM sitemaps WHERE sources = :s"), {"s": SOURCE})
+        s.execute(text("DELETE FROM chunk_index_queue WHERE enqueued_at >= :t"), {"t": t0})
         s.commit()
 
 
 @pytest.fixture
-def temp_faiss_dirs(monkeypatch):
-    tmp = tempfile.mkdtemp(prefix="dbt24_faiss_")
-    import newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source as mod
-    monkeypatch.setattr(mod, "VECTOR_DB_NAME_L1", f"{tmp}/L1")
-    monkeypatch.setattr(mod, "VECTOR_DB_NAME_L2", f"{tmp}/L2")
-    yield tmp
-    shutil.rmtree(tmp, ignore_errors=True)
+def no_embed(monkeypatch):
+    """The reconciler needs Qdrant and MiniLM: stub it, the rows it would embed stay queued."""
+    from newscrawler.infrastructure.repositories.dataflow.data_flow_repository_impl import DataFlowRepositoryImpl
+    called = []
+    monkeypatch.setattr(DataFlowRepositoryImpl, "reconcile_index",
+                        lambda self, chunk_ids=None, drain=False: called.append(chunk_ids) or None)
+    return called
+
+
+def _queued(client, sid):
+    """(chunk_level, embedding_id, chunk_status, queued) per chunk row of the sitemap."""
+    with client.get_session() as s:
+        return s.execute(text(
+            "SELECT c.chunk_level, c.embedding_id, c.chunk_status, "
+            "EXISTS (SELECT 1 FROM chunk_index_queue q WHERE q.chunk_id = c.chunk_id) "
+            "FROM chunks c WHERE c.sitemap_id = :sid ORDER BY c.chunk_level, c.chunk_index"), {"sid": sid}).fetchall()
 
 
 def _prose(marker, paragraphs=3, words=100):
@@ -128,7 +139,7 @@ class TestSelection:
         assert _chunk_levels(client, orphan) == {}, "dry-run must not write"
         assert _chunk_levels(client, missing_l2) == {1: 1}, "dry-run must not write"
 
-    def test_already_chunked_article_is_a_no_op(self, script, client, temp_faiss_dirs):
+    def test_already_chunked_article_is_a_no_op(self, script, client, no_embed):
         """DBT-24's Done-when: real mode against a live-style chunked article writes
         nothing and exits cleanly (the deleted script crashed here on
         chunks_sitemap_level_index_uq after loading the model)."""
@@ -140,11 +151,10 @@ class TestSelection:
 
         assert summary == {"selected": 0, "repaired": 0, "empty": 0, "failed": 0}
         assert _chunk_levels(client, complete) == {1: 1, 2: 1}
-        assert not os.path.exists(os.path.join(temp_faiss_dirs, "L2", "index.faiss")), "nothing embedded"
 
 
 class TestRepair:
-    def test_prose_article_gets_l1_and_l2_chunks_findable_by_search_l2(self, script, client, temp_faiss_dirs):
+    def test_prose_article_gets_l1_and_l2_chunks_queued_for_the_reconciler(self, script, client, no_embed):
         marker = f"DBT24 unik{uuid.uuid4().hex[:8]}"
         sid = _seed_article(client, marker)
 
@@ -158,40 +168,25 @@ class TestRepair:
         # behaviour) would collapse it.
         assert levels.get(2, 0) >= 2, levels
 
-        # The vectors are in the real store the pipeline reads, and search_l2 finds them.
-        from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import (
-            ChunkFAISSDatasource,
-        )
-        faiss_ds = ChunkFAISSDatasource()
-        hits = faiss_ds.search_l2(f"{marker} paragraf 1", k=5)
-        assert any(h["sitemap_id"] == sid for h in hits), hits
+        # SYS-304: a NULL embedding_id, status 'embedded', and a queue row from the same transaction.
+        rows = _queued(client, sid)
+        assert rows and all(eid is None and status == "embedded" and queued for _, eid, status, queued in rows), rows
 
-        with client.get_session() as s:
-            rows = s.execute(text("SELECT chunk_level, embedding_id FROM chunks WHERE sitemap_id = :sid"),
-                             {"sid": sid}).fetchall()
-        l2_docstore_ids = set(faiss_ds.vs_l2.docstore._dict)
-        l1_docstore_ids = set(faiss_ds.vs_l1.docstore._dict)
-        for level, eid in rows:
-            assert eid in (l1_docstore_ids if level == 1 else l2_docstore_ids), (level, eid)
-
-    def test_second_run_is_a_no_op(self, script, client, temp_faiss_dirs):
+    def test_second_run_is_a_no_op(self, script, client, no_embed):
         sid = _seed_article(client, "DBT24 twice")
 
         first = script.main(["--website", SOURCE])
         levels_after_first = _chunk_levels(client, sid)
-        from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import (
-            ChunkFAISSDatasource,
-        )
-        vectors_after_first = ChunkFAISSDatasource().vs_l2.index.ntotal
+        rows_after_first = _queued(client, sid)
 
         second = script.main(["--website", SOURCE])
 
         assert first["repaired"] == 1
         assert second == {"selected": 0, "repaired": 0, "empty": 0, "failed": 0}
         assert _chunk_levels(client, sid) == levels_after_first
-        assert ChunkFAISSDatasource().vs_l2.index.ntotal == vectors_after_first
+        assert _queued(client, sid) == rows_after_first
 
-    def test_article_missing_only_l2_gets_only_l2(self, script, client, temp_faiss_dirs):
+    def test_article_missing_only_l2_gets_only_l2(self, script, client, no_embed):
         """SYS-25's level-aware selection + save_chunk_data's (sitemap_id, level)
         dedup: the existing L1 row is kept, only L2 is written."""
         sid = _seed_article(client, "DBT24 onlyL2")
@@ -207,8 +202,10 @@ class TestRepair:
             l1_eid = s.execute(text("SELECT embedding_id FROM chunks WHERE sitemap_id = :sid AND chunk_level = 1"),
                                {"sid": sid}).scalar()
         assert l1_eid.startswith("seeded-"), "the pre-existing L1 row must be untouched"
+        l2 = [r for r in _queued(client, sid) if r[0] == 2]
+        assert l2 and all(eid is None and status == "embedded" and queued for _, eid, status, queued in l2), l2
 
-    def test_empty_prose_is_skipped_not_failed(self, script, client, temp_faiss_dirs):
+    def test_empty_prose_is_skipped_not_failed(self, script, client, no_embed):
         sid = _seed_article(client, "DBT24 empty", extracted_text="")
 
         summary = script.main(["--website", SOURCE])

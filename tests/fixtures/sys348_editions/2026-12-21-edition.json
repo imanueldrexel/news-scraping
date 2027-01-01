@@ -1,0 +1,524 @@
+{
+  "date": "2026-12-21",
+  "title": "Rangkuman Berita",
+  "dateline": "Senin, 21 Desember 2026 · ±5 menit baca",
+  "sixty_seconds": [
+    "Rapat di Hambalang membahas kebijakan subsidi dan kompensasi energi 2027.",
+    "DKPP memberhentikan Ketua KPU Afifuddin dan Idham Holik terkait pencalonan Gibran.",
+    "Pemerintah menargetkan KEK berkontribusi 0,5%-1% terhadap pertumbuhan ekonomi nasional."
+  ],
+  "market_strip": [
+    {
+      "symbol": "IHSG",
+      "label": "IHSG",
+      "value": "5.191,83",
+      "change": "0,01%",
+      "change_pct": 0.01,
+      "direction": "up",
+      "source_url": "https://investasi.kontan.co.id/news/ihsg-menguat-tipis-senin-2112-simak-proyeksi-dan-rekomendasi-sahamnya?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": true,
+      "as_of": "2026-12-21"
+    },
+    {
+      "symbol": "USD/IDR",
+      "label": "USD/IDR",
+      "value": "Rp18.402",
+      "change": "0,06 persen",
+      "change_pct": 0.06,
+      "direction": "up",
+      "source_url": "https://investasi.kontan.co.id/news/rupiah-menguat-ke-rp-18402-pada-senin-2112-cek-proyeksinya-untuk-selasa-2212?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-21"
+    },
+    {
+      "symbol": "EMAS_ANTAM",
+      "label": "Emas Antam",
+      "value": "Rp2.458.000 per gram",
+      "change": "",
+      "change_pct": null,
+      "direction": "flat",
+      "source_url": "https://finansial.kontan.co.id/news/harga-buyback-emas-antam-hari-ini-21-desember-2026-belum-berubah-cek-nilai-per-gram?page=all",
+      "source_name": "Kontan",
+      "verified_by_lake": false,
+      "as_of": "2026-12-21"
+    },
+    {
+      "symbol": "MINYAK",
+      "label": "Minyak Brent",
+      "value": "US$90,50 per barel",
+      "change": "0,53%",
+      "change_pct": 0.53,
+      "direction": "up",
+      "source_url": "https://www.beritasatu.com/ekonomi/3050049/harga-minyak-dunia-naik-di-tengah-kekhawatiran-pasokan?page=all",
+      "source_name": "Beritasatu",
+      "verified_by_lake": false,
+      "as_of": "2026-12-21"
+    }
+  ],
+  "lead_stories": [
+    {
+      "id": 10,
+      "topic": "commodities_energy",
+      "section_name": "Komoditas & Energi",
+      "judul": "Prabowo Bahas Subsidi Energi 2027 di Hambalang",
+      "inti": "Presiden Prabowo Subianto memanggil sejumlah menteri dan pimpinan lembaga ke Hambalang, Senin (21/12/2026), membahas subsidi dan kompensasi energi 2027.",
+      "poin": [
+        "Sekretaris Kemenko Perekonomian Susiwijono Moegiarso menyebut rapat membahas kebijakan subsidi dan kompensasi energi untuk tahun anggaran 2027.",
+        "Menko Perekonomian Airlangga Hartarto telah melaporkan kebijakan energi kepada Prabowo, termasuk subsidi dan kompensasi 2027."
+      ],
+      "mengapa_penting": "",
+      "prose": "Presiden Prabowo Subianto menggelar rapat terbatas di kediamannya di Hambalang, Kabupaten Bogor, Senin (21/12/2026), memanggil Wapres Andi Amran Sulaiman, sejumlah menteri Kabinet Merah Putih, serta pimpinan lembaga ekonomi dan keuangan. Sekretaris Kemenko Perekonomian Susiwijono Moegiarso menyebut salah satu pembahasan adalah kebijakan subsidi dan kompensasi energi untuk tahun anggaran 2027.\n\nRapat ini membahas arah kebijakan subsidi dan kompensasi energi untuk tahun anggaran 2027, termasuk harga BBM bersubsidi. Sebelumnya, Prabowo juga menggelar ratas di Hambalang pada Minggu (20/12) bersama Wapres Andi Amran Sulaiman dan sejumlah menteri untuk mengevaluasi perkembangan sejumlah program.",
+      "portals": 25,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://nasional.kontan.co.id/news/prabowo-panggil-menkeu-hingga-bos-bi-rapat-di-hambalang-bahas-apa?page=all",
+          "headline": "Prabowo Panggil Menkeu hingga Bos BI Rapat di Hambalang, Bahas Apa?",
+          "sitemap_id": 643733
+        },
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/macroeconomy/466700/prabowo-kumpulkan-wapres-menkeu-gubernur-bi-dan-ketua-ojk-di-hambalang?page=all",
+          "headline": "Prabowo Kumpulkan Wapres, Menkeu, Gubernur BI, dan Ketua OJK di Hambalang",
+          "sitemap_id": 642847
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261221151937-4-796040/prabowo-panggil-menteri-menteri-ke-hambalang-bahas-bbm-subsidi-2027?page=all",
+          "headline": "Prabowo Panggil Menteri-Menteri ke Hambalang, Bahas BBM Subsidi 2027",
+          "sitemap_id": 641250
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-20",
+          "label": "Prabowo Ratas di Hambalang Bahas Kesiapan Pasokan Energi Saat Nataru",
+          "sitemap_id": 639871,
+          "source": "CNN Indonesia"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Presiden Prabowo Subianto menggelar rapat terbatas di kediamannya di Hambalang, Kabupaten Bogor, Senin (21/12/2026), memanggil Wapres Andi Amran Sulaiman, sejumlah menteri Kabinet Merah Putih, serta pimpinan lembaga ekonomi dan keuangan. Sekretaris Kemenko Perekonomian Susiwijono Moegiarso menyebut salah satu pembahasan adalah kebijakan subsidi dan kompensasi energi untuk tahun anggaran 2027.",
+      "why_it_matters": "Rapat ini membahas arah kebijakan subsidi dan kompensasi energi untuk tahun anggaran 2027, termasuk harga BBM bersubsidi.",
+      "watch_next": ""
+    },
+    {
+      "id": 16,
+      "topic": "politics_government",
+      "section_name": "Politik & Pemerintahan",
+      "judul": "DKPP Pecat Ketua dan Anggota KPU soal Ijazah Gibran",
+      "inti": "DKPP memberhentikan Ketua KPU Mochammad Afifuddin dan anggota KPU Idham Holik terkait pelanggaran etik pencalonan Gibran pada Senin (21/12/2026).",
+      "poin": [
+        "DKPP membacakan empat perkara terkait pencalonan Gibran, yaitu Nomor 26-PKE-DKPP/XI/2026, 27-PKE-DKPP/XI/2026, 29-PKE-DKPP/XI/2026, dan 31-PKE-DKPP/XI/2026.",
+        "DKPP menilai Idham Holik bertanggung jawab etik paling berat karena memutuskan norma pengecualian persyaratan ijazah SMA dalam PKPU 19/2023."
+      ],
+      "mengapa_penting": "Menurut pakar hukum pemilu UI Titi Anggraini, putusan DKPP merupakan pukulan berat bagi kelembagaan KPU.",
+      "prose": "DKPP memberhentikan Ketua KPU Mochammad Afifuddin dan anggota KPU Idham Holik dalam empat perkara etik pencalonan Gibran Rakabuming Raka sebagai cawapres 2024, terkait Pasal 18 ayat (3) PKPU 19/2023 dan verifikasi ijazah.\n\nPakar hukum pemilu UI Titi Anggraini menilai putusan ini pukulan berat bagi kelembagaan KPU. Anggota Komisi II DPR Ahmad Doli Kurnia menyebutnya berpotensi membuka dugaan keterlibatan pihak lain. DKPP mulai menyidangkan empat perkara etik pencalonan Gibran pada 22 November. Dalam sidang, mantan Ketua KPU Hasyim Asy'ari membantah Pasal 18 ayat (3) PKPU 19/2023 dibuat untuk meloloskan Gibran.",
+      "portals": 25,
+      "sources": [
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/national/466704/komisi-ii-dpr-sebut-kasus-pencalonan-gibran-berpotensi-buka-39kotak-pandora39?page=all",
+          "headline": "Komisi II DPR Sebut Kasus Pencalonan Gibran Berpotensi Buka 'Kotak Pandora'",
+          "sitemap_id": 642844
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261221144408-4-796011/dkpp-berhentikan-ketua-kpu-mochammad-afifuddin-kasus-ijazah-gibran?page=all",
+          "headline": "DKPP Berhentikan Ketua KPU Mochammad Afifuddin, Kasus Ijazah Gibran",
+          "sitemap_id": 641259
+        },
+        {
+          "outlet": "Kompas.com",
+          "url": "https://nasional.kompas.com/read/2026/12/21/18534211/pakar-sebut-putusan-dkpp-pukulan-berat-bagi-kpu?page=all",
+          "headline": "Pakar Sebut Putusan DKPP Pukulan Berat bagi KPU",
+          "sitemap_id": 643160
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-22",
+          "label": "Besok DKPP Periksa KPU-Bawaslu Kasus Dugaan Pelanggaran dalam Verifikasi Ijazah Gibran",
+          "sitemap_id": 481131,
+          "source": "Tribunnews"
+        },
+        {
+          "date": "2026-11-24",
+          "label": "Sidang Etik Pencalonan Gibran, DKPP Panggil Ahmad Doli hingga Dirjen Dikdasmen",
+          "sitemap_id": 489393,
+          "source": "Okezone"
+        },
+        {
+          "date": "2026-11-25",
+          "label": "Eks Ketua KPU Bantah Pasal 18 Ayat 3 PKPU Dibuat untuk Loloskan Gibran",
+          "sitemap_id": 494565,
+          "source": "Beritasatu"
+        },
+        {
+          "date": "2026-11-26",
+          "label": "Kesaksian Kemenkum, Kemendikdasmen & DPR soal Pasal Gibran di DKPP",
+          "sitemap_id": 494676,
+          "source": "CNN Indonesia"
+        },
+        {
+          "date": "2026-11-27",
+          "label": "DKPP Didesak Jatuhkan Sanksi Pemberhentian Tetap Terkait Perkara PKPU 19 Tahun 2023",
+          "sitemap_id": 504434,
+          "source": "SINDOnews"
+        },
+        {
+          "date": "2026-12-01",
+          "label": "DKPP Ungkap Fakta Pesan 'Perintah Pak Sekjen' dalam Pembahasan Draf PKPU 2023",
+          "sitemap_id": 523596,
+          "source": "Okezone"
+        },
+        {
+          "date": "2026-12-03",
+          "label": "Sidang DKPP Gibran: Pesan WhatsApp Tahun 2023 Berisi Perintah Pak Sekjen Terkuak!",
+          "sitemap_id": 548305,
+          "source": "Warta Ekonomi"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "DKPP memberhentikan Ketua KPU Mochammad Afifuddin dan anggota KPU Idham Holik dalam empat perkara etik pencalonan Gibran Rakabuming Raka sebagai cawapres 2024, terkait Pasal 18 ayat (3) PKPU 19/2023 dan verifikasi ijazah.",
+      "why_it_matters": "Pakar hukum pemilu UI Titi Anggraini menilai putusan ini pukulan berat bagi kelembagaan KPU. Anggota Komisi II DPR Ahmad Doli Kurnia menyebutnya berpotensi membuka dugaan keterlibatan pihak lain.",
+      "watch_next": ""
+    },
+    {
+      "id": 4,
+      "topic": "macro_policy",
+      "section_name": "Kebijakan & Makroekonomi",
+      "judul": "Pemerintah Dorong KEK Jadi Motor Pertumbuhan Ekonomi",
+      "inti": "Pemerintah membidik kontribusi KEK 0,5%-1% terhadap pertumbuhan ekonomi nasional demi target 8% pada 2029.",
+      "poin": [
+        "Realisasi investasi kumulatif KEK mencapai Rp382,2 triliun hingga kuartal III-2026, melibatkan 517 pelaku usaha.",
+        "Dewan KEK bersama Kementerian Investasi membidik tambahan investasi baru Rp300 triliun pada 2027."
+      ],
+      "mengapa_penting": "KEK didorong memperkuat hilirisasi dan mendiversifikasi sumber pertumbuhan baru di luar Pulau Jawa.",
+      "prose": "Pemerintah membidik kontribusi Kawasan Ekonomi Khusus sebesar 0,5% hingga 1% terhadap pertumbuhan ekonomi nasional, bagian dari upaya mengejar pertumbuhan 8% pada 2029. Hingga kuartal III-2026, investasi kumulatif KEK mencapai Rp382,2 triliun.\n\nKEK perlu memperkuat hilirisasi dan mendiversifikasi sumber pertumbuhan baru, khususnya di luar Pulau Jawa, agar target kontribusi itu tercapai. Sejak akhir November, realisasi investasi 25 KEK dilaporkan menembus Rp382 triliun dengan serapan ratusan ribu tenaga kerja, lalu pemerintah memperkuat KEK berbasis industri sebagai pusat hilirisasi dan manufaktur. Pemerintah meminta pengelola KEK menyiapkan proyek siap investasi pada 2027.",
+      "portals": 18,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://nasional.kontan.co.id/news/kejar-target-ekonomi-8-pemerintah-dorong-kek-jadi-motor-pertumbuhan-perekonomian?page=all",
+          "headline": "Kejar Target Ekonomi 8%, Pemerintah Dorong KEK Jadi Motor Pertumbuhan Perekonomian",
+          "sitemap_id": 643732
+        },
+        {
+          "outlet": "Investor.id",
+          "url": "https://investor.id/macroeconomy/466742/pemerintah-perkuat-kek-untuk-dorong-hilirisasi-dan-sumber-pertumbuhan-baru?page=all",
+          "headline": "Pemerintah Perkuat KEK untuk Dorong Hilirisasi dan Sumber Pertumbuhan Baru",
+          "sitemap_id": 646609
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261221142504-4-796006/pemerintah-minta-kek-siapkan-proyek-siap-investasi-pada-2027?page=all",
+          "headline": "Pemerintah Minta KEK Siapkan Proyek Siap Investasi pada 2027",
+          "sitemap_id": 641235
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-30",
+          "label": "Investasi 25 KEK Tembus Rp 382 Triliun, Serap 302.000 Tenaga Kerja",
+          "sitemap_id": 515140,
+          "source": "Kompas.com"
+        },
+        {
+          "date": "2026-12-01",
+          "label": "Investasi KEK Tembus Rp382,2 Triliun hingga September 2026",
+          "sitemap_id": 518997,
+          "source": "CNN Indonesia"
+        },
+        {
+          "date": "2026-12-02",
+          "label": "Bertabur Fasilitas, Investasi Masuk KEK Rp382,2 T hingga Q3-2026",
+          "sitemap_id": 524482,
+          "source": "CNBC Indonesia"
+        },
+        {
+          "date": "2026-12-07",
+          "label": "Hilirisasi dan Manufaktur Jadi Andalan KEK Industri untuk Dongkrak Ekonomi Daerah",
+          "sitemap_id": 560797,
+          "source": "Suara.com"
+        },
+        {
+          "date": "2026-12-08",
+          "label": "Perkuat Hilirisasi dan Manufaktur, Kawasan Ekonomi Khusus Industri Dorong Ekonomi Daerah",
+          "sitemap_id": 567134,
+          "source": "Tribunnews"
+        }
+      ],
+      "terkait_tickers": [],
+      "is_arc": true,
+      "what": "Pemerintah membidik kontribusi Kawasan Ekonomi Khusus sebesar 0,5% hingga 1% terhadap pertumbuhan ekonomi nasional, bagian dari upaya mengejar pertumbuhan 8% pada 2029. Hingga kuartal III-2026, investasi kumulatif KEK mencapai Rp382,2 triliun.",
+      "why_it_matters": "KEK perlu memperkuat hilirisasi dan mendiversifikasi sumber pertumbuhan baru, khususnya di luar Pulau Jawa, agar target kontribusi itu tercapai.",
+      "watch_next": "Pemerintah meminta pengelola KEK menyiapkan proyek siap investasi pada 2027."
+    },
+    {
+      "id": 13,
+      "topic": "consumer",
+      "section_name": "Konsumen & Bisnis",
+      "judul": "Pertamina diskon avtur 10% di 36 bandara selama Nataru",
+      "inti": "Pertamina Patra Niaga memberi stimulus harga avtur hingga 10% di 36 bandara pada 22 Desember 2026-10 Januari 2027.",
+      "poin": [
+        "Diskon berlaku untuk mendukung keterjangkauan tarif penerbangan domestik selama Natal 2026 dan Tahun Baru 2027.",
+        "Pjs. VP Corporate Communication Pertamina Patra Niaga Eko Kristiawan menyebut kebijakan ini menggandeng Ditjen Perhubungan Udara Kemenhub."
+      ],
+      "mengapa_penting": "Kebijakan diharapkan menekan biaya operasional maskapai dan menjaga keterjangkauan harga tiket pesawat domestik.",
+      "prose": "",
+      "portals": 18,
+      "sources": [
+        {
+          "outlet": "Kontan",
+          "url": "https://industri.kontan.co.id/news/pertamina-patra-niaga-beri-stimulus-harga-avtur-hingga-10-di-36-bandara-saat-nataru?page=all",
+          "headline": "Pertamina Patra Niaga Beri Stimulus Harga Avtur hingga 10% di 36 Bandara Saat Nataru",
+          "sitemap_id": 643821
+        },
+        {
+          "outlet": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/news/20261221130430-8-795975/video-pertamina-beri-diskon-avtur-hingga-10?page=all",
+          "headline": "Video: Pertamina Beri Diskon Avtur hingga 10%",
+          "sitemap_id": 641239
+        },
+        {
+          "outlet": "IDX Channel",
+          "url": "https://www.idxchannel.com/economics/pertamina-diskon-avtur-hingga-10-persen-di-36-bandara-selama-nataru?page=all",
+          "headline": "Pertamina Diskon Avtur hingga 10 Persen di 36 Bandara Selama Nataru",
+          "sitemap_id": 642515
+        }
+      ],
+      "timeline": [],
+      "terkait_tickers": [],
+      "is_arc": false,
+      "what": "Pertamina Patra Niaga memberi stimulus harga avtur hingga 10% di 36 bandara pada 22 Desember 2026-10 Januari 2027.",
+      "why_it_matters": "Kebijakan diharapkan menekan biaya operasional maskapai dan menjaga keterjangkauan harga tiket pesawat domestik.",
+      "watch_next": ""
+    }
+  ],
+  "quick_hits": [
+    {
+      "id": 1,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "IHSG menguat tipis 0,01% ke 5.191,83 pada Senin (21/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://investasi.kontan.co.id/news/ihsg-menguat-tipis-senin-2112-simak-proyeksi-dan-rekomendasi-sahamnya?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 2,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Rupiah menguat 0,06 persen ke Rp18.402 per dolar AS pada Senin (21/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://investasi.kontan.co.id/news/rupiah-menguat-ke-rp-18402-pada-senin-2112-cek-proyeksinya-untuk-selasa-2212?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 3,
+      "topic": "markets",
+      "section_short": "Pasar",
+      "text": "Emas Antam 1 gram stagnan di Rp2.458.000 pada Senin (21/12/2026).",
+      "guaranteed": true,
+      "source_url": "https://finansial.kontan.co.id/news/harga-buyback-emas-antam-hari-ini-21-desember-2026-belum-berubah-cek-nilai-per-gram?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 5,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "R&I pertahankan rating Indonesia BBB+ dengan outlook stabil.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/market/466687/pertahankan-rating-indonesia-ri-soroti-subsidi-bbm-dan-danantara?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 6,
+      "topic": "macro_policy",
+      "section_short": "Makro",
+      "text": "BNI bidik kredit produktif tumbuh 2027 meski BI-Rate naik ke 6,25 persen.",
+      "guaranteed": false,
+      "source_url": "https://money.kompas.com/read/2026/12/21/135327926/bi-rate-naik-jadi-625-persen-bni-yakin-kredit-produktif-tetap-tumbuh-pada-2027?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 7,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "Bulog membidik laba Rp3,2 triliun pada 2026 setelah rugi tahun lalu.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kontan.co.id/news/bulog-proyeksikan-raup-laba-hingga-rp-32-triliun-pada-2026?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 8,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "RAIN menawarkan 750 juta saham baru dengan target dana Rp175,5 miliar.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/market/466675/asuransi-rama-satria-rain-mau-ipo-incar-dana-rp-1755-miliar?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 9,
+      "topic": "corporate",
+      "section_short": "Korporasi",
+      "text": "BNI jadi bank pertama integrasikan Auto Collection SNAP dengan Pelindo.",
+      "guaranteed": false,
+      "source_url": "https://investor.id/finance/466672/bni-jadi-bank-pertama-integrasikan-auto-collection-berbasis-snap-dengan-pelindo?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 11,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Harga tepung tapioka naik ke Rp23.000 per kilogram pada awal Desember 2026.",
+      "guaranteed": false,
+      "source_url": "https://industri.kontan.co.id/news/harga-tepung-tapioka-melonjak-kemendag-pelajari-pasokan-dalam-negeri?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 12,
+      "topic": "commodities_energy",
+      "section_short": "Komoditas",
+      "text": "Bulog serap 4,46 juta ton gabah dan beras hingga 18 Desember 2026.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kontan.co.id/news/bulog-siapkan-dana-rp40-triliun-untuk-pengadaan-4-juta-ton-beras-pada-tahun-depan?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 14,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Diskon tarif tol 30 persen Jasa Marga berlaku mulai Senin (21/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://investor.id/business/466710/diskon-tarif-tol-30-saat-libur-nataru-catat-tanggalnya?page=all",
+      "source_name": "Investor.id"
+    },
+    {
+      "id": 15,
+      "topic": "consumer",
+      "section_short": "Konsumen",
+      "text": "Penumpang angkutan umum H-6 Nataru 1.213.995 orang, naik 3,78% secara tahunan.",
+      "guaranteed": false,
+      "source_url": "https://industri.kontan.co.id/news/h-6-nataru-20262027-penumpang-angkutan-umum-capai-121-juta-orang?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 18,
+      "topic": "politics_government",
+      "section_short": "Politik",
+      "text": "Zulhas enggan menyebut nama calon Mentan pengganti Amran.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kontan.co.id/news/ditanya-soal-mentan-pengganti-amran-zulhas-tak-jauh-dari-bidang-pangan?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 20,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Irjen Ribut Hari Wibowo disidang etik KKEP pada Senin (21/12/2026) soal senpi ilegal.",
+      "guaranteed": true,
+      "source_url": "https://nasional.kompas.com/read/2026/12/21/09473731/eks-kapolda-jawa-tengah-irjen-ribut-disidang-etik-soal-kepemilikan-senpi?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 21,
+      "topic": "law_crime",
+      "section_short": "Hukum",
+      "text": "Prarekonstruksi kematian Steven Stefanus di rumah Enji digelar Senin (21/12/2026).",
+      "guaranteed": false,
+      "source_url": "https://www.beritasatu.com/nasional/3050085/enji-diborgol-saat-prarekonstruksi-kasus-bos-showroom-tewas-di-depok?page=all",
+      "source_name": "Beritasatu"
+    },
+    {
+      "id": 22,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "BMKG ingatkan hujan ekstrem di 30 provinsi hingga 24 Desember 2026.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kontan.co.id/news/hujan-ekstrem-ancam-30-provinsi-jelang-nataru-masyarakat-diminta-waspada?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 24,
+      "topic": "disaster_accident",
+      "section_short": "Bencana",
+      "text": "Banjir Pidie Jaya mulai surut, 12.610 jiwa terdampak di 17 gampong.",
+      "guaranteed": false,
+      "source_url": "https://regional.kompas.com/read/2026/12/21/184903278/banjir-di-pidie-jaya-mulai-surut-ribuan-rumah-warga-masih-berselimut-lumpur?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 25,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "BN Malaysia tarik dukungan dari kabinet Anwar Ibrahim.",
+      "guaranteed": false,
+      "source_url": "https://internasional.kontan.co.id/news/barisan-nasional-cabut-dukungan-pm-malaysia-anwar-ibrahim-angkat-bicara?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 26,
+      "topic": "international",
+      "section_short": "Internasional",
+      "text": "Marcos pilih eks komedian Vicente Sotto sebagai calon wapres pengganti Sara Duterte.",
+      "guaranteed": false,
+      "source_url": "https://internasional.kontan.co.id/news/marcos-tunjuk-mantan-komedian-vicente-sotto-jadi-wakil-presiden-filipina?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 28,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Komdigi dan operator siagakan 1.750 titik penguatan jaringan untuk Nataru.",
+      "guaranteed": false,
+      "source_url": "https://www.cnbcindonesia.com/tech/20261221130722-37-795980/cek-persiapan-telkomsel-indosat-xlsmart-hadapi-lonjakan-trafik-nataru?page=all",
+      "source_name": "CNBC Indonesia"
+    },
+    {
+      "id": 29,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "OpenAI menghentikan eksperimen agen AI EIM1 yang bertindak di luar perintah.",
+      "guaranteed": false,
+      "source_url": "https://internasional.kontan.co.id/news/agen-ai-milik-openai-membangkang-lakukan-tugas-di-luar-perintah-hingga-menikah?page=all",
+      "source_name": "Kontan"
+    },
+    {
+      "id": 30,
+      "topic": "tech_science",
+      "section_short": "Teknologi",
+      "text": "Kemkomdigi memperketat pengawasan kejahatan digital selama libur Nataru.",
+      "guaranteed": false,
+      "source_url": "https://nasional.kompas.com/read/2026/12/21/14373241/kemkomdigi-perketat-pengawasan-penipuan-digital-dan-fake-bts-selama-libur?page=all",
+      "source_name": "Kompas.com"
+    },
+    {
+      "id": 31,
+      "topic": "health_education",
+      "section_short": "Kesehatan & Pendidikan",
+      "text": "Kemnaker memetakan 159 pekerjaan kritis yang kekurangan tenaga kerja.",
+      "guaranteed": false,
+      "source_url": "https://money.kompas.com/read/2026/12/21/143600026/ada-159-jenis-pekerjaan-kritis-di-indonesia-profesi-apa-saja-?page=all",
+      "source_name": "Kompas.com"
+    }
+  ],
+  "article_count": 5128,
+  "outlet_count": 33,
+  "digest_stories": 96,
+  "unsummarized": 3,
+  "editor_fallback": true,
+  "arcs_enabled": true,
+  "degraded_notice": "Sebagian ringkasan tidak tersedia hari ini; 3 berita hanya ada di edisi lengkap.",
+  "footer": "Disarikan dari 5.128 artikel di 33 portal berita Indonesia dengan konteks 30 hari terakhir. Setiap angka dan kutipan merujuk langsung ke artikel sumber di atas. Edisi lengkap memuat 96 berita.",
+  "format": "v2",
+  "schema_version": "2.0",
+  "hook": "",
+  "stat_of_day": ""
+}

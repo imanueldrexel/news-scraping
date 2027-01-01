@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "ticket": "SYS-322",
+  "issue": 682,
+  "generated_at_utc": "2026-12-19T10:26:18Z",
+  "seed": 20261219,
+  "sample_size": 200,
+  "guide": "data/intel_eval/event_type_guide.md",
+  "guide_sha256": "69965096d6440dabf4071b697bcc33c217304249fc147a96e2bd8e4b51965e65",
+  "spend_usd": 0.069825,
+  "bars": {
+    "macro_precision_lb": 0.8,
+    "alert_eligibility_lb": 0.85,
+    "z_one_sided_95": 1.645
+  },
+  "calibration": {
+    "calibrated": true,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "recall": 1.0,
+    "n": 40,
+    "failing_n": 20,
+    "failing_found": 20,
+    "constructed_only": true
+  },
+  "macro": {
+    "n": 200,
+    "correct": 138,
+    "wrong": 62,
+    "precision": 0.69,
+    "wilson_lb_95": 0.634,
+    "passed": false
+  },
+  "classes": {
+    "earnings_report": {
+      "n": 13,
+      "correct": 11,
+      "wrong": 2,
+      "precision": 0.8462,
+      "wilson_lb_95": 0.6253,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "corporate_action": {
+      "n": 12,
+      "correct": 4,
+      "wrong": 8,
+      "precision": 0.3333,
+      "wilson_lb_95": 0.1595,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "policy_announcement": {
+      "n": 13,
+      "correct": 9,
+      "wrong": 4,
+      "precision": 0.6923,
+      "wilson_lb_95": 0.4648,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "regulation_law": {
+      "n": 13,
+      "correct": 6,
+      "wrong": 7,
+      "precision": 0.4615,
+      "wilson_lb_95": 0.2611,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "market_movement": {
+      "n": 12,
+      "correct": 11,
+      "wrong": 1,
+      "precision": 0.9167,
+      "wilson_lb_95": 0.6988,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "commodity_price": {
+      "n": 12,
+      "correct": 12,
+      "wrong": 0,
+      "precision": 1.0,
+      "wilson_lb_95": 0.816,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "economic_data": {
+      "n": 12,
+      "correct": 5,
+      "wrong": 7,
+      "precision": 0.4167,
+      "wilson_lb_95": 0.22,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "legal_case": {
+      "n": 13,
+      "correct": 8,
+      "wrong": 5,
+      "precision": 0.6154,
+      "wilson_lb_95": 0.3926,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "crime": {
+      "n": 12,
+      "correct": 9,
+      "wrong": 3,
+      "precision": 0.75,
+      "wilson_lb_95": 0.5126,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "accident": {
+      "n": 13,
+      "correct": 10,
+      "wrong": 3,
+      "precision": 0.7692,
+      "wilson_lb_95": 0.5419,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "disaster": {
+      "n": 12,
+      "correct": 11,
+      "wrong": 1,
+      "precision": 0.9167,
+      "wilson_lb_95": 0.6988,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "politics_election": {
+      "n": 13,
+      "correct": 9,
+      "wrong": 4,
+      "precision": 0.6923,
+      "wilson_lb_95": 0.4648,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "international_relations": {
+      "n": 12,
+      "correct": 12,
+      "wrong": 0,
+      "precision": 1.0,
+      "wilson_lb_95": 0.816,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "social_welfare": {
+      "n": 12,
+      "correct": 9,
+      "wrong": 3,
+      "precision": 0.75,
+      "wilson_lb_95": 0.5126,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "technology": {
+      "n": 13,
+      "correct": 10,
+      "wrong": 3,
+      "precision": 0.7692,
+      "wilson_lb_95": 0.5419,
+      "status": "browse_only",
+      "alert_eligible": false
+    },
+    "other": {
+      "n": 13,
+      "correct": 2,
+      "wrong": 11,
+      "precision": 0.1538,
+      "wilson_lb_95": 0.0523,
+      "status": "browse_only",
+      "alert_eligible": false
+    }
+  },
+  "alert_eligible_types": [],
+  "browse_only_types": [
+    "earnings_report",
+    "corporate_action",
+    "policy_announcement",
+    "regulation_law",
+    "market_movement",
+    "commodity_price",
+    "economic_data",
+    "legal_case",
+    "crime",
+    "accident",
+    "disaster",
+    "politics_election",
+    "international_relations",
+    "social_welfare",
+    "technology",
+    "other"
+  ]
+}

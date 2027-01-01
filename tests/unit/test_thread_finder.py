@@ -12,7 +12,6 @@ import pytest
 
 import newscrawler.core.thread_finder as tf
 from newscrawler.application import newsletter_app
-from newscrawler.infrastructure.datasource.dataflow.write.faiss.l1_search import l1_search, posted_at_int
 
 DAY = date(2026, 10, 12)
 
@@ -110,23 +109,6 @@ class TestOpening:
         assert len(out) <= tf.OPENING_CHARS + 1 and out.endswith("kata…")
 
 
-class TestL1Search:
-    def test_cosine_ids_and_dates_from_the_store(self):
-        docs = [(SimpleNamespace(metadata={"sitemap_id": "12", "posted_at": 20261005}), 0.4),
-                (SimpleNamespace(metadata={"sitemap_id": 13, "posted_at": "20261006"}), 1.0),
-                (SimpleNamespace(metadata={}), 0.1),                                   # the "init" dummy
-                (SimpleNamespace(metadata={"sitemap_id": 14, "posted_at": ""}), 0.1)]  # no date
-        vs = MagicMock()
-        vs.similarity_search_with_score_by_vector.return_value = docs
-        assert l1_search(vs)([0.1, 0.2], 50) == [(12, 20261005, 0.8), (13, 20261006, 0.5)]
-        vs.similarity_search_with_score_by_vector.assert_called_once_with([0.1, 0.2], k=50)
-
-    @pytest.mark.parametrize("value,expected", [(20261005, 20261005), ("20261005", 20261005),
-                                                ("2026-10-05", None), (None, None), ("", None)])
-    def test_posted_at_int(self, value, expected):
-        assert posted_at_int(value) == expected
-
-
 class TestNewsletterApp:
     def test_run_logged_brackets_a_run_in_crawl_log(self):
         repo = MagicMock()
@@ -165,10 +147,8 @@ class TestNewsletterApp:
     def test_build_loads_no_l2_and_no_news_filter(self, monkeypatch):
         """DBT-74: what the 12:00 job builds -- MiniLM, NEWS_L1 read-only, the light datasources."""
         import langchain_community.embeddings as emb
-        import newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source as cfd
         import newscrawler.core.importance_filter as imf
         monkeypatch.setattr(emb, "HuggingFaceEmbeddings", lambda **kw: SimpleNamespace(embed_documents=lambda t: []))
-        monkeypatch.setattr(cfd, "ChunkFAISSDatasource", lambda *a, **k: pytest.fail("loaded NEWS_L1 + NEWS_L2"))
         monkeypatch.setattr(imf, "SemanticImportanceFilter", lambda *a, **k: pytest.fail("loaded the news filter"))
         loaded = []
         monkeypatch.setattr(newsletter_app, "load_l1_search", lambda e: loaded.append(e) or "SEARCH")

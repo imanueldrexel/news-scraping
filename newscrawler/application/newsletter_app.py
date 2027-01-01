@@ -7,8 +7,8 @@ builds only what the newsletter reads:
 
 - Postgres (the day's articles, the digest row, crawl_log, api_usage_log);
 - MiniLM, to embed the day's L1 texts for clustering (the model NEWS_L1 was built with);
-- NEWS_L1, loaded read-only through `index_generation.load_index`, as the story
-  arcs' `search` (SYS-147). Never saved. `with_l1=False` leaves it out;
+- NEWS_L1 as the story arcs' `search` (SYS-147): read from Qdrant through the port
+  (SYS-303). `with_l1=False` leaves it out;
 - the summarizer, with its calls counted in api_usage_log (ADR-001).
 
 `run_logged` is the one crawl_log bracket around a newsletter run (OPS-11,
@@ -73,17 +73,21 @@ class NewsletterService:
 
 
 def load_l1_search(embeddings):
-    """NEWS_L1, read-only, as thread_finder's `search`."""
-    from newscrawler.core.constants import VECTOR_DB_NAME_L1
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.index_generation import load_index
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.l1_search import l1_search
-    logger.info(f"Loading {VECTOR_DB_NAME_L1} read-only for the story arcs")
-    return l1_search(load_index(VECTOR_DB_NAME_L1, embeddings))
+    """NEWS_L1, read-only, as thread_finder's `search`: the port's (the generator binds the
+    story's day). `embeddings` is kept for the callers; the port embeds nothing here."""
+    from newscrawler.infrastructure.repositories.chunk_search import dense_backend
+    dense_backend.backend()   # a retired or mistyped RAG_DENSE_BACKEND refuses here (SYS-304)
+    return dense_backend.L1PortSearch(dense_backend.build_read_repository())
 
 
 def build_newsletter_service(with_l1: bool = True, client=None, summarizer=None) -> NewsletterService:
     """`summarizer`: a replay's own (SYS-150: metered, its calls not counted in
     api_usage_log); None builds the configured one, its calls counted (ADR-001)."""
+    from newscrawler.infrastructure.repositories.chunk_search import dense_backend
+    # SYS-304: a retired or mistyped RAG_DENSE_BACKEND refuses before MiniLM (~1 GB) loads, with or without
+    # NEWS_L1 (OPERATIONS.md: "the web server and the newsletter fail with that message").
+    dense_backend.backend()
+
     from langchain_community.embeddings import HuggingFaceEmbeddings
 
     from newscrawler.core.constants import EMBEDDING_MODEL_HF

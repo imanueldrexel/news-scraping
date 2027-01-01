@@ -1,13 +1,14 @@
-"""SRC-60 (#279): scripts/settle_out_of_scope_links.py against a live PostgreSQL and a real (temp-directory)
-FAISS store, with the real KUMPARAN crawler's rule:
+"""SRC-60 (#279): scripts/settle_out_of_scope_links.py against a live PostgreSQL, with the real
+KUMPARAN crawler's rule. SYS-304: there is no FAISS store; a removed chunk row's point is removed by the queue
+the delete trigger fills (the reconciler is stubbed here):
 
-  * a reader post's article, chunk rows, vectors and entity mentions go, its sitemap is settled
-    rejected_filter, and the entity's counters are recomputed;
+  * a reader post's article, chunk rows and entity mentions go (their removal is queued for Qdrant), its
+    sitemap is settled rejected_filter, and the entity's counters are recomputed;
   * a pending reader post (no article yet) is settled too, so the queue never fetches it;
-  * a newsroom article is untouched (rows and vectors), and so is a reader post settled long ago;
+  * a newsroom article is untouched (rows), and so is a reader post settled long ago;
   * a second run finds nothing; the dry run writes nothing.
 
-Uses temp FAISS, backup and lock paths, never the real NEWS_L1/NEWS_L2 or backups/. The test DB is
+Uses a temp backup path, never the real backups/. The test DB is
 truncated at the session start, so the source name is the real one."""
 import os
 import shutil
@@ -44,6 +45,8 @@ def client():
             s.execute(text("SELECT 1"))
     except Exception as exc:
         pytest.skip(f"Cannot connect to test DB: {exc}")
+    with c.get_session() as s:
+        t0 = s.execute(text("SELECT clock_timestamp()")).scalar()
     yield c
     with c.get_session() as s:
         ids = "(SELECT sitemap_id FROM sitemaps WHERE sources = :s)"
@@ -52,15 +55,15 @@ def client():
         s.execute(text(f"DELETE FROM chunks WHERE sitemap_id IN {ids}"), {"s": SOURCE})
         s.execute(text(f"DELETE FROM articles WHERE sitemap_id IN {ids}"), {"s": SOURCE})
         s.execute(text("DELETE FROM sitemaps WHERE sources = :s"), {"s": SOURCE})
+        s.execute(text("DELETE FROM chunk_index_queue WHERE enqueued_at >= :t"), {"t": t0})
         s.commit()
 
 
 @pytest.fixture
 def env(monkeypatch, scripts):
     tmp = tempfile.mkdtemp(prefix="src60_")
-    import newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source as cfd
-    monkeypatch.setattr(cfd, "VECTOR_DB_NAME_L1", f"{tmp}/L1")
-    monkeypatch.setattr(cfd, "VECTOR_DB_NAME_L2", f"{tmp}/L2")
+    from newscrawler.infrastructure.repositories.dataflow.data_flow_repository_impl import DataFlowRepositoryImpl
+    monkeypatch.setattr(DataFlowRepositoryImpl, "reconcile_index", lambda self, chunk_ids=None, drain=False: None)
     monkeypatch.setattr(scripts.store_repair, "BACKUP_DIR", f"{tmp}/backups")
     yield SimpleNamespace(tmp=tmp)
     shutil.rmtree(tmp, ignore_errors=True)
@@ -113,13 +116,15 @@ def _state(client, sid):
             "FROM sitemaps s WHERE s.sitemap_id = :i"), {"i": sid}).fetchone()
 
 
-def _vectors(sid):
-    import repair_store_consistency
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import chunk_faiss_data_source as cfd
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.index_generation import load_index
-    return sum(1 for db in (cfd.VECTOR_DB_NAME_L1, cfd.VECTOR_DB_NAME_L2)
-               for d in load_index(db, repair_store_consistency._NoEmbeddings()).docstore._dict.values()
-               if d.metadata.get("sitemap_id") == sid)
+def _chunk_ids(client, sid):
+    with client.get_session() as s:
+        return s.execute(text("SELECT chunk_id FROM chunks WHERE sitemap_id = :i ORDER BY chunk_id"), {"i": sid}).scalars().all()
+
+
+def _queued(client, ids):
+    with client.get_session() as s:
+        return sorted(s.execute(text("SELECT chunk_id FROM chunk_index_queue WHERE chunk_id = ANY(:ids)"),
+                                {"ids": list(ids)}).scalars().all())
 
 
 class TestSettleOutOfScopeLinksLive:
@@ -131,16 +136,18 @@ class TestSettleOutOfScopeLinksLive:
         _chunk_and_embed(client)
         entity = _mention(client, reader)
         rows = {sid: _state(client, sid).chunks for sid in (reader, desk)}
-        assert _vectors(reader) == rows[reader] > 0 and _vectors(desk) == rows[desk] > 0, "one vector per chunk row"
-        desk_before = (_state(client, desk), _vectors(desk))
+        old = _chunk_ids(client, reader)
+        assert len(old) == rows[reader] > 0 and rows[desk] > 0
+        desk_before = (_state(client, desk), _chunk_ids(client, desk))
 
         assert scripts.settle.apply(SimpleNamespace(source=SOURCE), client=client) == 0
 
         assert tuple(_state(client, reader)) == ("rejected_filter", 0, 0, 0)
-        assert _vectors(reader) == 0
+        assert _chunk_ids(client, reader) == []
+        assert _queued(client, old) == sorted(old), "the delete trigger queued every removed point for Qdrant"
         assert tuple(_state(client, pending)) == ("rejected_filter", 0, 0, 0)
         assert tuple(_state(client, settled_long_ago)) == ("rejected_filter", 0, 0, 0)
-        assert (_state(client, desk), _vectors(desk)) == desk_before
+        assert (_state(client, desk), _chunk_ids(client, desk)) == desk_before
         with client.get_session() as s:
             assert s.execute(text("SELECT mention_count FROM entities WHERE entity_id = :e"),
                              {"e": entity}).scalar() == 0, "the counters are recomputed (SYS-20)"
@@ -150,8 +157,8 @@ class TestSettleOutOfScopeLinksLive:
     def test_the_dry_run_writes_nothing(self, client, env, scripts, monkeypatch, capsys):
         reader = _sitemap(client, "tyasafira031")
         _chunk_and_embed(client)
-        before = (_state(client, reader), _vectors(reader))
+        before = (_state(client, reader), _chunk_ids(client, reader))
         monkeypatch.setattr(scripts.settle, "SQLAlchemyClient", lambda: client)
         assert scripts.settle.main(["--source", SOURCE]) == 0
         assert "1 sitemap(s) to settle" in capsys.readouterr().out
-        assert (_state(client, reader), _vectors(reader)) == before
+        assert (_state(client, reader), _chunk_ids(client, reader)) == before

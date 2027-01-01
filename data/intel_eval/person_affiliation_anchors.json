@@ -1,0 +1,543 @@
+[
+  {
+    "item_id": "pa_pos_01",
+    "label": "correct",
+    "rule": "active_dirut_role_text",
+    "person_name": "Darmawan Junaidi",
+    "org_name": "PT Bank Mandiri (Persero) Tbk",
+    "org_ticker": "BMRI",
+    "role_label": "Direktur Utama PT Bank Mandiri Tbk",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 12,
+    "evidence_excerpts": [
+      "Direktur Utama PT Bank Mandiri Tbk Darmawan Junaidi memaparkan kinerja kredit kuartal III.",
+      "Bank Mandiri (BMRI) Targetkan Pertumbuhan Kredit 12 Persen, ujar Darmawan Junaidi."
+    ]
+  },
+  {
+    "item_id": "pa_pos_02",
+    "label": "correct",
+    "rule": "active_presdir_bca",
+    "person_name": "Jahja Setiaatmadja",
+    "org_name": "PT Bank Central Asia Tbk",
+    "org_ticker": "BBCA",
+    "role_label": "Presiden Direktur PT Bank Central Asia Tbk",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 18,
+    "evidence_excerpts": [
+      "Presiden Direktur PT Bank Central Asia Tbk Jahja Setiaatmadja optimistis transaksi digital terus tumbuh."
+    ]
+  },
+  {
+    "item_id": "pa_pos_03",
+    "label": "correct",
+    "rule": "active_regulator_ojk",
+    "person_name": "Mahendra Siregar",
+    "org_name": "Otoritas Jasa Keuangan",
+    "org_ticker": "",
+    "role_label": "Ketua Dewan Komisioner OJK",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 25,
+    "evidence_excerpts": [
+      "Ketua Dewan Komisioner OJK Mahendra Siregar menegaskan pengawasan perbankan diperketat."
+    ]
+  },
+  {
+    "item_id": "pa_pos_04",
+    "label": "correct",
+    "rule": "active_governor_bi",
+    "person_name": "Perry Warjiyo",
+    "org_name": "Bank Indonesia",
+    "org_ticker": "",
+    "role_label": "Gubernur Bank Indonesia",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 30,
+    "evidence_excerpts": [
+      "Gubernur Bank Indonesia Perry Warjiyo mengumumkan BI Rate tetap di level 6 persen."
+    ]
+  },
+  {
+    "item_id": "pa_pos_05",
+    "label": "correct",
+    "rule": "active_minister_kemenkeu",
+    "person_name": "Sri Mulyani Indrawati",
+    "org_name": "Kementerian Keuangan",
+    "org_ticker": "",
+    "role_label": "Menteri Keuangan",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 22,
+    "evidence_excerpts": [
+      "Menteri Keuangan Sri Mulyani Indrawati melaporkan realisasi APBN hingga November."
+    ]
+  },
+  {
+    "item_id": "pa_pos_06",
+    "label": "correct",
+    "rule": "active_minister_bumn",
+    "person_name": "Erick Thohir",
+    "org_name": "Kementerian BUMN",
+    "org_ticker": "",
+    "role_label": "Menteri BUMN",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 19,
+    "evidence_excerpts": [
+      "Menteri BUMN Erick Thohir mendorong efisiensi operasional perusahaan pelat merah."
+    ]
+  },
+  {
+    "item_id": "pa_pos_07",
+    "label": "correct",
+    "rule": "former_mantan_pertamina",
+    "person_name": "Karen Agustiawan",
+    "org_name": "PT Pertamina (Persero)",
+    "org_ticker": "",
+    "role_label": "mantan Direktur Utama PT Pertamina",
+    "is_former": true,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 7,
+    "evidence_excerpts": [
+      "Mantan Direktur Utama PT Pertamina Karen Agustiawan memberikan keterangan terkait kontrak LNG."
+    ]
+  },
+  {
+    "item_id": "pa_pos_08",
+    "label": "correct",
+    "rule": "former_eks_komut_pertamina",
+    "person_name": "Basuki Tjahaja Purnama",
+    "org_name": "PT Pertamina (Persero)",
+    "org_ticker": "",
+    "role_label": "eks Komisaris Utama Pertamina",
+    "is_former": true,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 9,
+    "evidence_excerpts": [
+      "Eks Komisaris Utama Pertamina Basuki Tjahaja Purnama menyoroti transparansi pengadaan kilang."
+    ]
+  },
+  {
+    "item_id": "pa_pos_09",
+    "label": "correct",
+    "rule": "former_bekas_esdm",
+    "person_name": "Ridwan Djamaluddin",
+    "org_name": "Kementerian ESDM",
+    "org_ticker": "",
+    "role_label": "bekas Dirjen Minerba Kementerian ESDM",
+    "is_former": true,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 4,
+    "evidence_excerpts": [
+      "Bekas Dirjen Minerba Kementerian ESDM Ridwan Djamaluddin hadir dalam persidangan Tipikor."
+    ]
+  },
+  {
+    "item_id": "pa_pos_10",
+    "label": "correct",
+    "rule": "active_corsec_antam",
+    "person_name": "Syarif Faisal Alkadrie",
+    "org_name": "PT Aneka Tambang Tbk",
+    "org_ticker": "ANTM",
+    "role_label": "Corporate Secretary PT Aneka Tambang Tbk",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 6,
+    "evidence_excerpts": [
+      "Corporate Secretary PT Aneka Tambang Tbk Syarif Faisal Alkadrie menjelaskan strategi produksi feronikel."
+    ]
+  },
+  {
+    "item_id": "pa_pos_11",
+    "label": "correct",
+    "rule": "active_dirut_telkom",
+    "person_name": "Ririek Adriansyah",
+    "org_name": "PT Telkom Indonesia (Persero) Tbk",
+    "org_ticker": "TLKM",
+    "role_label": "Direktur Utama Telkom Indonesia",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 11,
+    "evidence_excerpts": [
+      "Direktur Utama Telkom Indonesia Ririek Adriansyah meresmikan pembangunan data center baru."
+    ]
+  },
+  {
+    "item_id": "pa_pos_12",
+    "label": "correct",
+    "rule": "active_dirut_pln",
+    "person_name": "Darmawan Prasodjo",
+    "org_name": "PT PLN (Persero)",
+    "org_ticker": "",
+    "role_label": "Direktur Utama PLN",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 14,
+    "evidence_excerpts": [
+      "Direktur Utama PLN Darmawan Prasodjo memastikan pasokan listrik nasional aman saat libur akhir tahun."
+    ]
+  },
+  {
+    "item_id": "pa_pos_13",
+    "label": "correct",
+    "rule": "active_dirut_bei",
+    "person_name": "Iman Rachman",
+    "org_name": "Bursa Efek Indonesia",
+    "org_ticker": "",
+    "role_label": "Direktur Utama BEI",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 15,
+    "evidence_excerpts": [
+      "Direktur Utama BEI Iman Rachman menargetkan 50 emiten baru melantai di bursa tahun depan."
+    ]
+  },
+  {
+    "item_id": "pa_pos_14",
+    "label": "correct",
+    "rule": "active_presdir_astra",
+    "person_name": "Djony Bunarto Tjondro",
+    "org_name": "PT Astra International Tbk",
+    "org_ticker": "ASII",
+    "role_label": "Presiden Direktur PT Astra International Tbk",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 8,
+    "evidence_excerpts": [
+      "Presiden Direktur PT Astra International Tbk Djony Bunarto Tjondro memaparkan prospek otomotif."
+    ]
+  },
+  {
+    "item_id": "pa_pos_15",
+    "label": "correct",
+    "rule": "active_jubir_kpk",
+    "person_name": "Tessa Mahardhika Sugiarto",
+    "org_name": "Komisi Pemberantasan Korupsi",
+    "org_ticker": "",
+    "role_label": "Juru Bicara KPK",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 16,
+    "evidence_excerpts": [
+      "Juru Bicara KPK Tessa Mahardhika Sugiarto mengonfirmasi pemanggilan saksi kasus pengadaan."
+    ]
+  },
+  {
+    "item_id": "pa_pos_16",
+    "label": "correct",
+    "rule": "active_lps_chair",
+    "person_name": "Purbaya Yudhi Sadewa",
+    "org_name": "Lembaga Penjamin Simpanan",
+    "org_ticker": "",
+    "role_label": "Ketua Dewan Komisioner LPS",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 10,
+    "evidence_excerpts": [
+      "Ketua Dewan Komisioner LPS Purbaya Yudhi Sadewa mengumumkan tingkat bunga penjaminan simpanan."
+    ]
+  },
+  {
+    "item_id": "pa_pos_17",
+    "label": "correct",
+    "rule": "active_ceo_indosat",
+    "person_name": "Vikram Sinha",
+    "org_name": "PT Indosat Tbk",
+    "org_ticker": "ISAT",
+    "role_label": "President Director and CEO Indosat Ooredoo Hutchison",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 9,
+    "evidence_excerpts": [
+      "President Director and CEO Indosat Vikram Sinha memperluas jaringan 5G dan infrastruktur AI."
+    ]
+  },
+  {
+    "item_id": "pa_pos_18",
+    "label": "correct",
+    "rule": "active_dirut_garuda",
+    "person_name": "Irfan Setiaputra",
+    "org_name": "PT Garuda Indonesia (Persero) Tbk",
+    "org_ticker": "GIAA",
+    "role_label": "Direktur Utama Garuda Indonesia",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 13,
+    "evidence_excerpts": [
+      "Direktur Utama Garuda Indonesia Irfan Setiaputra menyampaikan rencana penambahan armada."
+    ]
+  },
+  {
+    "item_id": "pa_pos_19",
+    "label": "correct",
+    "rule": "active_corsec_bri",
+    "person_name": "Agustya Hendy Bernadi",
+    "org_name": "PT Bank Rakyat Indonesia (Persero) Tbk",
+    "org_ticker": "BBRI",
+    "role_label": "Corporate Secretary BRI",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 7,
+    "evidence_excerpts": [
+      "Corporate Secretary BRI Agustya Hendy Bernadi menegaskan layanan digital BRImo beroperasi normal."
+    ]
+  },
+  {
+    "item_id": "pa_pos_20",
+    "label": "correct",
+    "rule": "active_dirut_bni",
+    "person_name": "Royke Tumilaar",
+    "org_name": "PT Bank Negara Indonesia (Persero) Tbk",
+    "org_ticker": "BBNI",
+    "role_label": "Direktur Utama BNI",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 10,
+    "evidence_excerpts": [
+      "Direktur Utama BNI Royke Tumilaar menargetkan ekspansi kredit korporasi di sektor hijau."
+    ]
+  },
+  {
+    "item_id": "pa_pos_21",
+    "label": "correct",
+    "rule": "former_eks_dirut_garuda",
+    "person_name": "Emirsyah Satar",
+    "org_name": "PT Garuda Indonesia (Persero) Tbk",
+    "org_ticker": "GIAA",
+    "role_label": "eks Direktur Utama Garuda Indonesia",
+    "is_former": true,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 5,
+    "evidence_excerpts": [
+      "Eks Direktur Utama Garuda Indonesia Emirsyah Satar menjalani sidang lanjutan perkara pengadaan pesawat."
+    ]
+  },
+  {
+    "item_id": "pa_pos_22",
+    "label": "correct",
+    "rule": "active_corsec_mandiri",
+    "person_name": "Teuku Ali Usman",
+    "org_name": "PT Bank Mandiri (Persero) Tbk",
+    "org_ticker": "BMRI",
+    "role_label": "Corporate Secretary Bank Mandiri",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 5,
+    "evidence_excerpts": [
+      "Corporate Secretary Bank Mandiri Teuku Ali Usman mengonfirmasi jadwal pembayaran dividen interim."
+    ]
+  },
+  {
+    "item_id": "pa_neg_01",
+    "label": "wrong",
+    "rule": "wrong_org_regulator_to_bank",
+    "person_name": "Mahendra Siregar",
+    "org_name": "PT Bank Mandiri (Persero) Tbk",
+    "org_ticker": "BMRI",
+    "role_label": "Ketua Dewan Komisioner OJK",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 4,
+    "evidence_excerpts": [
+      "Ketua Dewan Komisioner OJK Mahendra Siregar mengapresiasi pertumbuhan kredit PT Bank Mandiri Tbk."
+    ]
+  },
+  {
+    "item_id": "pa_neg_02",
+    "label": "wrong",
+    "rule": "former_mantan_marked_active",
+    "person_name": "Karen Agustiawan",
+    "org_name": "PT Pertamina (Persero)",
+    "org_ticker": "",
+    "role_label": "mantan Direktur Utama PT Pertamina",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 6,
+    "evidence_excerpts": [
+      "Mantan Direktur Utama PT Pertamina Karen Agustiawan memberikan keterangan terkait kontrak LNG."
+    ]
+  },
+  {
+    "item_id": "pa_neg_03",
+    "label": "wrong",
+    "rule": "former_eks_marked_active",
+    "person_name": "Basuki Tjahaja Purnama",
+    "org_name": "PT Pertamina (Persero)",
+    "org_ticker": "",
+    "role_label": "eks Komisaris Utama Pertamina",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 8,
+    "evidence_excerpts": [
+      "Eks Komisaris Utama Pertamina Basuki Tjahaja Purnama mengkritik pengelolaan subsidi BBM."
+    ]
+  },
+  {
+    "item_id": "pa_neg_04",
+    "label": "wrong",
+    "rule": "former_bekas_marked_active",
+    "person_name": "Ridwan Djamaluddin",
+    "org_name": "Kementerian ESDM",
+    "org_ticker": "",
+    "role_label": "bekas Dirjen Minerba Kementerian ESDM",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 3,
+    "evidence_excerpts": [
+      "Bekas Dirjen Minerba Kementerian ESDM Ridwan Djamaluddin diperiksa penyidik Kejaksaan Agung."
+    ]
+  },
+  {
+    "item_id": "pa_neg_05",
+    "label": "wrong",
+    "rule": "external_analyst_attached_to_issuer",
+    "person_name": "Bhima Yudhistira",
+    "org_name": "PT Bank Rakyat Indonesia (Persero) Tbk",
+    "org_ticker": "BBRI",
+    "role_label": "Direktur Eksekutif CELIOS",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 5,
+    "evidence_excerpts": [
+      "Direktur Eksekutif CELIOS Bhima Yudhistira menilai rasio dividen BRI terlalu tinggi."
+    ]
+  },
+  {
+    "item_id": "pa_neg_06",
+    "label": "wrong",
+    "rule": "credited_news_outlet_as_org",
+    "person_name": "Darmawan Junaidi",
+    "org_name": "Kompas.com",
+    "org_ticker": "",
+    "role_label": "Direktur Utama Bank Mandiri",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 5,
+    "evidence_excerpts": [
+      "Direktur Utama Bank Mandiri Darmawan Junaidi berbicara kepada Kompas.com mengenai ekspansi kredit."
+    ]
+  },
+  {
+    "item_id": "pa_neg_07",
+    "label": "wrong",
+    "rule": "single_word_homonym_person",
+    "person_name": "Budi",
+    "org_name": "PT Bank Central Asia Tbk",
+    "org_ticker": "BBCA",
+    "role_label": "co_mentioned_affiliate",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 9,
+    "evidence_excerpts": [
+      "Budi Gunadi Sadikin dan Budi Arie menghadiri forum ekonomi yang disponsori BCA."
+    ]
+  },
+  {
+    "item_id": "pa_neg_08",
+    "label": "wrong",
+    "rule": "adversarial_investigator_to_target",
+    "person_name": "Tessa Mahardhika Sugiarto",
+    "org_name": "PT Timah Tbk",
+    "org_ticker": "TINS",
+    "role_label": "Juru Bicara KPK",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 7,
+    "evidence_excerpts": [
+      "Juru Bicara KPK Tessa Mahardhika Sugiarto mengumumkan penggeledahan kantor terkait kasus PT Timah Tbk."
+    ]
+  },
+  {
+    "item_id": "pa_neg_09",
+    "label": "wrong",
+    "rule": "wrong_org_competitor_co_mention",
+    "person_name": "Ririek Adriansyah",
+    "org_name": "PT Indosat Tbk",
+    "org_ticker": "ISAT",
+    "role_label": "Direktur Utama Telkom Indonesia",
+    "is_former": false,
+    "is_corsec_or_spokesperson": true,
+    "evidence_count": 4,
+    "evidence_excerpts": [
+      "Direktur Utama Telkom Indonesia Ririek Adriansyah bersaing ketat dengan Indosat di segmen data."
+    ]
+  },
+  {
+    "item_id": "pa_neg_10",
+    "label": "wrong",
+    "rule": "wrong_org_bi_governor_to_bca",
+    "person_name": "Perry Warjiyo",
+    "org_name": "PT Bank Central Asia Tbk",
+    "org_ticker": "BBCA",
+    "role_label": "Gubernur Bank Indonesia",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 6,
+    "evidence_excerpts": [
+      "Keputusan Gubernur Bank Indonesia Perry Warjiyo menahan suku bunga disambut positif saham BBCA."
+    ]
+  },
+  {
+    "item_id": "pa_neg_11",
+    "label": "wrong",
+    "rule": "initials_only_person",
+    "person_name": "A.B.",
+    "org_name": "PT Pertamina (Persero)",
+    "org_ticker": "",
+    "role_label": "Tersangka kasus migas",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 3,
+    "evidence_excerpts": [
+      "Penyidik menetapkan tersangka berinisial A.B. dalam kasus penyimpangan distribusi BBM Pertamina."
+    ]
+  },
+  {
+    "item_id": "pa_neg_12",
+    "label": "wrong",
+    "rule": "credited_wire_antara_as_org",
+    "person_name": "Sri Mulyani Indrawati",
+    "org_name": "ANTARA News",
+    "org_ticker": "",
+    "role_label": "Menteri Keuangan",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 11,
+    "evidence_excerpts": [
+      "Menteri Keuangan Sri Mulyani Indrawati menyampaikan proyeksi pertumbuhan ekonomi, dilansir dari ANTARA News."
+    ]
+  },
+  {
+    "item_id": "pa_neg_13",
+    "label": "wrong",
+    "rule": "wrong_org_minister_to_private_bank",
+    "person_name": "Erick Thohir",
+    "org_name": "PT Bank Central Asia Tbk",
+    "org_ticker": "BBCA",
+    "role_label": "Menteri BUMN",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 4,
+    "evidence_excerpts": [
+      "Menteri BUMN Erick Thohir membandingkan valuasi bank BUMN dengan PT Bank Central Asia Tbk."
+    ]
+  },
+  {
+    "item_id": "pa_neg_14",
+    "label": "wrong",
+    "rule": "unrelated_comention_politician_company",
+    "person_name": "Prabowo Subianto",
+    "org_name": "PT Goto Gojek Tokopedia Tbk",
+    "org_ticker": "GOTO",
+    "role_label": "co_mentioned_affiliate",
+    "is_former": false,
+    "is_corsec_or_spokesperson": false,
+    "evidence_count": 6,
+    "evidence_excerpts": [
+      "Presiden Prabowo Subianto mengimbau aplikator termasuk GoTo memberikan bonus hari raya bagi pengemudi ojol."
+    ]
+  }
+]

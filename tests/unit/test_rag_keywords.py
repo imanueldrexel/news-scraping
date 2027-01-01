@@ -349,9 +349,12 @@ class TestFtsSearch:
         _search(qp, BI)
         sql = " ".join(calls[0][0].split())
         assert "plainto_tsquery" not in sql
-        assert "c.fts_vector @@ to_tsquery('simple', :anchors)" in sql
+        # SYS-307 V8: the index is asked for the rule itself, per-word binds: both anchors (need 2; both are
+        # names, so the name rule adds nothing to the tsquery)
+        assert "c.fts_vector @@ (((to_tsquery('simple', :t1) && to_tsquery('simple', :t3))))" in sql
         assert ">= :need" in sql
-        assert "ORDER BY keyword_score DESC, ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC" in sql
+        # SYS-307: the final order is over the contenders `w`
+        assert "ORDER BY w.keyword_score DESC, ts_rank_cd(c.fts_vector, to_tsquery('simple', :anchors)) DESC" in sql
         # the name rule: one of the names must be present
         assert sql.count(">= 1") == 1
         # DBT-62: paragraphs only; an L1 lead repeats the article's first two paragraphs
@@ -364,9 +367,11 @@ class TestFtsSearch:
         qp, calls = _qp()
         _search(qp, BI, recent=True)
         sql = " ".join(calls[0][0].split())
-        order = sql[sql.index("ORDER BY"):]
-        assert order.startswith("ORDER BY keyword_score DESC, CASE WHEN (")
-        assert ") > 0.9999 THEN s.posted_at END DESC NULLS LAST, ts_rank_cd(" in order
+        # SYS-307: the newest key leads the contenders' rank() and the final order alike
+        order = sql[sql.rindex("ORDER BY"):]
+        assert order.startswith("ORDER BY w.keyword_score DESC, w.newest DESC NULLS LAST, ts_rank_cd(")
+        assert "rank() OVER (ORDER BY q.keyword_score DESC, q.newest DESC NULLS LAST) AS pos" in sql
+        assert ") > 0.9999 THEN s.posted_at END AS newest" in sql
         _search(qp, BI, recent=False)
         assert "s.posted_at END" not in calls[1][0]
 
@@ -377,8 +382,8 @@ class TestFtsSearch:
         qp, calls = _qp()
         _search(qp, BI, recent=recent)
         sql = " ".join(calls[0][0].split())
-        order = sql[sql.index("ORDER BY"):sql.index("LIMIT")]
-        assert order.rstrip().endswith("DESC, c.chunk_id DESC")
+        order = sql[sql.rindex("ORDER BY"):sql.rindex("LIMIT")]     # SYS-307: not the rank()'s ORDER BY
+        assert order.rstrip().endswith("DESC, w.chunk_id DESC")
 
 
 class TestCoverage:

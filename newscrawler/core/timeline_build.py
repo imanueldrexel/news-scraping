@@ -37,6 +37,7 @@ from newscrawler.core import (
     event_vectors,
     moment_label,
     moment_salience,
+    story_arc_dag,
     syndication,
 )
 
@@ -373,6 +374,7 @@ def rebuild_entity_events(session) -> int:
     total_d = sum(daily_d.values())
     total_r = sum(sum(d.values()) for d in daily_r.values())
     p_global = total_r / (max(1, len(central_eids)) * max(1, total_d)) if total_d else 0.0
+    refer_back_outlets = story_arc_dag.load_refer_back_outlets(session)
 
     scored_by_entity: Dict[int, List[Tuple[int, date, int, float]]] = {}
     for (eid, ev_id), ccount in sorted(central_counts.items()):
@@ -388,8 +390,14 @@ def rebuild_entity_events(session) -> int:
         ent_outlet_counts = Counter(
             ev_canon[csid] for csid in entity_canons.get((eid, ev_id), ()) if csid in ev_canon
         )
-        sal = moment_salience.score(ent_outlet_counts, cluster_days=cluster_days,
-                                    baseline_r=base_r, baseline_d=base_d, p_global=p_global)
+        sal = moment_salience.score(
+            ent_outlet_counts,
+            cluster_days=cluster_days,
+            baseline_r=base_r,
+            baseline_d=base_d,
+            p_global=p_global,
+            refer_back_outlets=refer_back_outlets.get(ev_id, 0),
+        )
         scored_by_entity.setdefault(eid, []).append((ev_id, ev_date, ccount, sal))
 
     rows_to_upsert = []

@@ -1,6 +1,6 @@
 """SYS-54 (#185): the crawl settles sitemaps as terminal (rejected_filter, or a
-fetch failure at the cap) and must remove any vectors and chunk rows they
-already had. 5,292 queued VIVA sitemaps carry vectors from the June article-gap
+fetch failure at the cap) and must remove any chunk rows (and, through the queue,
+vectors) they already had. 5,292 queued VIVA sitemaps carry vectors from the June article-gap
 era; before this, each one the crawl rejected became a terminal orphan and the
 run's own store check said STORE DIVERGENT.
 
@@ -9,47 +9,24 @@ terminal sitemaps that still have chunk rows), not from one run's settle
 events, so a source killed before its end is cleaned up by its next run.
 
 Service tests use a MagicMock repository (what is discarded, and when). The
-repository tests use real FAISS indexes (FakeEmbeddings) in tmp_path and a fake
-chunks table, and judge the end state with check_store_consistency's own
-arithmetic. TestAKilledSourceIsCleanedUpByItsNextRun runs the real service over
-the real repository.
+repository tests use a fake chunks table. SYS-304 (ADR-040 P2-c): the discard is
+a row delete the queue triggers turn into point deletions, so the FAISS-order
+tests (vectors first, flush, SYS-58 replay) retired with the FAISS stores.
+TestAKilledSourceIsCleanedUpByItsNextRun runs the real service over the real
+repository.
 """
-import importlib.util
 import logging
-import os
-import sys
 from contextlib import contextmanager
 from unittest.mock import MagicMock, patch
 
 import pytest
-from langchain_community.vectorstores import FAISS
 
 from newscrawler.core.importance_filter import FilterDecision
 from newscrawler.infrastructure.datasource.scrapers.crawler import NewsDetailsBatch
 from newscrawler.domain.dtos.dataflow.details.news_details_dto import NewsDetailsDTO
 from newscrawler.domain.dtos.dataflow.details.site_map_dto import SitemapDTO
 from newscrawler.domain.services.crawler_service_impl import CrawlerServiceImpl
-from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import ChunkFAISSDatasource
-
-from tests.unit.test_deferred_embeddings import EMB, FakeChunkTable, _chunk, _faiss, _repo, paths  # noqa: F401
-
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-
-def _csc():
-    spec = importlib.util.spec_from_file_location(
-        "check_store_consistency", os.path.join(REPO, "scripts", "check_store_consistency.py"))
-    mod = importlib.util.module_from_spec(spec)
-    saved, sys.argv = sys.argv, ["check_store_consistency.py"]
-    try:
-        spec.loader.exec_module(mod)
-    finally:
-        sys.argv = saved
-    return mod
-
-
-csc = _csc()
-
+from newscrawler.infrastructure.repositories.dataflow.data_flow_repository_impl import DataFlowRepositoryImpl
 
 # ── the service: what it discards, and inside which block ────────────────────
 
@@ -128,7 +105,7 @@ class TestTheServiceSweepsTheSource:
         assert any("SYS-54" in r.message for r in caplog.records if r.levelno == logging.ERROR)
         service.data_flow_repo.log_crawl_complete.assert_called_once()
 
-    def test_the_log_line_names_which_sweep_removed_vectors(self, service, caplog):
+    def test_the_log_line_names_which_sweep_removed_chunk_rows(self, service, caplog):
         """SYS-54 is closed on the end-of-run line; SYS-57's has its own."""
         service.data_flow_repo.discard_terminal_embeddings.side_effect = [4, 6]
         with patch("newscrawler.domain.services.crawler_service_impl.build_check_text", lambda t, b: b):
@@ -136,18 +113,21 @@ class TestTheServiceSweepsTheSource:
                 _crawl(service, [_sitemap(1)], [_article(1, ["gosip"])], failures={},
                        verdicts={"gosip": _keep(False)})
         lines = [r.message for r in caplog.records if "removed" in r.message]
-        assert lines == ["TEST_SITE: removed 4 vector(s) of sitemaps an earlier run settled terminal (SYS-57)",
-                         "TEST_SITE: removed 6 vector(s) of sitemaps settled terminal this run (SYS-54)"]
+        assert lines == ["TEST_SITE: removed 4 chunk row(s) of sitemaps an earlier run settled terminal (SYS-57)",
+                         "TEST_SITE: removed 6 chunk row(s) of sitemaps settled terminal this run (SYS-54)"]
 
 
-# ── the repository: vectors and rows, in the repair's order ──────────────────
+# ── the repository: rows out, queued, reconciled at the block's exit ────────
 
-class ChunkTable(FakeChunkTable):
-    def delete_for_sitemaps(self, sitemap_ids):
+class ChunkTable:
+    """chunks rows keyed (sitemap_id, level, index); the delete returns the ids the trigger queues."""
+
+    def __init__(self, rows=()):
+        self.rows = {key: 100 + n for n, key in enumerate(rows)}
+
+    def delete_chunks_for_sitemaps(self, sitemap_ids):
         doomed = [k for k in self.rows if k[0] in set(sitemap_ids)]
-        for k in doomed:
-            del self.rows[k]
-        return len(doomed)
+        return [self.rows.pop(k) for k in doomed]
 
 
 class Sitemaps:
@@ -161,186 +141,56 @@ class Sitemaps:
         return {sid for sid in self.terminal if any(k[0] == sid for k in self.table.rows)}
 
 
-def _with_existing_vectors(paths, table, sids):
-    """The June state: vectors on disk and embedded chunk rows, no article."""
-    with _repo(_faiss(paths), table).deferred_embeddings("VIVA") as repo:
-        repo.save_chunk_data([c for sid in sids for c in (_chunk(sid, 1), _chunk(sid, 2, 0), _chunk(sid, 2, 1))])
-    assert all(r["embedding_id"] for r in table.rows.values())
-
-
-def _sids_on_disk(path):
-    return csc._load_docstore_sitemap_ids(path)
-
-
-def _store_check(paths, table, terminal, articles=frozenset()):
-    rows = table.rows
-    return csc.compute_divergence(
-        _sids_on_disk(paths[0]), _sids_on_disk(paths[1]), set(articles),
-        [k[0] for k in rows if k[1] == 1], [k[0] for k in rows if k[1] == 2],
-        sum(1 for r in rows.values() if r["embedding_id"] is None), terminal_ids=terminal)
-
-
-def _repo_over(paths, table, terminal):
-    repo = _repo(_faiss(paths), table)
+def _repo_over(table, terminal):
+    repo = DataFlowRepositoryImpl.__new__(DataFlowRepositoryImpl)
+    repo.sql_alchemy_chunk_datasource = table
     repo.news_data_source = Sitemaps(terminal, table)
+    reconciled = []
+    repo.reconcile_index = lambda *a, **k: reconciled.append(sorted(repo.__dict__.pop("_queued_chunk_ids", set()))) or None
+    repo.reconciled = reconciled
     return repo
 
 
-class TestTheRepositoryRemovesVectorsThenRows:
-    def test_a_rejected_sitemap_with_vectors_ends_with_neither_and_the_store_check_stays_zero(self, paths):
-        """The ticket's Done-when: rejected by the filter, with existing chunks
-        and vectors. Sitemap 8 is still queued and keeps everything."""
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7, 8])
-        repo = _repo_over(paths, table, terminal={7})
+class TestTheRepositoryDeletesRowsAndTheBlockReconcilesThem:
+    def test_a_rejected_sitemap_loses_its_rows_and_they_are_this_run_s_reconcile_set(self):
+        table = ChunkTable([(7, 1, 0), (7, 2, 0), (7, 2, 1), (8, 1, 0)])
+        repo = _repo_over(table, terminal={7})
         with repo.deferred_embeddings("VIVA"):
             assert repo.discard_terminal_embeddings("VIVA") == 3
-        assert 7 not in _sids_on_disk(paths[0]) and 7 not in _sids_on_disk(paths[1])
-        assert not [k for k in table.rows if k[0] == 7]
-        assert 8 in _sids_on_disk(paths[0]) and len([k for k in table.rows if k[0] == 8]) == 3
-        counts = _store_check(paths, table, terminal={7})
-        assert csc.growing_checks(counts) == [], counts
-        assert counts["l1_no_articles_queued"] == 1  # sitemap 8, which links up when crawled
+            assert set(table.rows) == {(8, 1, 0)}
+            assert sorted(repo.__dict__["_queued_chunk_ids"]) == [100, 101, 102]
+        assert repo.reconciled == [[100, 101, 102]]          # the exit reconciles exactly those
 
-    def test_before_the_fix_the_same_run_left_a_terminal_orphan(self, paths):
-        """What the store check saw when nothing removed the vectors."""
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
-        counts = _store_check(paths, table, terminal={7})
-        assert csc.growing_checks(counts) == ["l1_no_articles_terminal", "l2_no_articles_terminal"]
-
-    def test_rows_outlive_their_vectors_only_after_the_flush(self, paths):
-        """A kill inside the block (no flush) leaves vectors AND rows: the
-        repair's state. Deleting rows first would leave vectors that no row
-        points at and nothing on the crawl path would ever clean up."""
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
-        repo = _repo_over(paths, table, terminal={7})
-        repo.chunk_faiss_datasource.begin_deferred()
-        repo.discard_terminal_embeddings("VIVA")
-        # ...killed: no end_deferred
-        assert 7 in _sids_on_disk(paths[0]) and len(table.rows) == 3
-
-    def test_a_refused_flush_deletes_no_rows(self, paths):
-        """The flush can be refused (SYS-53) after the vectors left memory; the
-        rows must stay with the vectors still on disk."""
-        from newscrawler.infrastructure.datasource.dataflow.write.faiss.index_generation import StaleIndexError
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
-        repo = _repo_over(paths, table, terminal={7})
-        with patch.object(ChunkFAISSDatasource, "_atomic_save_local", side_effect=StaleIndexError("x")):
-            with pytest.raises(StaleIndexError):
-                with repo.deferred_embeddings("VIVA"):
-                    repo.discard_terminal_embeddings("VIVA")
-        assert len(table.rows) == 3 and 7 in _sids_on_disk(paths[0])
-
-    def test_outside_a_block_it_saves_and_deletes_at_once(self, paths):
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
-        repo = _repo_over(paths, table, terminal={7})
-        repo.discard_terminal_embeddings("VIVA")
-        assert 7 not in _sids_on_disk(paths[1]) and not table.rows
-
-    def test_duplicate_vectors_of_one_key_all_go(self, paths):
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
-        ds = _faiss(paths)
-        ds.vs_l1.add_texts(["dup"], metadatas=[{"sitemap_id": 7, "chunk_level": 1, "chunk_index": 0}])
-        ChunkFAISSDatasource._atomic_save_local(ds.vs_l1, paths[0])
-        assert _sids_on_disk(paths[0]).count(7) == 2
-        repo = _repo_over(paths, table, terminal={7})
-        with repo.deferred_embeddings("VIVA"):
-            repo.discard_terminal_embeddings("VIVA")
-        assert 7 not in _sids_on_disk(paths[0])
-
-    def test_nothing_terminal_touches_nothing(self, paths):
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
-        repo = _repo_over(paths, table, terminal=set())
-        with patch.object(ChunkFAISSDatasource, "_atomic_save_local") as save:
-            with repo.deferred_embeddings("VIVA"):
-                assert repo.discard_terminal_embeddings("VIVA") == 0
-        save.assert_not_called()
-        assert len(table.rows) == 3
-
-    def test_rows_left_after_their_vectors_went_are_deleted_by_the_next_sweep(self, paths):
-        """A kill between the flush (vectors gone from disk) and the row delete
-        leaves rows pointing at nothing. The store still lists the sitemap as
-        terminal with chunks, so the next sweep deletes the rows."""
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
-        repo = _repo_over(paths, table, terminal={7})
-        with patch.object(type(repo), "_delete_discarded_chunk_rows", side_effect=SystemExit("killed")):
-            with pytest.raises(SystemExit):
-                with repo.deferred_embeddings("VIVA"):
-                    repo.discard_terminal_embeddings("VIVA")
-        assert 7 not in _sids_on_disk(paths[0]) and len(table.rows) == 3
-
-        repo = _repo_over(paths, table, terminal={7})
+    def test_nothing_terminal_touches_nothing(self):
+        table = ChunkTable([(8, 1, 0)])
+        repo = _repo_over(table, terminal=set())
         with repo.deferred_embeddings("VIVA"):
             assert repo.discard_terminal_embeddings("VIVA") == 0
-        assert not table.rows
-        assert csc.growing_checks(_store_check(paths, table, terminal={7})) == []
+        assert set(table.rows) == {(8, 1, 0)} and repo.reconciled == [[]]
 
+    def test_a_sitemap_whose_rows_are_gone_is_not_found_again(self):
+        table = ChunkTable([(7, 1, 0)])
+        repo = _repo_over(table, terminal={7})
+        assert repo.discard_terminal_embeddings("VIVA") == 1
+        assert repo.discard_terminal_embeddings("VIVA") == 0
 
-class TestAFailedFlushKeepsItsDiscards:
-    """SYS-58 (#192): the worker keeps one repository for every source. A flush
-    that fails used to forget which rows to delete while the deletions it
-    carried were saved by the next source's flush (case 1), or half-saved
-    (case 2): rows left pointing at vectors that are gone."""
+    def test_a_block_inside_a_block_reconciles_once_at_the_outer_exit(self):
+        table = ChunkTable([(7, 1, 0)])
+        repo = _repo_over(table, terminal={7})
+        with repo.deferred_embeddings("VIVA"):
+            with repo.deferred_embeddings("VIVA"):
+                repo.discard_terminal_embeddings("VIVA")
+            assert repo.reconciled == []
+        assert repo.reconciled == [[100]]
 
-    def test_a_failed_save_is_finished_by_the_next_block(self, paths):
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7, 8])
-        repo = _repo_over(paths, table, terminal={7})
-        with patch.object(ChunkFAISSDatasource, "_atomic_save_local", side_effect=OSError("disk full")):
-            with pytest.raises(OSError):
-                with repo.deferred_embeddings("VIVA"):
-                    repo.discard_terminal_embeddings("VIVA")
-        assert 7 in _sids_on_disk(paths[0]) and len(table.rows) == 6, "nothing reached disk, nothing deleted"
-
-        repo.news_data_source = Sitemaps(set(), table)   # the next source has nothing of its own
-        with repo.deferred_embeddings("KOMPAS"):
-            repo.discard_terminal_embeddings("KOMPAS")
-        assert 7 not in _sids_on_disk(paths[0]) and 7 not in _sids_on_disk(paths[1])
-        assert sorted({k[0] for k in table.rows}) == [8]
-        assert csc.growing_checks(_store_check(paths, table, terminal={7})) == []
-
-    def test_a_level_refused_after_the_other_was_saved_is_finished_by_the_next_block(self, paths):
-        from newscrawler.infrastructure.datasource.dataflow.write.faiss.index_generation import StaleIndexError
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
-        repo = _repo_over(paths, table, terminal={7})
-        real_save = ChunkFAISSDatasource._atomic_save_local
-
-        def l2_refused(vs, db_name, **kwargs):
-            if db_name == paths[1]:
-                raise StaleIndexError("another process saved NEWS_L2")
-            return real_save(vs, db_name, **kwargs)
-
-        with patch.object(ChunkFAISSDatasource, "_atomic_save_local", side_effect=l2_refused):
-            with pytest.raises(StaleIndexError):
-                with repo.deferred_embeddings("VIVA"):
-                    repo.discard_terminal_embeddings("VIVA")
-        assert 7 not in _sids_on_disk(paths[0]) and 7 in _sids_on_disk(paths[1]), "L1 saved, L2 reloaded"
-        assert len(table.rows) == 3, "rows kept while L2 still holds the vectors"
-
-        repo.news_data_source = Sitemaps(set(), table)
-        with repo.deferred_embeddings("KOMPAS"):
-            pass
-        assert 7 not in _sids_on_disk(paths[1]) and not table.rows
-        assert csc.growing_checks(_store_check(paths, table, terminal={7})) == []
-
-    def test_rows_are_not_deleted_while_the_next_flush_fails_too(self, paths):
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
-        repo = _repo_over(paths, table, terminal={7})
-        with patch.object(ChunkFAISSDatasource, "_atomic_save_local", side_effect=OSError("disk full")):
-            for website in ("VIVA", "KOMPAS"):
-                with pytest.raises(OSError):
-                    with repo.deferred_embeddings(website):
-                        repo.discard_terminal_embeddings(website)
-        assert len(table.rows) == 3 and 7 in _sids_on_disk(paths[0])
+    def test_an_exception_in_the_block_still_reconciles_what_it_saved(self):
+        table = ChunkTable([(7, 1, 0)])
+        repo = _repo_over(table, terminal={7})
+        with pytest.raises(RuntimeError):
+            with repo.deferred_embeddings("VIVA"):
+                repo.discard_terminal_embeddings("VIVA")
+                raise RuntimeError("batch failed")
+        assert repo.reconciled == [[100]]
 
 
 # ── SYS-57: the real service over the real repository, killed mid-source ─────
@@ -365,10 +215,10 @@ class SitemapStore:
 
 
 class TestAKilledSourceIsCleanedUpByItsNextRun:
-    """SYS-57's Done-when: batch 1 settles sitemap 7 (June vectors, chunk rows)
-    as rejected_filter, batch 2 kills the worker, so the end-of-source sweep
-    never runs. The next run of the source must still remove 7's vectors and
-    rows, although 7 is terminal and never offered again."""
+    """SYS-57's Done-when: batch 1 settles sitemap 7 (June chunk rows) as
+    rejected_filter, batch 2 kills the worker, so the end-of-source sweep never
+    runs. The next run of the source must still remove 7's rows (the queue then
+    removes its points), although 7 is terminal and never offered again."""
 
     def _service(self, repo, store):
         with patch("newscrawler.domain.services.crawler_service_impl.SemanticImportanceFilter"):
@@ -383,11 +233,10 @@ class TestAKilledSourceIsCleanedUpByItsNextRun:
         svc.semantic_filter.classify.side_effect = lambda text, category=None, source=None: _keep(False)
         return svc
 
-    def test_the_next_run_removes_the_vectors_and_rows_the_killed_run_settled(self, paths):
-        table = ChunkTable()
-        _with_existing_vectors(paths, table, [7])
+    def test_the_next_run_removes_the_rows_the_killed_run_settled(self):
+        table = ChunkTable([(7, 1, 0), (7, 2, 0), (7, 2, 1)])
         store = SitemapStore([_sitemap(7), _sitemap(8)], table)
-        repo = _repo(_faiss(paths), table)
+        repo = _repo_over(table, terminal=set())
         repo.news_data_source = store
         svc = self._service(repo, store)
 
@@ -401,15 +250,14 @@ class TestAKilledSourceIsCleanedUpByItsNextRun:
             with pytest.raises(SystemExit):
                 svc.crawl_newsdetails("VIVA")
             assert store.status[7] == "rejected_filter", "settled in SQL by batch 1"
-            assert 7 in _sids_on_disk(paths[0]) and len(table.rows) == 3, "the killed run cleaned nothing up"
+            assert len(table.rows) == 3, "the killed run cleaned nothing up"
 
-            repo = _repo(_faiss(paths), table)       # the respawned worker
+            repo = _repo_over(table, terminal=set())       # the respawned worker
             repo.news_data_source = store
             svc = self._service(repo, store)
             svc.crawler_dict["VIVA"].batch_crawling_details.side_effect = \
                 lambda news, website_name, throttle=None: NewsDetailsBatch([], failures={})
             svc.crawl_newsdetails("VIVA")
 
-        assert 7 not in _sids_on_disk(paths[0]) and 7 not in _sids_on_disk(paths[1])
         assert not table.rows
-        assert csc.growing_checks(_store_check(paths, table, terminal={7})) == []
+        assert repo.reconciled == [[100, 101, 102]]

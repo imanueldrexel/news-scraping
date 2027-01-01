@@ -1,0 +1,13 @@
+The font files in this folder are modified versions. They are not the publishers' files and carry their own names.
+
+Nusa Sans   (nusa-sans-*.woff2)   made from IBM Plex Sans     https://github.com/IBM/plex        OFL-NusaSans.txt
+Nusa Serif  (nusa-serif-*.woff2)  made from Source Serif 4    https://github.com/adobe-fonts/source-serif
+                                                                                                  OFL-NusaSerif.txt
+
+The originals are the subset files served by Google Fonts (subsets of the publishers' fonts). The one further change
+here is the name table: family, unique, full and PostScript names. Glyphs, metrics, variation axes and the copyright
+and licence records are unchanged.
+
+Rebuild:  pip install fonttools==4.60.1 brotli==1.1.0  &&  python scripts/build_web_fonts.py
+
+Both fonts are under the SIL Open Font License 1.1; the publisher's own licence text is beside each.

@@ -21,7 +21,8 @@ read the way the newsletter writes one.
 """
 import re
 from datetime import date, timedelta
-from typing import Dict, Iterable, List, Optional, Set, Tuple
+from decimal import Decimal
+from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from newscrawler.core import newsletter_copy as copy
 from newscrawler.core import causal_check, story_words
@@ -37,6 +38,9 @@ _MONTH_OF.update({m.lower(): k for k, m in enumerate(copy.MONTHS_SHORT, 1)})
 # "24 September", "24 Sep 2026": the year is part of the date, not a number of its own. Not inside a
 # word: "M2 Agustus 2026" is the money supply of August (replay 2026-09-24), not 2 August.
 _LONG_DATE = re.compile(rf"(?<![\w.,])(\d{{1,2}})\s+({'|'.join(_MONTH_WORDS)})\b(?:\s+(\d{{4}}))?", re.IGNORECASE)
+# SYS-372/395: the first day of "18-23 Desember", "18 hingga 23 Desember", "18 dan 23 Desember", which `_date_in` does not see.
+_RANGE_START = re.compile(rf"(?<![\w.,/])(\d{{1,2}})\s*(?:-|–|—|hingga|sampai(?:\s+dengan)?|s\.d\.|s/d|dan\b)\s*"
+                          rf"\d{{1,2}}\s+({'|'.join(_MONTH_WORDS)})\b", re.IGNORECASE)
 _ANY_YEAR = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")       # a source that names any year (#424)
 
 
@@ -110,6 +114,34 @@ def without_dates(text: str) -> str:
     return _LONG_DATE.sub(" ", _SHORT_DATE.sub(" ", text))
 
 
+_RP_BEFORE = re.compile(r"\bRp\.?\s?$")
+
+
+def _rupiah(text: str) -> Iterable[Tuple[re.Match, List[Set[Decimal]]]]:
+    """(match, values in rupiah of each of its numbers) of each `Rp` amount or range written plain, in ribu or in juta (SYS-408).
+    An amount in any other scale is left out, never read as a plain one."""
+    for m in _QUANTITY.finditer(text):
+        word = (m.group("scale") or "").lower()
+        rupiah = _RP_BEFORE.search(text, max(0, m.start() - 4), m.start())
+        if not rupiah or m.group("letter") or word not in ("", "ribu", "juta"):
+            continue
+        found: List[Set[Decimal]] = []
+        for number in filter(None, (m.group("a"), m.group("b"))):
+            # "Rp1,500 juta" is one and a half million: with a scale, the comma is the decimal point.
+            read = {_canonical(*number.split(","))} if word and re.fullmatch(r"\d+,\d+", number) else values(number)
+            found.append({Decimal(v.replace(",", ".")).scaleb(_SCALES.get(word, 0)) for v in read})
+        yield m, found
+
+
+def _without_stated_rupiah(text: str, source: str) -> str:
+    """`text` with each `Rp` amount the source states in another scale blanked ("Rp140 ribu", "Rp140.000")."""
+    stated = {value for _, found in _rupiah(source) for number in found for value in number}
+    for m, found in reversed(list(_rupiah(text))):
+        if all(number & stated for number in found):
+            text = f"{text[:m.start()]} {text[m.end():]}"
+    return text
+
+
 def unsupported_number(text: str, source: str, dates: Iterable[Tuple[int, int]] = ()) -> Optional[str]:
     """The first number in `text` that the source does not contain, or None.
     Numbers are compared by value (`values`). A date, short (4/10) or written
@@ -119,7 +151,9 @@ def unsupported_number(text: str, source: str, dates: Iterable[Tuple[int, int]] 
     they never make their numbers available. A date's day is never checked as
     a bare number (SYS-153). A written-out date's year must be a number of the
     source when the source names any year (#424: "24 September 2025" against
-    "(24/9/2026)"); a source that names none cannot contradict it ("Kamis (24/9)")."""
+    "(24/9/2026)"); a source that names none cannot contradict it ("Kamis (24/9)").
+    "18/12/2026" is read as a date in the same way (SYS-408). An `Rp` amount
+    also passes when the source states it in another scale (`_rupiah`)."""
     available = {value for number in _NUMBER.findall(source) for value in values(number)}
     known = set(dates)
     for _, day, month, written in _dates(text):
@@ -129,9 +163,104 @@ def unsupported_number(text: str, source: str, dates: Iterable[Tuple[int, int]] 
         for m in _LONG_DATE.finditer(text):
             if m.group(3) and not values(m.group(3)) & available:
                 return m.group(0)
-    for number in _NUMBER.findall(without_dates(text)):
+    # Not in `_SHORT_DATE`: `dates_in` keeps skipping these, or the market strip calls a cluster stale.
+    wrong: List[str] = []
+
+    def full_date(m):
+        day, month, year = int(m.group(1)), int(m.group(2)), m.group(3)
+        if not (year and 1 <= day <= 31 and 1 <= month <= 12):
+            return m.group(0)
+        if ((day, month) not in known and not _date_in(day, month, source)) or (
+                _ANY_YEAR.search(source) and not values(year) & available):
+            wrong.append(m.group(0))
+        return " "
+
+    rest = _SHORT_DATE_WITH_YEAR.sub(full_date, text)
+    if wrong:
+        return wrong[0]
+    for number in _NUMBER.findall(without_dates(_without_stated_rupiah(rest, source))):
         if not values(number) & available:
             return number
+    return None
+
+
+# ── SYS-369: English text held to an Indonesian source, by scale ──────────────
+
+_SCALES = {"thousand": 3, "ribu": 3, "rb": 3, "million": 6, "mn": 6, "juta": 6, "jt": 6,
+           "billion": 9, "bn": 9, "miliar": 9, "milyar": 9, "trillion": 12, "tn": 12, "triliun": 12}
+_SCALE_WORD = "|".join(sorted(_SCALES, key=len, reverse=True))
+_MONEY = r"(?:Rp|IDR|US\$|USD|\$)\s?"
+# A number, the other end of a range ("5-7", "5 to Rp7"), then the scale that applies to both.
+_QUANTITY = re.compile(
+    rf"(?P<a>\d+(?:[.,]\d+)*)(?:\s*(?:-|–|—|to|hingga|sampai)\s*(?:{_MONEY})?(?P<b>\d+(?:[.,]\d+)*))?"
+    rf"(?:\s*(?i:(?P<scale>{_SCALE_WORD}))\b|(?<=\d)\s?(?P<letter>[TM])\b)?")
+_EN_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+              "November", "December")
+_EN_MONTH_OF = {name: n for n, month in enumerate(_EN_MONTHS, 1) for name in (month, month[:3])}
+_EN_MONTH = "|".join(sorted(_EN_MONTH_OF, key=len, reverse=True))
+# "27 December", "December 27": a capitalised month only, so "5 may rise" is no date.
+_EN_DATE = re.compile(rf"(?<![\w.,])(?:(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<m1>{_EN_MONTH})\b"
+                      rf"|(?P<m2>{_EN_MONTH})\b\.?\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?(?![\w]|[.,]\d))")
+
+
+def _english_values(number: str, scaled: bool) -> Set[str]:
+    """`values` for a number written in English: ',' thousands, '.' decimal. An unscaled "10.000" may be
+    copied from Indonesian, so both readings stand; a scaled "10.075 billion" is a decimal only."""
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", number):
+        whole, _, fraction = number.replace(",", "").partition(".")
+        return {_canonical(whole, fraction)}
+    if re.fullmatch(r"\d+\.\d+", number):
+        whole, fraction = number.split(".")
+        decimal = {_canonical(whole, fraction)}
+        return decimal if scaled or len(fraction) != 3 else decimal | {_canonical(whole + fraction)}
+    return values(number)
+
+
+def _quantities(text: str, english: bool) -> Iterable[Tuple[str, Set[Decimal]]]:
+    """(as written, the absolute values it can stand for) of every number in `text`, scale applied."""
+    for m in _QUANTITY.finditer(text):
+        word, letter = (m.group("scale") or "").lower(), m.group("letter")
+        exponent = _SCALES.get(word) or ({"T": 12, "M": 9}.get(letter) if not english else None)
+        for number in (m.group("a"), m.group("b")):
+            if number is None:
+                continue
+            if english:
+                found = _english_values(number, exponent is not None)
+            elif exponent is not None and re.fullmatch(r"\d+,\d+", number):
+                found = {_canonical(*number.split(","))}     # "Rp10,075 miliar" is ten and a fraction
+            else:
+                found = values(number)
+            yield (f"{number} {word}".strip() if word else number,
+                   {Decimal(v.replace(",", ".")).scaleb(exponent or 0) for v in found})
+
+
+def unsupported_english_number(text: str, source: str) -> Optional[str]:
+    """SYS-369: the first number or date of the English `text` that the Indonesian `source` does not
+    state, or None. Numbers are compared by absolute value, so "Rp10.075 billion" is "Rp10,075 miliar"
+    and "Rp10 trillion" is not "Rp10 miliar". A date passes when the source names that day and month, or
+    opens a range or a "dan" pair of that month (SYS-372: "December 18-23" for "18-23 Desember"; SYS-395:
+    "December 18 and 23" for "18 dan 23 Desember")."""
+    starts = {(int(day), _MONTH_OF[month.lower()]) for day, month in _RANGE_START.findall(source)}
+
+    def date_stated(m):
+        day = int(m.group("d1") or m.group("d2"))
+        month = _EN_MONTH_OF[m.group("m1") or m.group("m2")]
+        if (day, month) in starts or _date_in(day, month, source):
+            return " "
+        missing.append(m.group(0))
+        return " "
+
+    missing: List[str] = []
+    rest = _EN_DATE.sub(date_stated, text)
+    for _, day, month, written in _dates(rest):
+        if not _date_in(day, month, source):
+            missing.append(written)
+    if missing:
+        return missing[0]
+    available = {v for _, found in _quantities(source, english=False) for v in found}
+    for written, found in _quantities(without_dates(rest), english=True):
+        if not found & available:
+            return written
     return None
 
 
@@ -864,3 +993,98 @@ def off_subject(judul: str, inti: str, related: Dict[int, str]) -> Tuple[List[st
     judul_words = set(story_words.content_words(judul))
     return anchors, [i for i, v in vocabulary.items()
                      if not v.intersection(anchors) and len(judul_words & v) < ANCHOR_MIN_JUDUL_WORDS]
+
+
+_SHORT_DATE_WITH_YEAR = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?:/((?:19|20)\d{2}))?(?![\d/])")
+_CLAUSE_SPLIT = re.compile(r"[,;:]|[.!?](?:\s|$)")
+_FUTURE_DATE_CUE = re.compile(
+    r"\b(?:akan|bakal|segera|hendak|siap|siapkan|menyiapkan|di(?:per)?siapkan|menyusul"
+    r"|mulai|berlaku|berlangsung|digelar|digulirkan"
+    r"|(?:di|ter|men)?jadwal(?:kan)?"
+    r"|(?:di)?target(?:kan)?|menargetkan"
+    r"|(?:di|me)?rencana(?:kan|nya)?|berencana"
+    r"|dijanji(?:kan)?|berjanji|menjanjikan"
+    r"|dipastikan|diharapkan|berharap|mengharapkan"
+    r"|(?:di|mem)?perkirakan|(?:di|mem)?prediksi|(?:di|mem)?proyeksi(?:kan)?|(?:di|mem)?prakirakan"
+    r"|dicanangkan|berpotensi|diestimasi(?:kan)?|diagendakan|diupayakan"
+    r"|(?:di|meng)?imbau|himbau|tenggat|batas\s+waktu|paling\s+lambat|hingga|sampai|s\.d\.?|s/d|menuju|jelang|menjelang"
+    # SYS-407 (#817): schedule words the 16-31 Dec 2026 editions were refused over.
+    r"|dibacakan|disalurkan|dibuka|ditutup|menggelar|menyelenggarakan|memberlakukan|diberlakukan|memperingatkan"
+    r"|membatalkan|potensi|sebelum|cum\s+dividen|ex\s+date)\b",
+    re.IGNORECASE,
+)
+_ENTITY_SLASH = re.compile(r"(?<![A-Za-z0-9/])([A-Z][A-Za-z]{1,})/([A-Z][A-Za-z]{1,})(?![A-Za-z0-9/])")
+_ALLOWLISTED_SLASHES = frozenset({
+    "tni/polri", "polri/tni", "dpr/mpr", "mpr/dpr", "dpr/dpd",
+    "kementerian/lembaga", "bumn/bumd", "rt/rw", "sd/mi", "smp/mts",
+    "sma/smk", "sma/ma", "wni/wna", "cpns/pppk", "pns/pppk", "asn/pppk",
+    "bbm/lpg", "usd/idr", "idr/usd", "eur/usd", "usd/jpy", "gbp/usd",
+    "aud/usd", "usd/cny", "sgd/idr",
+})
+
+
+def _resolve_date(day: int, month: int, year_text: Optional[str], digest_date: date) -> Optional[date]:
+    if not (1 <= day <= 31 and 1 <= month <= 12):
+        return None
+    if year_text:
+        try:
+            return date(int(year_text), month, day)
+        except ValueError:
+            return None
+    return resolve(day, month, digest_date)
+
+
+def _explicit_date_spans(text: str, digest_date: date) -> List[Tuple[int, int, str, date]]:
+    found = []
+    for m in _LONG_DATE.finditer(text):
+        resolved = _resolve_date(int(m.group(1)), _MONTH_OF[m.group(2).lower()], m.group(3), digest_date)
+        if resolved is not None:
+            found.append((m.start(), m.end(), m.group(0), resolved))
+    for m in _SHORT_DATE_WITH_YEAR.finditer(text):
+        resolved = _resolve_date(int(m.group(1)), int(m.group(2)), m.group(3), digest_date)
+        if resolved is not None:
+            found.append((m.start(), m.end(), m.group(0), resolved))
+    return sorted(found)
+
+
+def _clause_has_future_cue(sentence: str, pos: int) -> bool:
+    clauses = list(_CLAUSE_SPLIT.finditer(sentence))
+    boundaries = [0] + [m.end() for m in clauses] + [len(sentence)]
+    idx = 0
+    for k in range(len(boundaries) - 1):
+        if boundaries[k] <= pos < boundaries[k + 1]:
+            idx = k
+            break
+    clause = sentence[boundaries[idx]:boundaries[idx + 1]]
+    if _FUTURE_DATE_CUE.search(clause):
+        return True
+    if idx > 0 and not any(story_words.is_verb(w) for w in story_words.WORD.findall(clause)):
+        return bool(_FUTURE_DATE_CUE.search(sentence[boundaries[idx - 1]:boundaries[idx]]))
+    return False
+
+
+def unhedged_future_dates(text: str, digest_date: date) -> List[str]:
+    """Explicit calendar dates strictly after `digest_date` that lack a future/schedule cue in their clause."""
+    out = []
+    for sentence in _sentences(text or ""):
+        for start, _, written, resolved in _explicit_date_spans(sentence, digest_date):
+            if resolved > digest_date and not _clause_has_future_cue(sentence, start):
+                out.append(written)
+    return out
+
+
+def suspicious_entity_slashes(text: str, sources: Sequence[str]) -> List[str]:
+    """Slashed proper-noun tokens (`A/B`) not allowlisted and corroborated by <= 1 of >= 2 `sources`."""
+    source_list = [sources] if isinstance(sources, str) else list(sources)
+    min_corroboration = 2 if len(source_list) >= 2 else 1
+    out, seen = [], set()
+    for m in _ENTITY_SLASH.finditer(text or ""):
+        token = m.group(0)
+        key = token.lower()
+        if key in seen or key in _ALLOWLISTED_SLASHES:
+            continue
+        pattern = re.compile(rf"(?<![A-Za-z0-9/]){re.escape(token)}(?![A-Za-z0-9/])", re.IGNORECASE)
+        if sum(bool(pattern.search(src)) for src in source_list) < min_corroboration:
+            seen.add(key)
+            out.append(token)
+    return out

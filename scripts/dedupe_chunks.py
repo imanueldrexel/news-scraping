@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
 DBT-09: delete the losing row of every duplicate `chunks` group (same
-sitemap_id, chunk_level, chunk_index, different chunk_id and embedding_id) so
+sitemap_id, chunk_level, chunk_index, different chunk_id) so
 scripts/migrate_chunks_unique.sql's unique index can be created afterward.
-Also removes the loser's now-orphaned vector from the matching FAISS index
-(L1 or L2 by chunk_level) via FAISS.delete(), instead of leaving stray
-duplicate vectors for "the next rebuild" -- LangChain's FAISS.delete() is a
-real, supported op (verified against the installed langchain_community).
+The DELETE queues each loser for Qdrant (the `chunks` trigger, SYS-293), so the
+reconciler removes its point (SYS-304, ADR-040 P2-c); this script touches no
+vector store.
 
 Per group: keep the row entity_mentions.chunk_id references, if any (its hard
 FK would break otherwise); else keep the lowest chunk_id (the ticket's own
@@ -25,12 +24,8 @@ DBT-21 (#72):
     article, not a copy: deleting a loser loses text. --dry-run reports how
     many such groups there are, and the real run refuses them unless
     --allow-divergent is given.
-  * Vectors are deleted before rows, and only the ids still in each docstore.
-    A run killed between the phases (or one whose L2 delete raised after L1
-    was saved) leaves the duplicate rows in place, so re-running recomputes
-    the same losers and finishes the job: the end state is the same. The
-    reverse order would leave stray vectors that no re-run can find, because
-    the rows that point at them would be gone.
+  * One transaction deletes the rows and queues them, so a killed run leaves
+    either everything or nothing: re-running recomputes the same losers.
 """
 import argparse
 import json
@@ -46,8 +41,6 @@ load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 
 from sqlalchemy import text
 
-from newscrawler.core.constants import VECTOR_DB_NAME_L1, VECTOR_DB_NAME_L2
-from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import ChunkFAISSDatasource
 from newscrawler.infrastructure.network.clients.sqlalchemy_client import SQLAlchemyClient
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
@@ -100,23 +93,13 @@ def _divergent_groups(groups) -> list:
     return [key for key, rows in groups.items() if len({r.text_content for r in rows}) > 1]
 
 
-def _delete_present(vs, ids, path, faiss_datasource) -> int:
-    """Delete from `vs` the `ids` it still holds and save it. Ids already gone
-    (an earlier, interrupted run) are skipped: FAISS.delete raises on them."""
-    present = [i for i in ids if i in vs.docstore._dict]
-    if present:
-        vs.delete(present)
-        faiss_datasource._atomic_save_local(vs, path)  # DBT-10: crash-safe swap
-    return len(present)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="Report what would be deleted, change nothing")
     parser.add_argument("--allow-divergent", action="store_true",
                         help="Also delete losers whose text differs from their keeper's (the backup keeps it)")
     args = parser.parse_args()
-    # OPS-26 (#175): not while a scheduled crawl holds FAISS in memory.
+    # OPS-26 (#175): not while a scheduled crawl is saving and reconciling chunks.
     from newscrawler.tools.run_lock import refused_by_run_lock
     if not args.dry_run and refused_by_run_lock(logger):
         return 2
@@ -173,17 +156,8 @@ def main():
         json.dump([_backup_entry(r) for r in losers], f, default=str, indent=2)
     logger.info("Backed up %d row(s) to %s", len(losers), backup_path)
 
-    faiss_datasource = ChunkFAISSDatasource()
-    l1_ids = [r.embedding_id for r in losers if r.chunk_level == 1 and r.embedding_id]
-    l2_ids = [r.embedding_id for r in losers if r.chunk_level == 2 and r.embedding_id]
-    for vs, ids, path in ((faiss_datasource.vs_l1, l1_ids, VECTOR_DB_NAME_L1),
-                          (faiss_datasource.vs_l2, l2_ids, VECTOR_DB_NAME_L2)):
-        if ids:
-            n = _delete_present(vs, ids, path, faiss_datasource)
-            logger.info("Deleted %d vector(s) from %s (%d already gone)", n, path, len(ids) - n)
-
     with client.get_session() as session:
-        session.execute(_DELETE_SQL, {"ids": [r.chunk_id for r in losers]})
+        session.execute(_DELETE_SQL, {"ids": [r.chunk_id for r in losers]})   # the trigger queues them (SYS-293)
         session.commit()
     logger.info("Deleted %d duplicate chunks row(s).", len(losers))
     return 0

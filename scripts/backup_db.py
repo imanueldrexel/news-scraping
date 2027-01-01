@@ -39,6 +39,7 @@ the job).
 import argparse
 import glob
 import logging
+import math
 import os
 import subprocess
 import sys
@@ -65,6 +66,29 @@ MAX_AGE_HOURS = float(os.getenv("DB_BACKUP_MAX_AGE_HOURS", "48"))
 DB_NAME = os.getenv("POSTGRES_DB_NAME", "newsaggregator")
 DB_USER = os.getenv("POSTGRES_DB_USER", "postgres")
 DB_PORT = os.getenv("POSTGRES_DB_PORT", "5431")
+# OPS-79 (#642): no docker call may block until Task Scheduler kills the job, which sends nothing.
+DOCKER_PS_TIMEOUT_S = 60
+DEFAULT_TIMEOUT_S = 1500.0
+MAX_TIMEOUT_S = 86400.0  # a huge value overflows the wait on Windows
+
+
+def _timeout_s():
+    """DB_BACKUP_TIMEOUT_S in seconds. A bad value warns and counts as the default: it must not make
+    this module unimportable, or the health check loses its stale-dump alarm."""
+    raw = os.getenv("DB_BACKUP_TIMEOUT_S", str(DEFAULT_TIMEOUT_S))
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if 0 < value <= MAX_TIMEOUT_S:  # false for nan
+        return value
+    logger.warning("DB_BACKUP_TIMEOUT_S=%r is not a number of seconds above 0 and at most %d; using %g",
+                   raw, MAX_TIMEOUT_S, DEFAULT_TIMEOUT_S)
+    return DEFAULT_TIMEOUT_S
+
+
+# The limit of each of pg_dump and pg_restore --list.
+DB_BACKUP_TIMEOUT_S = _timeout_s()
 # The tables whose loss is the incident. A dump missing any of them is not a backup.
 REQUIRED_TABLES = ("sitemaps", "articles", "chunks", "entities", "entity_mentions", "crawl_log")
 
@@ -81,7 +105,7 @@ def find_container(run=subprocess.run):
         return explicit
     out = run(
         ["docker", "ps", "--filter", "publish=%s" % DB_PORT, "--format", "{{.Names}}"],
-        capture_output=True, text=True,
+        capture_output=True, text=True, timeout=DOCKER_PS_TIMEOUT_S,
     )
     if out.returncode != 0:
         raise BackupError("docker ps failed: %s" % (out.stderr or "").strip()[:300])
@@ -99,7 +123,7 @@ def verify_dump(path, container, run=subprocess.run):
     data for every REQUIRED_TABLES entry."""
     with open(path, "rb") as fh:
         out = run(["docker", "exec", "-i", container, "pg_restore", "--list"],
-                  stdin=fh, capture_output=True)
+                  stdin=fh, capture_output=True, timeout=DB_BACKUP_TIMEOUT_S)
     if out.returncode != 0:
         raise BackupError("pg_restore --list rejected the dump: %s"
                           % out.stderr.decode("utf-8", "replace").strip()[:300])
@@ -130,7 +154,9 @@ def newest_dump_age_hours(backup_dir=BACKUP_DIR, now=None):
 
 
 def backup(keep=KEEP, backup_dir=BACKUP_DIR, run=subprocess.run):
-    """Dump, verify, prune. Returns the path of the new dump; raises BackupError."""
+    """Dump, verify, prune. Returns the path of the new dump; raises BackupError, or
+    subprocess.TimeoutExpired when a docker call passes its limit. At the defaults the three calls
+    take at most 60 + 2 * 1500 s = 3060 s < 3600 s, the task's ExecutionTimeLimit (OPS-79)."""
     os.makedirs(backup_dir, exist_ok=True)
     container = find_container(run)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -140,7 +166,7 @@ def backup(keep=KEEP, backup_dir=BACKUP_DIR, run=subprocess.run):
         with open(partial, "wb") as fh:
             # -i without -t: a binary-safe stdout stream, no TTY translation.
             out = run(["docker", "exec", "-i", container, "pg_dump", "-U", DB_USER, "-d", DB_NAME,
-                       "-Fc", "-Z", "6"], stdout=fh, stderr=subprocess.PIPE)
+                       "-Fc", "-Z", "6"], stdout=fh, stderr=subprocess.PIPE, timeout=DB_BACKUP_TIMEOUT_S)
         if out.returncode != 0:
             raise BackupError("pg_dump exited %s: %s" % (
                 out.returncode, (out.stderr or b"").decode("utf-8", "replace").strip()[:300]))

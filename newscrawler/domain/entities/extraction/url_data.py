@@ -4,7 +4,6 @@ import enum
 class URL(enum.Enum):
     KOMPAS = "https://news.kompas.com/news/sitemap.xml"
     TRIBUN = "https://www.tribunnews.com/sitemap.xml"
-    TEMPO = "https://www.tempo.co/sitemap.xml"
     CNBC = "https://www.cnbcindonesia.com/sitemap.xml"
     CNN = "https://www.cnnindonesia.com/sitemap.xml"
     JPNN = "https://www.jpnn.com/sitemap.xml"
@@ -23,10 +22,6 @@ class URL(enum.Enum):
     LIPUTAN6 = "https://www.liputan6.com/sitemap.xml"
     IDXCHANNEL = "https://www.idxchannel.com/sitemap.xml"
     MEDIAINDONESIA = "https://mediaindonesia.com/sitemap.xml"
-    # SRC-16 (#95): the old /s/sitemap-content.xml path 404s; the live index
-    # is a two-level structure -- this lists per-section monthly sub-indexes
-    # (insider/ekonomi.xml, insider/bisnis.xml, ...), see TirtoCrawler._get_branches.
-    TIRTO = "https://tirto.id/sitemap/news.xml"
     # SRC-59 (#260): sitemap_news.xml answers 404 since 2026-10-06; the index lists the live
     # sitemap_post.xml (lastmod only), see InvestorIDCrawler._get_branches.
     INVESTORID = "https://investor.id/sitemap.xml"
@@ -44,3 +39,13 @@ class URL(enum.Enum):
     # the live index is /sitemap.xml -> <section>/sitemap-news.xml.
     IDNTIMES = "https://www.idntimes.com/sitemap.xml"
     EMITENNEWS = "https://www.emitennews.com/sitemap.xml"
+    # SRC-86 (#653): the rolling Google-News sitemap; the Yoast /sitemap.xml index is not read.
+    INFOBANKNEWS = "https://infobanknews.com/news-sitemap.xml"
+    IDNFINANCIALS = "https://www.idnfinancials.com/sitemap.xml"
+    INILAH = "https://www.inilah.com/sitemap.xml"
+    BLOOMBERGTECHNOZ = "https://www.bloombergtechnoz.com/sitemap.xml"
+    KATADATA = "https://katadata.co.id/sitemap.xml"
+    SUARAMERDEKA = "https://www.suaramerdeka.com/sitemap.xml"
+    RRI = "https://rri.co.id/sitemap.xml"
+    FORTUNEIDN = "https://www.fortuneidn.com/sitemap.xml"
+    METROTVNEWS = "https://www.metrotvnews.com/sitemap/sitemap.xml"

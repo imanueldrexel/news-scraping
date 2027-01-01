@@ -41,11 +41,12 @@ class EncoderRecord:
 @dataclass(frozen=True)
 class SearchFilters:
     """All given conditions must hold. `posted_from`/`posted_to` are inclusive int yyyymmdd;
-    `sources`/`topics` match any of the listed values. None or empty means no condition."""
+    `sources`/`topics`/`sitemap_ids` match any of the listed values. None or empty means no condition."""
     posted_from: Optional[int] = None
     posted_to: Optional[int] = None
     sources: Optional[Sequence[str]] = None
     topics: Optional[Sequence[str]] = None
+    sitemap_ids: Optional[Sequence[int]] = None
 
 
 class ChunkHit(NamedTuple):

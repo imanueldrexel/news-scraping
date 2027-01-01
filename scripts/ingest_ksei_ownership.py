@@ -5,7 +5,8 @@ relation 'shareholder_of', subject = holder, object = issuer), as the ownership 
 
 The file is read and its layout checked before the database is opened (core/ksei_ownership.py). The issuer is
 the entity of its SHARE_CODE, which must be in listed_companies; the holder is resolved like an extracted name
-(an alias, else the listed company its name earns, else the organisation of the same normalise_org name), and a
+(an alias of its type, else the listed company its name earns, else the organisation of the same normalise_org
+name, which takes the ticker if it has none, ADR-058), and a
 holder nobody knows becomes a new entity (PERSON when the file says Individual). holder_kind is custodian,
 controller, affiliate or holder (core.ksei_ownership.holder_kind). Rows are upserted by (subject, object, as_of)
 and a stored pair of that as_of the file no longer gives is removed, so loading a month again changes no row
@@ -34,7 +35,8 @@ load_dotenv(os.path.join(ROOT, ".env"))
 from sqlalchemy import text  # noqa: E402
 
 from newscrawler.core.entity_normalizer import EntityNormalizer  # noqa: E402
-from newscrawler.core.entity_resolution import normalise_org  # noqa: E402
+from newscrawler.core.entity_resolution import (AnchorIndex, find_organisation, normalise_org,  # noqa: E402
+                                               resolve)
 from newscrawler.core.ksei_ownership import (Holding, KseiLayoutError, compact_anchors, holder_kind,  # noqa: E402
                                             holder_ticker, read_holdings)
 from newscrawler.infrastructure.datasource.dataflow.model.entity_model import EntityModel  # noqa: E402
@@ -63,12 +65,12 @@ class _Resolver:
         self.ds, self.session, self.legal_names = ds, session, legal_names
         self.normalizer = EntityNormalizer()
         self.aliases = ds.load_alias_map()
-        self.anchors = ds.load_listed_anchors()
+        self.anchors = AnchorIndex(ds.load_listed_anchors())
         self.compact = compact_anchors(self.anchors)
         self.tickers = ds.load_ticker_entities()
         self.orgs: Dict[str, int] = {}
-        for entity_id, name in ds.load_organization_names():
-            self.orgs.setdefault(normalise_org(name), entity_id)
+        for entity_id, name in ds.load_organization_names():    # most mentioned first
+            self._remember(name, entity_id)
         self.created = 0
 
     def _upsert(self, name: str, entity_type: str, ticker: Optional[str] = None) -> int:
@@ -76,22 +78,41 @@ class _Resolver:
         return self.ds.upsert_entity(EntityModel(name=name, normalized_name=self.normalizer.normalize(name),
                                                  entity_type=entity_type, ticker=ticker), session=self.session)
 
+    def _remember(self, name: str, entity_id: int) -> None:
+        key = normalise_org(name)
+        if key:
+            self.orgs.setdefault(key, entity_id)
+
+    def _find(self, ticker: Optional[str], tier: int, name: str) -> Optional[int]:
+        return find_organisation(ticker, tier, normalise_org(name), self.tickers, self.orgs,
+                                 lambda e, t: self.ds.attach_ticker(e, t, session=self.session))
+
     def issuer(self, ticker: str, create: bool) -> Optional[int]:
         if ticker not in self.tickers and create:
-            self.tickers[ticker] = self._upsert(self.legal_names[ticker], "ORGANIZATION", ticker)
+            name = self.legal_names[ticker]
+            entity_id = self._find(ticker, 1, name)
+            if entity_id is None:
+                entity_id = self.tickers[ticker] = self._upsert(name, "ORGANIZATION", ticker)
+                self._remember(name, entity_id)
+            return entity_id
         return self.tickers.get(ticker)
 
     def holder(self, h: Holding, create: bool) -> Optional[int]:
         entity_type = "PERSON" if h.classification == "Individual" else "ORGANIZATION"
-        entity_id = self.normalizer.resolve_alias(h.holder, self.aliases)
+        alias = (entity_type, self.normalizer.normalize(h.holder))
+        entity_id = self.aliases.get(alias)
         if entity_id is None and entity_type == "ORGANIZATION":
             ticker = holder_ticker(h.holder, self.anchors, self.compact)
-            entity_id = self.issuer(ticker, create) if ticker else self.orgs.get(normalise_org(h.holder))
+            # A name `holder_ticker` reads only with its spaces ignored is the company itself (tier 1).
+            tier = 2 if ticker and resolve(h.holder, None, self.anchors).tier == 2 else 1
+            entity_id = self._find(ticker, tier, h.holder)
+            if entity_id is None and ticker and tier == 1:
+                entity_id = self.issuer(ticker, create)
         if entity_id is None and create:
             entity_id = self._upsert(h.holder, entity_type)
-            self.aliases[self.normalizer.normalize(h.holder)] = entity_id
+            self.aliases[alias] = entity_id
             if entity_type == "ORGANIZATION":
-                self.orgs.setdefault(normalise_org(h.holder), entity_id)
+                self._remember(h.holder, entity_id)
         return entity_id
 
 

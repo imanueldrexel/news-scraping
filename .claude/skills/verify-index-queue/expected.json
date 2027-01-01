@@ -11,7 +11,9 @@
     "ReenqueueAdvancesTs": true,
     "AckMatchesEnqueuedAt": true,
     "FetchBeforeLoad": true,
-    "SingleReconciler": true
+    "SingleReconciler": true,
+    "BackfillLocked": true,
+    "BackfillLeavesQueue": true
   },
   "head": {
     "NoGhostPoints": {"result": "pass"},

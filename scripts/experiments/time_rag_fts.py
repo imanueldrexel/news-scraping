@@ -6,10 +6,17 @@
 
 Each of the 50 questions in `reports/rag_latency/queries_v1.json` builds its keyword query
 (`_keyword_query`, untimed) and runs the served FTS statement (`_fts_search`, timed): once to
-warm, then 3 timed rounds. A run's timings are saved to `reports/rag_latency/fts_<label>.json`;
-`after` prints the saved `before` beside its own. Gate: after p95 < 450 ms. Postgres only: no
-model, no FAISS. A question whose FTS statement fails aborts the run (exit 2), so a failure is
-never timed as a fast query.
+warm, then 3 timed rounds. A run's timings and each question's chunk ids, in order, are saved to
+`reports/rag_latency/fts_<label>.json`; `after` prints the saved `before` beside its own and
+`ids identical N/50`. Gate: after p95 < 450 ms and no question's ids differing from `before`
+(exit 1 otherwise). Postgres only: no model, no FAISS. A question whose FTS statement fails aborts
+the run (exit 2), so a failure is never timed as a fast query; an `after` run with no `before` ids
+to compare is not measured either (exit 2).
+
+SYS-307 (#644): the `before` ids come from this script run in a tree of the baseline code (the
+a0a8c30 script records none), on the same corpus: no crawl between the two runs. Copy this script
+into an a0a8c30 scratch copy, run `--label before` there, then copy that copy's
+`reports/rag_latency/fts_before.json` into the HEAD scratch copy before running `--warm` there.
 """
 import argparse
 import json
@@ -66,11 +73,19 @@ def main(argv=None) -> int:
     ap.add_argument("--label", default="after", choices=("before", "after"))
     args = ap.parse_args(argv)
 
+    failures = _Failures()
+    log = logging.getLogger("newscrawler.web.query_processor")
+    log.addHandler(failures)
+    try:
+        return _run(args.label, failures)
+    finally:
+        log.removeHandler(failures)
+
+
+def _run(label: str, failures: _Failures) -> int:
     with open(QUERIES, encoding="utf-8") as fh:
         frozen = json.load(fh)
     today = date.fromisoformat(frozen["today"])
-    failures = _Failures()
-    logging.getLogger("newscrawler.web.query_processor").addHandler(failures)
 
     qp = QueryProcessor(None, SQLAlchemyClient(), summarizer=None, usage=None, rewriter=None)
     cases = []
@@ -83,7 +98,7 @@ def main(argv=None) -> int:
                       keywords.recency_cue(q["query"]) is not None))
 
     per_question = {text_: [] for text_, *_ in cases}
-    hits = {}
+    hits, ids = {}, {}
     for rnd in range(ROUNDS + 1):
         for text_, kq, filters, recent in cases:
             t0 = time.perf_counter()
@@ -93,29 +108,45 @@ def main(argv=None) -> int:
                 print(f"SYS-285: FTS failed on {text_!r}: {failures.messages[-1]}", file=sys.stderr)
                 return 2
             hits[text_] = len(got)
+            ids[text_] = [h["chunk_id"] for h in got]
             if rnd > 0:
                 per_question[text_].append(ms)
 
     timings = [ms for v in per_question.values() for ms in v]
-    with open(OUT.format(args.label), "w", encoding="utf-8") as fh:
-        json.dump({"label": args.label, "queries": QUERIES, "rounds": ROUNDS, "today": frozen["today"],
+    with open(OUT.format(label), "w", encoding="utf-8") as fh:
+        json.dump({"label": label, "queries": QUERIES, "rounds": ROUNDS, "today": frozen["today"],
                    "p95_ms": _p95(timings), "median_ms": statistics.median(timings),
-                   "per_question_ms": per_question, "hits": hits}, fh, ensure_ascii=False, indent=1)
+                   "per_question_ms": per_question, "hits": hits, "ids": ids}, fh, ensure_ascii=False, indent=1)
 
     print(f"questions={len(cases)} rounds={ROUNDS} (after 1 warm-up) hits>0 on {sum(1 for n in hits.values() if n)}")
     before_path = OUT.format("before")
-    if args.label == "after" and os.path.exists(before_path):
+    moved, compared = [], False
+    if label == "after" and not os.path.exists(before_path):
+        print("no fts_before.json, so no chunk ids were compared: record --label before first")
+    elif label == "after":
         with open(before_path, encoding="utf-8") as fh:
             before = json.load(fh)
         print(_summary("before (fts_before.json)", [ms for v in before["per_question_ms"].values() for ms in v]))
         changed = [t for t in hits if before["hits"].get(t) != hits[t]]
         print(f"hit counts equal to before on {len(hits) - len(changed)}/{len(hits)} questions"
               + (f"; differ: {changed}" if changed else ""))
-    print(_summary(args.label, timings))
-    if args.label == "before":
+        if "ids" in before:
+            compared = True
+            asked = list(ids) + [t for t in before["ids"] if t not in ids]
+            moved = [t for t in asked if before["ids"].get(t) != ids.get(t)]
+            print(f"ids identical {len(asked) - len(moved)}/{len(asked)}" + (f"; differ: {moved}" if moved else ""))
+        else:
+            print("fts_before.json holds no chunk ids, so none were compared: record --label before again")
+    print(_summary(label, timings))
+    if label == "before":
         return 0
-    passed = _p95(timings) < P95_GATE_MS
-    print(f"GATE (FTS warm p95 < {P95_GATE_MS:.0f} ms): {'PASS' if passed else 'FAIL'} ({_p95(timings):.1f} ms)")
+    gate = f"GATE (FTS warm p95 < {P95_GATE_MS:.0f} ms)"
+    if not compared:
+        print(f"{gate}: NOT MEASURED, no ids compared ({_p95(timings):.1f} ms)")
+        return 2
+    passed = _p95(timings) < P95_GATE_MS and not moved
+    print(f"{gate}: {'PASS' if passed else 'FAIL'} ({_p95(timings):.1f} ms"
+          + (f"; ids differ on {len(moved)}" if moved else "") + ")")
     return 0 if passed else 1
 
 

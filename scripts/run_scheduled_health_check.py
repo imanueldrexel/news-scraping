@@ -38,6 +38,21 @@ non-zero (unchanged semantics) OR when the delta has any movement, so a recovery
 on an otherwise all-green day is visible without opening crawl_log. Whether a
 no-change day should notify at all is the operator's call, not the code's:
 HEALTH_ALERT_ON_NO_CHANGE (default true) in .env.
+
+OPS-77 (ADR-040): the dense index alarms in one message naming every cause: the
+oldest chunk_index_queue row older than INDEX_QUEUE_MAX_AGE_HOURS (default 26),
+Qdrant health() not ok, `backup_qdrant.py --check` failing, or the latest
+`index_upkeep` crawl_log row missing, not completed, unreadable or with drift.
+With none of them, `dense=ok queue=<n> oldest=<h>h` is printed, logged and
+carried next to the ADR-040 trigger line.
+
+OPS-78: when the drive holding the repo has less free space than
+HOST_MIN_FREE_GB (default 20), a message of its own says so. It is not a dense
+cause and does not change the exit code.
+
+OPS-79: each run writes logs/scheduled_health_check_<YYYY-MM-DD_HHMM>.log (SCHEDULE_LOG_DIR; the
+newest SCHEDULE_LOG_KEEP are kept), because Task Scheduler drops stderr. It holds every line the
+run logs, notify_telegram's included, and the text of each message before it is sent.
 """
 import json
 import logging
@@ -54,6 +69,8 @@ try:
     load_dotenv(os.path.join(REPO_ROOT, ".env"))
 except Exception:
     pass
+
+from newscrawler.tools import schedule_log
 
 # The summary now carries emoji; under Task Scheduler (and any cp1252 console) the
 # default stderr encoding would make logging it a UnicodeEncodeError traceback.
@@ -89,6 +106,14 @@ FILTER_AUDIT_WEEKDAY = int(os.getenv("FILTER_AUDIT_WEEKDAY", 0))
 # OPS-37 (#210): the audit makes up to FILTER_AUDIT_MAX_CALLS LLM calls; a hung
 # one must not hang the health-check job.
 FILTER_AUDIT_TIMEOUT_S = int(os.getenv("FILTER_AUDIT_TIMEOUT_S", 1800))
+INDEX_QUEUE_MAX_AGE_HOURS = float(os.getenv("INDEX_QUEUE_MAX_AGE_HOURS", "26"))
+
+
+def _send(text):
+    """Log the message, then send it: a send that hangs or fails still leaves the text in the run log."""
+    logger.info("telegram: %s", text)
+    from notify_telegram import send
+    return send(text)
 
 
 def filter_audit_due(today) -> bool:
@@ -112,9 +137,8 @@ def run_filter_audit() -> int:
         logger.info(f"filter drift audit exit 0: {tail}")
         return 0
     logger.error(f"filter drift audit exit {returncode}: {tail}")
-    from notify_telegram import send
-    send(f"🔎 Filter drift audit (OPS-18) FAILED, exit {returncode}: nothing was measured this week. "
-         f"{tail[-600:]}")
+    _send(f"🔎 Filter drift audit (OPS-18) FAILED, exit {returncode}: nothing was measured this week. "
+          f"{tail[-600:]}")
     return returncode
 
 
@@ -178,6 +202,24 @@ def _orphaned_crawl_log_message():
             f"{crawl_log_orphans.describe(rows)}. Close them with scripts/close_abandoned_crawl_log.py.")
 
 
+def _low_disk_message():
+    """OPS-78 (#641): a message when the repo's drive has less than HOST_MIN_FREE_GB free, else
+    None. Never raises: a monitoring check must not crash the health check."""
+    try:
+        from newscrawler.tools import disk_space
+        drive = disk_space.drive_of(REPO_ROOT)
+        limit_gb = disk_space.min_free_gb(warn=logger.warning)
+        free = disk_space.free_bytes(REPO_ROOT)
+        limit = disk_space.limit_bytes(limit_gb)
+    except Exception as e:
+        logger.warning(f"Could not check free disk space: {e}")
+        return None
+    if free >= limit:
+        return None
+    return (f"drive {drive} has {disk_space.fmt_gb(free)} GB free, under the limit of "
+            f"HOST_MIN_FREE_GB={limit_gb:g} GB. Free space before the next crawl or backup.")
+
+
 def _adr040_trigger_line() -> str:
     """OPS-65: ADR-040 memory trigger line from the newest 07:00 crawl_memory row. Never raises."""
     from newscrawler.tools.memory_monitor import adr040_trigger_line, latest_crawl_peak_gb
@@ -193,11 +235,34 @@ def _adr040_trigger_line() -> str:
         return adr040_trigger_line(None)
 
 
+def _dense_status():
+    """OPS-77: (causes, dense line) for the Qdrant index. Never raises: a failure is a cause."""
+    try:
+        import backup_qdrant
+        from newscrawler.tools import index_upkeep
+        return index_upkeep.dense_status(
+            lambda: backup_qdrant.check(backup_qdrant.DEFAULT_COLLECTIONS, backup_qdrant.BACKUP_DIR,
+                                        backup_qdrant.MAX_AGE_HOURS),
+            INDEX_QUEUE_MAX_AGE_HOURS)
+    except Exception as e:
+        return [f"the dense index check itself failed: {type(e).__name__}: {e}"], ""
+
+
 def main() -> int:
+    _, handler = schedule_log.open_job_log("scheduled_health_check", logger)
+    try:
+        return _main()
+    except Exception:
+        logger.exception("scheduled health check crashed")  # the run log gets the traceback; stderr is dropped
+        raise
+    finally:
+        schedule_log.close_job_log(handler)
+
+
+def _main() -> int:
     gap_hours = _hours_since_last_health_check()
     if gap_hours is not None and gap_hours > MISSED_RUN_GAP_HOURS:
-        from notify_telegram import send
-        send(
+        _send(
             f"⏰ NewsAggregator health check gap: the last recorded run was "
             f"{gap_hours:.1f}h ago (expected ~daily) -- the scheduled job may not "
             f'be firing. Check `schtasks /Query /TN "NewsAggregator Crawler '
@@ -207,19 +272,30 @@ def main() -> int:
 
     stale_backup = _stale_backup_message()
     if stale_backup:
-        from notify_telegram import send
-        send(f"💾 NewsAggregator DB backup: {stale_backup}")
+        _send(f"💾 NewsAggregator DB backup: {stale_backup}")
         logger.warning(stale_backup)
 
     orphaned = _orphaned_crawl_log_message()
     if orphaned:
-        from notify_telegram import send
-        send(f"📋 NewsAggregator crawl_log: {orphaned}")
+        _send(f"📋 NewsAggregator crawl_log: {orphaned}")
         logger.warning(orphaned)
+
+    low_disk = _low_disk_message()
+    if low_disk:
+        _send(f"💽 NewsAggregator disk: {low_disk}")
+        logger.warning(low_disk)
 
     trigger_line = _adr040_trigger_line()
     print(trigger_line)
     logger.info(trigger_line)
+
+    dense_causes, dense_line = _dense_status()
+    if dense_causes:
+        _send("🧭 NewsAggregator dense index (ADR-040):\n- " + "\n- ".join(dense_causes))
+        logger.warning("dense index: %s", "; ".join(dense_causes))
+    else:
+        print(dense_line)
+        logger.info(dense_line)
 
     python = sys.executable
     check_script = os.path.join(REPO_ROOT, "scripts", "check_crawlers.py")
@@ -244,9 +320,8 @@ def main() -> int:
 
     decision = decide_notification(result.returncode, report, HEALTH_ALERT_ON_NO_CHANGE)
     if decision["send"]:
-        from notify_telegram import send
         body = summary or "check_crawlers.py reported unhealthy source(s) but produced no output."
-        send(f"{decision['headline']}\n\n{body}\n{trigger_line}")
+        _send(f"{decision['headline']}\n\n{body}\n{trigger_line}" + (f"\n{dense_line}" if dense_line else ""))
     else:
         logger.info(f"No notification sent: {decision['reason']}")
 

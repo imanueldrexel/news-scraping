@@ -1,7 +1,7 @@
-"""SRC-54 (#177): which articles the requeue selects, and which vectors go with them."""
+"""SRC-54 (#177): which articles the requeue selects. SYS-304 retired the vector half: the chunk rows' DELETE trigger
+queues each point for removal from Qdrant."""
 import importlib.util
 import os
-from types import SimpleNamespace
 
 _SCRIPT = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
@@ -22,10 +22,6 @@ def test_only_cascaded_bodies_are_selected():
     assert rca.select_cascaded([(3, CASCADED), (1, CLEAN), (2, None), (4, CASCADED)]) == [3, 4]
 
 
-def _doc(sid):
-    return SimpleNamespace(metadata={} if sid is None else {"sitemap_id": sid})
-
-
-def test_every_vector_of_a_selected_sitemap_is_deleted_and_nothing_else():
-    docstore = {"a": _doc(3), "b": _doc(3), "c": _doc("4"), "d": _doc(5), "seed": _doc(None)}
-    assert sorted(rca.vector_ids_for(docstore, [3, 4])) == ["a", "b", "c"]
+def test_the_script_no_longer_deletes_vectors_itself():
+    for name in ("vector_ids_for", "VECTOR_DB_NAME_L1", "VECTOR_DB_NAME_L2", "faiss_dirs"):
+        assert not hasattr(rca, name), name

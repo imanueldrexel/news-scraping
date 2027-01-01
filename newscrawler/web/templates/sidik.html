@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ copy.SIDIK_HEADING }}{% endblock %}
+{% block content %}
+<main class="page">
+  <section class="surface-card">
+    <h1>{{ copy.SIDIK_HEADING }}</h1>
+    <p class="form-notice" id="sidik-message" role="alert">{{ notice }}</p>
+    {% include "_sidik_form.html" %}
+  </section>
+  {#- SYS-382: word overlap only; the publisher link leaves the site. #}
+  {% if similar is not none %}
+  <section class="surface-card sidik-similar" id="sidik-similar" aria-labelledby="sidik-similar-heading">
+    <h2 id="sidik-similar-heading">{{ similar_heading }}</h2>
+    {% if similar %}
+    <ul id="sidik-similar-list">
+      {% for item in similar %}
+      <li>
+        <p class="svg-surface-hint">{{ item.outlet_name }} · {{ item.origin }}{% if item.time_label %} · {{ item.time_label }}{% endif %}</p>
+        {% if item.link %}
+        <a class="sidik-similar-link" href="{{ item.link }}" target="_blank" rel="noopener noreferrer"{{ news_lang() }}>{{ item.headline }}{{ icon("external", 16) }}</a>
+        {% else %}
+        <span class="sidik-similar-link"{{ news_lang() }}>{{ item.headline }}</span>
+        {% endif %}
+        {% if item.event %}
+        <a class="sidik-similar-event" href="/peristiwa/{{ item.event.event_id }}/spektrum">{{ copy.SIDIK_EVENT_PAGE }}: {{ copy.SIDIK_OUTLETS.format(n=item.event.n_outlets) }} · {{ copy.SIDIK_GROUPS.format(n=item.event.n_groups) }} · {{ copy.SIDIK_TEXTS.format(n=item.event.n_texts) }}</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="svg-surface-hint" id="sidik-similar-empty">{{ copy.SIDIK_SIMILAR_NONE }}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

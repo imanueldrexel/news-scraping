@@ -1,0 +1,563 @@
+[
+  {
+    "item_id": "prb_pos_01",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 6.0,
+    "min_pair_jaccard": 0.84,
+    "members": [
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-10T09:00:00+07:00", "headline": "PT Sinar Logistik Nusantara Luncurkan Layanan Pengiriman Hijau", "lead": "Jakarta - PT Sinar Logistik Nusantara resmi meluncurkan armada kendaraan listrik komersial untuk layanan pengiriman hijau di Jabodetabek. Direktur Utama perseroan menyatakan inisiatif ini bagian dari komitmen net zero emission perusahaan pada 2030."},
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-10T09:03:00+07:00", "headline": "Sinar Logistik Nusantara Luncurkan Layanan Pengiriman Hijau", "lead": "Jakarta - PT Sinar Logistik Nusantara resmi meluncurkan armada kendaraan listrik komersial untuk layanan pengiriman hijau di Jabodetabek. Direktur Utama perseroan menyatakan inisiatif ini bagian dari komitmen net zero emission perusahaan pada 2030."},
+      {"source": "LIPUTAN6", "media_group": "Emtek", "published_at": "2026-12-10T09:06:00+07:00", "headline": "Layanan Pengiriman Hijau Resmi Diluncurkan Sinar Logistik Nusantara", "lead": "Jakarta - PT Sinar Logistik Nusantara resmi meluncurkan armada kendaraan listrik komersial untuk layanan pengiriman hijau di Jabodetabek. Direktur Utama perseroan menyatakan inisiatif ini bagian dari komitmen net zero emission perusahaan pada 2030."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_02",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 4,
+    "n_media_groups": 3,
+    "burst_span_minutes": 8.0,
+    "min_pair_jaccard": 0.81,
+    "members": [
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-11T10:00:00+07:00", "headline": "Bank Prima Digital Raih Penghargaan Layanan Terbaik 2026", "lead": "Jakarta - Bank Prima Digital kembali meraih penghargaan Best Digital Banking Experience 2026 berkat inovasi fitur pembayaran lintas negara. Dalam keterangan resminya, manajemen mengapresiasi kepercayaan lebih dari 5 juta nasabah aktif."},
+      {"source": "KOMPAS", "media_group": "KG Media", "published_at": "2026-12-11T10:02:00+07:00", "headline": "Bank Prima Digital Sabet Penghargaan Layanan Terbaik 2026", "lead": "Jakarta - Bank Prima Digital kembali meraih penghargaan Best Digital Banking Experience 2026 berkat inovasi fitur pembayaran lintas negara. Dalam keterangan resminya, manajemen mengapresiasi kepercayaan lebih dari 5 juta nasabah aktif."},
+      {"source": "BERITASATU", "media_group": "B-Universe", "published_at": "2026-12-11T10:05:00+07:00", "headline": "Raih Penghargaan 2026, Bank Prima Digital Perkuat Inovasi", "lead": "Jakarta - Bank Prima Digital kembali meraih penghargaan Best Digital Banking Experience 2026 berkat inovasi fitur pembayaran lintas negara. Dalam keterangan resminya, manajemen mengapresiasi kepercayaan lebih dari 5 juta nasabah aktif."},
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-11T10:08:00+07:00", "headline": "Bank Prima Digital Raih Best Digital Banking Experience 2026", "lead": "Jakarta - Bank Prima Digital kembali meraih penghargaan Best Digital Banking Experience 2026 berkat inovasi fitur pembayaran lintas negara. Dalam keterangan resminya, manajemen mengapresiasi kepercayaan lebih dari 5 juta nasabah aktif."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_03",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 5.0,
+    "min_pair_jaccard": 0.88,
+    "members": [
+      {"source": "INEWS", "media_group": "MNC", "published_at": "2026-12-11T11:00:00+07:00", "headline": "Grup Pangan Sehat Salurkan Bantuan Gizi ke 200 Sekolah Dasar", "lead": "Surabaya - Melalui program CSR Sahabat Gizi Nusantara, PT Pangan Sehat Indonesia menyalurkan paket nutrisi seimbang kepada 200 sekolah dasar di Jawa Timur. Program ini bertujuan mendukung tumbuh kembang anak usia sekolah secara berkelanjutan."},
+      {"source": "MERDEKA", "media_group": "Emtek", "published_at": "2026-12-11T11:02:00+07:00", "headline": "Program CSR Pangan Sehat Jangkau 200 Sekolah Dasar di Jatim", "lead": "Surabaya - Melalui program CSR Sahabat Gizi Nusantara, PT Pangan Sehat Indonesia menyalurkan paket nutrisi seimbang kepada 200 sekolah dasar di Jawa Timur. Program ini bertujuan mendukung tumbuh kembang anak usia sekolah secara berkelanjutan."},
+      {"source": "SUARA", "media_group": "SUARA", "published_at": "2026-12-11T11:05:00+07:00", "headline": "Pangan Sehat Indonesia Gelar Program Sahabat Gizi Nusantara", "lead": "Surabaya - Melalui program CSR Sahabat Gizi Nusantara, PT Pangan Sehat Indonesia menyalurkan paket nutrisi seimbang kepada 200 sekolah dasar di Jawa Timur. Program ini bertujuan mendukung tumbuh kembang anak usia sekolah secara berkelanjutan."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_04",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 9.0,
+    "min_pair_jaccard": 0.79,
+    "members": [
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-12T08:30:00+07:00", "headline": "Karya Properti Resmi Groundbreaking Kawasan Hunian Hijau Bekasi", "lead": "Bekasi - PT Karya Properti Mandiri Tbk resmi menggelar seremoni groundbreaking klaster hunian ramah lingkungan seluas 45 hektare di Bekasi Timur. Pengembang menawarkan fasilitas taman kota, jalur sepeda, serta akses langsung menuju stasiun LRT."},
+      {"source": "INVESTORID", "media_group": "B-Universe", "published_at": "2026-12-12T08:34:00+07:00", "headline": "Karya Properti Mandiri Gelar Groundbreaking Klaster Hijau Bekasi", "lead": "Bekasi - PT Karya Properti Mandiri Tbk resmi menggelar seremoni groundbreaking klaster hunian ramah lingkungan seluas 45 hektare di Bekasi Timur. Pengembang menawarkan fasilitas taman kota, jalur sepeda, serta akses langsung menuju stasiun LRT."},
+      {"source": "IDXCHANNEL", "media_group": "MNC", "published_at": "2026-12-12T08:39:00+07:00", "headline": "Groundbreaking Hunian Hijau 45 Hektare di Bekasi Timur Dimulai", "lead": "Bekasi - PT Karya Properti Mandiri Tbk resmi menggelar seremoni groundbreaking klaster hunian ramah lingkungan seluas 45 hektare di Bekasi Timur. Pengembang menawarkan fasilitas taman kota, jalur sepeda, serta akses langsung menuju stasiun LRT."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_05",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 7.0,
+    "min_pair_jaccard": 0.85,
+    "members": [
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-12T13:00:00+07:00", "headline": "Fintech BayarCepat Gandeng 50 Ribu UMKM Perluas Ekosistem QRIS", "lead": "Jakarta - Platform pembayaran digital BayarCepat mengumumkan kerja sama strategis bersama asosiasi ritel untuk mengintegrasikan 50 ribu pelaku UMKM ke ekosistem QRIS. CEO BayarCepat menuturkan langkah ini mempercepat inklusi keuangan nasional."},
+      {"source": "LIPUTAN6", "media_group": "Emtek", "published_at": "2026-12-12T13:04:00+07:00", "headline": "BayarCepat Perluas Ekosistem QRIS bagi 50 Ribu Pelaku UMKM", "lead": "Jakarta - Platform pembayaran digital BayarCepat mengumumkan kerja sama strategis bersama asosiasi ritel untuk mengintegrasikan 50 ribu pelaku UMKM ke ekosistem QRIS. CEO BayarCepat menuturkan langkah ini mempercepat inklusi keuangan nasional."},
+      {"source": "WARTAEKONOMI", "media_group": "WARTAEKONOMI", "published_at": "2026-12-12T13:07:00+07:00", "headline": "Dorong Inklusi Keuangan, BayarCepat Gandeng 50 Ribu UMKM", "lead": "Jakarta - Platform pembayaran digital BayarCepat mengumumkan kerja sama strategis bersama asosiasi ritel untuk mengintegrasikan 50 ribu pelaku UMKM ke ekosistem QRIS. CEO BayarCepat menuturkan langkah ini mempercepat inklusi keuangan nasional."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_06",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 10.0,
+    "min_pair_jaccard": 0.82,
+    "members": [
+      {"source": "KOMPAS", "media_group": "KG Media", "published_at": "2026-12-12T15:00:00+07:00", "headline": "Asuransi LindungJiwa Luncurkan Produk Proteksi Kesehatan Keluarga", "lead": "Jakarta - PT Asuransi LindungJiwa Indonesia meluncurkan produk proteksi kesehatan keluarga dengan manfaat rawat inap tanpa batas wilayah di Asia Tenggara. Dalam siaran persnya, perseroan menekankan proses klaim nontunai dalam 15 menit."},
+      {"source": "VIVA", "media_group": "VIVA", "published_at": "2026-12-12T15:05:00+07:00", "headline": "LindungJiwa Hadirkan Produk Proteksi Kesehatan Keluarga Terbaru", "lead": "Jakarta - PT Asuransi LindungJiwa Indonesia meluncurkan produk proteksi kesehatan keluarga dengan manfaat rawat inap tanpa batas wilayah di Asia Tenggara. Dalam siaran persnya, perseroan menekankan proses klaim nontunai dalam 15 menit."},
+      {"source": "SINDONEWS", "media_group": "MNC", "published_at": "2026-12-12T15:10:00+07:00", "headline": "Asuransi LindungJiwa Tawarkan Proteksi Keluarga Klaim 15 Menit", "lead": "Jakarta - PT Asuransi LindungJiwa Indonesia meluncurkan produk proteksi kesehatan keluarga dengan manfaat rawat inap tanpa batas wilayah di Asia Tenggara. Dalam siaran persnya, perseroan menekankan proses klaim nontunai dalam 15 menit."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_07",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 4.0,
+    "min_pair_jaccard": 0.90,
+    "members": [
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-13T09:10:00+07:00", "headline": "TelkoNusa Hadirkan Paket Internet 5G Khusus Pelaku Ekonomi Kreatif", "lead": "Bandung - Operator seluler TelkoNusa resmi merilis paket internet 5G berkecepatan tinggi bagi studio konten dan pelaku ekonomi kreatif di sepuluh kota besar. VP Marketing TelkoNusa menyebut paket ini hadir dengan kuota unggah tanpa batas."},
+      {"source": "KUMPARAN", "media_group": "KUMPARAN", "published_at": "2026-12-13T09:12:00+07:00", "headline": "TelkoNusa Rilis Paket 5G untuk Pelaku Ekonomi Kreatif", "lead": "Bandung - Operator seluler TelkoNusa resmi merilis paket internet 5G berkecepatan tinggi bagi studio konten dan pelaku ekonomi kreatif di sepuluh kota besar. VP Marketing TelkoNusa menyebut paket ini hadir dengan kuota unggah tanpa batas."},
+      {"source": "JPNN", "media_group": "JPNN", "published_at": "2026-12-13T09:14:00+07:00", "headline": "Dukung Ekonomi Kreatif, TelkoNusa Luncurkan Paket 5G Baru", "lead": "Bandung - Operator seluler TelkoNusa resmi merilis paket internet 5G berkecepatan tinggi bagi studio konten dan pelaku ekonomi kreatif di sepuluh kota besar. VP Marketing TelkoNusa menyebut paket ini hadir dengan kuota unggah tanpa batas."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_08",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 11.0,
+    "min_pair_jaccard": 0.77,
+    "members": [
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-13T11:00:00+07:00", "headline": "PT Energi Surya Mandiri Teken MoU Pembangkit Biomassa di Kalimantan", "lead": "Jakarta - PT Energi Surya Mandiri menandatangani nota kesepahaman pembangunan fasilitas pembangkit listrik biomassa berkapasitas 30 MW di Kalimantan Barat. Proyek ini diharapkan memasok listrik bersih bagi kawasan pengolahan hasil perkebunan."},
+      {"source": "BERITASATU", "media_group": "B-Universe", "published_at": "2026-12-13T11:05:00+07:00", "headline": "Energi Surya Mandiri Teken MoU PLTBm 30 MW di Kalbar", "lead": "Jakarta - PT Energi Surya Mandiri menandatangani nota kesepahaman pembangunan fasilitas pembangkit listrik biomassa berkapasitas 30 MW di Kalimantan Barat. Proyek ini diharapkan memasok listrik bersih bagi kawasan pengolahan hasil perkebunan."},
+      {"source": "MEDIAINDONESIA", "media_group": "Media Group", "published_at": "2026-12-13T11:11:00+07:00", "headline": "Pembangkit Biomassa 30 MW di Kalbar Resmi Diteken Energi Surya Mandiri", "lead": "Jakarta - PT Energi Surya Mandiri menandatangani nota kesepahaman pembangunan fasilitas pembangkit listrik biomassa berkapasitas 30 MW di Kalimantan Barat. Proyek ini diharapkan memasok listrik bersih bagi kawasan pengolahan hasil perkebunan."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_09",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 6.0,
+    "min_pair_jaccard": 0.86,
+    "members": [
+      {"source": "LIPUTAN6", "media_group": "Emtek", "published_at": "2026-12-13T14:00:00+07:00", "headline": "Marketplace BelanjaKita Gelar Festival Diskon Akhir Tahun 12.12", "lead": "Jakarta - BelanjaKita kembali menghadirkan Festival Diskon Akhir Tahun 12.12 dengan penawaran gratis ongkir se-Indonesia dan cashback hingga 70 persen. Festival ini melibatkan lebih dari 120 ribu mitra merek lokal."},
+      {"source": "CNN", "media_group": "CT Corp", "published_at": "2026-12-13T14:03:00+07:00", "headline": "BelanjaKita Hadirkan Festival Diskon 12.12 Libatkan 120 Ribu Merek Lokal", "lead": "Jakarta - BelanjaKita kembali menghadirkan Festival Diskon Akhir Tahun 12.12 dengan penawaran gratis ongkir se-Indonesia dan cashback hingga 70 persen. Festival ini melibatkan lebih dari 120 ribu mitra merek lokal."},
+      {"source": "TRIBUN", "media_group": "KG Media", "published_at": "2026-12-13T14:06:00+07:00", "headline": "Promo 12.12 BelanjaKita Tawarkan Cashback 70 Persen dan Gratis Ongkir", "lead": "Jakarta - BelanjaKita kembali menghadirkan Festival Diskon Akhir Tahun 12.12 dengan penawaran gratis ongkir se-Indonesia dan cashback hingga 70 persen. Festival ini melibatkan lebih dari 120 ribu mitra merek lokal."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_10",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 8.0,
+    "min_pair_jaccard": 0.83,
+    "members": [
+      {"source": "INEWS", "media_group": "MNC", "published_at": "2026-12-14T08:00:00+07:00", "headline": "Rumah Sakit Medika Sentosa Resmikan Pusat Jantung Terpadu", "lead": "Semarang - Rumah Sakit Medika Sentosa resmi membuka Pusat Jantung Terpadu yang dilengkapi laboratorium kateterisasi generasi terbaru. Direktur RS menyatakan layanan ini mempersingkat waktu penanganan pasien kegawatdaruratan kardiovaskular."},
+      {"source": "SUARAMERDEKA", "media_group": "SUARAMERDEKA", "published_at": "2026-12-14T08:04:00+07:00", "headline": "RS Medika Sentosa Resmikan Pusat Jantung Terpadu di Semarang", "lead": "Semarang - Rumah Sakit Medika Sentosa resmi membuka Pusat Jantung Terpadu yang dilengkapi laboratorium kateterisasi generasi terbaru. Direktur RS menyatakan layanan ini mempersingkat waktu penanganan pasien kegawatdaruratan kardiovaskular."},
+      {"source": "KOMPAS", "media_group": "KG Media", "published_at": "2026-12-14T08:08:00+07:00", "headline": "Pusat Jantung Terpadu RS Medika Sentosa Resmi Beroperasi", "lead": "Semarang - Rumah Sakit Medika Sentosa resmi membuka Pusat Jantung Terpadu yang dilengkapi laboratorium kateterisasi generasi terbaru. Direktur RS menyatakan layanan ini mempersingkat waktu penanganan pasien kegawatdaruratan kardiovaskular."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_11",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 12.0,
+    "min_pair_jaccard": 0.76,
+    "members": [
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-14T10:00:00+07:00", "headline": "PT Tambang Mineral Jaya Gelar Program Reklamasi 1.000 Hektare", "lead": "Makassar - PT Tambang Mineral Jaya menuntaskan penanaman 500 ribu bibit pohon endemik pada lahan reklamasi seluas 1.000 hektare di Sulawesi Selatan. Melalui keterangan tertulis, perusahaan menegaskan komitmen praktik pertambangan berkelanjutan."},
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-14T10:06:00+07:00", "headline": "Tambang Mineral Jaya Tuntaskan Reklamasi 1.000 Hektare di Sulsel", "lead": "Makassar - PT Tambang Mineral Jaya menuntaskan penanaman 500 ribu bibit pohon endemik pada lahan reklamasi seluas 1.000 hektare di Sulawesi Selatan. Melalui keterangan tertulis, perusahaan menegaskan komitmen praktik pertambangan berkelanjutan."},
+      {"source": "INFOBANKNEWS", "media_group": "INFOBANKNEWS", "published_at": "2026-12-14T10:12:00+07:00", "headline": "Komitmen ESG, Tambang Mineral Jaya Tanam 500 Ribu Pohon Endemik", "lead": "Makassar - PT Tambang Mineral Jaya menuntaskan penanaman 500 ribu bibit pohon endemik pada lahan reklamasi seluas 1.000 hektare di Sulawesi Selatan. Melalui keterangan tertulis, perusahaan menegaskan komitmen praktik pertambangan berkelanjutan."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_12",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 5.0,
+    "min_pair_jaccard": 0.87,
+    "members": [
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-14T13:15:00+07:00", "headline": "Maskapai Garuda Nusantara Tambah Frekuensi Penerbangan ke Labuan Bajo", "lead": "Jakarta - Maskapai Garuda Nusantara menambah frekuensi penerbangan langsung rute Jakarta-Labuan Bajo menjadi tiga kali sehari menyambut musim libur Natal dan Tahun Baru. Penambahan kursi ini ditujukan mendukung pariwisata super prioritas."},
+      {"source": "MERDEKA", "media_group": "Emtek", "published_at": "2026-12-14T13:17:00+07:00", "headline": "Sambut Nataru, Garuda Nusantara Tambah Rute Jakarta-Labuan Bajo", "lead": "Jakarta - Maskapai Garuda Nusantara menambah frekuensi penerbangan langsung rute Jakarta-Labuan Bajo menjadi tiga kali sehari menyambut musim libur Natal dan Tahun Baru. Penambahan kursi ini ditujukan mendukung pariwisata super prioritas."},
+      {"source": "PIKIRANRAKYAT", "media_group": "PIKIRANRAKYAT", "published_at": "2026-12-14T13:20:00+07:00", "headline": "Garuda Nusantara Tambah Jadwal Penerbangan ke Labuan Bajo", "lead": "Jakarta - Maskapai Garuda Nusantara menambah frekuensi penerbangan langsung rute Jakarta-Labuan Bajo menjadi tiga kali sehari menyambut musim libur Natal dan Tahun Baru. Penambahan kursi ini ditujukan mendukung pariwisata super prioritas."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_13",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 7.0,
+    "min_pair_jaccard": 0.85,
+    "members": [
+      {"source": "BERITASATU", "media_group": "B-Universe", "published_at": "2026-12-15T09:00:00+07:00", "headline": "Produsen Otomotif SuryaMotor Resmikan Dealer Flagship di Medan", "lead": "Medan - SuryaMotor Indonesia meresmikan dealer flagship berkonsep 3S di pusat kota Medan guna memperluas layanan purnajual di wilayah Sumatera Utara. Fasilitas ini dilengkapi bengkel cepat dan stasiun pengisian daya kendaraan listrik."},
+      {"source": "SINDONEWS", "media_group": "MNC", "published_at": "2026-12-15T09:04:00+07:00", "headline": "SuryaMotor Resmikan Dealer Flagship Berkonsep 3S di Medan", "lead": "Medan - SuryaMotor Indonesia meresmikan dealer flagship berkonsep 3S di pusat kota Medan guna memperluas layanan purnajual di wilayah Sumatera Utara. Fasilitas ini dilengkapi bengkel cepat dan stasiun pengisian daya kendaraan listrik."},
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-15T09:07:00+07:00", "headline": "Perluas Pasar Sumatera, SuryaMotor Buka Dealer Flagship Medan", "lead": "Medan - SuryaMotor Indonesia meresmikan dealer flagship berkonsep 3S di pusat kota Medan guna memperluas layanan purnajual di wilayah Sumatera Utara. Fasilitas ini dilengkapi bengkel cepat dan stasiun pengisian daya kendaraan listrik."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_14",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 9.0,
+    "min_pair_jaccard": 0.80,
+    "members": [
+      {"source": "LIPUTAN6", "media_group": "Emtek", "published_at": "2026-12-15T11:30:00+07:00", "headline": "Universitas Cakrawala Gelar Beasiswa Talenta Digital 2027", "lead": "Yogyakarta - Universitas Cakrawala membuka pendaftaran Program Beasiswa Talenta Digital 2027 bagi 300 calon mahasiswa berprestasi dari seluruh provinsi. Beasiswa penuh ini mencakup biaya kuliah, pelatihan kecerdasan buatan, dan magang industri."},
+      {"source": "KOMPAS", "media_group": "KG Media", "published_at": "2026-12-15T11:34:00+07:00", "headline": "Beasiswa Talenta Digital 2027 Universitas Cakrawala Resmi Dibuka", "lead": "Yogyakarta - Universitas Cakrawala membuka pendaftaran Program Beasiswa Talenta Digital 2027 bagi 300 calon mahasiswa berprestasi dari seluruh provinsi. Beasiswa penuh ini mencakup biaya kuliah, pelatihan kecerdasan buatan, dan magang industri."},
+      {"source": "IDNTIMES", "media_group": "IDN Media", "published_at": "2026-12-15T11:39:00+07:00", "headline": "Pendaftaran Beasiswa Talenta Digital 2027 untuk 300 Mahasiswa Dibuka", "lead": "Yogyakarta - Universitas Cakrawala membuka pendaftaran Program Beasiswa Talenta Digital 2027 bagi 300 calon mahasiswa berprestasi dari seluruh provinsi. Beasiswa penuh ini mencakup biaya kuliah, pelatihan kecerdasan buatan, dan magang industri."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_15",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 6.0,
+    "min_pair_jaccard": 0.84,
+    "members": [
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-15T15:00:00+07:00", "headline": "CloudNusa Luncurkan Pusat Data Tier-4 Ramah Lingkungan di Cikarang", "lead": "Cikarang - Penyedia komputasi awan CloudNusa meresmikan pusat data Tier-4 berkapasitas 24 MW yang ditenagai energi terbarukan di Cikarang. Fasilitas ini dirancang memenuhi standar keamanan data sektor perbankan dan pemerintahan."},
+      {"source": "KATADATA", "media_group": "KATADATA", "published_at": "2026-12-15T15:03:00+07:00", "headline": "CloudNusa Resmikan Data Center Tier-4 24 MW di Cikarang", "lead": "Cikarang - Penyedia komputasi awan CloudNusa meresmikan pusat data Tier-4 berkapasitas 24 MW yang ditenagai energi terbarukan di Cikarang. Fasilitas ini dirancang memenuhi standar keamanan data sektor perbankan dan pemerintahan."},
+      {"source": "IDXCHANNEL", "media_group": "MNC", "published_at": "2026-12-15T15:06:00+07:00", "headline": "Pusat Data Tier-4 CloudNusa Berkapasitas 24 MW Resmi Beroperasi", "lead": "Cikarang - Penyedia komputasi awan CloudNusa meresmikan pusat data Tier-4 berkapasitas 24 MW yang ditenagai energi terbarukan di Cikarang. Fasilitas ini dirancang memenuhi standar keamanan data sektor perbankan dan pemerintahan."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_16",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 8.0,
+    "min_pair_jaccard": 0.82,
+    "members": [
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-16T09:00:00+07:00", "headline": "PT Agro Makmur Sejahtera Ekspor Perdana Kopi Spesialti ke Jepang", "lead": "Jakarta - PT Agro Makmur Sejahtera melepas ekspor perdana 40 ton biji kopi spesialti asal Gayo dan Toraja menuju pasar ritel Jepang. Manajemen menyatakan kemitraan ini meningkatkan pendapatan lebih dari 1.200 petani binaan."},
+      {"source": "METROTVNEWS", "media_group": "Media Group", "published_at": "2026-12-16T09:04:00+07:00", "headline": "Agro Makmur Sejahtera Lepas Ekspor 40 Ton Kopi Spesialti ke Jepang", "lead": "Jakarta - PT Agro Makmur Sejahtera melepas ekspor perdana 40 ton biji kopi spesialti asal Gayo dan Toraja menuju pasar ritel Jepang. Manajemen menyatakan kemitraan ini meningkatkan pendapatan lebih dari 1.200 petani binaan."},
+      {"source": "VIVA", "media_group": "VIVA", "published_at": "2026-12-16T09:08:00+07:00", "headline": "40 Ton Kopi Gayo dan Toraja Diekspor Perdana ke Jepang", "lead": "Jakarta - PT Agro Makmur Sejahtera melepas ekspor perdana 40 ton biji kopi spesialti asal Gayo dan Toraja menuju pasar ritel Jepang. Manajemen menyatakan kemitraan ini meningkatkan pendapatan lebih dari 1.200 petani binaan."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_17",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 5.0,
+    "min_pair_jaccard": 0.89,
+    "members": [
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-16T11:00:00+07:00", "headline": "Jaringan Hotel Nusantara Resmikan Resor Eco-Luxury di Ubud", "lead": "Bali - Jaringan Hotel Nusantara resmi membuka resor eco-luxury berkapasitas 80 vila di kawasan Ubud dengan arsitektur bambu ramah lingkungan. Resor ini memprioritaskan penggunaan bahan lokal dan pengelolaan limbah nol plastik."},
+      {"source": "LIPUTAN6", "media_group": "Emtek", "published_at": "2026-12-16T11:02:00+07:00", "headline": "Resor Eco-Luxury 80 Vila di Ubud Resmi Dibuka Hotel Nusantara", "lead": "Bali - Jaringan Hotel Nusantara resmi membuka resor eco-luxury berkapasitas 80 vila di kawasan Ubud dengan arsitektur bambu ramah lingkungan. Resor ini memprioritaskan penggunaan bahan lokal dan pengelolaan limbah nol plastik."},
+      {"source": "FORTUNEIDN", "media_group": "IDN Media", "published_at": "2026-12-16T11:05:00+07:00", "headline": "Hotel Nusantara Perkenalkan Resor Eco-Luxury Bebas Plastik di Ubud", "lead": "Bali - Jaringan Hotel Nusantara resmi membuka resor eco-luxury berkapasitas 80 vila di kawasan Ubud dengan arsitektur bambu ramah lingkungan. Resor ini memprioritaskan penggunaan bahan lokal dan pengelolaan limbah nol plastik."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_18",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 10.0,
+    "min_pair_jaccard": 0.81,
+    "members": [
+      {"source": "KOMPAS", "media_group": "KG Media", "published_at": "2026-12-16T14:00:00+07:00", "headline": "Bank Syariah Amanah Luncurkan Fitur Wakaf Produktif Digital", "lead": "Jakarta - Bank Syariah Amanah meluncurkan fitur Wakaf Produktif Digital di aplikasi mobile banking untuk memudahkan nasabah berwakaf mulai Rp 10 ribu. Dana terkumpul akan dikelola bersama nazhir resmi bagi pembiayaan klinik rakyat."},
+      {"source": "INEWS", "media_group": "MNC", "published_at": "2026-12-16T14:05:00+07:00", "headline": "Fitur Wakaf Produktif Digital Resmi Diluncurkan Bank Syariah Amanah", "lead": "Jakarta - Bank Syariah Amanah meluncurkan fitur Wakaf Produktif Digital di aplikasi mobile banking untuk memudahkan nasabah berwakaf mulai Rp 10 ribu. Dana terkumpul akan dikelola bersama nazhir resmi bagi pembiayaan klinik rakyat."},
+      {"source": "BERITASATU", "media_group": "B-Universe", "published_at": "2026-12-16T14:10:00+07:00", "headline": "Bank Syariah Amanah Hadirkan Wakaf Produktif Digital Mulai Rp 10 Ribu", "lead": "Jakarta - Bank Syariah Amanah meluncurkan fitur Wakaf Produktif Digital di aplikasi mobile banking untuk memudahkan nasabah berwakaf mulai Rp 10 ribu. Dana terkumpul akan dikelola bersama nazhir resmi bagi pembiayaan klinik rakyat."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_19",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 7.0,
+    "min_pair_jaccard": 0.86,
+    "members": [
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-17T09:00:00+07:00", "headline": "PT Farmasi Sehat Tbk Rilis Suplemen Herbal Berstandar Ekspor", "lead": "Jakarta - PT Farmasi Sehat Tbk memperkenalkan lini suplemen herbal terstandar berbahan baku temulawak dan jahe merah organik. Perseroan menargetkan distribusi di 15 ribu apotek nasional serta penetrasi pasar ASEAN tahun depan."},
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-17T09:03:00+07:00", "headline": "Farmasi Sehat Perkenalkan Lini Suplemen Herbal Berstandar Ekspor", "lead": "Jakarta - PT Farmasi Sehat Tbk memperkenalkan lini suplemen herbal terstandar berbahan baku temulawak dan jahe merah organik. Perseroan menargetkan distribusi di 15 ribu apotek nasional serta penetrasi pasar ASEAN tahun depan."},
+      {"source": "MERDEKA", "media_group": "Emtek", "published_at": "2026-12-17T09:07:00+07:00", "headline": "Targetkan Pasar ASEAN, Farmasi Sehat Rilis Suplemen Herbal Organik", "lead": "Jakarta - PT Farmasi Sehat Tbk memperkenalkan lini suplemen herbal terstandar berbahan baku temulawak dan jahe merah organik. Perseroan menargetkan distribusi di 15 ribu apotek nasional serta penetrasi pasar ASEAN tahun depan."}
+    ]
+  },
+  {
+    "item_id": "prb_pos_20",
+    "label": "correct",
+    "rule": "constructed_pr_blast",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 6.0,
+    "min_pair_jaccard": 0.85,
+    "members": [
+      {"source": "WARTAEKONOMI", "media_group": "WARTAEKONOMI", "published_at": "2026-12-17T13:00:00+07:00", "headline": "Sekuritas DanaPrima Gelar Edukasi Investasi Pasar Modal di 10 Kampus", "lead": "Jakarta - PT DanaPrima Sekuritas menyelenggarakan rangkaian kelas literasi pasar modal bertajuk Generasi Cerdas Investasi di sepuluh perguruan tinggi negeri. Kegiatan ini menyasar 5.000 mahasiswa agar memahami manajemen risiko sejak dini."},
+      {"source": "IDXCHANNEL", "media_group": "MNC", "published_at": "2026-12-17T13:03:00+07:00", "headline": "DanaPrima Sekuritas Gelar Literasi Pasar Modal bagi 5.000 Mahasiswa", "lead": "Jakarta - PT DanaPrima Sekuritas menyelenggarakan rangkaian kelas literasi pasar modal bertajuk Generasi Cerdas Investasi di sepuluh perguruan tinggi negeri. Kegiatan ini menyasar 5.000 mahasiswa agar memahami manajemen risiko sejak dini."},
+      {"source": "INVESTORID", "media_group": "B-Universe", "published_at": "2026-12-17T13:06:00+07:00", "headline": "Perluas Literasi, DanaPrima Sekuritas Sasar 10 Kampus Negeri", "lead": "Jakarta - PT DanaPrima Sekuritas menyelenggarakan rangkaian kelas literasi pasar modal bertajuk Generasi Cerdas Investasi di sepuluh perguruan tinggi negeri. Kegiatan ini menyasar 5.000 mahasiswa agar memahami manajemen risiko sejak dini."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_wire_01",
+    "label": "wrong",
+    "rule": "antaranews_wire",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 5.0,
+    "min_pair_jaccard": 0.88,
+    "members": [
+      {"source": "ANTARANEWS", "media_group": "ANTARANEWS", "published_at": "2026-12-10T08:00:00+07:00", "headline": "Kemenkeu catat realisasi penerimaan pajak capai 85 persen target", "lead": "Jakarta (ANTARA) - Kementerian Keuangan mencatat realisasi penerimaan pajak hingga akhir November mencapai 85 persen dari target APBN 2026 seiring penguatan aktivitas ekonomi domestik."},
+      {"source": "METROTVNEWS", "media_group": "Media Group", "published_at": "2026-12-10T08:02:00+07:00", "headline": "Kemenkeu Catat Realisasi Pajak Capai 85 Persen Target APBN", "lead": "Jakarta (ANTARA) - Kementerian Keuangan mencatat realisasi penerimaan pajak hingga akhir November mencapai 85 persen dari target APBN 2026 seiring penguatan aktivitas ekonomi domestik."},
+      {"source": "MERDEKA", "media_group": "Emtek", "published_at": "2026-12-10T08:05:00+07:00", "headline": "Realisasi Penerimaan Pajak Capai 85 Persen Target APBN 2026", "lead": "Jakarta (ANTARA) - Kementerian Keuangan mencatat realisasi penerimaan pajak hingga akhir November mencapai 85 persen dari target APBN 2026 seiring penguatan aktivitas ekonomi domestik."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_wire_02",
+    "label": "wrong",
+    "rule": "antaranews_wire",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 7.0,
+    "min_pair_jaccard": 0.84,
+    "members": [
+      {"source": "ANTARANEWS", "media_group": "ANTARANEWS", "published_at": "2026-12-11T09:00:00+07:00", "headline": "BMKG keluarkan peringatan dini gelombang tinggi di perairan selatan Jawa", "lead": "Jakarta (ANTARA) - Badan Meteorologi, Klimatologi, dan Geofisika mengeluarkan peringatan dini potensi gelombang tinggi hingga empat meter di perairan selatan Pulau Jawa selama tiga hari ke depan."},
+      {"source": "MEDIAINDONESIA", "media_group": "Media Group", "published_at": "2026-12-11T09:03:00+07:00", "headline": "BMKG Peringatkan Gelombang Tinggi di Perairan Selatan Jawa", "lead": "Sumber: ANTARA - Badan Meteorologi, Klimatologi, dan Geofisika mengeluarkan peringatan dini potensi gelombang tinggi hingga empat meter di perairan selatan Pulau Jawa selama tiga hari ke depan."},
+      {"source": "VIVA", "media_group": "VIVA", "published_at": "2026-12-11T09:07:00+07:00", "headline": "Waspada Gelombang 4 Meter di Selatan Jawa Menurut BMKG", "lead": "Dikutip dari ANTARA, Badan Meteorologi, Klimatologi, dan Geofisika mengeluarkan peringatan dini potensi gelombang tinggi hingga empat meter di perairan selatan Pulau Jawa selama tiga hari ke depan."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_wire_03",
+    "label": "wrong",
+    "rule": "antaranews_wire",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 6.0,
+    "min_pair_jaccard": 0.85,
+    "members": [
+      {"source": "ANTARANEWS", "media_group": "ANTARANEWS", "published_at": "2026-12-12T10:00:00+07:00", "headline": "Kementerian PUPR pastikan jalur tol Trans Jawa siap hadapi arus mudik", "lead": "Jakarta (ANTARA) - Kementerian Pekerjaan Umum dan Perumahan Rakyat memastikan seluruh ruas tol Trans Jawa dalam kondisi mantap dan siap melayani peningkatan volume kendaraan saat libur akhir tahun."},
+      {"source": "RRI", "media_group": "RRI", "published_at": "2026-12-12T10:03:00+07:00", "headline": "Kementerian PUPR Pastikan Tol Trans Jawa Siap Hadapi Libur Akhir Tahun", "lead": "Jakarta (ANTARA) - Kementerian Pekerjaan Umum dan Perumahan Rakyat memastikan seluruh ruas tol Trans Jawa dalam kondisi mantap dan siap melayani peningkatan volume kendaraan saat libur akhir tahun."},
+      {"source": "JPNN", "media_group": "JPNN", "published_at": "2026-12-12T10:06:00+07:00", "headline": "PUPR Pastikan Ruas Tol Trans Jawa Siap Layani Arus Liburan", "lead": "Jakarta (ANTARA) - Kementerian Pekerjaan Umum dan Perumahan Rakyat memastikan seluruh ruas tol Trans Jawa dalam kondisi mantap dan siap melayani peningkatan volume kendaraan saat libur akhir tahun."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_wire_04",
+    "label": "wrong",
+    "rule": "antaranews_wire",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 8.0,
+    "min_pair_jaccard": 0.80,
+    "members": [
+      {"source": "ANTARANEWS", "media_group": "ANTARANEWS", "published_at": "2026-12-13T11:00:00+07:00", "headline": "Kemenlu pantau kondisi WNI menyusul ketegangan di Timur Tengah", "lead": "Jakarta (ANTARA) - Kementerian Luar Negeri terus memantau keselamatan warga negara Indonesia melalui perwakilan RI di kawasan Timur Tengah dan menyiapkan rencana kontingensi evakuasi."},
+      {"source": "LIPUTAN6", "media_group": "Emtek", "published_at": "2026-12-13T11:04:00+07:00", "headline": "Kemenlu Pantau Keselamatan WNI di Kawasan Timur Tengah", "lead": "Jakarta (ANTARA) - Kementerian Luar Negeri terus memantau keselamatan warga negara Indonesia melalui perwakilan RI di kawasan Timur Tengah dan menyiapkan rencana kontingensi evakuasi."},
+      {"source": "SUARA", "media_group": "SUARA", "published_at": "2026-12-13T11:08:00+07:00", "headline": "Kemenlu Siapkan Kontingensi Evakuasi WNI di Timur Tengah", "lead": "Jakarta (ANTARA) - Kementerian Luar Negeri terus memantau keselamatan warga negara Indonesia melalui perwakilan RI di kawasan Timur Tengah dan menyiapkan rencana kontingensi evakuasi."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_wire_05",
+    "label": "wrong",
+    "rule": "antaranews_wire",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 4.0,
+    "min_pair_jaccard": 0.87,
+    "members": [
+      {"source": "ANTARANEWS", "media_group": "ANTARANEWS", "published_at": "2026-12-14T14:00:00+07:00", "headline": "Bulog jamin stok beras nasional aman hingga panen raya 2027", "lead": "Jakarta (ANTARA) - Perum Bulog memastikan cadangan beras pemerintah di gudang seluruh Indonesia mencukupi kebutuhan distribusi hingga musim panen raya awal tahun 2027."},
+      {"source": "MERDEKA", "media_group": "Emtek", "published_at": "2026-12-14T14:02:00+07:00", "headline": "Bulog Jamin Cadangan Beras Nasional Aman Sampai Panen Raya", "lead": "Jakarta (ANTARA) - Perum Bulog memastikan cadangan beras pemerintah di gudang seluruh Indonesia mencukupi kebutuhan distribusi hingga musim panen raya awal tahun 2027."},
+      {"source": "METROTVNEWS", "media_group": "Media Group", "published_at": "2026-12-14T14:04:00+07:00", "headline": "Stok Beras Pemerintah Dipastikan Bulog Aman Hingga 2027", "lead": "Jakarta (ANTARA) - Perum Bulog memastikan cadangan beras pemerintah di gudang seluruh Indonesia mencukupi kebutuhan distribusi hingga musim panen raya awal tahun 2027."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_wire_06",
+    "label": "wrong",
+    "rule": "antaranews_wire",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 9.0,
+    "min_pair_jaccard": 0.82,
+    "members": [
+      {"source": "ANTARANEWS", "media_group": "ANTARANEWS", "published_at": "2026-12-15T16:00:00+07:00", "headline": "BI laporkan cadangan devisa Indonesia tetap kuat di kisaran 150 miliar dolar AS", "lead": "Jakarta (ANTARA) - Bank Indonesia melaporkan posisi cadangan devisa Indonesia pada akhir bulan lalu tetap tinggi dan mampu mendukung ketahanan sektor eksternal serta stabilitas makroekonomi."},
+      {"source": "BERITASATU", "media_group": "B-Universe", "published_at": "2026-12-15T16:04:00+07:00", "headline": "Cadangan Devisa Indonesia Tetap Kuat di Kisaran USD 150 Miliar", "lead": "Jakarta (ANTARA) - Bank Indonesia melaporkan posisi cadangan devisa Indonesia pada akhir bulan lalu tetap tinggi dan mampu mendukung ketahanan sektor eksternal serta stabilitas makroekonomi."},
+      {"source": "PIKIRANRAKYAT", "media_group": "PIKIRANRAKYAT", "published_at": "2026-12-15T16:09:00+07:00", "headline": "BI Catat Posisi Cadangan Devisa Dukung Stabilitas Makroekonomi", "lead": "Jakarta (ANTARA) - Bank Indonesia melaporkan posisi cadangan devisa Indonesia pada akhir bulan lalu tetap tinggi dan mampu mendukung ketahanan sektor eksternal serta stabilitas makroekonomi."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_org_01",
+    "label": "wrong",
+    "rule": "organic_independent",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 6.0,
+    "min_pair_jaccard": 0.14,
+    "members": [
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-16T14:20:00+07:00", "headline": "Bank Indonesia Tahan BI Rate di Level 5,75 Persen", "lead": "Rapat Dewan Gubernur Bank Indonesia memutuskan mempertahankan suku bunga acuan di level 5,75 persen sesuai konsensus ekonom pasar uang."},
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-16T14:23:00+07:00", "headline": "Perry Warjiyo Jelaskan Alasan BI Belum Pangkas Suku Bunga", "lead": "Gubernur BI Perry Warjiyo menyoroti ketidakpastian arah kebijakan The Fed serta kebutuhan menjaga stabilitas kurs rupiah menghadapi akhir tahun."},
+      {"source": "LIPUTAN6", "media_group": "Emtek", "published_at": "2026-12-16T14:26:00+07:00", "headline": "Saham Perbankan Menguat Usai Pengumuman Suku Bunga Acuan BI", "lead": "Indeks sektoral keuangan langsung berbalik ke zona hijau pada perdagangan sesi kedua setelah pelaku pasar merespons sikap hati-hati bank sentral."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_org_02",
+    "label": "wrong",
+    "rule": "organic_independent",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 8.0,
+    "min_pair_jaccard": 0.11,
+    "members": [
+      {"source": "KOMPAS", "media_group": "KG Media", "published_at": "2026-12-16T07:10:00+07:00", "headline": "Gempa Magnitudo 5,8 Guncang Selatan Garut, Warga Berhamburan", "lead": "Warga di sejumlah kecamatan di Kabupaten Garut berlarian ke luar rumah setelah getaran gempa terasa cukup kuat selama hampir sepuluh detik."},
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-16T07:14:00+07:00", "headline": "Getaran Gempa Garut Terasa Sampai Bandung dan Tasikmalaya", "lead": "Sejumlah penumpang kereta di Stasiun Bandung sempat menunda keberangkatan ketika lampu peron bergoyang akibat guncangan dari selatan Jawa Barat."},
+      {"source": "INEWS", "media_group": "MNC", "published_at": "2026-12-16T07:18:00+07:00", "headline": "BPBD Jawa Barat Cek Kerusakan Bangunan Pasca Gempa Pagi Ini", "lead": "Tim reaksi cepat BPBD dikerahkan ke tiga desa pesisir untuk mendata rumah warga yang mengalami retak dinding dan memastikan tidak ada korban jiwa."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_org_03",
+    "label": "wrong",
+    "rule": "organic_independent",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 10.0,
+    "min_pair_jaccard": 0.12,
+    "members": [
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-17T11:05:00+07:00", "headline": "BPS Catat Inflasi Tahunan November Melandai ke 1,55 Persen", "lead": "Data terbaru Badan Pusat Statistik menunjukkan laju inflasi tahunan terkendali di bawah titik tengah sasaran pemerintah berkat deflasi bahan makanan."},
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-17T11:10:00+07:00", "headline": "Harga Bawang Merah dan Cabai Tekan Inflasi Inti Bulan Ini", "lead": "Analis makroekonomi menilai pelemahan daya beli kelas menengah turut menahan kenaikan harga barang konsumsi non-pangan di kota besar."},
+      {"source": "KATADATA", "media_group": "KATADATA", "published_at": "2026-12-17T11:15:00+07:00", "headline": "Ekonom Peringatkan Risiko Deflasi Berlanjut Jelang Akhir Tahun", "lead": "Penurunan indeks harga konsumen di beberapa komoditas pangan dinilai perlu diimbangi stimulus fiskal agar konsumsi rumah tangga kembali pulih."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_org_04",
+    "label": "wrong",
+    "rule": "organic_independent",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 9.0,
+    "min_pair_jaccard": 0.15,
+    "members": [
+      {"source": "KOMPAS", "media_group": "KG Media", "published_at": "2026-12-17T15:00:00+07:00", "headline": "KPK Panggil Tiga Saksi Terkait Dugaan Korupsi Pengadaan Alat Kesehatan", "lead": "Penyidik Komisi Pemberantasan Korupsi memeriksa tiga pejabat pembuat komitmen di gedung Merah Putih sejak pukul sepuluh pagi tadi."},
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-17T15:04:00+07:00", "headline": "Kuasa Hukum Tersangka Bantah Adanya Aliran Dana ke Rekening Pribadi", "lead": "Pengacara terdakwa menegaskan seluruh proses tender telah melewati audit inspektorat dan siap membuka dokumen lelang di persidangan."},
+      {"source": "METROTVNEWS", "media_group": "Media Group", "published_at": "2026-12-17T15:09:00+07:00", "headline": "ICW Desak KPK Usut Keterlibatan Vendor Utama Proyek Alkes", "lead": "Peneliti Indonesia Corruption Watch menilai pola penggelembungan harga dalam proyek pengadaan medis berulang karena lemahnya pengawasan e-katalog."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_org_05",
+    "label": "wrong",
+    "rule": "organic_independent",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 7.0,
+    "min_pair_jaccard": 0.10,
+    "members": [
+      {"source": "CNN", "media_group": "CT Corp", "published_at": "2026-12-18T16:00:00+07:00", "headline": "DPR Sahkan Revisi UU BUMN dalam Rapat Paripurna Hari Ini", "lead": "Seluruh fraksi di Dewan Perwakilan Rakyat menyetujui pengesahan revisi Undang-Undang BUMN setelah melalui pembahasan maraton di tingkat panitia kerja."},
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-18T16:04:00+07:00", "headline": "Pasal Holding Investasi Jadi Sorotan Pelaku Pasar di UU BUMN Baru", "lead": "Manajer investasi mencermati aturan pemisahan kewenangan dividen dan risiko bisnis BUMN yang dinilai memengaruhi valuasi emiten pelat merah."},
+      {"source": "TEMPO", "media_group": "TEMPO", "published_at": "2026-12-18T16:07:00+07:00", "headline": "Koalisi Masyarakat Sipil Kritik Minimnya Partisipasi Publik di Revisi UU BUMN", "lead": "Sejumlah akademisi hukum tata negara menyatakan naskah akademik perubahan undang-undang tersebut belum pernah diuji secara terbuka bersama publik."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_org_06",
+    "label": "wrong",
+    "rule": "organic_independent",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 11.0,
+    "min_pair_jaccard": 0.13,
+    "members": [
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-18T16:15:00+07:00", "headline": "IHSG Ditutup Menguat 1,12 Persen Didorong Saham Big Banks", "lead": "Indeks Harga Saham Gabungan mengakhiri perdagangan di level 7.340 dengan nilai transaksi mencapai Rp 13,2 triliun dan aksi beli bersih asing."},
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-18T16:20:00+07:00", "headline": "Rupiah Perkasa ke Rp 15.820 per Dolar AS di Akhir Pekan", "lead": "Mata uang Garuda menguat sejalan dengan pelemahan indeks dolar global setelah rilis data tenaga kerja Amerika Serikat di bawah ekspektasi."},
+      {"source": "BLOOMBERGTECHNOZ", "media_group": "BLOOMBERGTECHNOZ", "published_at": "2026-12-18T16:26:00+07:00", "headline": "Imbal Hasil SBN Tenor 10 Tahun Turun Seiring Arus Masuk Asing", "lead": "Pasar obligasi pemerintah mencatatkan reli harga pada sesi penutupan setelah investor institusi kembali memburu surat utang tenor panjang."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_mnc_01",
+    "label": "wrong",
+    "rule": "single_group_echo",
+    "n_portals": 3,
+    "n_media_groups": 1,
+    "burst_span_minutes": 5.0,
+    "min_pair_jaccard": 0.91,
+    "members": [
+      {"source": "INEWS", "media_group": "MNC", "published_at": "2026-12-14T09:00:00+07:00", "headline": "MNC Group Gelar Konser Amal Akhir Tahun di Jakarta", "lead": "Jakarta - MNC Group menyelenggarakan konser amal akhir tahun yang menampilkan musisi papan atas tanah air untuk menggalang dana pendidikan anak yatim di seluruh Indonesia."},
+      {"source": "SINDONEWS", "media_group": "MNC", "published_at": "2026-12-14T09:02:00+07:00", "headline": "MNC Group Gelar Konser Amal Akhir Tahun di Jakarta", "lead": "Jakarta - MNC Group menyelenggarakan konser amal akhir tahun yang menampilkan musisi papan atas tanah air untuk menggalang dana pendidikan anak yatim di seluruh Indonesia."},
+      {"source": "IDXCHANNEL", "media_group": "MNC", "published_at": "2026-12-14T09:05:00+07:00", "headline": "Konser Amal Akhir Tahun MNC Group Galang Dana Pendidikan", "lead": "Jakarta - MNC Group menyelenggarakan konser amal akhir tahun yang menampilkan musisi papan atas tanah air untuk menggalang dana pendidikan anak yatim di seluruh Indonesia."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_mnc_02",
+    "label": "wrong",
+    "rule": "single_group_echo",
+    "n_portals": 3,
+    "n_media_groups": 1,
+    "burst_span_minutes": 6.0,
+    "min_pair_jaccard": 0.89,
+    "members": [
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-15T10:00:00+07:00", "headline": "Transmart Gelar Full Day Sale Diskon Hingga 50 Persen", "lead": "Jakarta - Transmart kembali menghadirkan program Full Day Sale akhir pekan dengan potongan harga hingga 50 persen plus tambahan 20 persen bagi pengguna kartu kredit bank mitra."},
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-15T10:03:00+07:00", "headline": "Transmart Full Day Sale Tawarkan Diskon Hingga 50+20 Persen", "lead": "Jakarta - Transmart kembali menghadirkan program Full Day Sale akhir pekan dengan potongan harga hingga 50 persen plus tambahan 20 persen bagi pengguna kartu kredit bank mitra."},
+      {"source": "CNN", "media_group": "CT Corp", "published_at": "2026-12-15T10:06:00+07:00", "headline": "Belanja Hemat di Transmart Full Day Sale Akhir Pekan Ini", "lead": "Jakarta - Transmart kembali menghadirkan program Full Day Sale akhir pekan dengan potongan harga hingga 50 persen plus tambahan 20 persen bagi pengguna kartu kredit bank mitra."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_mnc_03",
+    "label": "wrong",
+    "rule": "single_group_echo",
+    "n_portals": 3,
+    "n_media_groups": 1,
+    "burst_span_minutes": 4.0,
+    "min_pair_jaccard": 0.90,
+    "members": [
+      {"source": "KOMPAS", "media_group": "KG Media", "published_at": "2026-12-16T11:00:00+07:00", "headline": "Kompas Gramedia Resmikan Perpustakaan Digital untuk Sekolah Pelosok", "lead": "Jakarta - Kompas Gramedia meluncurkan program perpustakaan digital gratis yang menyalurkan 10 ribu judul buku elektronik kepada sekolah menengah di wilayah timur Indonesia."},
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-16T11:02:00+07:00", "headline": "Kompas Gramedia Luncurkan Perpustakaan Digital 10 Ribu Buku", "lead": "Jakarta - Kompas Gramedia meluncurkan program perpustakaan digital gratis yang menyalurkan 10 ribu judul buku elektronik kepada sekolah menengah di wilayah timur Indonesia."},
+      {"source": "TRIBUN", "media_group": "KG Media", "published_at": "2026-12-16T11:04:00+07:00", "headline": "Program Perpustakaan Digital Kompas Gramedia Jangkau Sekolah Pelosok", "lead": "Jakarta - Kompas Gramedia meluncurkan program perpustakaan digital gratis yang menyalurkan 10 ribu judul buku elektronik kepada sekolah menengah di wilayah timur Indonesia."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_mnc_04",
+    "label": "wrong",
+    "rule": "single_group_echo",
+    "n_portals": 3,
+    "n_media_groups": 1,
+    "burst_span_minutes": 7.0,
+    "min_pair_jaccard": 0.87,
+    "members": [
+      {"source": "INEWS", "media_group": "MNC", "published_at": "2026-12-17T08:30:00+07:00", "headline": "Harga Emas Antam Naik Rp 5.000 per Gram Hari Ini", "lead": "Jakarta - Harga jual emas batangan PT Aneka Tambang Tbk pada perdagangan pagi ini tercatat menguat Rp 5.000 per gram mengikuti tren kenaikan emas dunia."},
+      {"source": "OKEZONE", "media_group": "MNC", "published_at": "2026-12-17T08:33:00+07:00", "headline": "Emas Antam Pagi Ini Naik Rp 5.000 per Gram", "lead": "Jakarta - Harga jual emas batangan PT Aneka Tambang Tbk pada perdagangan pagi ini tercatat menguat Rp 5.000 per gram mengikuti tren kenaikan emas dunia."},
+      {"source": "SINDONEWS", "media_group": "MNC", "published_at": "2026-12-17T08:37:00+07:00", "headline": "Naik Rp 5.000, Ini Daftar Harga Emas Antam Terbaru", "lead": "Jakarta - Harga jual emas batangan PT Aneka Tambang Tbk pada perdagangan pagi ini tercatat menguat Rp 5.000 per gram mengikuti tren kenaikan emas dunia."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_scoop_01",
+    "label": "wrong",
+    "rule": "scoop_followup",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 75.0,
+    "min_pair_jaccard": 0.18,
+    "members": [
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-15T08:00:00+07:00", "headline": "Eksklusif: Emiten Pelayaran Ini Bidik Akuisisi Galangan Kapal Batam", "lead": "Sumber Kontan yang mengetahui transaksi ini menyebutkan emiten pelayaran nasional tengah melakukan uji tuntas untuk mengambil alih mayoritas saham galangan kapal di Batam."},
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-15T08:50:00+07:00", "headline": "Saham Pelayaran Melonjak Usai Kabar Rencana Akuisisi Galangan Kapal", "lead": "Pergerakan saham emiten pelayaran langsung melesat 8 persen pada sesi pertama perdagangan setelah beredar laporan rencana ekspansi anorganik di Kepulauan Riau."},
+      {"source": "LIPUTAN6", "media_group": "Emtek", "published_at": "2026-12-15T09:15:00+07:00", "headline": "Manajemen Buka Suara Soal Rumor Akuisisi Galangan Kapal Batam", "lead": "Sekretaris perusahaan menyatakan perseroan selalu mengkaji peluang ekspansi bisnis dan akan menyampaikan keterbukaan informasi ke BEI bila perjanjian final tercapai."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_scoop_02",
+    "label": "wrong",
+    "rule": "scoop_followup",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 65.0,
+    "min_pair_jaccard": 0.16,
+    "members": [
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-16T10:00:00+07:00", "headline": "Polisi Tangkap Pemilik Gudang Pengoplos Gas Subsidi di Tangerang", "lead": "Tim reskrim menggerebek gudang tertutup di pinggiran Tangerang dini hari tadi dan mengamankan puluhan tabung gas bersubsidi serta alat suntik modifikasi."},
+      {"source": "KOMPAS", "media_group": "KG Media", "published_at": "2026-12-16T10:45:00+07:00", "headline": "Warga Sekitar Gudang Gas Oplosan Tangerang Mengaku Sempat Curiga", "lead": "Ketua RT setempat menuturkan aktivitas bongkar muat truk boks selalu dilakukan tengah malam dengan pagar terkunci rapat selama enam bulan terakhir."},
+      {"source": "SUARA", "media_group": "SUARA", "published_at": "2026-12-16T11:05:00+07:00", "headline": "Pertamina Apresiasi Penindakan Gudang Gas Subsidi Ilegal di Tangerang", "lead": "Pertamina Patra Niaga menyatakan akan mendampingi kepolisian menghitung kerugian negara serta memastikan pasokan elpiji 3 kg bagi masyarakat tetap aman."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_scoop_03",
+    "label": "wrong",
+    "rule": "scoop_followup",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 80.0,
+    "min_pair_jaccard": 0.19,
+    "members": [
+      {"source": "BLOOMBERGTECHNOZ", "media_group": "BLOOMBERGTECHNOZ", "published_at": "2026-12-17T07:30:00+07:00", "headline": "Pemerintah Kaji Skema Insentif Baru Kendaraan Hybrid di 2027", "lead": "Dokumen rancangan kebijakan yang diperoleh Bloomberg Technoz menunjukkan kementerian teknis sedang menghitung ulang besaran potongan PPnBM bagi mobil hybrid."},
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-17T08:25:00+07:00", "headline": "Gaikindo Sambut Positif Wacana Insentif Pajak Mobil Hybrid", "lead": "Asosiasi industri otomotif menilai insentif bagi kendaraan hibrida akan membantu mempercepat pemulihan penjualan mobil nasional tahun depan."},
+      {"source": "DETIK", "media_group": "CT Corp", "published_at": "2026-12-17T08:50:00+07:00", "headline": "Kemenperin Konfirmasi Pembahasan Insentif Otomotif Masih Berjalan", "lead": "Juru bicara Kementerian Perindustrian menyebut usulan insentif sedang dikoordinasikan dengan Kementerian Keuangan sebelum diputuskan dalam rapat terbatas."}
+    ]
+  },
+  {
+    "item_id": "prb_neg_scoop_04",
+    "label": "wrong",
+    "rule": "scoop_followup",
+    "n_portals": 3,
+    "n_media_groups": 3,
+    "burst_span_minutes": 90.0,
+    "min_pair_jaccard": 0.17,
+    "members": [
+      {"source": "KONTAN", "media_group": "KG Media", "published_at": "2026-12-18T08:15:00+07:00", "headline": "Emiten Ritel Ini Bersiap Rights Issue Rp 1,2 Triliun Kuartal I", "lead": "Berdasarkan prospektus awal yang diperoleh Kontan, perseroan berencana menerbitkan saham baru dengan hak memesan efek terlebih dahulu guna melunasi obligasi jatuh tempo."},
+      {"source": "INVESTORID", "media_group": "B-Universe", "published_at": "2026-12-18T09:10:00+07:00", "headline": "Analis Hitung Efek Dilusi Rencana Rights Issue Emiten Ritel", "lead": "Riset sekuritas memperkirakan kepemilikan investor publik yang tidak mengeksekusi haknya berpotensi terdilusi hingga 18 persen setelah aksi korporasi rampung."},
+      {"source": "CNBC", "media_group": "CT Corp", "published_at": "2026-12-18T09:45:00+07:00", "headline": "BEI Pantau Pergerakan Saham Emiten Ritel Jelang RUPSLB", "lead": "Bursa Efek Indonesia mengimbau investor mencermati keterbukaan informasi resmi perseroan terkait jadwal pelaksanaan rapat umum pemegang saham luar biasa."}
+    ]
+  }
+]

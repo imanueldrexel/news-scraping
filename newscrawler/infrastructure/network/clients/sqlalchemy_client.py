@@ -5,6 +5,8 @@ from contextlib import contextmanager
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from newscrawler.core import safe_log
+
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
@@ -25,7 +27,8 @@ class SQLAlchemyClient:
 
         self.database_uri = f"postgresql+psycopg2://{database_user}:{database_pass}@{database_host}:{database_port}/{database_name}"
 
-        engine = create_engine(self.database_uri, isolation_level=isolation_level)
+        # SYS-361: an error never carries the bound values (a search text is one)
+        engine = create_engine(self.database_uri, isolation_level=isolation_level, hide_parameters=True)
         self.Session = sessionmaker(bind=engine)
 
     @contextmanager
@@ -43,7 +46,7 @@ class SQLAlchemyClient:
 
         except Exception as e:
             logger.error(
-                f"Database error, rolling back: {type(e).__name__}: {str(e).splitlines()[0][:300]}"
+                f"Database error, rolling back: {safe_log.describe(e).splitlines()[0][:300]}"
             )
             session.rollback()
             raise

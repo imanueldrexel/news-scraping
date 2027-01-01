@@ -75,13 +75,6 @@ class TestScheduledSources:
         for name, why in REAL_EXCLUDED.items():
             assert "#" in why, "every exclusion cites the ticket that justifies it: %s" % name
 
-    def test_tempo_is_paused_under_src56(self, monkeypatch):
-        """Owner decision 2026-10-03: TEMPO (Cloudflare fingerprint block) is
-        paused, not retired, until Tempo grants access."""
-        monkeypatch.setattr(rc, "DEFAULT_EXCLUDED", REAL_EXCLUDED)
-        sources, skipped = rc._scheduled_sources(["KOMPAS", "TEMPO"])
-        assert sources == ["KOMPAS"] and "#205" in skipped["TEMPO"]
-
 
 class TestFullTextSelection:
     def test_unset_means_every_scheduled_source(self, monkeypatch):
@@ -172,19 +165,18 @@ class _ScriptedWorker:
         self.alive = False
 
 
-CLEAN_COUNTS = {"chunks_pending_embedding": 0, "chunks_not_in_faiss": 0}
+CLEAN_COUNTS = {"chunks_pending_embedding": 0, "articles_no_chunks": 0}
 
 
 @pytest.fixture
 def harness(monkeypatch, tmp_path):
     """_run with every DB, model and Telegram touch replaced; returns what it saw.
-    `seen["last_runs"]`, `seen["store"]` and `seen["pending"]` script the
-    crawl_log history, the store check and the NULL-embedding query."""
+    `seen["last_runs"]` and `seen["store"]` script the crawl_log history and the store check."""
     import newscrawler.infrastructure.network.clients.sqlalchemy_client as sac
     seen = {"closed_rows": [], "notified": [], "last_runs": {}, "store": (CLEAN_COUNTS, [], "r.json"),
-            "pending": {}, "store_checks": 0}
+            "store_checks": 0}
     monkeypatch.setattr(sac, "SQLAlchemyClient", _FakeClient)
-    monkeypatch.setattr(rc, "_healthy_list", lambda: ["KOMPAS", "TEMPO", "CNBC"])
+    monkeypatch.setattr(rc, "_healthy_list", lambda: ["KOMPAS", "TRIBUN", "CNBC"])
     monkeypatch.setattr(rc, "_counts", lambda session: {})
     monkeypatch.setattr(rc, "zero_save_sources", lambda session: [])
     monkeypatch.setattr(rc, "hours_since_last_crawl", lambda session: 1.0)
@@ -194,7 +186,6 @@ def harness(monkeypatch, tmp_path):
     monkeypatch.setattr(rc, "_notify", seen["notified"].append)
     monkeypatch.setattr(rc, "LOG_DIR", str(tmp_path / "logs"))
     monkeypatch.setattr(rc, "last_full_text_runs", lambda session: dict(seen["last_runs"]))
-    monkeypatch.setattr(rc, "null_embedding_by_source", lambda session: seen["pending"])
 
     def store_check():
         seen["store_checks"] += 1
@@ -213,18 +204,18 @@ def harness(monkeypatch, tmp_path):
 
 class TestRunLoop:
     def test_a_timed_out_source_does_not_stop_the_next_and_its_log_row_is_closed(self, harness):
-        seen = harness({("TEMPO", "sitemap"): ("timeout", "exceeded 900s; worker process killed")})
-        assert seen["worker"].calls == [("KOMPAS", "sitemap"), ("TEMPO", "sitemap"), ("CNBC", "sitemap")]
-        assert seen["closed_rows"] == [("TEMPO", "sitemap", "T0",
+        seen = harness({("TRIBUN", "sitemap"): ("timeout", "exceeded 900s; worker process killed")})
+        assert seen["worker"].calls == [("KOMPAS", "sitemap"), ("TRIBUN", "sitemap"), ("CNBC", "sitemap")]
+        assert seen["closed_rows"] == [("TRIBUN", "sitemap", "T0",
                                         "killed by run_scheduled_crawl: exceeded 900s; worker process killed")]
         assert seen["rc"] == 1
-        assert "FAILED: TEMPO" in seen["notified"][-1]
+        assert "FAILED: TRIBUN" in seen["notified"][-1]
         assert seen["worker"].closed
 
     def test_a_plain_failure_leaves_the_log_row_to_the_pipeline(self, harness):
         """The child survived and the pipeline's own log_crawl_failed closed the
         row; rewriting it would overwrite the real error."""
-        seen = harness({("TEMPO", "sitemap"): ("failed", "RuntimeError: boom")})
+        seen = harness({("TRIBUN", "sitemap"): ("failed", "RuntimeError: boom")})
         assert seen["closed_rows"] == []
         assert seen["rc"] == 1
 
@@ -249,7 +240,7 @@ class TestRunLoop:
         monkeypatch.setattr(rc, "RUN_BUDGET", 5000)
         seen = harness(argv=("--phase", "sitemap", "--timeout", "900"))
         assert seen["worker"].calls == [("KOMPAS", "sitemap")]
-        assert "TEMPO/sitemap" in seen["notified"][-1] and "CNBC/sitemap" in seen["notified"][-1]
+        assert "TRIBUN/sitemap" in seen["notified"][-1] and "CNBC/sitemap" in seen["notified"][-1]
 
     def test_the_worker_is_closed_even_when_the_loop_raises(self, harness, monkeypatch):
         def boom(session):
@@ -267,9 +258,9 @@ class TestFailedStartsStopTheRun:
     CANNOT = ("init_failed", "crawler could not start: ConnectionError: huggingface.co getaddrinfo failed")
 
     def test_two_failed_starts_in_a_row_stop_the_run_with_one_clear_failure(self, harness):
-        seen = harness({("KOMPAS", "sitemap"): self.CANNOT, ("TEMPO", "sitemap"): self.CANNOT},
+        seen = harness({("KOMPAS", "sitemap"): self.CANNOT, ("TRIBUN", "sitemap"): self.CANNOT},
                        argv=("--phase", "both"))
-        assert seen["worker"].calls == [("KOMPAS", "sitemap"), ("TEMPO", "sitemap")]
+        assert seen["worker"].calls == [("KOMPAS", "sitemap"), ("TRIBUN", "sitemap")]
         line = seen["notified"][-1]
         assert "STOPPED: the crawler could not start 2 times in a row (ConnectionError: huggingface.co" in line
         assert "4 source run(s) not started" in line      # CNBC/sitemap + the three full_text runs
@@ -278,13 +269,13 @@ class TestFailedStartsStopTheRun:
 
     def test_a_successful_start_in_between_resets_the_count(self, harness):
         seen = harness({("KOMPAS", "sitemap"): self.CANNOT, ("CNBC", "sitemap"): self.CANNOT})
-        assert [c[0] for c in seen["worker"].calls] == ["KOMPAS", "TEMPO", "CNBC"]
+        assert [c[0] for c in seen["worker"].calls] == ["KOMPAS", "TRIBUN", "CNBC"]
         assert "STOPPED" not in seen["notified"][-1]
         assert "FAILED: CNBC, KOMPAS" in seen["notified"][-1]
 
     def test_a_source_failing_on_its_own_does_not_count(self, harness):
         seen = harness({("KOMPAS", "sitemap"): ("failed", "RuntimeError: boom"),
-                        ("TEMPO", "sitemap"): ("failed", "RuntimeError: boom")})
+                        ("TRIBUN", "sitemap"): ("failed", "RuntimeError: boom")})
         assert len(seen["worker"].calls) == 3 and "STOPPED" not in seen["notified"][-1]
 
 
@@ -522,9 +513,9 @@ class TestRunLog:
         return logs[0]
 
     def test_the_run_log_holds_the_per_source_lines_and_the_summary(self, harness, tmp_path):
-        seen = harness({("TEMPO", "sitemap"): ("failed", "RuntimeError: boom")})
+        seen = harness({("TRIBUN", "sitemap"): ("failed", "RuntimeError: boom")})
         text = self._log(tmp_path).read_text(encoding="utf-8")
-        assert "[sitemap 2/3] TEMPO -> failed (RuntimeError: boom)" in text
+        assert "[sitemap 2/3] TRIBUN -> failed (RuntimeError: boom)" in text
         assert "SUMMARY:" in text
         assert "log %s" % self._log(tmp_path) in seen["notified"][-1]
 
@@ -577,43 +568,35 @@ class TestStoreCheck:
         assert seen["store_checks"] == 1
         assert "vectors pending" not in seen["notified"][-1] and "STORE" not in seen["notified"][-1]
 
-    def test_a_crashed_source_is_named_with_its_null_embedding_count(self, harness):
-        """The 2026-09-26 morning run: PIKIRANRAKYAT's worker crashed, 269 saved
-        articles / 666 chunk rows had no vector, and Telegram said only
-        "FAILED: PIKIRANRAKYAT"."""
+    def test_a_crashed_source_is_named_and_a_growing_check_is_divergence(self, harness):
+        """The 2026-09-26 morning run: PIKIRANRAKYAT's worker crashed and Telegram said only "FAILED: ...". Since
+        SYS-304 a crash leaves no half-saved vectors (a chunk save is one transaction that also queues the rows),
+        so the old "vectors pending (re-embedded on the source's next full_text)" line is gone; a growing check
+        is plain divergence."""
         crash = "worker process crashed (exit code 3221225477 = 0xC0000005 access violation)"
-        harness.seen["pending"] = {"TEMPO": (269, 666)}
-        harness.seen["store"] = ({"chunks_pending_embedding": 666, "chunks_not_in_faiss": 269},
-                                 ["chunks_pending_embedding", "chunks_not_in_faiss"], "r.json")
-        seen = harness(outcomes={("TEMPO", "full_text"): ("failed", crash)}, argv=("--phase", "full_text"))
+        harness.seen["store"] = ({"chunks_pending_embedding": 666, "articles_no_chunks": 0},
+                                 ["chunks_pending_embedding"], "r.json")
+        seen = harness(outcomes={("TRIBUN", "full_text"): ("failed", crash)}, argv=("--phase", "full_text"))
         line = seen["notified"][-1]
-        assert "FAILED: TEMPO" in line
-        assert "vectors pending (re-embedded on the source's next full_text): TEMPO 269 articles/666 chunk rows" in line
-        assert "STORE DIVERGENT" not in line
+        assert "FAILED: TRIBUN" in line
+        assert "STORE DIVERGENT: chunks_pending_embedding 666" in line
+        assert "vectors pending" not in line
 
-    def test_store_note_pending_heals_divergence_is_named(self):
-        counts = {"chunks_pending_embedding": 666, "chunks_not_in_faiss": 269, "l1_no_articles_terminal": 4}
-        note = rc.store_note(counts, ["l1_no_articles_terminal", "chunks_pending_embedding", "chunks_not_in_faiss"],
-                             {"PIKIRANRAKYAT": (269, 666)})
-        assert "PIKIRANRAKYAT 269 articles/666 chunk rows" in note
-        assert "STORE DIVERGENT: l1_no_articles_terminal 4" in note
-        assert "chunks_not_in_faiss" not in note, "the pending sitemaps explain all 269"
-
-    def test_chunks_not_in_faiss_beyond_the_pending_ones_is_divergence(self):
-        counts = {"chunks_pending_embedding": 10, "chunks_not_in_faiss": 50}
-        note = rc.store_note(counts, ["chunks_pending_embedding", "chunks_not_in_faiss"], {"TEMPO": (5, 10)})
-        assert "STORE DIVERGENT: chunks_not_in_faiss 50" in note
+    def test_store_note_names_every_growing_check(self):
+        counts = {"chunks_pending_embedding": 666, "articles_no_chunks": 4, "sitemaps_url_category": 0}
+        note = rc.store_note(counts, ["articles_no_chunks", "chunks_pending_embedding"])
+        assert note == "STORE DIVERGENT: articles_no_chunks 4, chunks_pending_embedding 666"
 
     def test_nothing_to_act_on_is_silent(self):
-        assert rc.store_note(CLEAN_COUNTS, [], {}) == ""
+        assert rc.store_note(CLEAN_COUNTS, []) == ""
 
     def test_a_failing_store_check_is_reported_not_fatal(self, harness, monkeypatch):
         def boom():
-            raise OSError("NEWS_L1/index.pkl missing")
+            raise OSError("database unreachable")
         monkeypatch.setattr(rc, "_store_check", boom)
         seen = harness()
         assert seen["rc"] == 0
-        assert "store check FAILED: OSError: NEWS_L1/index.pkl missing" in seen["notified"][-1]
+        assert "store check FAILED: OSError: database unreachable" in seen["notified"][-1]
 
 
 class TestStarvationOrder:
@@ -683,11 +666,11 @@ class TestStarvationOrder:
             harness(argv=("--phase", "full_text", "--timeout", "900"), worker=w)
             return [c[0] for c in w.calls]
 
-        assert one_run() == ["KOMPAS", "TEMPO"]            # CNBC skipped
+        assert one_run() == ["KOMPAS", "TRIBUN"]            # CNBC skipped
         assert "CNBC/full_text (run budget" in harness.seen["notified"][-1]
-        # crawl_log now says KOMPAS and TEMPO completed; CNBC never did.
+        # crawl_log now says KOMPAS and TRIBUN completed; CNBC never did.
         harness.seen["last_runs"] = dict(runs_done)
-        assert one_run() == ["CNBC", "KOMPAS"]             # TEMPO, the most recent, waits
+        assert one_run() == ["CNBC", "KOMPAS"]             # TRIBUN, the most recent, waits
 
     def test_the_projection_is_in_the_summary_when_it_does_not_fit(self, harness, monkeypatch):
         monkeypatch.setattr(rc, "RUN_BUDGET", 1000)
@@ -783,8 +766,8 @@ class TestSitemapRetryInTheRun:
         worker = _FlakyWorker({("KOMPAS", "sitemap"): [DNS, ("ok", "")], ("CNBC", "sitemap"): [DNS, ("ok", "")]})
         seen = harness(worker=worker)
         assert seen["rc"] == 0
-        assert worker.calls == [("KOMPAS", "sitemap"), ("TEMPO", "sitemap"), ("CNBC", "sitemap"),
-                                ("KOMPAS", "sitemap"), ("CNBC", "sitemap")], "TEMPO was fine and is not retried"
+        assert worker.calls == [("KOMPAS", "sitemap"), ("TRIBUN", "sitemap"), ("CNBC", "sitemap"),
+                                ("KOMPAS", "sitemap"), ("CNBC", "sitemap")], "TRIBUN was fine and is not retried"
         summary = seen["notified"][-1]
         assert "FAILED" not in summary and "recovered on retry: CNBC, KOMPAS" in summary
         assert self.pauses == [rc.RETRY_PAUSE_S], "one pause before the retries"

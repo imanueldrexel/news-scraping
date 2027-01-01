@@ -3,7 +3,7 @@ r"""
 OPS-61 (#530): auto-start launcher for the RAG Search Web UI (`newscrawler/web/app.py`).
 
 Waits for PostgreSQL to answer `SELECT 1` (cold-boot guard while Docker Desktop starts),
-writes rotating logs to `<WEB_LOG_DIR>/web_server.log`, and launches single-worker
+writes rotating logs to `<WEB_LOG_DIR>/web_server.log` (SYS-361: a new file each day, deleted after 30 days), and launches single-worker
 `uvicorn` bound to `127.0.0.1:8000` with `RAG_WARM_AT_STARTUP=1`.
 
     venv\Scripts\python.exe scripts\run_web_server.py
@@ -28,7 +28,7 @@ import subprocess
 import sys
 import threading
 import time
-from logging.handlers import RotatingFileHandler
+from datetime import datetime
 from typing import Optional, Tuple
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,6 +37,8 @@ if REPO_ROOT not in sys.path:
 from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(os.path.join(REPO_ROOT, ".env"))
+
+from newscrawler.tools.aged_log import AgedRotatingFileHandler  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
     try:
@@ -48,7 +50,9 @@ LOG_FORMAT = "%(asctime)s %(levelname)s %(message)s"
 DEFAULT_LOG_DIR = os.path.join(REPO_ROOT, "logs")
 LOG_FILENAME = "web_server.log"
 LOG_MAX_BYTES = 5 * 1024 * 1024
-LOG_BACKUP_COUNT = 5
+LOG_BACKUP_COUNT = 200                   # a disk guard only; age is what deletes
+LOG_RETENTION_DAYS = 30
+LOG_MAINTENANCE_INTERVAL_S = 3600.0
 
 DEFAULT_DB_WAIT_TIMEOUT_S = 120.0
 DB_POLL_INTERVAL_S = 2.0
@@ -63,20 +67,33 @@ logger = logging.getLogger("run_web_server")
 logger.setLevel(logging.INFO)
 
 
-def configure_logging(log_dir: Optional[str] = None) -> RotatingFileHandler:
-    """Ensure the log directory exists and attach a RotatingFileHandler for web_server.log."""
+def configure_logging(log_dir: Optional[str] = None, clock=None) -> AgedRotatingFileHandler:
+    """Ensure the log directory exists and attach the daily, age-deleting handler for web_server.log."""
     target_dir = log_dir if log_dir is not None else os.getenv("WEB_LOG_DIR", DEFAULT_LOG_DIR)
     os.makedirs(target_dir, exist_ok=True)
     log_path = os.path.join(target_dir, LOG_FILENAME)
-    handler = RotatingFileHandler(
+    handler = AgedRotatingFileHandler(
         log_path,
         maxBytes=LOG_MAX_BYTES,
         backupCount=LOG_BACKUP_COUNT,
-        encoding="utf-8",
+        retention_days=LOG_RETENTION_DAYS,
+        clock=clock or datetime.now,
     )
     handler.setFormatter(logging.Formatter(LOG_FORMAT))
     logger.addHandler(handler)
     return handler
+
+
+def keep_log_young(handler: AgedRotatingFileHandler, stop: threading.Event) -> None:
+    """Delete old log files at start and then every LOG_MAINTENANCE_INTERVAL_S, with or without traffic."""
+    while True:
+        try:
+            for problem in handler.maintain():
+                logger.error("log retention: %s", problem)
+        except Exception as e:  # noqa: BLE001 -- reported; the next pass tries again
+            logger.error("log retention failed: %s: %s", type(e).__name__, e)
+        if stop.wait(LOG_MAINTENANCE_INTERVAL_S):
+            return
 
 
 def _select_one(result: dict, timeout_s: float) -> None:
@@ -164,6 +181,9 @@ def build_uvicorn_cmd() -> list:
         "-m",
         "uvicorn",
         APP_TARGET,
+        "--no-access-log",       # SYS-361: it writes the address and the query string; the app logs its own line
+        "--ws",                  # SYS-361: no route uses websockets, and the handshake line writes both too
+        "none",
         "--host",
         HOST,
         "--port",
@@ -174,6 +194,8 @@ def build_uvicorn_cmd() -> list:
 def main(argv=None) -> int:
     del argv
     handler = configure_logging()
+    stop = threading.Event()
+    threading.Thread(target=keep_log_young, args=(handler, stop), name="log-retention", daemon=True).start()
     try:
         if not wait_for_postgres():
             return 1
@@ -206,6 +228,7 @@ def main(argv=None) -> int:
         logger.info("Web server exited with code %d", rc)
         return rc
     finally:
+        stop.set()
         logger.removeHandler(handler)
         handler.close()
 

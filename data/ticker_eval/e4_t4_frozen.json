@@ -1,0 +1,50 @@
+{
+  "seed": 20261208,
+  "draw": "e4_dev_b_prime_20261208.json",
+  "guide_sha256": "ff3c0f3b1eeac75ad659af21eddd8bf6a2227ee4a2a9a33c2a29ccf62506733f",
+  "ticket": "SYS-299",
+  "arm": "B'",
+  "model": "qwen3.8-flash",
+  "prompt_sha256": "643ebaced8f2e1dbef49c205ca22b3c54b2295155827d317b8b3977a634e3857",
+  "temperature": 0,
+  "response_format": {
+    "type": "json_object"
+  },
+  "extra_body": {
+    "enable_thinking": false
+  },
+  "recurring_series_regex": "\\b(?:harga\\s+(?:buyback\\s+)?(?:emas|perak|logam\\s+mulia)|buyback\\s+(?:emas|perak|logam\\s+mulia)|harga\\s+(?:bbm|pertalite|pertamax|solar|lpg)\\s+(?:hari\\s+ini|terbaru|per\\s+\\d)|kurs\\s+(?:rupiah|dolar|usd)\\s+(?:hari\\s+ini|pagi|sore))\\b",
+  "corporate_event_exempt_regex": "\\b(?:laba(?:\\s+bersih)?|rugi(?:\\s+bersih)?|pendapatan|dividen|rups|akuisisi|merger|suspensi|uma|rights\\s+issue|hmetd|buyback\\s+saham|obligasi|ekspansi|smelter|pabrik|kontrak|direksi|komisaris|ipo|emiten\\s+baru)\\b",
+  "syndication_jaccard": 0.8,
+  "window_hours": 24.0,
+  "confidence_gate": "high",
+  "fail_closed_rule": "different_story",
+  "result": {
+    "arm": "arm_b_prime",
+    "n": 233,
+    "failures": 1,
+    "n_m": 148,
+    "failures_m": 1,
+    "n_n": 85,
+    "failures_n": 0,
+    "precision": 0.9978721521993192,
+    "wilson_lb": 0.9795535246123704,
+    "n_eff_precision": 161.5074510258719,
+    "recall": 0.8946188621592175,
+    "recall_ci": [
+      0.8405744185920536,
+      0.9318283589385852
+    ],
+    "n_eff": 176.25612647096023,
+    "caught_m": 147,
+    "same_merged_stratum": 153,
+    "caught_n": 85,
+    "same_unmerged_stratum": 98,
+    "stats": {
+      "skipped_recurring": 66,
+      "fastpath_syndication": 6,
+      "llm_calls": 328,
+      "fail_closed": 0
+    }
+  }
+}

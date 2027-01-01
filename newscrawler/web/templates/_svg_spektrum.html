@@ -1,0 +1,61 @@
+{#- SYS-341 (#707, ADR-054): publication Cascade Gantt SVG surface. -#}
+<section class="svg-surface surface-card" id="svg-spektrum" aria-labelledby="svg-spektrum-heading">
+  <div class="svg-surface-head">
+    <div class="entity-badges">
+      <span class="badge-pill badge-accent">{{ copy.SVG_SPEKTRUM_HEADING }}</span>
+      {% if view.event.date_label %}<span class="badge-pill">{{ view.event.date_label }}</span>{% endif %}
+    </div>
+    <h1 id="svg-spektrum-heading"{{ news_lang() }}>{{ view.event.label }}</h1>
+    <div class="sidik-summary">
+      <span id="sidik-outlets">{{ copy.SIDIK_OUTLETS.format(n=view.reach.n_outlets) }}</span>
+      <span id="sidik-groups">{{ copy.SIDIK_GROUPS.format(n=view.reach.n_groups) }}</span>
+      <span id="sidik-texts">{{ copy.SIDIK_TEXTS.format(n=view.reach.n_texts) }}</span>
+    </div>
+    <p class="svg-surface-hint">{{ copy.SIDIK_TEXTS_NOTE }}</p>
+    <p class="svg-surface-hint hint-keys">{{ copy.SVG_INSPECTOR_HINT }}</p>
+    <p class="svg-surface-hint hint-touch">{{ copy.SVG_OUTLET_TAP_HINT }}</p>
+  </div>
+
+  {# On a phone the publication list below is the one list (SYS-377). #}
+  <div class="svg-canvas-wrap sidik-cascade">
+    <h2>{{ copy.SVG_SPEKTRUM_GANTT_HEADING }}</h2>
+    <div class="svg-canvas-desktop">
+      <svg class="svg-diagram" viewBox="0 0 {{ view.gantt_width }} {{ view.gantt_height }}" role="img" aria-label="{{ copy.SVG_SPEKTRUM_GANTT_HEADING }}">
+        {% for b in view.cascade_bars %}
+        <g class="svg-node"
+           role="button"
+           tabindex="0"
+           aria-label="{{ b.aria_label }}"
+           hx-get="{{ b.inspector_url }}"
+           hx-target="#context-inspector"
+           hx-swap="innerHTML"
+           data-inspector-trigger="true"
+           data-focus-restore="escape">
+          <text class="svg-node-title" x="6" y="{{ b.y + 15 }}">{{ b.outlet_name }}</text>
+          {% if b.delta_min is not none %}
+          <rect class="svg-gantt-bar" x="{{ b.bar_x }}" y="{{ b.y + 3 }}" width="{{ b.bar_w }}" height="16" rx="4" />
+          <text class="svg-node-meta" x="{{ b.bar_x + b.bar_w + 6 }}" y="{{ b.y + 15 }}">{{ b.delta_label }}</text>
+          {% else %}
+          <text class="svg-node-meta" x="{{ b.bar_x }}" y="{{ b.y + 15 }}">{{ b.delta_label }}</text>
+          {% endif %}
+        </g>
+        {% endfor %}
+      </svg>
+    </div>
+  </div>
+</section>
+<section class="svg-surface surface-card" aria-labelledby="sidik-list-heading">
+  <div class="svg-surface-head">
+    <h2 id="sidik-list-heading">{{ copy.SIDIK_LIST_HEADING }}</h2>
+  </div>
+  <ol class="svg-tree-list" id="sidik-publications">
+    {% for p in view.reach.publications %}
+    <li class="svg-tree-item">
+      {% if p.link %}<a class="svg-tree-link" href="{{ p.link }}" rel="noopener noreferrer"{{ news_lang() }}>{{ p.headline }}</a>
+      {% else %}<span class="svg-tree-link"{{ news_lang() }}>{{ p.headline }}</span>{% endif %}
+      <span class="svg-tree-meta">{% if p.time_label %}{{ p.time_label }} · {{ p.delay_label }} · {% endif %}{% if p.source %}<button type="button" class="svg-outlet-btn" hx-get="/media/{{ p.source }}/inspector" hx-target="#context-inspector" hx-swap="innerHTML" data-focus-restore="escape">{{ p.outlet_name }}</button>{% else %}{{ p.outlet_name }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if view.reach.n_hidden %}<p class="svg-surface-hint" id="sidik-more">{{ copy.SIDIK_MORE.format(n=view.reach.n_hidden) }}</p>{% endif %}
+</section>

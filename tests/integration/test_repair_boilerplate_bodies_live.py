@@ -1,17 +1,17 @@
-"""SYS-73 (#223): scripts/repair_boilerplate_bodies.py --apply against a live PostgreSQL and a real
-(temp-directory) FAISS store. The unit tests cannot say whether the three stores stay in step; this
-does, in the Done-when's own terms:
+"""SYS-73 (#223): scripts/repair_boilerplate_bodies.py --apply against a live PostgreSQL.
+SYS-304: there is no FAISS store, so "the stores stay in step" is Postgres and the queue the reconciler
+drains (the reconciler is stubbed here). The unit tests cannot say whether they do; this does:
 
   * the stored text of a polluted article is cleaned, a clean article is untouched byte for byte;
-  * the old vectors of the repaired articles are gone from NEWS_L1/NEWS_L2 and new ones exist for every
-    new chunk row, so no chunk row points at a missing vector and none at an old one;
-  * chunk rows hold no boilerplate line any more; the clean article's chunk rows and vectors are the same;
+  * the old chunk rows of the repaired articles are gone and their removal is queued, and every new chunk
+    row is saved 'embedded' with a NULL embedding_id and queued, so the reconciler ends with one point per row;
+  * chunk rows hold no boilerplate line any more; the clean article's chunk rows are the same;
   * an article that had entity mentions loses them and is reset for extraction; counters are recomputed;
   * a second run changes nothing (idempotent); a deadline in the past rewrites but does not re-chunk, and
     `--rechunk-only` finishes it; a running crawl_log row refuses the write; the dry run writes nothing;
   * the run lock is held while it runs and released after.
 
-Uses a temp FAISS directory and a temp backup directory, never the real NEWS_L1/NEWS_L2 or backups/."""
+Uses a temp backup directory, never the real backups/."""
 import importlib.util
 import os
 import shutil
@@ -66,6 +66,8 @@ def client():
             s.execute(text("SELECT 1"))
     except Exception as exc:
         pytest.skip(f"Cannot connect to test DB: {exc}")
+    with c.get_session() as s:
+        t0 = s.execute(text("SELECT clock_timestamp()")).scalar()
     yield c
     with c.get_session() as s:
         ids = "(SELECT sitemap_id FROM sitemaps WHERE sources = :s)"
@@ -76,20 +78,22 @@ def client():
         s.execute(text(f"DELETE FROM articles WHERE sitemap_id IN {ids}"), {"s": SOURCE})
         s.execute(text("DELETE FROM sitemaps WHERE sources = :s"), {"s": SOURCE})
         s.execute(text("DELETE FROM crawl_log WHERE website = :s"), {"s": SOURCE})
+        s.execute(text("DELETE FROM chunk_index_queue WHERE enqueued_at >= :t"), {"t": t0})
         s.commit()
 
 
 @pytest.fixture
 def env(monkeypatch, repair):
-    """Temp FAISS, backup (the repair's and the recount's) and lock paths."""
+    """Temp backup (the repair's and the recount's) and lock paths; the reconciler stubbed, its calls recorded."""
     tmp = tempfile.mkdtemp(prefix="sys73_")
-    import newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source as cfd
+    from newscrawler.infrastructure.repositories.dataflow.data_flow_repository_impl import DataFlowRepositoryImpl
     from newscrawler.tools import run_lock
-    monkeypatch.setattr(cfd, "VECTOR_DB_NAME_L1", f"{tmp}/L1")
-    monkeypatch.setattr(cfd, "VECTOR_DB_NAME_L2", f"{tmp}/L2")
+    reconciles = []
+    monkeypatch.setattr(DataFlowRepositoryImpl, "reconcile_index",
+                        lambda self, chunk_ids=None, drain=False: reconciles.append(chunk_ids) or None)
     monkeypatch.setattr(store_repair, "BACKUP_DIR", f"{tmp}/backups")
     monkeypatch.setattr(run_lock, "LOCK_PATH", f"{tmp}/scheduled_crawl.lock")
-    yield SimpleNamespace(tmp=tmp, lock=f"{tmp}/scheduled_crawl.lock")
+    yield SimpleNamespace(tmp=tmp, lock=f"{tmp}/scheduled_crawl.lock", reconciles=reconciles)
     shutil.rmtree(tmp, ignore_errors=True)
 
 
@@ -148,19 +152,17 @@ def _chunks(client, sid):
             "WHERE sitemap_id = :i ORDER BY chunk_level, chunk_index"), {"i": sid})]
 
 
-def _vector_ids(sid):
-    """Docstore ids of this sitemap's vectors in both temp indexes."""
-    import newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source as cfd
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.index_generation import load_index
-    sys_path = SCRIPTS
-    import sys
-    sys.path.insert(0, sys_path)
-    from repair_store_consistency import _NoEmbeddings
-    ids = set()
-    for db in (cfd.VECTOR_DB_NAME_L1, cfd.VECTOR_DB_NAME_L2):
-        store = load_index(db, _NoEmbeddings())
-        ids |= {i for i, d in store.docstore._dict.items() if int(d.metadata.get("sitemap_id", -1)) == sid}
-    return ids
+def _chunk_ids(client, sid):
+    """The chunk rows of this sitemap: one Qdrant point each once the queue is drained."""
+    return {c["chunk_id"] for c in _chunks(client, sid)}
+
+
+def _queued(client, ids):
+    if not ids:
+        return set()
+    with client.get_session() as s:
+        return set(s.execute(text("SELECT chunk_id FROM chunk_index_queue WHERE chunk_id = ANY(:ids)"),
+                             {"ids": list(ids)}).scalars().all())
 
 
 def _args(**kw):
@@ -181,9 +183,9 @@ def seeded(client, repair, env):
 
 class TestApply:
     def test_the_three_stores_stay_in_step(self, repair, client, env, seeded):
-        old_vectors = {k: _vector_ids(getattr(seeded, k)) for k in ("polluted", "clean", "extracted")}
+        old_ids = {k: _chunk_ids(client, getattr(seeded, k)) for k in ("polluted", "clean", "extracted")}
         old_clean_chunks = _chunks(client, seeded.clean)
-        assert old_vectors["polluted"] and any("Baca juga" in c["text_content"] or "ADVERTISEMENT" in c["text_content"]
+        assert old_ids["polluted"] and any("Baca juga" in c["text_content"] or "ADVERTISEMENT" in c["text_content"]
                                                for c in _chunks(client, seeded.polluted)), "the fixture must start polluted"
 
         assert repair.apply_source(_args(), client=client) == 0
@@ -202,12 +204,12 @@ class TestApply:
             chunks = _chunks(client, sid)
             assert chunks and {c["chunk_level"] for c in chunks} == {1, 2}
             assert not any(b in c["text_content"] for c in chunks for b in BOILERPLATE)
-            assert all(c["embedding_id"] and c["chunk_status"] != "pending_embedding" for c in chunks)
-            new_vectors = _vector_ids(sid)
-            assert not (new_vectors & old_vectors[key]), "no old vector survives"
-            assert {c["embedding_id"] for c in chunks} == new_vectors, "every chunk row points at a vector that exists, and every vector at a row"
+            assert all(c["embedding_id"] is None and c["chunk_status"] == "embedded" for c in chunks)
+            new_ids = _chunk_ids(client, sid)
+            assert not (new_ids & old_ids[key]), "no old chunk row survives"
+            assert _queued(client, new_ids | old_ids[key]) == new_ids | old_ids[key], \
+                "every new row is queued to be embedded and every removed one to be deleted from Qdrant"
         assert _chunks(client, seeded.clean) == old_clean_chunks, "the clean article's rows are the same"
-        assert _vector_ids(seeded.clean) == old_vectors["clean"], "and so are its vectors"
 
     def test_an_extracted_article_loses_its_mentions_and_is_reset(self, repair, client, env, seeded):
         repair.apply_source(_args(), client=client)
@@ -226,20 +228,21 @@ class TestApply:
 
     def test_a_second_run_changes_nothing(self, repair, client, env, seeded):
         repair.apply_source(_args(), client=client)
-        before = {k: (_text(client, getattr(seeded, k)), _chunks(client, getattr(seeded, k)),
-                      _vector_ids(getattr(seeded, k))) for k in ("polluted", "clean", "extracted")}
+        before = {k: (_text(client, getattr(seeded, k)), _chunks(client, getattr(seeded, k)))
+                  for k in ("polluted", "clean", "extracted")}
         assert repair.apply_source(_args(), client=client) == 0
-        after = {k: (_text(client, getattr(seeded, k)), _chunks(client, getattr(seeded, k)),
-                     _vector_ids(getattr(seeded, k))) for k in ("polluted", "clean", "extracted")}
+        after = {k: (_text(client, getattr(seeded, k)), _chunks(client, getattr(seeded, k)))
+                 for k in ("polluted", "clean", "extracted")}
         assert after == before
 
-    def test_the_backup_has_the_old_text_and_the_old_faiss(self, repair, client, env, seeded):
+    def test_the_backup_has_the_old_text_and_the_old_rows(self, repair, client, env, seeded):
         import json
         repair.apply_source(_args(), client=client)
         # The recount's sys20_*.json shares the directory since DBT-67 (one BACKUP_DIR for the toolkit).
         (backup,) = [os.path.join(store_repair.BACKUP_DIR, d) for d in os.listdir(store_repair.BACKUP_DIR)
                      if d.startswith("sys73_")]
-        assert os.path.isdir(os.path.join(backup, "L1")) and os.path.isdir(os.path.join(backup, "L2"))
+        assert not os.path.isdir(os.path.join(backup, "L1")) and not os.path.isdir(os.path.join(backup, "L2")), \
+            "SYS-304: no FAISS copy is taken"
         dump = json.load(open(os.path.join(backup, "rows.json"), encoding="utf-8"))
         old = {a["sitemap_id"]: a["extracted_text"] for a in dump["articles"]}
         assert old[seeded.polluted] == POLLUTED_BODY and seeded.clean not in old
@@ -255,30 +258,25 @@ class TestApply:
         assert not _chunks(client, seeded.polluted), "stopped before re-chunking: no chunk rows yet"
         assert not any(b in _text(client, seeded.polluted) for b in BOILERPLATE), "the text is already clean"
         assert repair.apply_source(_args(rechunk_only=True), client=client) == 0
-        assert _chunks(client, seeded.polluted) and _vector_ids(seeded.polluted)
+        assert _chunks(client, seeded.polluted)
 
     def test_a_deadline_too_close_refuses_before_the_backup_and_the_rewrite(self, repair, client, env, seeded):
         """SYS-111 (#287): exit 2 with nothing touched, not exit 3 after the deletes."""
         soon = (datetime.now() + timedelta(minutes=repair.MIN_RUN_MINUTES - 5)).strftime("%H:%M")
-        before = _text(client, seeded.polluted), _chunks(client, seeded.polluted), _vector_ids(seeded.polluted)
+        before = _text(client, seeded.polluted), _chunks(client, seeded.polluted)
         assert repair.apply_source(_args(until=soon), client=client) == 2
-        assert (_text(client, seeded.polluted), _chunks(client, seeded.polluted), _vector_ids(seeded.polluted)) == before
+        assert (_text(client, seeded.polluted), _chunks(client, seeded.polluted)) == before
         assert not os.path.isdir(store_repair.BACKUP_DIR) or not os.listdir(store_repair.BACKUP_DIR), "no backup taken"
 
-    @pytest.mark.parametrize("block, saves", [(2, 4), (1, 6)])
-    def test_faiss_is_saved_once_per_block_not_once_per_article(self, repair, client, env, seeded, monkeypatch,
-                                                                block, saves):
-        """2 saves delete the old vectors (one per index), then each block flushes both indexes once.
-        Per-article saves would rewrite the 2 GB production index for every article (days)."""
-        from newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source import (
-            ChunkFAISSDatasource,
-        )
-        calls = []
-        original = ChunkFAISSDatasource._atomic_save_local
-        monkeypatch.setattr(ChunkFAISSDatasource, "_atomic_save_local",
-                            staticmethod(lambda vs, db, encoder=None: (calls.append(db), original(vs, db, encoder=encoder))[1]))
+    @pytest.mark.parametrize("block, reconciles", [(2, 1), (1, 2)])
+    def test_the_reconciler_runs_once_per_block_not_once_per_article(self, repair, client, env, seeded, block,
+                                                                     reconciles):
+        """Two articles are re-chunked. A block's new rows are reconciled when the block closes (SYS-304:
+        `deferred_embeddings`, which used to flush FAISS here). Per-article reconciles would load the
+        encoder and call Qdrant for every article."""
+        env.reconciles.clear()      # the fixture's own seeding reconciled once
         assert repair.apply_source(_args(block=block), client=client) == 0
-        assert len(calls) == saves, calls
+        assert len(env.reconciles) == reconciles, env.reconciles
 
     def test_a_started_crawl_refuses_the_write(self, repair, client, env, seeded):
         with client.get_session() as s:
@@ -308,6 +306,6 @@ class TestApply:
 
 class TestDryRun:
     def test_it_writes_nothing(self, repair, client, env, seeded, tmp_path):
-        before = (_text(client, seeded.polluted), _chunks(client, seeded.polluted), _vector_ids(seeded.polluted))
+        before = (_text(client, seeded.polluted), _chunks(client, seeded.polluted))
         assert repair.main(["--source", SOURCE, "--report-dir", str(tmp_path)]) == 0
-        assert before == (_text(client, seeded.polluted), _chunks(client, seeded.polluted), _vector_ids(seeded.polluted))
+        assert before == (_text(client, seeded.polluted), _chunks(client, seeded.polluted))

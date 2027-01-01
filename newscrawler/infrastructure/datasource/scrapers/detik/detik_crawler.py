@@ -18,9 +18,9 @@ logger.setLevel(logging.INFO)
 
 class DetikCrawler(Crawler):
     # The section path under any *.detik.com host -- `berita`, `bali/berita`,
-    # `berita-ekonomi-bisnis`. Group 1 is what the previous re.sub produced as
-    # `\4`, so every existing branch key is unchanged.
-    _BRANCH_RE = re.compile(r"https?://[a-z0-9-]+\.detik\.com/(.+)/sitemap_news\.xml$")
+    # `berita-ekonomi-bisnis`. Group 1 is the host label, group 2 the path: the
+    # path is the branch key unless two hosts share it (SRC-109).
+    _BRANCH_RE = re.compile(r"https?://([a-z0-9-]+)\.detik\.com/(.+)/sitemap_news\.xml$")
     # DETIK's English edition, on its own domain (SRC-43 #146).
     _INDONESIANOW_RE = re.compile(r"https?://(?:www\.)?indonesianow\.co/(.+)/sitemap_news\.xml$")
     # SRC-50 (#162): 58 soft leaves no vocabulary word reaches, each decided from
@@ -56,6 +56,7 @@ class DetikCrawler(Crawler):
     @staticmethod
     def _get_branches(soup) -> Dict[str, str]:
         branches = {}
+        detik_paths = {}  # path -> {host: link}, latest entry last
         for sitemap in soup.find_all("sitemap"):
             link = sitemap.find("loc")
             if not link:
@@ -65,7 +66,10 @@ class DetikCrawler(Crawler):
                 continue
             match = DetikCrawler._BRANCH_RE.match(link)
             if match:
-                branches[match.group(1).strip()] = link
+                host, path = match.group(1), match.group(2).strip()
+                by_host = detik_paths.setdefault(path, {})
+                by_host.pop(host, None)
+                by_host[host] = link
                 continue
             match = DetikCrawler._INDONESIANOW_RE.match(link)
             if match:
@@ -81,6 +85,14 @@ class DetikCrawler(Crawler):
                 continue
             # SRC-39: a <loc> this crawler cannot name is skipped, never keyed
             # by its URL.
+        # SRC-109 (#782): the soft deny list matches exact path keys, so only a
+        # colliding key is qualified as host/path. The bare key stays with the
+        # latest host that is not `news`, which is where it pointed before for
+        # `berita` (oto) and `pilkada` (www), in either index order.
+        for path, by_host in detik_paths.items():
+            bare = next((h for h in reversed(by_host) if h != "news"), "news")
+            for host, link in by_host.items():
+                branches[path if host == bare else f"{host}/{path}"] = link
         return branches
 
     @staticmethod

@@ -235,7 +235,7 @@ def env(monkeypatch):
 
     monkeypatch.setattr(app_mod, "_get_processor", no_faiss)
     monkeypatch.setattr(entity_pages, "ENTITY_RAIL", "comention")
-    return w, store, TestClient(app_mod.app), entity_pages
+    return w, store, TestClient(app_mod.app, cookies={"ns2_lang": "id"}), entity_pages
 
 
 def _fake_db_client(rows=(), error=None):

@@ -18,7 +18,7 @@ Read-only, network only. ~1-2 min for the default 11 outlets.
 
 Usage:
     python scripts/experiments/probe_broken_sources.py                    # today's BROKEN/ERROR set
-    python scripts/experiments/probe_broken_sources.py TEMPO LIPUTAN6     # subset
+    python scripts/experiments/probe_broken_sources.py SUARA LIPUTAN6     # subset
     python scripts/experiments/probe_broken_sources.py --all              # every URL enum entry
 
 2026-09-19 first run: EXPERIMENTS.md "2026-09-19 -- SRC-02..06: what is actually
@@ -45,8 +45,9 @@ from newscrawler.domain.entities.extraction.url_data import URL
 # All fixed by 2026-09-20 except BISNIS (SRC-03, genuine Cloudflare challenge).
 # BATAMPOS and KAPANLAGI were retired (SRC-17/SRC-18) rather than fixed --
 # removed from URL/WebsiteName entirely, so they'd KeyError here now.
-DEFAULT = ["ANTARANEWS", "TIRTO", "SUARA",
-           "BISNIS", "IDNTIMES", "INEWS", "LIPUTAN6", "MERDEKA", "TEMPO"]
+# TIRTO and TEMPO were retired the same way (SRC-110, SRC-112).
+DEFAULT = ["ANTARANEWS", "SUARA",
+           "BISNIS", "IDNTIMES", "INEWS", "LIPUTAN6", "MERDEKA"]
 
 # Known/likely homes for the sources whose enum entry is empty or off-site.
 HOME = {

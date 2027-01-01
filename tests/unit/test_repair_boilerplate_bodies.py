@@ -1,5 +1,5 @@
 """SYS-73 (#223): the pure parts of scripts/repair_boilerplate_bodies.py. What the write path does to
-the three stores is tested against a real database and a real FAISS store in
+the stores is tested against a real database (SYS-304: no FAISS store) in
 tests/integration/test_repair_boilerplate_bodies_live.py."""
 import importlib.util
 import os
@@ -123,11 +123,9 @@ class TestOneDeadlinePerRun:
             return 1, 0, 0, 0
 
         monkeypatch.setattr(store_repair, "datetime", FakeDatetime)     # parse_until / too_close (DBT-67)
-        monkeypatch.setattr(repair, "faiss_dirs", lambda: ())
         monkeypatch.setattr(repair, "crawl_running", lambda session: 0)
         monkeypatch.setattr(repair, "select_targets", lambda rows: [(1, "body")])
         monkeypatch.setattr(repair, "backup", lambda *a, **k: "backup-path")
-        monkeypatch.setattr(repair, "delete_vectors", lambda *a, **k: {})
         monkeypatch.setattr(repair, "rewrite_rows", rewrite_that_takes_25_minutes)
         monkeypatch.setattr(repair, "rechunk", fake_rechunk)
         monkeypatch.setattr(repair, "_notify", lambda message: None)
@@ -147,10 +145,9 @@ class TestOneDeadlinePerRun:
 
     @pytest.mark.parametrize("value", ["24:00", "6:60", "06:15:00", "0615"])
     def test_a_malformed_until_fails_before_anything_runs(self, repair, monkeypatch, value):
-        """Resolved first, a bad value stops the run before the dirs, the backup or a delete --
+        """Resolved first, a bad value stops the run before the backup or a delete --
         under --rechunk-only too, which used to reach the re-chunk's own parse."""
         touched = []
-        monkeypatch.setattr(repair, "faiss_dirs", lambda: touched.append("dirs"))
         monkeypatch.setattr(repair, "backup", lambda *a, **k: touched.append("backup"))
         for rechunk_only in (False, True):
             with pytest.raises(ValueError):

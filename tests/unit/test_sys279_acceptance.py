@@ -12,7 +12,7 @@ import newscrawler.web.app as app_mod
 from newscrawler.core import comentions
 from newscrawler.core import web_copy as copy
 from newscrawler.web import entity_pages
-from newscrawler.web.entity_pages import RisingRow
+from newscrawler.web.entity_pages import EntityRow, RisingRow
 from tests.unit import test_rag_contrast, test_rag_page
 from tests.unit.test_sys244_acceptance import RichFakeStore
 from tests.unit.test_sys133_acceptance import World
@@ -38,13 +38,16 @@ def env(monkeypatch):
         RisingRow(LISTED, "Bank Central Asia", "ORGANIZATION", "BBCA", 260, 5),
     ]
     store = RichFakeStore(w, recent_rows=rising_rows)
+    store.macro_leaders_7d = lambda as_of, limit=20, kind="": [          # SYS-367
+        EntityRow(r.entity_id, r.name, r.entity_type, r.r7, r.ticker) for r in rising_rows
+        if kind in ("", r.entity_type)]
 
     def _forbid_faiss():
         raise AssertionError("/entitas must never load the FAISS processor")
 
     monkeypatch.setattr(app_mod, "_get_processor", _forbid_faiss)
     monkeypatch.setattr(app_mod, "_get_entity_store", lambda: store, raising=False)
-    return TestClient(app_mod.app)
+    return TestClient(app_mod.app, cookies={"ns2_lang": "id"})
 
 
 def _ids(html):
@@ -69,7 +72,7 @@ def _chips(html):
 ])
 def test_ac1_jenis_filter_active_chip_and_htmx_fragment(env, q, hx, jenis, expected_value, expected_ids):
     headers = {"HX-Request": "true"} if hx else {}
-    resp = env.get("/entitas", params={"q": q, "jenis": jenis}, headers=headers)
+    resp = env.get("/entitas", params={"q": q, "jenis": jenis, "tab": "makro"}, headers=headers)
     assert resp.status_code == 200
     html = resp.text
 
@@ -96,7 +99,7 @@ def _items(html):
 
 @pytest.mark.parametrize("q", ["", "ba"])
 def test_ac2_kind_and_ticker_pills_count_and_hero_copy(env, q):
-    html = env.get("/entitas", params={"q": q}).text
+    html = env.get("/entitas", params={"q": q, "tab": "makro"}).text
 
     items = _items(html)
     assert len(items) == 3, items
@@ -116,7 +119,8 @@ def test_ac2_kind_and_ticker_pills_count_and_hero_copy(env, q):
 
 
 def test_ac2_count_follows_the_filter(env):
-    frag = env.get("/entitas", params={"q": "", "jenis": "PERSON"}, headers={"HX-Request": "true"}).text
+    frag = env.get("/entitas", params={"q": "", "jenis": "PERSON", "tab": "makro"},
+                   headers={"HX-Request": "true"}).text
     assert hasattr(copy, "ENTITY_COUNT"), "the results count has no web_copy string"
     assert copy.ENTITY_COUNT.format(n=copy.angka(1)) in frag
 
@@ -139,12 +143,12 @@ def test_ac3_templates_copy_contrast_and_no_faiss(env):
     for s in (copy.ENTITY_FILTER_LABEL, copy.ENTITY_FILTER_ALL, copy.ENTITY_SUBTITLE, copy.ENTITY_COUNT):
         assert not re.search(r"\b(the|and|filter|all|search|results?)\b", s, re.I), s
 
-    # WCAG 2.2 AA: the pressed chip draws accent on accent-soft, a pair the contrast suite checks.
+    # WCAG 2.2 AA: the pressed chip draws accent-ink on accent, a pair the contrast suite checks.
     css = test_rag_contrast.CSS
     rule = re.search(r'\.filter-chip\[aria-pressed="true"\]\s*\{([^}]*)\}', css)
     assert rule, "no style for the pressed filter chip"
-    assert "color: var(--accent)" in rule.group(1) and "background: var(--accent-soft)" in rule.group(1)
-    assert ("accent", "accent-soft") in test_rag_contrast.TEXT_PAIRS
+    assert "color: var(--accent-ink)" in rule.group(1) and "background: var(--accent)" in rule.group(1)
+    assert ("accent-ink", "accent") in test_rag_contrast.TEXT_PAIRS
     test_rag_contrast.test_both_dark_blocks_agree_and_define_every_light_token()
     test_rag_contrast.test_no_literal_colour_outside_the_token_blocks()
     test_rag_contrast.test_focus_is_visible_on_every_control()

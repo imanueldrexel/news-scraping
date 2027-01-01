@@ -4,9 +4,8 @@
 `future.result(timeout=...)`. That timeout never freed the caller: the executor's
 context exit waited for the thread anyway. Waiting less would not have been a fix
 either. Python cannot kill a thread, so an abandoned source keeps running against
-the same `CrawlerServiceImpl` (per-run state such as `_source_failure_verdict`) and
-the same in-memory FAISS stores as the next source, and both would write
-`NEWS_L1/`/`NEWS_L2/`.
+the same `CrawlerServiceImpl` (per-run state such as `_source_failure_verdict`) as
+the next source, and both would save chunks and reconcile them at once.
 
 A process can be killed. The contract:
 
@@ -14,18 +13,17 @@ A process can be killed. The contract:
   (`init_crawler()`, ~2 min, ~4 GB) and then runs source after source.
 * **A timeout is a kill, not an abandonment.** On timeout the parent terminates
   the child and waits for it to exit *before* it returns. The next source goes
-  to a freshly spawned child, which reloads the stores from disk. So a timed-out
+  to a freshly spawned child, which rebuilds the crawler. So a timed-out
   source cannot write concurrently with the next one: by the time `run()`
   returns, its process no longer exists.
 * **A soft deadline comes before the kill** (SYS-139, ADR-011). Given
   `soft_margin_s`, a job carries `timeout - soft_margin_s` seconds; the child
   hands `crawl_website` the `time.monotonic()` deadline that gives, and the
   full-text crawl starts no batch that would end after it. The run then
-  flushes its vectors and completes; the kill is for a batch that overran.
-* **A kill is safe for the stores.** FAISS saves are atomic (DBT-10: tmp dir +
-  `os.replace`). Chunk dedup is keyed on SQL rather than FAISS (SYS-17/SYS-25),
-  so a kill between the FAISS save and the SQL insert is re-inserted on the
-  sitemap's next attempt. A sitemap with no `articles` row stays in the queue.
+  reconciles its chunks and completes; the kill is for a batch that overran.
+* **A kill is safe for the stores.** A chunk save is one SQL transaction that also
+  queues its rows for Qdrant (SYS-293); chunk dedup is keyed on SQL (SYS-17/SYS-25).
+  A kill before the reconcile leaves queue rows the next reconcile or the sweeper drains. A sitemap with no `articles` row stays in the queue.
   The one thing a kill leaves behind is the source's `crawl_log` row in
   `started`. The caller closes it (`run_scheduled_crawl._close_abandoned_log_rows`).
 * **An orphan cannot outlive the scheduler.** If the parent is killed (Task
@@ -47,6 +45,8 @@ import multiprocessing
 import os
 import threading
 import time
+
+from newscrawler.core.disk_full import DISK_FULL_MARKERS, is_disk_full, safe_exc_text  # noqa: F401 -- OPS-81: markers moved to core; the crawl and clip_detail read them here
 
 PARENT_POLL_SECONDS = 5
 LOG_FORMAT = "%(asctime)s %(levelname)s [%(processName)s] %(name)s: %(message)s"
@@ -70,6 +70,13 @@ def build_crawler_api():
     """The production factory: the same crawler `lambda_handler` builds. Runs in the child."""
     from newscrawler.application.api.lambda_function.lambda_handler import init_crawler
     return init_crawler()
+
+
+def clip_detail(text, limit):
+    """text[:limit], naming any disk-full marker the cut dropped: the crawl's disk-full alert reads the detail."""
+    clipped = text[:limit]
+    lost = [m for m in DISK_FULL_MARKERS if m in text.lower() and m not in clipped.lower()]
+    return "%s ... [%s]" % (clipped, ", ".join(lost)) if lost else clipped
 
 
 def _watch_parent():
@@ -126,7 +133,7 @@ def _worker_loop(conn, factory, log_path=None):
         api = factory()
     except BaseException as e:  # noqa: BLE001 -- reported to the parent, which decides
         logger.exception("crawler build failed")
-        conn.send(("init_failed", "%s: %s" % (type(e).__name__, str(e)[:300])))
+        conn.send(("init_failed", "%s: %s" % (type(e).__name__, clip_detail(str(e), 300))))
         return
     conn.send(("ready", os.getpid()))
     while True:
@@ -145,7 +152,11 @@ def _worker_loop(conn, factory, log_path=None):
         except BaseException as e:  # noqa: BLE001 -- the next source must still run
             # The stack goes to the log file; crawl_log keeps 200 chars of message.
             logger.exception("%s/%s failed", website, task)
-            conn.send(("failed", "%s: %s" % (type(e).__name__, str(e)[:200])))
+            detail = "%s: %s" % (type(e).__name__, clip_detail(safe_exc_text(e), 200))
+            if is_disk_full(e) and not any(m in detail.lower() for m in DISK_FULL_MARKERS):
+                # OPS-81: a masked or marker-less disk-full error still names itself to the crawl's alert.
+                detail = "DiskFullError: " + detail
+            conn.send(("failed", detail))
 
 
 class SourceWorker:

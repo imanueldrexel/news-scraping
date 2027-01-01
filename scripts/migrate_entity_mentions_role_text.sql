@@ -1,0 +1,1 @@
+ALTER TABLE entity_mentions ADD COLUMN IF NOT EXISTS role_text TEXT NULL;

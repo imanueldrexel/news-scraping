@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "ticket": "SYS-329",
+  "issue": 690,
+  "generated_at_utc": "2026-12-22T22:50:05Z",
+  "guide": "data/intel_eval/byline_norm_guide.md",
+  "guide_sha256": "7de5f64f064c",
+  "bars": {
+    "min_sample_size": 200,
+    "wilson_lb_95": 0.9,
+    "max_desk_wire_leaks": 0
+  },
+  "calibration": {
+    "calibrated": true,
+    "agreement": 0.925,
+    "kappa": 0.85,
+    "recall": 1.0,
+    "n": 40,
+    "failing_n": 20,
+    "failing_found": 20,
+    "constructed_only": true
+  },
+  "ac3_contract_seed_20261219": {
+    "seed": 20261219,
+    "n": 200,
+    "correct": 192,
+    "wrong": 8,
+    "precision": 0.96,
+    "wilson_lb_95": 0.9304,
+    "total_desk_wire_leaks": 0,
+    "passed": true,
+    "spend_usd": 0.0395
+  },
+  "result": {
+    "evaluation": "disjoint_heldout_seed_20261221_post_kompas_fix",
+    "seed": 20261221,
+    "n": 200,
+    "correct": 199,
+    "wrong": 1,
+    "precision": 0.995,
+    "wilson_lb_95": 0.9779,
+    "total_desk_wire_leaks": 0,
+    "passed": true,
+    "spend_usd": 0.05326
+  },
+  "cumulative_spend_usd": 0.18746,
+  "profiles_enabled": true,
+  "status": "profiles_enabled",
+  "previous_result_seed_20261220": {
+    "evaluation": "disjoint_heldout_seed_20261220",
+    "seed": 20261220,
+    "n": 200,
+    "correct": 183,
+    "wrong": 17,
+    "precision": 0.915,
+    "wilson_lb_95": 0.8768,
+    "total_desk_wire_leaks": 0,
+    "passed": false,
+    "spend_usd": 0.0427
+  },
+  "unlock_reason": "SRC-98 (#712) QA round 2 PASS at 42ba0f6: seed 20261221 199/200, Wilson LB 0.9779 >= 0.90, 0 desk/wire leaks; owner-approved e2183"
+}

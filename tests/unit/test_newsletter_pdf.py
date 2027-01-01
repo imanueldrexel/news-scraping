@@ -328,9 +328,9 @@ class TestPhoneEdition:
     def test_a_short_story_is_still_one_block(self):
         from reportlab.platypus.flowables import KeepTogether
         from newscrawler.core.newsletter_pdf import build_edition_story
-        md = "## Berita Utama\n\n### [Judul](https://x.co)\n\nInti.\n\n**Diberitakan 2 portal** · [Baca di Kontan →](https://x.co)\n"
+        md = "## Berita Utama\n\n### [Judul](https://x.co)\n\nInti.\n"
         (group,) = [f for f in build_edition_story(md) if isinstance(f, KeepTogether)]
-        assert _plain(group)[0] == "BERITA UTAMA" and _plain(group)[-1] == "Baca di Kontan →"
+        assert _plain(group)[0] == "BERITA UTAMA" and _plain(group)[-1] == "Inti."
 
     def test_the_maximal_edition_is_denser_than_one_story_per_page(self, edition_pdf):
         """8 top stories at every word limit and 15 Sekilas lines: 11 pages when a story could not

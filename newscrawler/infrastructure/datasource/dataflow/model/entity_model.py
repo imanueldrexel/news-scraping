@@ -26,3 +26,4 @@ class EntityMentionModel:
     chunk_id: Optional[int] = None
     context_snippet: Optional[str] = None
     event_type: Optional[str] = None
+    role_text: Optional[str] = None

@@ -1,16 +1,17 @@
-"""SYS-105 (#275) / SYS-109 (#283, ADR-008): scripts/rechunk_stale_chunks.py against a live PostgreSQL and
-a real (temp-directory) FAISS store. The repair is L2-only:
+"""SYS-105 (#275) / SYS-109 (#283, ADR-008): scripts/rechunk_stale_chunks.py against a live PostgreSQL.
+SYS-304: there is no FAISS store; a removed row's point is removed by the queue the delete trigger fills,
+and a new row is saved 'embedded' with a NULL embedding_id and queued (the reconciler is stubbed). The repair is L2-only:
 
   * SYS-105 (`--min-words`): an article stored with the old trailing sign-off chunk ("(jon)") loses it;
   * SYS-109 (`--all`): an article stored with the old 450-word chunks gets windows of at most 80 words;
-  * in both, the article's L1 row and L1 vector are the same objects as before, and so is its entity
-    mention (it points at the L1 chunk); every new L2 row has a vector and no old L2 vector is left;
+  * in both, the article's L1 row is the same object as before, and so is its entity mention (it points
+    at the L1 chunk); every new L2 row is queued and every old L2 row's removal is queued;
   * an article whose layout does not change is untouched; a second run finds nothing;
   * a run stopped at its deadline leaves articles without L2, and `--resume` finishes them without a
     new backup;
   * the dry run writes nothing; a running crawl_log row refuses the write.
 
-Uses temp FAISS, backup and lock paths, never the real NEWS_L1/NEWS_L2 or backups/."""
+Uses a temp backup path, never the real backups/."""
 import os
 import shutil
 import tempfile
@@ -54,6 +55,8 @@ def client():
             s.execute(text("SELECT 1"))
     except Exception as exc:
         pytest.skip(f"Cannot connect to test DB: {exc}")
+    with c.get_session() as s:
+        t0 = s.execute(text("SELECT clock_timestamp()")).scalar()
     yield c
     with c.get_session() as s:
         ids = "(SELECT sitemap_id FROM sitemaps WHERE sources = :s)"
@@ -63,15 +66,15 @@ def client():
         s.execute(text(f"DELETE FROM articles WHERE sitemap_id IN {ids}"), {"s": SOURCE})
         s.execute(text("DELETE FROM sitemaps WHERE sources = :s"), {"s": SOURCE})
         s.execute(text("DELETE FROM crawl_log WHERE website = :s"), {"s": SOURCE})
+        s.execute(text("DELETE FROM chunk_index_queue WHERE enqueued_at >= :t"), {"t": t0})
         s.commit()
 
 
 @pytest.fixture
 def env(monkeypatch, scripts):
     tmp = tempfile.mkdtemp(prefix="sys105_")
-    import newscrawler.infrastructure.datasource.dataflow.write.faiss.chunk_faiss_data_source as cfd
-    monkeypatch.setattr(cfd, "VECTOR_DB_NAME_L1", f"{tmp}/L1")
-    monkeypatch.setattr(cfd, "VECTOR_DB_NAME_L2", f"{tmp}/L2")
+    from newscrawler.infrastructure.repositories.dataflow.data_flow_repository_impl import DataFlowRepositoryImpl
+    monkeypatch.setattr(DataFlowRepositoryImpl, "reconcile_index", lambda self, chunk_ids=None, drain=False: None)
     monkeypatch.setattr(scripts.store_repair, "BACKUP_DIR", f"{tmp}/backups")
     yield SimpleNamespace(tmp=tmp, backups=f"{tmp}/backups")
     shutil.rmtree(tmp, ignore_errors=True)
@@ -150,18 +153,13 @@ def _mention_chunk(client, sid):
         return s.execute(text("SELECT chunk_id FROM entity_mentions WHERE sitemap_id = :i"), {"i": sid}).scalar()
 
 
-def _vector_ids(level, sid):
-    import repair_store_consistency
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss import chunk_faiss_data_source as cfd
-    from newscrawler.infrastructure.datasource.dataflow.write.faiss.index_generation import load_index
-    db = cfd.VECTOR_DB_NAME_L1 if level == 1 else cfd.VECTOR_DB_NAME_L2
-    store = load_index(db, repair_store_consistency._NoEmbeddings())
-    return sorted(i for i, d in store.docstore._dict.items() if d.metadata.get("sitemap_id") == sid)
+def _l2_ids(client, sid):
+    return [r.chunk_id for r in _rows(client, sid, 2)]
 
 
 def _snapshot(client, sid):
-    """What an L2-only repair must leave alone: the L1 row and vector, and the mention's chunk."""
-    return _rows(client, sid, 1), _vector_ids(1, sid), _mention_chunk(client, sid)
+    """What an L2-only repair must leave alone: the L1 row and the mention's chunk."""
+    return _rows(client, sid, 1), _mention_chunk(client, sid)
 
 
 def _args(**kw):
@@ -169,10 +167,19 @@ def _args(**kw):
                                        until=None), **kw))
 
 
-def _assert_l2_consistent(client, sid):
+def _assert_l2_consistent(client, sid, old_ids):
+    """Every new L2 row is saved 'embedded' with a NULL embedding_id and is queued; every old L2 row is gone
+    and its removal is queued (SYS-304: the reconciler deletes the point)."""
     l2 = _rows(client, sid, 2)
-    assert all(r.embedding_id for r in l2), "every new L2 row has its vector"
-    assert sorted(r.embedding_id for r in l2) == _vector_ids(2, sid), "no old L2 vector is left"
+    assert l2 and all(r.embedding_id is None for r in l2)
+    with client.get_session() as s:
+        statuses = s.execute(text("SELECT chunk_status FROM chunks WHERE sitemap_id = :i AND chunk_level = 2"),
+                             {"i": sid}).scalars().all()
+        queued = set(s.execute(text("SELECT chunk_id FROM chunk_index_queue WHERE chunk_id = ANY(:ids)"),
+                               {"ids": old_ids + [r.chunk_id for r in l2]}).scalars().all())
+    assert set(statuses) == {"embedded"}
+    assert not set(old_ids) & {r.chunk_id for r in l2}, "no old L2 row is left"
+    assert queued == set(old_ids) | {r.chunk_id for r in l2}, "every new row and every removal is queued"
     return l2
 
 
@@ -183,12 +190,13 @@ class TestRechunkFragmentsLive:
         _mention_on_l1(client, signed)
         assert [r.token_count for r in _rows(client, signed, 2)] == [120, 100, 1], "the old layout"
         before, short_before = _snapshot(client, signed), _rows(client, short, 2)
+        old = _l2_ids(client, signed)
 
         assert scripts.rechunk.apply(_args(), client=client) == 0
 
-        l2 = _assert_l2_consistent(client, signed)
+        l2 = _assert_l2_consistent(client, signed, old)
         assert min(r.token_count for r in l2) >= 10 and max(r.token_count for r in l2) <= 80
-        assert _snapshot(client, signed) == before, "L1 row, L1 vector and mention untouched"
+        assert _snapshot(client, signed) == before, "L1 row and mention untouched"
         assert _rows(client, short, 2) == short_before, "an article without a fragment is not a target"
         assert scripts.rechunk.load_targets(client, SOURCE, 15) == {}, "a second run finds nothing"
 
@@ -200,12 +208,13 @@ class TestRechunkToTheEncoderWindowLive:
         _mention_on_l1(client, long_)
         assert [r.token_count for r in _rows(client, long_, 2)] == [200, 150], "the old 450-word layout"
         before, short_before = _snapshot(client, long_), _rows(client, short, 2)
+        old = _l2_ids(client, long_)
 
         assert scripts.rechunk.apply(_args(all=True), client=client) == 0
 
-        l2 = _assert_l2_consistent(client, long_)
+        l2 = _assert_l2_consistent(client, long_, old)
         assert max(r.token_count for r in l2) <= 80 and len(l2) >= 5
-        assert _snapshot(client, long_) == before, "L1 row, L1 vector and mention untouched"
+        assert _snapshot(client, long_) == before, "L1 row and mention untouched"
         assert _rows(client, short, 2) == short_before, "a 60-word article keeps its one chunk"
         assert scripts.rechunk.load_targets(client, SOURCE, 15, all_articles=True) == {}
         backups = os.listdir(env.backups)
@@ -219,6 +228,7 @@ class TestRechunkToTheEncoderWindowLive:
         long_ = _article(client, LONG)
         _store_as_production_did(client, monkeypatch)
         before = _snapshot(client, long_)
+        old = _l2_ids(client, long_)
         rechunk = scripts.rechunk.rechunk
         monkeypatch.setattr(scripts.rechunk, "rechunk", functools.partial(rechunk, now=lambda: datetime.max))
         later = (datetime.now() + timedelta(hours=2)).strftime("%H:%M")
@@ -226,7 +236,7 @@ class TestRechunkToTheEncoderWindowLive:
         monkeypatch.setattr(scripts.rechunk, "rechunk", rechunk)
         assert _rows(client, long_, 2) == [], "stopped after the deletes, before the re-chunk"
         assert scripts.rechunk.apply(_args(resume=True), client=client) == 0
-        assert max(r.token_count for r in _assert_l2_consistent(client, long_)) <= 80
+        assert max(r.token_count for r in _assert_l2_consistent(client, long_, old)) <= 80
         assert _snapshot(client, long_) == before
         assert len(os.listdir(env.backups)) == 1, "--resume takes no backup"
 
@@ -236,10 +246,10 @@ class TestRechunkToTheEncoderWindowLive:
         from datetime import datetime, timedelta
         long_ = _article(client, LONG)
         _store_as_production_did(client, monkeypatch)
-        before = _rows(client, long_, 2), _vector_ids(2, long_)
+        before = _rows(client, long_, 2)
         soon = (datetime.now() + timedelta(minutes=scripts.store_repair.MIN_RUN_MINUTES - 5)).strftime("%H:%M")
         assert scripts.rechunk.apply(_args(all=True, until=soon), client=client) == 2
-        assert (_rows(client, long_, 2), _vector_ids(2, long_)) == before
+        assert _rows(client, long_, 2) == before
         assert not os.path.isdir(env.backups) or os.listdir(env.backups) == [], "no backup taken"
 
     def test_a_time_already_past_today_is_tomorrow_and_the_run_finishes(self, client, env, monkeypatch, scripts):
@@ -247,9 +257,10 @@ class TestRechunkToTheEncoderWindowLive:
         from datetime import datetime, timedelta
         long_ = _article(client, LONG)
         _store_as_production_did(client, monkeypatch)
+        old = _l2_ids(client, long_)
         a_minute_ago = (datetime.now() - timedelta(minutes=1)).strftime("%H:%M")
         assert scripts.rechunk.apply(_args(all=True, until=a_minute_ago), client=client) == 0
-        assert max(r.token_count for r in _assert_l2_consistent(client, long_)) <= 80
+        assert max(r.token_count for r in _assert_l2_consistent(client, long_, old)) <= 80
 
     def test_the_dry_run_writes_nothing(self, client, env, monkeypatch, scripts, capsys):
         long_ = _article(client, LONG)

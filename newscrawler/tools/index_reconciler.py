@@ -4,10 +4,13 @@ Only this module calls `ChunkSearchRepository.upsert`/`set_payload`/`delete`
 (guarded by tests/unit/test_vector_writer_guard.py). Never modifies `chunks.chunk_status`.
 """
 import logging
+import math
 import os
+import threading
+import time
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from sqlalchemy import text
 
@@ -16,6 +19,7 @@ from newscrawler.core.utils.hf_cache import cached_revision, resolve_model
 from newscrawler.domain.repositories.chunk_search_repository import (
     ChunkPoint,
     ChunkSearchRepository,
+    HEALTH_OK,
     ChunkSearchUnavailable,
     EncoderMismatchError,
     EncoderRecord,
@@ -25,6 +29,7 @@ from newscrawler.infrastructure.datasource.dataflow.write.sqlalchemy.sql_alchemy
     queue_table_missing,
 )
 from newscrawler.infrastructure.repositories.chunk_search.qdrant_chunk_search_repository import (
+    DIMENSION,
     QdrantChunkSearchRepository,
 )
 
@@ -43,6 +48,32 @@ class ReconcileResult:
     remaining: int = 0
     oldest_enqueued_at: Optional[datetime] = None
     error: Optional[str] = None
+    batches: int = 0
+    budget_exhausted: bool = False
+
+
+@dataclass(frozen=True)
+class BackfillRow:
+    chunk_id: int
+    sitemap_id: int
+    posted_at: Optional[int]
+    topic: Optional[str]
+    source: str
+    vector: Optional[Sequence[float]] = None
+    text: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class BackfillWrite:
+    upserted: int
+    reembedded: int
+    embed_seconds: float
+
+
+def is_terminal_chunk(articles_id, crawl_status, fetch_failures) -> bool:
+    return articles_id is None and (
+        crawl_status == "rejected_filter" or (fetch_failures or 0) >= SITEMAP_MAX_FETCH_FAILURES
+    )
 
 
 def build_encoder_record(model_name: str = EMBEDDING_MODEL_HF) -> EncoderRecord:
@@ -57,11 +88,14 @@ def build_encoder_record(model_name: str = EMBEDDING_MODEL_HF) -> EncoderRecord:
 def build_qdrant_repository(
     url: str = QDRANT_URL,
     encoder: Optional[EncoderRecord] = None,
+    collections: Optional[Dict[int, str]] = None,
 ) -> QdrantChunkSearchRepository:
+    """`collections` maps level -> collection name (SYS-305's restore drill); None keeps the live pair."""
     from qdrant_client import QdrantClient
 
     client = QdrantClient(url=url, timeout=30, check_compatibility=False)
-    return QdrantChunkSearchRepository(client, encoder or build_encoder_record())
+    named = {} if collections is None else {"collections": collections}
+    return QdrantChunkSearchRepository(client, encoder or build_encoder_record(), **named)
 
 
 class _LazyEmbedder:
@@ -70,19 +104,31 @@ class _LazyEmbedder:
     def __init__(self, model_name: str = EMBEDDING_MODEL_HF):
         self._model_name = model_name
         self._fn: Optional[Callable[[List[str]], List[List[float]]]] = None
+        # The reconciler and the newsletter share one instance (DBT-02): two threads' first calls must
+        # not both see `_fn is None` and both load ~1 GB of MiniLM.
+        self._load_lock = threading.Lock()
 
     def __call__(self, texts: List[str]) -> List[List[float]]:
         if not texts:
             return []
-        if self._fn is None:
-            from langchain_community.embeddings import HuggingFaceEmbeddings
+        fn = self._fn
+        if fn is None:
+            with self._load_lock:
+                fn = self._fn
+                if fn is None:
+                    from langchain_community.embeddings import HuggingFaceEmbeddings
 
-            emb = HuggingFaceEmbeddings(
-                model_name=resolve_model(self._model_name),
-                encode_kwargs={"batch_size": 64, "normalize_embeddings": True},
-            )
-            self._fn = emb.embed_documents
-        return self._fn(texts)
+                    emb = HuggingFaceEmbeddings(
+                        model_name=resolve_model(self._model_name),
+                        encode_kwargs={"batch_size": 64, "normalize_embeddings": True},
+                    )
+                    fn = self._fn = emb.embed_documents
+        return fn(texts)
+
+
+def build_lazy_embedder(model_name: str = EMBEDDING_MODEL_HF) -> Callable[[List[str]], List[List[float]]]:
+    """SYS-304: the one MiniLM of a process; it loads on the first non-empty call."""
+    return _LazyEmbedder(model_name)
 
 
 class IndexReconciler:
@@ -97,13 +143,75 @@ class IndexReconciler:
         self.chunk_search = chunk_search
         self.embed_documents = embed_documents
         self.batch_size = max(1, int(batch_size))
+        self._collections_ensured = False
 
     @staticmethod
     def _is_terminal(row) -> bool:
-        return row.articles_id is None and (
-            row.crawl_status == "rejected_filter"
-            or (row.fetch_failures or 0) >= SITEMAP_MAX_FETCH_FAILURES
-        )
+        return is_terminal_chunk(row.articles_id, row.crawl_status, row.fetch_failures)
+
+    def ensure_collections(self) -> None:
+        if not self._collections_ensured:
+            self.chunk_search.ensure_collections()
+            self._collections_ensured = True
+
+    def qdrant_health(self) -> str:
+        return self.chunk_search.health()
+
+    def backfill(self, level: int, rows: Sequence[BackfillRow]) -> BackfillWrite:
+        self.ensure_collections()
+        unmapped = [r for r in rows if r.vector is None]
+        embed_seconds = 0.0
+        vecs: List[Sequence[float]] = []
+        if unmapped:
+            start = time.perf_counter()
+            vecs = self.embed_documents([r.text or "" for r in unmapped])
+            embed_seconds = time.perf_counter() - start
+            if len(vecs) != len(unmapped):
+                raise RuntimeError(f"embedder returned {len(vecs)} vectors for {len(unmapped)} texts")
+        embedded = dict(zip((r.chunk_id for r in unmapped), vecs))
+        points = [
+            ChunkPoint(
+                chunk_id=int(r.chunk_id),
+                sitemap_id=int(r.sitemap_id),
+                posted_at=r.posted_at,
+                topic=r.topic,
+                source=r.source,
+                vector=r.vector if r.vector is not None else embedded[r.chunk_id],
+            )
+            for r in rows
+        ]
+        if points:
+            self.chunk_search.upsert(level, points)
+        return BackfillWrite(upserted=len(points), reembedded=len(unmapped), embed_seconds=embed_seconds)
+
+    def collection_count(self, level: int) -> int:
+        return self.chunk_search.count(level)
+
+    def collection_point_ids(self, level: int, check: Callable[[], None] = lambda: None) -> Set[int]:
+        ids: Set[int] = set()
+        page = None
+        while True:
+            check()
+            res = self.chunk_search.scroll(level, page=page, limit=1000)
+            ids.update(int(p.chunk_id) for p in res.points)
+            if res.next_page is None:
+                return ids
+            page = res.next_page
+
+    def measure_embed_throughput(self, texts: Sequence[str], warmup: int = 16,
+                                 check: Callable[[], None] = lambda: None) -> Tuple[int, float]:
+        sample = list(texts)
+        if len(sample) > warmup:
+            check()
+            self.embed_documents(sample[:warmup])
+            sample = sample[warmup:]
+        check()
+        start = time.perf_counter()
+        vecs = self.embed_documents(sample)
+        seconds = time.perf_counter() - start
+        if len(vecs) != len(sample) or any(len(v) != DIMENSION for v in vecs):
+            raise RuntimeError(f"embedder returned {len(vecs)} vectors (want {len(sample)} of {DIMENSION}-d)")
+        return len(sample), seconds
 
     def queue_stats(self) -> Tuple[int, Optional[datetime]]:
         with self.sql_alchemy_client.get_session() as session:
@@ -173,10 +281,17 @@ class IndexReconciler:
         self,
         chunk_ids: Optional[Sequence[int]] = None,
         batch_size: Optional[int] = None,
+        max_seconds: Optional[float] = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> ReconcileResult:
+        if max_seconds is not None and not math.isfinite(max_seconds):
+            raise ValueError(f"max_seconds must be finite, got {max_seconds}")
         with self.sql_alchemy_client.get_session() as session:
             if queue_table_missing(session):
                 return ReconcileResult(error=QUEUE_MISSING)
+        deadline = (clock() + max_seconds) if max_seconds is not None else None
+        batches = 0
+        budget_exhausted = False
         limit = max(1, int(batch_size or self.batch_size))
         total_upserted = 0
         total_payload = 0
@@ -187,6 +302,9 @@ class IndexReconciler:
         pending_ids = list(dict.fromkeys(int(c) for c in chunk_ids)) if chunk_ids is not None else None
 
         while True:
+            if deadline is not None and clock() >= deadline:
+                budget_exhausted = True
+                break
             if pending_ids is not None:
                 if not pending_ids:
                     break
@@ -271,8 +389,10 @@ class IndexReconciler:
                 break
             self._delete_queue_rows(ack_pairs)
             total_drained += len(ack_pairs)
+            batches += 1
 
         remaining, oldest = self.queue_stats()
+        budget_exhausted = budget_exhausted and remaining > 0
         return ReconcileResult(
             upserted=total_upserted,
             payload_updated=total_payload,
@@ -281,6 +401,8 @@ class IndexReconciler:
             remaining=remaining,
             oldest_enqueued_at=oldest,
             error=error,
+            batches=batches,
+            budget_exhausted=budget_exhausted,
         )
 
 

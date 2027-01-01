@@ -40,7 +40,7 @@ DAY = [("markets", [("m1", 11), ("m2", 6), ("m3", 4), ("m4", 1)]),
        ("macro_policy", [("p1", 8), ("p2", 3)]),
        ("corporate", [("c1", 5)]),
        ("politics_government", [("g1", 7), ("g2", 2)]),
-       ("law_crime", [("l1", 4), ("l2", 3)]),
+       ("tech_science", [("l1", 4), ("l2", 3)]),
        ("international", [("i1", 2)])]
 
 
@@ -135,7 +135,7 @@ class TestParseEditor:
         assert choice.groups == [{3, 5, 8}]
 
     def test_a_small_day_needs_fewer_top_stories(self):
-        cands = ne.candidates(_sections([("markets", [("m1", 5), ("m2", 4)]), ("law_crime", [("l1", 3), ("l2", 3)])]))
+        cands = ne.candidates(_sections([("markets", [("m1", 5), ("m2", 4)]), ("tech_science", [("l1", 3), ("l2", 3)])]))
         choice = ne.parse_editor(_editor(utama=(1, 3, 2, 4)), cands)          # capacity is 4: 2 per section
         assert choice.utama == [1, 3, 2, 4]
 
@@ -217,7 +217,7 @@ class TestRenderAndBudget:
         assert "### [Judul m1](http://x/m1)\n\nInti m1 senilai Rp2.574.000.\n\n- Poin m1." in md
         assert "**Diberitakan 11 portal** · [Baca di Kontan →](http://x/m1)" in md
         assert [s.line for s in sekilas] == ["- **Pasar ·** Sekilas m3.", "- **Makro ·** Sekilas p2.",
-                                             "- **Politik ·** Sekilas g2.", "- **Hukum ·** Sekilas l2.",
+                                             "- **Politik ·** Sekilas g2.", "- **Teknologi ·** Sekilas l2.",
                                              "- **Internasional ·** Sekilas i1."]
         assert [s.id for s in sekilas] == [3, 5, 8, 10, 11]
         assert "Disarikan dari 1.798 artikel di 24 portal." in md and "Edisi lengkap memuat 90 berita." in md
@@ -451,7 +451,7 @@ def _a(i, topic, cluster, source):
 
 
 ARTS = [_a(10 * c + k, topic, c, src)
-        for c, topic in enumerate(["markets", "markets", "law_crime", "politics_government"])
+        for c, topic in enumerate(["markets", "markets", "tech_science", "politics_government"])
         for k, src in enumerate(["KONTAN", "DETIK", "KOMPAS"])]
 
 
@@ -500,3 +500,121 @@ class TestInTheGenerator:
         path, ds = _generate(monkeypatch, tmp_path, s)
         assert s.prompts["editor"] == []
         assert ds.save_digest.call_args.kwargs["categories"][ng.EDITION_KEY]["editor_rejections"] == ["quota"]
+
+
+class TestSys310FormatAndRegressions:
+    @staticmethod
+    def _bench_story(judul, inti, portals, *, posted_at=20261216, slug="bench"):
+        summary = StorySummary(judul, inti, [], "", inti, [0], [])
+        art = {
+            "sitemap_id": abs(hash(slug)) % 100000,
+            "source": "KONTAN",
+            "headline": judul,
+            "link": f"http://x/{slug}",
+            "posted_at": posted_at,
+            "l1_text": f"{judul}. {inti}",
+        }
+        return ng.Story(
+            summary=summary,
+            outlets=[f"S{k}" for k in range(portals)],
+            headline=judul,
+            links=[{"source": "KONTAN", "link": f"http://x/{slug}", "headline": judul}],
+            source_text=f"{judul}. {inti}",
+            articles=[art],
+            related=[art],
+        )
+
+    def test_v1_with_benchmarks_stays_byte_compatible_and_populates_doc(self, monkeypatch):
+        day = date(2026, 12, 16)
+        ihsg = self._bench_story("IHSG ditutup menguat 0,85% ke level 7.320,45",
+                                 "IHSG ditutup menguat 0,85% ke level 7.320,45.", 18, slug="ihsg")
+        rupiah = self._bench_story("Rupiah melemah 0,42% ke Rp16.250 per dolar AS",
+                                   "Rupiah melemah 0,42% ke Rp16.250 per dolar AS.", 17, slug="rupiah")
+        sections = [
+            {"topic": "markets", "clusters": [ihsg, rupiah]},
+            {"topic": "macro_policy", "clusters": [_cluster("bi", 10), _cluster("sbn", 8)]},
+            {"topic": "corporate", "clusters": [_cluster("adro", 12), _cluster("tlkm", 9)]},
+            {"topic": "politics_government", "clusters": [_cluster("dpr", 9)]},
+            {"topic": "international", "clusters": [_cluster("fed", 8)]},
+        ]
+
+        monkeypatch.setenv("NEWSLETTER_FORMAT", "v1")
+        ed_v1 = ne.build(None, sections, day, 50, 10)
+        assert ed_v1 is not None
+        assert "## Papan Pasar" not in ed_v1.markdown
+        assert "IHSG ditutup menguat 0,85%" in ed_v1.markdown
+        assert "Rupiah melemah 0,42%" in ed_v1.markdown
+        assert [t.symbol for t in ed_v1.doc.market_strip] == ["IHSG", "USD/IDR"]
+
+        cands = ed_v1.trace["candidates"]
+        expected_v1 = ne._markdown(
+            {c.id: c for c in cands},
+            ed_v1.trace["choice"],
+            ed_v1.trace["kept"],
+            ed_v1.unsummarized,
+            day,
+            50,
+            10,
+            sum(len(s["clusters"]) for s in sections),
+        )
+        assert ed_v1.markdown.encode("utf-8") == expected_v1.encode("utf-8")
+
+        monkeypatch.setenv("NEWSLETTER_FORMAT", "v2")
+        ed_v2 = ne.build(None, sections, day, 50, 10)
+        assert ed_v2 is not None
+        assert "## Papan Pasar" in ed_v2.markdown
+        by_id = {c.id: c for c in ed_v2.trace["candidates"]}
+        v2_utama = [by_id[cid].cluster for cid in ed_v2.trace["choice"].utama]
+        assert ihsg not in v2_utama and rupiah not in v2_utama
+
+    def test_superseded_stale_benchmark_dropped_while_unreplaced_stale_kept(self):
+        from newscrawler.core.market_strip import drop_superseded_stale_benchmarks
+
+        day = date(2026, 12, 16)
+        brent_stale = self._bench_story(
+            "Harga minyak Brent melonjak 2,50% ke US$81,10 per barel",
+            "Harga minyak mentah Brent melonjak 2,50% ke US$81,10 per barel pada Selasa (15/12).",
+            19,
+            posted_at=20261215,
+            slug="brent-stale",
+        )
+        brent_today = self._bench_story(
+            "Harga minyak Brent turun 1,20% ke US$78,40 per barel",
+            "Harga minyak mentah Brent turun 1,20% ke US$78,40 per barel pada Rabu (16/12).",
+            11,
+            posted_at=20261216,
+            slug="brent-today",
+        )
+        emas_stale_only = self._bench_story(
+            "Harga emas Antam turun Rp10.000 ke Rp1.500.000 per gram",
+            "Harga emas batangan Antam turun Rp10.000 ke Rp1.500.000 per gram pada Selasa (15/12).",
+            14,
+            posted_at=20261215,
+            slug="emas-stale",
+        )
+        cands = [
+            ne.Candidate(1, "commodities_energy", brent_stale),
+            ne.Candidate(2, "commodities_energy", brent_today),
+            ne.Candidate(3, "commodities_energy", emas_stale_only),
+        ]
+        kept = drop_superseded_stale_benchmarks(cands, day)
+        assert [c.cluster for c in kept] == [brent_today, emas_stale_only]
+
+    def test_write_edition_handles_legacy_edition_without_doc_attr(self, tmp_path):
+        from types import SimpleNamespace
+
+        class LegacyEdition(SimpleNamespace):
+            words, utama, sekilas, editor_fallback = 10, 1, 0, False
+
+            def stats(self):
+                return {"built": True}
+
+        gen = ng.NewsletterGenerator.__new__(ng.NewsletterGenerator)
+        gen.ds = MagicMock()
+        gen.build_edition = lambda plan, **kwargs: LegacyEdition(markdown="# Rangkuman\n\nIsi.\n", trace={})
+        stats, path, ed = gen._write_edition(SimpleNamespace(date=D), str(tmp_path / "2026-10-04.md"))
+        assert stats == {"built": True}
+        assert path == str(tmp_path / "2026-10-04-ringkas.md")
+        assert os.path.exists(path)
+        assert not os.path.exists(tmp_path / "2026-10-04-edition.json")
+        assert not hasattr(ed, "doc")

@@ -45,6 +45,15 @@ def _fresh_backup():
 
 
 @pytest.fixture(autouse=True)
+def _dense_clean():
+    """OPS-77: every test runs with a clean dense index, so the Qdrant alarm (Postgres, Qdrant and
+    snapshots are unreachable in a unit run) never leaks into the notification counts below.
+    tests/unit/test_ops77_acceptance.py covers the alarm itself."""
+    with patch("newscrawler.tools.index_upkeep.dense_status", return_value=([], "dense=ok queue=0 oldest=0h")):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def _no_audit_day(monkeypatch):
     """DBT-55 (#233): the wrapper also runs OPS-18's weekly drift audit on FILTER_AUDIT_WEEKDAY (Monday),
     a second subprocess and a second alert, so these tests passed six days a week. The module reads the

@@ -18,7 +18,8 @@ VALID_TASKS = ("sitemap", "full_text", "all", "extract_knowledge", "extract_link
 # These ignore website_name entirely (process everything pending across all
 # sources), so an empty/absent website list is expected for them, not an error.
 WEBSITE_AGNOSTIC_TASKS = ("extract_knowledge", "extract_links", "newsletter")
-# The tasks that embed articles into NEWS_L1/NEWS_L2 (crawl_newsdetails).
+# The tasks that write articles and chunks (crawl_newsdetails). The name is from when they wrote FAISS
+# (SYS-304 stopped that: they queue chunks for the Qdrant reconciler); it stays for its importers.
 FAISS_WRITING_TASKS = ("full_text", "all")
 
 
