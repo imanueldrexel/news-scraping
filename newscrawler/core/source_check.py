@@ -114,6 +114,34 @@ def without_dates(text: str) -> str:
     return _LONG_DATE.sub(" ", _SHORT_DATE.sub(" ", text))
 
 
+_RP_BEFORE = re.compile(r"\bRp\.?\s?$")
+
+
+def _rupiah(text: str) -> Iterable[Tuple[re.Match, List[Set[Decimal]]]]:
+    """(match, values in rupiah of each of its numbers) of each `Rp` amount or range written plain, in ribu or in juta (SYS-408).
+    An amount in any other scale is left out, never read as a plain one."""
+    for m in _QUANTITY.finditer(text):
+        word = (m.group("scale") or "").lower()
+        rupiah = _RP_BEFORE.search(text, max(0, m.start() - 4), m.start())
+        if not rupiah or m.group("letter") or word not in ("", "ribu", "juta"):
+            continue
+        found: List[Set[Decimal]] = []
+        for number in filter(None, (m.group("a"), m.group("b"))):
+            # "Rp1,500 juta" is one and a half million: with a scale, the comma is the decimal point.
+            read = {_canonical(*number.split(","))} if word and re.fullmatch(r"\d+,\d+", number) else values(number)
+            found.append({Decimal(v.replace(",", ".")).scaleb(_SCALES.get(word, 0)) for v in read})
+        yield m, found
+
+
+def _without_stated_rupiah(text: str, source: str) -> str:
+    """`text` with each `Rp` amount the source states in another scale blanked ("Rp140 ribu", "Rp140.000")."""
+    stated = {value for _, found in _rupiah(source) for number in found for value in number}
+    for m, found in reversed(list(_rupiah(text))):
+        if all(number & stated for number in found):
+            text = f"{text[:m.start()]} {text[m.end():]}"
+    return text
+
+
 def unsupported_number(text: str, source: str, dates: Iterable[Tuple[int, int]] = ()) -> Optional[str]:
     """The first number in `text` that the source does not contain, or None.
     Numbers are compared by value (`values`). A date, short (4/10) or written
@@ -123,7 +151,9 @@ def unsupported_number(text: str, source: str, dates: Iterable[Tuple[int, int]] 
     they never make their numbers available. A date's day is never checked as
     a bare number (SYS-153). A written-out date's year must be a number of the
     source when the source names any year (#424: "24 September 2025" against
-    "(24/9/2026)"); a source that names none cannot contradict it ("Kamis (24/9)")."""
+    "(24/9/2026)"); a source that names none cannot contradict it ("Kamis (24/9)").
+    "18/12/2026" is read as a date in the same way (SYS-408). An `Rp` amount
+    also passes when the source states it in another scale (`_rupiah`)."""
     available = {value for number in _NUMBER.findall(source) for value in values(number)}
     known = set(dates)
     for _, day, month, written in _dates(text):
@@ -133,7 +163,22 @@ def unsupported_number(text: str, source: str, dates: Iterable[Tuple[int, int]] 
         for m in _LONG_DATE.finditer(text):
             if m.group(3) and not values(m.group(3)) & available:
                 return m.group(0)
-    for number in _NUMBER.findall(without_dates(text)):
+    # Not in `_SHORT_DATE`: `dates_in` keeps skipping these, or the market strip calls a cluster stale.
+    wrong: List[str] = []
+
+    def full_date(m):
+        day, month, year = int(m.group(1)), int(m.group(2)), m.group(3)
+        if not (year and 1 <= day <= 31 and 1 <= month <= 12):
+            return m.group(0)
+        if ((day, month) not in known and not _date_in(day, month, source)) or (
+                _ANY_YEAR.search(source) and not values(year) & available):
+            wrong.append(m.group(0))
+        return " "
+
+    rest = _SHORT_DATE_WITH_YEAR.sub(full_date, text)
+    if wrong:
+        return wrong[0]
+    for number in _NUMBER.findall(without_dates(_without_stated_rupiah(rest, source))):
         if not values(number) & available:
             return number
     return None
@@ -962,7 +1007,10 @@ _FUTURE_DATE_CUE = re.compile(
     r"|dipastikan|diharapkan|berharap|mengharapkan"
     r"|(?:di|mem)?perkirakan|(?:di|mem)?prediksi|(?:di|mem)?proyeksi(?:kan)?|(?:di|mem)?prakirakan"
     r"|dicanangkan|berpotensi|diestimasi(?:kan)?|diagendakan|diupayakan"
-    r"|(?:di|meng)?imbau|himbau|tenggat|batas\s+waktu|paling\s+lambat|hingga|sampai|s\.d\.?|s/d|menuju|jelang|menjelang)\b",
+    r"|(?:di|meng)?imbau|himbau|tenggat|batas\s+waktu|paling\s+lambat|hingga|sampai|s\.d\.?|s/d|menuju|jelang|menjelang"
+    # SYS-407 (#817): schedule words the 16-31 Dec 2026 editions were refused over.
+    r"|dibacakan|disalurkan|dibuka|ditutup|menggelar|menyelenggarakan|memberlakukan|diberlakukan|memperingatkan"
+    r"|membatalkan|potensi|sebelum|cum\s+dividen|ex\s+date)\b",
     re.IGNORECASE,
 )
 _ENTITY_SLASH = re.compile(r"(?<![A-Za-z0-9/])([A-Z][A-Za-z]{1,})/([A-Z][A-Za-z]{1,})(?![A-Za-z0-9/])")

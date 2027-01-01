@@ -88,7 +88,9 @@ class TestParse:
         assert _reason(_answer(poin=[" ".join(["kata"] * 21)])) == "length"
 
     def test_more_than_two_points(self):
-        assert _reason(_answer(poin=["satu.", "dua.", "tiga."])) == "length"
+        """SYS-407 AC1 (#817, owner item 172 e3541): the first two are kept, the rest counted, not refused."""
+        story = ss.parse(_answer(poin=["satu.", "dua.", "tiga."]), 2, SOURCES)
+        assert (story.poin, story.dropped_poin) == (["satu.", "dua."], 1)
 
     def test_every_broken_limit_is_named_at_once(self):
         with pytest.raises(ss.Rejected) as e:

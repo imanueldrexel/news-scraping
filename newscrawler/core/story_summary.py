@@ -17,9 +17,12 @@ and `parse` refuses an answer that breaks a rule: not JSON or the wrong shape
 number that is not in the `terkait` articles ("number": compared by value, so
 "Rp2.574.000" matches "Rp 2.574.000" and "2,574,000", but "Rp1,5" does not match
 "Rp15" and "13,3 juta" does not match "13.300.000"; the prompt says to copy
-numbers verbatim), or a `terkait` article that does not name the summary's
+numbers verbatim), a later-than-edition date written as fact ("date"), a slashed
+name the articles do not share ("entity"), or a `terkait` article that does not name the summary's
 subject ("subject", SYS-80). A refused answer is asked again once, with the
 reason; a second refusal is the caller's fallback (the story's headline list).
+Optional lines do not lose the summary (SYS-407): bullets past the second are cut,
+and on the retry a bullet or `mengapa_penting` that breaks a rule is dropped.
 
 Which articles the model sees: one per outlet first, most authoritative outlets
 first, then the remaining articles, up to MAX_ARTICLES. The links and the lead
@@ -30,7 +33,7 @@ portal count, never towards a link).
 import logging
 from dataclasses import dataclass
 from datetime import date
-from typing import List, Optional, Sequence, Union
+from typing import List, Optional, Sequence, Tuple, Union
 
 from newscrawler.core import newsletter_copy as copy
 from newscrawler.core.constants import SOURCE_AUTHORITY
@@ -104,6 +107,9 @@ PROMPT = (
     "ARTIKEL\n"
     "{articles}"
 )
+# SYS-407: the date check refused answers under a rule the model was never told.
+DATE_RULE = ("- Tanggal edisi ini {date}. Tanggal sesudahnya wajib ditulis sebagai rencana: pakai akan, bakal, atau "
+             "dijadwalkan di kalimat yang menyebutnya.\n")
 
 @dataclass(frozen=True)
 class StorySummary:
@@ -114,7 +120,7 @@ class StorySummary:
     sekilas: str
     terkait: List[int]
     tidak_terkait: List[int]
-    dropped_poin: int = 0     # poin over their limit dropped whole on the retry (never cut)
+    dropped_poin: int = 0     # poin removed whole (never cut): past the second, or refused on the retry
     demoted: int = 0          # terkait articles off the subject moved to tidak_terkait on the retry (SYS-80)
 
 
@@ -150,9 +156,13 @@ def source_text(articles: Sequence[dict]) -> str:
     return "\n\n".join(guard_text(a) for a in articles)
 
 
-def build_prompt(shown: Sequence[dict]) -> str:
+def build_prompt(shown: Sequence[dict], digest_date: Optional[date] = None) -> str:
     blocks = "\n\n".join(f"[{i}] {article_text(a)}" for i, a in enumerate(shown))
-    return PROMPT.format(n=len(shown), articles=blocks)
+    prompt = PROMPT.format(n=len(shown), articles=blocks)
+    if digest_date is None:
+        return prompt
+    rule = DATE_RULE.format(date=copy.tanggal(digest_date))
+    return prompt.replace("\nBalas HANYA", f"{rule}\nBalas HANYA", 1)
 
 
 # ── Checks ──────────────────────────────────────────────────────────────────
@@ -185,9 +195,26 @@ def _indexes(data: dict, key: str, n: int) -> List[int]:
     return value
 
 
+def _line_problems(key: str, value: str, source: str, terkait_texts: Sequence[str],
+                   digest_date: Optional[date]) -> Tuple[List[str], List[str], List[str]]:
+    """(number, date, entity) problems of one line of the summary."""
+    numbers, dates = [], []
+    bad = unsupported_number(value, source)
+    if bad:
+        numbers.append(f'angka "{bad}" di {key} tidak ada di artikel yang terkait')
+    if digest_date is not None:
+        dates = [f'tanggal "{written}" di {key} sesudah tanggal edisi ({digest_date.isoformat()}): '
+                 "gunakan kata rencana/jadwal (akan/bakal/siapkan/dijadwalkan)"
+                 for written in unhedged_future_dates(value, digest_date)]
+    entities = [f'entitas "{slash}" di {key} hanya muncul di <=1 artikel terkait: '
+                "pisahkan atau pakai nama yang disepakati mayoritas artikel"
+                for slash in suspicious_entity_slashes(value, terkait_texts)]
+    return numbers, dates, entities
+
+
 def parse(answer: Optional[str], n: int, sources: Union[str, Sequence[str]],
           drop_long_poin: bool = False, demote_strays: bool = False,
-          digest_date: Optional[date] = None) -> StorySummary:
+          digest_date: Optional[date] = None, drop_bad_lines: bool = False) -> StorySummary:
     """The answer as a StorySummary, or Rejected. `n` is the number of articles
     shown and `sources` their `guard_text`s, one per article (a string is the
     one article's text). Only the articles marked `terkait` are the summary's
@@ -196,10 +223,18 @@ def parse(answer: Optional[str], n: int, sources: Union[str, Sequence[str]],
     `poin`, `mengapa_penting` and `tidak_terkait` may be left out (empty);
     every other field is required.
 
-    drop_long_poin (the retry): a poin over its word limit, or past the second,
-    is removed whole instead of refusing the answer -- poin are optional ("Nol poin boleh") and
+    Poin past the second are cut on any answer (SYS-407: a third bullet used the
+    only retry), and the ones kept are the first within their word limit.
+
+    drop_long_poin (the retry): a poin over its word limit is removed whole
+    instead of refusing the answer -- poin are optional ("Nol poin boleh") and
     nothing is ever cut mid-sentence. The 2026-10-03/04 replays: 133 of 133
     refusals were `length`, nearly all a poin of 21-28 words (EXPERIMENTS.md).
+
+    drop_bad_lines (the retry, SYS-407): the other optional lines follow. A poin
+    with an unsupported number, an unhedged future date or an unshared slashed
+    name is removed, and `mengapa_penting` with any of those, or over its word
+    limit, becomes "". `judul`, `inti` and `sekilas` are still refused.
 
     demote_strays (the retry): an article still off the subject is moved to
     `tidak_terkait` instead of refusing the answer -- it loses its link and its
@@ -221,8 +256,11 @@ def parse(answer: Optional[str], n: int, sources: Union[str, Sequence[str]],
     if not isinstance(poin, list) or any(not isinstance(p, str) for p in poin):
         raise Rejected("json", '"poin" harus daftar kalimat')
     poin = [" ".join(p.split()) for p in poin if p.strip()]
-    kept = [p for p in poin if words(p) <= LIMITS["poin"]][:MAX_POIN] if drop_long_poin else poin
-    dropped, poin = len(poin) - len(kept), kept
+    written_poin = len(poin)
+    if drop_long_poin or len(poin) > MAX_POIN:
+        poin = [p for p in poin if words(p) <= LIMITS["poin"]]
+    if drop_bad_lines and words(mengapa) > LIMITS["mengapa_penting"]:
+        mengapa = ""
     terkait, tidak = _indexes(data, "terkait", n), _indexes(data, "tidak_terkait", n)
     if not terkait:
         raise Rejected("json", '"terkait" tidak boleh kosong')
@@ -232,7 +270,7 @@ def parse(answer: Optional[str], n: int, sources: Union[str, Sequence[str]],
 
     # Every broken limit (then every unsupported number) is named at once, so the
     # one retry can repair them all instead of fixing one field and failing on the next.
-    problems = [f"poin ada {len(poin)}, maks {MAX_POIN}"] if len(poin) > MAX_POIN else []
+    problems = []
     fields = [("judul", judul), ("inti", inti), ("mengapa_penting", mengapa), ("sekilas", sekilas)]
     fields += [(f"poin ke-{k}", p) for k, p in enumerate(poin, 1)]
     for key, value in fields:
@@ -247,35 +285,35 @@ def parse(answer: Optional[str], n: int, sources: Union[str, Sequence[str]],
         terkait, tidak, demoted, strays = [i for i in terkait if i not in strays], tidak + strays, len(strays), []
     source = "\n\n".join(texts[i] for i in terkait)
     terkait_texts = [texts[i] for i in terkait]
-    for key, value in fields:
-        bad = unsupported_number(value, source)
-        if bad:
-            problems.append(f'angka "{bad}" di {key} tidak ada di artikel yang terkait')
-    numbers_ok = not problems
-    dates = []
-    if digest_date is not None:
-        for key, value in fields:
-            dates += [f'tanggal "{written}" di {key} sesudah tanggal edisi ({digest_date.isoformat()}): '
-                      "gunakan kata rencana/jadwal (akan/bakal/siapkan/dijadwalkan)"
-                      for written in unhedged_future_dates(value, digest_date)]
-    entities = []
-    for key, value in fields:
-        entities += [f'entitas "{slash}" di {key} hanya muncul di <=1 artikel terkait: '
-                     "pisahkan atau pakai nama yang disepakati mayoritas artikel"
-                     for slash in suspicious_entity_slashes(value, terkait_texts)]
-    problems += dates + entities
+
+    def check(key: str, value: str):
+        return _line_problems(key, value, source, terkait_texts, digest_date)
+
+    if drop_bad_lines:
+        poin = [p for p in poin if not any(check("poin", p))]
+        if any(check("mengapa_penting", mengapa)):
+            mengapa = ""
+    poin = poin[:MAX_POIN]
+    numbers, dates, entities = [], [], []
+    for key, value in [("judul", judul), ("inti", inti), ("mengapa_penting", mengapa), ("sekilas", sekilas)] + \
+            [(f"poin ke-{k}", p) for k, p in enumerate(poin, 1)]:
+        found = check(key, value)
+        numbers += found[0]
+        dates += found[1]
+        entities += found[2]
+    problems = numbers + dates + entities
     problems += [f'artikel [{i}] tidak menyebut {", ".join(anchors)}: jika membahas peristiwa lain, pindahkan ke '
                  f'"tidak_terkait" dan jangan memakai faktanya' for i in strays]
     if problems:
-        reason = "number" if not numbers_ok else "date" if dates else "entity" if entities else "subject"
+        reason = "number" if numbers else "date" if dates else "entity" if entities else "subject"
         raise Rejected(reason, "; ".join(problems))
-    return StorySummary(judul, inti, poin, mengapa, sekilas, terkait, tidak, dropped, demoted)
+    return StorySummary(judul, inti, poin, mengapa, sekilas, terkait, tidak, written_poin - len(poin), demoted)
 
 
 def summarize_story(summarizer, shown: Sequence[dict], rejections: list,
                     trace: Optional[list] = None, digest_date: Optional[date] = None) -> Optional[StorySummary]:
     """Ask once, and once more with the reason if the answer is refused
-    (`llm_json.ask_json`); the retry drops long poin and demotes strays. Each
+    (`llm_json.ask_json`); the retry drops bad optional lines and demotes strays. Each
     refusal's reason is appended to `rejections` (a failed second call still
     leaves the first counted). None after two refusals. The summarizer's own
     errors (QuotaExhausted, SummarizerError) pass through."""
@@ -283,10 +321,10 @@ def summarize_story(summarizer, shown: Sequence[dict], rejections: list,
 
     def check(answer: str, attempt: int) -> StorySummary:
         return parse(answer, len(shown), sources, drop_long_poin=attempt > 0, demote_strays=attempt > 0,
-                     digest_date=digest_date)
+                     digest_date=digest_date, drop_bad_lines=attempt > 0)
 
     try:
-        outcome = ask_json(summarizer, build_prompt(shown), check, on_error="raise",
+        outcome = ask_json(summarizer, build_prompt(shown, digest_date), check, on_error="raise",
                            label=f"Summary of {shown[0]['headline'][:80]!r}")
     except SummarizerError as e:
         rejections.extend(getattr(e, "refusals", []))
