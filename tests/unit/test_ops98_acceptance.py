@@ -219,8 +219,7 @@ def test_ac2_built_edition_markdown_and_doc_put_stubs_last(monkeypatch):
     edition = ne.build(None, bench + t310._substantive_sections(), t310.D, 40, 10)
     leads = edition.doc.lead_stories
     bodied = [bool(s.inti or s.what or s.prose or s.poin) for s in leads]
-    assert True in bodied and False in bodied, "the fixture must give both kinds of lead"
-    assert bodied == sorted(bodied, reverse=True)
+    assert bodied and all(bodied), "every lead has a body (SYS-406, item 172 e3541)"
     top = edition.markdown.split("\n### ")[1:]
     assert len(top) == len(leads)
     for block, story in zip(top, leads):
